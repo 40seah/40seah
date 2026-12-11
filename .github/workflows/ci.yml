@@ -30,7 +30,10 @@ jobs:
           distribution: temurin
           java-version: "21"
       # Also checks that gradle-wrapper.jar is an official Gradle release.
+      # Basic caching keeps CI on MIT-licensed code (the default "enhanced" cache is proprietary).
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
       - name: Check (unit tests, Android lint, ktlint, dependency licenses)
         run: ./gradlew check --continue
       - name: Build Android debug and release (R8) and the desktop app
@@ -92,6 +95,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
       - name: Cache Kotlin/Native toolchain
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
