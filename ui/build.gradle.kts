@@ -10,8 +10,8 @@ kotlin {
 
     android {
         namespace = "app.fortyseah.ui"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        // Run the common tests on the Android JVM too.
+        withHostTest {}
     }
 
     // The iOS app links this module as one static framework named Shared.

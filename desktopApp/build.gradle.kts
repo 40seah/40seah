@@ -10,7 +10,8 @@ plugins {
 
 dependencies {
     implementation(project(":ui"))
-    implementation(compose.desktop.currentOs)
+    // Compose desktop artifacts carry binaries for every desktop OS; packaging drops the others.
+    implementation(libs.compose.ui)
 }
 
 compose.desktop {

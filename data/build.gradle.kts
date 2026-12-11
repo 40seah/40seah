@@ -8,8 +8,8 @@ kotlin {
 
     android {
         namespace = "app.fortyseah.data"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        // Run the common tests on the Android JVM too.
+        withHostTest {}
     }
 
     iosArm64()
