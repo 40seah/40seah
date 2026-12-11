@@ -10,7 +10,7 @@ plugins {
 }
 
 // Style check on every module's Kotlin and Gradle Kotlin files; runs as part of `check`.
-val ktlintVersion = libs.versions.ktlint.get()
+val ktlintVersion = libs.versions.ktlint.cli.get()
 allprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
