@@ -1,0 +1,32 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+// Desktop build: a fast way to run the shared screens on a Linux machine. Not a release target.
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.licensee)
+}
+
+dependencies {
+    implementation(project(":ui"))
+    implementation(compose.desktop.currentOs)
+}
+
+compose.desktop {
+    application {
+        mainClass = "app.fortyseah.desktop.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Deb, TargetFormat.Dmg)
+            packageName = "fortyseah"
+            packageVersion = "0.1.0"
+        }
+    }
+}
+
+licensee {
+    allow("Apache-2.0")
+    allow("MIT")
+    allow("BSD-2-Clause")
+    allow("BSD-3-Clause")
+}

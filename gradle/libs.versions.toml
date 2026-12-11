@@ -1,0 +1,34 @@
+[versions]
+# Kotlin, the Compose compiler plugin and Kotlin/Native move together.
+kotlin = "2.5.0"
+# Compose Multiplatform 1.13.0 was built with Kotlin 2.4.20 and supports newer Kotlin.
+compose-multiplatform = "1.13.0"
+# Highest AGP that Kotlin 2.5.0 is tested against (8.8.2 to 9.4.1).
+agp = "9.4.1"
+androidx-activity = "1.13.0"
+ktlint-gradle = "15.0.1"
+ktlint = "1.8.0"
+licensee = "1.14.1"
+
+# Android SDK levels (integers kept here so every module agrees).
+android-compileSdk = "37"
+android-targetSdk = "37"
+android-minSdk = "26"
+
+[libraries]
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
+licensee = { id = "app.cash.licensee", version.ref = "licensee" }

@@ -1,0 +1,62 @@
+# 40seah
+
+A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
+separated or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
+
+- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone.
+- **Free and open source** under the GNU GPL v3.0.
+- **Android first**, with iOS to follow on the same shared engine.
+
+> Status: early development (milestone M0, project skeleton). Not ready for use.
+
+## Project layout
+
+| Module | What it is |
+| --- | --- |
+| `engine` | Pure Kotlin halachic engine and zmanim. No platform code, so it is tested on any machine. |
+| `data` | Local storage (SQLDelight from M3) for the user's entries and settings. |
+| `ui` | Shared screens in Compose Multiplatform, used by every app below. |
+| `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
+| `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
+| `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
+
+Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
+
+## Building on Linux
+
+You need JDK 21 and the Android SDK. The simplest route is Android Studio, which installs the SDK for you.
+
+1. Install JDK 21 (`sudo apt install openjdk-21-jdk` on Ubuntu, or the Temurin build).
+2. Install [Android Studio](https://developer.android.com/studio) and open this folder. It downloads the SDK
+   and writes its path to `local.properties` (which is not committed).
+3. For the emulator, enable KVM: `sudo apt install qemu-kvm && sudo adduser $USER kvm`, then log out and in.
+
+Common commands:
+
+```sh
+./gradlew check                         # unit tests, Android lint, ktlint, dependency license check
+./gradlew :androidApp:installDebug      # build and install on a connected phone or emulator
+./gradlew :desktopApp:run               # open the shared screens in a desktop window
+./gradlew ktlintFormat                  # fix code style
+```
+
+To install on your own phone: turn on Developer options and USB debugging, connect it, and run
+`./gradlew :androidApp:installDebug`. Every CI run also attaches the debug APK as a downloadable artifact.
+
+## Building for iOS
+
+iOS needs a Mac with Xcode. Linux machines skip the iOS targets, and CI builds them on a macOS runner.
+
+```sh
+brew install xcodegen
+cd iosApp && xcodegen generate && open iosApp.xcodeproj
+```
+
+## Branches
+
+All work branches off `develop`, and pull requests target `develop`. `main` receives only releases.
+
+## License
+
+GNU General Public License v3.0. See [LICENSE](LICENSE). Contributions need a contributor license agreement;
+see [CONTRIBUTING.md](CONTRIBUTING.md).

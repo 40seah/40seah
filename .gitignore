@@ -1,0 +1,37 @@
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+
+# IDEs
+.idea/
+*.iml
+.fleet/
+.vscode/
+
+# Android
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material and secrets never belong in the repo
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+keystore.properties
+signing.properties
+.env*
+
+# Xcode (the project is generated from iosApp/project.yml by XcodeGen)
+iosApp/*.xcodeproj/
+iosApp/*.xcworkspace/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# OS
+.DS_Store
