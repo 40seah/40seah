@@ -15,6 +15,17 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // A fixed, public debug key so every CI build signs the same way and a debug APK
+        // installs over the last one. It guards nothing; release keys stay off this repo.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             // R8 shrinks and obfuscates the release build. No signing config: release keys stay off this repo.
