@@ -54,6 +54,8 @@ import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_night_onah
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.times_approximate
+import app.fortyseah.ui.res.weekday_time
+import app.fortyseah.ui.res.weekdays_short
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
@@ -77,7 +79,11 @@ import app.fortyseah.ui.today.RoundButton
 import app.fortyseah.ui.today.actionLabel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /**
  * The day card: opens at half height over the calendar with the date, one status line, any onahs with exact
@@ -251,7 +257,7 @@ private fun OnahRow(
             Text(stringResource(Res.string.why), style = MaterialTheme.typography.labelLarge, color = color(p.mikvah))
         }
         Text(
-            stringResource(Res.string.status_onah_times, timeText(onah.start, tz), timeText(onah.end, tz)),
+            stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz)),
             style = MaterialTheme.typography.bodySmall,
             color = color(p.textMuted),
         )
@@ -266,6 +272,22 @@ private fun OnahRow(
             }
         }
     }
+}
+
+/**
+ * One end of an onah. A night onah crosses midnight, so both ends carry their weekday ("Thu 4:29 PM to
+ * Fri 7:16 AM"); otherwise last night's onah and tonight's would read the same on the day card.
+ */
+@Composable
+private fun onahTime(
+    at: Instant,
+    onah: OnahDetail,
+    tz: TimeZone,
+): String {
+    val crossesMidnight = onah.start.toLocalDateTime(tz).date != onah.end.toLocalDateTime(tz).date
+    if (!crossesMidnight) return timeText(at, tz)
+    val weekday = stringArrayResource(Res.array.weekdays_short)[at.toLocalDateTime(tz).dayOfWeek.isoDayNumber - 1]
+    return stringResource(Res.string.weekday_time, weekday, timeText(at, tz))
 }
 
 @Composable
