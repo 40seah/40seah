@@ -24,8 +24,14 @@ import kotlin.time.Instant
  *
  * The reference is KosherJava 2.5.0, the release KosherKotlin ports. KosherJava 3 changed its sunrise, sunset
  * and solar noon calculation, which moves those times by up to about 4 seconds (noon by up to 15); see ADR 0010.
+ *
+ * The full run (50 cities over 80 years, the calendar over 250 years) takes about half a minute, so CI runs it
+ * nightly and on changes to the zmanim code or its libraries (`FORTYSEAH_ORACLE=full`). Other runs compare a
+ * sample: the five cities checked daily, every 17th day over the same 80 years, and the calendar for 2024 to 2034.
  */
 class KosherJavaOracleTest {
+    private val full = System.getProperty("fortyseah.oracle") == "full"
+
     private val rules =
         TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5), havdalah = TwilightRule.MinutesAfterSunset(72))
     private val seaLevel = KosherZmanim(rules)
@@ -34,9 +40,11 @@ class KosherJavaOracleTest {
     @Test
     fun zmanimMatchKosherJavaInFiftyCities() {
         assertEquals(50, ORACLE_CITIES.size)
+        val daily = setOf("Brooklyn", "Jerusalem", "Melbourne", "Helsinki", "Tromsø")
         val failures = mutableListOf<String>()
         var compared = 0
         ORACLE_CITIES.forEachIndexed { index, place ->
+            if (!full && place.label !in daily) return@forEachIndexed
             // Every 17th day over 80 years, offset per city so the cities cover different days of the year.
             var date = LocalDate(1990, 1, 1).plus(DatePeriod(days = index))
             while (date < LocalDate(2070, 1, 1)) {
@@ -45,17 +53,14 @@ class KosherJavaOracleTest {
             }
         }
         // Every day of one year in a few places, to cover each DST change and solstice exactly.
-        for (place in ORACLE_CITIES.filter {
-            it.label in
-                setOf("Brooklyn", "Jerusalem", "Melbourne", "Helsinki", "Tromsø")
-        }) {
+        for (place in ORACLE_CITIES.filter { it.label in daily }) {
             var date = LocalDate(2026, 1, 1)
             while (date < LocalDate(2027, 1, 1)) {
                 compared += compareDay(place, date, failures)
                 date = date.plus(DatePeriod(days = 1))
             }
         }
-        assertTrue(compared > 750_000, "compared only $compared times")
+        assertTrue(compared > (if (full) 750_000 else 50_000), "compared only $compared times")
         if (failures.isNotEmpty()) {
             fail("${failures.size} differences from KosherJava, first 20:\n" + failures.take(20).joinToString("\n"))
         }
@@ -64,8 +69,9 @@ class KosherJavaOracleTest {
     @Test
     fun hebrewCalendarMatchesKosherJavaFor250Years() {
         val failures = mutableListOf<String>()
-        var date = LocalDate(1900, 1, 1)
-        while (date < LocalDate(2150, 1, 1)) {
+        var date = if (full) LocalDate(1900, 1, 1) else LocalDate(2024, 1, 1)
+        val end = if (full) LocalDate(2150, 1, 1) else LocalDate(2035, 1, 1)
+        while (date < end) {
             for (inIsrael in listOf(false, true)) {
                 val ours = seaLevel.calendarDay(date, inIsrael)
                 val theirs = JewishCalendar(date.toJavaLocalDate()).apply { setInIsrael(inIsrael) }

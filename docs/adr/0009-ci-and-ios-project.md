@@ -14,3 +14,16 @@ A Linux job runs `./gradlew check` (unit tests, Android lint, ktlint, dependency
 ## Consequences
 
 Docs-only changes do not spend macOS minutes. When the repository becomes public, Actions minutes are free and the path filter can be dropped. A Mac user runs `xcodegen generate` once before opening the project.
+
+## Update, 2026-12-12: spend fewer minutes
+
+M0 to M4 used about half the month's free minutes in two days, mostly on macOS. CI now:
+
+- Runs the macOS job only on pushes to `develop` and `main` (merges), once when a pull request is opened or
+  marked ready, and by hand, and only when files that reach the iPhone build changed (JVM-only tests do not).
+  On the simulator it tests `engine` and `data`, compiles `location`, and builds the app, which compiles `ui`.
+- No longer runs the shared tests a second time as Android host tests; they ran the same code on the same JVM.
+- Runs the KosherJava comparison in full nightly (when `develop` changed that day) and when zmanim code, its
+  tests or the library versions change; other runs compare a sample (`FORTYSEAH_ORACLE`).
+- Skips CI for changes only to `docs/` and Markdown files.
+- Times the speed tests in thread CPU time, so parallel tasks on the runner cannot fail them.

@@ -8,8 +8,6 @@ kotlin {
 
     android {
         namespace = "app.fortyseah.location"
-        // Run the common tests on the Android JVM too.
-        withHostTest {}
     }
 
     iosArm64()

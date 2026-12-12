@@ -8,8 +8,6 @@ kotlin {
 
     android {
         namespace = "app.fortyseah.engine"
-        // Run the common tests on the Android JVM too.
-        withHostTest {}
     }
 
     iosArm64()
@@ -31,4 +29,10 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
     }
+}
+
+// The KosherJava comparison runs in full when FORTYSEAH_ORACLE=full (CI nightly and on zmanim changes), and as a
+// sample otherwise. The value is a test input, so the build cache keeps the two results apart.
+tasks.withType<Test>().configureEach {
+    systemProperty("fortyseah.oracle", providers.environmentVariable("FORTYSEAH_ORACLE").getOrElse("sample"))
 }

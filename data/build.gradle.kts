@@ -10,8 +10,6 @@ kotlin {
 
     android {
         namespace = "app.fortyseah.data"
-        // Run the common tests on the Android JVM too.
-        withHostTest {}
     }
 
     iosArm64()
@@ -34,10 +32,6 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-        }
-        getByName("androidHostTest").dependencies {
-            // Host tests run on the JVM without Android's SQLite, so they use the JDBC driver.
-            implementation(libs.sqldelight.sqlite.driver)
         }
     }
 }
