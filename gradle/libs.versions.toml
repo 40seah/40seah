@@ -9,6 +9,11 @@ androidx-activity = "1.13.0"
 ktlint-gradle = "15.0.1"
 ktlint-cli = "1.8.0"
 licensee = "1.14.1"
+# Zmanim and the Hebrew calendar (Kotlin Multiplatform port of KosherJava, LGPL-2.1).
+kosherkotlin = "4.0.1"
+kotlinx-datetime = "0.8.0"
+# Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0010).
+kosherjava = "2.5.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
@@ -16,6 +21,9 @@ compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", v
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+kosherkotlin = { module = "io.github.kdroidfilter:kosherkotlin", version.ref = "kosherkotlin" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kosherjava = { module = "com.kosherjava:zmanim", version.ref = "kosherjava" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 [plugins]
