@@ -4,7 +4,7 @@ kotlin = "2.5.0"
 # Compose Multiplatform 1.13.0 was built with Kotlin 2.4.20 and supports newer Kotlin.
 compose-multiplatform = "1.13.0"
 # Highest AGP that Kotlin 2.5.0 is tested against (8.8.2 to 9.4.1).
-agp = "9.4.1" # keep in step with com.android.settings in settings.gradle.kts
+agp = "9.5.3" # keep in step with com.android.settings in settings.gradle.kts
 androidx-activity = "1.13.0"
 ktlint-gradle = "15.0.1"
 ktlint-cli = "1.8.0"

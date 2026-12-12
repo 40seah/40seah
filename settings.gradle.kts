@@ -17,7 +17,7 @@ pluginManagement {
 // The Android settings plugin sets SDK levels once for every Android module (app and shared libraries).
 // Its version must match `agp` in gradle/libs.versions.toml (settings scripts cannot read the catalog).
 plugins {
-    id("com.android.settings") version "9.4.1"
+    id("com.android.settings") version "9.5.3"
 }
 
 android {
