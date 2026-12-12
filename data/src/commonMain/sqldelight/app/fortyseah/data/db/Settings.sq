@@ -1,0 +1,23 @@
+-- One row per setting; one card in Settings edits one row. `value` is JSON.
+-- `scope` is 'shared' (the custom and its rule values: backed up, and synced between spouses after the MVP)
+-- or 'device' (notifications, discreet wording, Shabbos mode, app lock, role: never leave the phone).
+CREATE TABLE settings (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    hlc TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0
+);
+
+upsert:
+INSERT OR REPLACE INTO settings(key, value, scope, hlc, device_id, deleted) VALUES ?;
+
+byKey:
+SELECT * FROM settings WHERE key = ?;
+
+active:
+SELECT * FROM settings WHERE deleted = 0 ORDER BY key;
+
+everything:
+SELECT * FROM settings ORDER BY key;

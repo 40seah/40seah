@@ -1,0 +1,40 @@
+-- What the user recorded. Nothing calculated is stored: the engine works it out from these rows.
+-- Rows are never removed; deleting sets `deleted`, so a deletion can be undone and can sync.
+-- Times are Unix epoch milliseconds. `hlc` and `device_id` decide which version of a row wins when merging.
+CREATE TABLE entries (
+    id TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    effective_epoch INTEGER NOT NULL,
+    lat REAL NOT NULL,
+    lng REAL NOT NULL,
+    elevation_m REAL NOT NULL DEFAULT 0,
+    place_label TEXT,
+    tz_id TEXT NOT NULL,
+    created_epoch INTEGER NOT NULL,
+    updated_epoch INTEGER NOT NULL,
+    hlc TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    author_role TEXT NOT NULL,
+    payload TEXT NOT NULL DEFAULT '{}',
+    deleted INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX entries_by_time ON entries(deleted, effective_epoch);
+
+upsert:
+INSERT OR REPLACE INTO entries(
+    id, type, effective_epoch, lat, lng, elevation_m, place_label, tz_id,
+    created_epoch, updated_epoch, hlc, device_id, author_role, payload, deleted
+) VALUES ?;
+
+byId:
+SELECT * FROM entries WHERE id = ?;
+
+active:
+SELECT * FROM entries WHERE deleted = 0 ORDER BY effective_epoch, id;
+
+recentlyDeleted:
+SELECT * FROM entries WHERE deleted = 1 ORDER BY updated_epoch DESC, id;
+
+everything:
+SELECT * FROM entries ORDER BY id;

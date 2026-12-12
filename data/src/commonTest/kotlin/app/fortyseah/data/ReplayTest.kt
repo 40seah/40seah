@@ -1,0 +1,151 @@
+package app.fortyseah.data
+
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.ShailahOutcome
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+class ReplayTest {
+    private val clock = TestClock()
+
+    /** A store with every kind of change: add, edit, delete, restore, a shailah and its answer, settings. */
+    private fun busyStore(): LocalStore {
+        val store = freshStore(clock)
+        val e = store.entries
+        val sighting = e.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        clock.advance(10.seconds)
+        e.edit(sighting.id, at = at("2026-11-01T15:30:00Z"), note = "moved")
+        val hefsek = e.add(EntryType.HEFSEK, at("2026-11-05T20:00:00Z"), brooklyn)
+        val wrong = e.add(EntryType.MIKVAH, at("2026-11-06T23:00:00Z"), brooklyn)
+        clock.advance(1.minutes)
+        e.delete(wrong.id)
+        e.delete(hefsek.id)
+        e.restore(hefsek.id)
+        val shailah = e.add(EntryType.SHAILAH, at("2026-11-08T17:00:00Z"), jerusalem)
+        e.answerShailah(shailah.id, ShailahOutcome.NIDDAH)
+        e.answerShailah(shailah.id, ShailahOutcome.CONTINUE)
+        store.settings.saveHalachic(
+            Presets.custom().copy(separation = Presets.custom().separation.copy(minimumDaysBeforeHefsek = 4)),
+        )
+        store.settings.put("notifications.enabled", JsonPrimitive(false))
+        store.settings.put("discreet-wording", JsonPrimitive(true))
+        store.settings.remove("discreet-wording")
+        return store
+    }
+
+    private fun LocalStore.snapshot() = entries.allRecords() to settings.sharedRecords()
+
+    @Test
+    fun theChangeLogReplaysIntoAnEmptyDatabaseWithAnIdenticalResult() {
+        val source = busyStore()
+        val target = freshStore(TestClock(at("2020-01-01T00:00:00Z")))
+        target.changeLog.apply(source.changeLog.all())
+
+        assertEquals(source.snapshot(), target.snapshot())
+        assertEquals(source.entries.active(), target.entries.active())
+        assertEquals(source.entries.recentlyDeleted(), target.entries.recentlyDeleted())
+        assertEquals(source.entries.forEngine(), target.entries.forEngine())
+        assertEquals(source.settings.halachic(), target.settings.halachic())
+        assertEquals(
+            4,
+            target.settings
+                .halachic()
+                .separation.minimumDaysBeforeHefsek,
+        )
+        assertEquals(source.changeLog.all(), target.changeLog.all())
+    }
+
+    @Test
+    fun perPhoneSettingsNeverLeaveThePhone() {
+        val source = busyStore()
+        val target = freshStore()
+        target.changeLog.apply(source.changeLog.all())
+        assertEquals(JsonPrimitive(false), source.settings["notifications.enabled"])
+        assertNull(target.settings["notifications.enabled"])
+        source.changeLog.all().forEach { assertNotEquals("notifications.enabled", it.rowId) }
+    }
+
+    @Test
+    fun replayIsTheSameInAnyOrderAndTwice() {
+        val source = busyStore()
+        val records = source.changeLog.all()
+        val reversed = freshStore().apply { changeLog.apply(records.reversed()) }
+        val twice = freshStore().apply { repeat(2) { changeLog.apply(records) } }
+        assertEquals(source.snapshot(), reversed.snapshot())
+        assertEquals(source.snapshot(), twice.snapshot())
+        assertEquals(records.size, twice.changeLog.all().size)
+    }
+
+    @Test
+    fun twoPhonesConverge() {
+        val wifeClock = TestClock()
+        val wife = freshStore(wifeClock)
+        val e = wife.entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        // The second phone's clock is an hour behind, but it edits after seeing the first phone's change.
+        val otherClock = TestClock(wifeClock.now - 60.minutes)
+        val other = freshStore(otherClock)
+        other.changeLog.apply(wife.changeLog.all())
+        other.entries.edit(e.id, at = at("2026-11-01T17:00:00Z"))
+        wifeClock.advance(1.seconds)
+        wife.entries.add(EntryType.HEFSEK, at("2026-11-05T20:00:00Z"), brooklyn)
+
+        wife.changeLog.apply(other.changeLog.all())
+        other.changeLog.apply(wife.changeLog.all())
+        assertEquals(wife.snapshot(), other.snapshot())
+        // The later edit wins although its phone's clock was behind.
+        assertEquals(at("2026-11-01T17:00:00Z"), wife.entries.get(e.id)!!.at)
+    }
+
+    @Test
+    fun anOlderRecordDoesNotOverwriteANewerRow() {
+        val store = freshStore(clock)
+        val e = store.entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        val first = store.changeLog.all().single()
+        clock.advance(1.minutes)
+        store.entries.edit(e.id, at = at("2026-11-01T18:00:00Z"))
+        store.changeLog.apply(listOf(first))
+        assertEquals(at("2026-11-01T18:00:00Z"), store.entries.get(e.id)!!.at)
+    }
+
+    @Test
+    fun theClockMovesPastReplayedRecords() {
+        val source = busyStore()
+        val target = freshStore(TestClock(at("2020-01-01T00:00:00Z")))
+        target.changeLog.apply(source.changeLog.all())
+        val newest = source.changeLog.all().maxOf { it.hlc }
+        val added = target.entries.add(EntryType.BEDIKAH, at("2026-11-09T12:00:00Z"), brooklyn)
+        assertTrue(added.version.hlc > newest)
+    }
+
+    @Test
+    fun anotherDataFormatIsRefused() {
+        val source = busyStore()
+        val target = freshStore()
+        assertFailsWith<SyncFormatMismatchException> {
+            target.changeLog.apply(
+                source.changeLog.all(),
+                syncFormatVersion = 2,
+            )
+        }
+        assertEquals(0, target.changeLog.size())
+    }
+
+    @Test
+    fun aRecordWhoseRowDoesNotMatchIsRefusedAndNothingIsWritten() {
+        val source = busyStore()
+        val good = source.changeLog.all()
+        val bad = good.first().copy(rowId = "someone-else")
+        val target = freshStore()
+        assertFailsWith<IllegalStateException> { target.changeLog.apply(good.drop(1) + bad) }
+        assertEquals(0, target.changeLog.size())
+        assertEquals(emptyList(), target.entries.active())
+    }
+}

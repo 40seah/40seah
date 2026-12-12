@@ -1,0 +1,153 @@
+package app.fortyseah.data
+
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.ShailahOutcome
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+
+class EntryRepositoryTest {
+    private val clock = TestClock()
+    private val store = freshStore(clock)
+    private val entries = store.entries
+
+    @Test
+    fun addsAnEntryWithEveryColumn() {
+        val e = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), jerusalem, note = "after shul")
+        val read = entries.get(e.id)!!
+        assertEquals(e, read)
+        assertEquals(EntryType.SIGHTING, read.type)
+        assertEquals(jerusalem, read.place)
+        assertEquals("Asia/Jerusalem", read.place.tzId)
+        assertEquals("after shul", read.note)
+        assertEquals(clock.now, read.createdAt)
+        assertEquals(store.deviceId, read.version.deviceId)
+        assertEquals(AuthorRole.WIFE, read.authorRole)
+        assertEquals(36, e.id.length)
+    }
+
+    @Test
+    fun everyWriteAppendsOneRecordWithTheRowAfterIt() {
+        val e = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        clock.advance(1.minutes)
+        val edited = entries.edit(e.id, at = at("2026-11-30T16:00:00Z"))
+        entries.delete(e.id)
+        entries.restore(e.id)
+        val log = store.changeLog.all()
+        assertEquals(4, log.size)
+        assertTrue(log.zipWithNext().all { (a, b) -> a.hlc < b.hlc })
+        assertEquals(edited.version.hlc, log[1].hlc)
+        val row = recordJson.decodeFromString(EntryRecord.serializer(), log[1].contents)
+        assertEquals(at("2026-11-30T16:00:00Z").toEpochMilliseconds(), row.effectiveEpoch)
+        assertEquals(ChangeRecord.ENTRIES, log[1].table)
+        assertEquals(e.id, log[1].rowId)
+    }
+
+    @Test
+    fun editOverwritesInPlaceAndKeepsCreationTime() {
+        val e = entries.add(EntryType.HEFSEK, at("2026-12-04T20:00:00Z"), brooklyn)
+        clock.advance(5.minutes)
+        val edited = entries.edit(e.id, at = at("2026-12-04T20:30:00Z"), place = jerusalem)
+        assertEquals(e.createdAt, edited.createdAt)
+        assertEquals(clock.now, edited.updatedAt)
+        assertTrue(edited.version > e.version)
+        assertEquals(listOf(edited), entries.active())
+    }
+
+    @Test
+    fun anEditThatChangesNothingLogsNothing() {
+        val e = entries.add(EntryType.MIKVAH, at("2026-12-10T23:00:00Z"), brooklyn)
+        assertEquals(e, entries.edit(e.id, at = e.at))
+        assertEquals(1, store.changeLog.size())
+    }
+
+    @Test
+    fun deleteMovesToRecentlyDeletedAndRestoreBringsItBack() {
+        val a = entries.add(EntryType.SIGHTING, at("2026-11-01T15:00:00Z"), brooklyn)
+        val b = entries.add(EntryType.BEDIKAH, at("2026-11-02T15:00:00Z"), brooklyn)
+        clock.advance(1.minutes)
+        entries.delete(a.id)
+        clock.advance(1.minutes)
+        entries.delete(b.id)
+        assertEquals(emptyList(), entries.active())
+        assertEquals(listOf(b.id, a.id), entries.recentlyDeleted().map { it.id })
+        assertEquals(emptyList(), entries.forEngine())
+
+        entries.restore(a.id)
+        assertEquals(listOf(a.id), entries.active().map { it.id })
+        assertEquals(listOf(b.id), entries.recentlyDeleted().map { it.id })
+    }
+
+    @Test
+    fun missingEntriesAndDuplicateIdsAreRefused() {
+        assertFailsWith<IllegalArgumentException> { entries.delete("nope") }
+        val e = entries.add(EntryType.SIGHTING, at("2026-11-01T15:00:00Z"), brooklyn)
+        assertFailsWith<IllegalArgumentException> { entries.add(EntryType.SIGHTING, e.at, brooklyn, id = e.id) }
+        assertEquals(1, store.changeLog.size())
+    }
+
+    @Test
+    fun shailahStartsPendingAndKeepsItsAnswer() {
+        val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, note = "bedikah day 2")
+        assertNull(s.shailahOutcome)
+        assertEquals(ShailahOutcome.PENDING, s.toEngineEntry().shailahOutcome)
+
+        val answered = entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
+        assertEquals(ShailahOutcome.NIDDAH, entries.get(s.id)!!.shailahOutcome)
+        assertEquals("bedikah day 2", answered.note)
+        assertEquals(ShailahOutcome.NIDDAH, entries.forEngine().single().outcome)
+
+        entries.answerShailah(s.id, ShailahOutcome.CONTINUE)
+        assertEquals(ShailahOutcome.CONTINUE, entries.get(s.id)!!.shailahOutcome)
+
+        entries.answerShailah(s.id, null)
+        assertNull(entries.get(s.id)!!.shailahOutcome)
+        assertEquals(4, store.changeLog.size())
+    }
+
+    @Test
+    fun onlyAShailahTakesAnAnswer() {
+        val e = entries.add(EntryType.SIGHTING, at("2026-12-06T18:00:00Z"), brooklyn)
+        assertFailsWith<IllegalArgumentException> { entries.answerShailah(e.id, ShailahOutcome.NIDDAH) }
+    }
+
+    @Test
+    fun changingAShailahToAnotherTypeDropsItsAnswer() {
+        val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn)
+        entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
+        val changed = entries.edit(s.id, type = EntryType.SIGHTING)
+        assertNull(changed.shailahOutcome)
+    }
+
+    @Test
+    fun notesCanBeCleared() {
+        val e = entries.add(EntryType.SIGHTING, at("2026-12-06T18:00:00Z"), brooklyn, note = "x")
+        assertNull(entries.edit(e.id, clearNote = true).note)
+    }
+
+    @Test
+    fun theEngineSeesTheStoredHistory() {
+        entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        entries.add(EntryType.HEFSEK, at("2026-11-05T20:00:00Z"), brooklyn)
+        val stray = entries.add(EntryType.SIGHTING, at("2026-11-07T16:00:00Z"), brooklyn)
+        entries.delete(stray.id)
+        val settings = store.settings.halachic()
+        val now = at("2026-11-08T12:00:00Z")
+        val fromStore = Engine.status(entries.forEngine(), settings, brooklyn, now)
+        val direct =
+            Engine.status(
+                entries.active().map { it.toEngineEntry() },
+                Presets.standardAshkenazi,
+                brooklyn,
+                now,
+            )
+        assertEquals(direct, fromStore)
+        assertNotEquals(Engine.status(emptyList(), settings, brooklyn, now), fromStore)
+    }
+}

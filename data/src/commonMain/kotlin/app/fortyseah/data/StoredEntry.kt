@@ -1,0 +1,109 @@
+package app.fortyseah.data
+
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.time.Instant
+
+/** Who made a change. The husband view and its permissions read this after the MVP. */
+enum class AuthorRole(
+    val key: String,
+) {
+    WIFE("wife"),
+    HUSBAND("husband"),
+    ;
+
+    companion object {
+        fun of(key: String): AuthorRole =
+            entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown role: $key")
+    }
+}
+
+/**
+ * One row of the entries table, typed. [payload] holds type-specific extras without a schema change: today the
+ * shailah's answer and an optional note. Keys it does not know are kept as they are.
+ */
+data class StoredEntry(
+    val id: String,
+    val type: EntryType,
+    val at: Instant,
+    val place: Place,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+    val version: Version,
+    val authorRole: AuthorRole,
+    val payload: JsonObject = JsonObject(emptyMap()),
+    val deleted: Boolean = false,
+) {
+    /** A note the user typed, if any. */
+    val note: String? get() = payload[NOTE]?.jsonPrimitive?.contentOrNull
+
+    /** A shailah's answer; null for other types and for a shailah still pending. */
+    val shailahOutcome: ShailahOutcome?
+        get() =
+            payload[OUTCOME]?.jsonPrimitive?.contentOrNull?.let { key ->
+                ShailahOutcome.entries.first { it.key == key }
+            }
+
+    /** The entry as the engine sees it. */
+    fun toEngineEntry(): Entry =
+        Entry(id = id, type = type, at = at, place = place, deleted = deleted, outcome = shailahOutcome)
+
+    internal fun toRecord(): EntryRecord =
+        EntryRecord(
+            id = id,
+            type = type.key,
+            effectiveEpoch = at.toEpochMilliseconds(),
+            lat = place.latitude,
+            lng = place.longitude,
+            elevationM = place.elevationMeters,
+            placeLabel = place.label,
+            tzId = place.tzId,
+            createdEpoch = createdAt.toEpochMilliseconds(),
+            updatedEpoch = updatedAt.toEpochMilliseconds(),
+            hlc = version.hlc.encode(),
+            deviceId = version.deviceId,
+            authorRole = authorRole.key,
+            payload = payload,
+            deleted = deleted,
+        )
+
+    companion object {
+        internal const val NOTE = "note"
+        internal const val OUTCOME = "outcome"
+
+        internal fun fromRecord(r: EntryRecord): StoredEntry =
+            StoredEntry(
+                id = r.id,
+                type = entryTypeOf(r.type),
+                at = Instant.fromEpochMilliseconds(r.effectiveEpoch),
+                place = Place(r.lat, r.lng, r.tzId, r.elevationM, r.placeLabel),
+                createdAt = Instant.fromEpochMilliseconds(r.createdEpoch),
+                updatedAt = Instant.fromEpochMilliseconds(r.updatedEpoch),
+                version = Version(Hlc.parse(r.hlc), r.deviceId),
+                authorRole = AuthorRole.of(r.authorRole),
+                payload = r.payload,
+                deleted = r.deleted,
+            )
+
+        internal fun payloadWith(
+            payload: JsonObject,
+            key: String,
+            value: String?,
+        ): JsonObject = JsonObject(if (value == null) payload - key else payload + (key to JsonPrimitive(value)))
+    }
+}
+
+/** Stored names never change meaning once released. */
+val EntryType.key: String get() = name.lowercase()
+
+/** Stored names of a shailah's answer. */
+val ShailahOutcome.key: String get() = name.lowercase()
+
+internal fun entryTypeOf(key: String): EntryType =
+    EntryType.entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown entry type: $key")

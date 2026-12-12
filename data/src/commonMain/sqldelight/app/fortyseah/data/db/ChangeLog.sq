@@ -1,0 +1,24 @@
+-- Every change to an entry or a shared setting appends one record here, in the same transaction as the change.
+-- `contents` is the whole row after the change, as JSON. Backup, restore, spouse sync and moving phones copy
+-- these records and replay them. A record is never edited, and the same change is never logged twice.
+CREATE TABLE change_log (
+    seq INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    table_name TEXT NOT NULL,
+    row_id TEXT NOT NULL,
+    hlc TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    contents TEXT NOT NULL,
+    UNIQUE (table_name, row_id, hlc, device_id)
+);
+
+append:
+INSERT OR IGNORE INTO change_log(table_name, row_id, hlc, device_id, contents) VALUES (?, ?, ?, ?, ?);
+
+all:
+SELECT * FROM change_log ORDER BY seq;
+
+since:
+SELECT * FROM change_log WHERE seq > ? ORDER BY seq;
+
+count:
+SELECT count(*) FROM change_log;
