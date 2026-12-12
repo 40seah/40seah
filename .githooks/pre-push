@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs the fast checks before a push, so a style slip or a failing test never costs a CI run.
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# Skip it for one push:       git push --no-verify
+# A push that only deletes branches, or that changes only docs, has nothing to check.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+needed=false
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue
+    if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        base=$(git merge-base "$local_sha" origin/develop 2>/dev/null || true)
+    else
+        base=$remote_sha
+    fi
+    if [ -z "$base" ] || git diff --name-only "$base" "$local_sha" | grep -qvE '^docs/|\.md$'; then
+        needed=true
+    fi
+done
+[ "$needed" = true ] || exit 0
+echo "pre-push: ./gradlew quick (skip once with git push --no-verify)"
+exec ./gradlew quick --quiet

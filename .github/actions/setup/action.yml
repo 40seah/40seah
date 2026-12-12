@@ -1,0 +1,37 @@
+name: Set up the build
+description: Java, a checked Gradle wrapper, and caches that every branch can read and write.
+
+# Why not gradle/actions/setup-gradle: its open-source ("basic") cache only restores on an exact match of the build
+# files' hash and only saves on the default branch, so in practice every run started cold and downloaded Gradle,
+# every library and Kotlin/Native again. These two caches fall back to the newest earlier one instead.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: "21"
+    # Checks that gradle-wrapper.jar is an official Gradle release.
+    - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+    # Downloads: the Gradle distribution, plugins and libraries, and the Kotlin/Native compiler. Saved again only
+    # when a version changes; until then the newest earlier cache is restored and the build downloads the difference.
+    - name: Restore downloads
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+          ~/.konan
+        key: downloads-${{ runner.os }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'settings.gradle.kts') }}
+        restore-keys: |
+          downloads-${{ runner.os }}-${{ github.job }}-
+          downloads-${{ runner.os }}-
+    # Build outputs (Gradle's build cache, moved here by gradle/ci.init.gradle.kts): compiled modules, lint and test
+    # results. A module whose inputs did not change is not compiled or tested again. Small, so saved every run.
+    - name: Restore build outputs
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.gradle/ci-build-cache
+        key: build-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+        restore-keys: |
+          build-${{ runner.os }}-${{ github.job }}-

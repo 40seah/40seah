@@ -36,6 +36,8 @@ android {
     lint {
         warningsAsErrors = false
         abortOnError = true
+        // `check` already runs lint on the debug build; a second pass inside the release build finds nothing new.
+        checkReleaseBuilds = false
     }
 }
 

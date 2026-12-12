@@ -16,10 +16,32 @@ so the bar for privacy and correctness is high.
 
 1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
    except releases.
-2. Run `./gradlew check` before pushing. It runs the unit tests, Android lint, ktlint and the dependency license
-   check. `./gradlew ktlintFormat` fixes most style problems.
-3. CI runs the same checks on Linux and builds the iOS side on macOS. Both must pass.
+2. Turn on the pre-push hook once per clone: `git config core.hooksPath .githooks`. Before each push it runs
+   `./gradlew quick`: ktlint and every test that runs on the JVM (the engine, storage, place lookup and shared
+   screens). With a warm Gradle daemon that takes seconds, and only for the modules you changed.
+   `./gradlew ktlintFormat` fixes most style problems. `./gradlew check` adds Android lint and the license
+   check.
+3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
+   of work in one push: every push to a branch starts a run and cancels the one before it.
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
+
+## What runs where
+
+| Check | Before a push (`quick`) | CI, every push | CI, merges to develop and nightly |
+| --- | --- | --- | --- |
+| ktlint | yes | yes | yes |
+| JVM tests (engine, data, location, ui, city list tool) | yes | yes | yes |
+| KosherJava comparison | sample | sample, full when zmanim code changes | full nightly |
+| Database migration check | yes | yes | yes |
+| Android lint, license check | | yes | yes |
+| Debug app build, iOS code compiles | | yes | yes |
+| Release build with R8 | | | yes |
+| iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code changes | yes |
+
+CI keeps two caches that every branch reads and writes: downloads (Gradle, libraries, Kotlin/Native) and Gradle's
+build cache. A module whose inputs did not change is not compiled, linted or tested again, so a run costs about
+what the change touches. Each run lists its slowest tasks and tests in the job summary; if a test shows up there
+for no good reason, make it faster or move it to the nightly run.
 
 ## Privacy and security rules
 
