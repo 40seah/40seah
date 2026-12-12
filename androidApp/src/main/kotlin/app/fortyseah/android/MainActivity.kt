@@ -21,10 +21,11 @@ class MainActivity : ComponentActivity() {
         platform = AndroidPlatform(this) { model.currentPlace = it }
         app.platform = platform
 
-        // Back closes an open entry without saving, like its Cancel button.
+        // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
+        // button), a setting card, another city on the Zmanim tab, or a first-run step.
         val back =
             object : OnBackPressedCallback(false) {
-                override fun handleOnBackPressed() = model.cancel()
+                override fun handleOnBackPressed() = model.back()
             }
         onBackPressedDispatcher.addCallback(this, back)
 

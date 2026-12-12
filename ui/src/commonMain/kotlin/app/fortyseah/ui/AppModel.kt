@@ -7,14 +7,22 @@ import androidx.compose.runtime.setValue
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.place.PlaceMatch
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.KosherZmanim
+import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.DayCounts
@@ -22,13 +30,18 @@ import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.MonthKey
 import app.fortyseah.ui.model.OnahDetail
+import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.PastPeriods
+import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.dayCounts
 import app.fortyseah.ui.model.gridRange
 import app.fortyseah.ui.model.monthGrid
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.todayView
+import app.fortyseah.ui.model.zmanimRows
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -38,11 +51,21 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -59,7 +82,80 @@ interface Platform {
 
     /** Whether [requestLocation] can do anything on this phone. */
     val canRequestLocation: Boolean get() = false
+
+    /**
+     * Place names and search through [lookup]: the offline city list, or the phone's own lookup when chosen.
+     * Null when neither is available yet.
+     */
+    suspend fun locationService(lookup: PlaceLookup): LocationService? = null
+
+    /** The phone's own place lookup, "Google" or "Apple", or null where there is none. A name, not translated. */
+    val phoneLookupName: String? get() = null
+
+    /** Whether the offline city list is on the phone. */
+    suspend fun hasPlaceList(): Boolean = false
+
+    /** Downloads the offline city list and checks it against the hash built into the app. */
+    suspend fun downloadPlaceList(): PlaceListResult = PlaceListResult.FAILED
+
+    /** Whether the app's language can be chosen apart from the phone's. */
+    val canChooseLanguage: Boolean get() = false
+
+    /** The app's chosen language ("en", "he" or "yi"), or null to follow the phone. */
+    val language: String? get() = null
+
+    /** Switches the app's language; null follows the phone again. The screens are recreated. */
+    fun chooseLanguage(tag: String?) {}
 }
+
+/** How a download of the offline city list ended. */
+enum class PlaceListResult {
+    DONE,
+    NO_CONNECTION,
+
+    /** The file did not pass its check and was deleted. */
+    REJECTED,
+    FAILED,
+}
+
+/** The setting cards, each opened over Settings (or as a first-run step). */
+enum class CardKind {
+    LANGUAGE,
+    CUSTOM,
+    RULE,
+    HOME,
+    PLACE_LOOKUP,
+    PAST_PERIODS,
+    AUTO_SAVE,
+
+    /** Another city for the Zmanim tab: a search, not a setting. */
+    ZMANIM_CITY,
+}
+
+/** An open card; [rule] names the rule for [CardKind.RULE]. */
+data class Card(
+    val kind: CardKind,
+    val rule: String? = null,
+)
+
+/** The first-run steps, in order. */
+enum class SetupStep {
+    LANGUAGE,
+    PLACES,
+    HOME,
+    PAST_PERIODS,
+    READY,
+}
+
+/** One day on the Zmanim tab. */
+data class ZmanimDay(
+    val date: LocalDate,
+    val hebrewDate: HebrewDate,
+    val calendarDay: CalendarDay,
+    val rows: List<ZmanRow>,
+    val place: Place,
+    val nightfall: TwilightRule,
+)
 
 /** The Today screen's content for one moment. */
 data class TodayState(
@@ -134,14 +230,205 @@ class AppModel(
     var justSaved: JustSaved? by mutableStateOf(null)
         private set
 
-    /** An entry screen or the shailah answer is open over the tabs. */
-    val hasOverlay: Boolean get() = draft != null || answering != null
+    /** Open setting cards, the top one last. */
+    var cards: List<Card> by mutableStateOf(emptyList())
+        private set
+
+    /** Another city chosen on the Zmanim tab; null shows the usual place. */
+    var zmanimPlace: Place? by mutableStateOf(null)
+
+    /** The first-run step on screen, or null once setup is done. */
+    var setup: SetupStep? by mutableStateOf(null)
+        private set
+
+    init {
+        if (store.settings[SETUP_DONE_KEY] == null) {
+            if (store.entries.active().isEmpty()) {
+                setup = SetupStep.entries.first { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
+            } else {
+                store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
+            }
+        }
+    }
+
+    /** Something is open over the tabs that Back closes: an entry, the shailah answer or a card. */
+    val hasOverlay: Boolean
+        get() =
+            draft != null || answering != null || cards.isNotEmpty() || zmanimPlace != null ||
+                (setup != null && setup != firstStep())
+
+    /** The phone's Back: closes the top thing open, one at a time. */
+    fun back() {
+        when {
+            draft != null || answering != null -> cancel()
+            cards.isNotEmpty() -> cards = cards.dropLast(1)
+            zmanimPlace != null -> zmanimPlace = null
+            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
+        }
+    }
+
+    fun open(card: Card) {
+        cards = cards + card
+    }
+
+    fun closeCard() {
+        cards = cards.dropLast(1)
+    }
+
+    private fun steps(): List<SetupStep> =
+        SetupStep.entries.filter { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
+
+    private fun firstStep(): SetupStep = steps().first()
+
+    /** The next first-run step; after Ready, setup is done and Today opens. */
+    fun nextStep() {
+        val step = setup ?: return
+        val next = steps().getOrNull(steps().indexOf(step) + 1)
+        if (next == null) {
+            store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
+            revision++
+        }
+        setup = next
+    }
+
+    /** Opens a first-run step from the Ready summary. */
+    fun goToStep(step: SetupStep) {
+        if (setup != null) setup = step
+    }
+
+    // Settings
+
+    /** The halachic settings in use. */
+    fun halachic(): HalachicSettings = store.settings.halachic()
+
+    /** Picks a preset. Custom starts from the values last saved for it, or Standard Ashkenazi's. */
+    fun choosePreset(id: PresetId) {
+        if (id == PresetId.CUSTOM) {
+            val stored = SettingsCodec.decode(storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
+            store.settings.saveHalachic(stored)
+        } else {
+            store.settings.put(SettingsCodec.PRESET, JsonPrimitive(id.key))
+        }
+        revision++
+    }
+
+    private fun storedRules(): Map<String, String> =
+        SettingsCodec.names
+            .mapNotNull { key ->
+                store.settings[key]
+                    ?.jsonPrimitive
+                    ?.contentOrNull
+                    ?.let { key to it }
+            }.toMap()
+
+    /** Sets one rule of Custom. False when the value is refused, for example out of range. */
+    fun setRule(
+        key: String,
+        value: String,
+    ): Boolean {
+        val changed = RuleCards.change(halachic(), key, value) ?: return false
+        store.settings.saveHalachic(changed)
+        revision++
+        return true
+    }
+
+    /** The auto-save countdown in whole seconds, 0 for off. */
+    fun autoSaveSeconds(): Int =
+        store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
+            ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
+
+    fun setAutoSaveSeconds(seconds: Int) {
+        store.settings.put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
+        revision++
+    }
+
+    /** The home location, used when the phone's location is not known. */
+    fun homePlace(): Place? = store.settings[HOME_KEY]?.let { decodePlace(it) }
+
+    fun setHomePlace(place: Place?) {
+        if (place == null) store.settings.remove(HOME_KEY) else store.settings.put(HOME_KEY, encodePlace(place))
+        revision++
+    }
+
+    fun placeLookup(): PlaceLookup =
+        PlaceLookup.of(store.settings[PlaceLookup.SETTING_KEY]?.jsonPrimitive?.contentOrNull)
+
+    fun setPlaceLookup(lookup: PlaceLookup) {
+        store.settings.put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
+        revision++
+    }
+
+    /** The city list arrived: place names and searches may change. */
+    fun placesChanged() {
+        revision++
+    }
+
+    /** Places matching [query] through the chosen lookup; empty when there is nothing to search with. */
+    suspend fun search(query: String): List<PlaceMatch> {
+        if (query.isBlank()) return emptyList()
+        return platform.locationService(placeLookup())?.search(query.trim()).orEmpty()
+    }
+
+    /** Whether a search can run: the city list is on the phone, or the phone's lookup is chosen. */
+    suspend fun canSearch(): Boolean = platform.locationService(placeLookup()) != null
+
+    /**
+     * Saves past periods as sightings. With [wentToMikvah], the latest one also gets a hefsek on its earliest day
+     * and a mikvah on its mikvah night, so the app starts out permitted; otherwise it starts out separated.
+     * Returns false with no place to work out times for.
+     */
+    fun savePastPeriods(
+        periods: List<PastPeriod>,
+        wentToMikvah: Boolean,
+    ): Boolean {
+        val place = place() ?: return false
+        if (periods.isEmpty()) return true
+        val settings = halachic()
+        val halachicClock = HalachicClock(settings.time)
+        val now = clock.now()
+        val times =
+            periods.map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }.filter { it < now }
+        times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
+        val latest = times.maxOrNull()
+        if (wentToMikvah && latest != null) {
+            val after = Engine.status(store.entries.forEngine(), settings, place, latest + 1.minutes).next
+            if (after is NextEntry.Hefsek) {
+                val hefsek = minOf(after.earliestDeadline - 30.minutes, now - 2.minutes)
+                store.entries.add(EntryType.HEFSEK, hefsek, place)
+                val mikvah = Engine.status(store.entries.forEngine(), settings, place, hefsek + 1.minutes).next
+                if (mikvah is NextEntry.Mikvah) {
+                    store.entries.add(EntryType.MIKVAH, minOf(mikvah.night + 30.minutes, now - 1.minutes), place)
+                }
+            }
+        }
+        revision++
+        return true
+    }
+
+    /** The number of sightings stored, for the Ready summary. */
+    fun sightingCount(): Int = store.entries.active().count { it.type == EntryType.SIGHTING }
+
+    /** The Zmanim tab for [date] at [place]. */
+    fun zmanim(
+        date: LocalDate,
+        place: Place,
+        full: Boolean,
+    ): ZmanimDay {
+        val settings = halachic()
+        val zmanim = KosherZmanim(settings.time)
+        val clock = HalachicClock(settings.time)
+        val israel = clock.inIsrael(place)
+        val today = zmanim.calendarDay(date, israel)
+        val tomorrow = zmanim.calendarDay(date.plus(DatePeriod(days = 1)), israel)
+        val rows = zmanimRows(zmanim.day(date, place), today, tomorrow, full)
+        return ZmanimDay(date, today.hebrewDate, today, rows, place, settings.time.nightfall)
+    }
 
     fun now(): Instant = clock.now()
 
-    /** Where times are worked out for: the current place, or else the place of the latest entry. */
+    /** Where times are worked out for: the current place, else the home location, else the latest entry's. */
     fun place(): Place? =
-        currentPlace ?: store.entries
+        currentPlace ?: homePlace() ?: store.entries
             .active()
             .maxByOrNull { it.at }
             ?.place
@@ -367,6 +654,34 @@ class AppModel(
     }
 
     private companion object {
+        const val SETUP_DONE_KEY = "setup-done"
+        const val HOME_KEY = "home-place"
+
+        fun encodePlace(place: Place): JsonObject =
+            buildJsonObject {
+                put("lat", place.latitude)
+                put("lng", place.longitude)
+                put("tz", place.tzId)
+                put("elevation", place.elevationMeters)
+                place.label?.let { put("label", it) }
+            }
+
+        fun decodePlace(json: JsonElement): Place? =
+            try {
+                val o = json.jsonObject
+                Place(
+                    o.getValue("lat").jsonPrimitive.double,
+                    o.getValue("lng").jsonPrimitive.double,
+                    o.getValue("tz").jsonPrimitive.content,
+                    o["elevation"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                    o["label"]?.jsonPrimitive?.contentOrNull,
+                )
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: NoSuchElementException) {
+                null
+            }
+
         /** Far enough back to find the latest onah, which is at most about a month and a half before today. */
         const val LOOK_BACK_DAYS = 45
         val UNDO_SECONDS = 10.seconds

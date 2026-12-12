@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,11 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -40,13 +39,15 @@ import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahScreen
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.tab_coming
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.SettingsScreen
+import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.TodayScreen
+import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -89,10 +90,18 @@ private fun Screens(
 
     var selected by rememberSaveable { mutableStateOf(Tab.Today) }
     var day by remember { mutableStateOf<LocalDate?>(null) }
+    var zmanimOffset by rememberSaveable { mutableIntStateOf(0) }
+    var zmanimFull by rememberSaveable { mutableStateOf(false) }
 
     val draft = model.draft
     val answering = model.answering
+    val setup = model.setup
+    val card = model.cards.lastOrNull()
     when {
+        setup != null -> {
+            FirstRun(setup, model, platform)
+        }
+
         draft != null -> {
             EntryScreen(
                 draft = draft,
@@ -111,6 +120,10 @@ private fun Screens(
                 onSave = model::answer,
                 onCancel = model::cancel,
             )
+        }
+
+        card != null -> {
+            SettingCard(card, model, platform)
         }
 
         else -> {
@@ -182,14 +195,43 @@ private fun Screens(
                         }
                     }
 
-                    else -> {
-                        Box(modifier, contentAlignment = Alignment.Center) {
-                            Text(
-                                stringResource(Res.string.tab_coming),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = color(p.textMuted),
+                    Tab.Zmanim -> {
+                        val place = model.zmanimPlace ?: remember(model.revision, model.currentPlace) { model.place() }
+                        if (place == null) {
+                            TodayScreen(
+                                null,
+                                model::press,
+                                platform.canRequestLocation,
+                                platform::requestLocation,
+                                null,
+                                {},
+                                modifier,
+                            )
+                        } else {
+                            val today = now.toLocalDateTime(place.timeZone).date
+                            val date = today.plus(DatePeriod(days = zmanimOffset))
+                            val zmanim =
+                                remember(date, place, zmanimFull, model.revision) {
+                                    model.zmanim(date, place, zmanimFull)
+                                }
+                            ZmanimScreen(
+                                day = zmanim,
+                                now = now,
+                                isToday = zmanimOffset == 0,
+                                full = zmanimFull,
+                                otherCity = model.zmanimPlace != null,
+                                onMove = { zmanimOffset += it },
+                                onToday = { zmanimOffset = 0 },
+                                onToggleFull = { zmanimFull = !zmanimFull },
+                                onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
+                                onBackHere = { model.zmanimPlace = null },
+                                modifier = modifier,
                             )
                         }
+                    }
+
+                    Tab.Settings -> {
+                        SettingsScreen(model, platform, modifier)
                     }
                 }
             }

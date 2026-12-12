@@ -1,0 +1,444 @@
+package app.fortyseah.ui.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Card
+import app.fortyseah.ui.CardKind
+import app.fortyseah.ui.PlaceListResult
+import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.RuleCards
+import app.fortyseah.ui.model.RuleGroup
+import app.fortyseah.ui.model.RuleKind
+import app.fortyseah.ui.model.TwilightValue
+import app.fortyseah.ui.place.PlaceSearch
+import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.auto_save_explain
+import app.fortyseah.ui.res.auto_save_off
+import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.custom_locked
+import app.fortyseah.ui.res.group_separation
+import app.fortyseah.ui.res.group_times
+import app.fortyseah.ui.res.group_vestos
+import app.fortyseah.ui.res.home_explain
+import app.fortyseah.ui.res.home_none
+import app.fortyseah.ui.res.home_remove
+import app.fortyseah.ui.res.lang_en
+import app.fortyseah.ui.res.lang_he
+import app.fortyseah.ui.res.lang_yi
+import app.fortyseah.ui.res.language_system
+import app.fortyseah.ui.res.lookup_offline
+import app.fortyseah.ui.res.lookup_offline_note
+import app.fortyseah.ui.res.lookup_phone_note
+import app.fortyseah.ui.res.past_count
+import app.fortyseah.ui.res.places_download
+import app.fortyseah.ui.res.places_downloading
+import app.fortyseah.ui.res.places_failed
+import app.fortyseah.ui.res.places_no_connection
+import app.fortyseah.ui.res.places_ready
+import app.fortyseah.ui.res.places_rejected
+import app.fortyseah.ui.res.places_size
+import app.fortyseah.ui.res.places_try_again
+import app.fortyseah.ui.res.preset_custom
+import app.fortyseah.ui.res.preset_standard
+import app.fortyseah.ui.res.rule_invalid
+import app.fortyseah.ui.res.settings_auto_save
+import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_home
+import app.fortyseah.ui.res.settings_language
+import app.fortyseah.ui.res.settings_later
+import app.fortyseah.ui.res.settings_past_periods
+import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.tab_settings
+import app.fortyseah.ui.res.twilight_degrees
+import app.fortyseah.ui.res.twilight_minutes
+import app.fortyseah.ui.res.zmanim_other_city
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.color
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+/** The Settings tab: one row per setting, each opening its own card. */
+@Composable
+fun SettingsScreen(
+    model: AppModel,
+    platform: Platform,
+    modifier: Modifier = Modifier,
+) {
+    val p = LocalPalette.current
+    val revision = model.revision
+    val settings = remember(revision) { model.halachic() }
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Text(
+            stringResource(Res.string.tab_settings),
+            style = MaterialTheme.typography.titleLarge,
+            color = color(p.text),
+            modifier = Modifier.padding(vertical = 16.dp).semantics { heading() },
+        )
+        if (platform.canChooseLanguage) {
+            SettingRow(stringResource(Res.string.settings_language), languageName(platform.language)) {
+                model.open(Card(CardKind.LANGUAGE))
+            }
+        }
+        SettingRow(stringResource(Res.string.settings_custom), presetName(settings.preset)) {
+            model.open(Card(CardKind.CUSTOM))
+        }
+        SettingRow(
+            stringResource(Res.string.settings_home),
+            remember(revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
+        ) { model.open(Card(CardKind.HOME)) }
+        SettingRow(stringResource(Res.string.settings_place_lookup), lookupName(model.placeLookup(), platform)) {
+            model.open(Card(CardKind.PLACE_LOOKUP))
+        }
+        SettingRow(
+            stringResource(Res.string.settings_past_periods),
+            stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
+        ) { model.open(Card(CardKind.PAST_PERIODS)) }
+        SettingRow(stringResource(Res.string.settings_auto_save), autoSaveText(model.autoSaveSeconds())) {
+            model.open(Card(CardKind.AUTO_SAVE))
+        }
+        Note(stringResource(Res.string.settings_later), Modifier.padding(vertical = 16.dp))
+    }
+}
+
+/** The card on top, drawn over the tabs. */
+@Composable
+fun SettingCard(
+    card: Card,
+    model: AppModel,
+    platform: Platform,
+) {
+    val back = model::closeCard
+    when (card.kind) {
+        CardKind.LANGUAGE -> {
+            CardPage(stringResource(Res.string.settings_language), back) { LanguageChoices(platform) }
+        }
+
+        CardKind.CUSTOM -> {
+            CardPage(stringResource(Res.string.settings_custom), back) { CustomCard(model) }
+        }
+
+        CardKind.RULE -> {
+            val key = card.rule ?: return
+            CardPage(stringResource(ruleTitle(key)), back) { RuleEditor(model, key) }
+        }
+
+        CardKind.HOME -> {
+            CardPage(stringResource(Res.string.settings_home), back) { HomeChoices(model, platform, onDone = back) }
+        }
+
+        CardKind.PLACE_LOOKUP -> {
+            CardPage(stringResource(Res.string.settings_place_lookup), back) { PlaceLookupChoices(model, platform) }
+        }
+
+        CardKind.PAST_PERIODS -> {
+            PastPeriodsCard(model, onBack = back, onDone = back)
+        }
+
+        CardKind.AUTO_SAVE -> {
+            CardPage(stringResource(Res.string.settings_auto_save), back) { AutoSaveChoices(model) }
+        }
+
+        CardKind.ZMANIM_CITY -> {
+            CardPage(stringResource(Res.string.zmanim_other_city), back) {
+                PlaceSearch(
+                    search = model::search,
+                    canSearch = model::canSearch,
+                    currentPlace = null,
+                    canRequestLocation = false,
+                    onRequestLocation = {},
+                    onPick = {
+                        model.zmanimPlace = it
+                        back()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun languageName(tag: String?): String =
+    stringResource(
+        when (tag) {
+            "en" -> Res.string.lang_en
+            "he" -> Res.string.lang_he
+            "yi" -> Res.string.lang_yi
+            else -> Res.string.language_system
+        },
+    )
+
+@Composable
+fun presetName(preset: PresetId): String =
+    stringResource(if (preset == PresetId.CUSTOM) Res.string.preset_custom else Res.string.preset_standard)
+
+@Composable
+private fun lookupName(
+    lookup: PlaceLookup,
+    platform: Platform,
+): String =
+    if (lookup == PlaceLookup.PHONE) {
+        platform.phoneLookupName ?: stringResource(Res.string.lookup_offline)
+    } else {
+        stringResource(Res.string.lookup_offline)
+    }
+
+@Composable
+private fun autoSaveText(seconds: Int): String =
+    if (seconds <= 0) {
+        stringResource(Res.string.auto_save_off)
+    } else {
+        stringResource(Res.string.auto_save_seconds, seconds.toString())
+    }
+
+/** The language card: the phone's language, or English, Hebrew or Yiddish, each named in itself. */
+@Composable
+fun LanguageChoices(platform: Platform) {
+    val current = platform.language
+    listOf(null, "en", "he", "yi").forEach { tag ->
+        ChoiceRow(languageName(tag), selected = current == tag, onClick = { platform.chooseLanguage(tag) })
+    }
+}
+
+/** The Custom card: the preset, then every rule by group, each opening its own card. */
+@Composable
+private fun CustomCard(model: AppModel) {
+    val settings = remember(model.revision) { model.halachic() }
+    PresetId.entries.forEach { id ->
+        ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
+    }
+    if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
+    RuleGroup.entries.forEach { group ->
+        SectionLabel(
+            stringResource(
+                when (group) {
+                    RuleGroup.TIMES -> Res.string.group_times
+                    RuleGroup.SEPARATION -> Res.string.group_separation
+                    RuleGroup.VESTOS -> Res.string.group_vestos
+                },
+            ),
+        )
+        RuleCards.all.filter { it.group == group }.forEach { rule ->
+            SettingRow(
+                stringResource(ruleTitle(rule.key)),
+                ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
+                onClick = { model.open(Card(CardKind.RULE, rule.key)) },
+                enabled = settings.isEditable,
+            )
+        }
+    }
+    Spacer(Modifier.height(24.dp))
+}
+
+/** One rule's card. Each change is saved at once; a refused value leaves the rule as it was and says why. */
+@Composable
+private fun RuleEditor(
+    model: AppModel,
+    key: String,
+) {
+    val settings = remember(model.revision) { model.halachic() }
+    val rule = RuleCards.of(key)
+    val value = RuleCards.value(settings, key)
+    var refused by remember(key) { mutableStateOf(false) }
+    val set: (String) -> Unit = { refused = !model.setRule(key, it) }
+    when (val kind = rule.kind) {
+        RuleKind.Toggle -> {
+            ToggleRow(stringResource(ruleTitle(key)), value == "true", { set(it.toString()) })
+        }
+
+        is RuleKind.Number -> {
+            val n = value.toInt()
+            Stepper(
+                value = value,
+                canDown = n > kind.range.first,
+                canUp = n < kind.range.last,
+                onDown = { set((n - 1).toString()) },
+                onUp = { set((n + 1).toString()) },
+            )
+        }
+
+        is RuleKind.Choice -> {
+            kind.options.forEach { option ->
+                ChoiceRow(stringResource(optionLabel(option)), selected = value == option, onClick = { set(option) })
+            }
+        }
+
+        RuleKind.Twilight -> {
+            val t = TwilightValue.parse(value)
+            ChoiceRow(
+                stringResource(Res.string.twilight_minutes),
+                selected = !t.degrees,
+                onClick = { if (t.degrees) set(t.switchUnit().encode()) },
+            )
+            ChoiceRow(
+                stringResource(Res.string.twilight_degrees),
+                selected = t.degrees,
+                onClick = { if (!t.degrees) set(t.switchUnit().encode()) },
+            )
+            Stepper(
+                value = ruleValueText(kind, value),
+                canDown = true,
+                canUp = true,
+                onDown = { set(t.step(up = false).encode()) },
+                onUp = { set(t.step(up = true).encode()) },
+            )
+        }
+    }
+    if (refused) Note(stringResource(Res.string.rule_invalid))
+}
+
+/** The home location card: the place now set, and search to change it. */
+@Composable
+fun HomeChoices(
+    model: AppModel,
+    platform: Platform,
+    onDone: () -> Unit,
+) {
+    val p = LocalPalette.current
+    val home = remember(model.revision) { model.homePlace() }
+    Note(stringResource(Res.string.home_explain))
+    if (home != null) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                placeName(home),
+                style = MaterialTheme.typography.titleMedium,
+                color = color(p.text),
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { model.setHomePlace(null) }) {
+                Text(stringResource(Res.string.home_remove), color = color(p.text))
+            }
+        }
+    }
+    PlaceSearch(
+        search = model::search,
+        canSearch = model::canSearch,
+        currentPlace = model.currentPlace,
+        canRequestLocation = platform.canRequestLocation,
+        onRequestLocation = platform::requestLocation,
+        onPick = {
+            model.setHomePlace(it)
+            onDone()
+        },
+    )
+}
+
+/** The place lookup card: Local, with its one download, or the phone's own lookup. */
+@Composable
+fun PlaceLookupChoices(
+    model: AppModel,
+    platform: Platform,
+) {
+    val p = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    val lookup = remember(model.revision) { model.placeLookup() }
+    var hasList by remember { mutableStateOf<Boolean?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<PlaceListResult?>(null) }
+    LaunchedEffect(Unit) { hasList = platform.hasPlaceList() }
+
+    ChoiceRow(
+        stringResource(Res.string.lookup_offline),
+        selected = lookup == PlaceLookup.OFFLINE,
+        onClick = { model.setPlaceLookup(PlaceLookup.OFFLINE) },
+        note = stringResource(Res.string.lookup_offline_note),
+    )
+    val phone = platform.phoneLookupName
+    if (phone != null) {
+        ChoiceRow(
+            phone,
+            selected = lookup == PlaceLookup.PHONE,
+            onClick = { model.setPlaceLookup(PlaceLookup.PHONE) },
+            note = stringResource(Res.string.lookup_phone_note),
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    when {
+        hasList == true -> {
+            Note(stringResource(Res.string.places_ready))
+        }
+
+        hasList == false -> {
+            Note(stringResource(Res.string.places_size))
+            result?.let { failed ->
+                Text(
+                    stringResource(
+                        when (failed) {
+                            PlaceListResult.NO_CONNECTION -> Res.string.places_no_connection
+                            PlaceListResult.REJECTED -> Res.string.places_rejected
+                            else -> Res.string.places_failed
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color(p.text),
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
+            OutlinedButton(
+                enabled = !downloading,
+                onClick = {
+                    downloading = true
+                    scope.launch {
+                        val done = platform.downloadPlaceList()
+                        downloading = false
+                        if (done == PlaceListResult.DONE) {
+                            hasList = true
+                            result = null
+                            model.placesChanged()
+                        } else {
+                            result = done
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            downloading -> Res.string.places_downloading
+                            result != null -> Res.string.places_try_again
+                            else -> Res.string.places_download
+                        },
+                    ),
+                    color = color(p.text),
+                )
+            }
+        }
+    }
+}
+
+/** The auto-save card: the countdown before a new entry saves itself, or off. */
+@Composable
+private fun AutoSaveChoices(model: AppModel) {
+    val current = remember(model.revision) { model.autoSaveSeconds() }
+    Note(stringResource(Res.string.auto_save_explain))
+    AutoSave.CHOICES_SECONDS.forEach { seconds ->
+        ChoiceRow(autoSaveText(seconds), selected = current == seconds, onClick = { model.setAutoSaveSeconds(seconds) })
+    }
+}

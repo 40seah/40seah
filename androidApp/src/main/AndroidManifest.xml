@@ -7,6 +7,11 @@
          user taps "Use my location". No background location and no precise location. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- The app's only network use (M7): the one download of the city list from the project's GitHub Releases,
+         started by the user and checked against a hash built into the app, and Google place lookup if the user
+         picks it. Nothing about the user is sent. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Backup stays off until M9 adds rules that allow only end-to-end encrypted backup. -->
     <application
         android:allowBackup="false"

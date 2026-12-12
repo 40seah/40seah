@@ -5,7 +5,6 @@
     <string name="tab_calendar">לוח שנה</string>
     <string name="tab_zmanim">זמנים</string>
     <string name="tab_settings">הגדרות</string>
-    <string name="tab_coming">יגיע בגרסה הבאה</string>
 
     <string name="type_sighting">ראייה</string>
     <string name="type_hefsek">הפסק טהרה</string>
@@ -184,4 +183,146 @@
         <item>ש</item>
         <item>א</item>
     </string-array>
+
+    <!-- Zmanim tab -->
+    <string name="zman_dawn">עלות השחר</string>
+    <string name="zman_midday">חצות היום</string>
+    <string name="zman_candle_lighting">הדלקת נרות</string>
+    <string name="zman_havdalah">הבדלה</string>
+    <string name="zman_none">—</string>
+    <string name="zmanim_all">כל הזמנים</string>
+    <string name="zmanim_fewer">פחות זמנים</string>
+    <string name="zmanim_today">היום</string>
+    <string name="zmanim_other_city">עיר אחרת</string>
+    <string name="zmanim_back_here">חזרה למיקום שלי</string>
+    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s דקות אחרי השקיעה</string>
+    <string name="zmanim_rule_degrees">צאת הכוכבים: השמש %1$s° מתחת לאופק</string>
+    <string name="shabbos">שבת</string>
+    <string name="yomtov_rosh_hashana">ראש השנה</string>
+    <string name="yomtov_yom_kippur">יום כיפור</string>
+    <string name="yomtov_succos">סוכות</string>
+    <string name="yomtov_shemini_atzeres">שמיני עצרת</string>
+    <string name="yomtov_simchas_torah">שמחת תורה</string>
+    <string name="yomtov_pesach">פסח</string>
+    <string name="yomtov_shavuos">שבועות</string>
+
+    <!-- Place search -->
+    <string name="place_current">מיקום נוכחי</string>
+    <string name="place_search_hint">עיר או מיקוד</string>
+    <string name="place_search_none">לא נמצאו מקומות</string>
+    <string name="place_search_unavailable">כדי לחפש, יש להוריד את רשימת המקומות בהגדרות › חיפוש מקומות.</string>
+    <string name="place_use_current">שימוש במיקום הנוכחי</string>
+
+    <!-- Settings -->
+    <string name="back">חזרה</string>
+    <string name="settings_language">שפה</string>
+    <string name="language_system">שפת הטלפון</string>
+    <string name="lang_en">English</string>
+    <string name="lang_he">עברית</string>
+    <string name="lang_yi">ייִדיש</string>
+    <string name="settings_custom">מנהג</string>
+    <string name="preset_standard">אשכנזי רגיל</string>
+    <string name="preset_custom">מותאם אישית: הערכים שלך</string>
+    <string name="custom_locked">כדי לשנות כלל יש לבחור במותאם אישית. כדאי לשאול את הרב לפני כל שינוי.</string>
+    <string name="group_times">זמנים</string>
+    <string name="group_separation">ימי נדה ושבעת הימים</string>
+    <string name="group_vestos">וסתות</string>
+    <string name="rule_invalid">הערך הזה לא מתאים לשאר הכללים.</string>
+    <string name="value_on">פעיל</string>
+    <string name="value_off">כבוי</string>
+    <string name="increase">הגדלה</string>
+    <string name="decrease">הקטנה</string>
+    <string name="twilight_minutes">דקות אחרי השקיעה</string>
+    <string name="twilight_degrees">מעלות מתחת לאופק</string>
+    <string name="twilight_minutes_value">%1$s דקות</string>
+    <string name="twilight_degrees_value">%1$s°</string>
+    <string name="settings_home">מיקום הבית</string>
+    <string name="home_none">לא נקבע</string>
+    <string name="home_explain">הזמנים מחושבים לפי מיקום הטלפון כשהוא ידוע, ואחרת לפי המקום הזה.</string>
+    <string name="home_remove">הסרה</string>
+    <string name="settings_place_lookup">חיפוש מקומות</string>
+    <string name="lookup_offline">מקומי</string>
+    <string name="lookup_offline_note">תוריד רשימת ערים לשימוש בלי אינטרנט</string>
+    <string name="lookup_phone_note">דורש חיבור לאינטרנט</string>
+    <string name="places_ready">רשימת המקומות נמצאת בטלפון.</string>
+    <string name="places_download">הורדת מקומות לשימוש בלי אינטרנט</string>
+    <string name="places_downloading">מוריד…</string>
+    <string name="places_size">כ־11 MB, פעם אחת, מדף GitHub של הפרויקט. שום דבר לא נשלח.</string>
+    <string name="places_no_connection">אין חיבור; יש להתחבר ולנסות שוב</string>
+    <string name="places_rejected">הקובץ לא עבר את הבדיקה ונמחק</string>
+    <string name="places_failed">ההורדה לא הסתיימה</string>
+    <string name="places_try_again">ניסיון נוסף</string>
+    <string name="settings_past_periods">וסתות קודמים</string>
+    <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
+    <string name="past_add">הוספת תאריך</string>
+    <string name="past_day">יום</string>
+    <string name="past_night">לילה, אחרי צאת הכוכבים</string>
+    <string name="past_remove">הסרה</string>
+    <string name="past_mikvah_question">טבילה מאז האחרון?</string>
+    <string name="past_went">הייתי</string>
+    <string name="past_not_yet">עדיין לא</string>
+    <string name="past_save">שמירה</string>
+    <string name="past_needs_place">יש לקבוע קודם מיקום בית, כדי שלתאריכים יהיו שעות.</string>
+    <string name="past_count">%1$s נשמרו</string>
+    <string name="past_saved">נשמר</string>
+    <string name="settings_auto_save">שמירה אוטומטית</string>
+    <string name="auto_save_off">כבוי</string>
+    <string name="auto_save_seconds">%1$s שניות</string>
+    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה. אפשר לבטל במשך אותו זמן.</string>
+    <string name="settings_later">התראות, מצב שבת, ניסוח דיסקרטי, נעילה, גיבוי וייצוא יגיעו בגרסאות הבאות.</string>
+
+    <!-- First run -->
+    <string name="setup_continue">המשך</string>
+    <string name="setup_skip">דילוג</string>
+    <string name="setup_start">התחלה</string>
+    <string name="setup_ready">מוכן</string>
+    <string name="setup_places_title">מקומות</string>
+    <string name="setup_google_instead">שימוש בחיפוש של %1$s במקום</string>
+
+    <!-- Rules -->
+    <string name="rule_time_nightfall">צאת הכוכבים</string>
+    <string name="rule_time_havdalah">מוצאי שבת ויום טוב</string>
+    <string name="rule_time_candle_lighting_minutes">הדלקת נרות, דקות לפני השקיעה</string>
+    <string name="rule_time_night_begins">עונת הלילה מתחילה ב</string>
+    <string name="rule_time_yom_tov_days">ימי יום טוב</string>
+    <string name="rule_time_use_elevation">התחשבות בגובה בזריחה ובשקיעה</string>
+    <string name="rule_separation_minimum_days">הפסק טהרה המוקדם ביותר, כשהיום הראשון הוא יום 1</string>
+    <string name="rule_separation_minimum_days_after_restart">הפסק טהרה המוקדם ביותר אחרי ראייה בשבעת הימים</string>
+    <string name="rule_separation_hefsek_deadline">הפסק טהרה עד</string>
+    <string name="rule_separation_bedikos_per_day">בדיקות ביום בשבעת הימים, לתזכורות</string>
+    <string name="rule_separation_missing_entries_after_days">מספר ימים שאחריהם ראייה בלי הפסק או טבילה פותחת וסת חדש (0 כבוי)</string>
+    <string name="rule_separation_shailah_niddah_sets_vestos">שאלה שנפסקה נדה קובעת וסתות</string>
+    <string name="rule_vestos_onah_beinonis">עונה בינונית ביום ה־30</string>
+    <string name="rule_vestos_onah_beinonis_day_31">גם יום ה־31</string>
+    <string name="rule_vestos_onah_beinonis_span">עונה בינונית נוהגת</string>
+    <string name="rule_vestos_haflagah">הפלגה</string>
+    <string name="rule_vestos_haflagah_kept">הפלגות שנשמרות</string>
+    <string name="rule_vestos_yom_hachodesh">יום החודש</string>
+    <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש כשאין תאריך כזה בחודש</string>
+    <string name="rule_vestos_or_zarua">אור זרוע, העונה שלפני</string>
+    <string name="rule_vestos_or_zarua_on_day_31">אור זרוע גם ליום ה־31</string>
+    <string name="rule_vestos_veses_kavua">וסת קבוע</string>
+    <string name="rule_vestos_kavua_matches">פעמים ברצף שקובעות וסת</string>
+    <string name="rule_vestos_kavua_uproot_misses">פעמים שעוקרות וסת קבוע</string>
+    <string name="rule_vestos_kavua_same_onah">וסת קבוע צריך אותה עונה בכל פעם</string>
+    <string name="rule_vestos_onah_beinonis_with_kavua">עונה בינונית גם עם וסת קבוע</string>
+    <string name="rule_vestos_bein_hashmashos_sighting">ראייה בין השמשות</string>
+    <string name="rule_vestos_sighting_in_seven_days_sets_vestos">ראייה בשבעת הימים קובעת וסתות</string>
+    <string name="rule_vestos_onah_restriction">אסור בעונה</string>
+    <string name="option_sunset">שקיעה</string>
+    <string name="option_nightfall">צאת הכוכבים</string>
+    <string name="option_by_place">לפי המקום: יום אחד בארץ ישראל, שניים בחו״ל</string>
+    <string name="option_one_day_israel">יום אחד, כבארץ ישראל</string>
+    <string name="option_two_days_diaspora">יומיים</string>
+    <string name="option_sunset_or_candle_lighting">שקיעה, או הדלקת נרות בערב שבת ויום טוב</string>
+    <string name="option_onah">עונת הראייה</string>
+    <string name="option_full_day">יום שלם, שתי העונות</string>
+    <string name="option_last_interval">רק ההפלגה האחרונה</string>
+    <string name="option_until_passed">גם הפלגות ארוכות קודמות עד שנעקרו</string>
+    <string name="option_skip">אין יום החודש באותו חודש</string>
+    <string name="option_first_of_following_month">היום שאחריו, ראש חודש</string>
+    <string name="option_as_classified">לפי כללי הזמנים בלבד</string>
+    <string name="option_both_onahs">שתי העונות שהיא יכולה להשתייך אליהן</string>
+    <string name="option_relations">תשמיש</string>
+    <string name="option_relations_and_affection">תשמיש וקירבה</string>
 </resources>

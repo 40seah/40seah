@@ -1,0 +1,159 @@
+package app.fortyseah.ui
+
+import app.fortyseah.data.LocalStore
+import app.fortyseah.data.openDriver
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HefsekDeadline
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.model.Action
+import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.Zman
+import kotlinx.datetime.LocalDate
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+class SettingsModelJvmTest {
+    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
+    private val jerusalem = Place(31.7683, 35.2137, "Asia/Jerusalem", 754.0, "Jerusalem")
+    private val file = File.createTempFile("fortyseah-test", ".db").also { it.delete() }
+    private val now = Instant.parse("2026-12-09T17:00:00Z")
+    private val clock =
+        object : Clock {
+            override fun now(): Instant = now
+        }
+    private val store = LocalStore(openDriver(file.absolutePath), clock)
+    private val platform = object : Platform {}
+
+    @AfterTest
+    fun cleanUp() {
+        file.delete()
+    }
+
+    @Test
+    fun firstRunGoesThroughEachStepOnce() {
+        val model = AppModel(store, platform, clock)
+        // No language step where the language cannot be chosen apart from the phone's.
+        assertEquals(SetupStep.PLACES, model.setup)
+        assertFalse(model.hasOverlay)
+        model.nextStep()
+        assertEquals(SetupStep.HOME, model.setup)
+        assertTrue(model.hasOverlay)
+        model.back()
+        assertEquals(SetupStep.PLACES, model.setup)
+        model.nextStep()
+        model.nextStep()
+        assertEquals(SetupStep.PAST_PERIODS, model.setup)
+        model.nextStep()
+        assertEquals(SetupStep.READY, model.setup)
+        model.nextStep()
+        assertNull(model.setup)
+        assertNull(AppModel(store, platform, clock).setup)
+    }
+
+    @Test
+    fun anExistingHistorySkipsTheFirstRun() {
+        store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        assertNull(AppModel(store, platform, clock).setup)
+    }
+
+    @Test
+    fun cardsOpenAndBackClosesThemInOrder() {
+        val model = AppModel(store, platform, clock)
+        repeat(4) { model.nextStep() }
+        model.open(Card(CardKind.CUSTOM))
+        model.open(Card(CardKind.RULE, "time.nightfall"))
+        assertTrue(model.hasOverlay)
+        model.back()
+        assertEquals(listOf(Card(CardKind.CUSTOM)), model.cards)
+        model.back()
+        assertFalse(model.hasOverlay)
+    }
+
+    @Test
+    fun rulesChangeOnlyOnCustomAndCustomKeepsItsValues() {
+        val model = AppModel(store, platform, clock)
+        assertFalse(model.setRule("separation.hefsek-deadline", "sunset"))
+        model.choosePreset(PresetId.CUSTOM)
+        assertTrue(model.setRule("separation.hefsek-deadline", "sunset"))
+        assertFalse(model.setRule("separation.minimum-days", "20"))
+        assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
+        model.choosePreset(PresetId.STANDARD_ASHKENAZI)
+        assertEquals(HefsekDeadline.SUNSET_OR_CANDLE_LIGHTING, model.halachic().separation.hefsekDeadline)
+        model.choosePreset(PresetId.CUSTOM)
+        assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
+    }
+
+    @Test
+    fun homeLocationIsUsedWithoutTheCurrentPlace() {
+        val model = AppModel(store, platform, clock)
+        assertNull(model.place())
+        model.setHomePlace(jerusalem)
+        assertEquals(jerusalem, model.homePlace())
+        assertEquals(jerusalem, model.place())
+        model.currentPlace = brooklyn
+        assertEquals(brooklyn, model.place())
+        model.setHomePlace(null)
+        assertNull(model.homePlace())
+    }
+
+    @Test
+    fun simpleSettingsRoundTrip() {
+        val model = AppModel(store, platform, clock)
+        assertEquals(10, model.autoSaveSeconds())
+        model.setAutoSaveSeconds(0)
+        assertEquals(0, model.autoSaveSeconds())
+        assertNull(model.autoSaveDuration())
+        assertEquals(PlaceLookup.OFFLINE, model.placeLookup())
+        model.setPlaceLookup(PlaceLookup.PHONE)
+        assertEquals(PlaceLookup.PHONE, model.placeLookup())
+    }
+
+    @Test
+    fun pastPeriodsNotYetToMikvahStartSeparated() {
+        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val periods =
+            listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY), PastPeriod(LocalDate(2026, 11, 8), Onah.NIGHT))
+        assertTrue(model.savePastPeriods(periods, wentToMikvah = false))
+        assertEquals(2, model.sightingCount())
+        assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun pastPeriodsAfterTheMikvahStartPermitted() {
+        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val periods =
+            listOf(PastPeriod(LocalDate(2026, 11, 20), Onah.DAY), PastPeriod(LocalDate(2026, 10, 22), Onah.DAY))
+        assertTrue(model.savePastPeriods(periods, wentToMikvah = true))
+        val types = store.entries.active().map { it.type }
+        assertEquals(listOf(EntryType.SIGHTING, EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH), types.sorted())
+        assertEquals(Action.SIGHTING, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun pastPeriodsNeedAPlace() {
+        val model = AppModel(store, platform, clock)
+        assertFalse(model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY)), false))
+    }
+
+    @Test
+    fun zmanimForAFridayIncludeCandleLighting() {
+        val model = AppModel(store, platform, clock)
+        val friday = model.zmanim(LocalDate(2026, 12, 11), brooklyn, full = false)
+        assertEquals(
+            listOf(Zman.SUNRISE, Zman.CANDLE_LIGHTING, Zman.SUNSET, Zman.NIGHTFALL),
+            friday.rows.map { it.zman },
+        )
+        assertNotNull(friday.rows.first().at)
+    }
+}
