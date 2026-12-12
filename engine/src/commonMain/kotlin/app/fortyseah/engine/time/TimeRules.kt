@@ -42,9 +42,12 @@ enum class YomTovDays {
  * Standard Ashkenazi preset, to be confirmed by a rav (see the spec's open questions).
  */
 data class TimeRules(
-    /** Nightfall (tzais): end of bein hashmashos and the earliest time for mikvah night. */
-    val nightfall: TwilightRule = TwilightRule.DegreesBelowHorizon(8.5),
-    /** End of Shabbos and Yom Tov. Later than nightfall by default, so nothing is scheduled too early. */
+    /**
+     * Nightfall (tzais): end of bein hashmashos and the earliest time for mikvah night. Rabbeinu Tam's 72
+     * minutes by default, like every other nightfall-based time; Custom takes minutes or degrees.
+     */
+    val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(72),
+    /** End of Shabbos and Yom Tov. Never earlier than nightfall, so nothing is scheduled too early. */
     val havdalah: TwilightRule = TwilightRule.MinutesAfterSunset(72),
     /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = 18,
