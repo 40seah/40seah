@@ -20,9 +20,10 @@ spec asks for coordinates to time zone on both phones.
 - File format version 1 (`PlaceFile`): a little-endian, column-by-column binary file read straight into arrays,
   with search keys pre-sorted for prefix search. Reading checks every count, offset and index. The writer
   lives next to the reader, so the build script and the app share one implementation.
-- `tools/placelist` builds the file; the **City list** workflow builds and attaches it to a GitHub release whose
-  tag starts with `places-`. A published file is never replaced.
-- The app pins the release URL, size and SHA-256 (`PlaceLists.CURRENT`). `PlaceListStore` refuses any download
+- `tools/placelist` builds the file; the **City list** workflow builds it as a run artifact. It is published by
+  committing it to the public repository 40seah/places (Dec 12: phones cannot download a private repository's
+  release files). A published file is never replaced.
+- The app pins the file's URL at that commit, its size and SHA-256 (`PlaceLists.CURRENT`). `PlaceListStore` refuses any download
   of another size or hash before saving it, checks the saved copy again on every load, and deletes and
   downloads again a copy that fails. SHA-256 is plain Kotlin in `engine`, checked against the standard vectors
   and the JDK.
