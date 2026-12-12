@@ -1,6 +1,7 @@
 package app.fortyseah.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -61,13 +62,7 @@ fun App(
 ) {
     val direction = if (isRtl()) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
-        if (dark ==
-            null
-        ) {
-            FortySeahTheme { Screens(model, platform) }
-        } else {
-            FortySeahTheme(dark) { Screens(model, platform) }
-        }
+        FortySeahTheme(dark ?: isSystemInDarkTheme()) { Screens(model, platform) }
     }
 }
 
