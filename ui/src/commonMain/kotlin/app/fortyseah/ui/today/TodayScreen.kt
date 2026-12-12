@@ -31,6 +31,7 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.date_line
+import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.open_shailah
@@ -163,7 +164,11 @@ fun UndoBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(Res.string.saved_line, typeName(saved.type), timeText(saved.at, saved.place.timeZone)),
+                stringResource(
+                    if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
+                    typeName(saved.type),
+                    timeText(saved.at, saved.place.timeZone),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )

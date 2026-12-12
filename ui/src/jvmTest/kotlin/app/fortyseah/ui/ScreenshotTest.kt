@@ -194,6 +194,8 @@ class ScreenshotTest {
         override fun pickClock(time: LocalTime) {}
 
         override fun pickPlace(place: Place) {}
+
+        override fun delete() {}
     }
 
     /** Ring pixels: the first segment is full color, the last is track, and right to left mirrors them. */

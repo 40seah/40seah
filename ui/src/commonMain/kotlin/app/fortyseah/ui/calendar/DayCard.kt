@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -89,6 +91,7 @@ fun DayCard(
     onMove: (Int) -> Unit,
     onPress: (Action) -> Unit,
     onClose: () -> Unit,
+    onOpenEntry: (String) -> Unit = {},
 ) {
     val p = LocalPalette.current
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -166,7 +169,14 @@ fun DayCard(
             if (day.entries.isNotEmpty()) {
                 Section(stringResource(Res.string.day_entries)) {
                     day.entries.forEach { e ->
-                        Row(Modifier.fillMaxWidth()) {
+                        // Tapping an entry opens it to change or delete.
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) { onOpenEntry(e.id) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
                                 typeName(e.type),
                                 style = MaterialTheme.typography.bodyLarge,

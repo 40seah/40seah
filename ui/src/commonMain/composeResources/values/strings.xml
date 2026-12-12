@@ -407,4 +407,12 @@
     <string name="entry_day">Day</string>
     <string name="entry_night_of">Night of</string>
     <string name="entry_today">Today</string>
+    <string name="entry_edit_title">Edit entry</string>
+    <string name="entry_save">Save</string>
+    <string name="entry_delete">Delete</string>
+    <string name="deleted_line">Deleted · %1$s · %2$s</string>
+    <string name="settings_deleted">Recently deleted</string>
+    <string name="deleted_none">Nothing deleted.</string>
+    <string name="deleted_restore">Restore</string>
+    <string name="deleted_explain">Deleted entries stay here and count for nothing until you restore them.</string>
 </resources>

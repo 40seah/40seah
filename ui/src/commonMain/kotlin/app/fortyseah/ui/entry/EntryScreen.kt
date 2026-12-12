@@ -71,8 +71,11 @@ import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_current_location
 import app.fortyseah.ui.res.entry_day
+import app.fortyseah.ui.res.entry_delete
+import app.fortyseah.ui.res.entry_edit_title
 import app.fortyseah.ui.res.entry_location
 import app.fortyseah.ui.res.entry_night_of
+import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
@@ -125,6 +128,9 @@ interface EntryActions {
     fun pickClock(time: LocalTime)
 
     fun pickPlace(place: Place)
+
+    /** Deletes the saved entry being changed. */
+    fun delete()
 }
 
 /**
@@ -173,7 +179,7 @@ fun EntryScreen(
                 .safeDrawingPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
         ) {
-            Header(onCancel = actions::cancel)
+            Header(editing = draft.editing != null, onCancel = actions::cancel)
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
@@ -304,7 +310,10 @@ fun EntryScreen(
 }
 
 @Composable
-private fun Header(onCancel: () -> Unit) {
+private fun Header(
+    editing: Boolean,
+    onCancel: () -> Unit,
+) {
     val p = LocalPalette.current
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
         val cancel = stringResource(Res.string.cancel)
@@ -326,7 +335,7 @@ private fun Header(onCancel: () -> Unit) {
             }
         }
         Text(
-            stringResource(Res.string.entry_title),
+            stringResource(if (editing) Res.string.entry_edit_title else Res.string.entry_title),
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f).semantics { heading() },
@@ -431,15 +440,16 @@ private fun SubmitArea(
         when {
             draft.place == null -> stringResource(Res.string.hint_needs_place)
             !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
+            draft.editing != null -> ""
             draft.autoSave.running -> stringResource(Res.string.hint_counting)
             else -> stringResource(Res.string.hint_paused)
         }
     val seconds = draft.autoSave.secondsShown
     val label =
-        if (seconds != null && draft.complete) {
-            stringResource(Res.string.submit_seconds, seconds.toString())
-        } else {
-            stringResource(Res.string.submit)
+        when {
+            draft.editing != null -> stringResource(Res.string.entry_save)
+            seconds != null && draft.complete -> stringResource(Res.string.submit_seconds, seconds.toString())
+            else -> stringResource(Res.string.submit)
         }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -472,6 +482,12 @@ private fun SubmitArea(
                 color = ink,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
+        }
+        if (draft.editing != null) {
+            // Delete is quiet and comes with Undo, so no confirmation is asked.
+            TextButton(onClick = actions::delete, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(Res.string.entry_delete), color = color(p.textMuted))
+            }
         }
     }
 }

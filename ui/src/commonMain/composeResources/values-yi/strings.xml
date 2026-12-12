@@ -395,4 +395,12 @@
     <string name="entry_day">טאג</string>
     <string name="entry_night_of">נאכט פון</string>
     <string name="entry_today">היינט</string>
+    <string name="entry_edit_title">רעדאקטירן רעקארד</string>
+    <string name="entry_save">היט אפ</string>
+    <string name="entry_delete">אויסמעקן</string>
+    <string name="deleted_line">אויסגעמעקט · %1$s · %2$s</string>
+    <string name="settings_deleted">לעצטנס אויסגעמעקט</string>
+    <string name="deleted_none">גארנישט אויסגעמעקט.</string>
+    <string name="deleted_restore">שטעל צוריק</string>
+    <string name="deleted_explain">אויסגעמעקטע רעקארדס בלייבן דא און ציילן נישט ביז איר שטעלט זיי צוריק.</string>
 </resources>

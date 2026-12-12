@@ -72,6 +72,7 @@ import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
 import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_home
@@ -154,6 +155,7 @@ fun SettingsScreen(
                 ),
             ) { model.open(Card(CardKind.BACKUP)) }
         }
+        SettingRow(stringResource(Res.string.settings_deleted), "") { model.open(Card(CardKind.DELETED)) }
         if (model.canExport()) {
             SettingRow(stringResource(Res.string.settings_export), "") { model.open(Card(CardKind.EXPORT)) }
         }
@@ -216,6 +218,10 @@ fun SettingCard(
 
         CardKind.BACKUP -> {
             CardPage(stringResource(Res.string.settings_backup), back) { BackupChoices(model, platform) }
+        }
+
+        CardKind.DELETED -> {
+            CardPage(stringResource(Res.string.settings_deleted), back) { RecentlyDeleted(model) }
         }
 
         CardKind.EXPORT -> {

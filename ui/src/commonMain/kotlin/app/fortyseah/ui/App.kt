@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -48,6 +50,7 @@ import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.TodayScreen
+import app.fortyseah.ui.today.UndoBar
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DatePeriod
@@ -197,7 +200,17 @@ private fun Screens(
                                     onMove = { day = shown.plus(DatePeriod(days = it)) },
                                     onPress = { model.pressOn(shown, it) },
                                     onClose = { day = null },
+                                    onOpenEntry = {
+                                        day = null
+                                        model.openEntry(it)
+                                    },
                                 )
+                            }
+                        }
+                        // After a delete from the day card, Undo shows over the calendar.
+                        model.justSaved?.takeIf { it.deleted }?.let { deleted ->
+                            Box(modifier) {
+                                UndoBar(deleted, model::undo, Modifier.align(Alignment.BottomCenter).padding(20.dp))
                             }
                         }
                     }
@@ -267,6 +280,8 @@ private class ModelEntryActions(
     override fun pickClock(time: LocalTime) = model.pickClock(time)
 
     override fun pickPlace(place: Place) = model.edit { it.copy(place = place) }
+
+    override fun delete() = model.deleteEditing()
 }
 
 @Composable

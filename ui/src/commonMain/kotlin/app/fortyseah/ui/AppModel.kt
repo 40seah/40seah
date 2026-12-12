@@ -188,6 +188,7 @@ enum class CardKind {
     APP_LOCK,
     BACKUP,
     EXPORT,
+    DELETED,
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY,
@@ -236,6 +237,8 @@ data class EntryDraft(
     val showMore: Boolean = type in EntryChoices.more,
     /** False when opened from a past day: the time must be chosen before it can save. */
     val timeChosen: Boolean = true,
+    /** The id of the saved entry being changed; null for a new entry. */
+    val editing: String? = null,
 ) {
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
@@ -265,6 +268,8 @@ data class JustSaved(
     val place: Place,
     /** When it was saved: Undo is offered for [AppModel.undoDuration] from then, whichever screen is open. */
     val savedAt: Instant,
+    /** It was deleted, not saved: Undo brings it back. */
+    val deleted: Boolean = false,
 )
 
 /**
@@ -826,17 +831,48 @@ class AppModel(
     private fun save() {
         val d = draft ?: return
         val place = d.place ?: return
+        if (d.editing != null) {
+            store.entries.edit(d.editing, type = d.type, at = d.at, place = place)
+            draft = null
+            justSaved = null
+            revision++
+            return
+        }
         val saved = store.entries.add(d.type, d.at, place)
         draft = null
         justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
         revision++
     }
 
-    /** Undo moves the entry to Recently deleted, where it can still be restored. */
+    /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
     fun undo() {
         val s = justSaved ?: return
-        store.entries.delete(s.id)
+        if (s.deleted) store.entries.restore(s.id) else store.entries.delete(s.id)
         justSaved = null
+        revision++
+    }
+
+    /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
+    fun openEntry(id: String) {
+        val e = store.entries.get(id)?.takeUnless { it.deleted } ?: return
+        draft = EntryDraft(e.type, e.at, e.place, AutoSave(null), editing = e.id)
+    }
+
+    /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */
+    fun deleteEditing() {
+        val d = draft ?: return
+        val id = d.editing ?: return
+        val e = store.entries.delete(id)
+        draft = null
+        justSaved = JustSaved(e.id, e.type, e.at, e.place, clock.now(), deleted = true)
+        revision++
+    }
+
+    /** Deleted entries, most recently deleted first, for the Recently deleted card. */
+    fun recentlyDeleted(): List<StoredEntry> = store.entries.recentlyDeleted()
+
+    fun restore(id: String) {
+        store.entries.restore(id)
         revision++
     }
 

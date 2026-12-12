@@ -145,6 +145,45 @@ class AppModelTest {
     }
 
     @Test
+    fun aSavedEntryCanBeChangedOrDeletedAndBroughtBack() {
+        model.press(Action.SIGHTING)
+        model.submit()
+        val id =
+            store.entries
+                .active()
+                .single()
+                .id
+        model.dismissUndo()
+
+        // Opened again: no countdown, and Save overwrites the same row.
+        model.openEntry(id)
+        val draft = assertNotNull(model.draft)
+        assertEquals(id, draft.editing)
+        assertNull(draft.autoSave.total)
+        model.pickClock(LocalTime(9, 0))
+        model.submit()
+        assertNull(model.draft)
+        assertNull(model.justSaved)
+        assertEquals(Instant.parse("2026-11-29T14:00:00Z"), store.entries.get(id)?.at)
+        assertEquals(1, store.entries.active().size)
+
+        // Delete, with Undo.
+        model.openEntry(id)
+        model.deleteEditing()
+        assertTrue(store.entries.active().isEmpty())
+        assertTrue(assertNotNull(model.justSaved).deleted)
+        model.undo()
+        assertEquals(1, store.entries.active().size)
+
+        // Delete again; Recently deleted brings it back.
+        model.openEntry(id)
+        model.deleteEditing()
+        assertEquals(listOf(id), model.recentlyDeleted().map { it.id })
+        model.restore(id)
+        assertEquals(1, store.entries.active().size)
+    }
+
+    @Test
     fun withNoPlaceNothingSaves() {
         model.currentPlace = null
         model.press(Action.SIGHTING)

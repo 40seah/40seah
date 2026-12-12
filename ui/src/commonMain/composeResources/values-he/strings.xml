@@ -396,4 +396,12 @@
     <string name="entry_day">יום</string>
     <string name="entry_night_of">ליל</string>
     <string name="entry_today">היום</string>
+    <string name="entry_edit_title">עריכת רישום</string>
+    <string name="entry_save">שמירה</string>
+    <string name="entry_delete">מחיקה</string>
+    <string name="deleted_line">נמחק · %1$s · %2$s</string>
+    <string name="settings_deleted">נמחקו לאחרונה</string>
+    <string name="deleted_none">אין רישומים שנמחקו.</string>
+    <string name="deleted_restore">שחזור</string>
+    <string name="deleted_explain">רישומים שנמחקו נשמרים כאן ואינם נחשבים עד שתשחזרי אותם.</string>
 </resources>
