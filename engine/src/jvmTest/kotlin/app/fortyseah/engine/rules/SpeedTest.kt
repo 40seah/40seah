@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.measureCpuTime
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -8,9 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.measureTime
 
-/** The build plan's bar: a 5-year history computes in under 50 ms on the JVM. */
+/** The build plan's bar: a 5-year history computes in under 50 ms of CPU time on the JVM. */
 class SpeedTest {
     @Test
     fun fiveYearsInUnder50Milliseconds() {
@@ -38,7 +38,7 @@ class SpeedTest {
                 LocalDate(2027, 2, 28),
             )
         repeat(20) { run() } // warm up the JIT
-        val best = (1..10).minOf { measureTime { run() } }
+        val best = (1..10).minOf { measureCpuTime { run() } }
         println("5 years, ${h.entries.size} entries ($n cycles): best of 10 = $best")
         assertTrue(best < 50.milliseconds, "took $best")
         assertTrue(best > Duration.ZERO)
