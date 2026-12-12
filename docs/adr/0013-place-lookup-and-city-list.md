@@ -47,4 +47,6 @@ spec asks for coordinates to time zone on both phones.
 - The city list and the GeoNames credit (CC BY 4.0) must appear on the about screen.
 - The repository is private today, so the release file cannot be downloaded without signing in until the
   repository is public.
+- The first list, `places-2026.12.12`, has 172,329 towns and 41,488 US ZIP codes in 11.3 MB, more than the spec's
+  "few MB". It is downloaded once.
 - iOS still needs its downloader, file store and Apple geocoder adapters; the shared code needs no change.
