@@ -49,4 +49,9 @@ licensee {
     allow("MIT")
     allow("BSD-2-Clause")
     allow("BSD-3-Clause")
+    // KosherKotlin (zmanim), LGPL-2.1, compatible with GPL-3.0. Its POM gives only this URL for the license,
+    // which licensee cannot map to an SPDX ID (ADR 0004).
+    allowUrl("https://github.com/kdroidFilter/KosherKotlin/blob/master/LICENSE") {
+        because("LGPL-2.1, compatible with GPL-3.0")
+    }
 }

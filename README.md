@@ -7,7 +7,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 - **Free and open source** under the GNU GPL v3.0.
 - **Android first**, with iOS to follow on the same shared engine.
 
-> Status: early development (milestone M0, project skeleton). Not ready for use.
+> Status: early development (milestone M1, zmanim and the Hebrew calendar). Not ready for use.
 
 ## Project layout
 

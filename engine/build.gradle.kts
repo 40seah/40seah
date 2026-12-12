@@ -16,8 +16,17 @@ kotlin {
     iosSimulatorArm64()
 
     sourceSets {
+        commonMain.dependencies {
+            // Dates and instants are part of the engine's public API.
+            api(libs.kotlinx.datetime)
+            implementation(libs.kosherkotlin)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+        jvmTest.dependencies {
+            // Reference implementation for the KosherKotlin comparison suite; never shipped.
+            implementation(libs.kosherjava)
         }
     }
 }
