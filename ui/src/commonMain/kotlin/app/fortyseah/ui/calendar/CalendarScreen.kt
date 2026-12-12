@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -48,8 +49,11 @@ import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.hebrewNumeral
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.adar_one
-import app.fortyseah.ui.res.calendar_show_civil
-import app.fortyseah.ui.res.calendar_show_hebrew
+import app.fortyseah.ui.res.calendar_civil
+import app.fortyseah.ui.res.calendar_hebrew
+import app.fortyseah.ui.res.calendar_state_main
+import app.fortyseah.ui.res.calendar_state_off
+import app.fortyseah.ui.res.calendar_state_overlay
 import app.fortyseah.ui.res.hebrew_month_year
 import app.fortyseah.ui.res.hebrew_months
 import app.fortyseah.ui.res.hebrew_months_span
@@ -72,8 +76,8 @@ private const val MONTHS_EACH_WAY = 120
 /**
  * The calendar: a month grid with only the day number in each square, shaded by actual time. Swiping moves
  * between months. Tapping a day selects it and opens its card. With [hebrew] the months are Hebrew months, each
- * Shabbos carries its parsha, and a button in the header switches between the two; with [otherDates] each
- * square also shows its date in the other calendar, small.
+ * Shabbos carries its parsha; with [otherDates] each square also shows its date in the other calendar, small.
+ * Two icons in the header set both (see [CalendarIcons]).
  */
 @Composable
 fun CalendarScreen(
@@ -86,7 +90,7 @@ fun CalendarScreen(
     hebrew: Boolean = false,
     otherDates: Boolean = false,
     hebrewMonth: (Int) -> MonthGrid? = { null },
-    onToggleHebrew: () -> Unit = {},
+    onTapCalendar: (Boolean) -> Unit = {},
 ) {
     val home = MonthKey.of(today)
     key(hebrew) {
@@ -97,7 +101,7 @@ fun CalendarScreen(
                 remember(offset, hebrew, revision) {
                     if (hebrew) hebrewMonth(offset) else month(home.plus(offset))
                 }
-            if (grid != null) MonthPage(grid, selected, otherDates, onSelect, onToggleHebrew)
+            if (grid != null) MonthPage(grid, selected, otherDates, onSelect, onTapCalendar)
         }
     }
 }
@@ -108,7 +112,7 @@ private fun MonthPage(
     selected: LocalDate?,
     otherDates: Boolean,
     onSelect: (LocalDate) -> Unit,
-    onToggleHebrew: () -> Unit,
+    onTapCalendar: (Boolean) -> Unit,
 ) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
@@ -134,14 +138,7 @@ private fun MonthPage(
                     color = color(p.textMuted),
                 )
             }
-            TextButton(onClick = onToggleHebrew) {
-                Text(
-                    stringResource(
-                        if (grid.hebrew) Res.string.calendar_show_civil else Res.string.calendar_show_hebrew,
-                    ),
-                    color = color(p.mikvah),
-                )
-            }
+            CalendarIcons(grid.hebrew, otherDates, onTapCalendar)
         }
         val narrow = stringArrayResource(Res.array.weekdays_narrow)
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
@@ -168,6 +165,67 @@ private fun MonthPage(
                         Modifier.weight(1f),
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The two calendar icons, side by side in a pill: "12" for the Gregorian calendar and א for the Hebrew one. The
+ * main calendar's icon is filled, the overlay's outlined, and an icon that is off plain, so the state reads by
+ * shape, not by colour.
+ */
+@Composable
+private fun CalendarIcons(
+    hebrew: Boolean,
+    otherDates: Boolean,
+    onTap: (Boolean) -> Unit,
+) {
+    val p = LocalPalette.current
+    Row(
+        Modifier.clip(RoundedCornerShape(16.dp)).background(color(p.surfaceMuted)).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(false, true).forEach { isHebrew ->
+            val main = isHebrew == hebrew
+            val shape = RoundedCornerShape(12.dp)
+            val state =
+                stringResource(
+                    when {
+                        main -> Res.string.calendar_state_main
+                        otherDates -> Res.string.calendar_state_overlay
+                        else -> Res.string.calendar_state_off
+                    },
+                )
+            val name = stringResource(if (isHebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(shape)
+                    .then(
+                        when {
+                            main -> Modifier.background(color(p.text), shape)
+                            otherDates -> Modifier.border(2.dp, color(p.text), shape)
+                            else -> Modifier
+                        },
+                    ).clickable(role = Role.Button) { onTap(isHebrew) }
+                    .semantics { contentDescription = "$name, $state" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (isHebrew) "א" else "12",
+                    style =
+                        MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = if (isHebrew) 19.sp else 15.sp,
+                        ),
+                    color =
+                        when {
+                            main -> color(p.background)
+                            otherDates -> color(p.text)
+                            else -> color(p.textMuted)
+                        },
+                )
             }
         }
     }

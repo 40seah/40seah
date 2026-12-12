@@ -180,6 +180,20 @@ class SettingsModelJvmTest {
     }
 
     @Test
+    fun calendarIconsCycleOffOverlayMain() {
+        val model = AppModel(store, platform, clock)
+        assertFalse(model.hebrewCalendar())
+        model.tapCalendar(hebrew = false) // the main one: nothing
+        assertFalse(model.otherDates())
+        model.tapCalendar(hebrew = true) // off to overlay
+        assertFalse(model.hebrewCalendar())
+        assertTrue(model.otherDates())
+        model.tapCalendar(hebrew = true) // overlay to main; Gregorian stays as the overlay
+        assertTrue(model.hebrewCalendar())
+        assertTrue(model.otherDates())
+    }
+
+    @Test
     fun pastPeriodsNeedAPlace() {
         val model = AppModel(store, platform, clock)
         assertFalse(model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY)), false))

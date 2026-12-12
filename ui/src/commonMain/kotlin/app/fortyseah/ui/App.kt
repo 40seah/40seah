@@ -191,7 +191,7 @@ private fun Screens(
                                 hebrew = remember(model.revision) { model.hebrewCalendar() },
                                 otherDates = remember(model.revision) { model.otherDates() },
                                 hebrewMonth = { model.hebrewMonth(it, now) },
-                                onToggleHebrew = { model.setHebrewCalendar(!model.hebrewCalendar()) },
+                                onTapCalendar = model::tapCalendar,
                             )
                         }
                         val shown = day

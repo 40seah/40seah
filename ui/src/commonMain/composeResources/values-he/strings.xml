@@ -405,8 +405,9 @@
     <string name="deleted_none">אין רישומים שנמחקו.</string>
     <string name="deleted_restore">שחזור</string>
     <string name="deleted_explain">רישומים שנמחקו נשמרים כאן ואינם נחשבים עד שתשחזרי אותם.</string>
-    <string name="calendar_show_hebrew">עברי</string>
-    <string name="calendar_show_civil">לועזי</string>
+    <string name="calendar_state_main">ראשי</string>
+    <string name="calendar_state_overlay">מוצג בקטן</string>
+    <string name="calendar_state_off">כבוי</string>
     <string name="span_two">%1$s – %2$s</string>
     <string name="settings_calendar">לוח שנה</string>
     <string name="calendar_civil">חודשים לועזיים</string>

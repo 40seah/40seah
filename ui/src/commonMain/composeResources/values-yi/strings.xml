@@ -404,8 +404,9 @@
     <string name="deleted_none">גארנישט אויסגעמעקט.</string>
     <string name="deleted_restore">שטעל צוריק</string>
     <string name="deleted_explain">אויסגעמעקטע רעקארדס בלייבן דא און ציילן נישט ביז איר שטעלט זיי צוריק.</string>
-    <string name="calendar_show_hebrew">עברי</string>
-    <string name="calendar_show_civil">לועזי</string>
+    <string name="calendar_state_main">הויפט</string>
+    <string name="calendar_state_overlay">קליין געוויזן</string>
+    <string name="calendar_state_off">אויס</string>
     <string name="span_two">%1$s – %2$s</string>
     <string name="settings_calendar">קאלענדאר</string>
     <string name="calendar_civil">לועזישע חדשים</string>

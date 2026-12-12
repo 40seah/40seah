@@ -668,6 +668,15 @@ class AppModel(
         revision++
     }
 
+    /**
+     * A tap on a calendar's icon in the calendar header ([hebrew] for the Hebrew one). The main calendar's icon
+     * does nothing; the other's goes off, then overlay, then main, and the old main stays on as the overlay.
+     */
+    fun tapCalendar(hebrew: Boolean) {
+        if (hebrew == hebrewCalendar()) return
+        if (otherDates()) setHebrewCalendar(hebrew) else setOtherDates(true)
+    }
+
     /** Whether each calendar square also shows its date in the other calendar, small. */
     fun otherDates(): Boolean = store.settings[OTHER_DATES_KEY]?.jsonPrimitive?.booleanOrNull ?: false
 
