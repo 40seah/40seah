@@ -1,0 +1,20 @@
+{
+  "name": "Friday hefsek, then a sighting in the seven days",
+  "notes": "Sighting Monday, so day 5 is Friday and the hefsek is due by candle lighting. A sighting on day 2 restarts: a new hefsek the same day. Synthetic; checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-01-01", "2027-01-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-04T09:00" },
+    { "type": "hefsek", "at": "2027-01-08T14:30" },
+    { "type": "sighting", "at": "2027-01-10T11:00" },
+    { "type": "hefsek", "at": "2027-01-10T15:30" },
+    { "type": "mikvah", "at": "2027-01-17T19:30" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2027-01-08", "day1": "2027-01-09", "day7": "2027-01-15", "restart": false },
+      { "earliestHefsek": "2027-01-10", "day1": "2027-01-11", "day7": "2027-01-17", "restart": true }
+    ],
+    "flags": []
+  }
+}

@@ -1,0 +1,38 @@
+# Golden fixtures
+
+Each `.json` file here is one history: the entries in, the results expected out. `GoldenFixtureTest` runs them
+all. Real cycle histories, with results a rav has signed off on, are the engine's acceptance tests: write a history
+in plain words and it becomes a file here.
+
+```json
+{
+  "name": "Short description",
+  "notes": "Anything a reader should know, such as who checked the expected results.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.onah-beinonis-day-31": "false" },
+  "range": ["2027-01-01", "2027-03-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "shailah", "at": "2027-01-10T08:00", "outcome": "niddah" }
+  ],
+  "expect": {
+    "cycles": [{ "earliestHefsek": "2027-01-07", "day1": "2027-01-08", "day7": "2027-01-14", "restart": false }],
+    "onahs": { "night of 2027-01-31": ["or-zarua", "or-zarua"], "day of 2027-02-01": ["beinonis30", "hachodesh"] },
+    "onahsComplete": true,
+    "flags": ["bein-hashmashos-sighting"],
+    "pendingShailahs": ["5"]
+  }
+}
+```
+
+- `settings` is optional; without it the Standard Ashkenazi preset applies. Keys are those of `SettingsCodec`, and
+  any value other than the preset's needs `"preset": "custom"`.
+- Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
+  `birth`, `miscarriage`, `shailah` (with `outcome` `pending`, `continue` or `niddah`). An entry's `id` defaults to
+  its position, counting from 1.
+- `range` is the civil dates (inclusive) whose results are checked.
+- Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields
+  given checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
+  `beinonis30`, `beinonis31`, `haflagah<days>`, `hachodesh`, `hachodesh-moved`, `kavua-haflagah<days>`,
+  `kavua-hachodesh<day of month>` and `or-zarua` (one per veses it precedes). With `onahsComplete`, no other onah
+  may appear in the range. `flags` lists every flag in the range, in time order.

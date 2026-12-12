@@ -1,0 +1,18 @@
+{
+  "name": "A shorter interval does not uproot a longer haflagah",
+  "notes": "Intervals of 30 then 26 days. From the third sighting both 26 and 30 are kept. Sightings only, as entered in the past-periods step. Synthetic; checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-03-01", "2027-04-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-02-01T10:00" },
+    { "type": "sighting", "at": "2027-02-26T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-03-22": ["or-zarua"],
+      "day of 2027-03-23": ["haflagah26"]
+    },
+    "flags": []
+  }
+}

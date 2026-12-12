@@ -1,0 +1,54 @@
+package app.fortyseah.engine.rules
+
+import app.fortyseah.engine.place.Place
+import kotlin.time.Instant
+
+/** What the user recorded. Only entries are stored; everything else is calculated from them. */
+enum class EntryType {
+    SIGHTING,
+    HEFSEK,
+    MIKVAH,
+
+    /** A personal record only: bedikah entries never change any calculation. */
+    BEDIKAH,
+    PREGNANCY,
+    BIRTH,
+    MISCARRIAGE,
+
+    /**
+     * A question for a rav, such as a questionable bedikah during the seven days or a stain. It changes nothing
+     * while [ShailahOutcome.PENDING] or [ShailahOutcome.CONTINUE]; [ShailahOutcome.NIDDAH] makes it count as a
+     * sighting at its time.
+     */
+    SHAILAH,
+}
+
+/** The rav's answer to a [EntryType.SHAILAH], saved on the same entry. */
+enum class ShailahOutcome {
+    PENDING,
+
+    /** Nothing changes; the count carries on. */
+    CONTINUE,
+
+    /** It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. */
+    NIDDAH,
+}
+
+/**
+ * One entry as the engine sees it: a stored row minus the storage and sync columns.
+ *
+ * [at] is always an actual moment, never just "day" or "night"; with [place] it decides the Hebrew date and the
+ * onah. Deleted rows are filtered out before they reach the engine, and the engine also skips any with [deleted].
+ */
+data class Entry(
+    val id: String,
+    val type: EntryType,
+    val at: Instant,
+    val place: Place,
+    val deleted: Boolean = false,
+    /** Only for [EntryType.SHAILAH]; null there means pending. */
+    val outcome: ShailahOutcome? = null,
+) {
+    /** The shailah's answer, pending until one is saved. */
+    val shailahOutcome: ShailahOutcome get() = outcome ?: ShailahOutcome.PENDING
+}

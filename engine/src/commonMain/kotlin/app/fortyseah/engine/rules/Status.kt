@@ -1,0 +1,51 @@
+package app.fortyseah.engine.rules
+
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
+
+/** What the round button offers next: its fill color. */
+sealed interface NextEntry {
+    /** Permitted: the next entry expected is a sighting. */
+    data object Sighting : NextEntry
+
+    /**
+     * Niddah: a hefsek, possible from [earliestDate] (by [earliestDeadline] that day). [deadlineToday] is set once
+     * today is on or after the earliest date.
+     */
+    data class Hefsek(
+        val earliestDate: LocalDate,
+        val earliestDeadline: Instant,
+        val deadlineToday: Instant?,
+    ) : NextEntry
+
+    /** The seven days or after them: the mikvah, from [night]. */
+    data class Mikvah(
+        val night: Instant,
+    ) : NextEntry
+
+    /** A shailah is waiting for the rav's answer; the button opens it. Mikvah night holds only if it is OK. */
+    data class Shailah(
+        val entryId: String,
+        val mikvahNight: Instant?,
+    ) : NextEntry
+}
+
+/** Where things stand at one instant: the Today screen and the status ring. */
+data class Status(
+    val at: Instant,
+    val kind: PeriodKind,
+    val period: Period,
+    /** The cycle in progress, or the last one when permitted. */
+    val cycle: Cycle?,
+    /** Hebrew day of the niddah days, counting the sighting's day as 1. */
+    val niddahDay: Int?,
+    /** Day n of the seven days, 1 to 7. */
+    val sevenDaysDay: Int?,
+    /** The onah in effect now, if any. */
+    val onah: VesesOnah?,
+    /** The next onah to begin after [at], within the look-ahead. */
+    val nextOnah: VesesOnah?,
+    val next: NextEntry,
+    /** Vestos are paused (pregnancy, birth, miscarriage). */
+    val vestosPaused: Boolean,
+)

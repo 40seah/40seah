@@ -1,13 +1,137 @@
 package app.fortyseah.engine
 
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.NextEntry
+import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.Status
+import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.TimelineCalculator
+import app.fortyseah.engine.time.HalachicClock
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+
 /**
  * Entry point of the halachic engine.
  *
- * The engine is pure Kotlin with no platform dependencies: it takes the user's entries and settings
- * and calculates everything else. Zmanim, Hebrew dates, onahs and Shabbos and Yom Tov windows are in
- * [app.fortyseah.engine.time]; M2 adds the timeline calculation.
+ * The engine is pure Kotlin with no platform dependencies: it takes the user's entries and settings and
+ * calculates everything else. Zmanim, Hebrew dates and Shabbos and Yom Tov windows are in
+ * [app.fortyseah.engine.time]; the rules are in [app.fortyseah.engine.rules]. Every function is a pure function
+ * of its arguments, so a history and its expected result make a test.
  */
 object Engine {
     /** Version of the engine's calculation rules, raised when a change can alter a past result. */
-    const val RULES_VERSION: Int = 1
+    const val RULES_VERSION: Int = 2
+
+    /** How far ahead [status] looks for the next onah. */
+    const val LOOK_AHEAD_DAYS: Int = 62
+
+    /**
+     * Periods, onahs, cycles and flags for the civil dates [from] to [to] (inclusive) at [place], where the
+     * user is now. Projected onahs take their times from [place]; entries use their own.
+     */
+    fun computeTimeline(
+        entries: List<Entry>,
+        settings: HalachicSettings,
+        place: Place,
+        from: LocalDate,
+        to: LocalDate,
+    ): Timeline = TimelineCalculator(settings, place).compute(entries, from, to)
+
+    /** Where things stand at [now] at [place], and what the button offers next. */
+    fun status(
+        entries: List<Entry>,
+        settings: HalachicSettings,
+        place: Place,
+        now: Instant,
+    ): Status {
+        val today = now.toLocalDateTime(place.timeZone).date
+        val timeline =
+            computeTimeline(
+                entries,
+                settings,
+                place,
+                today.minus(DatePeriod(days = 1)),
+                today.plus(DatePeriod(days = LOOK_AHEAD_DAYS)),
+            )
+        val period = timeline.periods.last { it.start <= now }
+        val cycle = timeline.cycles.lastOrNull { it.start <= now }
+        val clock = HalachicClock(settings.time)
+        val dayDate = clock.classify(now, place).dayDate
+        val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null
+
+        val niddahDay =
+            if (inCycle && period.kind == PeriodKind.NIDDAH) cycle.startSlot.dayDate.daysUntil(dayDate) + 1 else null
+        val sevenDaysDay =
+            if (inCycle && period.kind == PeriodKind.SEVEN_DAYS) {
+                cycle.sevenDays
+                    .indexOf(dayDate)
+                    .takeIf { it >= 0 }
+                    ?.plus(1)
+            } else {
+                null
+            }
+        val pending = timeline.pendingShailahIds.lastOrNull()
+        val next =
+            when {
+                pending != null -> {
+                    NextEntry.Shailah(pending, cycle?.takeIf { inCycle }?.mikvahNight)
+                }
+
+                !inCycle -> {
+                    NextEntry.Sighting
+                }
+
+                period.kind == PeriodKind.NIDDAH -> {
+                    val calculator = TimelineCalculator(settings, place)
+                    NextEntry.Hefsek(
+                        earliestDate = cycle.earliestHefsekDate,
+                        earliestDeadline = cycle.earliestHefsekDeadline,
+                        deadlineToday =
+                            if (today >= cycle.earliestHefsekDate) calculator.hefsekDeadline(today, place) else null,
+                    )
+                }
+
+                else -> {
+                    NextEntry.Mikvah(cycle.mikvahNight!!)
+                }
+            }
+        return Status(
+            at = now,
+            kind = period.kind,
+            period = period,
+            cycle = cycle,
+            niddahDay = niddahDay,
+            sevenDaysDay = sevenDaysDay,
+            onah = timeline.onahs.firstOrNull { now >= it.start && now < it.end },
+            nextOnah = timeline.onahs.firstOrNull { it.start > now },
+            next = next,
+            vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
+        )
+    }
+
+    /**
+     * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as
+     * "Mikvah night moves to Monday", before the answer is saved.
+     */
+    fun previewShailah(
+        entries: List<Entry>,
+        settings: HalachicSettings,
+        place: Place,
+        now: Instant,
+        shailahId: String,
+        outcome: ShailahOutcome,
+    ): Status {
+        require(entries.any { it.id == shailahId && it.type == EntryType.SHAILAH }) { "No shailah $shailahId" }
+        val answered = entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it }
+        return status(answered, settings, place, now)
+    }
 }
