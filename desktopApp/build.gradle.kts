@@ -30,9 +30,9 @@ licensee {
     allow("MIT")
     allow("BSD-2-Clause")
     allow("BSD-3-Clause")
-    // Zmanim library. LGPL-2.1 is compatible with this app's GPL-3.0; its POM names the license in a form
-    // licensee does not map to an SPDX ID, so it is allowed by name (ADR 0004).
-    allowDependency("io.github.kdroidfilter", "kosherkotlin", libs.versions.kosherkotlin.get()) {
+    // KosherKotlin (zmanim), LGPL-2.1, compatible with GPL-3.0. Its POM gives only this URL for the license,
+    // which licensee cannot map to an SPDX ID (ADR 0004).
+    allowUrl("https://github.com/kdroidFilter/KosherKotlin/blob/master/LICENSE") {
         because("LGPL-2.1, compatible with GPL-3.0")
     }
 }
