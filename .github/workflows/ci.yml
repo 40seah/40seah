@@ -1,8 +1,8 @@
 name: CI
 
-# Linux checks every push. The macOS job (billed at ten times Linux minutes on a private repo) runs only when
-# iOS-specific code changed (iosApp/ or an iOS source set): on merges to develop and main, once when a pull request
-# is opened or marked ready, and always when started by hand.
+# Linux checks every push. The macOS job (billed at ten times Linux minutes on a private repo) runs on merges to
+# develop and main when shared or iOS code changed, so drift is caught one merge at a time; on a pull request only
+# when iOS-specific code changed (once, when opened or marked ready); and always when started by hand.
 # A nightly run repeats the full KosherJava comparison when develop changed that day. Docs-only changes skip CI.
 on:
   push:
@@ -49,9 +49,10 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           active=true; ios=false; oracle=sample
-          # iOS-specific code only: the iPhone app and the iOS source sets. Shared code is checked on Linux;
-          # start the workflow by hand to check it on the iPhone simulator too.
-          ios_paths='^iosApp/|/src/ios[A-Za-z]*/'
+          # Merges: anything that reaches the iPhone build (JVM-only tests never do).
+          ios_paths='^(engine|data|location|ui|iosApp)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
+          # Pull requests: iOS-specific code only, the iPhone app and the iOS source sets.
+          ios_pr_paths='^iosApp/|/src/ios[A-Za-z]*/'
           # Paths whose change can move a zman or a Hebrew date: run the full KosherJava comparison.
           zmanim_paths='^engine/src/(commonMain|jvmTest)/kotlin/app/fortyseah/engine/time/|^gradle/libs\.versions\.toml$'
           case "$EVENT" in
@@ -67,12 +68,10 @@ jobs:
               changed=$(git diff --name-only "$base" HEAD | grep -v '/src/jvmTest/' || true)
               all_changed=$(git diff --name-only "$base" HEAD || true)
               if echo "$all_changed" | grep -qE "$zmanim_paths"; then oracle=full; fi
-              if echo "$changed" | grep -qE "$ios_paths"; then
-                if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
-                  ios=true
-                elif [ "$EVENT" = "pull_request" ] && [ "$DRAFT" != "true" ] && [ "$ACTION" != "synchronize" ]; then
-                  ios=true
-                fi
+              if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
+                if echo "$changed" | grep -qE "$ios_paths"; then ios=true; fi
+              elif [ "$EVENT" = "pull_request" ] && [ "$DRAFT" != "true" ] && [ "$ACTION" != "synchronize" ]; then
+                if echo "$changed" | grep -qE "$ios_pr_paths"; then ios=true; fi
               fi ;;
           esac
           echo "active=$active ios=$ios oracle=$oracle"
