@@ -1,7 +1,8 @@
 name: CI
 
-# Linux checks every push. The macOS job (billed at ten times Linux minutes on a private repo) runs only when it
-# matters: on merges to develop and main, once when a pull request is opened or marked ready, and by hand.
+# Linux checks every push. The macOS job (billed at ten times Linux minutes on a private repo) runs only when
+# iOS-specific code changed (iosApp/ or an iOS source set): on merges to develop and main, once when a pull request
+# is opened or marked ready, and always when started by hand.
 # A nightly run repeats the full KosherJava comparison when develop changed that day. Docs-only changes skip CI.
 on:
   push:
@@ -48,8 +49,9 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           active=true; ios=false; oracle=sample
-          # Paths whose change can affect the iPhone build (JVM-only tests never reach it).
-          ios_paths='^(engine|data|location|ui|iosApp)/|^gradle/|\.gradle\.kts$|^gradle\.properties$|^\.github/workflows/'
+          # iOS-specific code only: the iPhone app and the iOS source sets. Shared code is checked on Linux;
+          # start the workflow by hand to check it on the iPhone simulator too.
+          ios_paths='^iosApp/|/src/ios[A-Za-z]*/'
           # Paths whose change can move a zman or a Hebrew date: run the full KosherJava comparison.
           zmanim_paths='^engine/src/(commonMain|jvmTest)/kotlin/app/fortyseah/engine/time/|^gradle/libs\.versions\.toml$'
           case "$EVENT" in
