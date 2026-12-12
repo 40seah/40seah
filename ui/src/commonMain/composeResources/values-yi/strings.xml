@@ -215,7 +215,7 @@
     <!-- Settings -->
     <string name="back">צוריק</string>
     <string name="settings_language">שפראך</string>
-    <string name="language_system">דעם טעלעפאן\'ס שפראך</string>
+    <string name="language_system">דעם טעלעפאן’ס שפראך</string>
     <string name="lang_en">English</string>
     <string name="lang_he">עברית</string>
     <string name="lang_yi">ייִדיש</string>
@@ -237,7 +237,7 @@
     <string name="twilight_degrees_value">%1$s°</string>
     <string name="settings_home">היים ארט</string>
     <string name="home_none">נישט באשטימט</string>
-    <string name="home_explain">די זמנים ניצן דעם טעלעפאן\'ס ארט ווען מען ווייסט אים, און אנדערש דעם ארט.</string>
+    <string name="home_explain">די זמנים ניצן דעם טעלעפאן’ס ארט ווען מען ווייסט אים, און אנדערש דעם ארט.</string>
     <string name="home_remove">אראפנעמען</string>
     <string name="settings_place_lookup">זוכן ערטער</string>
     <string name="lookup_offline">לאקאל</string>
@@ -246,7 +246,7 @@
     <string name="places_ready">די ליסטע פון ערטער איז אויפן טעלעפאן.</string>
     <string name="places_download">אראפלאדן ערטער אן אינטערנעט</string>
     <string name="places_downloading">לאדט אראפ…</string>
-    <string name="places_size">בערך 11 MB, איין מאל, פונעם פראיעקט\'ס GitHub בלאט. גארנישט ווערט געשיקט.</string>
+    <string name="places_size">בערך 11 MB, איין מאל, פונעם פראיעקט’ס GitHub בלאט. גארנישט ווערט געשיקט.</string>
     <string name="places_no_connection">קיין פארבינדונג; פארבינדט און פרובירט נאכאמאל</string>
     <string name="places_rejected">די טעקע איז נישט דורכגעגאנגען די קאנטראל און איז אויסגעמעקט</string>
     <string name="places_failed">דאס אראפלאדן האט נישט געענדיגט</string>
@@ -268,7 +268,7 @@
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
     <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
-    <string name="settings_later">מעלדונגען, שבת מאָדע, דיסקרעטע ווערטער, שלאס, באקאפ און עקספארט קומען אין די קומענדיגע ווערסיעס.</string>
+    <string name="settings_later">שלאס, באקאפ און עקספארט קומען אין דער קומענדיגער ווערסיע.</string>
 
     <!-- First run -->
     <string name="setup_continue">ווייטער</string>
@@ -324,4 +324,45 @@
     <string name="option_both_onahs">ביידע עונות וואו זי קען געהערן</string>
     <string name="option_relations">תשמיש</string>
     <string name="option_relations_and_affection">תשמיש און קירבה</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel">דערמאנונגען</string>
+    <string name="notify_public">דערמאנונג</string>
+    <string name="notify_hefsek">הפסק ביז %1$s</string>
+    <string name="notify_onah_night">עונה היינט ביינאכט פון %1$s</string>
+    <string name="notify_onah_day">עונה היינט פון %1$s</string>
+    <string name="notify_bedikah">בדיקה · טאג %1$s פון 7</string>
+    <string name="notify_mikvah">ליל טבילה · נאך %1$s</string>
+    <string name="notify_permitted_shabbos">מותר גאנץ שבת</string>
+    <string name="notify_permitted_yomtov">מותר גאנץ יום טוב</string>
+    <string name="notify_separated_shabbos">אסור גאנץ שבת</string>
+    <string name="notify_separated_yomtov">אסור גאנץ יום טוב</string>
+    <string name="notify_separated_part">אסור פון %1$s ביז %2$s</string>
+    <string name="notify_hefsek_before_candles">הפסק פאר ליכט צינדן</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="yomtov">יום טוב</string>
+    <string name="settings_notifications">מעלדונגען</string>
+    <string name="settings_shabbos">שבת מאָדע</string>
+    <string name="settings_discreet">דיסקרעטע ווערטער</string>
+    <string name="notif_hefsek">הפסק צייט</string>
+    <string name="notif_onah">אנהייב פון עונה</string>
+    <string name="notif_bedikos">בדיקות אין די זיבן טעג</string>
+    <string name="notif_mikvah">ליל טבילה</string>
+    <string name="notif_lead">וויפל פריער</string>
+    <string name="notif_mikvah_lead">וויפל פאר צאת הכוכבים</string>
+    <string name="notif_bedikah_times">צייטן</string>
+    <string name="notif_allow">ערלויבן מעלדונגען</string>
+    <string name="notif_blocked">די מעלדונגען פון דער אפליקאציע זענען אויס אין די טעלעפאן איינשטעלונגען.</string>
+    <string name="notif_locked">ווען דער טעלעפאן איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
+    <string name="lead_15m">15 מינוט</string>
+    <string name="lead_30m">30 מינוט</string>
+    <string name="lead_1h">1 שעה</string>
+    <string name="lead_2h">2 שעה</string>
+    <string name="lead_3h">3 שעה</string>
+    <string name="shabbos_explain">גארנישט ווערט באשטימט אום שבת און יום טוב. איין מעלדונג פאר ליכט צינדן גיט דעם מצב ביז הבדלה.</string>
+    <string name="shabbos_status">מצב פאר שבת און יום טוב</string>
+    <string name="shabbos_lead">וויפל פאר ליכט צינדן</string>
+    <string name="discreet_explain">ווען פארשלאסן זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, איז אויך דער טעקסט ווען אפן אייער אייגענע ווערטער.</string>
+    <string name="discreet_on">ניצן מיינע אייגענע ווערטער</string>
+    <string name="discreet_text">ווערטער</string>
 </resources>

@@ -8,6 +8,10 @@ import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Holds the database and the screens' model for the app's whole life, so turning the phone keeps an entry that is
@@ -23,6 +27,16 @@ class FortySeahApplication : Application() {
 
     fun model(create: (Platform) -> AppModel): AppModel = model ?: create(CurrentPlatform()).also { model = it }
 
+    /** The model when no screen is open, for rebuilding reminders in the background. */
+    fun backgroundModel(): AppModel = model { AppModel(store, it) }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Rebuilds the reminder schedule without waiting for it. */
+    fun rebuildReminders() {
+        scope.launch { ReminderScheduler.rebuild(this@FortySeahApplication, backgroundModel()) }
+    }
+
     private inner class CurrentPlatform : Platform {
         override fun accessibilityTimeout(millis: Long): Long = platform?.accessibilityTimeout(millis) ?: millis
 
@@ -32,8 +46,7 @@ class FortySeahApplication : Application() {
 
         override val canRequestLocation: Boolean get() = platform?.canRequestLocation ?: false
 
-        override suspend fun locationService(lookup: PlaceLookup): LocationService? =
-            platform?.locationService(lookup)
+        override suspend fun locationService(lookup: PlaceLookup): LocationService? = platform?.locationService(lookup)
 
         override val phoneLookupName: String? get() = platform?.phoneLookupName
 
@@ -48,6 +61,12 @@ class FortySeahApplication : Application() {
 
         override fun chooseLanguage(tag: String?) {
             platform?.chooseLanguage(tag)
+        }
+
+        override val notificationsAllowed: Boolean get() = platform?.notificationsAllowed ?: true
+
+        override fun requestNotifications() {
+            platform?.requestNotifications()
         }
     }
 }

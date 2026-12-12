@@ -1,7 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.measureCpuTime
+import app.fortyseah.engine.fastestCpuTime
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -37,10 +37,15 @@ class SpeedTest {
                 LocalDate(2026, 12, 1),
                 LocalDate(2027, 2, 28),
             )
-        repeat(20) { run() } // warm up the JIT
-        val best = (1..10).minOf { measureCpuTime { run() } }
-        println("5 years, ${h.entries.size} entries ($n cycles): best of 10 = $best")
-        assertTrue(best < 50.milliseconds, "took $best")
+        repeat(WARM_UP) { run() }
+        val best = fastestCpuTime(BUDGET) { run() }
+        println("5 years, ${h.entries.size} entries ($n cycles): fastest = $best")
+        assertTrue(best < BUDGET, "took $best")
         assertTrue(best > Duration.ZERO)
+    }
+
+    private companion object {
+        const val WARM_UP = 20
+        val BUDGET = 50.milliseconds
     }
 }

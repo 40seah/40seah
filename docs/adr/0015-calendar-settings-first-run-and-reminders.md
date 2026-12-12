@@ -1,0 +1,45 @@
+# 0015. Calendar, settings cards, first run and the rolling reminder schedule
+
+- Status: Accepted
+- Date: 2026-12-12
+
+## Context
+
+M6 to M8 finish the Android screens and the phone's services: the calendar and day card, the Zmanim tab, one card
+per setting, the short first run, and local notifications that never fire on Shabbos or Yom Tov and reveal nothing
+on the lock screen.
+
+## Decision
+
+- **Calendar tints come from the engine's timeline**, clipped to each square by actual time (`monthGrid`), so a
+  tint starts at the sighting, sunset or nightfall that began it. The day card lists the day's onahs with their
+  reasons ("Why"), entries, times and counts; it swipes between days.
+- **One card per setting, each editing one settings row.** Rules are listed by `RuleCards`, one per key of
+  `SettingsCodec`, and only Custom can change them; a refused value (out of range, or clashing with another rule)
+  leaves the rule as it was and says so. Choosing Standard Ashkenazi keeps Custom's stored values for when Custom
+  is chosen again.
+- **The language card** uses Android 13's per-app language (`LocaleManager`); older phones follow the phone.
+- **Places:** the home location is a per-phone row; times use the phone's location when known (the last fix is
+  kept on the phone so the app and its reminders open with it), then the home location, then the latest entry's.
+  The city list downloads only when the user taps Download, and is checked against the pinned hash. The app's
+  only network permission (`INTERNET`) is for that download and opt-in Google lookup.
+- **First run:** language (Android 13+), places, home location, past periods, Ready. It shows only on a new
+  install with no entries. Past periods are saved as sightings: Day at midday, Night half an hour after nightfall
+  on the evening of that date. With "Went" to the mikvah, the latest gets a hefsek before its earliest deadline
+  and a mikvah on its mikvah night, so the app starts out permitted.
+- **Reminders are a shared, pure schedule** (`Reminders.schedule`): hefsek deadline (exact), onah start, bedikos
+  in the seven days, mikvah night, and one status notification before each Shabbos or Yom Tov window ("Permitted
+  all Shabbos", "Separated all Shabbos" or "Separated from … to …", plus "Hefsek before candle lighting" when due).
+  Nothing is ever scheduled inside a window. The schedule covers 8 days, at most 48 reminders, and is rebuilt when
+  the app goes to the background, after each reminder, daily, and after a restart, update, or time, time zone or
+  language change.
+- **Lock screen:** every notification is private with a public version that says only "Reminder" (or "Shabbos" /
+  "Yom Tov" for the status). Discreet wording replaces the unlocked text with the user's own words. The channel is
+  named "Reminders" and the icon is a plain ring.
+- **Exact alarms** only for the hefsek deadline (`USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` before Android 13);
+  everything else uses a ten-minute window.
+
+## Consequences
+
+- The iPhone app reuses the schedule and its texts; only the alarm and notification calls are per platform.
+- Notification preferences are one JSON row, per phone, never backed up or synced.

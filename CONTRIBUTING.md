@@ -10,6 +10,10 @@ so the bar for privacy and correctness is high.
   pull request is accepted.
 - **Halachic rules** change only with a source and with test cases. Every rule is a setting with a default; a
   change to a default needs review by the project's rav.
+- **Speed tests** measure CPU time with `fastestCpuTime` (in `engine/src/jvmTest`), never wall-clock time or a
+  fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
+  as soon as one run fits the budget and fails only when none does. Other tests never depend on timing: they take
+  the time from a fixed clock.
 - Open an issue first for anything larger than a small fix, so the approach can be agreed before you write code.
 
 ## Workflow

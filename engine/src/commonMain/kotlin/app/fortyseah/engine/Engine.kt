@@ -118,6 +118,13 @@ object Engine {
         )
     }
 
+    /** The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov. */
+    fun hefsekDeadline(
+        settings: HalachicSettings,
+        place: Place,
+        date: LocalDate,
+    ): Instant = TimelineCalculator(settings, place).hefsekDeadline(date, place)
+
     /**
      * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as
      * "Mikvah night moves to Monday", before the answer is saved.

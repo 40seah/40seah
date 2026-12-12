@@ -70,14 +70,19 @@ import app.fortyseah.ui.res.preset_standard
 import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_home
 import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_later
+import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
+import app.fortyseah.ui.res.value_off
+import app.fortyseah.ui.res.value_on
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
@@ -120,6 +125,18 @@ fun SettingsScreen(
             stringResource(Res.string.settings_past_periods),
             stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
         ) { model.open(Card(CardKind.PAST_PERIODS)) }
+        val prefs = remember(revision) { model.notificationPrefs() }
+        SettingRow(stringResource(Res.string.settings_notifications), null) {
+            model.open(Card(CardKind.NOTIFICATIONS))
+        }
+        SettingRow(
+            stringResource(Res.string.settings_shabbos),
+            stringResource(if (prefs.restStatus) Res.string.value_on else Res.string.value_off),
+        ) { model.open(Card(CardKind.SHABBOS)) }
+        SettingRow(
+            stringResource(Res.string.settings_discreet),
+            stringResource(if (prefs.discreet) Res.string.value_on else Res.string.value_off),
+        ) { model.open(Card(CardKind.DISCREET)) }
         SettingRow(stringResource(Res.string.settings_auto_save), autoSaveText(model.autoSaveSeconds())) {
             model.open(Card(CardKind.AUTO_SAVE))
         }
@@ -163,6 +180,18 @@ fun SettingCard(
 
         CardKind.AUTO_SAVE -> {
             CardPage(stringResource(Res.string.settings_auto_save), back) { AutoSaveChoices(model) }
+        }
+
+        CardKind.NOTIFICATIONS -> {
+            CardPage(stringResource(Res.string.settings_notifications), back) { NotificationChoices(model, platform) }
+        }
+
+        CardKind.SHABBOS -> {
+            CardPage(stringResource(Res.string.settings_shabbos), back) { ShabbosChoices(model) }
+        }
+
+        CardKind.DISCREET -> {
+            CardPage(stringResource(Res.string.settings_discreet), back) { DiscreetChoices(model) }
         }
 
         CardKind.ZMANIM_CITY -> {

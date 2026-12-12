@@ -69,6 +69,23 @@ class AndroidPlatform(
             millis
         }
 
+    private val notifications: ActivityResultLauncher<String> =
+        activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) (activity.application as FortySeahApplication).rebuildReminders()
+        }
+
+    override val notificationsAllowed: Boolean
+        get() =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+
+    override fun requestNotifications() {
+        if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     override val canRequestLocation: Boolean get() = true
 
     override fun requestLocation() {

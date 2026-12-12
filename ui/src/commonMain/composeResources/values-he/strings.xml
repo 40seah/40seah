@@ -269,7 +269,7 @@
     <string name="auto_save_off">כבוי</string>
     <string name="auto_save_seconds">%1$s שניות</string>
     <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה. אפשר לבטל במשך אותו זמן.</string>
-    <string name="settings_later">התראות, מצב שבת, ניסוח דיסקרטי, נעילה, גיבוי וייצוא יגיעו בגרסאות הבאות.</string>
+    <string name="settings_later">נעילה, גיבוי וייצוא יגיעו בגרסה הבאה.</string>
 
     <!-- First run -->
     <string name="setup_continue">המשך</string>
@@ -325,4 +325,45 @@
     <string name="option_both_onahs">שתי העונות שהיא יכולה להשתייך אליהן</string>
     <string name="option_relations">תשמיש</string>
     <string name="option_relations_and_affection">תשמיש וקירבה</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel">תזכורות</string>
+    <string name="notify_public">תזכורת</string>
+    <string name="notify_hefsek">הפסק טהרה עד %1$s</string>
+    <string name="notify_onah_night">עונה הלילה מ־%1$s</string>
+    <string name="notify_onah_day">עונה היום מ־%1$s</string>
+    <string name="notify_bedikah">בדיקה · יום %1$s מתוך 7</string>
+    <string name="notify_mikvah">ליל טבילה · אחרי %1$s</string>
+    <string name="notify_permitted_shabbos">מותרת כל השבת</string>
+    <string name="notify_permitted_yomtov">מותרת כל יום טוב</string>
+    <string name="notify_separated_shabbos">אסורה כל השבת</string>
+    <string name="notify_separated_yomtov">אסורה כל יום טוב</string>
+    <string name="notify_separated_part">אסורה מ־%1$s עד %2$s</string>
+    <string name="notify_hefsek_before_candles">הפסק טהרה לפני הדלקת נרות</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="yomtov">יום טוב</string>
+    <string name="settings_notifications">התראות</string>
+    <string name="settings_shabbos">מצב שבת</string>
+    <string name="settings_discreet">ניסוח דיסקרטי</string>
+    <string name="notif_hefsek">מועד הפסק טהרה</string>
+    <string name="notif_onah">תחילת עונה</string>
+    <string name="notif_bedikos">בדיקות בשבעת הימים</string>
+    <string name="notif_mikvah">ליל טבילה</string>
+    <string name="notif_lead">כמה זמן לפני</string>
+    <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
+    <string name="notif_bedikah_times">שעות</string>
+    <string name="notif_allow">אישור התראות</string>
+    <string name="notif_blocked">ההתראות של האפליקציה כבויות בהגדרות הטלפון.</string>
+    <string name="notif_locked">כשהטלפון נעול, כל התראה אומרת רק "תזכורת".</string>
+    <string name="lead_15m">15 דקות</string>
+    <string name="lead_30m">30 דקות</string>
+    <string name="lead_1h">שעה</string>
+    <string name="lead_2h">שעתיים</string>
+    <string name="lead_3h">3 שעות</string>
+    <string name="shabbos_explain">שום דבר לא מתוזמן בשבת וביום טוב. התראה אחת לפני הדלקת נרות נותנת את המצב עד ההבדלה.</string>
+    <string name="shabbos_status">מצב לפני שבת ויום טוב</string>
+    <string name="shabbos_lead">כמה זמן לפני הדלקת נרות</string>
+    <string name="discreet_explain">כשהטלפון נעול ההתראות כבר אומרות רק "תזכורת". כשזה פעיל, גם הטקסט כשהטלפון פתוח הוא הניסוח שלך.</string>
+    <string name="discreet_on">שימוש בניסוח שלי</string>
+    <string name="discreet_text">ניסוח</string>
 </resources>

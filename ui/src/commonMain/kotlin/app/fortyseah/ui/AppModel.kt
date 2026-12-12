@@ -29,9 +29,13 @@ import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.MonthKey
+import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
+import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
@@ -106,6 +110,12 @@ interface Platform {
 
     /** Switches the app's language; null follows the phone again. The screens are recreated. */
     fun chooseLanguage(tag: String?) {}
+
+    /** Whether the phone lets this app post notifications. */
+    val notificationsAllowed: Boolean get() = true
+
+    /** Asks for permission to post notifications, with the phone's prompt if needed. */
+    fun requestNotifications() {}
 }
 
 /** How a download of the offline city list ended. */
@@ -127,6 +137,10 @@ enum class CardKind {
     PLACE_LOOKUP,
     PAST_PERIODS,
     AUTO_SAVE,
+
+    NOTIFICATIONS,
+    SHABBOS,
+    DISCREET,
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY,
@@ -213,8 +227,18 @@ class AppModel(
     private val platform: Platform,
     private val clock: Clock = Clock.System,
 ) {
-    /** The phone's current place, set by the platform when it has a fix. */
-    var currentPlace: Place? by mutableStateOf(null)
+    private var current: Place? by mutableStateOf(null)
+
+    /**
+     * The phone's current place, set by the platform when it has a fix. The last one is kept on the phone, so
+     * the app opens with it and reminders scheduled in the background use it.
+     */
+    var currentPlace: Place?
+        get() = current
+        set(value) {
+            current = value
+            if (value != null) store.settings.put(LAST_PLACE_KEY, encodePlace(value))
+        }
 
     /** Bumped on every write, so screens that read the store recompose. */
     var revision: Int by mutableIntStateOf(0)
@@ -242,6 +266,7 @@ class AppModel(
         private set
 
     init {
+        current = store.settings[LAST_PLACE_KEY]?.let { decodePlace(it) }
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
                 setup = SetupStep.entries.first { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
@@ -287,6 +312,8 @@ class AppModel(
         if (next == null) {
             store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
             revision++
+            // Reminders are on by default; Start is when the phone asks to allow them.
+            platform.requestNotifications()
         }
         setup = next
     }
@@ -356,6 +383,21 @@ class AppModel(
     fun setPlaceLookup(lookup: PlaceLookup) {
         store.settings.put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
         revision++
+    }
+
+    /** The notification settings: per phone, never backed up. */
+    fun notificationPrefs(): NotificationPrefs =
+        store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
+
+    fun setNotificationPrefs(prefs: NotificationPrefs) {
+        store.settings.put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+        revision++
+    }
+
+    /** The rolling reminder schedule from [now], or none with no place to work out times for. */
+    fun reminders(now: Instant = clock.now()): List<Reminder> {
+        val place = place() ?: return emptyList()
+        return Reminders.schedule(store.entries.forEngine(), halachic(), notificationPrefs(), place, now)
     }
 
     /** The city list arrived: place names and searches may change. */
@@ -656,6 +698,8 @@ class AppModel(
     private companion object {
         const val SETUP_DONE_KEY = "setup-done"
         const val HOME_KEY = "home-place"
+        const val LAST_PLACE_KEY = "last-place"
+        const val NOTIFICATIONS_KEY = "notifications"
 
         fun encodePlace(place: Place): JsonObject =
             buildJsonObject {

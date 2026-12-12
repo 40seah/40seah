@@ -227,7 +227,7 @@
     <!-- Settings -->
     <string name="back">Back</string>
     <string name="settings_language">Language</string>
-    <string name="language_system">The phone\'s language</string>
+    <string name="language_system">The phone’s language</string>
     <string name="lang_en">English</string>
     <string name="lang_he">עברית</string>
     <string name="lang_yi">ייִדיש</string>
@@ -249,7 +249,7 @@
     <string name="twilight_degrees_value">%1$s°</string>
     <string name="settings_home">Home location</string>
     <string name="home_none">Not set</string>
-    <string name="home_explain">Times use the phone\'s location when it is known, and this place otherwise.</string>
+    <string name="home_explain">Times use the phone’s location when it is known, and this place otherwise.</string>
     <string name="home_remove">Remove</string>
     <string name="settings_place_lookup">Place lookup</string>
     <string name="lookup_offline">Local</string>
@@ -258,7 +258,7 @@
     <string name="places_ready">The place list is on this phone.</string>
     <string name="places_download">Download places for offline use</string>
     <string name="places_downloading">Downloading…</string>
-    <string name="places_size">About 11 MB, once, from the project\'s GitHub page. Nothing is sent.</string>
+    <string name="places_size">About 11 MB, once, from the project’s GitHub page. Nothing is sent.</string>
     <string name="places_no_connection">No connection; connect and try again</string>
     <string name="places_rejected">The file did not pass its check and was deleted</string>
     <string name="places_failed">The download did not finish</string>
@@ -280,7 +280,7 @@
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
     <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
-    <string name="settings_later">Notifications, Shabbos mode, discreet wording, app lock, backup and export come in the next versions.</string>
+    <string name="settings_later">App lock, backup and export come in the next version.</string>
 
     <!-- First run -->
     <string name="setup_continue">Continue</string>
@@ -336,4 +336,45 @@
     <string name="option_both_onahs">Keep both onahs it could belong to</string>
     <string name="option_relations">Relations</string>
     <string name="option_relations_and_affection">Relations and affection</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel">Reminders</string>
+    <string name="notify_public">Reminder</string>
+    <string name="notify_hefsek">Hefsek by %1$s</string>
+    <string name="notify_onah_night">Onah tonight from %1$s</string>
+    <string name="notify_onah_day">Onah today from %1$s</string>
+    <string name="notify_bedikah">Bedikah · day %1$s of 7</string>
+    <string name="notify_mikvah">Mikvah night · after %1$s</string>
+    <string name="notify_permitted_shabbos">Permitted all Shabbos</string>
+    <string name="notify_permitted_yomtov">Permitted all Yom Tov</string>
+    <string name="notify_separated_shabbos">Separated all Shabbos</string>
+    <string name="notify_separated_yomtov">Separated all Yom Tov</string>
+    <string name="notify_separated_part">Separated from %1$s to %2$s</string>
+    <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="yomtov">Yom Tov</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_shabbos">Shabbos mode</string>
+    <string name="settings_discreet">Discreet wording</string>
+    <string name="notif_hefsek">Hefsek deadline</string>
+    <string name="notif_onah">Onah start</string>
+    <string name="notif_bedikos">Bedikos in the seven days</string>
+    <string name="notif_mikvah">Mikvah night</string>
+    <string name="notif_lead">How long before</string>
+    <string name="notif_mikvah_lead">How long before nightfall</string>
+    <string name="notif_bedikah_times">Times</string>
+    <string name="notif_allow">Allow notifications</string>
+    <string name="notif_blocked">Notifications are off for this app in the phone’s settings.</string>
+    <string name="notif_locked">Locked, every notification says only "Reminder".</string>
+    <string name="lead_15m">15 minutes</string>
+    <string name="lead_30m">30 minutes</string>
+    <string name="lead_1h">1 hour</string>
+    <string name="lead_2h">2 hours</string>
+    <string name="lead_3h">3 hours</string>
+    <string name="shabbos_explain">Nothing is scheduled during Shabbos or Yom Tov. One notification before candle lighting gives the status until havdalah.</string>
+    <string name="shabbos_status">Status before Shabbos and Yom Tov</string>
+    <string name="shabbos_lead">How long before candle lighting</string>
+    <string name="discreet_explain">Locked, notifications already say only "Reminder". With this on, the unlocked text is your own wording too.</string>
+    <string name="discreet_on">Use my own wording</string>
+    <string name="discreet_text">Wording</string>
 </resources>

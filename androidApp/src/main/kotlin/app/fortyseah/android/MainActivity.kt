@@ -41,9 +41,14 @@ class MainActivity : ComponentActivity() {
         platform.onStart()
     }
 
-    /** The app went to the background or the phone locked: an entry still counting down saves now. */
+    /**
+     * The app went to the background or the phone locked: an entry still counting down saves now, and the
+     * reminder schedule is rebuilt.
+     */
     override fun onStop() {
         model.leaveApp()
+        // Entries or settings may have changed: the reminders follow.
+        (application as FortySeahApplication).rebuildReminders()
         super.onStop()
     }
 
