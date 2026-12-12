@@ -1,0 +1,12 @@
+-- Facts about this database rather than the user's data: schema_version, sync_format_version, this phone's
+-- random device_id, and the last hybrid logical clock value, so the clock never runs backward after a restart.
+CREATE TABLE meta (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+put:
+INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?);
+
+get:
+SELECT value FROM meta WHERE key = ?;

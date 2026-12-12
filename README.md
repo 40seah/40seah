@@ -7,14 +7,14 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 - **Free and open source** under the GNU GPL v3.0.
 - **Android first**, with iOS to follow on the same shared engine.
 
-> Status: early development (milestone M1, zmanim and the Hebrew calendar). Not ready for use.
+> Status: early development (milestone M3, storage and change log). Not ready for use.
 
 ## Project layout
 
 | Module | What it is |
 | --- | --- |
 | `engine` | Pure Kotlin halachic engine and zmanim. No platform code, so it is tested on any machine. |
-| `data` | Local storage (SQLDelight from M3) for the user's entries and settings. |
+| `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
 | `ui` | Shared screens in Compose Multiplatform, used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
