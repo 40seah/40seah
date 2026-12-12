@@ -393,4 +393,7 @@
     <string name="import_wrong">הסיסמה הזאת לא פותחת את הקובץ.</string>
     <string name="import_not_file">זה לא קובץ ייצוא של האפליקציה הזאת.</string>
     <string name="import_too_new">הקובץ הזה מגרסה חדשה יותר של האפליקציה. יש לעדכן את האפליקציה קודם.</string>
+    <string name="entry_day">יום</string>
+    <string name="entry_night_of">ליל</string>
+    <string name="entry_today">היום</string>
 </resources>

@@ -52,11 +52,11 @@ import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
-import kotlin.time.Instant
 
 /**
  * Root of the shared screens, used by the Android, iOS and desktop apps. The language follows the phone's, and
@@ -258,11 +258,13 @@ private class ModelEntryActions(
 
     override fun cancel() = model.cancel()
 
-    override fun pickType(type: EntryType) = model.edit { it.copy(type = type) }
+    override fun pickType(type: EntryType) = model.pickType(type)
 
     override fun showMore() = model.edit { it.copy(showMore = true) }
 
-    override fun pickTime(at: Instant) = model.edit { it.copy(at = at, timeChosen = true) }
+    override fun pickDate(date: LocalDate) = model.pickDate(date)
+
+    override fun pickClock(time: LocalTime) = model.pickClock(time)
 
     override fun pickPlace(place: Place) = model.edit { it.copy(place = place) }
 }

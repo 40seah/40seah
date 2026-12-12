@@ -28,6 +28,7 @@ import app.fortyseah.ui.today.RoundButton
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
@@ -188,7 +189,9 @@ class ScreenshotTest {
 
         override fun showMore() {}
 
-        override fun pickTime(at: Instant) {}
+        override fun pickDate(date: LocalDate) {}
+
+        override fun pickClock(time: LocalTime) {}
 
         override fun pickPlace(place: Place) {}
     }

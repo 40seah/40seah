@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -76,7 +77,8 @@ fun ShailahScreen(
             .fillMaxSize()
             .background(
                 color(p.background),
-            ).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
+            ).safeDrawingPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
             val cancel = stringResource(Res.string.cancel)

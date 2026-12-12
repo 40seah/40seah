@@ -633,6 +633,56 @@ class AppModel(
         draft = EntryDraft(type, noon, place, AutoSave(null), timeChosen = false)
     }
 
+    /** The entry's type changed. A mikvah from a past day needs no time: it is that night's mikvah. */
+    fun pickType(type: EntryType) {
+        edit { d ->
+            if (type == EntryType.MIKVAH && !d.timeChosen) {
+                val place = d.place ?: place()
+                val date = place?.let { d.at.toLocalDateTime(it.timeZone).date }
+                val at = if (place != null && date != null) mikvahTime(date, place) else d.at
+                d.copy(type = type, at = at, timeChosen = place != null)
+            } else {
+                d.copy(type = type)
+            }
+        }
+    }
+
+    /**
+     * The entry's day changed; its time of day stays. A mikvah is that night's mikvah, so it takes the night's time
+     * and needs no time of its own.
+     */
+    fun pickDate(date: LocalDate) {
+        edit { d ->
+            val place = d.place ?: place()
+            val tz = place?.timeZone ?: return@edit d
+            if (d.type == EntryType.MIKVAH) {
+                d.copy(at = mikvahTime(date, place), timeChosen = true)
+            } else {
+                d.copy(at = LocalDateTime(date, d.at.toLocalDateTime(tz).time).toInstant(tz))
+            }
+        }
+    }
+
+    /** The entry's time of day changed; its day stays. */
+    fun pickClock(time: LocalTime) {
+        edit { d ->
+            val tz = (d.place ?: place())?.timeZone ?: return@edit d
+            d.copy(at = LocalDateTime(d.at.toLocalDateTime(tz).date, time).toInstant(tz), timeChosen = true)
+        }
+    }
+
+    /**
+     * When a mikvah on the night of [date] is saved: half an hour after nightfall, as for a past period's night,
+     * but never later than now, so tonight's mikvah entered right after is saved at the time it is entered.
+     */
+    fun mikvahTime(
+        date: LocalDate,
+        place: Place,
+    ): Instant {
+        val night = HalachicClock(store.settings.halachic().time).boundaries(date, place).nightfall + 30.minutes
+        return minOf(night, clock.now())
+    }
+
     /** Sunset on [date] at [place], for the helper line under the entry form. */
     fun sunset(
         date: LocalDate,

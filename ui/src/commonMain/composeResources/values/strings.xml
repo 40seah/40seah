@@ -404,4 +404,7 @@
     <string name="import_wrong">This passphrase does not open the file.</string>
     <string name="import_not_file">This is not an export file from this app.</string>
     <string name="import_too_new">This file comes from a newer version of the app. Update the app first.</string>
+    <string name="entry_day">Day</string>
+    <string name="entry_night_of">Night of</string>
+    <string name="entry_today">Today</string>
 </resources>

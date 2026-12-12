@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -69,13 +70,14 @@ import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_current_location
-import app.fortyseah.ui.res.entry_date_at
+import app.fortyseah.ui.res.entry_day
 import app.fortyseah.ui.res.entry_location
+import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
 import app.fortyseah.ui.res.entry_title
-import app.fortyseah.ui.res.entry_today_at
+import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_type
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_needs_place
@@ -93,11 +95,9 @@ import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -118,7 +118,11 @@ interface EntryActions {
 
     fun showMore()
 
-    fun pickTime(at: Instant)
+    /** A new day for the entry; its time of day stays (a mikvah takes that night's time). */
+    fun pickDate(date: LocalDate)
+
+    /** A new time of day for the entry; its day stays. */
+    fun pickClock(time: LocalTime)
 
     fun pickPlace(place: Place)
 }
@@ -139,7 +143,8 @@ fun EntryScreen(
     modifier: Modifier = Modifier,
 ) {
     val p = LocalPalette.current
-    var pickingTime by remember { mutableStateOf(false) }
+    var pickingDate by remember { mutableStateOf(false) }
+    var pickingClock by remember { mutableStateOf(false) }
     var pickingPlace by remember { mutableStateOf(false) }
 
     val running = draft.autoSave.running && draft.complete
@@ -161,7 +166,13 @@ fun EntryScreen(
             .background(color(p.background))
             .clickable(interactionSource = quiet, indication = null) { actions.pause() },
     ) {
-        Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp)) {
+        // Clear of the status bar, the camera cutout and the navigation bar.
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
+        ) {
             Header(onCancel = actions::cancel)
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 28.dp),
@@ -197,19 +208,38 @@ fun EntryScreen(
                 val tz = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
                 Surface(color = color(p.surface), shape = RoundedCornerShape(16.dp)) {
                     Column {
-                        val timeValue =
-                            if (draft.timeChosen) {
-                                timeLabel(
-                                    draft.at,
-                                    now,
-                                    tz,
-                                )
+                        // The day and the time of day are chosen apart, so an entry from a calendar day opens
+                        // on that day and a time is one tap. A mikvah has no time row: it is that night's mikvah.
+                        val mikvah = draft.type == EntryType.MIKVAH
+                        val date = draft.at.toLocalDateTime(tz).date
+                        val dayValue =
+                            if (date == now.toLocalDateTime(tz).date) {
+                                stringResource(Res.string.entry_today)
                             } else {
-                                stringResource(Res.string.entry_choose_time)
+                                shortDateText(date)
                             }
-                        FormRow(stringResource(Res.string.entry_time), timeValue) {
+                        FormRow(
+                            stringResource(if (mikvah) Res.string.entry_night_of else Res.string.entry_day),
+                            dayValue,
+                        ) {
                             actions.pause()
-                            pickingTime = true
+                            pickingDate = true
+                        }
+                        if (!mikvah) {
+                            HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
+                            val timeValue =
+                                if (draft.timeChosen) {
+                                    timeText(
+                                        draft.at,
+                                        tz,
+                                    )
+                                } else {
+                                    stringResource(Res.string.entry_choose_time)
+                                }
+                            FormRow(stringResource(Res.string.entry_time), timeValue) {
+                                actions.pause()
+                                pickingClock = true
+                            }
                         }
                         HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
                         FormRow(stringResource(Res.string.entry_location), placeLabel(draft.place, currentPlace)) {
@@ -248,15 +278,18 @@ fun EntryScreen(
         }
     }
 
-    if (pickingTime) {
-        TimeDialog(
-            initial = draft.at,
-            tz = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault(),
-            onDone = {
-                pickingTime = false
-                if (it != null) actions.pickTime(it)
-            },
-        )
+    val dialogZone = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
+    if (pickingDate) {
+        DateDialog(draft.at.toLocalDateTime(dialogZone).date) {
+            pickingDate = false
+            if (it != null) actions.pickDate(it)
+        }
+    }
+    if (pickingClock) {
+        ClockDialog(draft.at.toLocalDateTime(dialogZone).time) {
+            pickingClock = false
+            if (it != null) actions.pickClock(it)
+        }
     }
     if (pickingPlace) {
         PlaceDialog(
@@ -374,20 +407,6 @@ private fun FormRow(
 }
 
 @Composable
-private fun timeLabel(
-    at: Instant,
-    now: Instant,
-    tz: TimeZone,
-): String {
-    val time = timeText(at, tz)
-    return if (at.toLocalDateTime(tz).date == now.toLocalDateTime(tz).date) {
-        stringResource(Res.string.entry_today_at, time)
-    } else {
-        stringResource(Res.string.entry_date_at, shortDateText(at, tz), time)
-    }
-}
-
-@Composable
 private fun placeLabel(
     place: Place?,
     current: Place?,
@@ -459,55 +478,54 @@ private fun SubmitArea(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeDialog(
-    initial: Instant,
-    tz: TimeZone,
-    onDone: (Instant?) -> Unit,
+private fun DateDialog(
+    initial: LocalDate,
+    onDone: (LocalDate?) -> Unit,
 ) {
-    val local = initial.toLocalDateTime(tz)
-    var date by remember { mutableStateOf<LocalDate?>(null) }
-    val ok = stringResource(Res.string.ok)
-    val cancel = stringResource(Res.string.cancel)
-    if (date == null) {
-        val state =
-            rememberDatePickerState(
-                initialSelectedDateMillis = local.date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-            )
-        DatePickerDialog(
-            onDismissRequest = { onDone(null) },
-            confirmButton = {
-                TextButton(onClick = {
-                    val millis = state.selectedDateMillis
-                    if (millis ==
-                        null
-                    ) {
-                        onDone(null)
-                    } else {
-                        date =
-                            Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
-                    }
-                }) { Text(ok) }
-            },
-            dismissButton = { TextButton(onClick = { onDone(null) }) { Text(cancel) } },
-        ) { DatePicker(state) }
-    } else {
-        val state =
-            rememberTimePickerState(
-                initialHour = local.hour,
-                initialMinute = local.minute,
-                is24Hour = stringResource(Res.string.clock_24h) == "true",
-            )
-        AlertDialog(
-            onDismissRequest = { onDone(null) },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDone(LocalDateTime(date!!, LocalTime(state.hour, state.minute)).toInstant(tz))
-                }) { Text(ok) }
-            },
-            dismissButton = { TextButton(onClick = { onDone(null) }) { Text(cancel) } },
-            text = { TimePicker(state) },
+    // The picker counts days in UTC milliseconds; only the date is used.
+    val state =
+        rememberDatePickerState(initialSelectedDateMillis = initial.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds())
+    DatePickerDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = {
+            TextButton(onClick = {
+                onDone(
+                    state.selectedDateMillis?.let {
+                        Instant
+                            .fromEpochMilliseconds(
+                                it,
+                            ).toLocalDateTime(TimeZone.UTC)
+                            .date
+                    },
+                )
+            }) { Text(stringResource(Res.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
+    ) { DatePicker(state) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ClockDialog(
+    initial: LocalTime,
+    onDone: (LocalTime?) -> Unit,
+) {
+    val state =
+        rememberTimePickerState(
+            initialHour = initial.hour,
+            initialMinute = initial.minute,
+            is24Hour = stringResource(Res.string.clock_24h) == "true",
         )
-    }
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = {
+            TextButton(
+                onClick = { onDone(LocalTime(state.hour, state.minute)) },
+            ) { Text(stringResource(Res.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
+        text = { TimePicker(state) },
+    )
 }
 
 @Composable

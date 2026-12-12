@@ -7,11 +7,14 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -113,6 +116,32 @@ class AppModelTest {
         model.returnToApp()
         assertNull(model.justSaved)
         assertEquals(1, store.entries.active().size)
+    }
+
+    @Test
+    fun theDayAndTheTimeOfDayAreChosenApart() {
+        // From the calendar: Tuesday, Nov 24, with no time yet.
+        model.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
+        assertFalse(assertNotNull(model.draft).timeChosen)
+        model.pickClock(LocalTime(9, 30))
+        assertEquals(Instant.parse("2026-11-24T14:30:00Z"), model.draft?.at)
+        assertTrue(model.draft!!.timeChosen)
+        model.pickDate(LocalDate(2026, 11, 23))
+        assertEquals(Instant.parse("2026-11-23T14:30:00Z"), model.draft?.at)
+    }
+
+    @Test
+    fun aMikvahFromAPastDayIsThatNightsMikvah() {
+        model.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
+        model.pickType(EntryType.MIKVAH)
+        val draft = assertNotNull(model.draft)
+        assertTrue(draft.timeChosen)
+        // Half an hour after nightfall (72 minutes after sunset) that evening in Brooklyn.
+        assertEquals(model.mikvahTime(LocalDate(2026, 11, 24), brooklyn), draft.at)
+        assertTrue(draft.at > Instant.parse("2026-11-24T23:00:00Z"))
+        assertTrue(draft.at < Instant.parse("2026-11-25T00:00:00Z"))
+        // Tonight's mikvah is never saved later than now.
+        assertEquals(now, model.mikvahTime(LocalDate(2026, 11, 29), brooklyn))
     }
 
     @Test
