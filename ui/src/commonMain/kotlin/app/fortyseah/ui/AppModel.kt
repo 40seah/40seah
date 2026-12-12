@@ -809,7 +809,7 @@ class AppModel(
         revision++
     }
 
-    private companion object {
+    internal companion object {
         const val SETUP_DONE_KEY = "setup-done"
         const val HOME_KEY = "home-place"
         const val LAST_PLACE_KEY = "last-place"

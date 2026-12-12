@@ -22,6 +22,10 @@
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- App lock (M9): opt-in, asks for the fingerprint or face through the phone's own prompt, with the screen
+         lock allowed. The app never sees the fingerprint or face. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- Backup (M9): opt-in, end-to-end encrypted only, and only the change log (see FortySeahBackupAgent). -->
     <application
         android:allowBackup="true"
