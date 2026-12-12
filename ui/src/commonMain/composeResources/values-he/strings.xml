@@ -258,7 +258,8 @@
     <string name="past_day">יום</string>
     <string name="past_night">לילה, אחרי צאת הכוכבים</string>
     <string name="past_remove">הסרה</string>
-    <string name="past_mikvah_question">טבילה מאז האחרון?</string>
+    <string name="past_mikvah_question">טבילה מאז %1$s?</string>
+    <string name="past_already">כבר נשמרו</string>
     <string name="past_went">הייתי</string>
     <string name="past_not_yet">עדיין לא</string>
     <string name="past_save">שמירה</string>

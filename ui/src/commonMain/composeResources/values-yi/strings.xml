@@ -257,7 +257,8 @@
     <string name="past_day">טאג</string>
     <string name="past_night">נאכט, נאך צאת הכוכבים</string>
     <string name="past_remove">אראפנעמען</string>
-    <string name="past_mikvah_question">מקוה זינט דעם לעצטן?</string>
+    <string name="past_mikvah_question">מקוה זינט %1$s?</string>
+    <string name="past_already">שוין אפגעהיטן</string>
     <string name="past_went">געווען</string>
     <string name="past_not_yet">נאכנישט</string>
     <string name="past_save">אפהיטן</string>

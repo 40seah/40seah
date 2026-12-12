@@ -136,8 +136,47 @@ class SettingsModelJvmTest {
             listOf(PastPeriod(LocalDate(2026, 11, 20), Onah.DAY), PastPeriod(LocalDate(2026, 10, 22), Onah.DAY))
         assertTrue(model.savePastPeriods(periods, wentToMikvah = true))
         val types = store.entries.active().map { it.type }
-        assertEquals(listOf(EntryType.SIGHTING, EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH), types.sorted())
+        // The earlier period is closed too, since the later one followed it.
+        assertEquals(
+            listOf(
+                EntryType.SIGHTING,
+                EntryType.SIGHTING,
+                EntryType.HEFSEK,
+                EntryType.HEFSEK,
+                EntryType.MIKVAH,
+                EntryType.MIKVAH,
+            ),
+            types.sorted(),
+        )
         assertEquals(Action.SIGHTING, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun pastPeriodsCloseEarlierOnesEvenWhenTheLatestIsOpen() {
+        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val periods =
+            listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY), PastPeriod(LocalDate(2026, 11, 8), Onah.NIGHT))
+        assertTrue(model.savePastPeriods(periods, wentToMikvah = false))
+        val mikvah = store.entries.active().single { it.type == EntryType.MIKVAH }
+        assertTrue(
+            mikvah.at <
+                store.entries
+                    .active()
+                    .filter { it.type == EntryType.SIGHTING }
+                    .maxOf { it.at },
+        )
+        assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun pastPeriodsSkipDatesAlreadySaved() {
+        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY)), wentToMikvah = true)
+        model.savePastPeriods(
+            listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY), PastPeriod(LocalDate(2026, 10, 10), Onah.DAY)),
+            wentToMikvah = true,
+        )
+        assertEquals(listOf(LocalDate(2026, 11, 8), LocalDate(2026, 10, 10)), model.sightingDates())
     }
 
     @Test

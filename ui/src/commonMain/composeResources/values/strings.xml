@@ -269,7 +269,8 @@
     <string name="past_day">Day</string>
     <string name="past_night">Night, after nightfall</string>
     <string name="past_remove">Remove</string>
-    <string name="past_mikvah_question">Mikvah since the latest one?</string>
+    <string name="past_mikvah_question">Mikvah since %1$s?</string>
+    <string name="past_already">Already saved</string>
     <string name="past_went">Went</string>
     <string name="past_not_yet">Not yet</string>
     <string name="past_save">Save</string>

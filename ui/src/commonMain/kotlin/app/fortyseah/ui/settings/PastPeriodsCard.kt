@@ -31,6 +31,7 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
+import app.fortyseah.ui.res.past_already
 import app.fortyseah.ui.res.past_day
 import app.fortyseah.ui.res.past_intro
 import app.fortyseah.ui.res.past_mikvah_question
@@ -54,7 +55,7 @@ import kotlin.time.Instant
 
 /**
  * The Past periods card: the last few start dates, each by day or at night, newest first, up to six, and whether
- * she went to the mikvah since the latest. Saving adds them as sightings.
+ * she went to the mikvah since the latest. Saving adds them as sightings; ones saved before show above.
  */
 @Composable
 fun PastPeriodsCard(
@@ -69,6 +70,9 @@ fun PastPeriodsCard(
     var picking by remember { mutableStateOf(false) }
     val hasPlace = remember(model.revision, model.currentPlace) { model.place() != null }
     val today = remember(model.revision) { model.place()?.let { model.now().toLocalDateTime(it.timeZone).date } }
+    val saved = remember(model.revision) { model.sightingDates().take(PastPeriods.MAX) }
+    // Only the newest period needs the question; one already saved and newer has its own entries.
+    val asks = periods.isNotEmpty() && saved.none { it > periods.first().date }
 
     CardPage(
         stringResource(Res.string.settings_past_periods),
@@ -77,7 +81,7 @@ fun PastPeriodsCard(
             Column {
                 MainButton(
                     stringResource(Res.string.past_save),
-                    enabled = hasPlace && periods.isNotEmpty() && went != null,
+                    enabled = hasPlace && periods.isNotEmpty() && (went != null || !asks),
                     onClick = { if (model.savePastPeriods(periods, went == true)) onDone() },
                 )
                 if (onSkip != null) {
@@ -88,6 +92,18 @@ fun PastPeriodsCard(
     ) {
         Note(stringResource(Res.string.past_intro))
         if (!hasPlace) Note(stringResource(Res.string.past_needs_place))
+        if (saved.isNotEmpty()) {
+            // Saved periods are entries now: they change or go from the calendar, so here they only show.
+            SectionLabel(stringResource(Res.string.past_already))
+            saved.forEach {
+                Text(
+                    shortDateText(it),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = color(p.textMuted),
+                )
+            }
+            HorizontalDivider(color = color(p.border))
+        }
         periods.forEach { period ->
             // The date and Remove on one line, Day and Night under them: the Night label is long in every
             // language, so all four never fit on one line of a phone.
@@ -122,8 +138,9 @@ fun PastPeriodsCard(
                 Text(stringResource(Res.string.past_add), color = color(p.text))
             }
         }
-        if (periods.isNotEmpty()) {
-            SectionLabel(stringResource(Res.string.past_mikvah_question))
+        if (asks) {
+            // Only the latest needs asking: each earlier one is followed by another period, so it was closed.
+            SectionLabel(stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date)))
             ChoiceRow(stringResource(Res.string.past_went), selected = went == true, onClick = { went = true })
             ChoiceRow(stringResource(Res.string.past_not_yet), selected = went == false, onClick = { went = false })
         }
@@ -133,7 +150,7 @@ fun PastPeriodsCard(
         PastDateDialog(
             today = today,
             onPick = {
-                periods = PastPeriods.add(periods, PastPeriod(it, Onah.DAY))
+                if (it !in saved) periods = PastPeriods.add(periods, PastPeriod(it, Onah.DAY))
                 picking = false
             },
             onDismiss = { picking = false },

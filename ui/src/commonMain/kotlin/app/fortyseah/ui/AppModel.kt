@@ -477,9 +477,10 @@ class AppModel(
     suspend fun canSearch(): Boolean = platform.locationService(placeLookup()) != null
 
     /**
-     * Saves past periods as sightings. With [wentToMikvah], the latest one also gets a hefsek on its earliest day
-     * and a mikvah on its mikvah night, so the app starts out permitted; otherwise it starts out separated.
-     * Returns false with no place to work out times for.
+     * Saves past periods as sightings, skipping a date that already has one. Each period that a later one follows
+     * also gets an estimated hefsek on its earliest day and a mikvah on its mikvah night, when both fit before the
+     * next period began. The latest gets them only with [wentToMikvah], so the app starts out permitted; otherwise
+     * it starts out separated. Returns false with no place to work out times for.
      */
     fun savePastPeriods(
         periods: List<PastPeriod>,
@@ -490,24 +491,78 @@ class AppModel(
         val settings = halachic()
         val halachicClock = HalachicClock(settings.time)
         val now = clock.now()
+        val saved = sightingDates().toSet()
         val times =
-            periods.map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }.filter { it < now }
+            periods
+                .filter { it.date !in saved }
+                .map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }
+                .filter { it < now }
+                .sorted()
         times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
-        val latest = times.maxOrNull()
-        if (wentToMikvah && latest != null) {
-            val after = Engine.status(store.entries.forEngine(), settings, place, latest + 1.minutes).next
-            if (after is NextEntry.Hefsek) {
-                val hefsek = minOf(after.earliestDeadline - 30.minutes, now - 2.minutes)
-                store.entries.add(EntryType.HEFSEK, hefsek, place)
-                val mikvah = Engine.status(store.entries.forEngine(), settings, place, hefsek + 1.minutes).next
-                if (mikvah is NextEntry.Mikvah) {
-                    store.entries.add(EntryType.MIKVAH, minOf(mikvah.night + 30.minutes, now - 1.minutes), place)
-                }
+        val sightings =
+            store.entries
+                .forEngine()
+                .filter { it.type == EntryType.SIGHTING }
+                .map { it.at }
+        times.forEachIndexed { i, start ->
+            val next = sightings.filter { it > start }.minOrNull()
+            if (next == null) {
+                if (wentToMikvah) closePeriod(start, now, fitsOnly = false, place)
+            } else {
+                closePeriod(start, next, fitsOnly = true, place)
             }
         }
         revision++
         return true
     }
+
+    /**
+     * Adds an estimated hefsek and mikvah after the sighting at [start], judged only by the entries up to then.
+     * With [fitsOnly], adds them only when the mikvah night comes before [limit]; otherwise each is held just
+     * before [limit] (now, for the latest period).
+     */
+    private fun closePeriod(
+        start: Instant,
+        limit: Instant,
+        fitsOnly: Boolean,
+        place: Place,
+    ) {
+        val settings = halachic()
+
+        fun upTo(t: Instant) = store.entries.forEngine().filter { it.at <= t }
+        val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes).next
+        if (after !is NextEntry.Hefsek) return
+        val hefsek = after.earliestDeadline - 30.minutes
+        if (fitsOnly && hefsek >= limit) return
+        val hefsekAt = minOf(hefsek, limit - 2.minutes)
+        val mikvah =
+            Engine
+                .status(
+                    upTo(hefsekAt) + hefsekEntry(hefsekAt, place),
+                    settings,
+                    place,
+                    hefsekAt + 1.minutes,
+                ).next
+        if (mikvah !is NextEntry.Mikvah) return
+        val mikvahAt = mikvah.night + 30.minutes
+        if (fitsOnly && mikvahAt >= limit) return
+        store.entries.add(EntryType.HEFSEK, hefsekAt, place)
+        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
+    }
+
+    private fun hefsekEntry(
+        at: Instant,
+        place: Place,
+    ) = Entry("past-hefsek", EntryType.HEFSEK, at, place)
+
+    /** The dates of the stored sightings, newest first, for the Past periods card. */
+    fun sightingDates(): List<LocalDate> =
+        store.entries
+            .active()
+            .filter { it.type == EntryType.SIGHTING }
+            .sortedByDescending { it.at }
+            .map { it.at.toLocalDateTime(it.place.timeZone).date }
+            .distinct()
 
     /** The number of sightings stored, for the Ready summary. */
     fun sightingCount(): Int = store.entries.active().count { it.type == EntryType.SIGHTING }
