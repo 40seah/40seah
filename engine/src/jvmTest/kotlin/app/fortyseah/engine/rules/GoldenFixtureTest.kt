@@ -21,7 +21,7 @@ import kotlin.test.fail
 
 /**
  * Runs every history in `resources/fixtures`: entries in, expected cycles, onahs and flags out. The format is in
- * `resources/fixtures/README.md`. Real histories with results a rav signed off on go here.
+ * `resources/fixtures/README.md`. Patterns a rav signed off on go here, with dates and place changed.
  */
 class GoldenFixtureTest {
     private val dir = File(checkNotNull(javaClass.getResource("/fixtures")) { "No fixtures directory" }.toURI())

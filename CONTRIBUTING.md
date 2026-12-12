@@ -47,7 +47,8 @@ for no good reason, make it faster or move it to the nightly run.
 
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
-- No secrets, signing keys or keystores in the repository, ever. Release signing happens outside CI.
+- No secrets or release signing keys in the repository, ever. Release signing happens outside CI. The only
+  keystore allowed is the public Android debug key, which signs test builds and nothing users install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).
 
 ## Wording

@@ -1,8 +1,12 @@
 # Golden fixtures
 
 Each `.json` file here is one history: the entries in, the results expected out. `GoldenFixtureTest` runs them
-all. Real cycle histories, with results a rav has signed off on, are the engine's acceptance tests: write a history
-in plain words and it becomes a file here.
+all. Cycle patterns with results a rav has signed off on are the engine's acceptance tests: write a history in
+plain words and it becomes a file here.
+
+This repository is public. Never commit anyone's real history as it happened: keep the pattern (the weekdays,
+the intervals, the times of day) but move it to other dates, put it in a generic place such as a city centre, and
+leave out names and notes. Mark each file "Synthetic" in `notes`.
 
 ```json
 {
