@@ -1,0 +1,16 @@
+# 0003. Local-first storage that keeps only user entries
+
+- Status: Accepted
+- Date: 2026-12-11
+
+## Context
+
+The data is highly private, and the app must work offline. Calculated results can always be produced again from the entries.
+
+## Decision
+
+Store only what the user entered, in SQLite through SQLDelight. Each entry has a UUID, type, effective_epoch, lat/lng, place_label, tz_id (an IANA time zone name, never a fixed offset), created_epoch, updated_epoch, a deleted flag and the sync columns in the spec. Everything else is calculated.
+
+## Consequences
+
+No server holds user data. A change to a rule recalculates history instead of migrating stored results.
