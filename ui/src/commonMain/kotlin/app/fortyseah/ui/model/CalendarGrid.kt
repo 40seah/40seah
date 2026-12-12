@@ -103,6 +103,7 @@ fun monthGrid(
     hebrewDate: (LocalDate) -> HebrewDate,
     firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
     now: Instant? = null,
+    projection: Timeline? = null,
 ): MonthGrid {
     val range = gridRange(month, firstDayOfWeek)
     val days = mutableListOf<DayCell>()
@@ -112,7 +113,7 @@ fun monthGrid(
             DayCell(
                 date = date,
                 inMonth = MonthKey.of(date) == month,
-                shades = dayShades(date, timeline, tz, now),
+                shades = dayShades(date, timeline, tz, now, projection),
                 pending = pendingSpans(date, timeline, tz),
                 isToday = date == today,
             )
@@ -124,33 +125,52 @@ fun monthGrid(
 /**
  * The shades on [date]. Separation covers an onah that overlaps it, since it is the stronger state.
  *
- * Until a mikvah is entered, the engine keeps the time after mikvah night separated, with no end. With [now], that
- * stretch is drawn only up to now: days already past mikvah night stay amber, and the future is drawn as if the
- * mikvah is on mikvah night, as the calendar draws the rest of the future from what is expected.
+ * With [now], the past is drawn from [timeline], what was entered, and the future from [projection], the same
+ * entries with the next steps on time (a hefsek at its earliest; see AppModel), or from [timeline] without one.
+ * Until a mikvah is entered, the engine keeps the time after mikvah night separated with no end; the future is
+ * drawn as if the mikvah is on mikvah night, so that stretch ends at now. Days already past it stay amber.
  */
 fun dayShades(
     date: LocalDate,
     timeline: Timeline,
     tz: TimeZone,
     now: Instant? = null,
+    projection: Timeline? = null,
 ): List<Shade> {
     val start = date.atStartOfDayIn(tz)
     val end = date.plus(DatePeriod(days = 1)).atStartOfDayIn(tz)
-    val separation =
-        timeline.periods.mapNotNull { period ->
+
+    fun spans(
+        source: Timeline,
+        from: Instant?,
+        to: Instant?,
+    ): List<Shade> =
+        source.periods.mapNotNull { period ->
             val tint =
                 when (period.kind) {
                     PeriodKind.NIDDAH -> Tint.NIDDAH
                     PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> Tint.SEVEN_DAYS
                     PeriodKind.PERMITTED -> return@mapNotNull null
                 }
+            val open = period.end == null && period.kind == PeriodKind.BEFORE_MIKVAH && now != null
+            val a = if (from == null) period.start else maxOf(period.start, from)
+            val b = if (open) maxOf(period.start, now) else period.end
             val until =
-                if (period.kind == PeriodKind.BEFORE_MIKVAH && period.end == null && now != null) {
-                    maxOf(period.start, now)
+                if (to == null) {
+                    b
+                } else if (b == null) {
+                    to
                 } else {
-                    period.end
+                    minOf(b, to)
                 }
-            clip(period.start, until, start, end)?.let { Shade(it.start, it.endInclusive, tint) }
+            if (until != null && until <= a) return@mapNotNull null
+            clip(a, until, start, end)?.let { Shade(it.start, it.endInclusive, tint) }
+        }
+    val separation =
+        if (now == null) {
+            spans(timeline, null, null)
+        } else {
+            spans(timeline, null, now) + spans(projection ?: timeline, now, null)
         }
     val onahs =
         timeline.onahs

@@ -159,4 +159,27 @@ class CalendarGridTest {
         val before = Instant.parse("2026-12-08T17:00:00Z")
         assertTrue(shades(LocalDate(2026, 12, 12), before).none { it.tint == Tint.SEVEN_DAYS })
     }
+
+    @Test
+    fun theDaysAheadFollowTheProjectionAndThePastWhatWasEntered() {
+        // A sighting Sunday, Nov 29 and nothing after; now is Tuesday, Dec 1.
+        val sighting = entries.take(1)
+        val projected = sighting + entry(EntryType.HEFSEK, "2026-12-03T20:00:00Z")
+        val range = gridRange(MonthKey(2026, 12))
+        val actual = Engine.computeTimeline(sighting, settings, brooklyn, range.start, range.endInclusive)
+        val projection = Engine.computeTimeline(projected, settings, brooklyn, range.start, range.endInclusive)
+        val now = Instant.parse("2026-12-01T17:00:00Z")
+
+        fun tints(date: LocalDate) = dayShades(date, actual, tz, now, projection).map { it.tint }.toSet()
+        assertEquals(setOf(Tint.NIDDAH), tints(LocalDate(2026, 11, 30)))
+        // Crimson up to the projected hefsek, then the seven days, then clear after mikvah night.
+        assertEquals(setOf(Tint.NIDDAH), tints(LocalDate(2026, 12, 2)))
+        assertEquals(setOf(Tint.SEVEN_DAYS), tints(LocalDate(2026, 12, 6)))
+        assertTrue(Tint.NIDDAH !in tints(LocalDate(2026, 12, 15)) && Tint.SEVEN_DAYS !in tints(LocalDate(2026, 12, 15)))
+        // Without a projection the open niddah runs on.
+        assertEquals(
+            setOf(Tint.NIDDAH),
+            dayShades(LocalDate(2026, 12, 15), actual, tz, now).map { it.tint }.toSet(),
+        )
+    }
 }

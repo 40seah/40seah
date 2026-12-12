@@ -16,6 +16,7 @@ import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
+import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
@@ -564,8 +565,12 @@ class AppModel(
         val place = place() ?: return null
         val settings = store.settings.halachic()
         val range = gridRange(month)
-        val timeline =
-            Engine.computeTimeline(store.entries.forEngine(), settings, place, range.start, range.endInclusive)
+        val entries = store.entries.forEngine()
+        val timeline = Engine.computeTimeline(entries, settings, place, range.start, range.endInclusive)
+        val projection =
+            projectedEntries(entries, settings, place, now)?.let {
+                Engine.computeTimeline(it, settings, place, range.start, range.endInclusive)
+            }
         val zmanim = KosherZmanim(settings.time)
         return monthGrid(
             month,
@@ -574,7 +579,29 @@ class AppModel(
             now.toLocalDateTime(place.timeZone).date,
             zmanim::hebrewDate,
             now = now,
+            projection = projection,
         )
+    }
+
+    /**
+     * The entries as if the next step happens on time, for drawing the days ahead: while a hefsek is due, one is
+     * added half an hour before its earliest deadline that is still ahead. The seven days and mikvah night then
+     * follow from the engine; after mikvah night the calendar draws the mikvah as done (see dayShades). Null when
+     * no hefsek is due.
+     */
+    private fun projectedEntries(
+        entries: List<Entry>,
+        settings: HalachicSettings,
+        place: Place,
+        now: Instant,
+    ): List<Entry>? {
+        val next = Engine.status(entries, settings, place, now).next as? NextEntry.Hefsek ?: return null
+        val today = now.toLocalDateTime(place.timeZone).date
+        val margin = 30.minutes
+        val deadline =
+            listOfNotNull(next.deadlineToday, next.earliestDeadline).firstOrNull { it - margin > now }
+                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plus(DatePeriod(days = 1)))
+        return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, deadline - margin, place)
     }
 
     /** The day card for [date], or null with no place. */
@@ -922,6 +949,9 @@ class AppModel(
         const val LAST_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
         const val APP_LOCK_KEY = "app-lock"
+
+        /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
+        const val PROJECTED_HEFSEK = "projected-hefsek"
 
         /** How long the app may be away before it locks again: a short grace period. */
         val LOCK_GRACE: Duration = 60.seconds
