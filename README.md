@@ -7,7 +7,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 - **Free and open source** under the GNU GPL v3.0.
 - **Android first**, with iOS to follow on the same shared engine.
 
-> Status: early development (milestone M4, place lookup and the offline city list). Not ready for use.
+> Status: early development (milestone M5, the theme, Today screen and entry screen). Not ready for use.
 
 ## Project layout
 
@@ -39,6 +39,7 @@ Common commands:
 ./gradlew check                         # unit tests, Android lint, ktlint, dependency license check
 ./gradlew :androidApp:installDebug      # build and install on a connected phone or emulator
 ./gradlew :desktopApp:run               # open the shared screens in a desktop window
+./gradlew :ui:jvmTest                   # screen tests; screenshots land in ui/build/screenshots
 ./gradlew ktlintFormat                  # fix code style
 ```
 

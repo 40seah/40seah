@@ -48,10 +48,11 @@ class AndroidPlatform(
 
     override fun accessibilityTimeout(millis: Long): Long =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            accessibility.getRecommendedTimeoutMillis(
-                millis.toInt(),
-                AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT,
-            ).toLong()
+            accessibility
+                .getRecommendedTimeoutMillis(
+                    millis.toInt(),
+                    AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT,
+                ).toLong()
         } else {
             millis
         }

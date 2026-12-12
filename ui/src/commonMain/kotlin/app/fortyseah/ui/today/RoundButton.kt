@@ -54,16 +54,16 @@ fun RoundButton(
     ring: Ring,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 280.dp,
+    diameter: Dp = 280.dp,
 ) {
     val p = LocalPalette.current
     val fill = color(p.fill(action))
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         StatusRing(ring, rtl, Modifier.fillMaxSize())
-        val inner = size * INNER_SHARE
+        val inner = diameter * INNER_SHARE
         Box(
             Modifier
                 .size(inner)
