@@ -2,9 +2,12 @@ package app.fortyseah.android
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.LocaleManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
@@ -13,6 +16,7 @@ import android.os.CancellationSignal
 import android.os.LocaleList
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import app.fortyseah.engine.place.ChosenLocationService
@@ -35,7 +39,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.io.InputStream
 
 /**
  * Android's part of the shared screens: the accessibility timeout, the phone's position at city accuracy (coarse
@@ -139,6 +145,135 @@ class AndroidPlatform(
             if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
     }
 
+    override val canPickFiles: Boolean get() = true
+
+    private var saving: Pair<ByteArray, (Boolean) -> Unit>? = null
+    private var opening: ((ByteArray?) -> Unit)? = null
+
+    // The phone's own file picker: the app never sees any folder but the one file the user picks.
+    private val create: ActivityResultLauncher<String> =
+        activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+            val (bytes, done) = saving ?: return@registerForActivityResult
+            saving = null
+            if (uri == null) {
+                done(false)
+                return@registerForActivityResult
+            }
+            scope.launch {
+                val ok =
+                    withContext(Dispatchers.IO) {
+                        try {
+                            activity.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
+                        } catch (e: IOException) {
+                            false
+                        } catch (e: SecurityException) {
+                            false
+                        }
+                    }
+                done(ok)
+            }
+        }
+
+    private val open: ActivityResultLauncher<Array<String>> =
+        activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val done = opening ?: return@registerForActivityResult
+            opening = null
+            if (uri == null) {
+                done(null)
+                return@registerForActivityResult
+            }
+            scope.launch {
+                val bytes =
+                    withContext(Dispatchers.IO) {
+                        try {
+                            activity.contentResolver.openInputStream(uri)?.use { input ->
+                                // An export is far smaller than this; anything bigger is not one.
+                                input.readNBytesCompat(MAX_IMPORT)
+                            }
+                        } catch (e: IOException) {
+                            null
+                        } catch (e: SecurityException) {
+                            null
+                        }
+                    }
+                done(bytes)
+            }
+        }
+
+    override fun saveFile(
+        name: String,
+        bytes: ByteArray,
+        onDone: (Boolean) -> Unit,
+    ) {
+        saving = bytes to onDone
+        create.launch(name)
+    }
+
+    override fun openFile(onOpened: (ByteArray?) -> Unit) {
+        opening = onOpened
+        open.launch(arrayOf("*/*"))
+    }
+
+    override val backupName: String? get() = "Google"
+
+    override fun backupOn(): Boolean = FortySeahBackupAgent.isOn(activity)
+
+    override fun setBackupOn(on: Boolean) = FortySeahBackupAgent.setOn(activity, on)
+
+    private val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+
+    override val canLock: Boolean get() = keyguard.isDeviceSecure
+
+    private var confirmResult: ((Boolean) -> Unit)? = null
+
+    // Android 8: the screen lock's own page; from Android 9 the fingerprint or face prompt with the screen lock.
+    private val confirm: ActivityResultLauncher<android.content.Intent> =
+        activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+            confirmResult?.invoke(result.resultCode == android.app.Activity.RESULT_OK)
+            confirmResult = null
+        }
+
+    override fun authenticate(onResult: (Boolean) -> Unit) {
+        if (!keyguard.isDeviceSecure) {
+            onResult(false)
+            return
+        }
+        // The prompt shows only the app's launcher name: nothing says what the app is for.
+        val title = activity.getString(R.string.app_name)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            val intent = keyguard.createConfirmDeviceCredentialIntent(title, null)
+            if (intent == null) {
+                onResult(true)
+                return
+            }
+            confirmResult = onResult
+            confirm.launch(intent)
+            return
+        }
+        val builder = BiometricPrompt.Builder(activity).setTitle(title)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            builder.setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            builder.setDeviceCredentialAllowed(true)
+        }
+        builder.build().authenticate(
+            CancellationSignal(),
+            activity.mainExecutor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) = onResult(true)
+
+                override fun onAuthenticationError(
+                    errorCode: Int,
+                    errString: CharSequence?,
+                ) = onResult(false)
+            },
+        )
+    }
+
     /** Called when the app comes to the front: updates the place if location was already allowed. */
     fun onStart() {
         if (hasPermission()) refreshLocation()
@@ -188,8 +323,22 @@ class AndroidPlatform(
         if (Geocoder.isPresent()) GoogleLocationService(activity, offline) else null
 
     private companion object {
+        const val MAX_IMPORT = 50 * 1024 * 1024
+
         /** The city list, loaded once per process: it is about 11 MB to read and check. */
         @Volatile
         var names: LocationService? = null
+    }
+}
+
+/** Reads at most [limit] bytes; null when the stream is longer. */
+private fun InputStream.readNBytesCompat(limit: Int): ByteArray? {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val n = read(buffer)
+        if (n < 0) return out.toByteArray()
+        if (out.size() + n > limit) return null
+        out.write(buffer, 0, n)
     }
 }

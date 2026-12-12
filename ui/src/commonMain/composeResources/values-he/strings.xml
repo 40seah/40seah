@@ -269,7 +269,6 @@
     <string name="auto_save_off">כבוי</string>
     <string name="auto_save_seconds">%1$s שניות</string>
     <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה. אפשר לבטל במשך אותו זמן.</string>
-    <string name="settings_later">נעילה, גיבוי וייצוא יגיעו בגרסה הבאה.</string>
 
     <!-- First run -->
     <string name="setup_continue">המשך</string>
@@ -366,4 +365,32 @@
     <string name="discreet_explain">כשהטלפון נעול ההתראות כבר אומרות רק "תזכורת". כשזה פעיל, גם הטקסט כשהטלפון פתוח הוא הניסוח שלך.</string>
     <string name="discreet_on">שימוש בניסוח שלי</string>
     <string name="discreet_text">ניסוח</string>
+
+    <!-- App lock and backup -->
+    <string name="settings_app_lock">נעילת האפליקציה</string>
+    <string name="app_lock_explain">מבקשת טביעת אצבע, פנים או נעילת מסך כשהאפליקציה נפתחת, ואחרי דקה בחוץ. האפליקציה גם מוסתרת ברשימת האפליקציות האחרונות.</string>
+    <string name="app_lock_on">נעילת האפליקציה</string>
+    <string name="app_lock_unavailable">יש להגדיר קודם נעילת מסך בטלפון.</string>
+    <string name="lock_unlock">פתיחה</string>
+    <string name="settings_backup">גיבוי</string>
+    <string name="backup_explain">פעם ביום הרישומים והמנהג נשמרים בחשבון Google שלך, מוצפנים מקצה לקצה בנעילת המסך של הטלפון. טלפון שלא יכול להצפין את הגיבוי לא מגובה. ההתראות, הנעילה ושאר ההגדרות של הטלפון הזה לעולם לא נכללים. בטלפון חדש הם חוזרים כשהאפליקציה משוחזרת.</string>
+    <string name="backup_on">גיבוי ב־%1$s</string>
+    <string name="settings_export">ייצוא</string>
+    <string name="export_explain">שומר את כל מה שרשמת, ואת המנהג שלך, כקובץ נעול בסיסמה שתבחרי. אפשר להשתמש בו כדי לעבור לטלפון חדש או לשמור עותק משלך. בלי הסיסמה אף אחד לא יכול לפתוח את הקובץ, גם לא את.</string>
+    <string name="export_passphrase">סיסמה</string>
+    <string name="export_repeat">הסיסמה שוב</string>
+    <string name="export_short">לפחות 8 תווים.</string>
+    <string name="export_mismatch">שתי הסיסמאות שונות.</string>
+    <string name="export_save">שמירת קובץ</string>
+    <string name="export_working">עובד…</string>
+    <string name="export_saved">נשמר.</string>
+    <string name="export_failed">הקובץ לא נשמר.</string>
+    <string name="import_title">שחזור מקובץ</string>
+    <string name="import_explain">מוסיף את הרישומים שבקובץ לאלה שבטלפון הזה. כשאותו רישום נמצא בשניהם, השינוי החדש יותר נשאר.</string>
+    <string name="import_choose">בחירת קובץ</string>
+    <string name="import_restore">שחזור</string>
+    <string name="import_done">שוחזר.</string>
+    <string name="import_wrong">הסיסמה הזאת לא פותחת את הקובץ.</string>
+    <string name="import_not_file">זה לא קובץ ייצוא של האפליקציה הזאת.</string>
+    <string name="import_too_new">הקובץ הזה מגרסה חדשה יותר של האפליקציה. יש לעדכן את האפליקציה קודם.</string>
 </resources>

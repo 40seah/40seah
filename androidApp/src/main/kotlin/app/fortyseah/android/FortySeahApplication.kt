@@ -68,5 +68,31 @@ class FortySeahApplication : Application() {
         override fun requestNotifications() {
             platform?.requestNotifications()
         }
+
+        override val backupName: String? get() = "Google"
+
+        override fun backupOn(): Boolean = FortySeahBackupAgent.isOn(this@FortySeahApplication)
+
+        override fun setBackupOn(on: Boolean) = FortySeahBackupAgent.setOn(this@FortySeahApplication, on)
+
+        override val canPickFiles: Boolean get() = platform?.canPickFiles ?: false
+
+        override fun saveFile(
+            name: String,
+            bytes: ByteArray,
+            onDone: (Boolean) -> Unit,
+        ) {
+            platform?.saveFile(name, bytes, onDone) ?: onDone(false)
+        }
+
+        override fun openFile(onOpened: (ByteArray?) -> Unit) {
+            platform?.openFile(onOpened) ?: onOpened(null)
+        }
+
+        override val canLock: Boolean get() = platform?.canLock ?: false
+
+        override fun authenticate(onResult: (Boolean) -> Unit) {
+            platform?.authenticate(onResult) ?: onResult(false)
+        }
     }
 }

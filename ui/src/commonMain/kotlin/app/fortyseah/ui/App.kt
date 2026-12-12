@@ -39,6 +39,7 @@ import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahScreen
+import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
@@ -98,6 +99,10 @@ private fun Screens(
     val setup = model.setup
     val card = model.cards.lastOrNull()
     when {
+        model.locked -> {
+            LockScreen(platform, model::unlock)
+        }
+
         setup != null -> {
             FirstRun(setup, model, platform)
         }

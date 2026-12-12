@@ -268,7 +268,6 @@
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
     <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
-    <string name="settings_later">שלאס, באקאפ און עקספארט קומען אין דער קומענדיגער ווערסיע.</string>
 
     <!-- First run -->
     <string name="setup_continue">ווייטער</string>
@@ -365,4 +364,32 @@
     <string name="discreet_explain">ווען פארשלאסן זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, איז אויך דער טעקסט ווען אפן אייער אייגענע ווערטער.</string>
     <string name="discreet_on">ניצן מיינע אייגענע ווערטער</string>
     <string name="discreet_text">ווערטער</string>
+
+    <!-- App lock and backup -->
+    <string name="settings_app_lock">שלאס פאר דער אפליקאציע</string>
+    <string name="app_lock_explain">פרעגט פאר אייער פינגער, פנים אדער סקרין שלאס ווען די אפליקאציע עפנט זיך, און נאך א מינוט אוועק. די אפליקאציע איז אויך באהאלטן אין דער ליסטע פון לעצטע אפליקאציעס.</string>
+    <string name="app_lock_on">פארשליסן די אפליקאציע</string>
+    <string name="app_lock_unavailable">שטעלט קודם א סקרין שלאס אויפן טעלעפאן.</string>
+    <string name="lock_unlock">אויפשליסן</string>
+    <string name="settings_backup">באקאפ</string>
+    <string name="backup_explain">איין מאל א טאג גייען אייערע רעקארדס און מנהג צו אייער Google חשבון, פארשלאסן פון עק צו עק מיט אייער טעלעפאן’ס סקרין שלאס. א טעלעפאן וואס קען נישט פארשליסן זיין באקאפ ווערט נישט געבאקאפט. מעלדונגען, שלאס און אנדערע איינשטעלונגען פון דעם טעלעפאן ווערן קיינמאל נישט אריינגענומען. אויף א נייעם טעלעפאן קומען זיי צוריק ווען די אפליקאציע ווערט צוריקגעשטעלט.</string>
+    <string name="backup_on">באקאפ מיט %1$s</string>
+    <string name="settings_export">עקספארט</string>
+    <string name="export_explain">היט אפ אלעס וואס איר האט פארשריבן, און אייער מנהג, אלס א טעקע פארשלאסן מיט א פאסווארט וואס איר קלייבט. ניצט עס צו גיין צו א נייעם טעלעפאן אדער צו האלטן אן אייגענע קאפיע. אן דעם פאסווארט קען קיינער נישט עפענען די טעקע, אפילו נישט איר.</string>
+    <string name="export_passphrase">פאסווארט</string>
+    <string name="export_repeat">פאסווארט נאכאמאל</string>
+    <string name="export_short">כאטש 8 אותיות.</string>
+    <string name="export_mismatch">די צוויי פאסווערטער זענען אנדערש.</string>
+    <string name="export_save">היט אפ טעקע</string>
+    <string name="export_working">ארבעט…</string>
+    <string name="export_saved">אפגעהיטן.</string>
+    <string name="export_failed">די טעקע איז נישט אפגעהיטן געווארן.</string>
+    <string name="import_title">צוריקשטעלן פון א טעקע</string>
+    <string name="import_explain">לייגט צו די רעקארדס פון דער טעקע צו די וואס אויף דעם טעלעפאן. ווו ביידע האבן דעם זעלבן רעקארד, בלייבט די נייערע ענדערונג.</string>
+    <string name="import_choose">קלייב טעקע</string>
+    <string name="import_restore">שטעל צוריק</string>
+    <string name="import_done">צוריקגעשטעלט.</string>
+    <string name="import_wrong">דער פאסווארט עפנט נישט די טעקע.</string>
+    <string name="import_not_file">דאס איז נישט קיין עקספארט טעקע פון דער אפליקאציע.</string>
+    <string name="import_too_new">די טעקע איז פון א נייערער ווערסיע פון דער אפליקאציע. דערנייערט ערשט די אפליקאציע.</string>
 </resources>

@@ -22,9 +22,12 @@
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Backup stays off until M9 adds rules that allow only end-to-end encrypted backup. -->
+    <!-- Backup (M9): opt-in, end-to-end encrypted only, and only the change log (see FortySeahBackupAgent). -->
     <application
-        android:allowBackup="false"
+        android:allowBackup="true"
+        android:backupAgent=".FortySeahBackupAgent"
+        android:fullBackupOnly="true"
+        android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

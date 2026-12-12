@@ -1,11 +1,13 @@
 package app.fortyseah.android
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
 
@@ -28,10 +30,13 @@ class MainActivity : ComponentActivity() {
                 override fun handleOnBackPressed() = model.back()
             }
         onBackPressedDispatcher.addCallback(this, back)
+        secure(model.appLock())
 
         setContent {
             val overlay = model.hasOverlay
             LaunchedEffect(overlay) { back.isEnabled = overlay }
+            val lockOn = remember(model.revision) { model.appLock() }
+            LaunchedEffect(lockOn) { secure(lockOn) }
             App(model, platform)
         }
     }
@@ -39,6 +44,16 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         platform.onStart()
+        model.returnToApp()
+    }
+
+    /** With app lock on, the app is blank in the list of recent apps and in screenshots. */
+    private fun secure(on: Boolean) {
+        if (on) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     /**

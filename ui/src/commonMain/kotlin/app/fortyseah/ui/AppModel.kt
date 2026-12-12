@@ -4,8 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.fortyseah.data.ExportFile
+import app.fortyseah.data.ExportFileException
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.SyncFormatMismatchException
+import app.fortyseah.data.exportCipher
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
@@ -46,6 +51,8 @@ import app.fortyseah.ui.model.monthGrid
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -58,6 +65,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
@@ -116,7 +124,43 @@ interface Platform {
 
     /** Asks for permission to post notifications, with the phone's prompt if needed. */
     fun requestNotifications() {}
+
+    /** The phone's own backup service, "Google" or "Apple", or null where backup is not offered. */
+    val backupName: String? get() = null
+
+    /** Whether the user turned backup on. Kept by the platform, outside the backed-up data. */
+    fun backupOn(): Boolean = false
+
+    fun setBackupOn(on: Boolean) {}
+
+    /** Whether the phone can save a file where the user picks and open one they pick. */
+    val canPickFiles: Boolean get() = false
+
+    /** Asks where to save [bytes], suggesting [name]; [onDone] is true once the file is written. */
+    fun saveFile(
+        name: String,
+        bytes: ByteArray,
+        onDone: (Boolean) -> Unit,
+    ) {
+        onDone(false)
+    }
+
+    /** Asks the user for a file and reads it; null when they cancel or it cannot be read. */
+    fun openFile(onOpened: (ByteArray?) -> Unit) {
+        onOpened(null)
+    }
+
+    /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
+    val canLock: Boolean get() = false
+
+    /** Asks for the fingerprint, face or screen lock; [onResult] is true once the user is let in. */
+    fun authenticate(onResult: (Boolean) -> Unit) {
+        onResult(false)
+    }
 }
+
+/** How restoring an export file ended. */
+enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
 
 /** How a download of the offline city list ended. */
 enum class PlaceListResult {
@@ -141,6 +185,9 @@ enum class CardKind {
     NOTIFICATIONS,
     SHABBOS,
     DISCREET,
+    APP_LOCK,
+    BACKUP,
+    EXPORT,
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY,
@@ -258,6 +305,12 @@ class AppModel(
     var cards: List<Card> by mutableStateOf(emptyList())
         private set
 
+    /** The app lock is up: nothing shows until the user unlocks. */
+    var locked: Boolean by mutableStateOf(false)
+        private set
+
+    private var leftAt: Instant? = null
+
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
 
@@ -267,6 +320,7 @@ class AppModel(
 
     init {
         current = store.settings[LAST_PLACE_KEY]?.let { decodePlace(it) }
+        locked = appLock()
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
                 setup = SetupStep.entries.first { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
@@ -400,7 +454,7 @@ class AppModel(
         return Reminders.schedule(store.entries.forEngine(), halachic(), notificationPrefs(), place, now)
     }
 
-    /** The city list arrived: place names and searches may change. */
+    /** Something outside the store changed (the city list, a platform setting): screens read it again. */
     fun placesChanged() {
         revision++
     }
@@ -640,8 +694,68 @@ class AppModel(
         answering = null
     }
 
+    fun canExport(): Boolean = platform.canPickFiles && exportCipher() != null
+
+    /** Everything entered, sealed with [passphrase]. The key derivation takes about a second, off the main thread. */
+    suspend fun exportFile(passphrase: String): ByteArray {
+        val cipher = exportCipher() ?: error("Export is not available")
+        val text = RecordsFile.write(store)
+        return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
+    }
+
+    /** A name for the export that says nothing about what the app is for. */
+    fun exportName(): String = "40seah-${clock.now().toString().take(10)}.40seah"
+
+    /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
+    suspend fun importFile(
+        file: ByteArray,
+        passphrase: String,
+    ): ImportResult {
+        val cipher = exportCipher() ?: return ImportResult.NOT_A_FILE
+        val text =
+            try {
+                withContext(Dispatchers.Default) { ExportFile.open(file, passphrase, cipher) }
+            } catch (e: ExportFileException) {
+                return when (e.reason) {
+                    ExportFileException.Reason.NOT_AN_EXPORT -> ImportResult.NOT_A_FILE
+                    ExportFileException.Reason.TOO_NEW -> ImportResult.TOO_NEW
+                    ExportFileException.Reason.WRONG_PASSPHRASE -> ImportResult.WRONG_PASSPHRASE
+                }
+            }
+        try {
+            RecordsFile.apply(store, text)
+        } catch (e: SyncFormatMismatchException) {
+            return ImportResult.TOO_NEW
+        } catch (e: IllegalArgumentException) {
+            return ImportResult.NOT_A_FILE
+        } catch (e: IllegalStateException) {
+            return ImportResult.NOT_A_FILE
+        }
+        revision++
+        return ImportResult.DONE
+    }
+
+    /** Whether the app asks for the fingerprint, face or screen lock when it opens. Per phone. */
+    fun appLock(): Boolean = store.settings[APP_LOCK_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+
+    fun setAppLock(on: Boolean) {
+        store.settings.put(APP_LOCK_KEY, JsonPrimitive(on))
+        revision++
+    }
+
+    /** The app came to the front: it locks again after [LOCK_GRACE] away. */
+    fun returnToApp() {
+        val left = leftAt
+        if (appLock() && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
+    }
+
+    fun unlock() {
+        locked = false
+    }
+
     /** The app went to the background or the phone locked: an entry still counting down saves at once. */
     fun leaveApp() {
+        leftAt = clock.now()
         val d = draft ?: return
         if (!d.complete) return
         val next = d.copy(autoSave = d.autoSave.leaveApp())
@@ -700,6 +814,10 @@ class AppModel(
         const val HOME_KEY = "home-place"
         const val LAST_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
+        const val APP_LOCK_KEY = "app-lock"
+
+        /** How long the app may be away before it locks again: a short grace period. */
+        val LOCK_GRACE: Duration = 60.seconds
 
         fun encodePlace(place: Place): JsonObject =
             buildJsonObject {

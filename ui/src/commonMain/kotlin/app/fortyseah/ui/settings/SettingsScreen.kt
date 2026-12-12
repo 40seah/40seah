@@ -68,12 +68,14 @@ import app.fortyseah.ui.res.places_try_again
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.preset_standard
 import app.fortyseah.ui.res.rule_invalid
+import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
+import app.fortyseah.ui.res.settings_backup
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_discreet
+import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_home
 import app.fortyseah.ui.res.settings_language
-import app.fortyseah.ui.res.settings_later
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
@@ -140,7 +142,21 @@ fun SettingsScreen(
         SettingRow(stringResource(Res.string.settings_auto_save), autoSaveText(model.autoSaveSeconds())) {
             model.open(Card(CardKind.AUTO_SAVE))
         }
-        Note(stringResource(Res.string.settings_later), Modifier.padding(vertical = 16.dp))
+        SettingRow(
+            stringResource(Res.string.settings_app_lock),
+            stringResource(if (remember(revision) { model.appLock() }) Res.string.value_on else Res.string.value_off),
+        ) { model.open(Card(CardKind.APP_LOCK)) }
+        if (platform.backupName != null) {
+            SettingRow(
+                stringResource(Res.string.settings_backup),
+                stringResource(
+                    if (remember(revision) { platform.backupOn() }) Res.string.value_on else Res.string.value_off,
+                ),
+            ) { model.open(Card(CardKind.BACKUP)) }
+        }
+        if (model.canExport()) {
+            SettingRow(stringResource(Res.string.settings_export), "") { model.open(Card(CardKind.EXPORT)) }
+        }
     }
 }
 
@@ -192,6 +208,18 @@ fun SettingCard(
 
         CardKind.DISCREET -> {
             CardPage(stringResource(Res.string.settings_discreet), back) { DiscreetChoices(model) }
+        }
+
+        CardKind.APP_LOCK -> {
+            CardPage(stringResource(Res.string.settings_app_lock), back) { AppLockChoices(model, platform) }
+        }
+
+        CardKind.BACKUP -> {
+            CardPage(stringResource(Res.string.settings_backup), back) { BackupChoices(model, platform) }
+        }
+
+        CardKind.EXPORT -> {
+            CardPage(stringResource(Res.string.settings_export), back) { ExportChoices(model, platform) }
         }
 
         CardKind.ZMANIM_CITY -> {
