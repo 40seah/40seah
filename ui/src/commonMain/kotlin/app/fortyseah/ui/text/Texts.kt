@@ -1,0 +1,240 @@
+package app.fortyseah.ui.text
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.intl.Locale
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.time.HebrewDate
+import app.fortyseah.engine.time.HebrewMonth
+import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.model.OnahReason
+import app.fortyseah.ui.model.StatusLine
+import app.fortyseah.ui.model.hebrewNumeral
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.adar_one
+import app.fortyseah.ui.res.am
+import app.fortyseah.ui.res.clock_24h
+import app.fortyseah.ui.res.date_short
+import app.fortyseah.ui.res.hebrew_date
+import app.fortyseah.ui.res.hebrew_months
+import app.fortyseah.ui.res.hebrew_numerals
+import app.fortyseah.ui.res.months_short
+import app.fortyseah.ui.res.onah_when_day
+import app.fortyseah.ui.res.onah_when_night
+import app.fortyseah.ui.res.pm
+import app.fortyseah.ui.res.reason_haflagah
+import app.fortyseah.ui.res.reason_onah_beinonis
+import app.fortyseah.ui.res.reason_or_zarua
+import app.fortyseah.ui.res.reason_veses_kavua
+import app.fortyseah.ui.res.reason_yom_hachodesh
+import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_before_mikvah
+import app.fortyseah.ui.res.status_day_of_seven
+import app.fortyseah.ui.res.status_day_onah
+import app.fortyseah.ui.res.status_earliest_hefsek
+import app.fortyseah.ui.res.status_hefsek_by
+import app.fortyseah.ui.res.status_hefsek_today
+import app.fortyseah.ui.res.status_mikvah_night
+import app.fortyseah.ui.res.status_mikvah_tonight
+import app.fortyseah.ui.res.status_next_onah_in
+import app.fortyseah.ui.res.status_next_onah_today
+import app.fortyseah.ui.res.status_next_onah_tonight
+import app.fortyseah.ui.res.status_night_onah
+import app.fortyseah.ui.res.status_onah_times
+import app.fortyseah.ui.res.status_onah_times_reason
+import app.fortyseah.ui.res.status_permitted
+import app.fortyseah.ui.res.status_predictions_paused
+import app.fortyseah.ui.res.status_separated_day
+import app.fortyseah.ui.res.status_shailah_pending
+import app.fortyseah.ui.res.type_bedikah
+import app.fortyseah.ui.res.type_birth
+import app.fortyseah.ui.res.type_hefsek
+import app.fortyseah.ui.res.type_mikvah
+import app.fortyseah.ui.res.type_miscarriage
+import app.fortyseah.ui.res.type_pregnancy
+import app.fortyseah.ui.res.type_shailah
+import app.fortyseah.ui.res.type_sighting
+import app.fortyseah.ui.res.weekdays
+import app.fortyseah.ui.res.weekdays_short
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
+
+/** Languages written right to left, by both their current and their old ISO codes (Android reports the old). */
+private val RTL_LANGUAGES = setOf("he", "iw", "yi", "ji")
+
+/** Whether the language in use is written right to left. */
+fun isRtl(locale: Locale = Locale.current): Boolean = locale.language in RTL_LANGUAGES
+
+/** A clock time in the language's usual form: "4:29 PM" in English, "16:29" in Hebrew. */
+@Composable
+fun timeText(
+    instant: Instant,
+    tz: TimeZone,
+): String {
+    val t = instant.toLocalDateTime(tz)
+    val minutes = t.minute.toString().padStart(2, '0')
+    return if (stringResource(Res.string.clock_24h) == "true") {
+        "${t.hour}:$minutes"
+    } else {
+        val hour = (t.hour + 11) % 12 + 1
+        val half = if (t.hour < 12) stringResource(Res.string.am) else stringResource(Res.string.pm)
+        "$hour:$minutes $half"
+    }
+}
+
+/** The weekday's full name: "Friday". */
+@Composable
+fun weekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays)[day.isoDayNumber - 1]
+
+/** A short civil date: "Thu, Dec 17". */
+@Composable
+fun shortDateText(date: LocalDate): String {
+    val weekday = stringArrayResource(Res.array.weekdays_short)[date.dayOfWeek.isoDayNumber - 1]
+    val month = stringArrayResource(Res.array.months_short)[date.month.ordinal]
+    return stringResource(Res.string.date_short, weekday, month, date.day.toString())
+}
+
+/** A short civil date of [instant] in [tz]. */
+@Composable
+fun shortDateText(
+    instant: Instant,
+    tz: TimeZone,
+): String = shortDateText(instant.toLocalDateTime(tz).date)
+
+/** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
+@Composable
+fun hebrewDateText(date: HebrewDate): String {
+    val months = stringArrayResource(Res.array.hebrew_months)
+    val month =
+        if (date.month == HebrewMonth.ADAR && date.isLeapYear) {
+            stringResource(Res.string.adar_one)
+        } else {
+            months[date.month.number - 1]
+        }
+    val day = if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(date.day) else date.day.toString()
+    return stringResource(Res.string.hebrew_date, day, month)
+}
+
+/** The name of an entry type: "Sighting". */
+@Composable
+fun typeName(type: EntryType): String = stringResource(typeNameResource(type))
+
+fun typeNameResource(type: EntryType): StringResource =
+    when (type) {
+        EntryType.SIGHTING -> Res.string.type_sighting
+        EntryType.HEFSEK -> Res.string.type_hefsek
+        EntryType.MIKVAH -> Res.string.type_mikvah
+        EntryType.SHAILAH -> Res.string.type_shailah
+        EntryType.BEDIKAH -> Res.string.type_bedikah
+        EntryType.PREGNANCY -> Res.string.type_pregnancy
+        EntryType.BIRTH -> Res.string.type_birth
+        EntryType.MISCARRIAGE -> Res.string.type_miscarriage
+    }
+
+@Composable
+private fun reasonText(reason: OnahReason): String =
+    stringResource(
+        when (reason) {
+            OnahReason.ONAH_BEINONIS -> Res.string.reason_onah_beinonis
+            OnahReason.HAFLAGAH -> Res.string.reason_haflagah
+            OnahReason.YOM_HACHODESH -> Res.string.reason_yom_hachodesh
+            OnahReason.VESES_KAVUA -> Res.string.reason_veses_kavua
+            OnahReason.OR_ZARUA -> Res.string.reason_or_zarua
+        },
+    )
+
+/** One status line in the user's language. */
+@Composable
+fun statusText(
+    line: StatusLine,
+    tz: TimeZone,
+): String =
+    when (line) {
+        StatusLine.Permitted -> {
+            stringResource(Res.string.status_permitted)
+        }
+
+        is StatusLine.Separated -> {
+            stringResource(Res.string.status_separated_day, line.day.toString())
+        }
+
+        is StatusLine.EarliestHefsek -> {
+            stringResource(Res.string.status_earliest_hefsek, shortDateText(line.date))
+        }
+
+        StatusLine.HefsekToday -> {
+            stringResource(Res.string.status_hefsek_today)
+        }
+
+        is StatusLine.HefsekBy -> {
+            stringResource(Res.string.status_hefsek_by, timeText(line.deadline, tz))
+        }
+
+        is StatusLine.DayOfSeven -> {
+            stringResource(Res.string.status_day_of_seven, line.day.toString())
+        }
+
+        is StatusLine.MikvahNight -> {
+            stringResource(Res.string.status_mikvah_night, shortDateText(line.night, tz))
+        }
+
+        StatusLine.MikvahTonight -> {
+            stringResource(Res.string.status_mikvah_tonight)
+        }
+
+        is StatusLine.AfterNightfall -> {
+            stringResource(Res.string.status_after_nightfall, timeText(line.at, tz))
+        }
+
+        StatusLine.BeforeMikvah -> {
+            stringResource(Res.string.status_before_mikvah)
+        }
+
+        is StatusLine.OnahNow -> {
+            stringResource(
+                if (line.onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah,
+            )
+        }
+
+        is StatusLine.OnahTimes -> {
+            val start = timeText(line.start, tz)
+            val end = timeText(line.end, tz)
+            if (line.reason == null) {
+                stringResource(Res.string.status_onah_times, start, end)
+            } else {
+                stringResource(Res.string.status_onah_times_reason, start, end, reasonText(line.reason))
+            }
+        }
+
+        is StatusLine.NextOnahToday -> {
+            stringResource(
+                if (line.onah == Onah.NIGHT) Res.string.status_next_onah_tonight else Res.string.status_next_onah_today,
+                timeText(line.start, tz),
+            )
+        }
+
+        is StatusLine.NextOnahIn -> {
+            val weekday = weekdayText(line.date.dayOfWeek)
+            val whenText =
+                stringResource(
+                    if (line.onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day,
+                    weekday,
+                )
+            pluralStringResource(Res.plurals.status_next_onah_in, line.days, line.days.toString(), whenText)
+        }
+
+        StatusLine.ShailahPending -> {
+            stringResource(Res.string.status_shailah_pending)
+        }
+
+        StatusLine.PredictionsPaused -> {
+            stringResource(Res.string.status_predictions_paused)
+        }
+    }

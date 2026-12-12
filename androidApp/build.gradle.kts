@@ -43,6 +43,8 @@ android {
 
 dependencies {
     implementation(project(":ui"))
+    implementation(project(":location"))
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
 }
 

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="tab_today">היום</string>
+    <string name="tab_calendar">לוח שנה</string>
+    <string name="tab_zmanim">זמנים</string>
+    <string name="tab_settings">הגדרות</string>
+    <string name="tab_coming">יגיע בגרסה הבאה</string>
+
+    <string name="type_sighting">ראייה</string>
+    <string name="type_hefsek">הפסק טהרה</string>
+    <string name="type_mikvah">טבילה</string>
+    <string name="type_shailah">שאלה</string>
+    <string name="type_bedikah">בדיקה</string>
+    <string name="type_pregnancy">הריון</string>
+    <string name="type_birth">לידה</string>
+    <string name="type_miscarriage">הפלה</string>
+    <string name="type_more">עוד…</string>
+    <string name="record_action">רישום %1$s</string>
+    <string name="open_shailah">רישום תשובה לשאלה</string>
+
+    <string name="status_permitted">מותרת</string>
+    <string name="status_separated_day">נידה · יום %1$s</string>
+    <string name="status_earliest_hefsek">הפסק טהרה החל מ־%1$s</string>
+    <string name="status_hefsek_today">הפסק טהרה היום</string>
+    <string name="status_hefsek_by">עד %1$s</string>
+    <string name="status_day_of_seven">יום %1$s מתוך 7</string>
+    <string name="status_mikvah_night">ליל טבילה · %1$s</string>
+    <string name="status_mikvah_tonight">ליל טבילה הלילה</string>
+    <string name="status_after_nightfall">אחרי צאת הכוכבים · %1$s</string>
+    <string name="status_before_mikvah">לפני טבילה</string>
+    <string name="status_night_onah">עונת לילה</string>
+    <string name="status_day_onah">עונת יום</string>
+    <string name="status_onah_times">%1$s עד %2$s</string>
+    <string name="status_onah_times_reason">%1$s עד %2$s · %3$s</string>
+    <string name="status_next_onah_tonight">עונה הלילה · מ־%1$s</string>
+    <string name="status_next_onah_today">עונה היום · מ־%1$s</string>
+    <plurals name="status_next_onah_in">
+        <item quantity="one">העונה הבאה מחר · %2$s</item>
+        <item quantity="two">העונה הבאה בעוד יומיים · %2$s</item>
+        <item quantity="other">העונה הבאה בעוד %1$s ימים · %2$s</item>
+    </plurals>
+    <string name="onah_when_night">%1$s בלילה</string>
+    <string name="onah_when_day">%1$s ביום</string>
+    <string name="status_shailah_pending">שאלה ממתינה לתשובה</string>
+    <string name="status_predictions_paused">חישוב הווסתות מושהה · יש לשאול רב</string>
+    <string name="reason_onah_beinonis">עונה בינונית</string>
+    <string name="reason_haflagah">הפלגה</string>
+    <string name="reason_yom_hachodesh">יום החודש</string>
+    <string name="reason_veses_kavua">וסת קבוע</string>
+    <string name="reason_or_zarua">אור זרוע</string>
+    <string name="location_needed">לחישוב הזמנים צריך מיקום.</string>
+    <string name="location_allow">שימוש במיקום שלי</string>
+
+    <string name="entry_title">רישום חדש</string>
+    <string name="cancel">ביטול</string>
+    <string name="ok">אישור</string>
+    <string name="entry_type">סוג</string>
+    <string name="entry_time">שעה</string>
+    <string name="entry_location">מקום</string>
+    <string name="entry_today_at">היום · %1$s</string>
+    <string name="entry_date_at">%1$s · %2$s</string>
+    <string name="entry_current_location">המיקום הנוכחי</string>
+    <string name="entry_choose_place">בחירת מקום</string>
+    <string name="entry_time_note">השעה היא הרגע שבו נלחץ הכפתור.</string>
+    <string name="entry_sunset_today">השקיעה באותו יום %1$s.</string>
+    <string name="submit">שמירה</string>
+    <string name="submit_seconds">שמירה · %1$s</string>
+    <string name="hint_counting">נשמר אוטומטית · נגיעה בכל מקום לעריכה</string>
+    <string name="hint_paused">מושהה · לשמירה יש ללחוץ על שמירה</string>
+    <string name="hint_needs_place">יש לבחור מקום כדי לשמור</string>
+    <string name="saved_line">%1$s · %2$s</string>
+    <string name="undo">ביטול</string>
+
+    <string name="shailah_title">שאלה</string>
+    <string name="shailah_asked">נשאלה %1$s · %2$s</string>
+    <string name="answer_waiting">עדיין ממתינה</string>
+    <string name="answer_ok">טהור</string>
+    <string name="answer_niddah">נידה</string>
+    <string name="save">שמירה</string>
+
+    <string name="clock_24h">true</string>
+    <string name="hebrew_numerals">true</string>
+    <string name="am">לפנה״צ</string>
+    <string name="pm">אחה״צ</string>
+    <string name="date_line">%1$s · %2$s</string>
+    <string name="hebrew_date">%1$s %2$s</string>
+    <string name="date_short">%1$s, %3$s ב%2$s</string>
+    <string name="adar_one">אדר א׳</string>
+    <string-array name="hebrew_months">
+        <item>ניסן</item>
+        <item>אייר</item>
+        <item>סיון</item>
+        <item>תמוז</item>
+        <item>אב</item>
+        <item>אלול</item>
+        <item>תשרי</item>
+        <item>חשון</item>
+        <item>כסלו</item>
+        <item>טבת</item>
+        <item>שבט</item>
+        <item>אדר</item>
+        <item>אדר ב׳</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>יום שני</item>
+        <item>יום שלישי</item>
+        <item>יום רביעי</item>
+        <item>יום חמישי</item>
+        <item>יום שישי</item>
+        <item>שבת קודש</item>
+        <item>יום ראשון</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>יום ב׳</item>
+        <item>יום ג׳</item>
+        <item>יום ד׳</item>
+        <item>יום ה׳</item>
+        <item>יום ו׳</item>
+        <item>שבת</item>
+        <item>יום א׳</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>ינואר</item>
+        <item>פברואר</item>
+        <item>מרץ</item>
+        <item>אפריל</item>
+        <item>מאי</item>
+        <item>יוני</item>
+        <item>יולי</item>
+        <item>אוגוסט</item>
+        <item>ספטמבר</item>
+        <item>אוקטובר</item>
+        <item>נובמבר</item>
+        <item>דצמבר</item>
+    </string-array>
+</resources>

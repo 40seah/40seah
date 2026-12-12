@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every on-screen text, in English. Hebrew is in values-he and Yiddish in values-yi, both right to left.
+  The build copies them to values-iw and values-ji too, because Android names those languages by their old codes.
+  Wording rule: never call the seven days "clean".
+-->
+<resources>
+    <!-- Tabs -->
+    <string name="tab_today">Today</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_zmanim">Zmanim</string>
+    <string name="tab_settings">Settings</string>
+    <string name="tab_coming">Coming in a later version</string>
+
+    <!-- Entry types -->
+    <string name="type_sighting">Sighting</string>
+    <string name="type_hefsek">Hefsek</string>
+    <string name="type_mikvah">Mikvah</string>
+    <string name="type_shailah">Shailah</string>
+    <string name="type_bedikah">Bedikah</string>
+    <string name="type_pregnancy">Pregnancy</string>
+    <string name="type_birth">Birth</string>
+    <string name="type_miscarriage">Miscarriage</string>
+    <string name="type_more">More…</string>
+    <string name="record_action">Record %1$s</string>
+    <string name="open_shailah">Answer the shailah</string>
+
+    <!-- Today: status lines -->
+    <string name="status_permitted">Permitted</string>
+    <string name="status_separated_day">Separated · day %1$s</string>
+    <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
+    <string name="status_hefsek_today">Hefsek today</string>
+    <string name="status_hefsek_by">By %1$s</string>
+    <string name="status_day_of_seven">Day %1$s of 7</string>
+    <string name="status_mikvah_night">Mikvah night · %1$s</string>
+    <string name="status_mikvah_tonight">Mikvah tonight</string>
+    <string name="status_after_nightfall">After nightfall · %1$s</string>
+    <string name="status_before_mikvah">Before mikvah</string>
+    <string name="status_night_onah">Night onah</string>
+    <string name="status_day_onah">Day onah</string>
+    <string name="status_onah_times">%1$s to %2$s</string>
+    <string name="status_onah_times_reason">%1$s to %2$s · %3$s</string>
+    <string name="status_next_onah_tonight">Onah tonight · from %1$s</string>
+    <string name="status_next_onah_today">Onah today · from %1$s</string>
+    <plurals name="status_next_onah_in">
+        <item quantity="one">Next onah in %1$s day · %2$s</item>
+        <item quantity="other">Next onah in %1$s days · %2$s</item>
+    </plurals>
+    <string name="onah_when_night">%1$s night</string>
+    <string name="onah_when_day">%1$s daytime</string>
+    <string name="status_shailah_pending">Shailah waiting for an answer</string>
+    <string name="status_predictions_paused">Predictions paused · ask your rav</string>
+    <string name="reason_onah_beinonis">onah beinonis</string>
+    <string name="reason_haflagah">haflagah</string>
+    <string name="reason_yom_hachodesh">yom hachodesh</string>
+    <string name="reason_veses_kavua">veses kavua</string>
+    <string name="reason_or_zarua">or zarua</string>
+    <string name="location_needed">Times need your location.</string>
+    <string name="location_allow">Use my location</string>
+
+    <!-- Entry screen -->
+    <string name="entry_title">New entry</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="entry_type">Type</string>
+    <string name="entry_time">Time</string>
+    <string name="entry_location">Location</string>
+    <string name="entry_today_at">Today · %1$s</string>
+    <string name="entry_date_at">%1$s · %2$s</string>
+    <string name="entry_current_location">Current location</string>
+    <string name="entry_choose_place">Choose a place</string>
+    <string name="entry_time_note">Time is when you pressed the button.</string>
+    <string name="entry_sunset_today">Sunset that day %1$s.</string>
+    <string name="submit">Submit</string>
+    <string name="submit_seconds">Submit · %1$s</string>
+    <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
+    <string name="hint_paused">Paused · press Submit to save</string>
+    <string name="hint_needs_place">Choose a place to save</string>
+    <string name="saved_line">%1$s · %2$s</string>
+    <string name="undo">Undo</string>
+
+    <!-- Shailah answer -->
+    <string name="shailah_title">Shailah</string>
+    <string name="shailah_asked">Asked %1$s · %2$s</string>
+    <string name="answer_waiting">Still waiting</string>
+    <string name="answer_ok">OK</string>
+    <string name="answer_niddah">Niddah</string>
+    <string name="save">Save</string>
+
+    <!-- Dates and times. clock_24h and hebrew_numerals are switches read by the code, not shown. -->
+    <string name="clock_24h">false</string>
+    <string name="hebrew_numerals">false</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+    <string name="date_line">%1$s · %2$s</string>
+    <string name="hebrew_date">%1$s %2$s</string>
+    <string name="date_short">%1$s, %2$s %3$s</string>
+    <string name="adar_one">Adar I</string>
+    <string-array name="hebrew_months">
+        <item>Nisan</item>
+        <item>Iyar</item>
+        <item>Sivan</item>
+        <item>Tammuz</item>
+        <item>Av</item>
+        <item>Elul</item>
+        <item>Tishrei</item>
+        <item>Cheshvan</item>
+        <item>Kislev</item>
+        <item>Tevet</item>
+        <item>Shevat</item>
+        <item>Adar</item>
+        <item>Adar II</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Shabbos</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Shabbos</item>
+        <item>Sun</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+</resources>

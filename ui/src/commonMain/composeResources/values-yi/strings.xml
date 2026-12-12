@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="tab_today">היינט</string>
+    <string name="tab_calendar">קאלענדאר</string>
+    <string name="tab_zmanim">זמנים</string>
+    <string name="tab_settings">איינשטעלונגען</string>
+    <string name="tab_coming">קומט אין א שפעטערע ווערסיע</string>
+
+    <string name="type_sighting">ראיה</string>
+    <string name="type_hefsek">הפסק טהרה</string>
+    <string name="type_mikvah">טבילה</string>
+    <string name="type_shailah">שאלה</string>
+    <string name="type_bedikah">בדיקה</string>
+    <string name="type_pregnancy">הריון</string>
+    <string name="type_birth">לידה</string>
+    <string name="type_miscarriage">הפלה</string>
+    <string name="type_more">מער…</string>
+    <string name="record_action">פארשרייבן %1$s</string>
+    <string name="open_shailah">פארשרייבן דעם תשובה אויף דער שאלה</string>
+
+    <string name="status_permitted">מותר</string>
+    <string name="status_separated_day">נדה · טאג %1$s</string>
+    <string name="status_earliest_hefsek">הפסק טהרה פון %1$s</string>
+    <string name="status_hefsek_today">הפסק טהרה היינט</string>
+    <string name="status_hefsek_by">ביז %1$s</string>
+    <string name="status_day_of_seven">טאג %1$s פון 7</string>
+    <string name="status_mikvah_night">ליל טבילה · %1$s</string>
+    <string name="status_mikvah_tonight">ליל טבילה היינט ביינאכט</string>
+    <string name="status_after_nightfall">נאך צאת הכוכבים · %1$s</string>
+    <string name="status_before_mikvah">פאר טבילה</string>
+    <string name="status_night_onah">נאכט עונה</string>
+    <string name="status_day_onah">טאג עונה</string>
+    <string name="status_onah_times">%1$s ביז %2$s</string>
+    <string name="status_onah_times_reason">%1$s ביז %2$s · %3$s</string>
+    <string name="status_next_onah_tonight">עונה היינט ביינאכט · פון %1$s</string>
+    <string name="status_next_onah_today">עונה היינט · פון %1$s</string>
+    <plurals name="status_next_onah_in">
+        <item quantity="one">קומענדיגע עונה מארגן · %2$s</item>
+        <item quantity="other">קומענדיגע עונה אין %1$s טעג · %2$s</item>
+    </plurals>
+    <string name="onah_when_night">%1$s ביינאכט</string>
+    <string name="onah_when_day">%1$s בייטאג</string>
+    <string name="status_shailah_pending">שאלה ווארט אויף א תשובה</string>
+    <string name="status_predictions_paused">וסתות אפגעשטעלט · פרעגט א רב</string>
+    <string name="reason_onah_beinonis">עונה בינונית</string>
+    <string name="reason_haflagah">הפלגה</string>
+    <string name="reason_yom_hachodesh">יום החודש</string>
+    <string name="reason_veses_kavua">וסת קבוע</string>
+    <string name="reason_or_zarua">אור זרוע</string>
+    <string name="location_needed">די זמנים דארפן אייער ארט.</string>
+    <string name="location_allow">ניצן מיין ארט</string>
+
+    <string name="entry_title">נייע רעקארד</string>
+    <string name="cancel">אנולירן</string>
+    <string name="ok">גוט</string>
+    <string name="entry_type">סארט</string>
+    <string name="entry_time">צייט</string>
+    <string name="entry_location">ארט</string>
+    <string name="entry_today_at">היינט · %1$s</string>
+    <string name="entry_date_at">%1$s · %2$s</string>
+    <string name="entry_current_location">איצטיגער ארט</string>
+    <string name="entry_choose_place">אויסקלייבן אן ארט</string>
+    <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
+    <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>
+    <string name="submit">אפהיטן</string>
+    <string name="submit_seconds">אפהיטן · %1$s</string>
+    <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
+    <string name="hint_paused">אפגעשטעלט · דריקט אפהיטן</string>
+    <string name="hint_needs_place">קלייבט אויס אן ארט צו אפהיטן</string>
+    <string name="saved_line">%1$s · %2$s</string>
+    <string name="undo">צוריק</string>
+
+    <string name="shailah_title">שאלה</string>
+    <string name="shailah_asked">געפרעגט %1$s · %2$s</string>
+    <string name="answer_waiting">ווארט נאך</string>
+    <string name="answer_ok">טהור</string>
+    <string name="answer_niddah">נדה</string>
+    <string name="save">אפהיטן</string>
+
+    <string name="clock_24h">false</string>
+    <string name="hebrew_numerals">true</string>
+    <string name="am">פארמיטאג</string>
+    <string name="pm">נאכמיטאג</string>
+    <string name="date_line">%1$s · %2$s</string>
+    <string name="hebrew_date">%1$s %2$s</string>
+    <string name="date_short">%1$s, %3$s %2$s</string>
+    <string name="adar_one">אדר א׳</string>
+    <string-array name="hebrew_months">
+        <item>ניסן</item>
+        <item>אייר</item>
+        <item>סיון</item>
+        <item>תמוז</item>
+        <item>אב</item>
+        <item>אלול</item>
+        <item>תשרי</item>
+        <item>חשון</item>
+        <item>כסלו</item>
+        <item>טבת</item>
+        <item>שבט</item>
+        <item>אדר</item>
+        <item>אדר ב׳</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>מאנטאג</item>
+        <item>דינסטאג</item>
+        <item>מיטוואך</item>
+        <item>דאנערשטאג</item>
+        <item>פרייטאג</item>
+        <item>שבת קודש</item>
+        <item>זונטאג</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>מאנטאג</item>
+        <item>דינסטאג</item>
+        <item>מיטוואך</item>
+        <item>דאנערשטאג</item>
+        <item>פרייטאג</item>
+        <item>שבת</item>
+        <item>זונטאג</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>יאנואר</item>
+        <item>פעברואר</item>
+        <item>מערץ</item>
+        <item>אפריל</item>
+        <item>מיי</item>
+        <item>יוני</item>
+        <item>יולי</item>
+        <item>אויגוסט</item>
+        <item>סעפטעמבער</item>
+        <item>אקטאבער</item>
+        <item>נאוועמבער</item>
+        <item>דעצעמבער</item>
+    </string-array>
+</resources>

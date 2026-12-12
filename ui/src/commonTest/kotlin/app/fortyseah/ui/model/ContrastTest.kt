@@ -1,0 +1,49 @@
+package app.fortyseah.ui.model
+
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/** Every text the app draws meets WCAG AA (4.5:1) on its background, in both themes. */
+class ContrastTest {
+    private fun assertContrast(
+        name: String,
+        fg: Int,
+        bg: Int,
+        min: Double,
+    ) {
+        val ratio = Palette.contrast(fg, bg)
+        assertTrue(ratio >= min, "$name: ${(ratio * 100).toInt() / 100.0}:1 is below $min:1")
+    }
+
+    private fun check(
+        theme: String,
+        p: Palette,
+    ) {
+        assertContrast("$theme text", p.text, p.background, 4.5)
+        assertContrast("$theme text on surface", p.text, p.surface, 4.5)
+        assertContrast("$theme muted text", p.textMuted, p.background, 4.5)
+        assertContrast("$theme muted text on surface", p.textMuted, p.surface, 4.5)
+        Action.entries.forEach { assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5) }
+        assertContrast("$theme Undo bar", p.onSnackbar, p.snackbar, 4.5)
+        assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
+        // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).
+        listOf(Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.PERMITTED).forEach { tone ->
+            val (ring, track) = p.ring(tone)
+            assertContrast("$theme $tone ring against its track", ring, track, 2.0)
+        }
+    }
+
+    @Test
+    fun lightThemeMeetsAa() = check("light", Palette.LIGHT)
+
+    @Test
+    fun darkThemeMeetsAa() = check("dark", Palette.DARK)
+
+    @Test
+    fun theThreeMainColorsDifferInLightness() {
+        listOf(Palette.LIGHT, Palette.DARK).forEach { p ->
+            val l = listOf(p.sighting, p.hefsek, p.mikvah).map { Palette.luminance(it) }
+            assertTrue(l.zipWithNext().all { (a, b) -> kotlin.math.abs(a - b) > 0.02 }, "lightness $l")
+        }
+    }
+}
