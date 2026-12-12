@@ -11,9 +11,14 @@ Data: [GeoNames](https://www.geonames.org/), licensed under
 1. On GitHub, publish a release from `develop` with a tag such as `places-2026.12.12`. The **City list** workflow
    (`.github/workflows/places.yml`) downloads GeoNames, builds the file and attaches `places-v1.bin`,
    `SHA256SUMS` and `places.txt` (counts, size and hash) to the release.
-2. Copy the size and SHA-256 from `places.txt` into `PlaceLists.CURRENT` in
-   `location/src/commonMain/kotlin/app/fortyseah/location/PlaceLists.kt`, with the release's download URL.
-3. Never replace a file on a published release: the app refuses any file but the pinned one. A new list is a
+2. While this repository is private, phones cannot download its release files. Create a release with the same
+   tag in the public repository [40seah/places](https://github.com/40seah/places) and attach the same three
+   files to it (`gh release download` here, then `gh release upload` there). Once this repository is public, the
+   step can be dropped.
+3. Copy the size and SHA-256 from `places.txt` into `PlaceLists.CURRENT` in
+   `location/src/commonMain/kotlin/app/fortyseah/location/PlaceLists.kt`, with the download URL from
+   40seah/places.
+4. Never replace a file on a published release: the app refuses any file but the pinned one. A new list is a
    new release and a new pin.
 
 ## Building on your machine

@@ -26,6 +26,7 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.currentPlace
 import app.fortyseah.location.DirectoryFileStore
+import app.fortyseah.location.DownloadRefused
 import app.fortyseah.location.GoogleLocationService
 import app.fortyseah.location.HttpsDownloader
 import app.fortyseah.location.PlaceListRejected
@@ -117,6 +118,8 @@ class AndroidPlatform(
             throw e
         } catch (_: PlaceListRejected) {
             PlaceListResult.REJECTED
+        } catch (_: DownloadRefused) {
+            PlaceListResult.FAILED
         } catch (_: IOException) {
             PlaceListResult.NO_CONNECTION
         } catch (_: RuntimeException) {
