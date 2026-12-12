@@ -10,8 +10,6 @@ kotlin {
 
     android {
         namespace = "app.fortyseah.ui"
-        // Run the common tests on the Android JVM too.
-        withHostTest {}
     }
 
     // The iOS app links this module as one static framework named Shared.
