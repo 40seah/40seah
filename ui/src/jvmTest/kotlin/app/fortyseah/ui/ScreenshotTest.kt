@@ -74,7 +74,7 @@ class ScreenshotTest {
                     Ring.Solid(Tone.ONAH),
                     listOf(
                         StatusLine.OnahNow(Onah.NIGHT),
-                        StatusLine.OnahTimes(night, night + 14 * 3600.seconds, OnahReason.ONAH_BEINONIS),
+                        StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.ONAH_BEINONIS),
                     ),
                 ),
             "3-separated" to
