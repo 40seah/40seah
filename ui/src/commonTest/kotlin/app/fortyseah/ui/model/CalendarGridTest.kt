@@ -133,4 +133,30 @@ class CalendarGridTest {
         val why = onahs.flatMap { it.why }
         assertTrue(why.contains(WhyLine.OnahBeinonis(30, LocalDate(2026, 11, 29))), "$why")
     }
+
+    @Test
+    fun withNoMikvahEnteredTheFutureIsDrawnAsIfSheWent() {
+        // The same cycle, but no mikvah entered: mikvah night was Thursday, Dec 10.
+        val noMikvah = entries.filter { it.type != EntryType.MIKVAH }
+        val month = MonthKey(2026, 12)
+        val range = gridRange(month)
+        val timeline = Engine.computeTimeline(noMikvah, settings, brooklyn, range.start, range.endInclusive)
+        val now = Instant.parse("2026-12-12T17:00:00Z")
+
+        fun shades(
+            date: LocalDate,
+            at: Instant?,
+        ) = dayShades(date, timeline, tz, at)
+        // Days already past mikvah night stay amber; today is amber up to now; the future is clear.
+        assertEquals(listOf(Shade(0f, 1f, Tint.SEVEN_DAYS)), shades(LocalDate(2026, 12, 11), now))
+        val today = shades(LocalDate(2026, 12, 12), now).single()
+        assertEquals(Tint.SEVEN_DAYS, today.tint)
+        assertTrue(today.end < 1f)
+        assertTrue(shades(LocalDate(2026, 12, 14), now).none { it.tint == Tint.SEVEN_DAYS })
+        // Without a time, the engine's open-ended separation is drawn as it is.
+        assertEquals(listOf(Shade(0f, 1f, Tint.SEVEN_DAYS)), shades(LocalDate(2026, 12, 14), null))
+        // Before mikvah night, the future is clear from mikvah night on.
+        val before = Instant.parse("2026-12-08T17:00:00Z")
+        assertTrue(shades(LocalDate(2026, 12, 12), before).none { it.tint == Tint.SEVEN_DAYS })
+    }
 }

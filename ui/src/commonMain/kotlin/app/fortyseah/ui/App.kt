@@ -132,6 +132,14 @@ private fun Screens(
         }
 
         else -> {
+            // The Undo bar's time runs from the save, also while another tab is open.
+            val pendingUndo = model.justSaved
+            if (pendingUndo != null) {
+                LaunchedEffect(pendingUndo) {
+                    delay(model.undoLeft())
+                    model.expireUndo()
+                }
+            }
             Scaffold(
                 containerColor = color(p.background),
                 bottomBar = { BottomBar(selected) { selected = it } },
@@ -141,12 +149,6 @@ private fun Screens(
                     Tab.Today -> {
                         val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
                         val saved = model.justSaved
-                        if (saved != null) {
-                            LaunchedEffect(saved) {
-                                delay(model.undoDuration())
-                                model.dismissUndo()
-                            }
-                        }
                         TodayScreen(
                             state = state,
                             onPress = model::press,

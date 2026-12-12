@@ -89,25 +89,30 @@ fun PastPeriodsCard(
         Note(stringResource(Res.string.past_intro))
         if (!hasPlace) Note(stringResource(Res.string.past_needs_place))
         periods.forEach { period ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    shortDateText(period.date),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color(p.text),
-                    modifier = Modifier.weight(1f),
-                )
-                OnahChip(stringResource(Res.string.past_day), period.onah == Onah.DAY) {
-                    periods = periods.map { if (it == period) it.copy(onah = Onah.DAY) else it }
+            // The date and Remove on one line, Day and Night under them: the Night label is long in every
+            // language, so all four never fit on one line of a phone.
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        shortDateText(period.date),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = color(p.text),
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { periods = periods - period }) {
+                        Text(stringResource(Res.string.past_remove), color = color(p.textMuted))
+                    }
                 }
-                OnahChip(stringResource(Res.string.past_night), period.onah == Onah.NIGHT) {
-                    periods = periods.map { if (it == period) it.copy(onah = Onah.NIGHT) else it }
-                }
-                TextButton(onClick = { periods = periods - period }) {
-                    Text(stringResource(Res.string.past_remove), color = color(p.textMuted))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OnahChip(stringResource(Res.string.past_day), period.onah == Onah.DAY) {
+                        periods = periods.map { if (it == period) it.copy(onah = Onah.DAY) else it }
+                    }
+                    OnahChip(stringResource(Res.string.past_night), period.onah == Onah.NIGHT) {
+                        periods = periods.map { if (it == period) it.copy(onah = Onah.NIGHT) else it }
+                    }
                 }
             }
             HorizontalDivider(color = color(p.border))

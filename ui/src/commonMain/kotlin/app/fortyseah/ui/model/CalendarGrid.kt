@@ -92,7 +92,8 @@ fun gridRange(
 
 /**
  * Builds the month grid for [month] from the engine's [timeline], which must cover [gridRange]. Each period of
- * separation and each onah becomes a shade placed by its actual start and end times in [tz].
+ * separation and each onah becomes a shade placed by its actual start and end times in [tz]. With [now], the
+ * future is drawn as if the mikvah is on mikvah night (see [dayShades]).
  */
 fun monthGrid(
     month: MonthKey,
@@ -101,6 +102,7 @@ fun monthGrid(
     today: LocalDate,
     hebrewDate: (LocalDate) -> HebrewDate,
     firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
+    now: Instant? = null,
 ): MonthGrid {
     val range = gridRange(month, firstDayOfWeek)
     val days = mutableListOf<DayCell>()
@@ -110,7 +112,7 @@ fun monthGrid(
             DayCell(
                 date = date,
                 inMonth = MonthKey.of(date) == month,
-                shades = dayShades(date, timeline, tz),
+                shades = dayShades(date, timeline, tz, now),
                 pending = pendingSpans(date, timeline, tz),
                 isToday = date == today,
             )
@@ -119,11 +121,18 @@ fun monthGrid(
     return MonthGrid(month, days.chunked(7), hebrewDate(month.firstDay), hebrewDate(month.lastDay))
 }
 
-/** The shades on [date]. Separation covers an onah that overlaps it, since it is the stronger state. */
+/**
+ * The shades on [date]. Separation covers an onah that overlaps it, since it is the stronger state.
+ *
+ * Until a mikvah is entered, the engine keeps the time after mikvah night separated, with no end. With [now], that
+ * stretch is drawn only up to now: days already past mikvah night stay amber, and the future is drawn as if the
+ * mikvah is on mikvah night, as the calendar draws the rest of the future from what is expected.
+ */
 fun dayShades(
     date: LocalDate,
     timeline: Timeline,
     tz: TimeZone,
+    now: Instant? = null,
 ): List<Shade> {
     val start = date.atStartOfDayIn(tz)
     val end = date.plus(DatePeriod(days = 1)).atStartOfDayIn(tz)
@@ -135,7 +144,13 @@ fun dayShades(
                     PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> Tint.SEVEN_DAYS
                     PeriodKind.PERMITTED -> return@mapNotNull null
                 }
-            clip(period.start, period.end, start, end)?.let { Shade(it.start, it.endInclusive, tint) }
+            val until =
+                if (period.kind == PeriodKind.BEFORE_MIKVAH && period.end == null && now != null) {
+                    maxOf(period.start, now)
+                } else {
+                    period.end
+                }
+            clip(period.start, until, start, end)?.let { Shade(it.start, it.endInclusive, tint) }
         }
     val onahs =
         timeline.onahs

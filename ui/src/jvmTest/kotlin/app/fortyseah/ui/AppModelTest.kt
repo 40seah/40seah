@@ -98,6 +98,24 @@ class AppModelTest {
     }
 
     @Test
+    fun undoIsOfferedForItsTimeFromTheSaveWhateverIsOnScreen() {
+        model.press(Action.SIGHTING)
+        model.submit()
+        // 10 seconds, doubled by the accessibility timeout.
+        assertEquals(20.seconds, model.undoLeft())
+        now += 15.seconds
+        model.expireUndo()
+        assertNotNull(model.justSaved)
+        assertEquals(5.seconds, model.undoLeft())
+        // Time spent on another tab or away from the app counts too.
+        now += 1.minutes
+        model.leaveApp()
+        model.returnToApp()
+        assertNull(model.justSaved)
+        assertEquals(1, store.entries.active().size)
+    }
+
+    @Test
     fun withNoPlaceNothingSaves() {
         model.currentPlace = null
         model.press(Action.SIGHTING)

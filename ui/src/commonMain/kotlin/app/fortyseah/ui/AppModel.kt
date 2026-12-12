@@ -263,6 +263,8 @@ data class JustSaved(
     val type: EntryType,
     val at: Instant,
     val place: Place,
+    /** When it was saved: Undo is offered for [AppModel.undoDuration] from then, whichever screen is open. */
+    val savedAt: Instant,
 )
 
 /**
@@ -560,7 +562,14 @@ class AppModel(
         val timeline =
             Engine.computeTimeline(store.entries.forEngine(), settings, place, range.start, range.endInclusive)
         val zmanim = KosherZmanim(settings.time)
-        return monthGrid(month, timeline, place.timeZone, now.toLocalDateTime(place.timeZone).date, zmanim::hebrewDate)
+        return monthGrid(
+            month,
+            timeline,
+            place.timeZone,
+            now.toLocalDateTime(place.timeZone).date,
+            zmanim::hebrewDate,
+            now = now,
+        )
     }
 
     /** The day card for [date], or null with no place. */
@@ -745,6 +754,7 @@ class AppModel(
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
+        expireUndo()
         val left = leftAt
         if (appLock() && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
     }
@@ -768,7 +778,7 @@ class AppModel(
         val place = d.place ?: return
         val saved = store.entries.add(d.type, d.at, place)
         draft = null
-        justSaved = JustSaved(saved.id, saved.type, saved.at, place)
+        justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
         revision++
     }
 
@@ -782,6 +792,17 @@ class AppModel(
 
     fun dismissUndo() {
         justSaved = null
+    }
+
+    /** How much longer Undo is offered. */
+    fun undoLeft(): Duration {
+        val s = justSaved ?: return Duration.ZERO
+        return undoDuration() - (clock.now() - s.savedAt)
+    }
+
+    /** Takes the Undo bar away once its time is up. */
+    fun expireUndo() {
+        if (justSaved != null && undoLeft() <= Duration.ZERO) justSaved = null
     }
 
     /** What the Today screen would show if the open shailah were answered [outcome]. */
