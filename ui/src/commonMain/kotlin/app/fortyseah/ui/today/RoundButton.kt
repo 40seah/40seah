@@ -51,7 +51,7 @@ fun RoundButton(
     action: Action,
     label: String,
     description: String,
-    ring: Ring,
+    ring: Ring?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     diameter: Dp = 280.dp,
@@ -62,8 +62,8 @@ fun RoundButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
-        StatusRing(ring, rtl, Modifier.fillMaxSize())
-        val inner = diameter * INNER_SHARE
+        if (ring != null) StatusRing(ring, rtl, Modifier.fillMaxSize())
+        val inner = if (ring != null) diameter * INNER_SHARE else diameter
         Box(
             Modifier
                 .size(inner)
@@ -96,7 +96,7 @@ fun RoundButton(
             Text(
                 label,
                 color = color(p.onFill(action)).copy(alpha = LABEL_ALPHA),
-                fontSize = 19.sp,
+                fontSize = if (diameter < 120.dp) 13.sp else 19.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 1.sp,
                 modifier = Modifier.padding(horizontal = 16.dp),

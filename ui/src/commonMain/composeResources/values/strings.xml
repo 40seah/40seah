@@ -143,4 +143,56 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+
+    <!-- Entry from a past day -->
+    <string name="entry_choose_time">Choose</string>
+    <string name="hint_needs_time">Choose the time to save</string>
+
+    <!-- Calendar and day card -->
+    <string name="month_year">%1$s %2$s</string>
+    <string name="hebrew_months_span">%1$s – %2$s %3$s</string>
+    <string name="hebrew_month_year">%1$s %2$s</string>
+    <string name="day_title">%1$s · %2$s</string>
+    <string name="day_previous">Previous day</string>
+    <string name="day_next">Next day</string>
+    <string name="day_entries">Entries</string>
+    <string name="day_times">Times</string>
+    <string name="zman_sunrise">Sunrise</string>
+    <string name="zman_sunset">Sunset</string>
+    <string name="zman_nightfall">Nightfall</string>
+    <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
+    <string name="day_counts">Day %1$s since the sighting on %2$s</string>
+    <string name="day_intervals">Recent intervals: %1$s days</string>
+    <string name="why">Why</string>
+    <string name="why_onah_beinonis">Onah beinonis: day %1$s from the sighting on %2$s</string>
+    <string name="why_haflagah">Haflagah: %1$s days from the sighting on %2$s</string>
+    <string name="why_yom_hachodesh">Yom hachodesh: the Hebrew date of the sighting on %1$s</string>
+    <string name="why_yom_hachodesh_moved">Yom hachodesh: the sighting on %1$s fell on a date this month lacks, so the next day</string>
+    <string name="why_kavua_interval">Veses kavua: every %1$s days, set by %2$s sightings</string>
+    <string name="why_kavua_date">Veses kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
+    <string name="why_or_zarua">Or zarua, the onah before · %1$s</string>
+    <string name="why_earlier_entry">an earlier entry</string>
+    <string-array name="months_full">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="weekdays_narrow">
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+        <item>S</item>
+    </string-array>
 </resources>

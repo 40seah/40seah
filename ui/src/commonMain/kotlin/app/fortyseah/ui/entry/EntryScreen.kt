@@ -67,6 +67,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.entry_choose_place
+import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_current_location
 import app.fortyseah.ui.res.entry_date_at
 import app.fortyseah.ui.res.entry_location
@@ -78,6 +79,7 @@ import app.fortyseah.ui.res.entry_today_at
 import app.fortyseah.ui.res.entry_type
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_needs_place
+import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_paused
 import app.fortyseah.ui.res.ok
 import app.fortyseah.ui.res.submit
@@ -140,7 +142,7 @@ fun EntryScreen(
     var pickingTime by remember { mutableStateOf(false) }
     var pickingPlace by remember { mutableStateOf(false) }
 
-    val running = draft.autoSave.running && draft.place != null
+    val running = draft.autoSave.running && draft.complete
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
         var last = TimeSource.Monotonic.markNow()
@@ -195,7 +197,17 @@ fun EntryScreen(
                 val tz = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
                 Surface(color = color(p.surface), shape = RoundedCornerShape(16.dp)) {
                     Column {
-                        FormRow(stringResource(Res.string.entry_time), timeLabel(draft.at, now, tz)) {
+                        val timeValue =
+                            if (draft.timeChosen) {
+                                timeLabel(
+                                    draft.at,
+                                    now,
+                                    tz,
+                                )
+                            } else {
+                                stringResource(Res.string.entry_choose_time)
+                            }
+                        FormRow(stringResource(Res.string.entry_time), timeValue) {
                             actions.pause()
                             pickingTime = true
                         }
@@ -209,7 +221,11 @@ fun EntryScreen(
 
                 val helper =
                     buildList {
-                        add(stringResource(Res.string.entry_time_note))
+                        if (draft.timeChosen &&
+                            draft.autoSave.total != null
+                        ) {
+                            add(stringResource(Res.string.entry_time_note))
+                        }
                         draft.place?.let { place ->
                             val date = draft.at.toLocalDateTime(place.timeZone).date
                             add(
@@ -395,12 +411,13 @@ private fun SubmitArea(
     val hint =
         when {
             draft.place == null -> stringResource(Res.string.hint_needs_place)
+            !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
             draft.autoSave.running -> stringResource(Res.string.hint_counting)
             else -> stringResource(Res.string.hint_paused)
         }
     val seconds = draft.autoSave.secondsShown
     val label =
-        if (seconds != null && draft.place != null) {
+        if (seconds != null && draft.complete) {
             stringResource(Res.string.submit_seconds, seconds.toString())
         } else {
             stringResource(Res.string.submit)
@@ -419,8 +436,8 @@ private fun SubmitArea(
                 .fillMaxWidth()
                 .height(60.dp)
                 .clip(RoundedCornerShape(30.dp))
-                .background(color(tint).copy(alpha = if (draft.place == null) 0.4f else 1f))
-                .clickable(enabled = draft.place != null, role = Role.Button, onClick = actions::submit),
+                .background(color(tint).copy(alpha = if (draft.complete) 1f else 0.4f))
+                .clickable(enabled = draft.complete, role = Role.Button, onClick = actions::submit),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.

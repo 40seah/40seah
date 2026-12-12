@@ -11,17 +11,32 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HebrewDate
+import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
+import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.MonthKey
+import app.fortyseah.ui.model.OnahDetail
+import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.dayCounts
+import app.fortyseah.ui.model.gridRange
+import app.fortyseah.ui.model.monthGrid
+import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.todayView
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -62,6 +77,27 @@ data class EntryDraft(
     val place: Place?,
     val autoSave: AutoSave,
     val showMore: Boolean = type in EntryChoices.more,
+    /** False when opened from a past day: the time must be chosen before it can save. */
+    val timeChosen: Boolean = true,
+) {
+    /** Everything needed to save is there. */
+    val complete: Boolean get() = place != null && timeChosen
+}
+
+/** The day card's content for one civil date. */
+data class DayState(
+    val date: LocalDate,
+    val hebrewDate: HebrewDate,
+    val status: StatusLine?,
+    val onahs: List<OnahDetail>,
+    val entries: List<StoredEntry>,
+    val zmanim: DayBoundaries,
+    val counts: DayCounts?,
+    /** The round button is hidden on future days. */
+    val isFuture: Boolean,
+    val isToday: Boolean,
+    val action: Action,
+    val place: Place,
 )
 
 /** An entry just saved, for the Undo bar. */
@@ -127,6 +163,84 @@ class AppModel(
         return TodayState(todayView(status, place, now, lastOnahEnd), today.dayOfWeek, moment.hebrewDate, place)
     }
 
+    /** The Hebrew date whose daytime falls on [date]. */
+    fun hebrewDate(date: LocalDate): HebrewDate = KosherZmanim(store.settings.halachic().time).hebrewDate(date)
+
+    /** The month grid for [month], or null with no place to work out times for. */
+    fun month(
+        month: MonthKey,
+        now: Instant = clock.now(),
+    ): MonthGrid? {
+        val place = place() ?: return null
+        val settings = store.settings.halachic()
+        val range = gridRange(month)
+        val timeline =
+            Engine.computeTimeline(store.entries.forEngine(), settings, place, range.start, range.endInclusive)
+        val zmanim = KosherZmanim(settings.time)
+        return monthGrid(month, timeline, place.timeZone, now.toLocalDateTime(place.timeZone).date, zmanim::hebrewDate)
+    }
+
+    /** The day card for [date], or null with no place. */
+    fun day(
+        date: LocalDate,
+        now: Instant = clock.now(),
+    ): DayState? {
+        val place = place() ?: return null
+        val tz = place.timeZone
+        val settings = store.settings.halachic()
+        val stored = store.entries.active()
+        val entries = stored.map { it.toEngineEntry() }
+        val today = now.toLocalDateTime(tz).date
+        val zmanim = HalachicClock(settings.time).boundaries(date, place)
+        // The status in the middle of the day, or now for today.
+        val at = if (date == today) now else zmanim.sunrise + (zmanim.sunset - zmanim.sunrise) / 2
+        val status = Engine.status(entries, settings, place, at)
+        val view = todayView(status, place, at)
+        val first = stored.minOfOrNull { it.at.toLocalDateTime(it.place.timeZone).date } ?: date
+        val history = Engine.computeTimeline(entries, settings, place, minOf(first, date), date)
+        val dates = stored.associate { it.id to it.at.toLocalDateTime(it.place.timeZone).date }
+        val around =
+            Engine.computeTimeline(
+                entries,
+                settings,
+                place,
+                date.minus(DatePeriod(days = 1)),
+                date.plus(DatePeriod(days = 1)),
+            )
+        return DayState(
+            date = date,
+            hebrewDate = KosherZmanim(settings.time).hebrewDate(date),
+            status = view.lines.firstOrNull(),
+            onahs = onahsOn(date, around.onahs, tz) { dates[it] },
+            entries = stored.filter { dates[it.id] == date }.sortedBy { it.at },
+            zmanim = zmanim,
+            counts = dayCounts(date, history.cycles),
+            isFuture = date > today,
+            isToday = date == today,
+            action = if (date == today) today(now)?.view?.action ?: view.action else view.action,
+            place = place,
+        )
+    }
+
+    /**
+     * The day card's button on [date]. Today behaves like the Today screen's button; on a past day the screen has
+     * no countdown and the time must be chosen.
+     */
+    fun pressOn(
+        date: LocalDate,
+        action: Action,
+    ) {
+        val place = place()
+        val today = place?.let { clock.now().toLocalDateTime(it.timeZone).date }
+        if (place == null || date == today) {
+            press(action)
+            return
+        }
+        val noon = LocalDateTime(date, LocalTime(12, 0)).toInstant(place.timeZone)
+        val type = if (action == Action.SHAILAH) EntryType.SHAILAH else EntryChoices.preselected(action)
+        draft = EntryDraft(type, noon, place, AutoSave(null), timeChosen = false)
+    }
+
     /** Sunset on [date] at [place], for the helper line under the entry form. */
     fun sunset(
         date: LocalDate,
@@ -178,6 +292,7 @@ class AppModel(
     /** [step] of the countdown passed. Saves when it reaches zero. */
     fun tick(step: Duration) {
         val d = draft ?: return
+        if (!d.complete) return
         val next = d.copy(autoSave = d.autoSave.advance(step))
         draft = next
         if (next.autoSave.saved) save()
@@ -186,7 +301,7 @@ class AppModel(
     /** Submit. Does nothing without a place: the screen asks for one first. */
     fun submit() {
         val d = draft ?: return
-        if (d.place == null) return
+        if (!d.complete) return
         draft = d.copy(autoSave = d.autoSave.submit())
         save()
     }
@@ -199,7 +314,7 @@ class AppModel(
     /** The app went to the background or the phone locked: an entry still counting down saves at once. */
     fun leaveApp() {
         val d = draft ?: return
-        if (d.place == null) return
+        if (!d.complete) return
         val next = d.copy(autoSave = d.autoSave.leaveApp())
         draft = next
         if (next.autoSave.saved) save()

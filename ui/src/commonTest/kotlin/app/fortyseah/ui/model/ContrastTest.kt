@@ -24,6 +24,9 @@ class ContrastTest {
         assertContrast("$theme muted text", p.textMuted, p.background, 4.5)
         assertContrast("$theme muted text on surface", p.textMuted, p.surface, 4.5)
         Action.entries.forEach { assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5) }
+        listOf(p.niddahTint, p.sevenDaysTint, p.onahTint).forEach {
+            assertContrast("$theme day number on tint #${it.toString(16)}", p.text, it, 4.5)
+        }
         assertContrast("$theme Undo bar", p.onSnackbar, p.snackbar, 4.5)
         assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
         // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).

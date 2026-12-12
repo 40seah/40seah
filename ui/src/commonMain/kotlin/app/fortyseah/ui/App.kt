@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.calendar.CalendarScreen
+import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahScreen
@@ -46,6 +48,10 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.coroutines.delay
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -81,6 +87,9 @@ private fun Screens(
         }
     }
 
+    var selected by rememberSaveable { mutableStateOf(Tab.Today) }
+    var day by remember { mutableStateOf<LocalDate?>(null) }
+
     val draft = model.draft
     val answering = model.answering
     when {
@@ -105,7 +114,6 @@ private fun Screens(
         }
 
         else -> {
-            var selected by rememberSaveable { mutableStateOf(Tab.Today) }
             Scaffold(
                 containerColor = color(p.background),
                 bottomBar = { BottomBar(selected) { selected = it } },
@@ -130,6 +138,48 @@ private fun Screens(
                             onUndo = model::undo,
                             modifier = modifier,
                         )
+                    }
+
+                    Tab.Calendar -> {
+                        val today =
+                            remember(
+                                now,
+                                model.revision,
+                                model.currentPlace,
+                            ) { model.place()?.let { now.toLocalDateTime(it.timeZone).date } }
+                        if (today == null) {
+                            TodayScreen(
+                                null,
+                                model::press,
+                                platform.canRequestLocation,
+                                platform::requestLocation,
+                                null,
+                                {},
+                                modifier,
+                            )
+                        } else {
+                            CalendarScreen(
+                                today = today,
+                                selected = day,
+                                revision = model.revision to model.currentPlace,
+                                month = { model.month(it, now) },
+                                onSelect = { day = it },
+                                modifier = modifier,
+                            )
+                        }
+                        val shown = day
+                        if (shown != null) {
+                            val state =
+                                remember(shown, model.revision, now, model.currentPlace) { model.day(shown, now) }
+                            if (state != null) {
+                                DayCard(
+                                    day = state,
+                                    onMove = { day = shown.plus(DatePeriod(days = it)) },
+                                    onPress = { model.pressOn(shown, it) },
+                                    onClose = { day = null },
+                                )
+                            }
+                        }
                     }
 
                     else -> {
@@ -163,7 +213,7 @@ private class ModelEntryActions(
 
     override fun showMore() = model.edit { it.copy(showMore = true) }
 
-    override fun pickTime(at: Instant) = model.edit { it.copy(at = at) }
+    override fun pickTime(at: Instant) = model.edit { it.copy(at = at, timeChosen = true) }
 
     override fun pickPlace(place: Place) = model.edit { it.copy(place = place) }
 }
