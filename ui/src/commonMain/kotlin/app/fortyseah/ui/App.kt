@@ -188,6 +188,10 @@ private fun Screens(
                                 month = { model.month(it, now) },
                                 onSelect = { day = it },
                                 modifier = modifier,
+                                hebrew = remember(model.revision) { model.hebrewCalendar() },
+                                otherDates = remember(model.revision) { model.otherDates() },
+                                hebrewMonth = { model.hebrewMonth(it, now) },
+                                onToggleHebrew = { model.setHebrewCalendar(!model.hebrewCalendar()) },
                             )
                         }
                         val shown = day

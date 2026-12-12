@@ -416,4 +416,74 @@
     <string name="deleted_none">Nothing deleted.</string>
     <string name="deleted_restore">Restore</string>
     <string name="deleted_explain">Deleted entries stay here and count for nothing until you restore them.</string>
+    <string name="calendar_show_hebrew">Hebrew</string>
+    <string name="calendar_show_civil">Gregorian</string>
+    <string name="span_two">%1$s – %2$s</string>
+    <string name="settings_calendar">Calendar</string>
+    <string name="calendar_civil">Gregorian months</string>
+    <string name="calendar_hebrew">Hebrew months</string>
+    <string name="calendar_other_dates">Show the other calendar’s dates too</string>
+    <string-array name="parshiyos">
+        <item>Bereishis</item>
+        <item>Noach</item>
+        <item>Lech Lecha</item>
+        <item>Vayera</item>
+        <item>Chayei Sarah</item>
+        <item>Toldos</item>
+        <item>Vayetzei</item>
+        <item>Vayishlach</item>
+        <item>Vayeshev</item>
+        <item>Miketz</item>
+        <item>Vayigash</item>
+        <item>Vayechi</item>
+        <item>Shemos</item>
+        <item>Va\'eira</item>
+        <item>Bo</item>
+        <item>Beshalach</item>
+        <item>Yisro</item>
+        <item>Mishpatim</item>
+        <item>Terumah</item>
+        <item>Tetzaveh</item>
+        <item>Ki Sisa</item>
+        <item>Vayakhel</item>
+        <item>Pekudei</item>
+        <item>Vayikra</item>
+        <item>Tzav</item>
+        <item>Shemini</item>
+        <item>Tazria</item>
+        <item>Metzora</item>
+        <item>Acharei Mos</item>
+        <item>Kedoshim</item>
+        <item>Emor</item>
+        <item>Behar</item>
+        <item>Bechukosai</item>
+        <item>Bamidbar</item>
+        <item>Nasso</item>
+        <item>Beha\'alosecha</item>
+        <item>Shelach</item>
+        <item>Korach</item>
+        <item>Chukas</item>
+        <item>Balak</item>
+        <item>Pinchas</item>
+        <item>Matos</item>
+        <item>Masei</item>
+        <item>Devarim</item>
+        <item>Va\'eschanan</item>
+        <item>Eikev</item>
+        <item>Re\'eh</item>
+        <item>Shoftim</item>
+        <item>Ki Seitzei</item>
+        <item>Ki Savo</item>
+        <item>Nitzavim</item>
+        <item>Vayeilech</item>
+        <item>Haazinu</item>
+        <item>Vezos Haberachah</item>
+        <item>Vayakhel-Pekudei</item>
+        <item>Tazria-Metzora</item>
+        <item>Acharei-Kedoshim</item>
+        <item>Behar-Bechukosai</item>
+        <item>Chukas-Balak</item>
+        <item>Matos-Masei</item>
+        <item>Nitzavim-Vayeilech</item>
+    </string-array>
 </resources>

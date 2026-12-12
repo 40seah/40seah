@@ -42,6 +42,9 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.calendar_civil
+import app.fortyseah.ui.res.calendar_hebrew
+import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.custom_locked
 import app.fortyseah.ui.res.group_separation
 import app.fortyseah.ui.res.group_times
@@ -71,6 +74,7 @@ import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
+import app.fortyseah.ui.res.settings_calendar
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
@@ -128,6 +132,19 @@ fun SettingsScreen(
             stringResource(Res.string.settings_past_periods),
             stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
         ) { model.open(Card(CardKind.PAST_PERIODS)) }
+        SettingRow(
+            stringResource(Res.string.settings_calendar),
+            stringResource(
+                if (remember(
+                        revision,
+                    ) { model.hebrewCalendar() }
+                ) {
+                    Res.string.calendar_hebrew
+                } else {
+                    Res.string.calendar_civil
+                },
+            ),
+        ) { model.open(Card(CardKind.CALENDAR)) }
         val prefs = remember(revision) { model.notificationPrefs() }
         SettingRow(stringResource(Res.string.settings_notifications), null) {
             model.open(Card(CardKind.NOTIFICATIONS))
@@ -194,6 +211,10 @@ fun SettingCard(
 
         CardKind.PAST_PERIODS -> {
             PastPeriodsCard(model, onBack = back, onDone = back)
+        }
+
+        CardKind.CALENDAR -> {
+            CardPage(stringResource(Res.string.settings_calendar), back) { CalendarChoices(model) }
         }
 
         CardKind.AUTO_SAVE -> {
@@ -504,4 +525,22 @@ private fun AutoSaveChoices(model: AppModel) {
     AutoSave.CHOICES_SECONDS.forEach { seconds ->
         ChoiceRow(autoSaveText(seconds), selected = current == seconds, onClick = { model.setAutoSaveSeconds(seconds) })
     }
+}
+
+/** The Calendar card: civil or Hebrew months, and whether each square also shows the other calendar's date. */
+@Composable
+private fun CalendarChoices(model: AppModel) {
+    val hebrew = remember(model.revision) { model.hebrewCalendar() }
+    val other = remember(model.revision) { model.otherDates() }
+    ChoiceRow(
+        stringResource(Res.string.calendar_civil),
+        selected = !hebrew,
+        onClick = { model.setHebrewCalendar(false) },
+    )
+    ChoiceRow(
+        stringResource(Res.string.calendar_hebrew),
+        selected = hebrew,
+        onClick = { model.setHebrewCalendar(true) },
+    )
+    ToggleRow(stringResource(Res.string.calendar_other_dates), other, model::setOtherDates)
 }

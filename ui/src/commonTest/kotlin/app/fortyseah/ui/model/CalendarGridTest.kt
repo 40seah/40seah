@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.KosherZmanim
+import app.fortyseah.engine.time.Parsha
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
@@ -181,5 +182,37 @@ class CalendarGridTest {
             setOf(Tint.NIDDAH),
             dayShades(LocalDate(2026, 12, 15), actual, tz, now).map { it.tint }.toSet(),
         )
+    }
+
+    @Test
+    fun hebrewMonthsRunFromTheFirstToTheLastHebrewDay() {
+        // Tevet 5787 has 29 days: 1 Tevet is Friday 11 December 2026.
+        val tevet = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
+        assertEquals(LocalDate(2026, 12, 11)..LocalDate(2027, 1, 8), tevet)
+        assertEquals(LocalDate(2027, 1, 9), hebrewMonthAt(LocalDate(2026, 12, 12), 1, zmanim::hebrewDate).start)
+        assertEquals(
+            LocalDate(2026, 12, 10),
+            hebrewMonthAt(LocalDate(2026, 12, 12), -1, zmanim::hebrewDate).endInclusive,
+        )
+        assertEquals(tevet, hebrewMonthAt(LocalDate(2027, 1, 8), 0, zmanim::hebrewDate))
+    }
+
+    @Test
+    fun aHebrewMonthGridCarriesHebrewDaysAndTheParsha() {
+        val days = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
+        val range = gridRange(days)
+        val timeline = Engine.computeTimeline(entries, settings, brooklyn, range.start, range.endInclusive)
+        val grid =
+            spanGrid(days, true, timeline, tz, LocalDate(2026, 12, 12), zmanim::hebrewDate, {
+                zmanim.parsha(it, inIsrael = false)
+            })
+        val cells = grid.weeks.flatten()
+        val first = cells.first { it.date == LocalDate(2026, 12, 11) }
+        assertEquals(1, first.hebrewDay)
+        assertTrue(first.inMonth)
+        assertEquals(false, cells.first { it.date == LocalDate(2026, 12, 10) }.inMonth)
+        assertEquals(Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.parsha)
+        assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.parsha)
+        assertTrue(grid.hebrew)
     }
 }

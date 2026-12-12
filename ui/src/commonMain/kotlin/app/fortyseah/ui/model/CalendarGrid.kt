@@ -3,6 +3,7 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.HebrewDate
+import app.fortyseah.engine.time.Parsha
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -66,26 +67,75 @@ data class DayCell(
     /** Where a shailah is waiting for its answer: a faint hatch over the tint. Same 0 to 1 scale. */
     val pending: List<ClosedFloatingPointRange<Float>>,
     val isToday: Boolean,
+    /** The day of the Hebrew month whose daytime falls on [date]. */
+    val hebrewDay: Int = 0,
+    /** The Torah reading, on a Shabbos that has one. */
+    val parsha: Parsha? = null,
 )
 
-/** A month as the calendar shows it: whole weeks from Sunday, and the Hebrew months it spans. */
+/**
+ * A month as the calendar shows it: whole weeks from Sunday. A civil month by default; with [hebrew], the Hebrew
+ * month whose days run from [first] to [last].
+ */
 data class MonthGrid(
     val month: MonthKey,
     val weeks: List<List<DayCell>>,
     /** The Hebrew dates of the month's first and last days, for the header ("Kislev – Tevet 5787"). */
     val hebrewFirst: HebrewDate,
     val hebrewLast: HebrewDate,
+    val hebrew: Boolean = false,
+    val first: LocalDate = month.firstDay,
+    val last: LocalDate = month.lastDay,
 )
+
+/** The civil days of the Hebrew month that [date] falls in, by the Hebrew date of each day's daytime. */
+fun hebrewMonthDays(
+    date: LocalDate,
+    hebrewDate: (LocalDate) -> HebrewDate,
+): ClosedRange<LocalDate> {
+    val first = date.minus(DatePeriod(days = hebrewDate(date).day - 1))
+    // A Hebrew month has 29 or 30 days.
+    val thirtieth = first.plus(DatePeriod(days = 29))
+    val last = if (hebrewDate(thirtieth).day == 1) thirtieth.minus(DatePeriod(days = 1)) else thirtieth
+    return first..last
+}
+
+/** The Hebrew month [offset] months from the one [today] falls in. */
+fun hebrewMonthAt(
+    today: LocalDate,
+    offset: Int,
+    hebrewDate: (LocalDate) -> HebrewDate,
+): ClosedRange<LocalDate> {
+    var days = hebrewMonthDays(today, hebrewDate)
+    repeat(kotlin.math.abs(offset)) {
+        val step =
+            if (offset >
+                0
+            ) {
+                days.endInclusive.plus(DatePeriod(days = 1))
+            } else {
+                days.start.minus(DatePeriod(days = 1))
+            }
+        days = hebrewMonthDays(step, hebrewDate)
+    }
+    return days
+}
 
 /** The days to calculate for [month]: whole weeks, Sunday to Shabbos. */
 fun gridRange(
     month: MonthKey,
     firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
+): ClosedRange<LocalDate> = gridRange(month.firstDay..month.lastDay, firstDayOfWeek)
+
+/** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
+fun gridRange(
+    days: ClosedRange<LocalDate>,
+    firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
 ): ClosedRange<LocalDate> {
-    val first = month.firstDay
+    val first = days.start
     val back = (first.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber).mod(7)
     val start = first.minus(DatePeriod(days = back))
-    val last = month.lastDay
+    val last = days.endInclusive
     val forward = (firstDayOfWeek.isoDayNumber + 6 - last.dayOfWeek.isoDayNumber).mod(7)
     return start..last.plus(DatePeriod(days = forward))
 }
@@ -104,22 +154,52 @@ fun monthGrid(
     firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
     now: Instant? = null,
     projection: Timeline? = null,
+): MonthGrid =
+    spanGrid(month.firstDay..month.lastDay, false, timeline, tz, today, hebrewDate, {
+        null
+    }, firstDayOfWeek, now, projection)
+
+/**
+ * The grid for a month whose own days are [days]: a civil month, or with [hebrew] a Hebrew month, which also
+ * carries each Shabbos's [parsha]. Shades as in [monthGrid].
+ */
+fun spanGrid(
+    days: ClosedRange<LocalDate>,
+    hebrew: Boolean,
+    timeline: Timeline,
+    tz: TimeZone,
+    today: LocalDate,
+    hebrewDate: (LocalDate) -> HebrewDate,
+    parsha: (LocalDate) -> Parsha?,
+    firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
+    now: Instant? = null,
+    projection: Timeline? = null,
 ): MonthGrid {
-    val range = gridRange(month, firstDayOfWeek)
-    val days = mutableListOf<DayCell>()
+    val range = gridRange(days, firstDayOfWeek)
+    val cells = mutableListOf<DayCell>()
     var date = range.start
     while (date <= range.endInclusive) {
-        days +=
+        cells +=
             DayCell(
                 date = date,
-                inMonth = MonthKey.of(date) == month,
+                inMonth = date in days,
                 shades = dayShades(date, timeline, tz, now, projection),
                 pending = pendingSpans(date, timeline, tz),
                 isToday = date == today,
+                hebrewDay = hebrewDate(date).day,
+                parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
             )
         date = date.plus(DatePeriod(days = 1))
     }
-    return MonthGrid(month, days.chunked(7), hebrewDate(month.firstDay), hebrewDate(month.lastDay))
+    return MonthGrid(
+        MonthKey.of(days.start),
+        cells.chunked(7),
+        hebrewDate(days.start),
+        hebrewDate(days.endInclusive),
+        hebrew = hebrew,
+        first = days.start,
+        last = days.endInclusive,
+    )
 }
 
 /**

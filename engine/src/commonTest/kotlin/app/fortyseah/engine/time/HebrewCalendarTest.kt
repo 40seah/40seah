@@ -59,4 +59,13 @@ class HebrewCalendarTest {
         assertTrue(shabbos.isRestDay)
         assertFalse(zmanim.calendarDay(LocalDate(2026, 12, 11), inIsrael = false).isRestDay)
     }
+
+    @Test
+    fun parshaOnShabbosOnly() {
+        // Shabbos 9 Tevet 5787 reads Vayigash; Friday has no reading of its own.
+        assertEquals(Parsha.VAYIGASH, zmanim.parsha(LocalDate(2026, 12, 19), inIsrael = false))
+        assertNull(zmanim.parsha(LocalDate(2026, 12, 18), inIsrael = false))
+        // Rosh Hashana 5787 falls on Shabbos: a Yom Tov reading, not a parsha.
+        assertNull(zmanim.parsha(LocalDate(2026, 9, 12), inIsrael = false))
+    }
 }

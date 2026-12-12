@@ -18,7 +18,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,8 +34,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.ui.model.DayCell
@@ -44,12 +48,16 @@ import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.hebrewNumeral
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.adar_one
+import app.fortyseah.ui.res.calendar_show_civil
+import app.fortyseah.ui.res.calendar_show_hebrew
 import app.fortyseah.ui.res.hebrew_month_year
 import app.fortyseah.ui.res.hebrew_months
 import app.fortyseah.ui.res.hebrew_months_span
 import app.fortyseah.ui.res.hebrew_numerals
 import app.fortyseah.ui.res.month_year
 import app.fortyseah.ui.res.months_full
+import app.fortyseah.ui.res.parshiyos
+import app.fortyseah.ui.res.span_two
 import app.fortyseah.ui.res.weekdays_narrow
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.LocalPalette
@@ -63,7 +71,9 @@ private const val MONTHS_EACH_WAY = 120
 
 /**
  * The calendar: a month grid with only the day number in each square, shaded by actual time. Swiping moves
- * between months. Tapping a day selects it and opens its card.
+ * between months. Tapping a day selects it and opens its card. With [hebrew] the months are Hebrew months, each
+ * Shabbos carries its parsha, and a button in the header switches between the two; with [otherDates] each
+ * square also shows its date in the other calendar, small.
  */
 @Composable
 fun CalendarScreen(
@@ -73,13 +83,22 @@ fun CalendarScreen(
     month: (MonthKey) -> MonthGrid?,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    hebrew: Boolean = false,
+    otherDates: Boolean = false,
+    hebrewMonth: (Int) -> MonthGrid? = { null },
+    onToggleHebrew: () -> Unit = {},
 ) {
     val home = MonthKey.of(today)
-    val pager = rememberPagerState(initialPage = MONTHS_EACH_WAY) { MONTHS_EACH_WAY * 2 + 1 }
-    HorizontalPager(pager, modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
-        val key = home.plus(page - MONTHS_EACH_WAY)
-        val grid = remember(key, revision) { month(key) }
-        if (grid != null) MonthPage(grid, selected, onSelect)
+    key(hebrew) {
+        val pager = rememberPagerState(initialPage = MONTHS_EACH_WAY) { MONTHS_EACH_WAY * 2 + 1 }
+        HorizontalPager(pager, modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+            val offset = page - MONTHS_EACH_WAY
+            val grid =
+                remember(offset, hebrew, revision) {
+                    if (hebrew) hebrewMonth(offset) else month(home.plus(offset))
+                }
+            if (grid != null) MonthPage(grid, selected, otherDates, onSelect, onToggleHebrew)
+        }
     }
 }
 
@@ -87,21 +106,42 @@ fun CalendarScreen(
 private fun MonthPage(
     grid: MonthGrid,
     selected: LocalDate?,
+    otherDates: Boolean,
     onSelect: (LocalDate) -> Unit,
+    onToggleHebrew: () -> Unit,
 ) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp)) {
-            val months = stringArrayResource(Res.array.months_full)
-            Text(
-                stringResource(Res.string.month_year, months[grid.month.month - 1], grid.month.year.toString()),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            Text(
-                hebrewSpan(grid.hebrewFirst, grid.hebrewLast),
-                style = MaterialTheme.typography.bodyMedium,
-                color = color(p.textMuted),
-            )
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 24.dp, bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    if (grid.hebrew) {
+                        civilSpan(
+                            grid.first,
+                            grid.last,
+                        )
+                    } else {
+                        hebrewSpan(grid.hebrewFirst, grid.hebrewLast)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color(p.textMuted),
+                )
+            }
+            TextButton(onClick = onToggleHebrew) {
+                Text(
+                    stringResource(
+                        if (grid.hebrew) Res.string.calendar_show_civil else Res.string.calendar_show_hebrew,
+                    ),
+                    color = color(p.mikvah),
+                )
+            }
         }
         val narrow = stringArrayResource(Res.array.weekdays_narrow)
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
@@ -119,12 +159,74 @@ private fun MonthPage(
         grid.weeks.forEach { week ->
             Row(Modifier.fillMaxWidth()) {
                 week.forEach { cell ->
-                    DaySquare(cell, cell.date == selected, { onSelect(cell.date) }, Modifier.weight(1f))
+                    DaySquare(
+                        cell,
+                        grid.hebrew,
+                        otherDates,
+                        cell.date == selected,
+                        { onSelect(cell.date) },
+                        Modifier.weight(1f),
+                    )
                 }
             }
         }
     }
 }
+
+/** "December 2026". */
+@Composable
+private fun civilMonthYear(date: LocalDate): String =
+    stringResource(
+        Res.string.month_year,
+        stringArrayResource(Res.array.months_full)[date.month.ordinal],
+        date.year.toString(),
+    )
+
+/** "Tevet 5787". */
+@Composable
+private fun hebrewMonthYear(date: HebrewDate): String {
+    val numerals = stringResource(Res.string.hebrew_numerals) == "true"
+    val year = if (numerals) hebrewNumeral(date.year) else date.year.toString()
+    return stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), year)
+}
+
+/** "November – December 2026", or "December 2026 – January 2027" across a new year. */
+@Composable
+private fun civilSpan(
+    first: LocalDate,
+    last: LocalDate,
+): String {
+    val months = stringArrayResource(Res.array.months_full)
+    return when {
+        first.month == last.month && first.year == last.year -> {
+            civilMonthYear(first)
+        }
+
+        first.year == last.year -> {
+            stringResource(
+                Res.string.hebrew_months_span,
+                months[first.month.ordinal],
+                months[last.month.ordinal],
+                last.year.toString(),
+            )
+        }
+
+        else -> {
+            stringResource(Res.string.span_two, civilMonthYear(first), civilMonthYear(last))
+        }
+    }
+}
+
+/** A day of the month for a square: digits, or Hebrew letters without the geresh marks in Hebrew and Yiddish. */
+@Composable
+private fun hebrewDayText(day: Int): String =
+    if (day <= 0) {
+        ""
+    } else if (stringResource(Res.string.hebrew_numerals) == "true") {
+        hebrewNumeral(day).filter { it != '׳' && it != '״' }
+    } else {
+        day.toString()
+    }
 
 /** "Kislev – Tevet 5787", or one month when the civil month lies inside it. */
 @Composable
@@ -158,6 +260,8 @@ private fun hebrewMonthName(date: HebrewDate): String =
 @Composable
 private fun DaySquare(
     cell: DayCell,
+    hebrew: Boolean,
+    otherDates: Boolean,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -213,9 +317,36 @@ private fun DaySquare(
                 cell.isToday -> circle.border(1.5.dp, color(p.text), CircleShape)
                 else -> circle
             }
+        val hebrewDay = hebrewDayText(cell.hebrewDay)
+        if (otherDates) {
+            // The other calendar's date, small in the top corner.
+            Text(
+                if (hebrew) cell.date.day.toString() else hebrewDay,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                color = color(p.textMuted).copy(alpha = if (cell.inMonth) 1f else 0.6f),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp),
+            )
+        }
+        val parsha = cell.parsha
+        if (hebrew && parsha != null) {
+            Text(
+                stringArrayResource(Res.array.parshiyos)[parsha.ordinal],
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                color = color(p.textMuted),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier =
+                    Modifier
+                        .align(
+                            Alignment.BottomCenter,
+                        ).fillMaxWidth()
+                        .padding(bottom = 2.dp, start = 2.dp, end = 2.dp),
+            )
+        }
         Box(mark, contentAlignment = Alignment.Center) {
             Text(
-                cell.date.day.toString(),
+                if (hebrew) hebrewDay else cell.date.day.toString(),
                 style =
                     MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = if (cell.isToday) FontWeight.SemiBold else FontWeight.Normal,

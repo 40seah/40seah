@@ -404,4 +404,74 @@
     <string name="deleted_none">גארנישט אויסגעמעקט.</string>
     <string name="deleted_restore">שטעל צוריק</string>
     <string name="deleted_explain">אויסגעמעקטע רעקארדס בלייבן דא און ציילן נישט ביז איר שטעלט זיי צוריק.</string>
+    <string name="calendar_show_hebrew">עברי</string>
+    <string name="calendar_show_civil">לועזי</string>
+    <string name="span_two">%1$s – %2$s</string>
+    <string name="settings_calendar">קאלענדאר</string>
+    <string name="calendar_civil">לועזישע חדשים</string>
+    <string name="calendar_hebrew">יידישע חדשים</string>
+    <string name="calendar_other_dates">ווייזן אויך די דאטע אינעם אנדערן קאלענדאר</string>
+    <string-array name="parshiyos">
+        <item>בראשית</item>
+        <item>נח</item>
+        <item>לך לך</item>
+        <item>וירא</item>
+        <item>חיי שרה</item>
+        <item>תולדות</item>
+        <item>ויצא</item>
+        <item>וישלח</item>
+        <item>וישב</item>
+        <item>מקץ</item>
+        <item>ויגש</item>
+        <item>ויחי</item>
+        <item>שמות</item>
+        <item>וארא</item>
+        <item>בא</item>
+        <item>בשלח</item>
+        <item>יתרו</item>
+        <item>משפטים</item>
+        <item>תרומה</item>
+        <item>תצוה</item>
+        <item>כי תשא</item>
+        <item>ויקהל</item>
+        <item>פקודי</item>
+        <item>ויקרא</item>
+        <item>צו</item>
+        <item>שמיני</item>
+        <item>תזריע</item>
+        <item>מצורע</item>
+        <item>אחרי מות</item>
+        <item>קדושים</item>
+        <item>אמור</item>
+        <item>בהר</item>
+        <item>בחוקותי</item>
+        <item>במדבר</item>
+        <item>נשא</item>
+        <item>בהעלותך</item>
+        <item>שלח</item>
+        <item>קרח</item>
+        <item>חקת</item>
+        <item>בלק</item>
+        <item>פינחס</item>
+        <item>מטות</item>
+        <item>מסעי</item>
+        <item>דברים</item>
+        <item>ואתחנן</item>
+        <item>עקב</item>
+        <item>ראה</item>
+        <item>שופטים</item>
+        <item>כי תצא</item>
+        <item>כי תבוא</item>
+        <item>נצבים</item>
+        <item>וילך</item>
+        <item>האזינו</item>
+        <item>וזאת הברכה</item>
+        <item>ויקהל-פקודי</item>
+        <item>תזריע-מצורע</item>
+        <item>אחרי-קדושים</item>
+        <item>בהר-בחוקותי</item>
+        <item>חקת-בלק</item>
+        <item>מטות-מסעי</item>
+        <item>נצבים-וילך</item>
+    </string-array>
 </resources>

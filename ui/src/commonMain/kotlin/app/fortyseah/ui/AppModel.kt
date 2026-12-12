@@ -48,8 +48,9 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.dayCounts
 import app.fortyseah.ui.model.gridRange
-import app.fortyseah.ui.model.monthGrid
+import app.fortyseah.ui.model.hebrewMonthAt
 import app.fortyseah.ui.model.onahsOn
+import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
 import kotlinx.coroutines.Dispatchers
@@ -181,6 +182,7 @@ enum class CardKind {
     HOME,
     PLACE_LOOKUP,
     PAST_PERIODS,
+    CALENDAR,
     AUTO_SAVE,
 
     NOTIFICATIONS,
@@ -616,10 +618,27 @@ class AppModel(
     fun month(
         month: MonthKey,
         now: Instant = clock.now(),
+    ): MonthGrid? = grid(month.firstDay..month.lastDay, hebrew = false, now)
+
+    /** The Hebrew month [offset] months from this one, or null with no place to work out times for. */
+    fun hebrewMonth(
+        offset: Int,
+        now: Instant = clock.now(),
+    ): MonthGrid? {
+        val place = place() ?: return null
+        val zmanim = KosherZmanim(store.settings.halachic().time)
+        val today = now.toLocalDateTime(place.timeZone).date
+        return grid(hebrewMonthAt(today, offset, zmanim::hebrewDate), hebrew = true, now)
+    }
+
+    private fun grid(
+        days: ClosedRange<LocalDate>,
+        hebrew: Boolean,
+        now: Instant,
     ): MonthGrid? {
         val place = place() ?: return null
         val settings = store.settings.halachic()
-        val range = gridRange(month)
+        val range = gridRange(days)
         val entries = store.entries.forEngine()
         val timeline = Engine.computeTimeline(entries, settings, place, range.start, range.endInclusive)
         val projection =
@@ -627,15 +646,34 @@ class AppModel(
                 Engine.computeTimeline(it, settings, place, range.start, range.endInclusive)
             }
         val zmanim = KosherZmanim(settings.time)
-        return monthGrid(
-            month,
+        val inIsrael = HalachicClock(settings.time).inIsrael(place)
+        return spanGrid(
+            days,
+            hebrew,
             timeline,
             place.timeZone,
             now.toLocalDateTime(place.timeZone).date,
             zmanim::hebrewDate,
+            { zmanim.parsha(it, inIsrael) },
             now = now,
             projection = projection,
         )
+    }
+
+    /** Whether the calendar shows Hebrew months instead of civil ones. */
+    fun hebrewCalendar(): Boolean = store.settings[HEBREW_CALENDAR_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+
+    fun setHebrewCalendar(on: Boolean) {
+        store.settings.put(HEBREW_CALENDAR_KEY, JsonPrimitive(on))
+        revision++
+    }
+
+    /** Whether each calendar square also shows its date in the other calendar, small. */
+    fun otherDates(): Boolean = store.settings[OTHER_DATES_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+
+    fun setOtherDates(on: Boolean) {
+        store.settings.put(OTHER_DATES_KEY, JsonPrimitive(on))
+        revision++
     }
 
     /**
@@ -1004,6 +1042,8 @@ class AppModel(
         const val LAST_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
         const val APP_LOCK_KEY = "app-lock"
+        const val HEBREW_CALENDAR_KEY = "calendar-hebrew"
+        const val OTHER_DATES_KEY = "calendar-other-dates"
 
         /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
         const val PROJECTED_HEFSEK = "projected-hefsek"
