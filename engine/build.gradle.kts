@@ -27,6 +27,8 @@ kotlin {
         jvmTest.dependencies {
             // Reference implementation for the KosherKotlin comparison suite; never shipped.
             implementation(libs.kosherjava)
+            // Parses the golden fixtures in jvmTest/resources/fixtures; never shipped.
+            implementation(libs.kotlinx.serialization.json)
         }
     }
 }

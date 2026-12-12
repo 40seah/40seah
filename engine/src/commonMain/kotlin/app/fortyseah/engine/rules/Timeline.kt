@@ -1,0 +1,244 @@
+package app.fortyseah.engine.rules
+
+import app.fortyseah.engine.time.HebrewDate
+import app.fortyseah.engine.time.Onah
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlin.time.Instant
+
+/**
+ * One onah of one Hebrew day, named by [dayDate], the civil date of the Hebrew day's daytime. The night onah of
+ * a Hebrew day comes first and begins the evening before [dayDate].
+ */
+data class OnahSlot(
+    val dayDate: LocalDate,
+    val onah: Onah,
+) : Comparable<OnahSlot> {
+    /** Counts onahs: consecutive slots differ by one. */
+    val index: Long get() = dayDate.toEpochDays() * 2 + if (onah == Onah.NIGHT) 0 else 1
+
+    /** The civil date on which this onah begins: the evening before [dayDate] for a night onah. */
+    val startDate: LocalDate get() = if (onah == Onah.NIGHT) dayDate.minus(DatePeriod(days = 1)) else dayDate
+
+    /** The slot [count] onahs later (or earlier, when negative). */
+    fun plusOnahs(count: Int): OnahSlot = ofIndex(index + count)
+
+    /** The same onah [days] Hebrew days later. */
+    fun plusDays(days: Int): OnahSlot = OnahSlot(dayDate.plus(DatePeriod(days = days)), onah)
+
+    override fun compareTo(other: OnahSlot): Int = index.compareTo(other.index)
+
+    override fun toString(): String = if (onah == Onah.NIGHT) "night of $startDate" else "day of $dayDate"
+
+    companion object {
+        fun ofIndex(index: Long): OnahSlot {
+            val day = index.floorDiv(2L)
+            val onah = if (index.mod(2L) == 0L) Onah.NIGHT else Onah.DAY
+            return OnahSlot(LocalDate.fromEpochDays(day), onah)
+        }
+    }
+}
+
+/** A stretch of status. Periods tile time with no gaps or overlaps. */
+enum class PeriodKind {
+    PERMITTED,
+
+    /** From a sighting until the hefsek. */
+    NIDDAH,
+
+    /** From the hefsek until nightfall after day 7. Never called "clean": it is "Day n of 7" or shiva nekiim. */
+    SEVEN_DAYS,
+
+    /** From nightfall after day 7 until the mikvah. */
+    BEFORE_MIKVAH,
+}
+
+/** A stretch of one status. [end] is null when it lasts past the last entry. */
+data class Period(
+    val kind: PeriodKind,
+    val start: Instant,
+    val end: Instant?,
+    val reason: Reason,
+)
+
+/** Why a period or an onah is what it is: the "Why" on the day card. Every reason names its entries by id. */
+sealed interface Reason {
+    /** A period began with this entry: a sighting, birth or miscarriage, a hefsek, or a mikvah. */
+    data class FromEntry(
+        val entryId: String,
+        val type: EntryType,
+    ) : Reason
+
+    /** The seven days that followed this hefsek ended at nightfall. */
+    data class SevenDaysEnded(
+        val hefsekId: String,
+    ) : Reason
+
+    /** Before any entry. */
+    data object NoEntries : Reason
+
+    /** Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. */
+    data class OnahBeinonis(
+        val sightingId: String,
+        val from: OnahSlot,
+        val day: Int,
+    ) : Reason
+
+    /** Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. */
+    data class Haflagah(
+        val sightingId: String,
+        val from: OnahSlot,
+        val intervalDays: Int,
+    ) : Reason
+
+    /** Yom hachodesh: the same Hebrew date as a sighting, one month later. */
+    data class YomHachodesh(
+        val sightingId: String,
+        val from: OnahSlot,
+        /** True when that date does not exist this month and the following day is kept instead. */
+        val movedFromMissingDay: Boolean = false,
+    ) : Reason
+
+    /** A fixed interval, set by [sightingIds] (the periods that matched). */
+    data class KavuaHaflagah(
+        val intervalDays: Int,
+        val from: OnahSlot,
+        val sightingIds: List<String>,
+    ) : Reason
+
+    /** A fixed day of the Hebrew month, set by [sightingIds]. */
+    data class KavuaHachodesh(
+        val dayOfMonth: Int,
+        val sightingIds: List<String>,
+    ) : Reason
+
+    /** The onah before the veses that [of] explains. */
+    data class OrZarua(
+        val of: Reason,
+    ) : Reason
+}
+
+/** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
+data class VesesOnah(
+    val slot: OnahSlot,
+    val hebrewDate: HebrewDate,
+    val start: Instant,
+    val end: Instant,
+    val reasons: List<Reason>,
+    /** The times use a fallback (far north or south). */
+    val isApproximate: Boolean,
+) {
+    val isOrZaruaOnly: Boolean get() = reasons.all { it is Reason.OrZarua }
+}
+
+/** One period of separation, from its first sighting to the mikvah. */
+data class Cycle(
+    /** The sighting, birth or miscarriage that began it. */
+    val startEntryId: String,
+    val startType: EntryType,
+    val start: Instant,
+    val startSlot: OnahSlot,
+    /** Began with a sighting during the seven days or before the mikvah. */
+    val isRestart: Boolean,
+    /** The first civil date a hefsek can be done, and the deadline on that date. */
+    val earliestHefsekDate: LocalDate,
+    val earliestHefsekDeadline: Instant,
+    val hefsekId: String? = null,
+    val hefsekAt: Instant? = null,
+    /** Civil dates of days 1 to 7, once there is a hefsek. */
+    val sevenDays: List<LocalDate> = emptyList(),
+    /** Nightfall after day 7: the earliest time for the mikvah. */
+    val mikvahNight: Instant? = null,
+    val mikvahId: String? = null,
+    val mikvahAt: Instant? = null,
+    /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
+    val endedBySighting: Boolean = false,
+    /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */
+    val pendingShailahIds: List<String> = emptyList(),
+)
+
+/** Something the engine does not decide, shown to the user as a question for a rav or a note. */
+enum class FlagKind {
+    /** A sighting between sunset and nightfall. */
+    BEIN_HASHMASHOS_SIGHTING,
+
+    /** A hefsek before the minimum days; the seven days do not start from it. */
+    HEFSEK_TOO_EARLY,
+
+    /** A hefsek after candle lighting on the eve of Shabbos or Yom Tov, but before sunset. */
+    HEFSEK_AFTER_CANDLE_LIGHTING,
+
+    /** A hefsek after the deadline; it counts for the next day. */
+    HEFSEK_AFTER_DEADLINE,
+
+    /** A hefsek with no sighting before it, or a second one during the seven days. It changes nothing. */
+    HEFSEK_NOT_EXPECTED,
+
+    /** A mikvah before nightfall after day 7, or with no hefsek. It is taken as entered. */
+    MIKVAH_EARLY,
+
+    /** A mikvah with no period before it. It changes nothing. */
+    MIKVAH_NOT_EXPECTED,
+
+    MIKVAH_NIGHT_YOM_TOV,
+    MIKVAH_NIGHT_YOM_KIPPUR,
+    MIKVAH_NIGHT_TISHA_BAV,
+
+    /** An onah falls on mikvah night. */
+    ONAH_ON_MIKVAH_NIGHT,
+
+    /** A sighting long after a period began with no hefsek or mikvah entered; it starts a new period. */
+    MISSING_ENTRIES,
+
+    /** Pregnancy, birth or miscarriage: vestos are paused. Ask a rav. */
+    PREDICTIONS_PAUSED,
+
+    /** A birth or miscarriage begins a period whose rules come later. Ask a rav. */
+    LIFE_EVENT,
+
+    /** A shailah is waiting for an answer. */
+    SHAILAH_PENDING,
+
+    /** A mikvah entered while a shailah in its cycle was still pending. */
+    MIKVAH_WITH_SHAILAH_PENDING,
+
+    /** A time used a fallback because the sun does not reach the needed position there. */
+    APPROXIMATE_TIME,
+}
+
+data class Flag(
+    val kind: FlagKind,
+    val at: Instant,
+    val entryId: String? = null,
+)
+
+/** Everything the engine calculates for a range of dates. */
+data class Timeline(
+    /** Status periods overlapping the range, in order, with no gaps or overlaps. */
+    val periods: List<Period>,
+    /** Onahs on which a period is expected, overlapping the range, in order and never overlapping. */
+    val onahs: List<VesesOnah>,
+    /** Cycles overlapping the range, in order. */
+    val cycles: List<Cycle>,
+    /** Flags at instants inside the range, in order. */
+    val flags: List<Flag>,
+    /** Vestos are paused from this instant (pregnancy, birth, miscarriage), or null. */
+    val vestosPausedFrom: Instant?,
+    /** Every shailah still waiting for an answer, oldest first, whatever the range. */
+    val pendingShailahs: List<PendingShailah> = emptyList(),
+) {
+    val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
+}
+
+/**
+ * A shailah with no answer yet. The calendar marks [at] to [until] as pending: the rest of the seven days up to
+ * mikvah night, which holds only if the answer is OK. [until] is null outside the seven days (such as a stain
+ * while permitted) or before a hefsek.
+ */
+data class PendingShailah(
+    val entryId: String,
+    val at: Instant,
+    val until: Instant?,
+)

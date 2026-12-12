@@ -1,0 +1,46 @@
+package app.fortyseah.engine.rules
+
+import app.fortyseah.engine.Engine
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import kotlin.test.Test
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.measureTime
+
+/** The build plan's bar: a 5-year history computes in under 50 ms on the JVM. */
+class SpeedTest {
+    @Test
+    fun fiveYearsInUnder50Milliseconds() {
+        val h = History()
+        var date = LocalDate(2022, 1, 2)
+        var n = 0
+        while (date < LocalDate(2027, 1, 1)) {
+            h.sighting("${date}T${(8 + n % 12).toString().padStart(2, '0')}:15")
+            h.hefsek("${date.plus(DatePeriod(days = 5))}T14:00")
+            for (d in 6..12) {
+                h.add(EntryType.BEDIKAH, "${date.plus(DatePeriod(days = d))}T08:00")
+                h.add(EntryType.BEDIKAH, "${date.plus(DatePeriod(days = d))}T15:00")
+            }
+            h.mikvah("${date.plus(DatePeriod(days = 12))}T21:00")
+            date = date.plus(DatePeriod(days = 26 + n % 6))
+            n++
+        }
+
+        fun run() =
+            Engine.computeTimeline(
+                h.entries,
+                Presets.standardAshkenazi,
+                h.place,
+                LocalDate(2026, 12, 1),
+                LocalDate(2027, 2, 28),
+            )
+        repeat(20) { run() } // warm up the JIT
+        val best = (1..10).minOf { measureTime { run() } }
+        println("5 years, ${h.entries.size} entries ($n cycles): best of 10 = $best")
+        assertTrue(best < 50.milliseconds, "took $best")
+        assertTrue(best > Duration.ZERO)
+    }
+}

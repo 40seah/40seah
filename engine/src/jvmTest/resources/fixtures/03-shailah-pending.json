@@ -1,0 +1,16 @@
+{
+  "name": "A shailah in the seven days, still pending",
+  "notes": "The count goes on; mikvah night holds only if the answer is OK. Synthetic.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-01-01", "2027-01-20"],
+  "entries": [
+    { "id": "s", "type": "sighting", "at": "2027-01-03T10:00" },
+    { "id": "h", "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "id": "q", "type": "shailah", "at": "2027-01-10T08:00" }
+  ],
+  "expect": {
+    "cycles": [{ "earliestHefsek": "2027-01-07", "day1": "2027-01-08", "day7": "2027-01-14" }],
+    "flags": ["shailah-pending"],
+    "pendingShailahs": ["q"]
+  }
+}

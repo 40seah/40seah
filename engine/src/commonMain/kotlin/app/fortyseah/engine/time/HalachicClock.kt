@@ -28,6 +28,11 @@ data class HalachicMoment(
     val localDateTime: LocalDateTime,
     /** The Hebrew date, which changes at night per [TimeRules.nightBegins]. */
     val hebrewDate: HebrewDate,
+    /**
+     * The civil date whose daytime belongs to [hebrewDate]. Each Hebrew day has exactly one such date, so the
+     * engine counts Hebrew days by counting these dates.
+     */
+    val dayDate: LocalDate,
     val onah: Onah,
     /** When this onah began and ends. */
     val onahStart: Instant,
@@ -185,6 +190,7 @@ class HalachicClock(
             place = place,
             localDateTime = local,
             hebrewDate = zmanim.hebrewDate(hebrewDayDate),
+            dayDate = hebrewDayDate,
             onah = onah,
             onahStart = start,
             onahEnd = end,
@@ -192,6 +198,37 @@ class HalachicClock(
             isApproximate = approximate,
         )
     }
+
+    /**
+     * When the [onah] of the Hebrew day whose daytime is the civil [dayDate] begins and ends at [place]. The night
+     * onah runs from the previous evening's night start to sunrise; the day onah from sunrise to night start.
+     */
+    fun onahWindow(
+        dayDate: LocalDate,
+        onah: Onah,
+        place: Place,
+    ): OnahWindow {
+        val today = boundaries(dayDate, place)
+        return when (onah) {
+            Onah.NIGHT -> {
+                val eve = boundaries(dayDate.minus(ONE_DAY), place)
+                OnahWindow(eve.nightStart, today.sunrise, eve.isApproximate || today.isApproximate)
+            }
+
+            Onah.DAY -> {
+                OnahWindow(today.sunrise, today.nightStart, today.isApproximate)
+            }
+        }
+    }
+
+    /** The Shabbos, Yom Tov and fast-day facts of the civil [date] at [place]. */
+    fun calendarDay(
+        date: LocalDate,
+        place: Place,
+    ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+
+    /** The Hebrew date whose daytime falls on the civil [date]. */
+    fun hebrewDate(date: LocalDate): HebrewDate = zmanim.hebrewDate(date)
 
     /**
      * Shabbos and Yom Tov windows at [place] that overlap the civil dates [from] to [to], inclusive.
@@ -270,6 +307,13 @@ class HalachicClock(
         const val FALLBACK_NIGHTFALL_MINUTES = 72
     }
 }
+
+/** When one onah begins and ends. */
+data class OnahWindow(
+    val start: Instant,
+    val end: Instant,
+    val isApproximate: Boolean,
+)
 
 /** The resolved times of one civil day at one place, every one present. */
 data class DayBoundaries(
