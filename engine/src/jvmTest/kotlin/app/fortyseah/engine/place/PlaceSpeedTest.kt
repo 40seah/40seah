@@ -1,6 +1,7 @@
 package app.fortyseah.engine.place
 
 import app.fortyseah.engine.fastestCpuTime
+import app.fortyseah.engine.scaledBudget
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -57,23 +58,23 @@ class PlaceSpeedTest {
         repeat(300) { warm.search(word().take(random.nextInt(2, 5))) }
         lateinit var index: PlaceIndex
         val read =
-            fastestCpuTime(500.milliseconds, maxRuns = 10) {
+            fastestCpuTime(scaledBudget(500.milliseconds), maxRuns = 10) {
                 index = PlaceFile.read(bytes).also { it.nearest(0.0, 0.0) }
             }
-        val hash = fastestCpuTime(500.milliseconds, maxRuns = 10) { Sha256.hex(bytes) }
+        val hash = fastestCpuTime(scaledBudget(500.milliseconds), maxRuns = 10) { Sha256.hex(bytes) }
         val nearest =
-            fastestCpuTime(500.milliseconds, maxRuns = 10) {
+            fastestCpuTime(scaledBudget(500.milliseconds), maxRuns = 10) {
                 repeat(1_000) { index.nearest(random.nextDouble(-60.0, 70.0), random.nextDouble(-180.0, 180.0)) }
             }
         // Queries of two to four letters, as typed; a one-letter query scans up to 50,000 keys and is slower.
         val search =
-            fastestCpuTime(2.seconds, maxRuns = 10) {
+            fastestCpuTime(scaledBudget(2.seconds), maxRuns = 10) {
                 repeat(1_000) { index.search(word().take(random.nextInt(2, 5))) }
             }
         println("read $read, hash $hash, 1000 nearest $nearest, 1000 searches $search")
-        assertTrue(read < 500.milliseconds, "read took $read")
-        assertTrue(hash < 500.milliseconds, "hash took $hash")
-        assertTrue(nearest < 500.milliseconds, "nearest took $nearest")
-        assertTrue(search < 2.seconds, "search took $search")
+        assertTrue(read < scaledBudget(500.milliseconds), "read took $read")
+        assertTrue(hash < scaledBudget(500.milliseconds), "hash took $hash")
+        assertTrue(nearest < scaledBudget(500.milliseconds), "nearest took $nearest")
+        assertTrue(search < scaledBudget(2.seconds), "search took $search")
     }
 }

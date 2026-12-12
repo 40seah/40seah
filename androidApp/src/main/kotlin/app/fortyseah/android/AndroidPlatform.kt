@@ -226,7 +226,7 @@ class AndroidPlatform(
 
     private var confirmResult: ((Boolean) -> Unit)? = null
 
-    // Android 8: the screen lock's own page; from Android 9 the fingerprint or face prompt with the screen lock.
+    // Up to Android 9 the screen lock's own page; from Android 10 the fingerprint or face prompt with the screen lock.
     private val confirm: ActivityResultLauncher<android.content.Intent> =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
             confirmResult?.invoke(result.resultCode == android.app.Activity.RESULT_OK)
@@ -240,7 +240,8 @@ class AndroidPlatform(
         }
         // The prompt shows only the app's launcher name: nothing says what the app is for.
         val title = activity.getString(R.string.app_name)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+        // Android 8 and 9: the screen lock's own page.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             @Suppress("DEPRECATION")
             val intent = keyguard.createConfirmDeviceCredentialIntent(title, null)
             if (intent == null) {

@@ -64,7 +64,7 @@ class LockAndExportTest {
         assertTrue(AppModel(store, platform, clock).locked)
         model.setAppLock(false)
         model.leaveApp()
-        pass(10 * AppModel.LOCK_GRACE)
+        pass(AppModel.LOCK_GRACE * 10)
         model.returnToApp()
         assertFalse(model.locked)
     }

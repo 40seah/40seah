@@ -31,7 +31,7 @@ export file the user keeps, and an opt-in app lock. The spec rules out accounts,
   and sees only the file the user picks. The suggested name is `40seah-<date>.40seah`, which says nothing about
   what the app is for.
 - **App lock** asks for the fingerprint, face or screen lock (`BiometricPrompt` with the screen lock allowed;
-  Android 8 uses the screen lock's own page). It is off by default, can be turned on only after one successful
+  Android 8 and 9 use the screen lock's own page). It is off by default, can be turned on only after one successful
   unlock, and locks again after a minute away (`AppModel.LOCK_GRACE`) or on a cold start. While it is on, the
   window is `FLAG_SECURE`, so the app is blank in the recent apps list and in screenshots. The prompt's title is
   the launcher name only.
