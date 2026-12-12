@@ -2,6 +2,7 @@ package app.fortyseah.engine.time
 
 import app.fortyseah.engine.TestPlaces
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.thorough
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -78,24 +79,39 @@ class HalachicClockTest {
 
     @Test
     fun onahsChainWithoutGapsAcrossAYearAndDaylightSaving() {
+        // The whole year, or (see `thorough`) the weeks around every daylight saving change in these four places.
+        val ranges =
+            if (thorough) {
+                listOf("2026-01-01" to "2027-01-01")
+            } else {
+                listOf("2026-03-05" to "2026-04-08", "2026-09-30" to "2026-11-04")
+            }
         for (place in listOf(brooklyn, TestPlaces.jerusalem, TestPlaces.melbourne, TestPlaces.london)) {
-            var instant = at(place, "2026-01-01T00:00")
-            val end = at(place, "2027-01-01T00:00")
-            var previous = clock.classify(instant, place)
-            while (instant < end) {
-                instant += 1.hours
-                val current = clock.classify(instant, place)
-                if (current.onahStart != previous.onahStart) {
-                    assertEquals(previous.onahEnd, current.onahStart, "gap at $instant in ${place.label}")
-                    assertTrue(current.onah != previous.onah, "onah did not alternate at $instant in ${place.label}")
-                    if (current.onah == Onah.NIGHT) {
-                        assertTrue(current.hebrewDate != previous.hebrewDate, "date did not advance at $instant")
-                    } else {
-                        assertEquals(previous.hebrewDate, current.hebrewDate)
+            for ((from, to) in ranges) {
+                var instant = at(place, "${from}T00:00")
+                val end = at(place, "${to}T00:00")
+                var previous = clock.classify(instant, place)
+                while (instant < end) {
+                    instant += 1.hours
+                    val current = clock.classify(instant, place)
+                    if (current.onahStart != previous.onahStart) {
+                        assertEquals(previous.onahEnd, current.onahStart, "gap at $instant in ${place.label}")
+                        assertTrue(
+                            current.onah != previous.onah,
+                            "onah did not alternate at $instant in ${place.label}",
+                        )
+                        if (current.onah == Onah.NIGHT) {
+                            assertTrue(current.hebrewDate != previous.hebrewDate, "date did not advance at $instant")
+                        } else {
+                            assertEquals(previous.hebrewDate, current.hebrewDate)
+                        }
                     }
+                    assertTrue(
+                        current.onahStart <= instant && instant < current.onahEnd,
+                        "outside its onah at $instant",
+                    )
+                    previous = current
                 }
-                assertTrue(current.onahStart <= instant && instant < current.onahEnd, "outside its onah at $instant")
-                previous = current
             }
         }
     }

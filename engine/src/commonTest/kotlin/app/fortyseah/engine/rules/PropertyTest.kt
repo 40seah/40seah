@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.thorough
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -35,12 +36,16 @@ class PropertyTest {
 
     private fun Int.pad() = toString().padStart(2, '0')
 
+    // Fewer generated histories where the loops are slow (see `thorough`).
+    private val manySeeds = if (thorough) 20 else 2
+    private val seeds = if (thorough) 10 else 2
+
     private val from = "2025-01-01"
     private val to = "2027-03-01"
 
     @Test
     fun periodsTileAndOnahsNeverOverlap() {
-        for (seed in 1..20) {
+        for (seed in 1..manySeeds) {
             val t = randomHistory(seed).timeline(from, to)
             for ((a, b) in t.periods.zipWithNext()) {
                 assertEquals(a.end, b.start, "seed $seed")
@@ -55,7 +60,7 @@ class PropertyTest {
 
     @Test
     fun theOrderOfEntriesDoesNotMatter() {
-        for (seed in 1..10) {
+        for (seed in 1..seeds) {
             val h = randomHistory(seed)
             val shuffled = History().apply { entries += h.entries.shuffled(Random(seed)) }
             assertEquals(h.timeline(from, to), shuffled.timeline(from, to), "seed $seed")
@@ -79,7 +84,7 @@ class PropertyTest {
 
     @Test
     fun turningOffDay31RemovesOnlyDay31() {
-        for (seed in 1..10) {
+        for (seed in 1..seeds) {
             val h = randomHistory(seed)
             val on = h.timeline(from, to)
             val off =
@@ -101,7 +106,7 @@ class PropertyTest {
 
     @Test
     fun turningOffOrZaruaRemovesOnlyOrZarua() {
-        for (seed in 1..10) {
+        for (seed in 1..seeds) {
             val h = randomHistory(seed)
             val on = h.timeline(from, to)
             val off = h.timeline(from, to, Presets.custom().let { it.copy(vestos = it.vestos.copy(orZarua = false)) })
