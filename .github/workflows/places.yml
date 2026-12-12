@@ -1,0 +1,89 @@
+name: City list
+
+# Builds the offline city list from GeoNames. A pull request that changes the format or the build script gets a
+# trial build; publishing a GitHub release whose tag starts with "places-" builds the file and attaches it.
+# The app accepts only the file whose size and SHA-256 are pinned in PlaceLists.kt, so a release's file is
+# never replaced: a new list is a new release and a new pin.
+on:
+  pull_request:
+    paths:
+      - tools/placelist/**
+      - engine/src/commonMain/kotlin/app/fortyseah/engine/place/**
+      - .github/workflows/places.yml
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  build:
+    name: Build the city list
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'places-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - name: Download GeoNames data
+        run: |
+          mkdir -p build/geonames && cd build/geonames
+          base=https://download.geonames.org/export
+          curl -fsSL --retry 3 -o cities1000.zip "$base/dump/cities1000.zip"
+          curl -fsSL --retry 3 -o countryInfo.txt "$base/dump/countryInfo.txt"
+          curl -fsSL --retry 3 -o admin1CodesASCII.txt "$base/dump/admin1CodesASCII.txt"
+          curl -fsSL --retry 3 -o US.zip "$base/zip/US.zip"
+          unzip -o -q cities1000.zip && unzip -o -q US.zip US.txt
+          sha256sum cities1000.txt countryInfo.txt admin1CodesASCII.txt US.txt
+      - name: Build places-v1.bin
+        id: build
+        run: |
+          ./gradlew :tools:placelist:run --args="--cities build/geonames/cities1000.txt \
+            --countries build/geonames/countryInfo.txt --admin1 build/geonames/admin1CodesASCII.txt \
+            --zips build/geonames/US.txt --source 'GeoNames (geonames.org) $(date -u +%F), CC BY 4.0' \
+            --out build/places-v1.bin" | tee build/run.log
+          grep -E '^(places|zips|bytes|sha256)=' build/run.log > build/places.txt
+          sha=$(sha256sum build/places-v1.bin | cut -d' ' -f1)
+          grep -qx "sha256=$sha" build/places.txt   # the app's hash and sha256sum must agree
+          (cd build && sha256sum places-v1.bin > SHA256SUMS)
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          echo "::notice title=City list::$(tr '\n' ' ' < build/places.txt)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: places
+          path: |
+            build/places-v1.bin
+            build/SHA256SUMS
+            build/places.txt
+          retention-days: 14
+
+  publish:
+    name: Attach to the release
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: places
+      - name: Attach places-v1.bin and SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        # No --clobber: a published city list is never replaced.
+        run: gh release upload "$TAG" places-v1.bin SHA256SUMS places.txt --repo "$GITHUB_REPOSITORY"

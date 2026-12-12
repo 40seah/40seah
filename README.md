@@ -7,7 +7,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 - **Free and open source** under the GNU GPL v3.0.
 - **Android first**, with iOS to follow on the same shared engine.
 
-> Status: early development (milestone M3, storage and change log). Not ready for use.
+> Status: early development (milestone M4, place lookup and the offline city list). Not ready for use.
 
 ## Project layout
 
@@ -15,9 +15,11 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 | --- | --- |
 | `engine` | Pure Kotlin halachic engine and zmanim. No platform code, so it is tested on any machine. |
 | `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
+| `location` | Place lookup: downloads and checks the offline city list, and the opt-in Google lookup on Android. |
 | `ui` | Shared screens in Compose Multiplatform, used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
+| `tools/placelist` | Builds the offline city list from GeoNames data (not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
 
 Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
@@ -55,6 +57,11 @@ cd iosApp && xcodegen generate && open iosApp.xcodeproj
 ## Branches
 
 All work branches off `develop`, and pull requests target `develop`. `main` receives only releases.
+
+## Data
+
+The offline city list is built from [GeoNames](https://www.geonames.org/) data under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`tools/placelist`](tools/placelist/README.md).
 
 ## License
 

@@ -108,14 +108,26 @@ class HalachicClockTest {
     }
 
     @Test
-    fun farNorthSummerFallsBackToSolarMidnightForNightfall() {
+    fun farNorthSummerFallsBackToSolarMidnightForNightfallInDegrees() {
         val helsinki = TestPlaces.helsinki
-        val day = clock.boundaries(LocalDate(2026, 6, 21), helsinki)
+        val rules = TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
+        val degreesClock = HalachicClock(rules)
+        val day = degreesClock.boundaries(LocalDate(2026, 6, 21), helsinki)
         assertTrue(day.isApproximate)
-        assertNotNull(KosherZmanim().day(LocalDate(2026, 6, 21), helsinki).sunset)
-        assertNull(KosherZmanim().day(LocalDate(2026, 6, 21), helsinki).nightfall)
+        assertNotNull(KosherZmanim(rules).day(LocalDate(2026, 6, 21), helsinki).sunset)
+        assertNull(KosherZmanim(rules).day(LocalDate(2026, 6, 21), helsinki).nightfall)
         assertTrue(day.nightfall > day.sunset)
-        assertFalse(clock.boundaries(LocalDate(2026, 12, 21), helsinki).isApproximate)
+        assertFalse(degreesClock.boundaries(LocalDate(2026, 12, 21), helsinki).isApproximate)
+    }
+
+    @Test
+    fun nightfallDefaultsToSeventyTwoMinutesAfterSunset() {
+        assertEquals(TwilightRule.MinutesAfterSunset(72), TimeRules().nightfall)
+        for (place in listOf(TestPlaces.brooklyn, TestPlaces.jerusalem, TestPlaces.helsinki)) {
+            val day = clock.boundaries(LocalDate(2026, 6, 21), place)
+            assertEquals(day.sunset + 72.minutes, day.nightfall)
+            assertFalse(day.isApproximate)
+        }
     }
 
     @Test

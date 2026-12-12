@@ -53,6 +53,8 @@ dependencyResolutionManagement {
 
 include(":engine")
 include(":data")
+include(":location")
 include(":ui")
 include(":androidApp")
 include(":desktopApp")
+include(":tools:placelist")
