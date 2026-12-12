@@ -5,6 +5,7 @@ name: CI
 # A nightly run repeats the full KosherJava comparison when develop changed that day. Docs-only changes skip CI.
 on:
   push:
+    branches: ["**"] # not tags: a tag points at a commit that already ran
     paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -86,22 +87,22 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-      # Also checks that gradle-wrapper.jar is an official Gradle release.
-      # Basic caching keeps CI on MIT-licensed code (the default "enhanced" cache is proprietary).
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
-      - name: Check (unit tests, Android lint, ktlint, dependency licenses)
+      - uses: ./.github/actions/setup
+      # One Gradle run, so the build is configured once and every task shares the same workers.
+      # The release build (R8) takes about a minute and rarely breaks alone, so branches skip it: it runs on
+      # merges to develop and main, nightly, by hand, and on pull requests from forks.
+      - name: Check (tests, Android lint, ktlint, licenses) and build the Android app
         env:
           # "full" nightly and when zmanim code changes; a sample otherwise (KosherJavaOracleTest).
           FORTYSEAH_ORACLE: ${{ needs.changes.outputs.oracle }}
-        run: ./gradlew check --continue
-      - name: Build Android debug and release (R8) and the desktop app
-        run: ./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :desktopApp:jar
+          RELEASE: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
+        run: |
+          tasks="check :androidApp:assembleDebug"
+          if [ "$RELEASE" = "true" ]; then tasks="$tasks :androidApp:assembleRelease"; fi
+          ./gradlew $tasks --continue --init-script gradle/ci.init.gradle.kts
+      - name: List the slowest tests
+        if: always()
+        run: python3 .github/scripts/slowest-tests.py
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -125,24 +126,18 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
-      - name: Cache Kotlin/Native toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - uses: ./.github/actions/setup
       - name: Show Xcode version
         run: xcodebuild -version
       # Engine and data are where iOS can differ (time zones, the SQLite driver); location only has to compile,
       # and the app build below compiles ui.
       - name: Shared tests on the iPhone simulator
-        run: ./gradlew :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test :location:compileKotlinIosSimulatorArm64
+        run: >-
+          ./gradlew :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test :location:compileKotlinIosSimulatorArm64
+          --init-script gradle/ci.init.gradle.kts
+      - name: List the slowest tests
+        if: always()
+        run: python3 .github/scripts/slowest-tests.py
       - name: Generate the Xcode project
         run: |
           brew install xcodegen
