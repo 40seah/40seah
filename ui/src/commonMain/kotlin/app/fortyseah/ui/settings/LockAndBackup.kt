@@ -11,9 +11,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain
 import app.fortyseah.ui.res.app_lock_on
@@ -59,13 +60,15 @@ fun AppLockChoices(
         Note(stringResource(Res.string.app_lock_unavailable))
         return
     }
-    ToggleRow(stringResource(Res.string.app_lock_on), on, { want ->
-        if (want) {
-            platform.authenticate { if (it) model.setAppLock(true) }
-        } else {
-            model.setAppLock(false)
-        }
-    })
+    Section(null) {
+        ToggleRow(stringResource(Res.string.app_lock_on), on, { want ->
+            if (want) {
+                platform.authenticate { if (it) model.setAppLock(true) }
+            } else {
+                model.setAppLock(false)
+            }
+        })
+    }
 }
 
 /** The Backup card: the phone's own encrypted backup, off until the user turns it on. */
@@ -77,21 +80,26 @@ fun BackupChoices(
     val name = platform.backupName ?: return
     val on = remember(model.revision) { platform.backupOn() }
     Note(stringResource(Res.string.backup_explain))
-    ToggleRow(stringResource(Res.string.backup_on, name), on, {
-        platform.setBackupOn(it)
-        model.placesChanged()
-    })
     val record = remember(model.revision) { platform.backupRecord() }
-    if (record != null) {
-        val last = record.last
-        Note(
-            if (last != null) {
-                stringResource(Res.string.backup_last, dateTimeText(last, TimeZone.currentSystemDefault()))
-            } else {
-                stringResource(Res.string.backup_not_yet)
-            },
-        )
-        if (record.overdue(model.now())) Note(stringResource(Res.string.backup_overdue))
+    Section(null) {
+        ToggleRow(stringResource(Res.string.backup_on, name), on, {
+            platform.setBackupOn(it)
+            model.placesChanged()
+        })
+        if (record != null) {
+            val last = record.last
+            RowFrame(
+                Modifier,
+                icon = null,
+                title =
+                    if (last != null) {
+                        stringResource(Res.string.backup_last, dateTimeText(last, TimeZone.currentSystemDefault()))
+                    } else {
+                        stringResource(Res.string.backup_not_yet)
+                    },
+                detail = null,
+            )
+        }
     }
-    Box(Modifier.padding(vertical = 8.dp))
+    if (record?.overdue(model.now()) == true) Note(stringResource(Res.string.backup_overdue))
 }

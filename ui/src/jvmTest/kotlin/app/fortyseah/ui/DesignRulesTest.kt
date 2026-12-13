@@ -38,13 +38,6 @@ class DesignRulesTest {
             "entry/ShailahScreen.kt" to 24,
             "entry/Sheet.kt" to 9,
             "place/PlaceSearch.kt" to 4,
-            "settings/CardParts.kt" to 21,
-            "settings/ExportCard.kt" to 3,
-            "settings/LockAndBackup.kt" to 1,
-            "settings/NotificationCards.kt" to 5,
-            "settings/PastPeriodsCard.kt" to 6,
-            "settings/Pickers.kt" to 1,
-            "settings/RecentlyDeleted.kt" to 2,
             "today/TodayScreen.kt" to 21,
             "zmanim/ZmanimScreen.kt" to 9,
         )

@@ -42,6 +42,7 @@ enum class LineIcon(
     TRASH("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
     INFO(circle(12f, 12f, 9f) + "M12 11v6M12 7.5v0.01"),
     FORWARD("M9 5l7 7-7 7", mirrored = true),
+    BACK("M19 12H5M11 6l-6 6 6 6", mirrored = true),
     ;
 
     /** The icon as a vector, stroked in the current color. */

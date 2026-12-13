@@ -10,7 +10,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
@@ -24,11 +23,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
 import app.fortyseah.ui.res.past_already
@@ -45,6 +45,8 @@ import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.setup_skip
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -94,57 +96,60 @@ fun PastPeriodsCard(
         if (!hasPlace) Note(stringResource(Res.string.past_needs_place))
         if (saved.isNotEmpty()) {
             // Saved periods are entries now: they change or go from the calendar, so here they only show.
-            SectionLabel(stringResource(Res.string.past_already))
-            saved.forEach {
-                Text(
-                    shortDateText(it),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color(p.textMuted),
-                )
-            }
-            HorizontalDivider(color = color(p.border))
+            Section(stringResource(Res.string.past_already)) { saved.forEach { ListRow(shortDateText(it)) } }
         }
-        periods.forEach { period ->
-            // The date and Remove on one line, Day and Night under them: the Night label is long in every
-            // language, so all four never fit on one line of a phone.
-            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        shortDateText(period.date),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = color(p.text),
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = { periods = periods - period }) {
-                        Text(stringResource(Res.string.past_remove), color = color(p.textMuted))
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
-                    onahs.forEach { (onah, name) ->
-                        FilterChip(
-                            selected = period.onah == onah,
-                            onClick = { periods = periods.map { if (it == period) it.copy(onah = onah) else it } },
-                            label = { Text(stringResource(name)) },
-                        )
+        if (periods.isNotEmpty()) {
+            Section(null) {
+                periods.forEach { period ->
+                    // The date and Remove on one line, Day and Night under them: the Night label is long in every
+                    // language, so all four never fit on one line of a phone.
+                    Column(
+                        Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Small, bottom = Space.Small),
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = Sizes.Touch),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                shortDateText(period.date),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = color(p.text),
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = { periods = periods - period }) {
+                                Text(stringResource(Res.string.past_remove), color = color(p.textMuted))
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
+                            val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
+                            onahs.forEach { (onah, name) ->
+                                FilterChip(
+                                    selected = period.onah == onah,
+                                    onClick = {
+                                        periods = periods.map { if (it == period) it.copy(onah = onah) else it }
+                                    },
+                                    label = { Text(stringResource(name)) },
+                                )
+                            }
+                        }
                     }
                 }
             }
-            HorizontalDivider(color = color(p.border))
         }
         if (periods.size < PastPeriods.MAX && today != null) {
-            OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+            OutlinedButton(
+                onClick = { picking = true },
+                modifier = Modifier.fillMaxWidth().padding(vertical = Space.Medium),
+            ) {
                 Text(stringResource(Res.string.past_add), color = color(p.text))
             }
         }
         if (asks) {
             // Only the latest needs asking: each earlier one is followed by another period, so it was closed.
-            SectionLabel(stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date)))
-            ChoiceRow(stringResource(Res.string.past_went), selected = went == true, onClick = { went = true })
-            ChoiceRow(stringResource(Res.string.past_not_yet), selected = went == false, onClick = { went = false })
+            Section(stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date))) {
+                ChoiceRow(stringResource(Res.string.past_went), selected = went == true, onClick = { went = true })
+                ChoiceRow(stringResource(Res.string.past_not_yet), selected = went == false, onClick = { went = false })
+            }
         }
     }
 

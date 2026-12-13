@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.home_none
@@ -28,9 +30,9 @@ import app.fortyseah.ui.settings.MainButton
 import app.fortyseah.ui.settings.PastPeriodsCard
 import app.fortyseah.ui.settings.PlaceLookupChoices
 import app.fortyseah.ui.settings.QuietButton
-import app.fortyseah.ui.settings.SettingRow
 import app.fortyseah.ui.settings.languageName
 import app.fortyseah.ui.settings.presetName
+import app.fortyseah.ui.theme.LineIcon
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -87,25 +89,36 @@ private fun Ready(
         back,
         bottom = { MainButton(stringResource(Res.string.setup_start), model::nextStep) },
     ) {
-        if (platform.canChooseLanguage) {
-            SettingRow(stringResource(Res.string.settings_language), languageName(platform.language)) {
-                model.goToStep(SetupStep.LANGUAGE)
+        Section(null) {
+            if (platform.canChooseLanguage) {
+                ListRow(
+                    stringResource(Res.string.settings_language),
+                    icon = LineIcon.GLOBE,
+                    value = languageName(platform.language),
+                    onClick = { model.goToStep(SetupStep.LANGUAGE) },
+                )
             }
+            ListRow(
+                stringResource(Res.string.settings_home),
+                icon = LineIcon.HOME,
+                value =
+                    remember(revision) { model.homePlace() }?.let { placeName(it) }
+                        ?: stringResource(Res.string.home_none),
+                onClick = { model.goToStep(SetupStep.HOME) },
+            )
+            // The rules are only seen here; they are changed later, in Settings.
+            ListRow(
+                stringResource(Res.string.settings_custom),
+                icon = LineIcon.BOOK,
+                value = presetName(remember(revision) { model.halachic() }.preset),
+            )
+            ListRow(
+                stringResource(Res.string.settings_past_periods),
+                icon = LineIcon.HISTORY,
+                value = stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
+                onClick = { model.goToStep(SetupStep.PAST_PERIODS) },
+            )
         }
-        SettingRow(
-            stringResource(Res.string.settings_home),
-            remember(revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
-        ) { model.goToStep(SetupStep.HOME) }
-        SettingRow(
-            stringResource(Res.string.settings_custom),
-            presetName(remember(revision) { model.halachic() }.preset),
-            onClick = {},
-            enabled = false,
-        )
-        SettingRow(
-            stringResource(Res.string.settings_past_periods),
-            stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
-        ) { model.goToStep(SetupStep.PAST_PERIODS) }
     }
 }
 

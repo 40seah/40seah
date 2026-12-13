@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
@@ -45,11 +45,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
 import app.fortyseah.ui.res.decrease
 import app.fortyseah.ui.res.increase
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,13 +73,13 @@ fun CardPage(
     val p = LocalPalette.current
     Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().heightIn(min = Sizes.Row).padding(horizontal = Space.Tight),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
                 BackButton(onBack)
             } else {
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(Space.Large))
             }
             Text(
                 title,
@@ -88,11 +93,11 @@ fun CardPage(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(start = Space.Large, end = Space.Large, bottom = Space.End),
             content = content,
         )
         if (bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(20.dp)) { bottom() }
+            Box(Modifier.fillMaxWidth().padding(Space.Page)) { bottom() }
         }
     }
 }
@@ -101,16 +106,8 @@ fun CardPage(
 @Composable
 fun BackButton(onBack: () -> Unit) {
     val label = stringResource(Res.string.back)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = label }) {
-        val ink = color(LocalPalette.current.text)
-        Canvas(Modifier.size(24.dp).graphicsLayer { scaleX = if (rtl) -1f else 1f }) {
-            val u = size.width / 24f
-            val w = 2f * u
-            drawLine(ink, Offset(19f * u, 12f * u), Offset(5f * u, 12f * u), w, StrokeCap.Round)
-            drawLine(ink, Offset(5f * u, 12f * u), Offset(11f * u, 6f * u), w, StrokeCap.Round)
-            drawLine(ink, Offset(5f * u, 12f * u), Offset(11f * u, 18f * u), w, StrokeCap.Round)
-        }
+        LineIconView(LineIcon.BACK, color(LocalPalette.current.text), size = Sizes.ToolbarIcon)
     }
 }
 
@@ -136,43 +133,6 @@ fun ArrowButton(
     }
 }
 
-/** A row in a list that opens a card: its title and, under it, the current value. */
-@Composable
-fun SettingRow(
-    title: String,
-    value: String?,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    val p = LocalPalette.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = color(p.text))
-        if (value != null) {
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = color(p.textMuted))
-        }
-    }
-    HorizontalDivider(color = color(p.border))
-}
-
-/** A small heading over a group of rows. */
-@Composable
-fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = color(LocalPalette.current.textMuted),
-        modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() },
-    )
-}
-
 /** Muted explanatory text on a card. */
 @Composable
 fun Note(
@@ -183,11 +143,11 @@ fun Note(
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
-        modifier = modifier.padding(vertical = 8.dp),
+        modifier = modifier.padding(horizontal = Space.Tight, vertical = Space.Small),
     )
 }
 
-/** One option of a choice, with a radio button; the whole row is the touch target. */
+/** One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. */
 @Composable
 fun ChoiceRow(
     label: String,
@@ -197,13 +157,12 @@ fun ChoiceRow(
     enabled: Boolean = true,
 ) {
     val p = LocalPalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    RowFrame(
+        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+        icon = null,
+        title = label,
+        detail = note,
+        enabled = enabled,
     ) {
         RadioButton(
             selected = selected,
@@ -211,17 +170,10 @@ fun ChoiceRow(
             enabled = enabled,
             colors = RadioButtonDefaults.colors(selectedColor = color(p.text), unselectedColor = color(p.textMuted)),
         )
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = color(if (enabled) p.text else p.textMuted))
-            if (note != null) {
-                Text(note, style = MaterialTheme.typography.bodySmall, color = color(p.textMuted))
-            }
-        }
     }
 }
 
-/** An on-off setting; the whole row toggles. */
+/** An on-off setting, in a [Section]; the whole row toggles. */
 @Composable
 fun ToggleRow(
     label: String,
@@ -230,20 +182,13 @@ fun ToggleRow(
     enabled: Boolean = true,
 ) {
     val p = LocalPalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
-            .heightIn(min = 56.dp)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    RowFrame(
+        Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        icon = null,
+        title = label,
+        detail = null,
+        enabled = enabled,
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = color(p.text),
-            modifier = Modifier.weight(1f),
-        )
         Switch(
             checked = checked,
             onCheckedChange = null,
@@ -270,7 +215,7 @@ fun Stepper(
     val less = stringResource(Res.string.decrease)
     val more = stringResource(Res.string.increase)
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().padding(vertical = Space.Medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -279,7 +224,7 @@ fun Stepper(
             value,
             style = MaterialTheme.typography.headlineMedium,
             color = color(p.text),
-            modifier = Modifier.padding(horizontal = 28.dp),
+            modifier = Modifier.padding(horizontal = Space.Section),
         )
         StepButton("+", more, canUp, onUp)
     }
@@ -296,8 +241,8 @@ private fun StepButton(
     TextButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(28.dp),
-        modifier = Modifier.size(56.dp).semantics { contentDescription = description },
+        shape = CircleShape,
+        modifier = Modifier.size(Sizes.Row).semantics { contentDescription = description },
     ) {
         Text(
             sign,
@@ -318,7 +263,7 @@ fun MainButton(
     androidx.compose.material3.Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(52.dp),
+        modifier = Modifier.fillMaxWidth().height(Sizes.Button),
         colors =
             androidx.compose.material3.ButtonDefaults.buttonColors(
                 containerColor = color(p.text),
@@ -334,7 +279,7 @@ fun QuietButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
+    TextButton(onClick = onClick, modifier = modifier.heightIn(min = Sizes.Touch)) {
         Text(label, color = color(LocalPalette.current.text))
     }
 }

@@ -39,6 +39,7 @@ import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.PageTitle
+import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.place.placeName
@@ -407,8 +408,10 @@ private fun autoSaveText(seconds: Int): String =
 @Composable
 fun LanguageChoices(platform: Platform) {
     val current = platform.language
-    listOf(null, "en", "he", "yi").forEach { tag ->
-        ChoiceRow(languageName(tag), selected = current == tag, onClick = { platform.chooseLanguage(tag) })
+    Section(null) {
+        listOf(null, "en", "he", "yi").forEach { tag ->
+            ChoiceRow(languageName(tag), selected = current == tag, onClick = { platform.chooseLanguage(tag) })
+        }
     }
 }
 
@@ -416,15 +419,20 @@ fun LanguageChoices(platform: Platform) {
 @Composable
 private fun CustomCard(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
-    PresetId.entries.forEach { id ->
-        ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
+    Section(null) {
+        PresetId.entries.forEach { id ->
+            ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
+        }
     }
     if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
-    Spacer(Modifier.height(Space.Large))
-    RuleGroup.entries.forEach { group ->
-        SettingRow(stringResource(groupTitle(group)), null) { model.open(Card(CardKind.RULE_GROUP, group = group)) }
+    Section(null) {
+        RuleGroup.entries.forEach { group ->
+            ListRow(
+                stringResource(groupTitle(group)),
+                onClick = { model.open(Card(CardKind.RULE_GROUP, group = group)) },
+            )
+        }
     }
-    Spacer(Modifier.height(Space.Section))
 }
 
 /** One topic's rules, each opening its own card; only Custom can change them, but every value can be seen. */
@@ -435,15 +443,16 @@ private fun RuleGroupCard(
 ) {
     val settings = remember(model.revision) { model.halachic() }
     if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
-    RuleCards.all.filter { it.group == group }.forEach { rule ->
-        SettingRow(
-            stringResource(ruleTitle(rule.key)),
-            ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
-            onClick = { model.open(Card(CardKind.RULE, rule.key)) },
-            enabled = settings.isEditable,
-        )
+    Section(null) {
+        RuleCards.all.filter { it.group == group }.forEach { rule ->
+            // Every value can be seen; only Custom opens a rule to change it.
+            ListRow(
+                stringResource(ruleTitle(rule.key)),
+                value = ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
+                onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
+            )
+        }
     }
-    Spacer(Modifier.height(Space.Section))
 }
 
 /** One rule's card. Each change is saved at once; a refused value leaves the rule as it was and says why. */
@@ -459,7 +468,7 @@ private fun RuleEditor(
     val set: (String) -> Unit = { refused = !model.setRule(key, it) }
     when (val kind = rule.kind) {
         RuleKind.Toggle -> {
-            ToggleRow(stringResource(ruleTitle(key)), value == "true", { set(it.toString()) })
+            Section(null) { ToggleRow(stringResource(ruleTitle(key)), value == "true", { set(it.toString()) }) }
         }
 
         is RuleKind.Number -> {
@@ -474,23 +483,31 @@ private fun RuleEditor(
         }
 
         is RuleKind.Choice -> {
-            kind.options.forEach { option ->
-                ChoiceRow(stringResource(optionLabel(option)), selected = value == option, onClick = { set(option) })
+            Section(null) {
+                kind.options.forEach { option ->
+                    ChoiceRow(
+                        stringResource(optionLabel(option)),
+                        selected = value == option,
+                        onClick = { set(option) },
+                    )
+                }
             }
         }
 
         RuleKind.Twilight -> {
             val t = TwilightValue.parse(value)
-            ChoiceRow(
-                stringResource(Res.string.twilight_minutes),
-                selected = !t.degrees,
-                onClick = { if (t.degrees) set(t.switchUnit().encode()) },
-            )
-            ChoiceRow(
-                stringResource(Res.string.twilight_degrees),
-                selected = t.degrees,
-                onClick = { if (!t.degrees) set(t.switchUnit().encode()) },
-            )
+            Section(null) {
+                ChoiceRow(
+                    stringResource(Res.string.twilight_minutes),
+                    selected = !t.degrees,
+                    onClick = { if (t.degrees) set(t.switchUnit().encode()) },
+                )
+                ChoiceRow(
+                    stringResource(Res.string.twilight_degrees),
+                    selected = t.degrees,
+                    onClick = { if (!t.degrees) set(t.switchUnit().encode()) },
+                )
+            }
             Stepper(
                 value = ruleValueText(kind, value),
                 canDown = true,
@@ -513,15 +530,20 @@ private fun KavuaChoices(model: AppModel) {
     val defaultCancels = remember(model.revision) { !model.halachic().vestos.onahBeinonisWithKavua }
     Note(stringResource(Res.string.kavua_explain))
     if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
-    if (state.suggestions.isNotEmpty()) SectionLabel(stringResource(Res.string.kavua_suggested))
-    state.suggestions.forEach { pattern ->
-        Text(kavuaText(pattern), style = MaterialTheme.typography.bodyLarge, color = color(LocalPalette.current.text))
-        Row {
-            QuietButton(stringResource(Res.string.kavua_accept), { model.decideKavua(pattern, KavuaChoice.ACCEPTED) })
-            QuietButton(stringResource(Res.string.kavua_ignore), { model.decideKavua(pattern, KavuaChoice.IGNORED) })
+    if (state.suggestions.isNotEmpty()) {
+        Section(stringResource(Res.string.kavua_suggested)) {
+            state.suggestions.forEach { pattern ->
+                RowFrame(Modifier, icon = null, title = kavuaText(pattern), detail = null) {
+                    QuietButton(stringResource(Res.string.kavua_accept), {
+                        model.decideKavua(pattern, KavuaChoice.ACCEPTED)
+                    })
+                    QuietButton(stringResource(Res.string.kavua_ignore), {
+                        model.decideKavua(pattern, KavuaChoice.IGNORED)
+                    })
+                }
+            }
         }
     }
-    if (state.kavuahs.isNotEmpty()) SectionLabel(stringResource(Res.string.kavua_in_effect))
     state.kavuahs.forEach { kavua ->
         val pattern = kavua.pattern
         val labels =
@@ -529,18 +551,27 @@ private fun KavuaChoices(model: AppModel) {
                 stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic },
                 stringResource(Res.string.kavua_uprooted).takeIf { kavua.uprooted },
             )
-        Text(kavuaText(pattern), style = MaterialTheme.typography.bodyLarge, color = color(LocalPalette.current.text))
-        if (labels.isNotEmpty()) Note(labels.joinToString(" · "))
-        if (!kavua.uprooted) {
-            ToggleRow(
-                stringResource(Res.string.kavua_cancels_beinonis),
-                kavua.cancelsOnahBeinonis,
-                { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it.takeIf { c -> c != defaultCancels }) },
+        // One card for each veses kavua in effect: what it is, its onah beinonis switch, and Stop.
+        Section(stringResource(Res.string.kavua_in_effect).takeIf { kavua == state.kavuahs.first() }) {
+            RowFrame(
+                Modifier,
+                icon = null,
+                title = kavuaText(pattern),
+                detail = labels.joinToString(" · ").ifEmpty { null },
+            )
+            if (!kavua.uprooted) {
+                ToggleRow(
+                    stringResource(Res.string.kavua_cancels_beinonis),
+                    kavua.cancelsOnahBeinonis,
+                    { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it.takeIf { c -> c != defaultCancels }) },
+                )
+            }
+            ListRow(
+                stringResource(Res.string.kavua_stop),
+                onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
             )
         }
-        QuietButton(stringResource(Res.string.kavua_stop), { model.decideKavua(pattern, KavuaChoice.IGNORED) })
     }
-    Spacer(Modifier.height(Space.Section))
 }
 
 /** The home location card: the place now set, and search to change it. */
@@ -593,20 +624,22 @@ fun PlaceLookupChoices(
     var result by remember { mutableStateOf<PlaceListResult?>(null) }
     LaunchedEffect(Unit) { hasList = platform.hasPlaceList() }
 
-    ChoiceRow(
-        stringResource(Res.string.lookup_offline),
-        selected = lookup == PlaceLookup.OFFLINE,
-        onClick = { model.setPlaceLookup(PlaceLookup.OFFLINE) },
-        note = stringResource(Res.string.lookup_offline_note),
-    )
-    val phone = platform.phoneLookupName
-    if (phone != null) {
+    Section(null) {
         ChoiceRow(
-            phone,
-            selected = lookup == PlaceLookup.PHONE,
-            onClick = { model.setPlaceLookup(PlaceLookup.PHONE) },
-            note = stringResource(Res.string.lookup_phone_note),
+            stringResource(Res.string.lookup_offline),
+            selected = lookup == PlaceLookup.OFFLINE,
+            onClick = { model.setPlaceLookup(PlaceLookup.OFFLINE) },
+            note = stringResource(Res.string.lookup_offline_note),
         )
+        val phone = platform.phoneLookupName
+        if (phone != null) {
+            ChoiceRow(
+                phone,
+                selected = lookup == PlaceLookup.PHONE,
+                onClick = { model.setPlaceLookup(PlaceLookup.PHONE) },
+                note = stringResource(Res.string.lookup_phone_note),
+            )
+        }
     }
     Spacer(Modifier.height(Space.Large))
     when {
@@ -668,8 +701,10 @@ fun PlaceLookupChoices(
 private fun AutoSaveChoices(model: AppModel) {
     val current = remember(model.revision) { model.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
-    AutoSave.CHOICES_SECONDS.forEach { seconds ->
-        ChoiceRow(autoSaveText(seconds), selected = current == seconds, onClick = { model.setAutoSaveSeconds(seconds) })
+    Section(null) {
+        AutoSave.CHOICES_SECONDS.forEach { seconds ->
+            ChoiceRow(autoSaveText(seconds), current == seconds, onClick = { model.setAutoSaveSeconds(seconds) })
+        }
     }
 }
 
@@ -678,15 +713,17 @@ private fun AutoSaveChoices(model: AppModel) {
 private fun CalendarChoices(model: AppModel) {
     val hebrew = remember(model.revision) { model.hebrewCalendar() }
     val other = remember(model.revision) { model.otherDates() }
-    ChoiceRow(
-        stringResource(Res.string.calendar_civil),
-        selected = !hebrew,
-        onClick = { model.setHebrewCalendar(false) },
-    )
-    ChoiceRow(
-        stringResource(Res.string.calendar_hebrew),
-        selected = hebrew,
-        onClick = { model.setHebrewCalendar(true) },
-    )
-    ToggleRow(stringResource(Res.string.calendar_other_dates), other, model::setOtherDates)
+    Section(null) {
+        ChoiceRow(
+            stringResource(Res.string.calendar_civil),
+            selected = !hebrew,
+            onClick = { model.setHebrewCalendar(false) },
+        )
+        ChoiceRow(
+            stringResource(Res.string.calendar_hebrew),
+            selected = hebrew,
+            onClick = { model.setHebrewCalendar(true) },
+        )
+    }
+    Section(null) { ToggleRow(stringResource(Res.string.calendar_other_dates), other, model::setOtherDates) }
 }
