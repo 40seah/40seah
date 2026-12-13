@@ -196,7 +196,7 @@ fun ListRow(
             {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (strong) FontWeight.SemiBold else null,
                     color = color(if (strong) p.text else p.textMuted),
                 )
