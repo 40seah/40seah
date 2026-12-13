@@ -72,7 +72,9 @@ Helpers to reach for first:
 | Setting cards: page, rows, choices, toggles, steppers, buttons | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
 | Picking a date or a time of day | `DateDialog`, `TimeDialog` | `ui/.../settings/Pickers.kt` |
 | The top of a full-screen sheet: close button and title | `SheetHeader` | `ui/.../entry/EntryScreen.kt` |
-| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText` | `ui/.../text/Texts.kt` |
+| An auto-save countdown: its ticks and the button it fills | `CountdownTicker`, `CountdownButton` | `ui/.../entry/Countdown.kt` |
+| What a shailah's answer would change, as lines of text | `answerEffect` | `ui/.../entry/ShailahScreen.kt` |
+| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
 | Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
 | A status's colors (ring, track, status word, glow) and the status a ring shows | `Palette.tone(tone)`, `Ring.tone` | `ui/.../model/Palette.kt`, `ui/.../model/TodayView.kt` |

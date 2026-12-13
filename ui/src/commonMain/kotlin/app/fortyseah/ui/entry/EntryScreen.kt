@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +30,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +38,6 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -57,16 +55,19 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.Palette
+import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.clock_24h
+import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_counts_explain
@@ -78,6 +79,8 @@ import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_edit_title
 import app.fortyseah.ui.res.entry_location
 import app.fortyseah.ui.res.entry_night_of
+import app.fortyseah.ui.res.entry_note
+import app.fortyseah.ui.res.entry_note_add
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
@@ -96,13 +99,13 @@ import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.settings.DateDialog
 import app.fortyseah.ui.settings.TimeDialog
 import app.fortyseah.ui.settings.ToggleRow
+import app.fortyseah.ui.text.answerName
+import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -111,7 +114,6 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Instant
-import kotlin.time.TimeSource
 
 /** What the entry screen can do; the model behind it makes every change. */
 interface EntryActions {
@@ -143,6 +145,14 @@ interface EntryActions {
         forVestos: Boolean,
         forKavua: Boolean,
     ) {}
+
+    /** For a shailah: what it is about. */
+    fun pickKind(kind: ShailahKind) {}
+
+    /** For a shailah: its answer, when it is already known. "Ask rav" saves it pending. */
+    fun pickAnswer(outcome: ShailahOutcome) {}
+
+    fun setNote(note: String) {}
 }
 
 /**
@@ -159,23 +169,16 @@ fun EntryScreen(
     sunset: (LocalDate, Place) -> Instant,
     actions: EntryActions,
     modifier: Modifier = Modifier,
+    preview: (EntryDraft) -> TodayView? = { null },
 ) {
     val p = LocalPalette.current
     var pickingDate by remember { mutableStateOf(false) }
     var pickingClock by remember { mutableStateOf(false) }
     var pickingPlace by remember { mutableStateOf(false) }
+    var pickingAnswer by remember { mutableStateOf(false) }
+    var writingNote by remember { mutableStateOf(false) }
 
-    val running = draft.autoSave.running && draft.complete
-    LaunchedEffect(running) {
-        if (!running) return@LaunchedEffect
-        var last = TimeSource.Monotonic.markNow()
-        while (isActive) {
-            delay(TICK_MS)
-            val mark = TimeSource.Monotonic.markNow()
-            actions.tick(mark - last)
-            last = mark
-        }
-    }
+    CountdownTicker(draft.autoSave.running && draft.complete, actions::tick)
 
     val quiet = remember { MutableInteractionSource() }
     Box(
@@ -207,7 +210,7 @@ fun EntryScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        EntryChoices.main.forEach { type ->
+                        draft.mainTypes.forEach { type ->
                             TypeChip(typeName(type), typeColor(type, p), type == draft.type) { actions.pickType(type) }
                         }
                         if (draft.showMore) {
@@ -220,6 +223,17 @@ fun EntryScreen(
                             }
                         } else {
                             TypeChip(stringResource(Res.string.type_more), p.textMuted, false) { actions.showMore() }
+                        }
+                    }
+                    // What a shailah is about: a second, smaller row inside the Type block, which grows by it.
+                    if (draft.type == EntryType.SHAILAH) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ShailahKind.entries.forEach { kind ->
+                                KindChip(kindName(kind), kind == draft.kind) { actions.pickKind(kind) }
+                            }
                         }
                     }
                 }
@@ -265,6 +279,21 @@ fun EntryScreen(
                             actions.pause()
                             pickingPlace = true
                         }
+                        if (draft.type == EntryType.SHAILAH) {
+                            HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
+                            FormRow(stringResource(Res.string.entry_answer), answerName(draft.outcome)) {
+                                actions.pause()
+                                pickingAnswer = true
+                            }
+                        }
+                        HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
+                        FormRow(
+                            stringResource(Res.string.entry_note),
+                            draft.note.trim().ifEmpty { stringResource(Res.string.entry_note_add) },
+                        ) {
+                            actions.pause()
+                            writingNote = true
+                        }
                     }
                 }
 
@@ -274,15 +303,30 @@ fun EntryScreen(
                         val date = draft.at.toLocalDateTime(place.timeZone).date
                         remember(date, place) { sunset(date, place) }
                     }
+                // A shailah saved with its answer: what that answer changes, from the engine.
+                val answerPreview =
+                    if (draft.type == EntryType.SHAILAH && draft.outcome != ShailahOutcome.PENDING) {
+                        remember(draft.at, draft.place, draft.outcome) { preview(draft) }
+                    } else {
+                        null
+                    }
+                val effect =
+                    if (draft.type == EntryType.SHAILAH && draft.outcome != ShailahOutcome.PENDING) {
+                        answerEffect(draft.outcome, draft.at, tz, answerPreview).take(MAX_EFFECT_LINES)
+                    } else {
+                        emptyList()
+                    }
                 val helper =
                     buildList {
-                        if (draft.timeChosen &&
+                        addAll(effect)
+                        if (effect.isEmpty() &&
+                            draft.timeChosen &&
                             draft.autoSave.total != null
                         ) {
                             add(stringResource(Res.string.entry_time_note))
                         }
                         val place = draft.place
-                        if (place != null && sunsetAt != null) {
+                        if (effect.isEmpty() && place != null && sunsetAt != null) {
                             add(stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, place.timeZone)))
                         }
                     }.joinToString("\n")
@@ -329,6 +373,22 @@ fun EntryScreen(
         TimeDialog(draft.at.toLocalDateTime(dialogZone).time) {
             pickingClock = false
             if (it != null) actions.pickClock(it)
+        }
+    }
+    if (pickingAnswer) {
+        ChoiceDialog(
+            title = stringResource(Res.string.entry_answer),
+            choices = ShailahOutcome.entries.map { it to answerName(it) },
+            selected = draft.outcome,
+        ) {
+            pickingAnswer = false
+            if (it != null) actions.pickAnswer(it)
+        }
+    }
+    if (writingNote) {
+        NoteDialog(draft.note) {
+            writingNote = false
+            if (it != null) actions.setNote(it)
         }
     }
     if (pickingPlace) {
@@ -469,8 +529,6 @@ private fun SubmitArea(
     actions: EntryActions,
 ) {
     val p = LocalPalette.current
-    val tint = typeColor(draft.type, p)
-    val ink = if (tint == p.hefsek) color(p.onHefsek) else Color.White
     val hint =
         when {
             draft.place == null -> stringResource(Res.string.hint_needs_place)
@@ -486,7 +544,6 @@ private fun SubmitArea(
             seconds != null && draft.complete -> stringResource(Res.string.submit_seconds, seconds.toString())
             else -> stringResource(Res.string.submit)
         }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             hint,
@@ -495,29 +552,7 @@ private fun SubmitArea(
             textAlign = TextAlign.Center,
             modifier = Modifier.heightIn(min = 18.dp),
         )
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .background(color(tint).copy(alpha = if (draft.complete) 1f else 0.4f))
-                .clickable(enabled = draft.complete, role = Role.Button, onClick = actions::submit),
-            contentAlignment = Alignment.Center,
-        ) {
-            // The part of the countdown already passed, darker, filling in the reading direction.
-            Box(
-                Modifier
-                    .align(if (rtl) Alignment.CenterEnd else Alignment.CenterStart)
-                    .fillMaxHeight()
-                    .fillMaxWidth(draft.autoSave.progress)
-                    .background(Color.Black.copy(alpha = 0.22f)),
-            )
-            Text(
-                label,
-                color = ink,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-        }
+        CountdownButton(label, typeColor(draft.type, p), draft.complete, draft.autoSave.progress, actions::submit)
         if (draft.editing != null) {
             // Delete is quiet and comes with Undo, so no confirmation is asked.
             TextButton(onClick = actions::delete, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -552,4 +587,81 @@ private fun PlaceDialog(
     )
 }
 
-private const val TICK_MS = 100L
+/** The helper line under the card has room for three lines. */
+private const val MAX_EFFECT_LINES = 3
+
+/** A smaller chip for what a shailah is about, in the shailah's slate. */
+@Composable
+private fun KindChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val p = LocalPalette.current
+    Surface(
+        color = if (selected) color(p.shailah) else color(p.surface),
+        contentColor = if (selected) color(p.onShailah) else color(p.text),
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, color(if (selected) p.shailah else p.border)),
+        modifier =
+            Modifier
+                .heightIn(min = 36.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .clickable(role = Role.RadioButton, onClick = onClick)
+                .semantics { this.selected = selected },
+    ) {
+        Box(Modifier.heightIn(min = 36.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+/** A short list of choices in a dialog; null when dismissed. */
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    choices: List<Pair<T, String>>,
+    selected: T,
+    onDone: (T?) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
+        title = { Text(title) },
+        text = {
+            Column {
+                choices.forEach { (value, label) ->
+                    Text(
+                        label,
+                        style =
+                            MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = if (value == selected) FontWeight.SemiBold else FontWeight.Normal,
+                            ),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.RadioButton) { onDone(value) }
+                                .semantics { this.selected = value == selected }
+                                .padding(vertical = 14.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** Types the entry's note; null when cancelled. The note stays on the phone. */
+@Composable
+private fun NoteDialog(
+    note: String,
+    onDone: (String?) -> Unit,
+) {
+    var text by remember { mutableStateOf(note) }
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = { TextButton(onClick = { onDone(text) }) { Text(stringResource(Res.string.ok)) } },
+        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
+        title = { Text(stringResource(Res.string.entry_note)) },
+        text = { OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth()) },
+    )
+}

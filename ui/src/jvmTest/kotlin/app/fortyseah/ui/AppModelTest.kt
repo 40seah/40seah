@@ -1,6 +1,7 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
@@ -203,18 +204,159 @@ class AppModelTest {
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
     }
 
-    @Test
-    fun aPendingShailahOpensItsAnswer() {
+    /** A sighting and a hefsek, so the seven days are running from Dec 4. */
+    private fun inTheSevenDays() {
         store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
         store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
-        val shailah = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
+    }
+
+    @Test
+    fun aPendingShailahOpensItsCardAndTheCountdownSavesTheAnswer() {
+        inTheSevenDays()
+        val shailah =
+            store.entries.add(
+                EntryType.SHAILAH,
+                Instant.parse("2026-12-05T15:00:00Z"),
+                brooklyn,
+                kind = ShailahKind.STAIN,
+            )
         now = Instant.parse("2026-12-05T16:00:00Z")
         assertEquals(Action.SHAILAH, model.today(now)?.view?.action)
         model.press(Action.SHAILAH)
-        assertEquals(shailah.id, model.answering?.id)
-        assertNotNull(model.previewAnswer(ShailahOutcome.NIDDAH))
-        model.answer(ShailahOutcome.CONTINUE)
-        assertEquals(ShailahOutcome.CONTINUE, store.entries.get(shailah.id)?.shailahOutcome)
+        val card = assertNotNull(model.answering)
+        assertEquals(shailah.id, card.shailah.id)
+        assertFalse(card.fromList)
+        assertFalse(card.complete)
+        assertNotNull(model.previewAnswer(shailah.id, ShailahOutcome.NIDDAH))
+
+        // Picking an answer starts the countdown; typing a note pauses it, and only Save saves then.
+        model.pickAnswer(ShailahOutcome.CONTINUE)
+        assertEquals(20.seconds, model.answering?.autoSave?.total)
+        model.editAnswerNote("Rabbi K.")
+        repeat(300) { model.tickAnswer(0.1.seconds) }
+        assertNotNull(model.answering)
+        model.submitAnswer()
+        assertNull(model.answering)
+        val saved = assertNotNull(store.entries.get(shailah.id))
+        assertEquals(ShailahOutcome.CONTINUE, saved.shailahOutcome)
+        assertEquals("Rabbi K.", saved.answerNote)
         assertEquals(Action.MIKVAH, model.today(now)?.view?.action)
+
+        // Undo puts the shailah back as it was: open, with no note.
+        assertEquals(ShailahOutcome.CONTINUE, model.justSaved?.answered?.saved)
+        model.undo()
+        assertEquals(ShailahOutcome.PENDING, store.entries.get(shailah.id)?.shailahOutcome)
+        assertNull(store.entries.get(shailah.id)?.answerNote)
+        assertEquals(Action.SHAILAH, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun theCardSavesWhenItsCountdownEndsOrTheAppIsLeft() {
+        inTheSevenDays()
+        val first = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-05T16:00:00Z")
+        model.openAnswer(first.id)
+        model.pickAnswer(ShailahOutcome.NIDDAH)
+        repeat(201) { model.tickAnswer(0.1.seconds) }
+        assertNull(model.answering)
+        assertEquals(ShailahOutcome.NIDDAH, store.entries.get(first.id)?.shailahOutcome)
+        // Niddah counts as a sighting at the shailah's time: a new hefsek comes next.
+        assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
+
+        // An answer saved before opens with it; changing it has no countdown and saves with Save.
+        model.openAnswer(first.id)
+        assertEquals(ShailahOutcome.NIDDAH, model.answering?.outcome)
+        model.pickAnswer(ShailahOutcome.CONTINUE)
+        assertNull(model.answering?.autoSave?.total)
+        model.leaveApp()
+        assertEquals(ShailahOutcome.NIDDAH, store.entries.get(first.id)?.shailahOutcome)
+        model.returnToApp()
+        model.submitAnswer()
+        assertEquals(ShailahOutcome.CONTINUE, store.entries.get(first.id)?.shailahOutcome)
+
+        // Leaving the app while the countdown runs saves at once.
+        val second = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T17:00:00Z"), brooklyn)
+        model.openAnswer(second.id)
+        model.pickAnswer(ShailahOutcome.CONTINUE)
+        model.leaveApp()
+        assertNull(model.answering)
+        assertEquals(ShailahOutcome.CONTINUE, store.entries.get(second.id)?.shailahOutcome)
+    }
+
+    @Test
+    fun severalOpenShailosOpenTheirListOldestFirst() {
+        inTheSevenDays()
+        val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
+        val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-06T16:00:00Z")
+        model.press(Action.SHAILAH)
+        assertTrue(model.shailahList)
+        assertNull(model.answering)
+        assertEquals(listOf(earlier.id, later.id), model.openShailahs().map { it.id })
+
+        // A row opens its card; the arrows step through the list.
+        model.openAnswer(earlier.id, fromList = true)
+        assertEquals(false to true, model.answerNeighbours())
+        model.moveAnswer(1)
+        assertEquals(later.id, model.answering?.shailah?.id)
+        assertEquals(true to false, model.answerNeighbours())
+        model.moveAnswer(1)
+        assertEquals(later.id, model.answering?.shailah?.id)
+        // "Not yet" goes back to the list.
+        model.cancel()
+        assertTrue(model.shailahList)
+
+        // A swipe answers at once, with Undo; the list closes with its last open shailah.
+        model.answerNow(later.id, ShailahOutcome.CONTINUE)
+        assertEquals(listOf(earlier.id), model.openShailahs().map { it.id })
+        assertTrue(model.shailahList)
+        model.undo()
+        assertEquals(2, model.openShailahs().size)
+        model.answerNow(later.id, ShailahOutcome.CONTINUE)
+        model.answerNow(earlier.id, ShailahOutcome.NIDDAH)
+        assertTrue(model.openShailahs().isEmpty())
+        assertFalse(model.shailahList)
+        assertEquals(ShailahOutcome.NIDDAH, store.entries.get(earlier.id)?.shailahOutcome)
+    }
+
+    @Test
+    fun aShailahFromTheEntryScreenKeepsItsKindNoteAndAnswer() {
+        inTheSevenDays()
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        model.press(Action.MIKVAH)
+        model.pickType(EntryType.SHAILAH)
+        model.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
+        val draft = assertNotNull(model.draft)
+        // Niddah would start the count again: a hefsek comes next.
+        assertEquals(Action.HEFSEK, model.previewDraft(draft)?.action)
+        model.submit()
+        val saved = store.entries.active().single { it.type == EntryType.SHAILAH }
+        assertEquals(ShailahKind.BEDIKAH, saved.shailahKind)
+        assertEquals("day 2", saved.note)
+        assertEquals(ShailahOutcome.NIDDAH, saved.shailahOutcome)
+
+        // Opened again, the entry screen shows all three, and they can change.
+        model.openEntry(saved.id)
+        val edit = assertNotNull(model.draft)
+        assertEquals(ShailahKind.BEDIKAH, edit.kind)
+        assertEquals("day 2", edit.note)
+        assertEquals(ShailahOutcome.NIDDAH, edit.outcome)
+        model.edit { it.copy(outcome = ShailahOutcome.PENDING, note = "") }
+        model.submit()
+        assertEquals(ShailahOutcome.PENDING, store.entries.get(saved.id)?.shailahOutcome)
+        assertNull(store.entries.get(saved.id)?.note)
+        assertEquals(1, model.openShailahs().size)
+    }
+
+    @Test
+    fun shailahIsNotOfferedBeforeTheHefsek() {
+        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
+        now = Instant.parse("2026-11-30T15:00:00Z")
+        assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
+        model.press(Action.HEFSEK)
+        assertFalse(EntryType.SHAILAH in assertNotNull(model.draft).mainTypes)
+        model.cancel()
+        model.press(Action.SIGHTING)
+        assertTrue(EntryType.SHAILAH in assertNotNull(model.draft).mainTypes)
     }
 }

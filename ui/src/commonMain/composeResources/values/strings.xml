@@ -80,11 +80,37 @@
 
     <!-- Shailah answer -->
     <string name="shailah_title">Shailah</string>
-    <string name="shailah_asked">Asked %1$s · %2$s</string>
-    <string name="answer_waiting">Still waiting</string>
+    <string name="answer_ask_rav">Ask rav</string>
     <string name="answer_ok">OK</string>
     <string name="answer_niddah">Niddah</string>
     <string name="save">Save</string>
+    <string name="answer_ok_continue">OK · continue</string>
+    <string name="answer_not_yet">Not yet</string>
+    <string name="answer_note">Note on the answer</string>
+    <string name="answer_note_hint">Which rav, what was said</string>
+    <string name="answer_effect_ok">Nothing changes</string>
+    <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
+    <string name="answer_effect_pending">Waiting for the rav’s answer</string>
+    <string name="answer_confirm">Confirm</string>
+    <string name="answered_line">%1$s · %2$s · %3$s</string>
+    <string name="shailah_kind_stain">Stain</string>
+    <string name="shailah_kind_bedikah">Bedikah</string>
+    <string name="shailah_kind_other">Other</string>
+    <string name="shailah_previous">Previous shailah</string>
+    <string name="shailah_next">Next shailah</string>
+    <string name="shailah_pending">pending</string>
+    <string name="shailah_pill">Shailah · %1$s · %2$s</string>
+    <string name="shailah_when">%1$s · %2$s</string>
+    <string name="record_answer">Record answer</string>
+    <string name="shailos_title">Open shailos</string>
+    <string name="shailos_none">No open shailos</string>
+    <plurals name="shailos_open">
+        <item quantity="one">%1$s Shailah</item>
+        <item quantity="other">%1$s Shailos</item>
+    </plurals>
+    <string name="entry_answer">Answer</string>
+    <string name="entry_note">Note</string>
+    <string name="entry_note_add">Add</string>
 
     <!-- Dates and times. clock_24h and hebrew_numerals are switches read by the code, not shown. -->
     <string name="clock_24h">false</string>

@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -54,6 +55,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.answered_line
 import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
@@ -61,10 +63,12 @@ import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
+import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
 import app.fortyseah.ui.res.undo
+import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
@@ -90,6 +94,8 @@ fun TodayScreen(
     justSaved: JustSaved?,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
+    openShailahs: Int = 0,
+    onOpenShailahs: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
@@ -117,7 +123,11 @@ fun TodayScreen(
                 } ?: "",
                 style = MaterialTheme.typography.bodyMedium,
                 color = color(p.textMuted),
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 28.dp).heightIn(min = 20.dp),
+                // Clear of the open-shailos chip at the other end of the line.
+                modifier =
+                    Modifier
+                        .padding(start = 28.dp, end = if (openShailahs > 0) 140.dp else 28.dp, top = 28.dp)
+                        .heightIn(min = 20.dp),
             )
             Column(
                 Modifier.fillMaxWidth().weight(1f),
@@ -174,6 +184,14 @@ fun TodayScreen(
                     }
                 }
             }
+        }
+        if (openShailahs > 0) {
+            // In line with the date. The hidden countdown, which shares this corner, never runs with one open.
+            ShailosChip(
+                openShailahs,
+                onOpenShailahs,
+                Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 20.dp),
+            )
         }
         if (justSaved != null) {
             UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(20.dp))
@@ -300,6 +318,30 @@ private const val CHECK_STROKE = 0.09f
 
 private const val TONE_CHANGE_MILLIS = 600
 
+/** A small slate chip with the number of open shailos ("2 Shailos"); it opens their list. */
+@Composable
+private fun ShailosChip(
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val p = LocalPalette.current
+    Surface(
+        color = color(p.shailah),
+        contentColor = color(p.onShailah),
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)),
+        onClick = onClick,
+    ) {
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+            Text(
+                pluralStringResource(Res.plurals.shailos_open, count, count.toString()),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+    }
+}
+
 /** "Sighting · 2:14 PM   Undo", for about 10 seconds after an entry saves. */
 @Composable
 fun UndoBar(
@@ -318,12 +360,22 @@ fun UndoBar(
             Modifier.height(56.dp).padding(start = 18.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val answered = saved.answered
             Text(
-                stringResource(
-                    if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
-                    typeName(saved.type),
-                    timeText(saved.at, saved.place.timeZone),
-                ),
+                if (answered != null) {
+                    stringResource(
+                        Res.string.answered_line,
+                        typeName(saved.type),
+                        timeText(saved.at, saved.place.timeZone),
+                        answerName(answered.saved),
+                    )
+                } else {
+                    stringResource(
+                        if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
+                        typeName(saved.type),
+                        timeText(saved.at, saved.place.timeZone),
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )

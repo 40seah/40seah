@@ -43,6 +43,19 @@ data class StoredEntry(
     /** A note the user typed, if any. */
     val note: String? get() = payload[NOTE]?.jsonPrimitive?.contentOrNull
 
+    /** What a shailah is about, if the user said. */
+    val shailahKind: ShailahKind?
+        get() =
+            payload[KIND]?.jsonPrimitive?.contentOrNull?.let { key ->
+                ShailahKind.entries.firstOrNull {
+                    it.key ==
+                        key
+                }
+            }
+
+    /** A note on a shailah's answer, such as which rav answered and what was said. */
+    val answerNote: String? get() = payload[ANSWER_NOTE]?.jsonPrimitive?.contentOrNull
+
     /** A shailah's answer. Pending is stored as no answer at all, so it is also what other types have. */
     val shailahOutcome: ShailahOutcome
         get() =
@@ -93,6 +106,11 @@ data class StoredEntry(
     companion object {
         internal const val NOTE = "note"
         internal const val OUTCOME = "outcome"
+        internal const val KIND = "kind"
+        internal const val ANSWER_NOTE = "answer-note"
+
+        /** Keys that belong to a shailah alone: they go when an entry stops being one. */
+        internal val SHAILAH_KEYS = listOf(OUTCOME, KIND, ANSWER_NOTE)
         internal const val IGNORE_VESTOS = "ignore-vestos"
         internal const val IGNORE_KAVUA = "ignore-kavua"
 
@@ -120,6 +138,19 @@ data class StoredEntry(
 
 /** Stored names never change meaning once released. */
 val EntryType.key: String get() = name.lowercase()
+
+/**
+ * What a shailah is about, chosen on the entry screen. Only a label for the user: the engine treats every shailah
+ * alike. Stored names never change meaning once released.
+ */
+enum class ShailahKind {
+    STAIN,
+    BEDIKAH,
+    OTHER,
+    ;
+
+    val key: String get() = name.lowercase()
+}
 
 /** Stored names of a shailah's answer. */
 val ShailahOutcome.key: String get() = name.lowercase()
