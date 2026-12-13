@@ -207,7 +207,7 @@ class ScreenshotTest : ScreenshotTests() {
         height: Int,
         rtl: Boolean,
         content: @Composable () -> Unit,
-    ): Bitmap = Bitmap.makeFromImage(render(name, width, height, rtl, content))
+    ): Bitmap = Bitmap.makeFromImage(render(name, width, height, rtl, content = content))
 
     private fun assertClose(
         expected: Int,

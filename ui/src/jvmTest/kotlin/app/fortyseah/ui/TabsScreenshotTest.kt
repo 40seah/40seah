@@ -55,9 +55,10 @@ class TabsScreenshotTest : ScreenshotTests() {
         name: String,
         rtl: Boolean = false,
         dark: Boolean = false,
+        fontScale: Float = 1f,
         content: @Composable () -> Unit,
     ) {
-        render(name, rtl = rtl) { FortySeahTheme(dark) { content() } }
+        render(name, rtl = rtl, fontScale = fontScale) { FortySeahTheme(dark) { content() } }
     }
 
     private fun shots(
@@ -68,6 +69,17 @@ class TabsScreenshotTest : ScreenshotTests() {
         val today = LocalDate(2026, 12, 11)
         themed("calendar-$suffix", rtl) {
             CalendarScreen(today, null, 0, { model.month(it, now) }, {})
+        }
+        themed("calendar-dates-$suffix", rtl) {
+            CalendarScreen(today, today, 0, { model.month(it, now) }, {}, otherDates = true)
+        }
+        themed("calendar-hebrew-$suffix", rtl, dark = true) {
+            CalendarScreen(today, null, 0, {
+                null
+            }, {}, hebrew = true, otherDates = true, hebrewMonth = { model.hebrewMonth(it, now) })
+        }
+        themed("calendar-large-text-$suffix", rtl, fontScale = 2f) {
+            CalendarScreen(today, null, 0, { model.month(it, now) }, {}, otherDates = true)
         }
         themed("zmanim-$suffix", rtl) {
             ZmanimScreen(model.zmanim(today, brooklyn, false), now, true, false, false, {}, {}, {}, {}, {})

@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import app.fortyseah.ui.model.Palette
 
@@ -54,25 +56,57 @@ fun FortySeahTheme(
     }
 }
 
+/**
+ * Draws [content] with the phone's font-size setting held to [max] times the normal size. For the few layouts
+ * whose width is fixed, such as seven calendar columns, where larger text would be cut off; text that can wrap
+ * follows the setting all the way.
+ */
+@Composable
+fun CapFontScale(
+    max: Float,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    if (density.fontScale <= max) {
+        content()
+    } else {
+        CompositionLocalProvider(LocalDensity provides Density(density.density, max), content = content)
+    }
+}
+
 private val family = FontFamily.Default
+
+/** Digits of equal width, so times and dates line up in a column and a number does not shift as it changes. */
+private const val EQUAL_WIDTH_DIGITS = "tnum"
 
 private fun style(
     size: Int,
     weight: FontWeight,
     line: Int,
-) = TextStyle(fontFamily = family, fontSize = size.sp, fontWeight = weight, lineHeight = line.sp)
+) = TextStyle(
+    fontFamily = family,
+    fontSize = size.sp,
+    fontWeight = weight,
+    lineHeight = line.sp,
+    fontFeatureSettings = EQUAL_WIDTH_DIGITS,
+)
 
-/** Sizes from the mockup: 13 for hints, 15 for the date line, 17 for status, 19 for the button's label. */
+/**
+ * Six sizes and no more: 12, 14, 16, 18, 20 and 24. Nothing on screen is smaller than 12, the least that stays
+ * above the size where reading slows down at a phone's distance (ADR 0018). Screens take a style from here and
+ * never set a size of their own.
+ */
 private val typography =
     Typography(
+        headlineMedium = style(24, FontWeight.SemiBold, 30),
         headlineSmall = style(20, FontWeight.SemiBold, 26),
-        titleLarge = style(19, FontWeight.Medium, 24),
-        titleMedium = style(17, FontWeight.Medium, 22),
-        titleSmall = style(16, FontWeight.SemiBold, 21),
+        titleLarge = style(20, FontWeight.Medium, 26),
+        titleMedium = style(18, FontWeight.Medium, 24),
+        titleSmall = style(16, FontWeight.SemiBold, 22),
         bodyLarge = style(16, FontWeight.Normal, 22),
-        bodyMedium = style(15, FontWeight.Medium, 20),
-        bodySmall = style(14, FontWeight.Normal, 19),
-        labelLarge = style(15, FontWeight.Medium, 20),
-        labelMedium = style(13, FontWeight.Medium, 18),
-        labelSmall = style(11, FontWeight.Medium, 14),
+        bodyMedium = style(16, FontWeight.Medium, 22),
+        bodySmall = style(14, FontWeight.Normal, 20),
+        labelLarge = style(16, FontWeight.Medium, 22),
+        labelMedium = style(14, FontWeight.Medium, 18),
+        labelSmall = style(12, FontWeight.Medium, 16),
     )
