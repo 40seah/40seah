@@ -7,6 +7,8 @@ import app.fortyseah.engine.rules.HefsekDeadline
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman

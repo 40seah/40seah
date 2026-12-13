@@ -19,22 +19,10 @@ class DesignRulesTest {
     /** Drawings, whose numbers are their geometry, not the layout's. */
     private val drawings =
         setOf(
+            "calendar/DaySquare.kt", // a day's tinted bands and the hatch over a pending shailah
             "extras/Celebration.kt", // the confetti
             "extras/MikvahPool.kt", // the pool
             "today/RoundButton.kt", // the button and its ring
-        )
-
-    /**
-     * Screens not moved onto the shared pieces yet, with how many lines still set their own values. A file may not
-     * gain any, and a file that loses some must have its count lowered here, so the list only shrinks.
-     */
-    private val notYet =
-        mapOf(
-            "App.kt" to 2,
-            "calendar/CalendarScreen.kt" to 34,
-            "place/PlaceSearch.kt" to 4,
-            "today/TodayScreen.kt" to 21,
-            "zmanim/ZmanimScreen.kt" to 8,
         )
 
     private val ownValue =
@@ -62,13 +50,12 @@ class DesignRulesTest {
         assertTrue(root.isDirectory, "run from the ui module: ${root.absolutePath}")
         val wrong =
             counts()
-                .filter { (path, count) -> count != (notYet[path] ?: 0) }
-                .map { (path, count) -> "$path: $count lines set their own values, ${notYet[path] ?: 0} allowed" }
+                .filter { (_, count) -> count > 0 }
+                .map { (path, count) -> "$path: $count lines set their own values" }
         assertTrue(
             wrong.isEmpty(),
             "Use Space, Corner and Sizes from theme/Tokens.kt and the pieces in parts/ instead of your own numbers " +
-                "or dividers (CONTRIBUTING.md, \"One design\"). Where a count went down, lower it in " +
-                "DesignRulesTest:\n" +
+                "or dividers (CONTRIBUTING.md, \"One design\"):\n" +
                 wrong.joinToString("\n"),
         )
     }
@@ -76,7 +63,7 @@ class DesignRulesTest {
     /** Adding a file to the exemptions is a change to this number, which a reviewer sees. */
     @Test
     fun theExemptionsAreFew() {
-        assertEquals(3, drawings.size)
-        assertTrue(notYet.keys.all { File(root, it).isFile }, "a listed file is gone: take it off the list")
+        assertEquals(4, drawings.size)
+        assertTrue(drawings.all { File(root, it).isFile }, "a listed file is gone: take it off the list")
     }
 }

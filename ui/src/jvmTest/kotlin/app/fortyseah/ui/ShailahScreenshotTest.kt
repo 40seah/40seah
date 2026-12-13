@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard

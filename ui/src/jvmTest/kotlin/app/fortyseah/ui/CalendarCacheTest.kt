@@ -5,6 +5,8 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.MonthKey

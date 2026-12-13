@@ -1,0 +1,358 @@
+# Shared helpers
+
+**Read this before you write any code.** It lists every shared helper in the project: the design pieces screens are
+built from, the text formatters, the model's shared definitions, and the test fixtures. Before you write a row, a
+button, a dialog, a formatter, a conversion, a `when` over an enum or a test fixture, find the helper here that
+already does it and use it. If none fits, look for a near one to extend before you write a new one.
+
+This is the project's hard rule (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY.
+
+**Keeping this list current is part of every change.** A pull request that adds, renames or removes a shared helper
+updates this file in the same pull request. `HelpersDocTest` checks it:
+
+- A heading names a file, from the repository root. Under a full heading, every declaration in that file that is not
+  private must be listed.
+- A heading marked _(selected)_ lists only the shared helpers of a larger file. Each one it names must still exist
+  in that file.
+- Every file in `ui/.../parts`, `ui/.../theme` and `ui/.../text` must have a full heading here.
+
+`ui/...` below is short for `ui/src/commonMain/kotlin/app/fortyseah/ui`.
+
+## Design pieces
+
+Screens are built only from these. A screen never writes its own number of dp or sp, its own divider or its own
+card (`DesignRulesTest`). A value or piece that is missing is added here, once.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Tokens.kt`
+
+- `Space`: every gap, margin and padding. `Tight` 4, `Small` 8, `Medium` 12, `Large` 16 (a row's side padding),
+  `Page` 20 (a page's margin), `Section` 24 (between sections), `End` 32 (the foot of a scrolling page),
+  `EmptyList` (where an empty list's line sits).
+- `Corner`: rounding. `Tiny` (a key's swatch), `Small` (icon tiles, chips), `Card` (a section's card), `Sheet` (the
+  calendar's month sheet).
+- `PillShape`: fully rounded ends, for chips and one-line buttons.
+- `Sizes`: fixed sizes of the shared pieces.
+  - `Touch` (the least tappable size), `Row`, `Button`.
+  - `Icon`, `ToolbarIcon`, `InlineIcon` (beside a line of text), `IconTile`.
+  - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark` (Today's check).
+  - `Dot`, `Outline`, `Line` (a hairline), `Mark` (today's ring on the calendar).
+  - `SwipeToMove`, `SwipeToAnswer`, `RowValue`.
+  - The calendar's `QuickStrip`, `Handle`, `DayMark`, `WeekRow` and `Swatch`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Theme.kt`
+
+- `FortySeahTheme`: the app's theme, light or dark.
+- `LocalPalette`: the palette in use.
+- `color`: turns a palette value (0xRRGGBB) into a Compose color.
+- `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
+  columns.
+- `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
+
+Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
+set a font size, or an opacity on text: muted text uses the palette's `textMuted` or `textDisabled`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/LineIcon.kt`
+
+- `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
+  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and
+  `CLOSE`. Add an icon here, never a `Canvas` of your own.
+- `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/FitText.kt`
+
+- `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name.
+- `WholeWords`: text that may wrap between words but never inside one, stepping down to fit, such as the round
+  button's label.
+- `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal to the
+  theme.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Gestures.kt`
+
+- `Modifier.swipeToMove`: a sideways swipe to the next or previous day or item, the right way round in either
+  reading direction.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Lists.kt`
+
+- `Section`: a titled card of rows. With no title, the card alone after a section's gap.
+- `SectionTitle`: a section's heading on its own.
+- `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
+- `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value at the
+  end, and a chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
+- `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
+  one control.
+- `PageTitle`: the title at the top of a tab's page.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
+
+- `MainButton`: the page's main action.
+- `MainButtonOrSkip`: the same, with a quiet Skip under it.
+- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
+  times".
+- `OutlineButton`: an outlined action on its own line, such as Download.
+- `ArrowButton`: ‹ or › beside a date.
+- `StepButton`: − or + beside a number.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Chip.kt`
+
+- `Chip`: the one chip. It can be one of a few choices, or a small button. It can be outlined or filled, with an
+  optional dot and its own tint.
+- `ChipsBlock`: chips side by side in a card, wrapping, under an optional muted title, as one set of choices for
+  screen readers.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Notes.kt`
+
+- `Note`: muted text that explains something on a card.
+- `Hint`: a small muted line beside what it explains, such as "Saving automatically".
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Fields.kt`
+
+- `LineField`: text to type. It can be one line, a secret line (a passphrase) or a growing note, with an optional
+  label, hint and keyboard action.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/CardParts.kt`
+
+- `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom.
+- `BackButton`: the Back arrow.
+- `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
+  list.
+- `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
+  rows.
+- `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
+- `ToggleRow`: a row with a switch.
+- `Stepper`: a number with − and + beside it.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Pickers.kt`
+
+- `DateDialog`: picks a date.
+- `TimeDialog`: picks a time of day, on the language's clock.
+- `ChoiceDialog`: picks one of a short list.
+- `TextDialog`: a line of text to type.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Sheet.kt`
+
+- `SheetPage`: a full-screen sheet (the entry screen, the shailah card, the lists), with a header and close button,
+  a scrolling body and a pinned footer.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
+
+- `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
+- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it.
+- `countdownHint`: the hint line on its own.
+
+## Text
+
+All on-screen text comes from the resource files, in English, Hebrew and Yiddish. Build text with these, never by
+hand.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
+
+- Time:
+  - `timeText`: a clock time in the language's form ("4:29 PM", "16:29"), from a time or from an instant and time
+    zone.
+  - `uses24HourClock` and `is24Hour`: whether the language uses the 24 hour clock. `is24Hour` holds the one rule.
+  - `clockText`: the one place a clock time is built.
+- Dates:
+  - `shortDateText`: "Thu, Dec 17".
+  - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
+  - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
+  - `dayTitleText`: the day card's and Zmanim's heading, "Sun, Dec 6 · 26 Kislev".
+- Hebrew dates:
+  - `hebrewDateText`: "1 Tevet", or "א׳ טבת".
+  - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
+  - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
+- Names:
+  - `typeName` and `typeNameResource`: an entry type.
+  - `kindName`: what a shailah is about.
+  - `answerName`: a shailah's answer as a choice.
+  - `answerState`: a shailah's state in a line.
+  - `onahName`: "Night onah" or "Day onah".
+  - `kavuaText`: a kavua pattern in words.
+  - `statusText`: one status line.
+- Direction: `isRtl` says whether a language is written right to left. On a screen, use `layoutIsRtl`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt`
+
+These are for a notification's wording, outside any screen.
+
+- `NotificationText`: a notification's locked and unlocked faces.
+- `reminderText`: a reminder's words.
+- `reminderChannelName`: the channel's name.
+- `clockTime`: a clock time, through `clockText`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
+
+- `ruleTitle`: a rule's title.
+- `groupTitle`: a topic's title.
+- `optionLabel`: an option's label.
+- `ruleValueText`: a rule's value as the Custom card lists it.
+- `onOff`: "On" or "Off" under a switch's row.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/HebrewNumerals.kt`
+
+- `hebrewNumeral`: a number in Hebrew letters. On screen, use `hebrewNumber`, which follows the language.
+
+## Shared definitions
+
+Data that several screens read lives on one definition. When a new kind, card or tab needs its title, icon or
+color, add it to the enum's entry, never to a `when` somewhere else.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
+
+- `CardKind`: every setting card, with its `title` and `icon`.
+- `JustSaved`: the entry just saved, deleted or answered, for Undo.
+- `EntryDraft`: an entry being made. Its `placeOr` and `zone` give its place or time zone, else the current one.
+- `flag`, `setFlag`: an on/off setting kept per phone.
+- `halachicClock`: the clock kept between calls. Pass it to every engine run.
+- `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
+
+- `Tab`: the four tabs, each with its `label` and `icon`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
+
+- `ReminderKind`: each kind of reminder. It carries its stored keys, its default lead time, and its switch and lead
+  titles.
+- `NotificationPrefs`: which kinds are on and how long before (`on`, `lead`, `turned`, `withLead`).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarGrid.kt` _(selected)_
+
+- `Tint`: the calendar's tints, in the order they happen. Each has its `keyName` and its color in a palette
+  (`rgb`).
+- `bandEnds`: where a tint's band is rounded in a week.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ZmanimList.kt` _(selected)_
+
+- `Zman`: the times the app names, each with its `title`.
+- `zmanimRows`: the Zmanim tab's rows for a day.
+- `keyRows`: a day card's three times.
+- `nextZman`: the next time to come.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Palette.kt` _(selected)_
+
+- `Palette`: the colors, light and dark.
+  - `fill` and `onFill`: an action's or entry type's color and the text on it.
+  - `tone`: a status's ring, track, word and glow colors.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
+
+- `Action`: the button's actions, each with the entry `type` it records.
+- `Ring`, `tone`: the status a ring shows.
+- `day`: the day a status line names, for opening it in the calendar.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PastPeriods.kt` _(selected)_
+
+- `MARGIN`: half an hour into the night or ahead of a deadline.
+
+## Shared screen parts
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
+
+- `cardTitle`: a card's title on screen, including a rule's or topic's.
+- `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
+- `languageName`, `presetName`: their values.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
+
+- `backupLastText`: when backup last ran, as text.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/ShailahScreen.kt` _(selected)_
+
+- `answerEffect`: what a shailah's answer would change, as lines of text.
+- `ShailahPill`: a slate `Chip` for a shailah.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
+
+- `UndoBar`: Undo along the foot of a screen after a save, delete or answer.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
+
+- `ZmanRows`: a list of named times, the next one in full ink.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/place/PlaceSearch.kt` _(selected)_
+
+- `PlaceSearch`: picks a place, from the current location or by search.
+- `placeName`: a place's display name.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/extras/SecretCountdown.kt` _(selected)_
+
+- `LocalReduceMotion`: whether animations are off on the phone.
+- `holdOrTap`: a long hold and a tap on the same spot.
+
+## Engine and storage
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
+
+- `plusDays`: a date some days later or earlier.
+- `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
+  kotlinx-datetime.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
+
+- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
+- `DayBoundaries`: a day's times, with `midday`.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
+
+- `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
+
+- `SettingsCodec`: a new halachic rule is one field with its default in the rules class, plus one line here, built
+  from its topic's section. Then add `rule_<key>` and `option_<value>` strings in all three languages.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
+
+- `active`, `forEngine`: the entries, read once until the next write.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
+
+- `halachic`, `storedRules`: the stored halachic rule values.
+
+Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src/javaMain` source set.
+
+### `location/src/androidMain/kotlin/app/fortyseah/location/Streams.kt`
+
+- `readAtMost`: reads a stream with a size limit.
+
+## Test fixtures
+
+Fixtures are synthetic and say so. Never commit a real history.
+
+### `test-fixtures/kotlin/app/fortyseah/testing/Fixtures.kt`
+
+This file is shared by every module's tests. Each module compiles it into its own `commonTest`.
+
+- `TestPlaces`: places used across the tests.
+- `TestClock`: a clock the test moves by hand.
+
+### `engine/src/commonTest/kotlin/app/fortyseah/engine/rules/History.kt`
+
+- `History`: builds entries one line each.
+- `monthsLater`, `hebrewDay`: find dates.
+- `customVestos`, `customSeparation`, `customTime`: Standard Ashkenazi with one topic changed.
+- `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
+
+### `engine/src/jvmTest/kotlin/app/fortyseah/engine/CpuTime.kt`
+
+- `fastestCpuTime`: the speed tests' only timer.
+- `scaledBudget`: a budget scaled to this machine.
+- `measureCpuTime`, `machineScale`, `referenceWorkload`: what these two are built on.
+
+### `data/src/commonTest/kotlin/app/fortyseah/data/Fixtures.kt`
+
+- `freshStore`: an empty database, on each platform's `emptyDriver`.
+- `at`: an instant from text.
+
+### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
+
+- `testStore`: an in-memory database.
+- `ScreenshotTests`: drawing off screen, with `themed`, `lightAndDark` and `inLanguage`. Each test starts in
+  English.
+- `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
+- `addSampleSeparation`: the sample history.
+
+### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
+
+- `SourceScan`: reads the project's own sources, for the tests that check how code is written (`DesignRulesTest`,
+  `UnusedImportsTest`, `HelpersDocTest`).

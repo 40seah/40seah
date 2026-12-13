@@ -2,6 +2,8 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals

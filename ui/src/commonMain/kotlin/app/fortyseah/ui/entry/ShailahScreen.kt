@@ -280,7 +280,7 @@ fun ShailahListScreen(
             }
         }
         if (justSaved != null) {
-            UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(Space.Page))
+            UndoBar(justSaved, onUndo)
         }
     }
     confirming?.let { shailah ->

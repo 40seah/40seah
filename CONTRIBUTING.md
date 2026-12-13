@@ -7,7 +7,8 @@ so the bar for privacy and correctness is high.
 > copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
 > finding of this kind is fixed in the same pull request, never kept "on purpose" or left for later. Look for a
 > shared helper before writing code, and when code you touch could share one with existing code, extract it and
-> move both onto it. `UnusedImportsTest` and `DesignRulesTest` check part of this; reviewers check the rest.
+> move both onto it. **Read [docs/HELPERS.md](docs/HELPERS.md), the list of every shared helper, before writing any
+> code.** `UnusedImportsTest`, `DesignRulesTest` and `HelpersDocTest` check part of this; reviewers check the rest.
 
 ## Before you start
 
@@ -74,8 +75,9 @@ Every screen is built from the same pieces, so screens cannot drift apart.
 
 Keep the code DRY: one piece of knowledge lives in one place.
 
-- **Look before you write.** Before adding a dialog, a formatter, a settings accessor, a conversion or a test
-  fixture, search for one that already does it (the list below is the starting point) and use it.
+- **Look before you write.** Read [docs/HELPERS.md](docs/HELPERS.md) before writing any code: it lists every
+  shared helper, from the design pieces to the test fixtures. Before adding a row, a button, a dialog, a formatter,
+  a settings accessor, a conversion or a test fixture, find the one that already does it there and use it.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
@@ -84,61 +86,8 @@ Keep the code DRY: one piece of knowledge lives in one place.
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
   separate; do not add a parameter or a layer for a caller that does not exist yet.
-- **Keep the list below current.** A pull request that adds a helper others should use adds a line here.
-
-Helpers to reach for first:
-
-| For | Use | Where |
-| --- | --- | --- |
-| Distances, corners and sizes; a pill's round ends | `Space`, `Corner`, `Sizes`, `PillShape` | `ui/.../theme/Tokens.kt` |
-| Lists: a titled card of rows, a card of rows of your own (with hairlines between), a row, a tab's page title | `Section`, `SectionTitle`, `RowsCard`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
-| Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
-| Chips: one chip (one of a few choices, or a small button, outlined or filled, with an optional dot); chips side by side in a card, under an optional muted title | `Chip`, `ChipsBlock` | `ui/.../parts/Chip.kt` |
-| Setting cards: the page and Back; a list of choices (`Choices` builds a `ChoiceSection` of `ChoiceRow`s); a switch in a card of its own, with what shows while it is on; a toggle row; a stepper | `CardPage`, `BackButton`, `Choices`, `ChoiceSection`, `ChoiceRow`, `SwitchCard`, `ToggleRow`, `Stepper` | `ui/.../settings/CardParts.kt` |
-| Text to type: one line, a secret one, or a note that grows | `LineField` | `ui/.../parts/Fields.kt` |
-| Buttons: the main one (with Skip under it), a quiet one in words, an outlined one, ‹ › beside a date, − + beside a number | `MainButton`, `MainButtonOrSkip`, `QuietButton`, `OutlineButton`, `ArrowButton`, `StepButton` | `ui/.../parts/Buttons.kt` |
-| Muted text: a note on a card, a small hint line | `Note`, `Hint` | `ui/.../parts/Notes.kt` |
-| A card's title and icon (on `CardKind`), its title on screen; the rows Settings and the first run share | `CardKind.title`, `CardKind.icon`, `cardTitle`, `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow` | `ui/.../settings/SettingsScreen.kt` |
-| When backup last ran, as text | `backupLastText` | `ui/.../settings/LockAndBackup.kt` |
-| Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
-| A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage` | `ui/.../entry/Sheet.kt` |
-| An auto-save countdown: what a screen does with it, its ticks, its hint, the save button it fills and a quiet button under it | `CountdownActions`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |
-| What a shailah's answer would change, as lines of text (runs the engine only for Niddah) | `answerEffect` | `ui/.../entry/ShailahScreen.kt` |
-| A slate `Chip` for a shailah (Today's count, the day card's line, the kind chips) | `ShailahPill` | `ui/.../entry/ShailahScreen.kt` |
-| Undo after a save, delete or answer | `JustSaved` (holds the entry) | `ui/.../AppModel.kt` |
-| The place and time zone of an entry being made, else the current one | `EntryDraft.placeOr`, `EntryDraft.zone` | `ui/.../AppModel.kt` |
-| A kind of reminder: its stored keys, default lead time, titles, switch and lead | `ReminderKind`, `NotificationPrefs.on`, `lead`, `turned`, `withLead` | `ui/.../model/Reminders.kt` |
-| A sideways swipe to the next or previous day or item; whether the layout is right to left | `Modifier.swipeToMove`, `layoutIsRtl` | `ui/.../theme/Gestures.kt`, `ui/.../theme/Theme.kt` |
-| Screen tests: drawing in the theme, light and dark, in a language; Today, an entry screen or a shailah card that does nothing; the sample history | `themed`, `lightAndDark`, `inLanguage`, `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`, `addSampleSeparation` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |
-| Times, dates, Hebrew dates and entry names as text | `timeText`, `uses24HourClock`, `shortDateText`, `dateTimeText`, `dayTitleText`, `hebrewDateText`, `weekdayText`, `shortWeekdayText`, `onahName`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
-| Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
-| Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
-| An entry type's or button action's fill and the text on it | `Palette.fill`, `Palette.onFill` | `ui/.../model/Palette.kt` |
-| A status's colors (ring, track, status word, glow) and the status a ring shows | `Palette.tone(tone)`, `Ring.tone` | `ui/.../model/Palette.kt`, `ui/.../model/TodayView.kt` |
-| Text sizes: a style from the theme (`displaySmall` is the Today status word's alone), never a font size or an opacity on text | `MaterialTheme.typography`, `Palette.textMuted`, `Palette.textDisabled` | `ui/.../theme/Theme.kt` |
-| A layout of fixed width that large text would overflow | `CapFontScale` | `ui/.../theme/Theme.kt` |
-| Text in a fixed space that steps down through the theme's sizes to fit: on one line, or wrapping only between words | `OneLine`, `WholeWords` | `ui/.../theme/FitText.kt` |
-| A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
-| An on/off setting kept per phone | `flag`, `setFlag` | `ui/.../AppModel.kt` |
-| The entry type a button action records | `Action.type` | `ui/.../model/TodayView.kt` |
-| Whether animations are off on the phone | `LocalReduceMotion` (from `Platform.reduceMotion`) | `ui/.../extras/SecretCountdown.kt` |
-| A long hold and a tap on the same spot, apart from any button on it | `Modifier.holdOrTap` | `ui/.../extras/SecretCountdown.kt` |
-| Where the phone supplies nothing (desktop, iOS for now, tests) | `NoPlatform` | `ui/.../AppModel.kt` |
-| Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock`; in the model, `halachicClock()`, which is kept between calls: pass it to every engine run | `engine/.../time/HalachicClock.kt` |
-| Several engine runs in one calculation: one zmanim cache for all of them | the `clock` argument of `Engine.computeTimeline` and `Engine.status` | `engine/.../Engine.kt` |
-| Midday, and half an hour into the night or ahead of a deadline | `DayBoundaries.midday`, `PastPeriods.MARGIN` | `engine/.../time/HalachicClock.kt`, `ui/.../model/PastPeriods.kt` |
-| A date some days later or earlier; the span of one or more civil days | `plusDays`, `civilDays` | `engine/.../time/Dates.kt` |
-| Start of a civil day | `atStartOfDayIn` from kotlinx-datetime | |
-| The entries, read once until the next write | `store.entries.active()`, `forEngine()` | `data/.../EntryRepository.kt` |
-| The stored halachic rule values | `SettingsRepository.halachic`, `storedRules` | `data/.../SettingsRepository.kt` |
-| Code for both the desktop JVM and Android (javax, java.*) | the `javaMain` source set | `data/src/javaMain` |
-| Reading a stream with a size limit (Android) | `readAtMost` | `location/src/androidMain/.../Streams.kt` |
-| A new halachic rule: its stored key, Custom card, editor and order | one field with its default in the rules class, plus one line in `SettingsCodec.rules`, built from its topic's section (`time`, `sep`, `beinonis`, `haflagah`, `hachodesh`, `orZarua`, `kavua` or `ves`), which picks its page on the Custom card; then `rule_<key>` and `option_<value>` strings in all three languages | `engine/.../rules/SettingsCodec.kt` |
-| A rule's title, option labels and topic title on screen; "On"/"Off" for a switch | `ruleTitle`, `optionLabel`, `ruleValueText`, `groupTitle`, `onOff` | `ui/.../settings/RuleText.kt` |
-| Engine tests: places and histories | `TestPlaces`, `History` (`sighting`, `sightings`, `hefsek`, `mikvah`, `cycle`, `decide`), `customVestos`, `customSeparation`, `customTime`, `monthsLater`, `hebrewDay`, `Reason.code()` | `engine/src/commonTest`, `.../rules/History.kt` |
-| Storage tests: an empty database and a clock moved by hand | `freshStore`, `TestClock` | `data/src/commonTest/.../Fixtures.kt` |
-| Screen tests: a place, a clock moved by hand, an in-memory database, drawing off screen | `brooklyn`, `TestClock`, `testStore`, `ScreenshotTests` | `ui/src/commonTest/.../TestSupport.kt`, `ui/src/jvmTest/.../TestSupport.jvm.kt` |
-| Speed tests | `fastestCpuTime`, `scaledBudget` | `engine/src/jvmTest/.../CpuTime.kt` |
+- **Keep the list current.** A pull request that adds, renames or removes a shared helper updates
+  [docs/HELPERS.md](docs/HELPERS.md); `HelpersDocTest` fails when a shared file's helper is missing from it.
 
 ## Privacy and security rules
 

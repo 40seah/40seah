@@ -3,6 +3,9 @@ package app.fortyseah.data
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -107,7 +110,7 @@ class ReplayTest {
         val wife = freshStore(wifeClock)
         val e = wife.entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
         // The second phone's clock is an hour behind, but it edits after seeing the first phone's change.
-        val otherClock = TestClock(wifeClock.now - 60.minutes)
+        val otherClock = TestClock(wifeClock.time - 60.minutes)
         val other = freshStore(otherClock)
         other.changeLog.apply(wife.changeLog.all())
         other.entries.edit(e.id, at = at("2026-11-01T17:00:00Z"))

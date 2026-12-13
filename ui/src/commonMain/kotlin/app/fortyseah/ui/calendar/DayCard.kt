@@ -33,6 +33,7 @@ import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.WhyLine
+import app.fortyseah.ui.model.keyRows
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
@@ -63,9 +64,6 @@ import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
 import app.fortyseah.ui.res.why_yom_hachodesh_carried
 import app.fortyseah.ui.res.why_yom_hachodesh_moved
-import app.fortyseah.ui.res.zman_nightfall
-import app.fortyseah.ui.res.zman_sunrise
-import app.fortyseah.ui.res.zman_sunset
 import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.dayTitleText
 import app.fortyseah.ui.text.kavuaText
@@ -82,6 +80,7 @@ import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
+import app.fortyseah.ui.zmanim.ZmanRows
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -208,9 +207,7 @@ internal fun DayCardContent(
                 }
             }
             Section(stringResource(Res.string.day_times)) {
-                ListRow(stringResource(Res.string.zman_sunrise), value = timeText(day.zmanim.sunrise, tz))
-                ListRow(stringResource(Res.string.zman_sunset), value = timeText(day.zmanim.sunset, tz))
-                ListRow(stringResource(Res.string.zman_nightfall), value = timeText(day.zmanim.nightfall, tz))
+                ZmanRows(day.zmanim.keyRows(), tz)
             }
             if (day.zmanim.isApproximate) Note(stringResource(Res.string.times_approximate))
             day.counts?.let { c ->

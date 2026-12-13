@@ -173,7 +173,8 @@ private class RowsPolicy(
 /**
  * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and at
  * the end [value] and, when [onClick] opens something ([opens]), a chevron; a row that acts at once has none. A row
- * with a switch or a radio button is built on [RowFrame] instead, so the whole row is the one control.
+ * with a switch or a radio button is built on [RowFrame] instead, so the whole row is the one control. A [strong]
+ * value stands out in full ink, such as the next time to come.
  */
 @Composable
 fun ListRow(
@@ -184,6 +185,7 @@ fun ListRow(
     value: String? = null,
     onClick: (() -> Unit)? = null,
     opens: Boolean = true,
+    strong: Boolean = false,
 ) {
     val p = LocalPalette.current
     val tap = onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
@@ -192,7 +194,8 @@ fun ListRow(
             Text(
                 value,
                 style = MaterialTheme.typography.bodyLarge,
-                color = color(p.textMuted),
+                fontWeight = if (strong) FontWeight.SemiBold else null,
+                color = color(if (strong) p.text else p.textMuted),
                 textAlign = TextAlign.End,
                 modifier = Modifier.widthIn(max = Sizes.RowValue),
             )

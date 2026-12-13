@@ -1,6 +1,7 @@
 package app.fortyseah.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
 /**
@@ -38,8 +39,14 @@ object Corner {
     /** An icon's tile, a chip. */
     val Small = 10.dp
 
+    /** A calendar key's swatch. */
+    val Tiny = 4.dp
+
     /** A section's card of rows. */
     val Card = 18.dp
+
+    /** The calendar's month sheet. */
+    val Sheet = 20.dp
 }
 
 /** A shape with fully rounded ends: chips, and buttons of one line. */
@@ -62,6 +69,12 @@ object Sizes {
     /** The status ring around a round button, and its gap from the button's edge. */
     val RingWidth = 8.dp
     val RingInset = 4.dp
+
+    /** An icon beside a line of text, such as the chevron on a line that opens a day. */
+    val InlineIcon = 12.dp
+
+    /** The mark beside Today's status word. */
+    val StatusMark = 28.dp
 
     /** A line icon. */
     val Icon = 20.dp
@@ -92,4 +105,22 @@ object Sizes {
 
     /** A hairline between rows, or around a card. */
     val Line = 1.dp
+
+    /** The ring that marks today on the calendar, and the outline of a calendar icon shown as an overlay. */
+    val Mark = 2.dp
+
+    /** The calendar's quick settings strip: how far the sheet comes down to show it. */
+    val QuickStrip = 68.dp
+
+    /** The bar on the sheet's top edge that opens the strip. */
+    val Handle = DpSize(40.dp, 5.dp)
+
+    /** The least circle around a day number on the calendar. */
+    val DayMark = 36.dp
+
+    /** The least height of a week on the calendar. */
+    val WeekRow = 72.dp
+
+    /** A calendar key's swatch. */
+    val Swatch = DpSize(18.dp, 12.dp)
 }

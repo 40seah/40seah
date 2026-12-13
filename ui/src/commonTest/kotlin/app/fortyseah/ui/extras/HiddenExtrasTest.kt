@@ -4,7 +4,7 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.ui.brooklyn
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.model.todayView
 import kotlin.test.Test
 import kotlin.test.assertEquals

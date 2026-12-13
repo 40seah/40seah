@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.testing.TestClock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

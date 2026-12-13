@@ -3,13 +3,12 @@ package app.fortyseah.ui.today
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,18 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.entry.ShailahPill
@@ -79,9 +72,13 @@ import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.text.weekdayText
+import app.fortyseah.ui.theme.Corner
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -128,9 +125,12 @@ fun TodayScreen(
             // The date, and the open-shailos chip in line with it at the other end. The row keeps the chip's
             // height with or without it, so the date never moves.
             Row(
-                Modifier.fillMaxWidth().padding(start = 28.dp, end = 20.dp, top = 14.dp).heightIn(min = 48.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
+                    .heightIn(min = Sizes.Touch),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.Medium),
             ) {
                 Text(
                     state?.let {
@@ -151,14 +151,14 @@ fun TodayScreen(
             Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(Space.End, Alignment.CenterVertically),
             ) {
                 val action = state?.view?.action ?: Action.SIGHTING
                 val label = typeName(action.type)
                 val tone = state?.view?.tone
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(Space.Page),
                 ) {
                     StatusWord(state?.view)
                     RoundButton(
@@ -177,8 +177,8 @@ fun TodayScreen(
                 }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(horizontal = 28.dp).heightIn(min = 48.dp),
+                    verticalArrangement = Arrangement.spacedBy(Space.Tight),
+                    modifier = Modifier.padding(horizontal = Space.Section).heightIn(min = Sizes.Touch),
                 ) {
                     if (state == null) {
                         Text(
@@ -199,15 +199,13 @@ fun TodayScreen(
                 }
             }
         }
-        if (justSaved != null) {
-            UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(20.dp))
-        }
+        if (justSaved != null) UndoBar(justSaved, onUndo)
         countdown.left?.let {
             Text(
                 it.toString(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = color(p.textMuted),
-                modifier = Modifier.align(Alignment.TopEnd).padding(28.dp),
+                modifier = Modifier.align(Alignment.TopEnd).padding(Space.Section),
             )
         }
         if (celebrating) Celebration(onFinished = { celebrating = false })
@@ -235,38 +233,17 @@ private fun StatusLineText(
     val label = stringResource(Res.string.show_day)
     Row(
         Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(Corner.Small))
             .clickable(role = Role.Button, onClickLabel = label) { onShowDay(day) }
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 8.dp),
+            .heightIn(min = Sizes.Touch)
+            .padding(horizontal = Space.Small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
         Text(text, style = style, color = ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, false))
-        Chevron(color(p.textMuted), Modifier.size(12.dp))
+        LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
     }
 }
-
-/** A small chevron pointing forward in the reading direction. Decoration: the line's click label says it. */
-@Composable
-private fun Chevron(
-    ink: Color,
-    modifier: Modifier = Modifier,
-) {
-    val rtl = layoutIsRtl()
-    Canvas(modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }) {
-        val w = size.minDimension
-        val path =
-            Path().apply {
-                moveTo(w * 0.35f, w * 0.2f)
-                lineTo(w * 0.65f, w * 0.5f)
-                lineTo(w * 0.35f, w * 0.8f)
-            }
-        drawPath(path, ink, style = Stroke(w * CHEVRON_STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
-}
-
-private const val CHEVRON_STROKE = 0.14f
 
 /**
  * The answer to the question the screen is opened for, large, in the color of the status. Permitted has a check
@@ -285,19 +262,18 @@ private fun StatusWord(view: TodayView?) {
     val permitted = tone == Tone.PERMITTED
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.Tight),
         modifier =
-            Modifier.padding(horizontal = 28.dp).semantics(mergeDescendants = true) {
+            Modifier.padding(horizontal = Space.Section).semantics(mergeDescendants = true) {
                 heading()
                 liveRegion = LiveRegionMode.Polite
             },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.heightIn(min = 40.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.Small),
         ) {
-            if (permitted) CheckMark(ink, Modifier.size(28.dp))
+            if (permitted) LineIconView(LineIcon.CHECK, ink, size = Sizes.StatusMark)
             Text(
                 when (tone) {
                     null -> ""
@@ -318,26 +294,6 @@ private fun StatusWord(view: TodayView?) {
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-/** A check mark in a circle, drawn in [ink]. Decoration: the word beside it says the same. */
-@Composable
-private fun CheckMark(
-    ink: Color,
-    modifier: Modifier = Modifier,
-) {
-    Canvas(modifier) {
-        val w = size.minDimension
-        val stroke = w * CHECK_STROKE
-        drawCircle(ink, radius = (w - stroke) / 2, style = Stroke(stroke))
-        val tick =
-            Path().apply {
-                moveTo(w * 0.30f, w * 0.52f)
-                lineTo(w * 0.44f, w * 0.66f)
-                lineTo(w * 0.70f, w * 0.37f)
-            }
-        drawPath(tick, ink, style = Stroke(stroke * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -374,27 +330,30 @@ private const val GLOW_SOLID = 0.5f
 /** Light enough that the ring's track, which is the same tint, still shows on it. */
 private const val GLOW_STRENGTH = 0.55f
 
-private const val CHECK_STROKE = 0.09f
-
 private const val TONE_CHANGE_MILLIS = 600
 
-/** "Sighting · 2:14 PM   Undo", for about 10 seconds after an entry saves. */
+/** "Sighting · 2:14 PM   Undo" along the foot of the screen, for about 10 seconds after an entry saves. */
 @Composable
-fun UndoBar(
+fun BoxScope.UndoBar(
     saved: JustSaved,
     onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val p = LocalPalette.current
     Surface(
         color = color(p.snackbar),
         contentColor = color(p.onSnackbar),
-        shape = RoundedCornerShape(14.dp),
-        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(Corner.Card),
+        modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(Space.Page)
+                .fillMaxWidth()
+                .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(
-            Modifier.height(56.dp).padding(start = 18.dp, end = 8.dp),
+            Modifier.height(Sizes.Row).padding(start = Space.Large, end = Space.Small),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.Tight),
         ) {
             val answered = saved.answered
             val what = typeName(saved.entry.type)
@@ -408,7 +367,6 @@ fun UndoBar(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.padding(4.dp))
             QuietButton(stringResource(Res.string.undo), onUndo, tint = color(p.snackbarAction))
         }
     }

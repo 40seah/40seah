@@ -43,8 +43,12 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
+        commonTest {
+            // The fixtures every module's tests share (TestPlaces, TestClock), compiled into each one's tests.
+            kotlin.srcDir(rootProject.file("test-fixtures/kotlin"))
+            dependencies {
+                implementation(libs.kotlin.test)
+            }
         }
     }
 }

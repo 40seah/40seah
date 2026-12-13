@@ -24,7 +24,7 @@ class ContrastTest {
         assertContrast("$theme muted text", p.textMuted, p.background, 4.5)
         assertContrast("$theme muted text on surface", p.textMuted, p.surface, 4.5)
         Action.entries.forEach { assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5) }
-        p.tints.forEach {
+        Tint.entries.map { it.rgb(p) }.forEach {
             val tint = "tint #${it.toString(16)}"
             assertContrast("$theme day number on $tint", p.text, it, 4.5)
             // The small second date and the parsha sit on the tints in the muted color.

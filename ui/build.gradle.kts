@@ -35,8 +35,12 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
+        commonTest {
+            // The fixtures every module's tests share (TestPlaces, TestClock), compiled into each one's tests.
+            kotlin.srcDir(rootProject.file("test-fixtures/kotlin"))
+            dependencies {
+                implementation(libs.kotlin.test)
+            }
         }
         jvmTest.dependencies {
             // Skia's native library for this machine, so screenshot tests can draw off screen.
@@ -71,10 +75,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("fortyseah.screenshots", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
 }
 
-// UnusedImportsTest reads every module's sources, so a change to any of them must rerun the tests.
+// UnusedImportsTest and HelpersDocTest read every module's sources and the helper list, so a change to any of them
+// must rerun the tests.
 tasks.named<Test>("jvmTest") {
     inputs
-        .files(fileTree(rootDir) { include("**/*.kt", "**/*.kts").exclude("**/build/**", ".*/**") })
+        .files(fileTree(rootDir) { include("**/*.kt", "**/*.kts", "docs/HELPERS.md").exclude("**/build/**", ".*/**") })
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("allSources")
 }

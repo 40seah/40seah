@@ -3,6 +3,8 @@ package app.fortyseah.ui
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import kotlinx.datetime.LocalDate

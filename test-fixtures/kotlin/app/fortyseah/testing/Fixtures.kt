@@ -1,6 +1,12 @@
-package app.fortyseah.engine
+package app.fortyseah.testing
 
 import app.fortyseah.engine.place.Place
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+// Test code every module shares. This folder is not a module of its own: each module's tests compile it in (see
+// `commonTest` in each build file), so the fixtures are written once and nothing here ever ships.
 
 /** Places used across the tests. */
 object TestPlaces {
@@ -10,4 +16,15 @@ object TestPlaces {
     val helsinki = Place(60.1699, 24.9384, "Europe/Helsinki", label = "Helsinki")
     val tromso = Place(69.6492, 18.9553, "Europe/Oslo", label = "Tromsø")
     val london = Place(51.5074, -0.1278, "Europe/London", label = "London")
+}
+
+/** A wall clock the test moves by hand. */
+class TestClock(
+    var time: Instant = Instant.parse("2026-12-01T12:00:00Z"),
+) : Clock {
+    override fun now(): Instant = time
+
+    fun advance(by: Duration) {
+        time += by
+    }
 }

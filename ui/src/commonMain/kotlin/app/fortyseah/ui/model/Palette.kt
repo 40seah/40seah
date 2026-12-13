@@ -88,9 +88,6 @@ data class Palette(
             Tone.PERMITTED -> ToneColors(permittedRing, permittedTrack, permittedText, glow = null)
         }
 
-    /** The calendar's three tints. */
-    val tints: List<Int> get() = listOf(niddahTint, sevenDaysTint, onahTint)
-
     companion object {
         /** The least contrast between a calendar tint and the page, so a tint shows in daylight. */
         const val TINT_CONTRAST = 1.3

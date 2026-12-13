@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
