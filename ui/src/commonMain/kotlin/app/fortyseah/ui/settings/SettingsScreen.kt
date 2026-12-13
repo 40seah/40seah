@@ -48,9 +48,6 @@ import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.custom_locked
-import app.fortyseah.ui.res.group_separation
-import app.fortyseah.ui.res.group_times
-import app.fortyseah.ui.res.group_vestos
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
 import app.fortyseah.ui.res.home_remove
@@ -83,6 +80,11 @@ import app.fortyseah.ui.res.places_try_again
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.preset_standard
 import app.fortyseah.ui.res.rule_invalid
+import app.fortyseah.ui.res.section_general
+import app.fortyseah.ui.res.section_halacha
+import app.fortyseah.ui.res.section_places
+import app.fortyseah.ui.res.section_privacy
+import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
@@ -103,8 +105,6 @@ import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
-import app.fortyseah.ui.res.value_off
-import app.fortyseah.ui.res.value_on
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.theme.LocalPalette
@@ -129,30 +129,12 @@ fun SettingsScreen(
             color = color(p.text),
             modifier = Modifier.padding(vertical = 16.dp).semantics { heading() },
         )
+        SectionLabel(stringResource(Res.string.section_general))
         if (platform.canChooseLanguage) {
             SettingRow(stringResource(Res.string.settings_language), languageName(platform.language)) {
                 model.open(Card(CardKind.LANGUAGE))
             }
         }
-        SettingRow(stringResource(Res.string.settings_custom), presetName(settings.preset)) {
-            model.open(Card(CardKind.CUSTOM))
-        }
-        SettingRow(
-            stringResource(Res.string.settings_home),
-            remember(revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
-        ) { model.open(Card(CardKind.HOME)) }
-        SettingRow(stringResource(Res.string.settings_place_lookup), lookupName(model.placeLookup(), platform)) {
-            model.open(Card(CardKind.PLACE_LOOKUP))
-        }
-        SettingRow(
-            stringResource(Res.string.settings_past_periods),
-            stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
-        ) { model.open(Card(CardKind.PAST_PERIODS)) }
-        val review = remember(revision) { model.kavuahs().suggestions.size }
-        SettingRow(
-            stringResource(Res.string.settings_kavua),
-            if (review > 0) stringResource(Res.string.settings_kavua_to_review, review.toString()) else null,
-        ) { model.open(Card(CardKind.KAVUA)) }
         SettingRow(
             stringResource(Res.string.settings_calendar),
             stringResource(
@@ -166,38 +148,62 @@ fun SettingsScreen(
                 },
             ),
         ) { model.open(Card(CardKind.CALENDAR)) }
+        SettingRow(stringResource(Res.string.settings_auto_save), autoSaveText(model.autoSaveSeconds())) {
+            model.open(Card(CardKind.AUTO_SAVE))
+        }
+
+        SectionLabel(stringResource(Res.string.section_halacha))
+        SettingRow(stringResource(Res.string.settings_custom), presetName(settings.preset)) {
+            model.open(Card(CardKind.CUSTOM))
+        }
+        val review = remember(revision) { model.kavuahs().suggestions.size }
+        SettingRow(
+            stringResource(Res.string.settings_kavua),
+            if (review > 0) stringResource(Res.string.settings_kavua_to_review, review.toString()) else null,
+        ) { model.open(Card(CardKind.KAVUA)) }
+        SettingRow(
+            stringResource(Res.string.settings_past_periods),
+            stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
+        ) { model.open(Card(CardKind.PAST_PERIODS)) }
+
+        SectionLabel(stringResource(Res.string.section_places))
+        SettingRow(
+            stringResource(Res.string.settings_home),
+            remember(revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
+        ) { model.open(Card(CardKind.HOME)) }
+        SettingRow(stringResource(Res.string.settings_place_lookup), lookupName(model.placeLookup(), platform)) {
+            model.open(Card(CardKind.PLACE_LOOKUP))
+        }
+
+        SectionLabel(stringResource(Res.string.section_reminders))
         val prefs = remember(revision) { model.notificationPrefs() }
         SettingRow(stringResource(Res.string.settings_notifications), null) {
             model.open(Card(CardKind.NOTIFICATIONS))
         }
-        SettingRow(
-            stringResource(Res.string.settings_shabbos),
-            stringResource(if (prefs.restStatus) Res.string.value_on else Res.string.value_off),
-        ) { model.open(Card(CardKind.SHABBOS)) }
-        SettingRow(
-            stringResource(Res.string.settings_discreet),
-            stringResource(if (prefs.discreet) Res.string.value_on else Res.string.value_off),
-        ) { model.open(Card(CardKind.DISCREET)) }
-        SettingRow(stringResource(Res.string.settings_auto_save), autoSaveText(model.autoSaveSeconds())) {
-            model.open(Card(CardKind.AUTO_SAVE))
+        SettingRow(stringResource(Res.string.settings_shabbos), onOff(prefs.restStatus)) {
+            model.open(Card(CardKind.SHABBOS))
         }
-        SettingRow(
-            stringResource(Res.string.settings_app_lock),
-            stringResource(if (remember(revision) { model.appLock() }) Res.string.value_on else Res.string.value_off),
-        ) { model.open(Card(CardKind.APP_LOCK)) }
+        SettingRow(stringResource(Res.string.settings_discreet), onOff(prefs.discreet)) {
+            model.open(Card(CardKind.DISCREET))
+        }
+
+        SectionLabel(stringResource(Res.string.section_privacy))
+        SettingRow(stringResource(Res.string.settings_app_lock), onOff(remember(revision) { model.appLock() })) {
+            model.open(Card(CardKind.APP_LOCK))
+        }
         if (platform.backupName != null) {
-            SettingRow(
-                stringResource(Res.string.settings_backup),
-                stringResource(
-                    if (remember(revision) { platform.backupOn() }) Res.string.value_on else Res.string.value_off,
-                ),
-            ) { model.open(Card(CardKind.BACKUP)) }
+            SettingRow(stringResource(Res.string.settings_backup), onOff(remember(revision) { platform.backupOn() })) {
+                model.open(Card(CardKind.BACKUP))
+            }
         }
-        SettingRow(stringResource(Res.string.settings_deleted), "") { model.open(Card(CardKind.DELETED)) }
         if (model.canExport()) {
             SettingRow(stringResource(Res.string.settings_export), "") { model.open(Card(CardKind.EXPORT)) }
         }
+        SettingRow(stringResource(Res.string.settings_deleted), "") { model.open(Card(CardKind.DELETED)) }
+
+        Spacer(Modifier.height(20.dp))
         SettingRow(stringResource(Res.string.settings_about), platform.appVersion) { model.open(Card(CardKind.ABOUT)) }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -216,6 +222,11 @@ fun SettingCard(
 
         CardKind.CUSTOM -> {
             CardPage(stringResource(Res.string.settings_custom), back) { CustomCard(model) }
+        }
+
+        CardKind.RULE_GROUP -> {
+            val group = card.group ?: return
+            CardPage(stringResource(groupTitle(group)), back) { RuleGroupCard(model, group) }
         }
 
         CardKind.RULE -> {
@@ -340,7 +351,7 @@ fun LanguageChoices(platform: Platform) {
     }
 }
 
-/** The Custom card: the preset, then every rule by group, each opening its own card. */
+/** The Custom card: the preset, then one row per topic, each opening a page of its rules. */
 @Composable
 private fun CustomCard(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
@@ -348,24 +359,28 @@ private fun CustomCard(model: AppModel) {
         ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
     }
     if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
+    Spacer(Modifier.height(16.dp))
     RuleGroup.entries.forEach { group ->
-        SectionLabel(
-            stringResource(
-                when (group) {
-                    RuleGroup.TIMES -> Res.string.group_times
-                    RuleGroup.SEPARATION -> Res.string.group_separation
-                    RuleGroup.VESTOS -> Res.string.group_vestos
-                },
-            ),
+        SettingRow(stringResource(groupTitle(group)), null) { model.open(Card(CardKind.RULE_GROUP, group = group)) }
+    }
+    Spacer(Modifier.height(24.dp))
+}
+
+/** One topic's rules, each opening its own card; only Custom can change them, but every value can be seen. */
+@Composable
+private fun RuleGroupCard(
+    model: AppModel,
+    group: RuleGroup,
+) {
+    val settings = remember(model.revision) { model.halachic() }
+    if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
+    RuleCards.all.filter { it.group == group }.forEach { rule ->
+        SettingRow(
+            stringResource(ruleTitle(rule.key)),
+            ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
+            onClick = { model.open(Card(CardKind.RULE, rule.key)) },
+            enabled = settings.isEditable,
         )
-        RuleCards.all.filter { it.group == group }.forEach { rule ->
-            SettingRow(
-                stringResource(ruleTitle(rule.key)),
-                ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
-                onClick = { model.open(Card(CardKind.RULE, rule.key)) },
-                enabled = settings.isEditable,
-            )
-        }
     }
     Spacer(Modifier.height(24.dp))
 }

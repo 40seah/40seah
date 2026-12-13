@@ -17,6 +17,7 @@
     <string name="type_more">מער…</string>
     <string name="record_action">פארשרייבן %1$s</string>
     <string name="open_shailah">פארשרייבן דעם תשובה אויף דער שאלה</string>
+    <string name="show_day">ווייזן דעם טאג אין קאלענדאר</string>
 
     <string name="status_permitted">מותר</string>
     <plurals name="status_permitted_for">
@@ -254,7 +255,17 @@
     <string name="custom_locked">קלייבט אייגענע כדי צו טוישן א כלל. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">נדה טעג און די זיבן טעג</string>
-    <string name="group_vestos">וסתות</string>
+    <string name="group_onah_beinonis">עונה בינונית</string>
+    <string name="group_haflagah">הפלגה</string>
+    <string name="group_yom_hachodesh">יום החודש</string>
+    <string name="group_or_zarua">אור זרוע</string>
+    <string name="group_kavua">וסת קבוע</string>
+    <string name="group_other_vestos">אנדערע דינים פון וסתות</string>
+    <string name="section_general">אלגעמיין</string>
+    <string name="section_halacha">הלכה</string>
+    <string name="section_places">ערטער</string>
+    <string name="section_reminders">דערמאנונגען</string>
+    <string name="section_privacy">פריוואטקייט און דאטן</string>
     <string name="rule_invalid">די ווערט פאסט נישט מיט די אנדערע כללים.</string>
     <string name="value_on">אן</string>
     <string name="value_off">אויס</string>

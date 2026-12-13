@@ -359,4 +359,40 @@ class AppModelTest {
         model.press(Action.SIGHTING)
         assertTrue(EntryType.SHAILAH in assertNotNull(model.draft).mainTypes)
     }
+
+    @Test
+    fun aDayShownFromTodayOpensItsCardAndBackReturnsToToday() {
+        val day = LocalDate(2027, 1, 20)
+        model.showDay(day)
+        assertEquals(Tab.Calendar, model.tab)
+        assertEquals(day, model.calendarDay)
+        // The model's clock is in November.
+        assertEquals(2, model.monthsAway(day, hebrew = false))
+        assertTrue(model.hasOverlay)
+        model.back()
+        assertEquals(Tab.Today, model.tab)
+        assertNull(model.calendarDay)
+        assertFalse(model.hasOverlay)
+    }
+
+    @Test
+    fun closingADayShownFromTodayReturnsToToday() {
+        model.showDay(LocalDate(2026, 12, 20))
+        model.closeDay()
+        assertEquals(Tab.Today, model.tab)
+        assertFalse(model.hasOverlay)
+        // Opened from the calendar itself, closing the card stays there.
+        model.selectTab(Tab.Calendar)
+        model.calendarDay = LocalDate(2026, 12, 20)
+        model.closeDay()
+        assertEquals(Tab.Calendar, model.tab)
+        assertNull(model.calendarDay)
+    }
+
+    @Test
+    fun pickingATabYourselfLeavesBackToThePhone() {
+        model.showDay(LocalDate(2026, 12, 20))
+        model.selectTab(Tab.Calendar)
+        assertFalse(model.hasOverlay)
+    }
 }

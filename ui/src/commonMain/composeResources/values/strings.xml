@@ -23,6 +23,7 @@
     <string name="type_more">More…</string>
     <string name="record_action">Record %1$s</string>
     <string name="open_shailah">Answer the shailah</string>
+    <string name="show_day">Show this day in the calendar</string>
 
     <!-- Today: status lines -->
     <string name="status_permitted">Permitted</string>
@@ -266,7 +267,17 @@
     <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
     <string name="group_times">Times</string>
     <string name="group_separation">Niddah days and the seven days</string>
-    <string name="group_vestos">Vestos</string>
+    <string name="group_onah_beinonis">Onah beinonis</string>
+    <string name="group_haflagah">Haflagah</string>
+    <string name="group_yom_hachodesh">Yom hachodesh</string>
+    <string name="group_or_zarua">Or zarua</string>
+    <string name="group_kavua">Veses kavua</string>
+    <string name="group_other_vestos">Other vestos rules</string>
+    <string name="section_general">General</string>
+    <string name="section_halacha">Halacha</string>
+    <string name="section_places">Places</string>
+    <string name="section_reminders">Reminders</string>
+    <string name="section_privacy">Privacy and data</string>
     <string name="rule_invalid">That value does not fit with the other rules.</string>
     <string name="value_on">On</string>
     <string name="value_off">Off</string>

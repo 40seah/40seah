@@ -17,6 +17,7 @@
     <string name="type_more">עוד…</string>
     <string name="record_action">רישום %1$s</string>
     <string name="open_shailah">רישום תשובה לשאלה</string>
+    <string name="show_day">הצגת היום בלוח השנה</string>
 
     <string name="status_permitted">מותרת</string>
     <plurals name="status_permitted_for">
@@ -256,7 +257,17 @@
     <string name="custom_locked">כדי לשנות כלל יש לבחור במותאם אישית. כדאי לשאול את הרב לפני כל שינוי.</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">ימי נדה ושבעת הימים</string>
-    <string name="group_vestos">וסתות</string>
+    <string name="group_onah_beinonis">עונה בינונית</string>
+    <string name="group_haflagah">הפלגה</string>
+    <string name="group_yom_hachodesh">יום החודש</string>
+    <string name="group_or_zarua">אור זרוע</string>
+    <string name="group_kavua">וסת קבוע</string>
+    <string name="group_other_vestos">דיני וסתות נוספים</string>
+    <string name="section_general">כללי</string>
+    <string name="section_halacha">הלכה</string>
+    <string name="section_places">מקומות</string>
+    <string name="section_reminders">תזכורות</string>
+    <string name="section_privacy">פרטיות ונתונים</string>
     <string name="rule_invalid">הערך הזה לא מתאים לשאר הכללים.</string>
     <string name="value_on">פעיל</string>
     <string name="value_off">כבוי</string>
