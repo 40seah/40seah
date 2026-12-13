@@ -5,6 +5,7 @@ import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
@@ -80,6 +81,8 @@ class ShailahScreenshotTest : ScreenshotTests() {
             }
         }
         model.cancel()
+        val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
+        render("shailah-day-card-$suffix", rtl = rtl) { FortySeahTheme(false) { DayCardContent(day, {}, {}, {}, {}) } }
         render("shailah-entry-$suffix", rtl = rtl) { FortySeahTheme(false) { Entry() } }
         render("shailah-list-empty-$suffix", rtl = rtl) {
             FortySeahTheme(true) { ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, null, {}) }

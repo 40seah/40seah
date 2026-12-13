@@ -84,8 +84,8 @@ Helpers to reach for first:
 
 | For | Use | Where |
 | --- | --- | --- |
-| Distances, corners and sizes | `Space`, `Corner`, `Sizes` | `ui/.../theme/Tokens.kt` |
-| Lists: a titled card of rows, a row, a tab's page title | `Section`, `SectionTitle`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
+| Distances, corners and sizes; a pill's round ends | `Space`, `Corner`, `Sizes`, `PillShape` | `ui/.../theme/Tokens.kt` |
+| Lists: a titled card of rows, a card of rows of your own (with hairlines between), a row, a tab's page title | `Section`, `SectionTitle`, `RowsCard`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
 | Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
 | Setting cards: page, Back, choices (in a `ChoiceSection`) and toggles (in a `Section`), a row of chips, steppers, buttons, notes | `CardPage`, `BackButton`, `ChoiceSection`, `ChoiceRow`, `ToggleRow`, `ChipsBlock`, `Stepper`, `MainButton`, `QuietButton`, `Note` | `ui/.../settings/CardParts.kt` |
 | Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |

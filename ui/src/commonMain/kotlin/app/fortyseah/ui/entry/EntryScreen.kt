@@ -22,13 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -55,7 +53,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
@@ -64,6 +61,8 @@ import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.clock_24h
@@ -107,6 +106,9 @@ import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.PillShape
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -188,18 +190,18 @@ fun EntryScreen(
         onClose = actions::cancel,
         modifier = modifier,
         onTap = actions::pause,
-        bodySpacing = 28.dp,
+        bodySpacing = Space.Section,
         footer = { SubmitArea(draft, actions) },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             Text(
                 stringResource(Res.string.entry_type),
                 style = MaterialTheme.typography.labelMedium,
                 color = color(p.textMuted),
             )
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
                 draft.mainTypes.forEach { type ->
                     TypeChip(typeName(type), type, type == draft.type) { actions.pickType(type) }
@@ -215,8 +217,8 @@ fun EntryScreen(
             // What a shailah is about: a second, smaller row inside the Type block, which grows by it.
             if (draft.type == EntryType.SHAILAH) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                    verticalArrangement = Arrangement.spacedBy(Space.Small),
                 ) {
                     ShailahKind.entries.forEach { kind ->
                         ShailahPill(
@@ -232,61 +234,55 @@ fun EntryScreen(
         }
 
         val tz = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
-        Surface(color = color(p.surface), shape = RoundedCornerShape(16.dp)) {
-            Column {
-                // The day and the time of day are chosen apart, so an entry from a calendar day opens
-                // on that day and a time is one tap. A mikvah has no time row: it is that night's mikvah.
-                val mikvah = draft.type == EntryType.MIKVAH
-                val date = draft.at.toLocalDateTime(tz).date
-                val dayValue =
-                    if (date == now.toLocalDateTime(tz).date) {
-                        stringResource(Res.string.entry_today)
+        RowsCard {
+            // The day and the time of day are chosen apart, so an entry from a calendar day opens
+            // on that day and a time is one tap. A mikvah has no time row: it is that night's mikvah.
+            val mikvah = draft.type == EntryType.MIKVAH
+            val date = draft.at.toLocalDateTime(tz).date
+            val dayValue =
+                if (date == now.toLocalDateTime(tz).date) {
+                    stringResource(Res.string.entry_today)
+                } else {
+                    shortDateText(date)
+                }
+            FormRow(
+                stringResource(if (mikvah) Res.string.entry_night_of else Res.string.entry_day),
+                dayValue,
+            ) {
+                actions.pause()
+                pickingDate = true
+            }
+            if (!mikvah) {
+                val timeValue =
+                    if (draft.timeChosen) {
+                        timeText(
+                            draft.at,
+                            tz,
+                        )
                     } else {
-                        shortDateText(date)
+                        stringResource(Res.string.entry_choose_time)
                     }
-                FormRow(
-                    stringResource(if (mikvah) Res.string.entry_night_of else Res.string.entry_day),
-                    dayValue,
-                ) {
+                FormRow(stringResource(Res.string.entry_time), timeValue) {
                     actions.pause()
-                    pickingDate = true
+                    pickingClock = true
                 }
-                if (!mikvah) {
-                    HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
-                    val timeValue =
-                        if (draft.timeChosen) {
-                            timeText(
-                                draft.at,
-                                tz,
-                            )
-                        } else {
-                            stringResource(Res.string.entry_choose_time)
-                        }
-                    FormRow(stringResource(Res.string.entry_time), timeValue) {
-                        actions.pause()
-                        pickingClock = true
-                    }
-                }
-                HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
-                FormRow(stringResource(Res.string.entry_location), placeLabel(draft.place, currentPlace)) {
+            }
+            FormRow(stringResource(Res.string.entry_location), placeLabel(draft.place, currentPlace)) {
+                actions.pause()
+                pickingPlace = true
+            }
+            if (draft.type == EntryType.SHAILAH) {
+                FormRow(stringResource(Res.string.entry_answer), answerName(draft.outcome)) {
                     actions.pause()
-                    pickingPlace = true
+                    pickingAnswer = true
                 }
-                if (draft.type == EntryType.SHAILAH) {
-                    HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
-                    FormRow(stringResource(Res.string.entry_answer), answerName(draft.outcome)) {
-                        actions.pause()
-                        pickingAnswer = true
-                    }
-                }
-                HorizontalDivider(Modifier.padding(start = 18.dp), color = color(p.surfaceMuted))
-                FormRow(
-                    stringResource(Res.string.entry_note),
-                    draft.note.trim().ifEmpty { stringResource(Res.string.entry_note_add) },
-                ) {
-                    actions.pause()
-                    writingNote = true
-                }
+            }
+            FormRow(
+                stringResource(Res.string.entry_note),
+                draft.note.trim().ifEmpty { stringResource(Res.string.entry_note_add) },
+            ) {
+                actions.pause()
+                writingNote = true
             }
         }
 
@@ -406,50 +402,33 @@ private fun TypeChip(
     Surface(
         color = fill,
         contentColor = ink,
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.5.dp, if (selected) color(tint) else color(p.border)),
+        shape = PillShape,
+        border = BorderStroke(Sizes.Outline, if (selected) color(tint) else color(p.border)),
         modifier =
             Modifier
-                .heightIn(min = 44.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .heightIn(min = Sizes.Touch)
+                .clip(PillShape)
                 .clickable(role = Role.RadioButton, onClick = onClick)
                 .semantics { this.selected = selected },
     ) {
         Row(
-            Modifier.heightIn(min = 44.dp).padding(horizontal = 16.dp),
+            Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Large),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.Small),
         ) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(if (selected) ink else color(tint)))
+            Box(Modifier.size(Sizes.Dot).clip(CircleShape).background(if (selected) ink else color(tint)))
             Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
+/** A row of the entry's card: what it is, and the value chosen, which opens its picker. */
 @Composable
 private fun FormRow(
     label: String,
     value: String,
     onClick: () -> Unit,
-) {
-    val p = LocalPalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 60.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = color(p.textMuted),
-            modifier = Modifier.weight(1f),
-        )
-        Text(value, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-    }
-}
+) = ListRow(label, value = value, onClick = onClick)
 
 @Composable
 private fun placeLabel(
@@ -486,7 +465,7 @@ private fun SubmitArea(
     ) {
         if (draft.editing != null) {
             // Delete is quiet and comes with Undo, so no confirmation is asked.
-            TextButton(onClick = actions::delete, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = actions::delete, modifier = Modifier.heightIn(min = Sizes.Touch)) {
                 Text(stringResource(Res.string.entry_delete), color = color(p.textMuted))
             }
         }

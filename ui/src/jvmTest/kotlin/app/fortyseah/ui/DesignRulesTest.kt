@@ -32,11 +32,6 @@ class DesignRulesTest {
         mapOf(
             "App.kt" to 2,
             "calendar/CalendarScreen.kt" to 34,
-            "calendar/DayCard.kt" to 11,
-            "entry/Countdown.kt" to 4,
-            "entry/EntryScreen.kt" to 21,
-            "entry/ShailahScreen.kt" to 24,
-            "entry/Sheet.kt" to 9,
             "place/PlaceSearch.kt" to 4,
             "today/TodayScreen.kt" to 21,
             "zmanim/ZmanimScreen.kt" to 9,

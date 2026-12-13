@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.res.Res
@@ -31,6 +28,9 @@ import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_paused
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.PillShape
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -72,13 +72,16 @@ internal fun CountdownArea(
     below: @Composable () -> Unit = {},
 ) {
     val p = LocalPalette.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Space.Medium),
+    ) {
         Text(
             hint.orEmpty(),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
             color = color(p.textMuted),
             textAlign = TextAlign.Center,
-            modifier = Modifier.heightIn(min = 18.dp),
+            minLines = 1,
         )
         val seconds = autoSave.secondsShown
         val label =
@@ -86,8 +89,8 @@ internal fun CountdownArea(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(60.dp)
-                .clip(RoundedCornerShape(30.dp))
+                .height(Sizes.SubmitButton)
+                .clip(PillShape)
                 .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
