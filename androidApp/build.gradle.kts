@@ -57,6 +57,8 @@ dependencies {
     implementation(project(":location"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
+    // Installs the baseline profile (src/main/baseline-prof.txt) on phones whose store does not, such as F-Droid.
+    implementation(libs.androidx.profileinstaller)
 }
 
 licensee {

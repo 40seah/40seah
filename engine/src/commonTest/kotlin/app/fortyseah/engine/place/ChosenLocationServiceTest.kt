@@ -62,4 +62,16 @@ class ChosenLocationServiceTest {
         val named = runNow { currentPlace(40.65, -73.95, offline) }
         assertEquals("Brooklyn, NY", named.label)
     }
+
+    @Test
+    fun aFixNearTheNamedPlaceKeepsIt() {
+        val named = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
+        // About 1.1 km north: the same place.
+        assertEquals(true, stillAt(named, 40.6601, -73.9496))
+        // About 5.6 km north: named again.
+        assertEquals(false, stillAt(named, 40.7001, -73.9496))
+        // A place with no name yet is always looked up, and so is the first fix.
+        assertEquals(false, stillAt(named.copy(label = null), 40.6501, -73.9496))
+        assertEquals(false, stillAt(null, 40.6501, -73.9496))
+    }
 }

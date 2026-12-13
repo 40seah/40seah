@@ -5,6 +5,7 @@ kotlin = "2.5.0"
 compose-multiplatform = "1.13.0"
 agp = "9.5.3" # keep in step with com.android.settings in settings.gradle.kts
 androidx-activity = "1.13.0"
+androidx-profileinstaller = "1.4.0"
 ktlint-gradle = "15.0.1"
 ktlint-cli = "1.8.0"
 licensee = "1.14.1"
@@ -28,6 +29,7 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 # On-screen text in English, Hebrew and Yiddish, kept in resource files (ui/src/commonMain/composeResources).
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
 kosherkotlin = { module = "io.github.kdroidfilter:kosherkotlin", version.ref = "kosherkotlin" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kosherjava = { module = "com.kosherjava:zmanim", version.ref = "kosherjava" }

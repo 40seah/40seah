@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         model = app.model
-        platform = AndroidPlatform(this) { model.currentPlace = it }
+        platform = AndroidPlatform(this, { model.currentPlace }) { model.currentPlace = it }
         model.platform = platform
 
         // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
