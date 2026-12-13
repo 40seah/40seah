@@ -87,7 +87,7 @@ Helpers to reach for first:
 | Distances, corners and sizes | `Space`, `Corner`, `Sizes` | `ui/.../theme/Tokens.kt` |
 | Lists: a titled card of rows, a row, a tab's page title | `Section`, `SectionTitle`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
 | Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
-| Setting cards: page, Back, choices and toggles (inside a `Section`), steppers, buttons, notes | `CardPage`, `BackButton`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note` | `ui/.../settings/CardParts.kt` |
+| Setting cards: page, Back, choices (in a `ChoiceSection`) and toggles (in a `Section`), a row of chips, steppers, buttons, notes | `CardPage`, `BackButton`, `ChoiceSection`, `ChoiceRow`, `ToggleRow`, `ChipsBlock`, `Stepper`, `MainButton`, `QuietButton`, `Note` | `ui/.../settings/CardParts.kt` |
 | Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
 | A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage`, `SheetHeader` | `ui/.../entry/Sheet.kt` |
 | An auto-save countdown: its ticks, its hint and the save button it fills | `CountdownTicker`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |

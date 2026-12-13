@@ -28,6 +28,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
@@ -103,24 +104,13 @@ fun PastPeriodsCard(
                 periods.forEach { period ->
                     // The date and Remove on one line, Day and Night under them: the Night label is long in every
                     // language, so all four never fit on one line of a phone.
-                    Column(
-                        Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Small, bottom = Space.Small),
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = Sizes.Touch),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                shortDateText(period.date),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = color(p.text),
-                                modifier = Modifier.weight(1f),
-                            )
+                    Column {
+                        RowFrame(Modifier, icon = null, title = shortDateText(period.date), detail = null) {
                             TextButton(onClick = { periods = periods - period }) {
                                 Text(stringResource(Res.string.past_remove), color = color(p.textMuted))
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(Space.Small)) {
+                        ChipsBlock(null) {
                             val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
                             onahs.forEach { (onah, name) ->
                                 FilterChip(
@@ -146,7 +136,7 @@ fun PastPeriodsCard(
         }
         if (asks) {
             // Only the latest needs asking: each earlier one is followed by another period, so it was closed.
-            Section(stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date))) {
+            ChoiceSection(stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date))) {
                 ChoiceRow(stringResource(Res.string.past_went), selected = went == true, onClick = { went = true })
                 ChoiceRow(stringResource(Res.string.past_not_yet), selected = went == false, onClick = { went = false })
             }

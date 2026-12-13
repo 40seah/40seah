@@ -59,6 +59,7 @@ fun AboutChoices(platform: Platform) {
             stringResource(Res.string.about_version),
             value = platform.appVersion,
             onClick = { if (seah < SEAH) seah++ },
+            opens = false,
         )
     }
     Note(stringResource(Res.string.about_license))

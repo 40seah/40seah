@@ -1,12 +1,12 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -34,18 +34,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
 import app.fortyseah.ui.res.decrease
@@ -97,7 +91,7 @@ fun CardPage(
             content = content,
         )
         if (bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(Space.Page)) { bottom() }
+            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottom() }
         }
     }
 }
@@ -143,7 +137,7 @@ fun Note(
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
-        modifier = modifier.padding(horizontal = Space.Tight, vertical = Space.Small),
+        modifier = modifier.padding(horizontal = Space.Large, vertical = Space.Small),
     )
 }
 
@@ -173,20 +167,28 @@ fun ChoiceRow(
     }
 }
 
-/** An on-off setting, in a [Section]; the whole row toggles. */
+/** A [Section] of [ChoiceRow]s, which screen readers announce as one group ("2 of 3"). */
+@Composable
+fun ChoiceSection(
+    title: String? = null,
+    choices: @Composable () -> Unit,
+) = Section(title, Modifier.selectableGroup(), choices)
+
+/** An on-off setting, in a [Section], with an optional muted [note] under it; the whole row toggles. */
 @Composable
 fun ToggleRow(
     label: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     enabled: Boolean = true,
+    note: String? = null,
 ) {
     val p = LocalPalette.current
     RowFrame(
         Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         icon = null,
         title = label,
-        detail = null,
+        detail = note,
         enabled = enabled,
     ) {
         Switch(
@@ -199,6 +201,21 @@ fun ToggleRow(
                     checkedThumbColor = color(p.background),
                 ),
         )
+    }
+}
+
+/** A row of chips in a section, under an optional muted [title], such as how long before a reminder. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ChipsBlock(
+    title: String?,
+    chips: @Composable () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.Small)) {
+        if (title != null) {
+            Text(title, style = MaterialTheme.typography.bodySmall, color = color(LocalPalette.current.textMuted))
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Small)) { chips() }
     }
 }
 
@@ -242,7 +259,7 @@ private fun StepButton(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        modifier = Modifier.size(Sizes.Row).semantics { contentDescription = description },
+        modifier = Modifier.size(Sizes.Touch).semantics { contentDescription = description },
     ) {
         Text(
             sign,

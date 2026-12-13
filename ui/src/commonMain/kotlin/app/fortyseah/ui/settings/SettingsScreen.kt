@@ -408,7 +408,7 @@ private fun autoSaveText(seconds: Int): String =
 @Composable
 fun LanguageChoices(platform: Platform) {
     val current = platform.language
-    Section(null) {
+    ChoiceSection {
         listOf(null, "en", "he", "yi").forEach { tag ->
             ChoiceRow(languageName(tag), selected = current == tag, onClick = { platform.chooseLanguage(tag) })
         }
@@ -419,7 +419,7 @@ fun LanguageChoices(platform: Platform) {
 @Composable
 private fun CustomCard(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
-    Section(null) {
+    ChoiceSection {
         PresetId.entries.forEach { id ->
             ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
         }
@@ -483,7 +483,7 @@ private fun RuleEditor(
         }
 
         is RuleKind.Choice -> {
-            Section(null) {
+            ChoiceSection {
                 kind.options.forEach { option ->
                     ChoiceRow(
                         stringResource(optionLabel(option)),
@@ -496,7 +496,7 @@ private fun RuleEditor(
 
         RuleKind.Twilight -> {
             val t = TwilightValue.parse(value)
-            Section(null) {
+            ChoiceSection {
                 ChoiceRow(
                     stringResource(Res.string.twilight_minutes),
                     selected = !t.degrees,
@@ -533,18 +533,22 @@ private fun KavuaChoices(model: AppModel) {
     if (state.suggestions.isNotEmpty()) {
         Section(stringResource(Res.string.kavua_suggested)) {
             state.suggestions.forEach { pattern ->
-                RowFrame(Modifier, icon = null, title = kavuaText(pattern), detail = null) {
-                    QuietButton(stringResource(Res.string.kavua_accept), {
-                        model.decideKavua(pattern, KavuaChoice.ACCEPTED)
-                    })
-                    QuietButton(stringResource(Res.string.kavua_ignore), {
-                        model.decideKavua(pattern, KavuaChoice.IGNORED)
-                    })
+                // The pattern, with Accept and Ignore on a line of their own under it: they would squeeze the text.
+                Column {
+                    RowFrame(Modifier, icon = null, title = kavuaText(pattern), detail = null)
+                    Row(Modifier.padding(horizontal = Space.Small)) {
+                        QuietButton(stringResource(Res.string.kavua_accept), {
+                            model.decideKavua(pattern, KavuaChoice.ACCEPTED)
+                        })
+                        QuietButton(stringResource(Res.string.kavua_ignore), {
+                            model.decideKavua(pattern, KavuaChoice.IGNORED)
+                        })
+                    }
                 }
             }
         }
     }
-    state.kavuahs.forEach { kavua ->
+    state.kavuahs.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
         val labels =
             listOfNotNull(
@@ -552,7 +556,7 @@ private fun KavuaChoices(model: AppModel) {
                 stringResource(Res.string.kavua_uprooted).takeIf { kavua.uprooted },
             )
         // One card for each veses kavua in effect: what it is, its onah beinonis switch, and Stop.
-        Section(stringResource(Res.string.kavua_in_effect).takeIf { kavua == state.kavuahs.first() }) {
+        Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
             RowFrame(
                 Modifier,
                 icon = null,
@@ -569,6 +573,7 @@ private fun KavuaChoices(model: AppModel) {
             ListRow(
                 stringResource(Res.string.kavua_stop),
                 onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
+                opens = false,
             )
         }
     }
@@ -624,7 +629,7 @@ fun PlaceLookupChoices(
     var result by remember { mutableStateOf<PlaceListResult?>(null) }
     LaunchedEffect(Unit) { hasList = platform.hasPlaceList() }
 
-    Section(null) {
+    ChoiceSection {
         ChoiceRow(
             stringResource(Res.string.lookup_offline),
             selected = lookup == PlaceLookup.OFFLINE,
@@ -701,7 +706,7 @@ fun PlaceLookupChoices(
 private fun AutoSaveChoices(model: AppModel) {
     val current = remember(model.revision) { model.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
-    Section(null) {
+    ChoiceSection {
         AutoSave.CHOICES_SECONDS.forEach { seconds ->
             ChoiceRow(autoSaveText(seconds), current == seconds, onClick = { model.setAutoSaveSeconds(seconds) })
         }
@@ -713,7 +718,7 @@ private fun AutoSaveChoices(model: AppModel) {
 private fun CalendarChoices(model: AppModel) {
     val hebrew = remember(model.revision) { model.hebrewCalendar() }
     val other = remember(model.revision) { model.otherDates() }
-    Section(null) {
+    ChoiceSection {
         ChoiceRow(
             stringResource(Res.string.calendar_civil),
             selected = !hebrew,

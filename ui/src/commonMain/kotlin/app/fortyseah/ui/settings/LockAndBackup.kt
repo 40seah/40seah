@@ -3,7 +3,6 @@ package app.fortyseah.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain
@@ -81,25 +79,33 @@ fun BackupChoices(
     val on = remember(model.revision) { platform.backupOn() }
     Note(stringResource(Res.string.backup_explain))
     val record = remember(model.revision) { platform.backupRecord() }
+    val last = record?.last
     Section(null) {
-        ToggleRow(stringResource(Res.string.backup_on, name), on, {
-            platform.setBackupOn(it)
-            model.placesChanged()
-        })
-        if (record != null) {
-            val last = record.last
-            RowFrame(
-                Modifier,
-                icon = null,
-                title =
-                    if (last != null) {
-                        stringResource(Res.string.backup_last, dateTimeText(last, TimeZone.currentSystemDefault()))
-                    } else {
+        ToggleRow(
+            stringResource(Res.string.backup_on, name),
+            on,
+            {
+                platform.setBackupOn(it)
+                model.placesChanged()
+            },
+            note =
+                when {
+                    record == null -> {
+                        null
+                    }
+
+                    last != null -> {
+                        stringResource(
+                            Res.string.backup_last,
+                            dateTimeText(last, TimeZone.currentSystemDefault()),
+                        )
+                    }
+
+                    else -> {
                         stringResource(Res.string.backup_not_yet)
-                    },
-                detail = null,
-            )
-        }
+                    }
+                },
+        )
     }
     if (record?.overdue(model.now()) == true) Note(stringResource(Res.string.backup_overdue))
 }
