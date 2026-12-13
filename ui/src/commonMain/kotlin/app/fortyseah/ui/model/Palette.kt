@@ -15,7 +15,10 @@ data class Palette(
     val surfaceMuted: Int,
     val border: Int,
     val text: Int,
+    /** Secondary text. Dark enough to read on the page and on every calendar tint. */
     val textMuted: Int,
+    /** Text of a control that cannot be used now. A color of its own, never [textMuted] made see-through. */
+    val textDisabled: Int,
     /** Filled button colors, by entry type. */
     val sighting: Int,
     val hefsek: Int,
@@ -34,7 +37,10 @@ data class Palette(
     val onahRing: Int,
     val permittedRing: Int,
     val permittedTrack: Int,
-    /** Calendar tints: light shades of the entry color that began each stretch, and violet-gray for an onah. */
+    /**
+     * Calendar tints: light shades of the entry color that began each stretch, and violet-gray for an onah. Each
+     * stands off the page by at least [TINT_CONTRAST].
+     */
     val niddahTint: Int,
     val sevenDaysTint: Int,
     val onahTint: Int,
@@ -68,7 +74,13 @@ data class Palette(
             Tone.PERMITTED -> permittedRing to permittedTrack
         }
 
+    /** The calendar's three tints. */
+    val tints: List<Int> get() = listOf(niddahTint, sevenDaysTint, onahTint)
+
     companion object {
+        /** The least contrast between a calendar tint and the page, so a tint shows in daylight. */
+        const val TINT_CONTRAST = 1.3
+
         val LIGHT =
             Palette(
                 background = 0xF7F5F2,
@@ -76,7 +88,8 @@ data class Palette(
                 surfaceMuted = 0xECE9E4,
                 border = 0xE2DED8,
                 text = 0x1F1D24,
-                textMuted = 0x6B6872,
+                textMuted = 0x55525C,
+                textDisabled = 0x85818B,
                 sighting = 0xB23A48,
                 hefsek = 0xC98A1B,
                 mikvah = 0x2F6FB3,
@@ -93,8 +106,8 @@ data class Palette(
                 permittedRing = 0x3E8E6A,
                 permittedTrack = 0xCFE5DA,
                 niddahTint = 0xEBC4C9,
-                sevenDaysTint = 0xF6E7C8,
-                onahTint = 0xE6E3EE,
+                sevenDaysTint = 0xF0D699,
+                onahTint = 0xDAD5E8,
                 snackbar = 0x1F1D24,
                 onSnackbar = 0xFFFFFF,
                 snackbarAction = 0x9FD6D6,
@@ -108,6 +121,7 @@ data class Palette(
                 border = 0x34313A,
                 text = 0xECE9F0,
                 textMuted = 0xA7A3AE,
+                textDisabled = 0x77737F,
                 sighting = 0x9E3542,
                 hefsek = 0xB07A18,
                 mikvah = 0x2B629E,

@@ -183,14 +183,17 @@
         <item>November</item>
         <item>December</item>
     </string-array>
-    <string-array name="weekdays_narrow">
-        <item>M</item>
-        <item>T</item>
-        <item>W</item>
-        <item>T</item>
-        <item>F</item>
-        <item>S</item>
-        <item>S</item>
+    <string name="calendar_key_niddah">Niddah</string>
+    <string name="calendar_key_seven_days">Seven days</string>
+    <string name="calendar_key_onah">Onah</string>
+    <string-array name="weekdays_calendar">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
     </string-array>
 
     <!-- Zmanim tab -->
@@ -433,7 +436,7 @@
         <item>Vayigash</item>
         <item>Vayechi</item>
         <item>Shemos</item>
-        <item>Va\'eira</item>
+        <item>Va'eira</item>
         <item>Bo</item>
         <item>Beshalach</item>
         <item>Yisro</item>
@@ -455,7 +458,7 @@
         <item>Bechukosai</item>
         <item>Bamidbar</item>
         <item>Nasso</item>
-        <item>Beha\'alosecha</item>
+        <item>Beha'alosecha</item>
         <item>Shelach</item>
         <item>Korach</item>
         <item>Chukas</item>
@@ -464,9 +467,9 @@
         <item>Matos</item>
         <item>Masei</item>
         <item>Devarim</item>
-        <item>Va\'eschanan</item>
+        <item>Va'eschanan</item>
         <item>Eikev</item>
-        <item>Re\'eh</item>
+        <item>Re'eh</item>
         <item>Shoftim</item>
         <item>Ki Seitzei</item>
         <item>Ki Savo</item>
@@ -488,7 +491,7 @@
     <string name="rule_time_day_onah_ends">The day onah ends at</string>
     <string name="rule_time_night_onah_ends">The night onah ends at</string>
     <string name="rule_time_twelve_hour_onah">An onah is at least twelve hours (Aviasaf)</string>
-    <string name="rule_separation_mikvah_night_on_fast">Mikvah night on Yom Kippur or Tisha B\'Av</string>
+    <string name="rule_separation_mikvah_night_on_fast">Mikvah night on Yom Kippur or Tisha B'Av</string>
     <string name="rule_vestos_onah_beinonis_day_30">Day 30</string>
     <string name="rule_vestos_onah_beinonis_on_date">The same Hebrew date next month (Shach)</string>
     <string name="rule_vestos_onah_beinonis_day_31_span">Day 31 keeps</string>

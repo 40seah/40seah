@@ -172,7 +172,10 @@
         <item>נובמבר</item>
         <item>דצמבר</item>
     </string-array>
-    <string-array name="weekdays_narrow">
+    <string name="calendar_key_niddah">נידה</string>
+    <string name="calendar_key_seven_days">שבעת הימים</string>
+    <string name="calendar_key_onah">עונה</string>
+    <string-array name="weekdays_calendar">
         <item>ב</item>
         <item>ג</item>
         <item>ד</item>

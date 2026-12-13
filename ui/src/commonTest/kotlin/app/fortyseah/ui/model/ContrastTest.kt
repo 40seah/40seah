@@ -24,9 +24,16 @@ class ContrastTest {
         assertContrast("$theme muted text", p.textMuted, p.background, 4.5)
         assertContrast("$theme muted text on surface", p.textMuted, p.surface, 4.5)
         Action.entries.forEach { assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5) }
-        listOf(p.niddahTint, p.sevenDaysTint, p.onahTint).forEach {
-            assertContrast("$theme day number on tint #${it.toString(16)}", p.text, it, 4.5)
+        p.tints.forEach {
+            val tint = "tint #${it.toString(16)}"
+            assertContrast("$theme day number on $tint", p.text, it, 4.5)
+            // The small second date and the parsha sit on the tints in the muted color.
+            assertContrast("$theme muted text on $tint", p.textMuted, it, 4.5)
+            assertContrast("$theme $tint against the page", it, p.background, Palette.TINT_CONTRAST)
         }
+        // A control that is off still has to be found (WCAG 1.4.11 asks 3:1 of what is needed to see a control).
+        assertContrast("$theme disabled text", p.textDisabled, p.background, 3.0)
+        assertContrast("$theme disabled text on surface", p.textDisabled, p.surface, 3.0)
         assertContrast("$theme Undo bar", p.onSnackbar, p.snackbar, 4.5)
         assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
         // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).

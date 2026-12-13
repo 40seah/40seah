@@ -171,7 +171,10 @@
         <item>נאוועמבער</item>
         <item>דעצעמבער</item>
     </string-array>
-    <string-array name="weekdays_narrow">
+    <string name="calendar_key_niddah">נדה</string>
+    <string name="calendar_key_seven_days">די זיבן טעג</string>
+    <string name="calendar_key_onah">עונה</string>
+    <string-array name="weekdays_calendar">
         <item>ב</item>
         <item>ג</item>
         <item>ד</item>
