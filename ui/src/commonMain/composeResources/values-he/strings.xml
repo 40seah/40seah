@@ -19,6 +19,12 @@
     <string name="open_shailah">רישום תשובה לשאלה</string>
 
     <string name="status_permitted">מותרת</string>
+    <plurals name="status_permitted_for">
+        <item quantity="one">עוד יום אחד</item>
+        <item quantity="two">עוד יומיים</item>
+        <item quantity="other">עוד %1$s ימים</item>
+    </plurals>
+    <string name="status_separated">אסורה</string>
     <string name="status_separated_day">נידה · יום %1$s</string>
     <string name="status_earliest_hefsek">הפסק טהרה החל מ־%1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היום</string>
@@ -34,11 +40,7 @@
     <string name="status_onah_times_reason">%1$s עד %2$s · %3$s</string>
     <string name="status_next_onah_tonight">עונה הלילה · מ־%1$s</string>
     <string name="status_next_onah_today">עונה היום · מ־%1$s</string>
-    <plurals name="status_next_onah_in">
-        <item quantity="one">העונה הבאה מחר · %2$s</item>
-        <item quantity="two">העונה הבאה בעוד יומיים · %2$s</item>
-        <item quantity="other">העונה הבאה בעוד %1$s ימים · %2$s</item>
-    </plurals>
+    <string name="status_next_onah">העונה הבאה · %1$s</string>
     <string name="onah_when_night">%1$s בלילה</string>
     <string name="onah_when_day">%1$s ביום</string>
     <string name="status_shailah_pending">שאלה ממתינה לתשובה</string>

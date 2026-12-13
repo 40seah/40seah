@@ -47,13 +47,12 @@ import app.fortyseah.ui.res.status_hefsek_today
 import app.fortyseah.ui.res.status_kavua_suggested
 import app.fortyseah.ui.res.status_mikvah_night
 import app.fortyseah.ui.res.status_mikvah_tonight
-import app.fortyseah.ui.res.status_next_onah_in
+import app.fortyseah.ui.res.status_next_onah
 import app.fortyseah.ui.res.status_next_onah_today
 import app.fortyseah.ui.res.status_next_onah_tonight
 import app.fortyseah.ui.res.status_night_onah
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.status_onah_times_reason
-import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_predictions_paused
 import app.fortyseah.ui.res.status_separated_day
 import app.fortyseah.ui.res.status_shailah_pending
@@ -74,7 +73,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -182,10 +180,6 @@ fun statusText(
     tz: TimeZone,
 ): String =
     when (line) {
-        StatusLine.Permitted -> {
-            stringResource(Res.string.status_permitted)
-        }
-
         is StatusLine.Separated -> {
             stringResource(Res.string.status_separated_day, line.day.toString())
         }
@@ -245,14 +239,14 @@ fun statusText(
             )
         }
 
-        is StatusLine.NextOnahIn -> {
+        is StatusLine.NextOnah -> {
             val weekday = weekdayText(line.date.dayOfWeek)
             val whenText =
                 stringResource(
                     if (line.onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day,
                     weekday,
                 )
-            pluralStringResource(Res.plurals.status_next_onah_in, line.days, line.days.toString(), whenText)
+            stringResource(Res.string.status_next_onah, whenText)
         }
 
         StatusLine.ShailahPending -> {

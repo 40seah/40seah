@@ -19,6 +19,11 @@
     <string name="open_shailah">פארשרייבן דעם תשובה אויף דער שאלה</string>
 
     <string name="status_permitted">מותר</string>
+    <plurals name="status_permitted_for">
+        <item quantity="one">נאך איין טאג</item>
+        <item quantity="other">נאך %1$s טעג</item>
+    </plurals>
+    <string name="status_separated">אסור</string>
     <string name="status_separated_day">נדה · טאג %1$s</string>
     <string name="status_earliest_hefsek">הפסק טהרה פון %1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היינט</string>
@@ -34,10 +39,7 @@
     <string name="status_onah_times_reason">%1$s ביז %2$s · %3$s</string>
     <string name="status_next_onah_tonight">עונה היינט ביינאכט · פון %1$s</string>
     <string name="status_next_onah_today">עונה היינט · פון %1$s</string>
-    <plurals name="status_next_onah_in">
-        <item quantity="one">קומענדיגע עונה מארגן · %2$s</item>
-        <item quantity="other">קומענדיגע עונה אין %1$s טעג · %2$s</item>
-    </plurals>
+    <string name="status_next_onah">קומענדיגע עונה · %1$s</string>
     <string name="onah_when_night">%1$s ביינאכט</string>
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה ווארט אויף א תשובה</string>

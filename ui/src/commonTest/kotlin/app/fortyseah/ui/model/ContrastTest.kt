@@ -38,8 +38,14 @@ class ContrastTest {
         assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
         // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).
         listOf(Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.PERMITTED).forEach { tone ->
-            val (ring, track) = p.ring(tone)
-            assertContrast("$theme $tone ring against its track", ring, track, 2.0)
+            val c = p.tone(tone)
+            assertContrast("$theme $tone ring against its track", c.ring, c.track, 2.0)
+        }
+        Tone.entries.forEach { tone ->
+            val c = p.tone(tone)
+            assertContrast("$theme $tone status word", c.text, p.background, 4.5)
+            // The word sits above the glow's faded edge; it must read on the glow at full strength too.
+            c.glow?.let { assertContrast("$theme $tone status word on its glow", c.text, it, 3.0) }
         }
     }
 

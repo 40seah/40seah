@@ -26,7 +26,12 @@
 
     <!-- Today: status lines -->
     <string name="status_permitted">Permitted</string>
-    <string name="status_separated_day">Separated · day %1$s</string>
+    <plurals name="status_permitted_for">
+        <item quantity="one">for %1$s more day</item>
+        <item quantity="other">for %1$s more days</item>
+    </plurals>
+    <string name="status_separated">Separated</string>
+    <string name="status_separated_day">Niddah · day %1$s</string>
     <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
     <string name="status_hefsek_today">Hefsek today</string>
     <string name="status_hefsek_by">By %1$s</string>
@@ -41,10 +46,7 @@
     <string name="status_onah_times_reason">%1$s to %2$s · %3$s</string>
     <string name="status_next_onah_tonight">Onah tonight · from %1$s</string>
     <string name="status_next_onah_today">Onah today · from %1$s</string>
-    <plurals name="status_next_onah_in">
-        <item quantity="one">Next onah in %1$s day · %2$s</item>
-        <item quantity="other">Next onah in %1$s days · %2$s</item>
-    </plurals>
+    <string name="status_next_onah">Next onah · %1$s</string>
     <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah waiting for an answer</string>

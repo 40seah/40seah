@@ -60,7 +60,8 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.SIGHTING,
                     Ring.Countdown(3f / 14f),
-                    listOf(StatusLine.Permitted, StatusLine.NextOnahIn(3, Onah.NIGHT, LocalDate(2026, 12, 24))),
+                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24))),
+                    permittedDays = 3,
                 ),
             "2-onah" to
                 TodayView(

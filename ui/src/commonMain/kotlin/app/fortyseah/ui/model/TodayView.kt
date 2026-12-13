@@ -56,6 +56,15 @@ sealed interface Ring {
     ) : Ring
 }
 
+/** The status the ring shows. Permitted is the only tone that is not separated. */
+val Ring.tone: Tone
+    get() =
+        when (this) {
+            is Ring.Segments -> tone
+            is Ring.Solid -> tone
+            is Ring.Countdown -> Tone.PERMITTED
+        }
+
 /** Which rule an onah comes from, for the short reason on the Today screen. */
 enum class OnahReason {
     ONAH_BEINONIS,
@@ -65,10 +74,11 @@ enum class OnahReason {
     OR_ZARUA,
 }
 
-/** One line of status under the button. The screen turns each into text in the user's language. */
+/**
+ * One line of status under the button. The screen turns each into text in the user's language. Whether she is
+ * permitted or separated is not a line: the status word above the button says it, from [Ring.tone].
+ */
 sealed interface StatusLine {
-    data object Permitted : StatusLine
-
     /** Separated, Hebrew day [day] of the niddah days. */
     data class Separated(
         val day: Int,
@@ -120,9 +130,8 @@ sealed interface StatusLine {
         val start: Instant,
     ) : StatusLine
 
-    /** The next onah begins in [days] days, on the evening or day of [date]. */
-    data class NextOnahIn(
-        val days: Int,
+    /** The next onah begins on the evening or day of [date], a day or more from now. */
+    data class NextOnah(
         val onah: Onah,
         val date: LocalDate,
     ) : StatusLine
@@ -145,7 +154,12 @@ data class TodayView(
     val ring: Ring,
     /** At most two lines. */
     val lines: List<StatusLine>,
-)
+    /** Days left until the next onah, under the word "Permitted"; null when separated or none is due. */
+    val permittedDays: Int? = null,
+) {
+    /** The status word and the glow behind the button: permitted, or separated in the color of why. */
+    val tone: Tone get() = ring.tone
+}
 
 /**
  * Turns the engine's [status] at [now] at [place] into the Today screen: the button's action, the ring and up to
@@ -170,6 +184,7 @@ fun todayView(
         }
 
     var ring: Ring
+    var permittedDays: Int? = null
     val lines = mutableListOf<StatusLine>()
     when (status.kind) {
         PeriodKind.NIDDAH -> {
@@ -214,29 +229,27 @@ fun todayView(
 
                 status.vestosPaused || next == null -> {
                     ring = Ring.Countdown(1f)
-                    lines += StatusLine.Permitted
                     if (status.vestosPaused) lines += StatusLine.PredictionsPaused
                 }
 
                 else -> {
                     val from = listOfNotNull(status.period.start, lastOnahEnd).max()
                     ring = Ring.Countdown(fractionRemaining(from, next.start, now))
-                    lines += StatusLine.Permitted
                     val startDate = next.start.toLocalDateTime(tz).date
                     val days = today.daysUntil(startDate)
-                    lines +=
-                        if (days <= 0) {
-                            StatusLine.NextOnahToday(next.slot.onah, next.start)
-                        } else {
-                            StatusLine.NextOnahIn(days, next.slot.onah, startDate)
-                        }
+                    if (days <= 0) {
+                        lines += StatusLine.NextOnahToday(next.slot.onah, next.start)
+                    } else {
+                        permittedDays = days
+                        lines += StatusLine.NextOnah(next.slot.onah, startDate)
+                    }
                 }
             }
         }
     }
 
     if (status.kind == PeriodKind.PERMITTED && status.kavuaSuggestions.isNotEmpty()) {
-        // Her answer is needed before the onahs can be right; it takes the place of the detail line.
+        // Her answer is needed before the onahs can be right; it goes second, in place of any detail line.
         while (lines.size > 1) lines.removeAt(lines.lastIndex)
         lines += StatusLine.KavuaSuggested
     }
@@ -245,7 +258,7 @@ fun todayView(
         while (lines.size > 1) lines.removeAt(lines.lastIndex)
         lines += StatusLine.ShailahPending
     }
-    return TodayView(action, ring, lines.take(MAX_LINES))
+    return TodayView(action, ring, lines.take(MAX_LINES), permittedDays)
 }
 
 /** "Mikvah tonight" with its time on the day of mikvah [night]; before that, [otherwise] and when the night is. */

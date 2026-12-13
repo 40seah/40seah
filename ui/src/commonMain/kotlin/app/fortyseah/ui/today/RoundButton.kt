@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.ringArcs
+import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 
@@ -111,13 +111,7 @@ fun StatusRing(
     modifier: Modifier = Modifier,
 ) {
     val p = LocalPalette.current
-    val tone =
-        when (ring) {
-            is Ring.Segments -> ring.tone
-            is Ring.Solid -> ring.tone
-            is Ring.Countdown -> Tone.PERMITTED
-        }
-    val (full, track) = p.ring(tone)
+    val colors = p.tone(ring.tone)
     val arcs = ringArcs(ring, rtl)
     Canvas(modifier) {
         val stroke = RING_WIDTH.toPx()
@@ -126,7 +120,7 @@ fun StatusRing(
         val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
         arcs.forEach { arc ->
             drawArc(
-                color = color(if (arc.filled) full else track),
+                color = color(if (arc.filled) colors.ring else colors.track),
                 startAngle = arc.startAngle,
                 sweepAngle = arc.sweepAngle,
                 useCenter = false,
