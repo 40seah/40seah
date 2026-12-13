@@ -31,8 +31,7 @@ Taking that inventory turned up test fixtures written more than once:
   - a shared folder gains a file with no heading.
 - **Shared test fixtures** (`TestPlaces`, `TestClock`) live once, in `test-fixtures/kotlin`. Each module's
   `commonTest` compiles that folder in, with no module or publishing of its own, so nothing in it can ship.
-- **DesignRulesTest** no longer has a list of screens still to move: every screen is on the shared pieces. The day
-  square's tinted bands are a drawing, like the round button's ring, and are exempt by name.
+- **DesignRulesTest** no longer has a list of screens still to move: every screen is on the shared pieces.
 
 ## Consequences
 

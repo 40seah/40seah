@@ -14,7 +14,7 @@ import app.fortyseah.ui.res.zman_sunset
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
-/** The times the Zmanim tab can show, each with its name. */
+/** The times the Zmanim tab can show, in the order they happen, each with its name. */
 enum class Zman(
     val title: StringResource,
 ) {
@@ -49,19 +49,22 @@ fun zmanimRows(
     val candles = !today.isRestDay && tomorrow.isRestDay
     val havdalah = today.isRestDay && !tomorrow.isRestDay
     return buildList {
-        if (full) add(ZmanRow(Zman.DAWN, times.dawn))
-        add(ZmanRow(Zman.SUNRISE, times.sunrise))
-        if (full) add(ZmanRow(Zman.MIDDAY, times.midday))
+        addAll(keyRows(times.sunrise, times.sunset, times.nightfall))
+        if (full) addAll(listOf(ZmanRow(Zman.DAWN, times.dawn), ZmanRow(Zman.MIDDAY, times.midday)))
         if (candles) add(ZmanRow(Zman.CANDLE_LIGHTING, times.candleLighting))
-        add(ZmanRow(Zman.SUNSET, times.sunset))
-        add(ZmanRow(Zman.NIGHTFALL, times.nightfall))
         if (havdalah) add(ZmanRow(Zman.HAVDALAH, times.havdalah))
-    }
+    }.sortedBy { it.zman }
 }
 
 /** Sunrise, sunset and nightfall, the times on a day's card. */
-fun DayBoundaries.keyRows(): List<ZmanRow> =
-    listOf(ZmanRow(Zman.SUNRISE, sunrise), ZmanRow(Zman.SUNSET, sunset), ZmanRow(Zman.NIGHTFALL, nightfall))
+fun DayBoundaries.keyRows(): List<ZmanRow> = keyRows(sunrise, sunset, nightfall)
+
+/** The times every list shows. */
+private fun keyRows(
+    sunrise: Instant?,
+    sunset: Instant?,
+    nightfall: Instant?,
+) = listOf(ZmanRow(Zman.SUNRISE, sunrise), ZmanRow(Zman.SUNSET, sunset), ZmanRow(Zman.NIGHTFALL, nightfall))
 
 /** The first row still to come at [now], for the gentle highlight; null when the day is over. */
 fun nextZman(

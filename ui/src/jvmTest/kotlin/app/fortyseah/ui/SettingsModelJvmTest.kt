@@ -1,6 +1,5 @@
 package app.fortyseah.ui
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HefsekDeadline
@@ -9,6 +8,7 @@ import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
@@ -22,7 +22,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class SettingsModelJvmTest {
-    private val jerusalem = Place(31.7683, 35.2137, "Asia/Jerusalem", 754.0, "Jerusalem")
     private val now = Instant.parse("2026-12-09T17:00:00Z")
     private val clock = TestClock(now)
     private val store = testStore(clock)

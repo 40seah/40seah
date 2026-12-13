@@ -22,8 +22,9 @@ import kotlin.time.Instant
 
 class AppModelTest {
     // The store's own clock stays put; the model's is moved with `now`.
-    private val store = testStore(TestClock(Instant.parse("2026-11-29T15:00:00Z")))
-    private val clock = TestClock(Instant.parse("2026-11-29T15:00:00Z"))
+    private val start = Instant.parse("2026-11-29T15:00:00Z")
+    private val store = testStore(TestClock(start))
+    private val clock = TestClock(start)
     private var now: Instant by clock::time
     private val platform =
         object : Platform {

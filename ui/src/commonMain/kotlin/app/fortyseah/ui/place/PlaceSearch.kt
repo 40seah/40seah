@@ -64,14 +64,19 @@ fun PlaceSearch(
     Column(modifier.fillMaxWidth()) {
         if (currentPlace != null || canRequestLocation) {
             RowsCard {
-                PlaceRow(stringResource(Res.string.place_use_current), currentPlace?.let { placeName(it) }) {
-                    if (currentPlace != null) {
-                        onPick(currentPlace)
-                    } else {
-                        asked = true
-                        onRequestLocation()
-                    }
-                }
+                ListRow(
+                    stringResource(Res.string.place_use_current),
+                    detail = currentPlace?.let { placeName(it) },
+                    opens = false,
+                    onClick = {
+                        if (currentPlace != null) {
+                            onPick(currentPlace)
+                        } else {
+                            asked = true
+                            onRequestLocation()
+                        }
+                    },
+                )
             }
         }
         if (available) {
@@ -79,21 +84,22 @@ fun PlaceSearch(
             val found = results
             if (found != null && found.isEmpty()) Note(stringResource(Res.string.place_search_none))
             if (!found.isNullOrEmpty()) {
-                RowsCard { found.forEach { PlaceRow(placeName(it.place), it.detail) { onPick(it.place) } } }
+                RowsCard {
+                    found.forEach {
+                        ListRow(
+                            placeName(it.place),
+                            detail = it.detail,
+                            opens = false,
+                            onClick = { onPick(it.place) },
+                        )
+                    }
+                }
             }
         } else {
             Note(stringResource(Res.string.place_search_unavailable))
         }
     }
 }
-
-/** A place to pick: its name and, under it, where it is. */
-@Composable
-private fun PlaceRow(
-    title: String,
-    detail: String?,
-    onClick: () -> Unit,
-) = ListRow(title, detail = detail, onClick = onClick, opens = false)
 
 /** A place's name, or "Current location" while its name is not known yet. */
 @Composable

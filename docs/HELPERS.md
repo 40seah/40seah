@@ -10,10 +10,11 @@ This is the project's hard rule (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no 
 **Keeping this list current is part of every change.** A pull request that adds, renames or removes a shared helper
 updates this file in the same pull request. `HelpersDocTest` checks it:
 
-- A heading names a file, from the repository root. Under a full heading, every declaration in that file that is not
-  private must be listed.
-- A heading marked _(selected)_ lists only the shared helpers of a larger file. Each one it names must still exist
-  in that file.
+- A heading names a file, from the repository root. Each bullet names its helpers in backticks before its colon.
+- Under a full heading, every declaration of the file that is not private must be named, and so must the members
+  of its objects (such as each value of `Space`).
+- A heading marked _(selected)_ lists only the shared helpers of a larger file. Each name must still be declared in
+  that file.
 - Every file in `ui/.../parts`, `ui/.../theme` and `ui/.../text` must have a full heading here.
 
 `ui/...` below is short for `ui/src/commonMain/kotlin/app/fortyseah/ui`.
@@ -25,19 +26,28 @@ card (`DesignRulesTest`). A value or piece that is missing is added here, once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Tokens.kt`
 
-- `Space`: every gap, margin and padding. `Tight` 4, `Small` 8, `Medium` 12, `Large` 16 (a row's side padding),
-  `Page` 20 (a page's margin), `Section` 24 (between sections), `End` 32 (the foot of a scrolling page),
-  `EmptyList` (where an empty list's line sits).
-- `Corner`: rounding. `Tiny` (a key's swatch), `Small` (icon tiles, chips), `Card` (a section's card), `Sheet` (the
-  calendar's month sheet).
+- `Space`: every gap, margin and padding.
+  - `Tight` (4), `Small` (8), `Medium` (12): within and between small things.
+  - `Large` (16): a row's side padding.
+  - `Page` (20): a page's margin.
+  - `Section` (24): between sections.
+  - `End` (32): the foot of a scrolling page.
+  - `EmptyList`: where an empty list's one line sits.
+- `Corner`: rounding.
+  - `Tiny`, `Small`: a key's swatch; icon tiles and chips.
+  - `Card`, `Sheet`: a section's card; the calendar's month sheet.
 - `PillShape`: fully rounded ends, for chips and one-line buttons.
 - `Sizes`: fixed sizes of the shared pieces.
-  - `Touch` (the least tappable size), `Row`, `Button`.
-  - `Icon`, `ToolbarIcon`, `InlineIcon` (beside a line of text), `IconTile`.
-  - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark` (Today's check).
-  - `Dot`, `Outline`, `Line` (a hairline), `Mark` (today's ring on the calendar).
-  - `SwipeToMove`, `SwipeToAnswer`, `RowValue`.
-  - The calendar's `QuickStrip`, `Handle`, `DayMark`, `WeekRow` and `Swatch`.
+  - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
+  - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
+    and the tile behind a row's icon.
+  - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
+    Today's check.
+  - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
+  - `SwipeToMove`, `SwipeToAnswer`, `RowValue`: how far a swipe goes before it acts, and the most a row's value
+    takes.
+  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
+    calendar's strip, handle, stacked sheets, day squares and key.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Theme.kt`
 
@@ -96,8 +106,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `Chip`: the one chip. It can be one of a few choices, or a small button. It can be outlined or filled, with an
   optional dot and its own tint.
-- `ChipsBlock`: chips side by side in a card, wrapping, under an optional muted title, as one set of choices for
-  screen readers.
+- `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title.
+  With `choices` they are one set of choices for screen readers.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Notes.kt`
 
@@ -168,7 +178,7 @@ hand.
   - `onahName`: "Night onah" or "Day onah".
   - `kavuaText`: a kavua pattern in words.
   - `statusText`: one status line.
-- Direction: `isRtl` says whether a language is written right to left. On a screen, use `layoutIsRtl`.
+- `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt`
 
@@ -198,32 +208,32 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
-- `CardKind`: every setting card, with its `title` and `icon`.
+- `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
-- `EntryDraft`: an entry being made. Its `placeOr` and `zone` give its place or time zone, else the current one.
+- `EntryDraft`, `placeOr`, `zone`: an entry being made, and its place or time zone, else the current one.
 - `flag`, `setFlag`: an on/off setting kept per phone.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
-- `Tab`: the four tabs, each with its `label` and `icon`.
+- `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 
-- `ReminderKind`: each kind of reminder. It carries its stored keys, its default lead time, and its switch and lead
-  titles.
-- `NotificationPrefs`: which kinds are on and how long before (`on`, `lead`, `turned`, `withLead`).
+- `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
+  and its switch and lead titles.
+- `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarGrid.kt` _(selected)_
 
-- `Tint`: the calendar's tints, in the order they happen. Each has its `keyName` and its color in a palette
-  (`rgb`).
+- `Tint`, `keyName`, `rgb`: the calendar's tints, in the order they happen, each with its name in the key and
+  its color in a palette.
 - `bandEnds`: where a tint's band is rounded in a week.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ZmanimList.kt` _(selected)_
 
-- `Zman`: the times the app names, each with its `title`.
+- `Zman`, `title`: the times the app names, in the order they happen, each with its name.
 - `zmanimRows`: the Zmanim tab's rows for a day.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
@@ -236,7 +246,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 
-- `Action`: the button's actions, each with the entry `type` it records.
+- `Action`, `type`: the button's actions, each with the entry type it records.
 - `Ring`, `tone`: the status a ring shows.
 - `day`: the day a status line names, for opening it in the calendar.
 
@@ -311,6 +321,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src/javaMain` source set.
 
+### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
+
+- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`). Tests on the JVM
+  open `":memory:"`.
+
 ### `location/src/androidMain/kotlin/app/fortyseah/location/Streams.kt`
 
 - `readAtMost`: reads a stream with a size limit.
@@ -323,7 +338,8 @@ Fixtures are synthetic and say so. Never commit a real history.
 
 This file is shared by every module's tests. Each module compiles it into its own `commonTest`.
 
-- `TestPlaces`: places used across the tests.
+- `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`: places used across the
+  tests.
 - `TestClock`: a clock the test moves by hand.
 
 ### `engine/src/commonTest/kotlin/app/fortyseah/engine/rules/History.kt`
@@ -339,20 +355,30 @@ This file is shared by every module's tests. Each module compiles it into its ow
 - `scaledBudget`: a budget scaled to this machine.
 - `measureCpuTime`, `machineScale`, `referenceWorkload`: what these two are built on.
 
+### `engine/src/commonTest/kotlin/app/fortyseah/engine/place/SamplePlaces.kt`
+
+- `SamplePlaces`, `cities`, `zips`, `countries`, `admin1`, `bytes`, `index`: a small city list in the real file
+  format, for the place tests.
+- `runNow`: runs a suspend function that never really suspends.
+
+### `engine/src/commonTest/kotlin/app/fortyseah/engine/Thorough.kt`
+
+- `thorough`: whether the long loops run in full (on the JVM) or trimmed (on the iPhone simulator).
+
 ### `data/src/commonTest/kotlin/app/fortyseah/data/Fixtures.kt`
 
-- `freshStore`: an empty database, on each platform's `emptyDriver`.
+- `freshStore`, `emptyDriver`: an empty database, on each platform's driver.
 - `at`: an instant from text.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `testStore`: an in-memory database.
-- `ScreenshotTests`: drawing off screen, with `themed`, `lightAndDark` and `inLanguage`. Each test starts in
-  English.
+- `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
+  a language. Each test starts in English.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `addSampleSeparation`: the sample history.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
-- `SourceScan`: reads the project's own sources, for the tests that check how code is written (`DesignRulesTest`,
+- `SourceScan`, `kotlinFiles`, `code`: reads the project's own sources, for the tests that check how code is written (`DesignRulesTest`,
   `UnusedImportsTest`, `HelpersDocTest`).

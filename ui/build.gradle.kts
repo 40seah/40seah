@@ -35,12 +35,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
-        commonTest {
-            // The fixtures every module's tests share (TestPlaces, TestClock), compiled into each one's tests.
-            kotlin.srcDir(rootProject.file("test-fixtures/kotlin"))
-            dependencies {
-                implementation(libs.kotlin.test)
-            }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
             // Skia's native library for this machine, so screenshot tests can draw off screen.

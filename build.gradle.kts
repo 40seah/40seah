@@ -24,6 +24,16 @@ allprojects {
     }
 }
 
+// The fixtures every module's tests share (TestPlaces, TestClock) are written once and compiled into each Kotlin
+// Multiplatform module's tests (ADR 0024).
+subprojects {
+    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+        configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+            sourceSets.named("commonTest") { kotlin.srcDir(rootProject.file("test-fixtures/kotlin")) }
+        }
+    }
+}
+
 // The check to run before every push (the pre-push hook in .githooks runs it): style and every test that runs on
 // the JVM. With a warm Gradle daemon it takes seconds, and only for the modules that changed. CI adds the slower
 // checks: Android lint, the license check, the app builds and the iOS tests.

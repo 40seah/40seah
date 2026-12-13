@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -30,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.hebrewNumeral
@@ -77,7 +74,7 @@ internal fun DaySquare(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             fun x(f: Float) = if (rtl) size.width * (1 - f) else size.width * f
-            val inset = BAND_INSET.toPx()
+            val inset = Sizes.BandInset.toPx()
             val round = CornerRadius(Corner.Small.toPx())
             cell.shades.forEach { shade ->
                 val ends = bandEnds(cell.shades, shade, weekStart, weekEnd)
@@ -96,7 +93,7 @@ internal fun DaySquare(
                 val a = x(span.start)
                 val b = x(span.endInclusive)
                 clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) {
-                    val step = HATCH_STEP.toPx()
+                    val step = Sizes.Hatch.toPx()
                     var i = -size.height
                     while (i < size.width) {
                         drawLine(
@@ -182,9 +179,3 @@ internal fun DaySquare(
  * calendars show it. Beside a civil date in digits, letters cannot be taken for the other calendar's number.
  */
 private fun hebrewDayText(day: Int): String = if (day <= 0) "" else hebrewNumeral(day).filter { it != '׳' && it != '״' }
-
-/** How far the tints stop short of a square's top and bottom, so the weeks read as rows. */
-private val BAND_INSET = 3.dp
-
-/** The hatch over a pending shailah: the gap between its lines. */
-private val HATCH_STEP = 6.dp

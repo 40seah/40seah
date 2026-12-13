@@ -7,8 +7,7 @@
 > move both onto it. **Read [docs/HELPERS.md](docs/HELPERS.md), the list of every shared helper, before writing any
 > code.** `UnusedImportsTest`, `DesignRulesTest` and `HelpersDocTest` check part of this; reviewers check the rest.
 
-Before writing any code, read [docs/HELPERS.md](docs/HELPERS.md) (every shared helper) and
-[CONTRIBUTING.md](CONTRIBUTING.md); everything there applies to you. The points agents most often miss:
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
 
 ## Keep it DRY
 

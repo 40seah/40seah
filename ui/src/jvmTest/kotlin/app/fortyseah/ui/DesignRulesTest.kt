@@ -19,7 +19,6 @@ class DesignRulesTest {
     /** Drawings, whose numbers are their geometry, not the layout's. */
     private val drawings =
         setOf(
-            "calendar/DaySquare.kt", // a day's tinted bands and the hatch over a pending shailah
             "extras/Celebration.kt", // the confetti
             "extras/MikvahPool.kt", // the pool
             "today/RoundButton.kt", // the button and its ring
@@ -63,7 +62,7 @@ class DesignRulesTest {
     /** Adding a file to the exemptions is a change to this number, which a reviewer sees. */
     @Test
     fun theExemptionsAreFew() {
-        assertEquals(4, drawings.size)
+        assertEquals(3, drawings.size)
         assertTrue(drawings.all { File(root, it).isFile }, "a listed file is gone: take it off the list")
     }
 }

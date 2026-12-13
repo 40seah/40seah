@@ -6,9 +6,9 @@ import kotlin.test.assertTrue
 
 /**
  * docs/HELPERS.md, the list every contributor reads before writing code, stays complete and true. Each heading
- * names a file. Under a full heading, every declaration of the file that is not private is listed; under a
- * _(selected)_ heading, every name listed in backticks is still in the file. Every file of the shared folders has
- * a full heading.
+ * names a file, and each bullet under it names helpers in backticks before its colon. Under a full heading, every
+ * declaration of the file that is not private is named, with the members of its objects; under a _(selected)_
+ * heading, every name is still declared in the file. Every file of the shared folders has a full heading.
  */
 class HelpersDocTest {
     private val root = File("..").canonicalFile
@@ -22,78 +22,102 @@ class HelpersDocTest {
         val path: String,
         val selected: Boolean,
         val names: Set<String>,
-    )
+    ) {
+        val file get() = File(File("..").canonicalFile, path)
+    }
+
+    private val headingLine = Regex("""^### `([^`]+)`( _\(selected\)_)?$""")
 
     private val headings: List<Heading> by lazy {
-        val heading = Regex("""^### `([^`]+)`( _\(selected\)_)?$""")
-        val sections = mutableListOf<Pair<MatchResult, StringBuilder>>()
+        val found = mutableListOf<Triple<String, Boolean, MutableSet<String>>>()
+        var open = false
         doc.readLines().forEach { line ->
-            val match = heading.find(line)
+            val match = headingLine.find(line)
             when {
                 match != null -> {
-                    sections += match to StringBuilder()
+                    found += Triple(match.groupValues[1], match.groupValues[2].isNotEmpty(), mutableSetOf())
+                    open = true
                 }
 
                 line.startsWith("#") -> {
-                    sections.lastOrNull()?.second?.append("\u0000")
+                    open = false
                 }
 
-                else -> {
-                    sections
-                        .lastOrNull()
-                        ?.second
-                        ?.takeUnless { it.contains('\u0000') }
-                        ?.appendLine(line)
+                open && line.trimStart().startsWith("- ") -> {
+                    // `ListRow` or `Modifier.swipeToMove` before the colon; what follows it is the description.
+                    val names = line.substringBefore(": ")
+                    Regex(
+                        """`([\w.]+)`""",
+                    ).findAll(names).forEach { found.last().third += it.groupValues[1].split('.') }
                 }
             }
         }
-        sections.map { (match, body) ->
-            // Names in backticks, such as `ListRow` or `Modifier.swipeToMove`; other code in backticks is prose.
-            val names =
-                Regex("""`([\w.]+)`""")
-                    .findAll(body)
-                    .flatMap { it.groupValues[1].split('.') }
-                    .toSet()
-            Heading(match.groupValues[1], match.groupValues[2].isNotEmpty(), names)
-        }
+        found.map { (path, selected, names) -> Heading(path, selected, names) }
     }
 
-    /** The names a file declares at its top level, other than private ones. */
-    private fun declarations(file: File): List<String> =
-        Regex(
-            """^(?:(?:internal|public|suspend|inline|operator|infix|const|data|sealed|enum|abstract|open|expect|""" +
-                """actual)\s+)*(?:fun|val|var|object|class|interface)\s+(?:<[^>]+>\s+)?(?:[\w.]+(?:<[^>]*>)?\.)?""" +
-                """(\w+)""",
-            RegexOption.MULTILINE,
-        ).findAll(SourceScan.code(file.readText(), strings = true)).map { it.groupValues[1] }.toList()
+    private fun code(file: File) = SourceScan.code(file.readText(), strings = true)
+
+    /** The names a file declares at its top level, other than private ones, with the members of its objects. */
+    private fun shared(file: File): List<String> {
+        val code = code(file)
+        val topLevel =
+            Regex(
+                """^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:internal|public|suspend|inline|operator|infix|const|data|value|""" +
+                    """sealed|enum|abstract|open|expect|actual|lateinit|fun(?=\s+interface))\s+)*""" +
+                    """(?:fun|val|var|object|class|interface|typealias)\s+(?:<[^>]+>\s+)?(?:[\w.]+(?:<[^>]*>)?\.)?""" +
+                    """(\w+)""",
+                RegexOption.MULTILINE,
+            ).findAll(code).map { it.groupValues[1] }
+        val objectMembers =
+            Regex("""^(?:internal )?object \w+ \{\n([\s\S]*?)^}""", RegexOption.MULTILINE)
+                .findAll(code)
+                .flatMap { body ->
+                    Regex("""^ {4}(?:const |internal )?(?:val|fun) (\w+)""", RegexOption.MULTILINE)
+                        .findAll(body.groupValues[1])
+                        .map { it.groupValues[1] }
+                }
+        return (topLevel + objectMembers).toList()
+    }
+
+    /** Every name a file declares, at any depth. */
+    private fun declared(file: File): Set<String> =
+        Regex("""\b(?:fun|val|var|class|object|interface|typealias)\s+(?:<[^>]+>\s+)?(?:[\w.]+(?:<[^>]*>)?\.)?(\w+)""")
+            .findAll(code(file))
+            .map { it.groupValues[1] }
+            .toSet()
 
     @Test
-    fun everyHeadingNamesAFile() {
-        val missing = headings.map { it.path }.filterNot { File(root, it).isFile }
+    fun everyHeadingIsWellFormedAndNamesAFile() {
+        val malformed = doc.readLines().filter { it.startsWith("### ") && !headingLine.matches(it) }
+        assertTrue(malformed.isEmpty(), "docs/HELPERS.md: a ### heading is a file path in backticks: $malformed")
+        assertTrue(headings.size > 20, "docs/HELPERS.md lists too few files: ${headings.size}")
+        val missing = headings.filterNot { it.file.isFile }.map { it.path }
         assertTrue(missing.isEmpty(), "docs/HELPERS.md names files that are gone: $missing")
     }
 
     @Test
-    fun fullHeadingsListEverySharedDeclaration() {
+    fun fullHeadingsNameEverySharedDeclaration() {
         val unlisted =
             headings.filterNot { it.selected }.flatMap { h ->
-                declarations(File(root, h.path)).filterNot { it in h.names }.map { "${h.path}: $it" }
+                shared(h.file).filterNot { it in h.names }.map { "${h.path}: $it" }
             }
         assertTrue(
             unlisted.isEmpty(),
-            "List these in docs/HELPERS.md, under their file:\n${unlisted.joinToString("\n")}",
+            "Name these in docs/HELPERS.md, under their file:\n${unlisted.joinToString("\n")}",
         )
     }
 
     @Test
-    fun selectedHeadingsNameOnlyWhatExists() {
+    fun selectedHeadingsNameOnlyWhatIsDeclared() {
         val stale =
             headings.filter { it.selected }.flatMap { h ->
-                val words = Regex("""\w+""").findAll(SourceScan.code(File(root, h.path).readText(), strings = true))
-                val present = words.map { it.value }.toSet()
-                h.names.filterNot { it in present }.map { "${h.path}: $it" }
+                val declared = declared(h.file)
+                h.names.filterNot { it in declared }.map { "${h.path}: $it" }
             }
-        assertTrue(stale.isEmpty(), "docs/HELPERS.md names what its file no longer has:\n${stale.joinToString("\n")}")
+        assertTrue(
+            stale.isEmpty(),
+            "docs/HELPERS.md names what its file no longer declares:\n${stale.joinToString("\n")}",
+        )
     }
 
     @Test
@@ -102,11 +126,9 @@ class HelpersDocTest {
         val unlisted =
             sharedFolders
                 .flatMap { folder ->
-                    File(root, folder)
-                        .listFiles()
-                        .orEmpty()
-                        .filter { it.extension == "kt" }
-                        .map { "$folder/${it.name}" }
+                    File(root, folder).walkTopDown().filter { it.extension == "kt" }.map {
+                        it.relativeTo(root).invariantSeparatorsPath
+                    }
                 }.filterNot { it in full }
         assertTrue(unlisted.isEmpty(), "Give these files a full heading in docs/HELPERS.md: $unlisted")
     }

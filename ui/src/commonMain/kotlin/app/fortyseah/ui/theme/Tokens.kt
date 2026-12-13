@@ -71,7 +71,7 @@ object Sizes {
     val RingInset = 4.dp
 
     /** An icon beside a line of text, such as the chevron on a line that opens a day. */
-    val InlineIcon = 12.dp
+    val InlineIcon = 16.dp
 
     /** The mark beside Today's status word. */
     val StatusMark = 28.dp
@@ -106,14 +106,24 @@ object Sizes {
     /** A hairline between rows, or around a card. */
     val Line = 1.dp
 
-    /** The ring that marks today on the calendar, and the outline of a calendar icon shown as an overlay. */
+    /** The ring that marks today on the calendar. */
     val Mark = 2.dp
 
     /** The calendar's quick settings strip: how far the sheet comes down to show it. */
     val QuickStrip = 68.dp
 
-    /** The bar on the sheet's top edge that opens the strip. */
+    /** The bar on the sheet's top edge that opens the strip, and the strip of the edge it can be tapped in. */
     val Handle = DpSize(40.dp, 5.dp)
+    val HandleArea = 24.dp
+
+    /** How far each sheet under the month's shows below it. */
+    val SheetEdge = 4.dp
+
+    /** How far a day's tints stop short of its square's top and bottom, so the weeks read as rows. */
+    val BandInset = 3.dp
+
+    /** The gap between the lines of the hatch over a pending shailah. */
+    val Hatch = 6.dp
 
     /** The least circle around a day number on the calendar. */
     val DayMark = 36.dp

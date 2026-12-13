@@ -249,16 +249,18 @@ private fun MonthSheet(
             .padding(start = Space.Small, end = Space.Small, top = Space.Small, bottom = Space.Tight)
             // The edges of two more sheets under this one: a calendar to page through.
             .drawBehind {
+                // Each sheet underneath shows this far below the one on top.
+                val edge = Sizes.SheetEdge.toPx()
                 listOf(2 to p.border, 1 to p.surfaceMuted).forEach { (depth, rgb) ->
-                    val inset = Space.Tight.toPx() * depth * 1.2f
+                    val inset = edge * depth * 1.2f
                     drawRoundRect(
                         color(rgb),
                         topLeft = Offset(inset, size.height / 2),
-                        size = Size(size.width - inset * 2, size.height / 2 - Space.Tight.toPx() * (2 - depth)),
+                        size = Size(size.width - inset * 2, size.height / 2 - edge * (2 - depth)),
                         cornerRadius = CornerRadius(Corner.Sheet.toPx()),
                     )
                 }
-            }.padding(bottom = Space.Small)
+            }.padding(bottom = Sizes.SheetEdge * 2)
             .clip(shape)
             .background(color(p.surface))
             .border(Sizes.Line, color(p.border), shape),
@@ -267,7 +269,7 @@ private fun MonthSheet(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(Space.Section)
+                .height(Sizes.HandleArea)
                 .clickable(role = Role.Button, onClick = onHandle)
                 .semantics { contentDescription = options },
             contentAlignment = Alignment.Center,
@@ -301,7 +303,7 @@ private fun MonthSheet(
                     color(p.textMuted),
                 )
             }
-            if (toToday != null) Chip(stringResource(Res.string.tab_today), toToday, filled = true, dot = true)
+            if (toToday != null) Chip(stringResource(Res.string.tab_today), toToday, filled = true)
         }
         Row(
             Modifier
@@ -416,7 +418,7 @@ private fun CalendarIcons(
                     .then(
                         when {
                             main -> Modifier.background(color(p.text), shape)
-                            otherDates -> Modifier.border(Sizes.Mark, color(p.text), shape)
+                            otherDates -> Modifier.border(Sizes.Outline, color(p.text), shape)
                             else -> Modifier
                         },
                     ).clickable(role = Role.Button) { onTap(isHebrew) }
