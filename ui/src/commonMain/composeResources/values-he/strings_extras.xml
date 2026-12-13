@@ -3,6 +3,8 @@
 <resources>
     <string name="settings_about">אודות</string>
     <string name="about_version">גרסה</string>
+    <string name="about_source">קוד המקור ב־GitHub</string>
+    <string name="about_issues">דיווח על בעיה או הצעת רעיון</string>
     <string name="about_license">חינמי וקוד פתוח ברישיון GPL-3.0.</string>
     <string name="pool_count">%1$s מתוך 40 סאה</string>
     <string name="pool_full">40 סאה, שיעור מי המקווה: בערך 330 עד 575 ליטר מי גשמים, לפי השיעורים המקובלים.</string>

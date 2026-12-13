@@ -14,6 +14,9 @@ subject in the app, so it needs firm limits.
 - **About and the pool.** Settings gains an About card with the version and the license. Each tap on the version
   pours one seah into a small pool; at 40 it ripples and says that 40 seah is roughly 330 to 575 liters (Rav Chaim
   Naeh's shiur to the Chazon Ish's). The count lives only while the card is open.
+- **Links in About.** The card also opens the project's code and its issues page on GitHub, outside the app
+  (Compose's `LocalUriHandler`), only when tapped. The app itself sends nothing. On a phone with no browser the
+  tap does nothing.
 - **The countdown on Today.** Holding an empty part of the Today screen for five seconds arms a countdown from 5,
   shown as a small number in the corner; each tap counts it down, and at zero hearts and confetti fall with the
   line "Kiyum mitzvas onah! 🎉". Ten seconds without a tap disarms it. Taps on the round button, the Undo bar
