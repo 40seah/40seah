@@ -280,7 +280,7 @@ private fun StepButton(
         Text(
             sign,
             style = MaterialTheme.typography.headlineMedium,
-            color = if (enabled) color(p.text) else color(p.textMuted).copy(alpha = 0.5f),
+            color = color(if (enabled) p.text else p.textDisabled),
         )
     }
 }

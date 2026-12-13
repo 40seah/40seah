@@ -62,6 +62,53 @@ data class Shade(
     val tint: Tint,
 )
 
+/** Whether a tint's band is rounded where it starts and where it ends, in the reading direction. */
+data class BandEnds(
+    val start: Boolean,
+    val end: Boolean,
+)
+
+/**
+ * How the band of [shade], one of a square's [shades], ends: rounded where its stretch begins or stops inside the
+ * day and at the edge of the week, square where it runs on into the next day or meets another tint.
+ */
+fun bandEnds(
+    shades: List<Shade>,
+    shade: Shade,
+    weekStart: Boolean,
+    weekEnd: Boolean,
+): BandEnds {
+    fun meets(
+        a: Float,
+        b: Float,
+    ) = kotlin.math.abs(a - b) < SAME_MOMENT
+    return BandEnds(
+        start =
+            if (shade.start <
+                SAME_MOMENT
+            ) {
+                weekStart
+            } else {
+                shades.none { it !== shade && meets(it.end, shade.start) }
+            },
+        end =
+            if (shade.end > 1 - SAME_MOMENT) {
+                weekEnd
+            } else {
+                shades.none {
+                    it !== shade &&
+                        meets(
+                            it.start,
+                            shade.end,
+                        )
+                }
+            },
+    )
+}
+
+/** Two shades closer than this share of a day (under two minutes) touch. */
+private const val SAME_MOMENT = 0.001f
+
 /** One square of the month grid. */
 data class DayCell(
     val date: LocalDate,

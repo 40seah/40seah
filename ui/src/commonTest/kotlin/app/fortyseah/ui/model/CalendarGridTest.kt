@@ -215,4 +215,37 @@ class CalendarGridTest {
         assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.parsha)
         assertTrue(grid.hebrew)
     }
+
+    @Test
+    fun aBandIsRoundedWhereItsStretchBeginsEndsOrMeetsTheWeeksEdge() {
+        val niddah = Shade(0f, 0.76f, Tint.NIDDAH)
+        val seven = Shade(0.76f, 1f, Tint.SEVEN_DAYS)
+        val hefsekDay = listOf(niddah, seven)
+        // Midweek the niddah band runs in from the day before and meets the seven days: square at both ends.
+        assertEquals(
+            BandEnds(start = false, end = false),
+            bandEnds(hefsekDay, niddah, weekStart = false, weekEnd = false),
+        )
+        assertEquals(
+            BandEnds(start = false, end = false),
+            bandEnds(hefsekDay, seven, weekStart = false, weekEnd = false),
+        )
+        // On Shabbos the seven days' band reaches the end of the week's row, and on Sunday niddah starts one.
+        assertEquals(BandEnds(start = false, end = true), bandEnds(hefsekDay, seven, weekStart = false, weekEnd = true))
+        assertEquals(
+            BandEnds(start = true, end = false),
+            bandEnds(hefsekDay, niddah, weekStart = true, weekEnd = false),
+        )
+        // An onah that starts at sunset and a sighting at midday begin inside the day, with nothing before them.
+        val onah = Shade(0.68f, 1f, Tint.ONAH)
+        assertEquals(
+            BandEnds(start = true, end = false),
+            bandEnds(listOf(onah), onah, weekStart = false, weekEnd = false),
+        )
+        val ending = Shade(0f, 0.3f, Tint.ONAH)
+        assertEquals(
+            BandEnds(start = false, end = true),
+            bandEnds(listOf(ending), ending, weekStart = false, weekEnd = false),
+        )
+    }
 }

@@ -32,16 +32,20 @@ abstract class ScreenshotTests {
     @AfterTest
     fun restoreLocale() = Locale.setDefault(savedLocale)
 
-    /** Draws [content] at a phone's size, or [width] by [height], and saves it as [name].png. */
+    /**
+     * Draws [content] at a phone's size, or [width] by [height], and saves it as [name].png. [fontScale] is the
+     * phone's font-size setting: 2 is the largest text a screen has to hold.
+     */
     protected fun render(
         name: String,
         width: Int = 390,
         height: Int = 844,
         rtl: Boolean = false,
+        fontScale: Float = 1f,
         content: @Composable () -> Unit,
     ): Image {
         val image =
-            ImageComposeScene(width * SCALE, height * SCALE, Density(SCALE.toFloat())) {
+            ImageComposeScene(width * SCALE, height * SCALE, Density(SCALE.toFloat(), fontScale)) {
                 val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                 CompositionLocalProvider(LocalLayoutDirection provides direction) { content() }
             }.use { it.render() }

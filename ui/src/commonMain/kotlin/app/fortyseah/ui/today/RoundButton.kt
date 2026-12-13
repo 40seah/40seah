@@ -30,7 +30,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -95,9 +94,8 @@ fun RoundButton(
         ) {
             Text(
                 label,
-                color = color(p.onFill(action)).copy(alpha = LABEL_ALPHA),
-                fontSize = if (diameter < 120.dp) 13.sp else 19.sp,
-                fontWeight = FontWeight.Medium,
+                color = color(p.onFill(action)),
+                style = with(MaterialTheme.typography) { if (diameter < 120.dp) labelMedium else titleLarge },
                 letterSpacing = 1.sp,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -142,7 +140,6 @@ fun StatusRing(
 
 private const val INNER_SHARE = 220f / 280f
 private const val PRESSED_SCALE = 0.97f
-private const val LABEL_ALPHA = 0.7f
 
 private val RING_WIDTH = 8.dp
 private val RING_INSET = 4.dp
