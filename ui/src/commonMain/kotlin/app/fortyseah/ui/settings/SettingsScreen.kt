@@ -554,12 +554,9 @@ fun PlaceLookupChoices(
         { lookupName(it, platform) },
         note = {
             stringResource(
-                if (it ==
-                    PlaceLookup.PHONE
-                ) {
-                    Res.string.lookup_phone_note
-                } else {
-                    Res.string.lookup_offline_note
+                when (it) {
+                    PlaceLookup.PHONE -> Res.string.lookup_phone_note
+                    else -> Res.string.lookup_offline_note
                 },
             )
         },

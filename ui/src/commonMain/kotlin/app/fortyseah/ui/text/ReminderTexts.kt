@@ -118,7 +118,7 @@ suspend fun clockTime(
 ): String =
     clockText(
         instant.toLocalDateTime(tz).time,
-        is24Hour = getString(Res.string.clock_24h) == "true",
+        is24Hour = is24Hour(getString(Res.string.clock_24h)),
         am = getString(Res.string.am),
         pm = getString(Res.string.pm),
     )

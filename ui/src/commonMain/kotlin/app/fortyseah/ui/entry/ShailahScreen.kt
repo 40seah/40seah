@@ -41,6 +41,7 @@ import app.fortyseah.ui.parts.ArrowButton
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
@@ -291,9 +292,7 @@ fun ShailahListScreen(
                 Text(answerName(ShailahOutcome.NIDDAH), style = MaterialTheme.typography.titleSmall)
                 answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
                     preview(shailah.id, ShailahOutcome.NIDDAH)
-                }.forEach {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = color(p.textMuted))
-                }
+                }.forEach { Note(it, Modifier) }
                 Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.End) {
                     QuietButton(stringResource(Res.string.cancel), { confirming = null })
                     QuietButton(stringResource(Res.string.answer_confirm), {

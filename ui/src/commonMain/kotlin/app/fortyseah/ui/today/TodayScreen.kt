@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
@@ -399,32 +397,19 @@ fun UndoBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val answered = saved.answered
+            val what = typeName(saved.entry.type)
+            val time = timeText(saved.entry.at, saved.entry.place.timeZone)
             Text(
                 if (answered != null) {
-                    stringResource(
-                        Res.string.answered_line,
-                        typeName(saved.entry.type),
-                        timeText(saved.entry.at, saved.entry.place.timeZone),
-                        answerName(answered.saved),
-                    )
+                    stringResource(Res.string.answered_line, what, time, answerName(answered.saved))
                 } else {
-                    stringResource(
-                        if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
-                        typeName(saved.entry.type),
-                        timeText(saved.entry.at, saved.entry.place.timeZone),
-                    )
+                    stringResource(if (saved.deleted) Res.string.deleted_line else Res.string.saved_line, what, time)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.padding(4.dp))
-            TextButton(onClick = onUndo) {
-                Text(
-                    stringResource(Res.string.undo),
-                    color = color(p.snackbarAction),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            QuietButton(stringResource(Res.string.undo), onUndo, tint = color(p.snackbarAction))
         }
     }
 }

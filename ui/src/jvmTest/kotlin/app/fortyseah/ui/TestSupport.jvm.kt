@@ -26,6 +26,7 @@ import org.jetbrains.skia.Image
 import java.io.File
 import java.util.Locale
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -36,12 +37,15 @@ fun testStore(clock: Clock): LocalStore = LocalStore(openDriver(":memory:"), clo
 
 /**
  * For tests that draw screens off screen. The images go to ui/build/screenshots (uploaded by CI) for a person to
- * look at. A test may switch the language with `Locale.setDefault`; it is put back after each test.
+ * look at. Each test starts in English; one may switch the language with [inLanguage], and it is put back after.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests {
     private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }
     private val savedLocale = Locale.getDefault()
+
+    @BeforeTest
+    fun startInEnglish() = Locale.setDefault(Locale.ENGLISH)
 
     @AfterTest
     fun restoreLocale() = Locale.setDefault(savedLocale)

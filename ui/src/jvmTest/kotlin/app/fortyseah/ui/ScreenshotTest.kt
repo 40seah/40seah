@@ -20,7 +20,6 @@ import app.fortyseah.ui.today.RoundButton
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.Bitmap
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -94,22 +93,22 @@ class ScreenshotTest : ScreenshotTests() {
 
     @Test
     fun everyRingStateInLightAndDark() {
-        Locale.setDefault(Locale.ENGLISH)
         for ((name, view) in states) lightAndDark("today-$name") { TodayShot(today(view)) }
     }
 
     @Test
     fun hebrewTodayAndEntryLayOutRightToLeft() {
-        Locale.setDefault(Locale.forLanguageTag("he"))
-        themed("today-he-seven-days", rtl = true) { TodayShot(today(states.getValue("5-seven-days"))) }
-        themed("entry-he", rtl = true) { Entry() }
-        Locale.setDefault(Locale.forLanguageTag("yi"))
-        themed("today-yi-permitted", rtl = true, dark = true) { TodayShot(today(states.getValue("1-permitted"))) }
+        inLanguage("he") { tag, rtl ->
+            themed("today-$tag-seven-days", rtl) { TodayShot(today(states.getValue("5-seven-days"))) }
+            themed("entry-$tag", rtl) { Entry() }
+        }
+        inLanguage("yi") { tag, rtl ->
+            themed("today-$tag-permitted", rtl, dark = true) { TodayShot(today(states.getValue("1-permitted"))) }
+        }
     }
 
     @Test
     fun entryScreenCountingDown() {
-        Locale.setDefault(Locale.ENGLISH)
         lightAndDark("entry") { Entry() }
     }
 

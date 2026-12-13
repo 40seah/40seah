@@ -106,7 +106,10 @@ fun timeText(time: LocalTime): String =
 
 /** Whether the language in use writes the time on the 24 hour clock. */
 @Composable
-fun uses24HourClock(): Boolean = stringResource(Res.string.clock_24h) == "true"
+fun uses24HourClock(): Boolean = is24Hour(stringResource(Res.string.clock_24h))
+
+/** Reads the language's `clock_24h` string: "true" where it writes the time on the 24 hour clock. */
+internal fun is24Hour(clock24h: String): Boolean = clock24h == "true"
 
 /** The clock time of [instant] in [tz]. */
 @Composable

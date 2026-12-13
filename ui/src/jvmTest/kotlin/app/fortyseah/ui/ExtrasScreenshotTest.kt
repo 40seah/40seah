@@ -13,14 +13,12 @@ import app.fortyseah.ui.extras.SEAH
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import java.util.Locale
 import kotlin.test.Test
 
 /** The hidden extras, drawn still (as with animations off) so the images are the same on every run. */
 class ExtrasScreenshotTest : ScreenshotTests() {
     @Test
     fun thePoolFillingAndFullAndTheCelebration() {
-        Locale.setDefault(Locale.ENGLISH)
         lightAndDark("extras-pool", height = 420) {
             CompositionLocalProvider(LocalReduceMotion provides true) {
                 Column(Modifier.fillMaxSize().background(color(LocalPalette.current.background)).padding(Space.Page)) {
