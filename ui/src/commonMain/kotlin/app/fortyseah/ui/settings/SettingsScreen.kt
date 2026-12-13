@@ -85,29 +85,11 @@ import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
-import app.fortyseah.ui.res.settings_about
-import app.fortyseah.ui.res.settings_app_lock
-import app.fortyseah.ui.res.settings_auto_save
-import app.fortyseah.ui.res.settings_backup
-import app.fortyseah.ui.res.settings_calendar
-import app.fortyseah.ui.res.settings_custom
-import app.fortyseah.ui.res.settings_deleted
-import app.fortyseah.ui.res.settings_discreet
-import app.fortyseah.ui.res.settings_export
-import app.fortyseah.ui.res.settings_home
-import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_kavua_to_review
-import app.fortyseah.ui.res.settings_language
-import app.fortyseah.ui.res.settings_notifications
-import app.fortyseah.ui.res.settings_past_periods
-import app.fortyseah.ui.res.settings_place_lookup
-import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
-import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.text.kavuaText
-import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.Space
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -128,54 +110,61 @@ fun SettingsScreen(
     ) {
         PageTitle(stringResource(Res.string.tab_settings))
         val open = { kind: CardKind -> { model.open(Card(kind)) } }
+
+        @Composable
+        fun Opens(
+            kind: CardKind,
+            value: String? = null,
+            detail: String? = null,
+        ) = CardRow(kind, value, detail, open(kind))
+
         Section(stringResource(Res.string.section_general)) {
             LanguageRow(platform, open(CardKind.LANGUAGE))
             val hebrew = remember(revision) { model.hebrewCalendar() }
-            CardRow(CardKind.CALENDAR, open, calendarName(hebrew))
-            CardRow(CardKind.AUTO_SAVE, open, autoSaveText(model.autoSaveSeconds()))
+            Opens(CardKind.CALENDAR, calendarName(hebrew))
+            Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.CUSTOM))
             val review = remember(revision) { model.kavuahs().suggestions.size }
-            CardRow(
+            Opens(
                 CardKind.KAVUA,
-                open,
                 stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
             )
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
             HomeRow(model, open(CardKind.HOME))
-            CardRow(CardKind.PLACE_LOOKUP, open, lookupName(model.placeLookup(), platform))
+            Opens(CardKind.PLACE_LOOKUP, lookupName(model.placeLookup(), platform))
         }
         Section(stringResource(Res.string.section_reminders)) {
             val prefs = remember(revision) { model.notificationPrefs() }
-            CardRow(CardKind.NOTIFICATIONS, open)
-            CardRow(CardKind.SHABBOS, open, onOff(prefs.on(ReminderKind.REST_STATUS)))
-            CardRow(CardKind.DISCREET, open, onOff(prefs.discreet))
+            Opens(CardKind.NOTIFICATIONS)
+            Opens(CardKind.SHABBOS, onOff(prefs.on(ReminderKind.REST_STATUS)))
+            Opens(CardKind.DISCREET, onOff(prefs.discreet))
         }
         Section(stringResource(Res.string.section_privacy)) {
-            CardRow(CardKind.APP_LOCK, open, onOff(remember(revision) { model.appLock() }))
+            Opens(CardKind.APP_LOCK, onOff(remember(revision) { model.appLock() }))
             if (platform.backupName != null) {
                 // While backup is on, the row says when it last ran; otherwise On or Off.
                 val record = remember(revision) { platform.backupRecord() }
-                CardRow(CardKind.BACKUP, open, onOff(record != null), record?.let { backupLastText(it, short = true) })
+                Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
-            if (model.canExport()) CardRow(CardKind.EXPORT, open)
-            CardRow(CardKind.DELETED, open)
+            if (model.canExport()) Opens(CardKind.EXPORT)
+            Opens(CardKind.DELETED)
         }
-        Section(null) { CardRow(CardKind.ABOUT, open, platform.appVersion) }
+        Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
     }
 }
 
-/** A row that opens a card, with the card's title and icon. */
+/** A row that opens a card, with the card's title and icon; without [onClick] it only shows, as on the first run. */
 @Composable
 private fun CardRow(
     kind: CardKind,
-    open: (CardKind) -> () -> Unit,
     value: String? = null,
     detail: String? = null,
-) = ListRow(cardTitle(Card(kind)), icon = cardIcon(kind), detail = detail, value = value, onClick = open(kind))
+    onClick: (() -> Unit)?,
+) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The Language row, shown only where the app can choose its own language; [onClick] opens it. */
 @Composable
@@ -183,13 +172,7 @@ fun LanguageRow(
     platform: Platform,
     onClick: () -> Unit,
 ) {
-    if (!platform.canChooseLanguage) return
-    ListRow(
-        cardTitle(Card(CardKind.LANGUAGE)),
-        icon = cardIcon(CardKind.LANGUAGE),
-        value = languageName(platform.language),
-        onClick = onClick,
-    )
+    if (platform.canChooseLanguage) CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = onClick)
 }
 
 /** The Home location row; [onClick] opens it. */
@@ -197,11 +180,9 @@ fun LanguageRow(
 fun HomeRow(
     model: AppModel,
     onClick: () -> Unit,
-) = ListRow(
-    cardTitle(Card(CardKind.HOME)),
-    icon = cardIcon(CardKind.HOME),
-    value =
-        remember(model.revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
+) = CardRow(
+    CardKind.HOME,
+    remember(model.revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
     onClick = onClick,
 )
 
@@ -210,22 +191,16 @@ fun HomeRow(
 fun PresetRow(
     model: AppModel,
     onClick: (() -> Unit)?,
-) = ListRow(
-    cardTitle(Card(CardKind.CUSTOM)),
-    icon = cardIcon(CardKind.CUSTOM),
-    value = presetName(remember(model.revision) { model.halachic() }.preset),
-    onClick = onClick,
-)
+) = CardRow(CardKind.CUSTOM, presetName(remember(model.revision) { model.halachic() }.preset), onClick = onClick)
 
 /** The Past periods row, with how many are saved; [onClick] opens it. */
 @Composable
 fun PastPeriodsRow(
     model: AppModel,
     onClick: () -> Unit,
-) = ListRow(
-    cardTitle(Card(CardKind.PAST_PERIODS)),
-    icon = cardIcon(CardKind.PAST_PERIODS),
-    value = stringResource(Res.string.past_count, remember(model.revision) { model.sightingCount() }.toString()),
+) = CardRow(
+    CardKind.PAST_PERIODS,
+    stringResource(Res.string.past_count, remember(model.revision) { model.sightingCount() }.toString()),
     onClick = onClick,
 )
 
@@ -233,47 +208,19 @@ fun PastPeriodsRow(
 @Composable
 fun cardTitle(card: Card): String =
     when (card.kind) {
-        CardKind.RULE_GROUP -> card.group?.let { stringResource(groupTitle(it)) }.orEmpty()
-        CardKind.RULE -> stringResource(ruleTitle(card.rule.orEmpty()))
-        CardKind.LANGUAGE -> stringResource(Res.string.settings_language)
-        CardKind.CUSTOM -> stringResource(Res.string.settings_custom)
-        CardKind.HOME -> stringResource(Res.string.settings_home)
-        CardKind.PLACE_LOOKUP -> stringResource(Res.string.settings_place_lookup)
-        CardKind.PAST_PERIODS -> stringResource(Res.string.settings_past_periods)
-        CardKind.CALENDAR -> stringResource(Res.string.settings_calendar)
-        CardKind.AUTO_SAVE -> stringResource(Res.string.settings_auto_save)
-        CardKind.KAVUA -> stringResource(Res.string.settings_kavua)
-        CardKind.NOTIFICATIONS -> stringResource(Res.string.settings_notifications)
-        CardKind.SHABBOS -> stringResource(Res.string.settings_shabbos)
-        CardKind.DISCREET -> stringResource(Res.string.settings_discreet)
-        CardKind.APP_LOCK -> stringResource(Res.string.settings_app_lock)
-        CardKind.BACKUP -> stringResource(Res.string.settings_backup)
-        CardKind.EXPORT -> stringResource(Res.string.settings_export)
-        CardKind.DELETED -> stringResource(Res.string.settings_deleted)
-        CardKind.ABOUT -> stringResource(Res.string.settings_about)
-        CardKind.ZMANIM_CITY -> stringResource(Res.string.zmanim_other_city)
-    }
+        CardKind.RULE_GROUP -> {
+            card.group?.let { stringResource(groupTitle(it)) }.orEmpty()
+        }
 
-/** A card's icon on its Settings row. */
-private fun cardIcon(kind: CardKind): LineIcon? =
-    when (kind) {
-        CardKind.LANGUAGE -> LineIcon.GLOBE
-        CardKind.CALENDAR -> LineIcon.CALENDAR
-        CardKind.AUTO_SAVE -> LineIcon.TIMER
-        CardKind.CUSTOM -> LineIcon.BOOK
-        CardKind.KAVUA -> LineIcon.REPEAT
-        CardKind.PAST_PERIODS -> LineIcon.HISTORY
-        CardKind.HOME -> LineIcon.HOME
-        CardKind.PLACE_LOOKUP -> LineIcon.PIN
-        CardKind.NOTIFICATIONS -> LineIcon.BELL
-        CardKind.SHABBOS -> LineIcon.SUNSET
-        CardKind.DISCREET -> LineIcon.EYE_OFF
-        CardKind.APP_LOCK -> LineIcon.LOCK
-        CardKind.BACKUP -> LineIcon.CLOUD
-        CardKind.EXPORT -> LineIcon.EXPORT
-        CardKind.DELETED -> LineIcon.TRASH
-        CardKind.ABOUT -> LineIcon.INFO
-        CardKind.RULE_GROUP, CardKind.RULE, CardKind.ZMANIM_CITY -> null
+        CardKind.RULE -> {
+            stringResource(ruleTitle(card.rule.orEmpty()))
+        }
+
+        else -> {
+            card.kind.title
+                ?.let { stringResource(it) }
+                .orEmpty()
+        }
     }
 
 /** The card on top, drawn over the tabs. */
@@ -369,8 +316,6 @@ fun SettingCard(
                     },
                 )
             }
-
-            CardKind.PAST_PERIODS -> {}
         }
     }
 }
@@ -400,12 +345,7 @@ fun presetName(preset: PresetId): String =
 private fun lookupName(
     lookup: PlaceLookup,
     platform: Platform,
-): String =
-    if (lookup == PlaceLookup.PHONE) {
-        platform.phoneLookupName ?: stringResource(Res.string.lookup_offline)
-    } else {
-        stringResource(Res.string.lookup_offline)
-    }
+): String = platform.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
 
 @Composable
 private fun autoSaveText(seconds: Int): String =

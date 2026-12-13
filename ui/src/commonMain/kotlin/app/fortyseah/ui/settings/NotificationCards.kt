@@ -14,6 +14,7 @@ import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.res.Res
@@ -27,20 +28,11 @@ import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_bedikah_times
-import app.fortyseah.ui.res.notif_bedikos
-import app.fortyseah.ui.res.notif_hefsek
-import app.fortyseah.ui.res.notif_lead
 import app.fortyseah.ui.res.notif_locked
-import app.fortyseah.ui.res.notif_mikvah
-import app.fortyseah.ui.res.notif_mikvah_lead
-import app.fortyseah.ui.res.notif_onah
 import app.fortyseah.ui.res.shabbos_explain
-import app.fortyseah.ui.res.shabbos_lead
-import app.fortyseah.ui.res.shabbos_status
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.Space
 import kotlinx.datetime.LocalTime
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -88,8 +80,8 @@ private fun ReminderSwitch(
     set: (NotificationPrefs) -> Unit,
     atTimes: @Composable () -> Unit = {},
 ) {
-    val (title, leadTitle) = reminderTitles(kind)
-    SwitchCard(stringResource(title), prefs.on(kind), { set(prefs.with(kind, it)) }) {
+    val leadTitle = kind.leadTitle
+    SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }) {
         if (leadTitle == null) {
             atTimes()
         } else {
@@ -101,16 +93,6 @@ private fun ReminderSwitch(
         }
     }
 }
-
-/** A kind's switch title, and the title over its lead times (none for the bedikos). */
-private fun reminderTitles(kind: ReminderKind): Pair<StringResource, StringResource?> =
-    when (kind) {
-        ReminderKind.HEFSEK -> Res.string.notif_hefsek to Res.string.notif_lead
-        ReminderKind.ONAH -> Res.string.notif_onah to Res.string.notif_lead
-        ReminderKind.BEDIKAH -> Res.string.notif_bedikos to null
-        ReminderKind.MIKVAH -> Res.string.notif_mikvah to Res.string.notif_mikvah_lead
-        ReminderKind.REST_STATUS -> Res.string.shabbos_status to Res.string.shabbos_lead
-    }
 
 /** The lead times offered, with their names. */
 private val LEADS =

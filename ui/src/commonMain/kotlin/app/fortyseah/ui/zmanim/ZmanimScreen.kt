@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +28,7 @@ import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.nextZman
 import app.fortyseah.ui.parts.ArrowButton
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_next
@@ -59,6 +59,7 @@ import app.fortyseah.ui.res.zmanim_today
 import app.fortyseah.ui.text.dayTitleText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -94,12 +95,10 @@ fun ZmanimScreen(
                 color = color(p.text),
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            TextButton(onClick = if (otherCity) onBackHere else onOtherCity) {
-                Text(
-                    stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
-                    color = color(p.text),
-                )
-            }
+            QuietButton(
+                stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
+                if (otherCity) onBackHere else onOtherCity,
+            )
         }
 
         // Day, with arrows to the next and previous days
@@ -115,9 +114,7 @@ fun ZmanimScreen(
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = color(p.textMuted))
                 }
                 if (!isToday) {
-                    TextButton(
-                        onClick = onToday,
-                    ) { Text(stringResource(Res.string.zmanim_today), color = color(p.text)) }
+                    QuietButton(stringResource(Res.string.zmanim_today), onToday)
                 }
             }
             ArrowButton("›", stringResource(Res.string.day_next)) { onMove(1) }
@@ -154,9 +151,11 @@ fun ZmanimScreen(
             }
             HorizontalDivider(color = color(p.border))
         }
-        TextButton(onClick = onToggleFull, modifier = Modifier.padding(top = 4.dp)) {
-            Text(stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all), color = color(p.text))
-        }
+        QuietButton(
+            stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all),
+            onToggleFull,
+            Modifier.padding(top = Space.Tight),
+        )
         Text(
             when (val rule = day.nightfall) {
                 is TwilightRule.MinutesAfterSunset -> {

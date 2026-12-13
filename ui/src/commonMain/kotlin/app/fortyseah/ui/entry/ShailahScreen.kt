@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +39,7 @@ import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.parts.ArrowButton
 import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
@@ -60,8 +60,7 @@ import app.fortyseah.ui.res.shailah_time_kind
 import app.fortyseah.ui.res.shailah_title
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
-import app.fortyseah.ui.settings.ChoiceRow
-import app.fortyseah.ui.settings.ChoiceSection
+import app.fortyseah.ui.settings.Choices
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
@@ -160,7 +159,6 @@ fun ShailahCard(
     actions: AnswerActions,
     modifier: Modifier = Modifier,
 ) {
-    val p = LocalPalette.current
     val shailah = draft.shailah
     val tz = shailah.place.timeZone
     val rtl = layoutIsRtl()
@@ -194,27 +192,19 @@ fun ShailahCard(
         val choices =
             listOf(ShailahOutcome.CONTINUE, ShailahOutcome.NIDDAH) +
                 listOfNotNull(ShailahOutcome.PENDING.takeIf { shailah.shailahOutcome != ShailahOutcome.PENDING })
-        ChoiceSection {
-            choices.forEach { outcome ->
-                ChoiceRow(
-                    label =
-                        if (outcome == ShailahOutcome.CONTINUE) {
-                            stringResource(Res.string.answer_ok_continue)
-                        } else {
-                            answerName(outcome)
-                        },
-                    selected = outcome == draft.outcome,
-                    onClick = { actions.pick(outcome) },
-                    note = answerEffect(outcome, shailah.at, tz, shailah) { preview(outcome) }.joinToString("\n"),
-                )
-            }
-        }
-        OutlinedTextField(
-            value = draft.note,
-            onValueChange = actions::note,
-            label = { Text(stringResource(Res.string.answer_note)) },
-            placeholder = { Text(stringResource(Res.string.answer_note_hint)) },
-            modifier = Modifier.fillMaxWidth(),
+        Choices(
+            choices,
+            draft.outcome,
+            { if (it == ShailahOutcome.CONTINUE) stringResource(Res.string.answer_ok_continue) else answerName(it) },
+            note = { answerEffect(it, shailah.at, tz, shailah) { preview(it) }.joinToString("\n") },
+            onPick = actions::pick,
+        )
+        LineField(
+            draft.note,
+            stringResource(Res.string.answer_note),
+            hint = stringResource(Res.string.answer_note_hint),
+            oneLine = false,
+            onChange = actions::note,
         )
     }
 }

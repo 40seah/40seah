@@ -5,6 +5,7 @@ import android.app.backup.BackupDataInput
 import android.app.backup.BackupDataOutput
 import android.app.backup.FullBackupDataOutput
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import app.fortyseah.data.LocalStore
@@ -144,7 +145,7 @@ class FortySeahBackupAgent : BackupAgent() {
 
         /** A time kept as milliseconds, where 0 means none. */
         private fun instantAt(
-            prefs: android.content.SharedPreferences,
+            prefs: SharedPreferences,
             key: String,
         ): Instant? = prefs.getLong(key, 0L).takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) }
 

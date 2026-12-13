@@ -93,7 +93,7 @@ Helpers to reach for first:
 | Distances, corners and sizes; a pill's round ends | `Space`, `Corner`, `Sizes`, `PillShape` | `ui/.../theme/Tokens.kt` |
 | Lists: a titled card of rows, a card of rows of your own (with hairlines between), a row, a tab's page title | `Section`, `SectionTitle`, `RowsCard`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
 | Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
-| Chips: one chip (one of a few choices, or a small button, outlined or filled, with an optional dot); chips side by side; chips in a card under a muted title | `Chip`, `ChipRow`, `ChipsBlock` | `ui/.../parts/Chip.kt` |
+| Chips: one chip (one of a few choices, or a small button, outlined or filled, with an optional dot); chips side by side in a card, under an optional muted title | `Chip`, `ChipsBlock` | `ui/.../parts/Chip.kt` |
 | Setting cards: the page and Back; a list of choices (`Choices` builds a `ChoiceSection` of `ChoiceRow`s); a switch in a card of its own, with what shows while it is on; a toggle row; a line of text to type; a stepper | `CardPage`, `BackButton`, `Choices`, `ChoiceSection`, `ChoiceRow`, `SwitchCard`, `ToggleRow`, `LineField`, `Stepper` | `ui/.../settings/CardParts.kt` |
 | Buttons: the main one (with Skip under it), a quiet one in words, an outlined one, ‹ › beside a date, − + beside a number | `MainButton`, `MainButtonOrSkip`, `QuietButton`, `OutlineButton`, `ArrowButton`, `StepButton` | `ui/.../parts/Buttons.kt` |
 | Muted text: a note on a card, a small hint line | `Note`, `Hint` | `ui/.../parts/Notes.kt` |

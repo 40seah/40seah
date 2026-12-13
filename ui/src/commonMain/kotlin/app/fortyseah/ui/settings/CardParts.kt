@@ -18,11 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
@@ -35,9 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.StepButton
@@ -161,30 +156,6 @@ fun SwitchCard(
             if (checked) more()
         }
     }
-}
-
-/** A labelled line of text to type on a card; [secret] hides what is typed, for a passphrase. */
-@Composable
-fun LineField(
-    value: String,
-    label: String,
-    secret: Boolean = false,
-    onChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
-        label = { Text(label) },
-        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions =
-            if (secret) {
-                KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
-            } else {
-                KeyboardOptions.Default
-            },
-        modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
-    )
 }
 
 /** A [Section] of [ChoiceRow]s, which screen readers announce as one group ("2 of 3"). */

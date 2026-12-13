@@ -64,6 +64,25 @@ import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.settings_about
+import app.fortyseah.ui.res.settings_app_lock
+import app.fortyseah.ui.res.settings_auto_save
+import app.fortyseah.ui.res.settings_backup
+import app.fortyseah.ui.res.settings_calendar
+import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_deleted
+import app.fortyseah.ui.res.settings_discreet
+import app.fortyseah.ui.res.settings_export
+import app.fortyseah.ui.res.settings_home
+import app.fortyseah.ui.res.settings_kavua
+import app.fortyseah.ui.res.settings_language
+import app.fortyseah.ui.res.settings_notifications
+import app.fortyseah.ui.res.settings_past_periods
+import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.settings_shabbos
+import app.fortyseah.ui.res.zmanim_other_city
+import app.fortyseah.ui.theme.LineIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
@@ -85,6 +104,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -193,32 +213,38 @@ enum class PlaceListResult {
     FAILED,
 }
 
-/** The setting cards, each opened over Settings (or as a first-run step). */
-enum class CardKind {
-    LANGUAGE,
-    CUSTOM,
+/**
+ * The setting cards, each opened over Settings (or as a first-run step), with its [title] and the [icon] on its
+ * Settings row. A rule and a topic of rules take their titles from what they open.
+ */
+enum class CardKind(
+    val title: StringResource?,
+    val icon: LineIcon? = null,
+) {
+    LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
+    CUSTOM(Res.string.settings_custom, LineIcon.BOOK),
 
     /** One topic of the Custom card: its rules, each opening its own card. */
-    RULE_GROUP,
-    RULE,
-    HOME,
-    PLACE_LOOKUP,
-    PAST_PERIODS,
-    CALENDAR,
-    AUTO_SAVE,
-    KAVUA,
+    RULE_GROUP(null),
+    RULE(null),
+    HOME(Res.string.settings_home, LineIcon.HOME),
+    PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
+    PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
+    CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
+    AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
+    KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
-    NOTIFICATIONS,
-    SHABBOS,
-    DISCREET,
-    APP_LOCK,
-    BACKUP,
-    EXPORT,
-    DELETED,
-    ABOUT,
+    NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
+    SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
+    DISCREET(Res.string.settings_discreet, LineIcon.EYE_OFF),
+    APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
+    BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
+    EXPORT(Res.string.settings_export, LineIcon.EXPORT),
+    DELETED(Res.string.settings_deleted, LineIcon.TRASH),
+    ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
-    ZMANIM_CITY,
+    ZMANIM_CITY(Res.string.zmanim_other_city),
 }
 
 /** An open card; [rule] names the rule for [CardKind.RULE], [group] the topic for [CardKind.RULE_GROUP]. */
@@ -294,8 +320,11 @@ data class EntryDraft(
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
 
+    /** The entry's place, else [fallback]. */
+    fun placeOr(fallback: Place?): Place? = place ?: fallback
+
     /** The time zone the entry's times are in: its place's, else [fallback]'s. */
-    fun zone(fallback: Place?): TimeZone? = (place ?: fallback)?.timeZone
+    fun zone(fallback: Place?): TimeZone? = placeOr(fallback)?.timeZone
 }
 
 /** The day card's content for one civil date. */
@@ -343,27 +372,14 @@ data class PreviousAnswer(
 
 /** An entry just saved, for the Undo bar. */
 data class JustSaved(
-    val id: String,
-    val type: EntryType,
-    val at: Instant,
-    val place: Place,
+    val entry: StoredEntry,
     /** When it was saved: Undo is offered for [AppModel.undoDuration] from then, whichever screen is open. */
     val savedAt: Instant,
     /** It was deleted, not saved: Undo brings it back. */
     val deleted: Boolean = false,
     /** A shailah's answer was saved: Undo puts back the one before. */
     val answered: PreviousAnswer? = null,
-) {
-    companion object {
-        /** What Undo needs about [entry], saved or deleted [now]. */
-        fun of(
-            entry: StoredEntry,
-            now: Instant,
-            deleted: Boolean = false,
-            answered: PreviousAnswer? = null,
-        ): JustSaved = JustSaved(entry.id, entry.type, entry.at, entry.place, now, deleted, answered)
-    }
-}
+)
 
 /**
  * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
@@ -1057,7 +1073,7 @@ class AppModel(
     fun pickType(type: EntryType) {
         edit { d ->
             if (type == EntryType.MIKVAH && !d.timeChosen) {
-                val place = d.place ?: place()
+                val place = d.placeOr(place())
                 val date = place?.let { d.at.toLocalDateTime(it.timeZone).date }
                 val at = if (place != null && date != null) mikvahTime(date, place) else d.at
                 d.copy(type = type, at = at, timeChosen = place != null)
@@ -1073,7 +1089,7 @@ class AppModel(
      */
     fun pickDate(date: LocalDate) {
         edit { d ->
-            val place = d.place ?: place()
+            val place = d.placeOr(place())
             val tz = place?.timeZone ?: return@edit d
             if (d.type == EntryType.MIKVAH) {
                 d.copy(at = mikvahTime(date, place), timeChosen = true)
@@ -1259,7 +1275,7 @@ class AppModel(
         }
         val saved = store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome)
         draft = null
-        justSaved = JustSaved.of(saved, clock.now())
+        justSaved = JustSaved(saved, clock.now())
         revision++
     }
 
@@ -1268,9 +1284,9 @@ class AppModel(
         val s = justSaved ?: return
         val before = s.answered
         when {
-            before != null -> store.entries.answerShailah(s.id, before.outcome, before.note)
-            s.deleted -> store.entries.restore(s.id)
-            else -> store.entries.delete(s.id)
+            before != null -> store.entries.answerShailah(s.entry.id, before.outcome, before.note)
+            s.deleted -> store.entries.restore(s.entry.id)
+            else -> store.entries.delete(s.entry.id)
         }
         justSaved = null
         revision++
@@ -1300,7 +1316,7 @@ class AppModel(
         val id = d.editing ?: return
         val e = store.entries.delete(id)
         draft = null
-        justSaved = JustSaved.of(e, clock.now(), deleted = true)
+        justSaved = JustSaved(e, clock.now(), deleted = true)
         revision++
     }
 
@@ -1449,7 +1465,7 @@ class AppModel(
         val saved = store.entries.answerShailah(id, outcome, note)
         if (saved != before) {
             justSaved =
-                JustSaved.of(
+                JustSaved(
                     saved,
                     clock.now(),
                     answered = PreviousAnswer(before.shailahOutcome, before.answerNote, outcome),
@@ -1468,7 +1484,7 @@ class AppModel(
 
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView? {
-        val place = d.place ?: place() ?: return null
+        val place = d.placeOr(place()) ?: return null
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place)
         val others = store.entries.forEngine().filter { it.id != d.editing }
         return preview(others + shailah, DRAFT_ID, d.outcome, place)

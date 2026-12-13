@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -245,7 +244,6 @@ private fun QuickStrip(
  * one of six end at the same place. [toToday] is null on the month that holds today, where there is nowhere to go
  * back to; [onHandle] opens or closes the quick settings strip.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MonthSheet(
     grid: MonthGrid,

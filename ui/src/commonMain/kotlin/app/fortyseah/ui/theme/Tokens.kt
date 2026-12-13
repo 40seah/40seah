@@ -59,6 +59,10 @@ object Sizes {
     /** The small round button on the day card. */
     val SmallRoundButton = 72.dp
 
+    /** The status ring around a round button, and its gap from the button's edge. */
+    val RingWidth = 8.dp
+    val RingInset = 4.dp
+
     /** A line icon. */
     val Icon = 20.dp
 

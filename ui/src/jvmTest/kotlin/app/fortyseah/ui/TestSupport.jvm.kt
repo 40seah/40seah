@@ -29,6 +29,7 @@ import kotlin.test.AfterTest
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
+import androidx.compose.ui.text.intl.Locale as TextLocale
 
 /** An empty database in memory, gone when the test ends. */
 fun testStore(clock: Clock): LocalStore = LocalStore(openDriver(":memory:"), clock)
@@ -95,13 +96,7 @@ abstract class ScreenshotTests {
         shots: (suffix: String, rtl: Boolean) -> Unit,
     ) {
         Locale.setDefault(Locale.forLanguageTag(tag))
-        shots(
-            tag,
-            isRtl(
-                androidx.compose.ui.text.intl
-                    .Locale(tag),
-            ),
-        )
+        shots(tag, isRtl(TextLocale(tag)))
     }
 
     protected companion object {

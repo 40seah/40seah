@@ -1,0 +1,43 @@
+package app.fortyseah.ui.parts
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import app.fortyseah.ui.theme.Space
+
+/**
+ * Text to type, the full width: under an optional [label], with an optional [hint] while empty. [secret] hides what
+ * is typed, for a passphrase; without [oneLine] it grows to more lines, for a note.
+ */
+@Composable
+fun LineField(
+    value: String,
+    label: String?,
+    hint: String? = null,
+    secret: Boolean = false,
+    oneLine: Boolean = true,
+    onChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        singleLine = oneLine,
+        label = label?.let { { Text(it) } },
+        placeholder = hint?.let { { Text(it) } },
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions =
+            if (secret) {
+                KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
+            } else {
+                KeyboardOptions.Default
+            },
+        modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
+    )
+}

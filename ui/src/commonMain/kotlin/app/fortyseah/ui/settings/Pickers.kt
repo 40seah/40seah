@@ -10,7 +10,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
@@ -147,7 +147,7 @@ fun TextDialog(
         confirmButton = { QuietButton(stringResource(Res.string.ok), { onDone(text) }) },
         dismissButton = { CancelButton { onDone(null) } },
         title = { Text(title) },
-        text = { OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth()) },
+        text = { LineField(text, label = null, oneLine = false) { text = it } },
     )
 }
 

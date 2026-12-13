@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,26 +75,10 @@ fun Chip(
     }
 }
 
-/** Chips side by side, wrapping onto more lines; with [choices] they are one set of choices for screen readers. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun ChipRow(
-    choices: Boolean = true,
-    modifier: Modifier = Modifier,
-    chips: @Composable () -> Unit,
-) {
-    FlowRow(
-        modifier.then(if (choices) Modifier.selectableGroup() else Modifier),
-        horizontalArrangement = Arrangement.spacedBy(Space.Small),
-        verticalArrangement = Arrangement.spacedBy(Space.Small),
-    ) { chips() }
-}
-
 /**
- * A row of chips in a section, under an optional muted [title], such as how long before a reminder. With [choices]
- * the chips are one set of choices for screen readers; without, they are buttons.
+ * A row of chips in a section, wrapping onto more lines, under an optional muted [title], such as how long before
+ * a reminder. With [choices] the chips are one set of choices for screen readers; without, they are buttons.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChipsBlock(
     title: String?,
@@ -111,6 +94,10 @@ fun ChipsBlock(
                 modifier = Modifier.padding(bottom = Space.Tight).semantics { heading() },
             )
         }
-        ChipRow(choices, chips = chips)
+        FlowRow(
+            if (choices) Modifier.selectableGroup() else Modifier,
+            horizontalArrangement = Arrangement.spacedBy(Space.Small),
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
+        ) { chips() }
     }
 }

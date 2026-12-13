@@ -121,8 +121,8 @@ fun StatusRing(
     val colors = p.tone(ring.tone)
     val arcs = ringArcs(ring, rtl)
     Canvas(modifier) {
-        val stroke = RING_WIDTH.toPx()
-        val inset = stroke / 2 + RING_INSET.toPx()
+        val stroke = Sizes.RingWidth.toPx()
+        val inset = stroke / 2 + Sizes.RingInset.toPx()
         val diameter = size.minDimension - inset * 2
         val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
         arcs.forEach { arc ->
@@ -143,6 +143,4 @@ private const val INNER_SHARE = 220f / 280f
 private const val PRESSED_SCALE = 0.97f
 private const val SMALL_LABEL_MAX_SCALE = 1.15f
 
-internal val RING_WIDTH = 8.dp
-internal val RING_INSET = 4.dp
 private val SHADOW = Color(0x331F1D24)

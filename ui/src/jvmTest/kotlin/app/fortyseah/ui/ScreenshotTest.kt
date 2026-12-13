@@ -16,8 +16,6 @@ import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.today.RING_INSET
-import app.fortyseah.ui.today.RING_WIDTH
 import app.fortyseah.ui.today.RoundButton
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -166,7 +164,7 @@ class ScreenshotTest : ScreenshotTests() {
 
     private companion object {
         /** From the button's center to the middle of its ring. */
-        val RING_RADIUS = Sizes.RoundButton / 2 - RING_INSET - RING_WIDTH / 2
+        val RING_RADIUS = Sizes.RoundButton / 2 - Sizes.RingInset - Sizes.RingWidth / 2
 
         const val TOLERANCE = 12
     }

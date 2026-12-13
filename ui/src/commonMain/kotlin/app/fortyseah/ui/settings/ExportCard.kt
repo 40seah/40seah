@@ -14,6 +14,7 @@ import app.fortyseah.data.ExportFile
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton

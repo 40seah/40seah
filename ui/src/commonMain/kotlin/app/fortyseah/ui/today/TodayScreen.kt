@@ -59,6 +59,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answered_line
 import app.fortyseah.ui.res.date_line
@@ -189,7 +190,7 @@ fun TodayScreen(
                             textAlign = TextAlign.Center,
                         )
                         if (canRequestLocation) {
-                            TextButton(onClick = onRequestLocation) { Text(stringResource(Res.string.location_allow)) }
+                            QuietButton(stringResource(Res.string.location_allow), onRequestLocation)
                         }
                     } else {
                         val tz = state.place.timeZone
@@ -402,15 +403,15 @@ fun UndoBar(
                 if (answered != null) {
                     stringResource(
                         Res.string.answered_line,
-                        typeName(saved.type),
-                        timeText(saved.at, saved.place.timeZone),
+                        typeName(saved.entry.type),
+                        timeText(saved.entry.at, saved.entry.place.timeZone),
                         answerName(answered.saved),
                     )
                 } else {
                     stringResource(
                         if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
-                        typeName(saved.type),
-                        timeText(saved.at, saved.place.timeZone),
+                        typeName(saved.entry.type),
+                        timeText(saved.entry.at, saved.entry.place.timeZone),
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,

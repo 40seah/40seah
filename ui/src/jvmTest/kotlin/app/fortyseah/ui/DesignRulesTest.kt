@@ -34,7 +34,7 @@ class DesignRulesTest {
             "calendar/CalendarScreen.kt" to 34,
             "place/PlaceSearch.kt" to 4,
             "today/TodayScreen.kt" to 21,
-            "zmanim/ZmanimScreen.kt" to 9,
+            "zmanim/ZmanimScreen.kt" to 8,
         )
 
     private val ownValue =

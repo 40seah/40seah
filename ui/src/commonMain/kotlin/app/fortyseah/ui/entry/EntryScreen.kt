@@ -1,7 +1,6 @@
 package app.fortyseah.ui.entry
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -110,7 +109,6 @@ interface EntryActions : CountdownActions {
  * The entry screen (spec, "Entry screen"): type, time and place are filled in from the button press. Submit
  * counts down and saves at zero; a tap anywhere else pauses it, after which only Submit saves.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EntryScreen(
     draft: EntryDraft,
@@ -245,7 +243,7 @@ fun EntryScreen(
             }.joinToString("\n")
         Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)
         if (draft.editing != null && draft.type == EntryType.SIGHTING) {
-            Section(null) {
+            RowsCard {
                 ToggleRow(
                     stringResource(Res.string.entry_counts_for_vestos),
                     draft.countsForVestos,
@@ -344,7 +342,6 @@ private fun SubmitArea(
     draft: EntryDraft,
     actions: EntryActions,
 ) {
-    val p = LocalPalette.current
     CountdownArea(
         autoSave = draft.autoSave,
         type = draft.type,
