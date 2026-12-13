@@ -44,8 +44,7 @@ card (`DesignRulesTest`). A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
-  - `SwipeToMove`, `SwipeToAnswer`, `RowValue`: how far a swipe goes before it acts, and the most a row's value
-    takes.
+  - `SwipeToMove`, `SwipeToAnswer`: how far a swipe goes before it acts.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     calendar's strip, handle, stacked sheets, day squares and key.
 
@@ -86,8 +85,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Section`: a titled card of rows. With no title, the card alone after a section's gap.
 - `SectionTitle`: a section's heading on its own.
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
-- `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value at the
-  end, and a chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
+- `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value (at the
+  end when both fit on one line, otherwise under the title, so no word breaks), and a chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control.
 - `PageTitle`: the title at the top of a tab's page.

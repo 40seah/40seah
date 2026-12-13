@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,11 +34,11 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
@@ -171,8 +170,9 @@ private class RowsPolicy(
 }
 
 /**
- * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and at
- * the end [value] and, when [onClick] opens something ([opens]), a chevron; a row that acts at once has none. A row
+ * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and
+ * [value] and, when [onClick] opens something ([opens]), a chevron; a row that acts at once has none. The value sits
+ * at the end when it and the title each fit on one line, and under the title otherwise, so no word is broken. A row
  * with a switch or a radio button is built on [RowFrame] instead, so the whole row is the one control. A [strong]
  * value stands out in full ink, such as the next time to come.
  */
@@ -189,24 +189,25 @@ fun ListRow(
 ) {
     val p = LocalPalette.current
     val tap = onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
-    RowFrame(modifier.then(tap), icon, title, detail) {
-        if (value != null) {
-            Text(
-                value,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (strong) FontWeight.SemiBold else null,
-                color = color(if (strong) p.text else p.textMuted),
-                textAlign = TextAlign.End,
-                modifier = Modifier.widthIn(max = Sizes.RowValue),
-            )
+    val valueText: (@Composable () -> Unit)? =
+        value?.let {
+            {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (strong) FontWeight.SemiBold else null,
+                    color = color(if (strong) p.text else p.textMuted),
+                )
+            }
         }
+    RowFrame(modifier.then(tap), icon, title, detail, value = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
 
 /**
  * The frame every row shares: its height, padding, icon tile and text. [modifier] carries what tapping it does,
- * as a button, switch or radio button; [end] fills the space after the text.
+ * as a button, switch or radio button; [value] is placed by [TextAndValue]; [end] fills the space after the text.
  */
 @Composable
 fun RowFrame(
@@ -215,6 +216,7 @@ fun RowFrame(
     title: String,
     detail: String?,
     enabled: Boolean = true,
+    value: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
@@ -232,23 +234,72 @@ fun RowFrame(
                 contentAlignment = Alignment.Center,
             ) { LineIconView(icon, color(if (enabled) p.text else p.textDisabled)) }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = color(if (enabled) p.text else p.textDisabled),
-            )
-            if (detail != null) {
+        Layout(
+            {
                 Text(
-                    detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = color(if (enabled) p.textMuted else p.textDisabled),
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = color(if (enabled) p.text else p.textDisabled),
                 )
-            }
-        }
+                if (detail != null) {
+                    Text(
+                        detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = color(if (enabled) p.textMuted else p.textDisabled),
+                        modifier = Modifier.layoutId(DETAIL),
+                    )
+                }
+                if (value != null) Box(Modifier.layoutId(VALUE)) { value() }
+            },
+            Modifier.weight(1f),
+            TextAndValue,
+        )
         end()
     }
 }
+
+private const val DETAIL = "detail"
+private const val VALUE = "value"
+
+/**
+ * The title, the detail line under it, and the value: at the end, centred on the text, when the title and the value
+ * each fit on one line beside each other; otherwise under the text, so neither is squeezed into broken words.
+ */
+private val TextAndValue =
+    MeasurePolicy { measurables, constraints ->
+        val title = measurables.first()
+        val detail = measurables.firstOrNull { it.layoutId == DETAIL }
+        val value = measurables.firstOrNull { it.layoutId == VALUE }
+        val width = constraints.maxWidth
+        val gap = Space.Medium.roundToPx()
+        val valueWidth = value?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        val beside =
+            value != null && title.maxIntrinsicWidth(Constraints.Infinity) + gap + valueWidth <= width
+        val textWidth = if (beside) width - gap - valueWidth else width
+        val texts = listOfNotNull(title, detail).map { it.measure(Constraints(maxWidth = textWidth)) }
+        val placedValue = value?.measure(Constraints(maxWidth = if (beside) valueWidth else width))
+        val textHeight = texts.sumOf { it.height }
+        val height =
+            when {
+                placedValue == null -> textHeight
+                beside -> maxOf(textHeight, placedValue.height)
+                else -> textHeight + placedValue.height
+            }
+        layout(width, height.coerceAtLeast(constraints.minHeight)) {
+            var y = if (beside) (height - textHeight) / 2 else 0
+            texts.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+            if (placedValue != null) {
+                if (beside) {
+                    placedValue.placeRelative(width - valueWidth, (height - placedValue.height) / 2)
+                } else {
+                    placedValue.placeRelative(0, y)
+                }
+            }
+        }
+    }
 
 /** The title at the top of a tab's page, inset a little so it lines up with the page's margin over its cards. */
 @Composable

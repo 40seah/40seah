@@ -100,9 +100,6 @@ object Sizes {
     /** The tile an icon sits on at the start of a row. */
     val IconTile = 36.dp
 
-    /** The most a row's value at its end takes, so the title keeps most of the width. */
-    val RowValue = 150.dp
-
     /** A hairline between rows, or around a card. */
     val Line = 1.dp
 
