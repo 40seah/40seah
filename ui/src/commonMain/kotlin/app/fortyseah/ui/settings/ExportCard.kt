@@ -17,11 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import app.fortyseah.data.ExportFile
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.SectionTitle
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.export_explain
 import app.fortyseah.ui.res.export_failed
@@ -40,6 +40,7 @@ import app.fortyseah.ui.res.import_restore
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.ui.res.import_too_new
 import app.fortyseah.ui.res.import_wrong
+import app.fortyseah.ui.theme.Space
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -69,7 +70,7 @@ fun ExportChoices(
             else -> null
         }
     if (problem != null && passphrase.isNotEmpty()) Note(stringResource(problem))
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(Space.Small))
     MainButton(stringResource(Res.string.export_save), {
         working = true
         saveStatus = null
@@ -87,7 +88,7 @@ fun ExportChoices(
         saveStatus == FAILED -> Note(stringResource(Res.string.export_failed))
     }
 
-    SectionLabel(stringResource(Res.string.import_title))
+    SectionTitle(stringResource(Res.string.import_title))
     Note(stringResource(Res.string.import_explain))
     RestoreFromFile(model, platform)
 }
@@ -110,7 +111,7 @@ private fun RestoreFromFile(
     })
     if (file != null) {
         PassphraseField(passphrase, stringResource(Res.string.export_passphrase)) { passphrase = it }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Space.Small))
         MainButton(stringResource(Res.string.import_restore), {
             val bytes = file ?: return@MainButton
             working = true
@@ -149,7 +150,7 @@ private fun PassphraseField(
         label = { Text(label) },
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Space.Tight),
     )
 }
 

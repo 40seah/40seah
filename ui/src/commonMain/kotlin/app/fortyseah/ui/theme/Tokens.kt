@@ -49,6 +49,12 @@ object Sizes {
     /** A line icon. */
     val Icon = 20.dp
 
+    /** A line icon on its own as a button, such as Back. */
+    val ToolbarIcon = 24.dp
+
+    /** The height of a card's main button. */
+    val Button = 52.dp
+
     /** The tile an icon sits on at the start of a row. */
     val IconTile = 36.dp
 

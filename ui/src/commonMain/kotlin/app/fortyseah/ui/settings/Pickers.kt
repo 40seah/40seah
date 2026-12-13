@@ -3,7 +3,8 @@ package app.fortyseah.ui.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -26,11 +27,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.ok
+import app.fortyseah.ui.theme.Sizes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -126,7 +127,8 @@ fun <T> ChoiceDialog(
                                 .fillMaxWidth()
                                 .clickable(role = Role.RadioButton) { onDone(value) }
                                 .semantics { this.selected = value == selected }
-                                .padding(vertical = 14.dp),
+                                .heightIn(min = Sizes.Touch)
+                                .wrapContentHeight(),
                     )
                 }
             }

@@ -32,13 +32,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_license
 import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.settings.Note
-import app.fortyseah.ui.settings.SettingRow
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
@@ -53,7 +54,14 @@ const val SEAH = 40
 @Composable
 fun AboutChoices(platform: Platform) {
     var seah by remember { mutableIntStateOf(0) }
-    SettingRow(stringResource(Res.string.about_version), platform.appVersion) { if (seah < SEAH) seah++ }
+    Section(null) {
+        ListRow(
+            stringResource(Res.string.about_version),
+            value = platform.appVersion,
+            onClick = { if (seah < SEAH) seah++ },
+            opens = false,
+        )
+    }
     Note(stringResource(Res.string.about_license))
     if (seah > 0) MikvahPool(seah)
 }

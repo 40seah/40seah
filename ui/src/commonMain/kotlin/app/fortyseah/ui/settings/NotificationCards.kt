@@ -1,8 +1,6 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -20,10 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.discreet_explain
@@ -49,6 +47,7 @@ import app.fortyseah.ui.res.shabbos_status
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -68,34 +67,22 @@ fun NotificationChoices(
     if (!platform.notificationsAllowed) {
         OutlinedButton(
             onClick = platform::requestNotifications,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
         ) {
             Text(stringResource(Res.string.notif_allow), color = color(p.text))
         }
     }
     Note(stringResource(Res.string.notif_locked))
 
-    ToggleRow(stringResource(Res.string.notif_hefsek), prefs.hefsek, { set(prefs.copy(hefsek = it)) })
-    if (prefs.hefsek) {
-        LeadChoices(stringResource(Res.string.notif_lead), prefs.hefsekLead) {
-            set(prefs.copy(hefsekLead = it))
-        }
+    SwitchCard(stringResource(Res.string.notif_hefsek), prefs.hefsek, { set(prefs.copy(hefsek = it)) }) {
+        LeadChoices(stringResource(Res.string.notif_lead), prefs.hefsekLead) { set(prefs.copy(hefsekLead = it)) }
     }
-
-    ToggleRow(stringResource(Res.string.notif_onah), prefs.onah, { set(prefs.copy(onah = it)) })
-    if (prefs.onah) {
-        LeadChoices(
-            stringResource(Res.string.notif_lead),
-            prefs.onahLead,
-        ) { set(prefs.copy(onahLead = it)) }
+    SwitchCard(stringResource(Res.string.notif_onah), prefs.onah, { set(prefs.copy(onah = it)) }) {
+        LeadChoices(stringResource(Res.string.notif_lead), prefs.onahLead) { set(prefs.copy(onahLead = it)) }
     }
-
-    ToggleRow(stringResource(Res.string.notif_bedikos), prefs.bedikos, { set(prefs.copy(bedikos = it)) })
-    if (prefs.bedikos) {
+    SwitchCard(stringResource(Res.string.notif_bedikos), prefs.bedikos, { set(prefs.copy(bedikos = it)) }) {
         val perDay = remember(model.revision) { model.halachic().separation.bedikosPerDay }
-        SectionLabel(stringResource(Res.string.notif_bedikah_times))
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipsBlock(stringResource(Res.string.notif_bedikah_times)) {
             prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
                 TimeChip(time) { picked ->
                     set(prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }))
@@ -103,10 +90,24 @@ fun NotificationChoices(
             }
         }
     }
-
-    ToggleRow(stringResource(Res.string.notif_mikvah), prefs.mikvah, { set(prefs.copy(mikvah = it)) })
-    if (prefs.mikvah) {
+    SwitchCard(stringResource(Res.string.notif_mikvah), prefs.mikvah, { set(prefs.copy(mikvah = it)) }) {
         LeadChoices(stringResource(Res.string.notif_mikvah_lead), prefs.mikvahLead) { set(prefs.copy(mikvahLead = it)) }
+    }
+}
+
+/** A switch and, while it is on, what belongs to it, together as one row of a card of their own. */
+@Composable
+private fun SwitchCard(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    more: @Composable () -> Unit = {},
+) {
+    Section(null) {
+        Column {
+            ToggleRow(label, checked, onChange)
+            if (checked) more()
+        }
     }
 }
 
@@ -115,10 +116,9 @@ fun NotificationChoices(
 fun ShabbosChoices(model: AppModel) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
     Note(stringResource(Res.string.shabbos_explain))
-    ToggleRow(stringResource(Res.string.shabbos_status), prefs.restStatus, {
+    SwitchCard(stringResource(Res.string.shabbos_status), prefs.restStatus, {
         model.setNotificationPrefs(prefs.copy(restStatus = it))
-    })
-    if (prefs.restStatus) {
+    }) {
         LeadChoices(stringResource(Res.string.shabbos_lead), prefs.restLead) {
             model.setNotificationPrefs(prefs.copy(restLead = it))
         }
@@ -131,7 +131,7 @@ fun DiscreetChoices(model: AppModel) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
     var text by remember { mutableStateOf(prefs.discreetText) }
     Note(stringResource(Res.string.discreet_explain))
-    ToggleRow(stringResource(Res.string.discreet_on), prefs.discreet, {
+    SwitchCard(stringResource(Res.string.discreet_on), prefs.discreet, {
         model.setNotificationPrefs(prefs.copy(discreet = it, discreetText = text))
     })
     if (prefs.discreet) {
@@ -143,27 +143,20 @@ fun DiscreetChoices(model: AppModel) {
             },
             singleLine = true,
             label = { Text(stringResource(Res.string.discreet_text)) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** How long before, as chips under the switch they belong to. */
 @Composable
 private fun LeadChoices(
     title: String,
     current: Duration,
     onPick: (Duration) -> Unit,
-) {
-    Text(
-        title,
-        color = color(LocalPalette.current.textMuted),
-        modifier = Modifier.padding(top = 4.dp),
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-        NotificationPrefs.LEAD_CHOICES.forEach { lead ->
-            FilterChip(selected = lead == current, onClick = { onPick(lead) }, label = { Text(leadText(lead)) })
-        }
+) = ChipsBlock(title) {
+    NotificationPrefs.LEAD_CHOICES.forEach { lead ->
+        FilterChip(selected = lead == current, onClick = { onPick(lead) }, label = { Text(leadText(lead)) })
     }
 }
 
