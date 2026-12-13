@@ -1,7 +1,6 @@
 package app.fortyseah.ui.entry
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -16,9 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,13 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -78,6 +72,7 @@ import app.fortyseah.ui.res.shailah_when
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
 import app.fortyseah.ui.res.submit_seconds
+import app.fortyseah.ui.settings.ArrowButton
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
@@ -85,6 +80,7 @@ import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.UndoBar
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
@@ -170,7 +166,7 @@ fun ShailahCard(
             .clickable(interactionSource = quiet, indication = null) { actions.pause() }
             .safeDrawingPadding()
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp)
-            .then(if (draft.fromList) Modifier.swipeToMove(rtl, actions::move) else Modifier),
+            .then(if (draft.fromList) Modifier.swipeToMove(shailah.id, rtl, actions::move) else Modifier),
     ) {
         SheetHeader(stringResource(Res.string.shailah_title), actions::notYet)
         Column(
@@ -179,11 +175,7 @@ fun ShailahCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (draft.fromList) {
-                    Arrow(
-                        Res.string.shailah_previous,
-                        back = true,
-                        enabled = hasPrevious,
-                    ) { actions.move(-1) }
+                    ArrowButton("‹", stringResource(Res.string.shailah_previous), hasPrevious) { actions.move(-1) }
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -205,7 +197,9 @@ fun ShailahCard(
                         textAlign = TextAlign.Center,
                     )
                 }
-                if (draft.fromList) Arrow(Res.string.shailah_next, back = false, enabled = hasNext) { actions.move(1) }
+                if (draft.fromList) {
+                    ArrowButton("›", stringResource(Res.string.shailah_next), hasNext) { actions.move(1) }
+                }
             }
             // An answer saved before can also go back to waiting for the rav.
             val choices =
@@ -290,59 +284,31 @@ private fun AnswerChoice(
     }
 }
 
-/** A round arrow beside the card's date. [back] points toward the start of the line. */
+/**
+ * A small slate pill for a shailah: "2 Shailos" on Today ([filled]), "Shailah · 9:05 AM · pending" on the day card
+ * (outlined). It opens the list or the shailah's card.
+ */
 @Composable
-private fun Arrow(
-    description: org.jetbrains.compose.resources.StringResource,
-    back: Boolean,
-    enabled: Boolean,
+fun ShailahPill(
+    text: String,
+    filled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val p = LocalPalette.current
-    val label = stringResource(description)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val ink = color(if (enabled) p.text else p.textDisabled)
-    Box(
-        Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
+    Surface(
+        color = color(if (filled) p.shailah else p.surface),
+        contentColor = color(if (filled) p.onShailah else p.shailah),
+        shape = RoundedCornerShape(16.dp),
+        border = if (filled) null else BorderStroke(1.dp, color(p.shailah)),
+        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)),
+        onClick = onClick,
     ) {
-        Canvas(Modifier.size(16.dp)) {
-            // A chevron pointing left when it goes toward the left of the screen.
-            val left = back != rtl
-            val tip = if (left) size.width * 0.3f else size.width * 0.7f
-            val tail = if (left) size.width * 0.7f else size.width * 0.3f
-            val stroke = 2.dp.toPx()
-            drawLine(ink, Offset(tail, 0f), Offset(tip, size.height / 2), stroke, StrokeCap.Round)
-            drawLine(ink, Offset(tip, size.height / 2), Offset(tail, size.height), stroke, StrokeCap.Round)
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+            Text(text, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
-
-/** A sideways swipe moves to the next shailah (toward the start of the line, as a page turns) or back. */
-private fun Modifier.swipeToMove(
-    rtl: Boolean,
-    onMove: (Int) -> Unit,
-): Modifier =
-    pointerInput(rtl) {
-        val threshold = 72.dp.toPx()
-        var drag = 0f
-        detectHorizontalDragGestures(
-            onDragStart = { drag = 0f },
-            onDragEnd = {
-                val forward = if (rtl) drag > threshold else drag < -threshold
-                val back = if (rtl) drag < -threshold else drag > threshold
-                if (forward) {
-                    onMove(1)
-                } else if (back) {
-                    onMove(-1)
-                }
-            },
-        ) { _, amount -> drag += amount }
-    }
 
 /**
  * The open-shailos list (spec, "Open-shailos list"): like an inbox, oldest first. A swipe toward the end of the

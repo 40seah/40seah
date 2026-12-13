@@ -74,6 +74,10 @@ Helpers to reach for first:
 | The top of a full-screen sheet: close button and title | `SheetHeader` | `ui/.../entry/EntryScreen.kt` |
 | An auto-save countdown: its ticks and the button it fills | `CountdownTicker`, `CountdownButton` | `ui/.../entry/Countdown.kt` |
 | What a shailah's answer would change, as lines of text | `answerEffect` | `ui/.../entry/ShailahScreen.kt` |
+| A slate pill for a shailah (Today's count, the day card's line) | `ShailahPill` | `ui/.../entry/ShailahScreen.kt` |
+| "‹" and "›" beside a date | `ArrowButton` | `ui/.../settings/CardParts.kt` |
+| A sideways swipe to the next or previous day or item | `Modifier.swipeToMove` | `ui/.../theme/Gestures.kt` |
+| Screen tests: an entry screen that does nothing | `NoEntryActions` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |
 | Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
 | Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |

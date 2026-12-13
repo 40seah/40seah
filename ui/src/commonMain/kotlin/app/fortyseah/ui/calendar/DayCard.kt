@@ -1,10 +1,7 @@
 package app.fortyseah.ui.calendar
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,13 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -30,8 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -41,10 +34,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.DayState
+import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.WhyLine
@@ -91,6 +84,7 @@ import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -121,27 +115,12 @@ fun DayCard(
     val previous = stringResource(Res.string.day_previous)
     val next = stringResource(Res.string.day_next)
     ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = color(p.surface)) {
-        var drag by remember { mutableStateOf(0f) }
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .pointerInput(day.date, rtl) {
-                    val threshold = 72.dp.toPx()
-                    detectHorizontalDragGestures(
-                        onDragStart = { drag = 0f },
-                        onDragEnd = {
-                            // A swipe toward the start of the line goes forward, as a page turns.
-                            val forward = if (rtl) drag > threshold else drag < -threshold
-                            val back = if (rtl) drag < -threshold else drag > threshold
-                            if (forward) {
-                                onMove(1)
-                            } else if (back) {
-                                onMove(-1)
-                            }
-                        },
-                    ) { _, amount -> drag += amount }
-                }.semantics {
+                .swipeToMove(day.date, rtl, onMove)
+                .semantics {
                     customActions =
                         listOf(
                             CustomAccessibilityAction(previous) {
@@ -167,7 +146,17 @@ fun DayCard(
                     // A day with a shailah, open or answered, shows it in place of the detail line.
                     val shailahs = day.entries.filter { it.type == EntryType.SHAILAH }
                     if (shailahs.isNotEmpty()) {
-                        shailahs.forEach { ShailahPill(it) { onOpenShailah(it.id) } }
+                        shailahs.forEach { s ->
+                            ShailahPill(
+                                stringResource(
+                                    Res.string.shailah_pill,
+                                    timeText(s.at, s.place.timeZone),
+                                    answerState(s.shailahOutcome),
+                                ),
+                                filled = false,
+                                onClick = { onOpenShailah(s.id) },
+                            )
+                        }
                     } else {
                         day.status?.let {
                             Text(
@@ -255,34 +244,6 @@ fun DayCard(
                     }
                 }
             }
-        }
-    }
-}
-
-/** "Shailah · 9:05 AM · pending": a small slate pill that opens the shailah's card. */
-@Composable
-private fun ShailahPill(
-    shailah: StoredEntry,
-    onClick: () -> Unit,
-) {
-    val p = LocalPalette.current
-    Surface(
-        color = color(p.surface),
-        contentColor = color(p.shailah),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, color(p.shailah)),
-        modifier = Modifier.heightIn(min = 48.dp).padding(vertical = 6.dp).clip(RoundedCornerShape(16.dp)),
-        onClick = onClick,
-    ) {
-        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
-            Text(
-                stringResource(
-                    Res.string.shailah_pill,
-                    timeText(shailah.at, shailah.place.timeZone),
-                    answerState(shailah.shailahOutcome),
-                ),
-                style = MaterialTheme.typography.labelMedium,
-            )
         }
     }
 }

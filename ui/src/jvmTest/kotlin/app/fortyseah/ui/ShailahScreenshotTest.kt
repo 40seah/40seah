@@ -6,7 +6,6 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.entry.AnswerActions
-import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
@@ -120,28 +119,6 @@ class ShailahScreenshotTest : ScreenshotTests() {
     fun hebrewShailahScreens() {
         Locale.setDefault(Locale.forLanguageTag("he"))
         shots("he", rtl = true)
-    }
-
-    private object NoEntryActions : EntryActions {
-        override fun pause() {}
-
-        override fun tick(step: Duration) {}
-
-        override fun submit() {}
-
-        override fun cancel() {}
-
-        override fun pickType(type: EntryType) {}
-
-        override fun showMore() {}
-
-        override fun pickDate(date: LocalDate) {}
-
-        override fun pickClock(time: LocalTime) {}
-
-        override fun pickPlace(place: Place) {}
-
-        override fun delete() {}
     }
 
     private object NoAnswerActions : AnswerActions {

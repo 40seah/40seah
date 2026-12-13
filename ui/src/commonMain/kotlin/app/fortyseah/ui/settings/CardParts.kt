@@ -114,6 +114,28 @@ fun BackButton(onBack: () -> Unit) {
     }
 }
 
+/** "‹" or "›" beside a date, moving to the previous or next one; the glyph mirrors in right-to-left text. */
+@Composable
+fun ArrowButton(
+    sign: String,
+    description: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val p = LocalPalette.current
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.semantics { contentDescription = description },
+    ) {
+        Text(
+            sign,
+            style = MaterialTheme.typography.headlineSmall,
+            color = color(if (enabled) p.text else p.textDisabled),
+        )
+    }
+}
+
 /** A row in a list that opens a card: its title and, under it, the current value. */
 @Composable
 fun SettingRow(

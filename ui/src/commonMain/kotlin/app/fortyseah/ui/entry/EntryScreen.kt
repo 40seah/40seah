@@ -392,14 +392,16 @@ fun EntryScreen(
         }
     }
     if (pickingPlace) {
-        PlaceDialog(
-            currentPlace = currentPlace,
-            recent = recentPlaces,
-            onDone = {
-                pickingPlace = false
-                if (it != null) actions.pickPlace(it)
-            },
-        )
+        ChoiceDialog(
+            title = stringResource(Res.string.entry_location),
+            choices =
+                (listOfNotNull(currentPlace) + recentPlaces.filter { it != currentPlace })
+                    .map { it to placeLabel(it, currentPlace) },
+            selected = draft.place,
+        ) {
+            pickingPlace = false
+            if (it != null) actions.pickPlace(it)
+        }
     }
 }
 
@@ -560,31 +562,6 @@ private fun SubmitArea(
             }
         }
     }
-}
-
-@Composable
-private fun PlaceDialog(
-    currentPlace: Place?,
-    recent: List<Place>,
-    onDone: (Place?) -> Unit,
-) {
-    val choices = listOfNotNull(currentPlace) + recent.filter { it != currentPlace }
-    AlertDialog(
-        onDismissRequest = { onDone(null) },
-        confirmButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
-        title = { Text(stringResource(Res.string.entry_location)) },
-        text = {
-            Column {
-                choices.forEach { place ->
-                    Text(
-                        placeLabel(place, currentPlace),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.fillMaxWidth().clickable { onDone(place) }.padding(vertical = 14.dp),
-                    )
-                }
-            }
-        },
-    )
 }
 
 /** The helper line under the card has room for three lines. */

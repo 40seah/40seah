@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
+import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.extras.SecretCountdown
@@ -187,10 +188,11 @@ fun TodayScreen(
         }
         if (openShailahs > 0) {
             // In line with the date. The hidden countdown, which shares this corner, never runs with one open.
-            ShailosChip(
-                openShailahs,
-                onOpenShailahs,
-                Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 20.dp),
+            ShailahPill(
+                pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                filled = true,
+                onClick = onOpenShailahs,
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 20.dp),
             )
         }
         if (justSaved != null) {
@@ -317,30 +319,6 @@ private const val GLOW_STRENGTH = 0.55f
 private const val CHECK_STROKE = 0.09f
 
 private const val TONE_CHANGE_MILLIS = 600
-
-/** A small slate chip with the number of open shailos ("2 Shailos"); it opens their list. */
-@Composable
-private fun ShailosChip(
-    count: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val p = LocalPalette.current
-    Surface(
-        color = color(p.shailah),
-        contentColor = color(p.onShailah),
-        shape = RoundedCornerShape(16.dp),
-        modifier = modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)),
-        onClick = onClick,
-    ) {
-        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-            Text(
-                pluralStringResource(Res.plurals.shailos_open, count, count.toString()),
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-    }
-}
 
 /** "Sighting · 2:14 PM   Undo", for about 10 seconds after an entry saves. */
 @Composable

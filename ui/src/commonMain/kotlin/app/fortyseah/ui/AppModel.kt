@@ -1297,19 +1297,19 @@ class AppModel(
      * saved is dropped, as "Not yet" would.
      */
     fun moveAnswer(step: Int) {
-        val a = answering?.takeIf { it.fromList } ?: return
-        val open = openShailahs()
-        val i = open.indexOfFirst { it.id == a.shailah.id }
-        val next = open.getOrNull(i + step) ?: return
+        val next = shailahBeside(step) ?: return
         openAnswer(next.id, fromList = true)
     }
 
-    /** Neighbours of the shailah on the card in the open-shailos list, for its arrows: (previous, next). */
-    fun answerNeighbours(): Pair<Boolean, Boolean> {
-        val a = answering?.takeIf { it.fromList } ?: return false to false
+    /** Whether the card's arrows lead anywhere: (previous, next). */
+    fun answerNeighbours(): Pair<Boolean, Boolean> = (shailahBeside(-1) != null) to (shailahBeside(1) != null)
+
+    /** The open shailah [step] places from the one on the card, when the card came from the list. */
+    private fun shailahBeside(step: Int): StoredEntry? {
+        val a = answering?.takeIf { it.fromList } ?: return null
         val open = openShailahs()
         val i = open.indexOfFirst { it.id == a.shailah.id }
-        return (i > 0) to (i >= 0 && i < open.size - 1)
+        return if (i < 0) null else open.getOrNull(i + step)
     }
 
     /**
