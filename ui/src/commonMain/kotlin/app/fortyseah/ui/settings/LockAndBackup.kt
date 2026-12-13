@@ -19,10 +19,15 @@ import app.fortyseah.ui.res.app_lock_explain
 import app.fortyseah.ui.res.app_lock_on
 import app.fortyseah.ui.res.app_lock_unavailable
 import app.fortyseah.ui.res.backup_explain
+import app.fortyseah.ui.res.backup_last
+import app.fortyseah.ui.res.backup_not_yet
 import app.fortyseah.ui.res.backup_on
+import app.fortyseah.ui.res.backup_overdue
 import app.fortyseah.ui.res.lock_unlock
+import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -76,5 +81,17 @@ fun BackupChoices(
         platform.setBackupOn(it)
         model.placesChanged()
     })
+    val record = remember(model.revision) { platform.backupRecord() }
+    if (record != null) {
+        val last = record.last
+        Note(
+            if (last != null) {
+                stringResource(Res.string.backup_last, dateTimeText(last, TimeZone.currentSystemDefault()))
+            } else {
+                stringResource(Res.string.backup_not_yet)
+            },
+        )
+        if (record.overdue(model.now())) Note(stringResource(Res.string.backup_overdue))
+    }
     Box(Modifier.padding(vertical = 8.dp))
 }

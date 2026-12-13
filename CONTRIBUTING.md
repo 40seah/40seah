@@ -78,13 +78,14 @@ Helpers to reach for first:
 | "‹" and "›" beside a date | `ArrowButton` | `ui/.../settings/CardParts.kt` |
 | A sideways swipe to the next or previous day or item | `Modifier.swipeToMove` | `ui/.../theme/Gestures.kt` |
 | Screen tests: an entry screen that does nothing | `NoEntryActions` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |
-| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
+| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `dateTimeText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
 | Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
 | An entry type's or button action's fill and the text on it | `Palette.fill`, `Palette.onFill` | `ui/.../model/Palette.kt` |
 | A status's colors (ring, track, status word, glow) and the status a ring shows | `Palette.tone(tone)`, `Ring.tone` | `ui/.../model/Palette.kt`, `ui/.../model/TodayView.kt` |
 | Text sizes: a style from the theme (`displaySmall` is the Today status word's alone), never a font size or an opacity on text | `MaterialTheme.typography`, `Palette.textMuted`, `Palette.textDisabled` | `ui/.../theme/Theme.kt` |
 | A layout of fixed width that large text would overflow | `CapFontScale` | `ui/.../theme/Theme.kt` |
+| Text in a fixed space that steps down through the theme's sizes to fit: on one line, or wrapping only between words | `OneLine`, `WholeWords` | `ui/.../theme/FitText.kt` |
 | A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
 | An on/off setting kept per phone | `flag`, `setFlag` | `ui/.../AppModel.kt` |
 | The entry type a button action records | `Action.type` | `ui/.../model/TodayView.kt` |

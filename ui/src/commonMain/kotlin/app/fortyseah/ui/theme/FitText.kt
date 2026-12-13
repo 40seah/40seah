@@ -1,0 +1,124 @@
+package app.fortyseah.ui.theme
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
+
+/**
+ * [text] on one line, whatever its length: where it would not fit at [style]'s size it steps down through the
+ * theme's sizes, to the smallest at most, so a long month's name is neither cut off nor wrapped.
+ */
+@Composable
+fun OneLine(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) = Fitted(text, style, color, Fit.ONE_LINE, modifier, maxLines = 1, softWrap = false)
+
+/**
+ * [text], centred, that may wrap between words but never inside one: where a word would not fit the width at
+ * [style]'s size, the whole text steps down through the theme's sizes, to the smallest at most. For a short label
+ * in a fixed space, such as the round button's. Words are split at spaces only.
+ */
+@Composable
+fun WholeWords(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) = Fitted(text, style.copy(textAlign = TextAlign.Center), color, Fit.WHOLE_WORDS, modifier)
+
+@Composable
+private fun Fitted(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    fit: Fit,
+    modifier: Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+) = BasicText(
+    text,
+    modifier,
+    style.copy(color = color),
+    softWrap = softWrap,
+    maxLines = maxLines,
+    autoSize = FitToTheme(MaterialTheme.typography.sizesDownFrom(style.fontSize), fit),
+)
+
+/** What it means for text to fit its space. */
+internal enum class Fit {
+    ONE_LINE,
+    WHOLE_WORDS,
+    ;
+
+    fun fits(layout: TextLayoutResult): Boolean =
+        !layout.didOverflowWidth &&
+            !layout.didOverflowHeight &&
+            when (this) {
+                ONE_LINE -> true
+                WHOLE_WORDS -> !breaksInsideAWord(layout)
+            }
+}
+
+/** Whether any line of [layout] ends partway through a word. */
+internal fun breaksInsideAWord(layout: TextLayoutResult): Boolean {
+    val text = layout.layoutInput.text.text
+    return (1 until layout.lineCount).any { line ->
+        val start = layout.getLineStart(line)
+        start in 1 until text.length && !text[start - 1].isWhitespace() && !text[start].isWhitespace()
+    }
+}
+
+/**
+ * The theme's text sizes from [max] down, largest first: the only sizes fitted text may take, so it never lands
+ * on a size of its own (ADR 0018).
+ */
+internal fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
+    listOf(
+        displaySmall,
+        headlineMedium,
+        headlineSmall,
+        titleLarge,
+        titleMedium,
+        titleSmall,
+        bodyLarge,
+        bodyMedium,
+        bodySmall,
+        labelLarge,
+        labelMedium,
+        labelSmall,
+    ).map { it.fontSize }
+        .filter { it.value <= max.value }
+        .distinct()
+        .sortedByDescending { it.value }
+        .ifEmpty { listOf(max) }
+
+/** The first of [sizes] at which [layout] [fits][Fit.fits], or the smallest when none does. */
+internal fun firstFitting(
+    sizes: List<TextUnit>,
+    fit: Fit,
+    layout: (TextUnit) -> TextLayoutResult,
+): TextUnit = sizes.firstOrNull { fit.fits(layout(it)) } ?: sizes.last()
+
+private data class FitToTheme(
+    val sizes: List<TextUnit>,
+    val fit: Fit,
+) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints,
+        text: AnnotatedString,
+    ): TextUnit = firstFitting(sizes, fit) { performLayout(constraints, text, it) }
+}

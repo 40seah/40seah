@@ -37,6 +37,7 @@ import app.fortyseah.location.PlaceLists
 import app.fortyseah.location.readAtMost
 import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.BackupRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -236,6 +237,8 @@ class AndroidPlatform(
     override fun backupOn(): Boolean = FortySeahBackupAgent.isOn(activity)
 
     override fun setBackupOn(on: Boolean) = FortySeahBackupAgent.setOn(activity, on)
+
+    override fun backupRecord(): BackupRecord? = FortySeahBackupAgent.record(activity)
 
     private val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
 

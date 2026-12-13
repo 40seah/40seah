@@ -26,8 +26,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,7 +56,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,6 +97,7 @@ import app.fortyseah.ui.res.weekdays_calendar
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -235,7 +233,7 @@ private fun QuickStrip(
         OneLine(
             stringResource(Res.string.calendar_dates_shown),
             MaterialTheme.typography.labelLarge,
-            LocalPalette.current.textMuted,
+            color(LocalPalette.current.textMuted),
             Modifier.weight(1f),
         )
         CalendarIcons(hebrew, otherDates, onTapCalendar)
@@ -301,7 +299,7 @@ private fun MonthSheet(
                 OneLine(
                     if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
                     type.headlineMedium,
-                    p.text,
+                    color(p.text),
                 )
                 OneLine(
                     if (grid.hebrew) {
@@ -313,7 +311,7 @@ private fun MonthSheet(
                         hebrewSpan(grid.hebrewFirst, grid.hebrewLast)
                     },
                     type.bodyMedium,
-                    p.textMuted,
+                    color(p.textMuted),
                 )
             }
             if (toToday != null) {
@@ -397,31 +395,6 @@ private fun MonthSheet(
             }
         }
     }
-}
-
-/**
- * [text] on one line, whatever its length: where it would not fit at [style]'s size it steps down, to the
- * smallest size in the theme at most, so a long month's name is neither cut off nor wrapped.
- */
-@Composable
-private fun OneLine(
-    text: String,
-    style: TextStyle,
-    rgb: Int,
-    modifier: Modifier = Modifier,
-) {
-    BasicText(
-        text,
-        modifier,
-        style.copy(color = color(rgb)),
-        maxLines = 1,
-        softWrap = false,
-        autoSize =
-            TextAutoSize.StepBased(
-                minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                maxFontSize = style.fontSize,
-            ),
-    )
 }
 
 /** The tints in the order they happen, each with its name for the key. */

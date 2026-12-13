@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,7 +37,9 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
+import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 
 /**
@@ -92,13 +93,18 @@ fun RoundButton(
                 .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                label,
-                color = color(p.onFill(action)),
-                style = with(MaterialTheme.typography) { if (diameter < 120.dp) labelMedium else titleLarge },
-                letterSpacing = 1.sp,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            val small = diameter < 120.dp
+            val type = MaterialTheme.typography
+            // The small button cannot grow with the phone's font size, so its label stops growing a little past
+            // normal; the large one has room for the largest.
+            CapFontScale(if (small) SMALL_LABEL_MAX_SCALE else Float.MAX_VALUE) {
+                WholeWords(
+                    label,
+                    style = if (small) type.labelMedium else type.titleLarge.copy(letterSpacing = 1.sp),
+                    color = color(p.onFill(action)),
+                    modifier = Modifier.padding(horizontal = if (small) 6.dp else 16.dp),
+                )
+            }
         }
     }
 }
@@ -134,6 +140,7 @@ fun StatusRing(
 
 private const val INNER_SHARE = 220f / 280f
 private const val PRESSED_SCALE = 0.97f
+private const val SMALL_LABEL_MAX_SCALE = 1.15f
 
 private val RING_WIDTH = 8.dp
 private val RING_INSET = 4.dp

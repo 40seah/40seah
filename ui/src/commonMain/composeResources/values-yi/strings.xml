@@ -111,6 +111,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %3$s %2$s</string>
+    <string name="date_time">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">
         <item>ניסן</item>
@@ -412,6 +413,9 @@
     <string name="settings_backup">באקאפ</string>
     <string name="backup_explain">איין מאל א טאג גייען אייערע רעקארדס און מנהג צו אייער Google חשבון, פארשלאסן פון עק צו עק מיט אייער טעלעפאן’ס סקרין שלאס. א טעלעפאן וואס קען נישט פארשליסן זיין באקאפ ווערט נישט געבאקאפט. מעלדונגען, שלאס און אנדערע איינשטעלונגען פון דעם טעלעפאן ווערן קיינמאל נישט אריינגענומען. אויף א נייעם טעלעפאן קומען זיי צוריק ווען די אפליקאציע ווערט צוריקגעשטעלט.</string>
     <string name="backup_on">באקאפ מיט %1$s</string>
+    <string name="backup_last">לעצטער באקאפ: %1$s</string>
+    <string name="backup_not_yet">נאך נישט געבאקאפט. דער ערשטער באקאפ לויפט ביינאכט, ווען דער טעלעפאן לאדנט זיך און איז אויף Wi-Fi.</string>
+    <string name="backup_overdue">שוין איבער א וואך קיין באקאפ. קוקט אז באקאפ איז אן אין די טעלעפאן’ס איינשטעלונגען, אונטער Google › Backup.</string>
     <string name="settings_export">עקספארט</string>
     <string name="export_explain">היט אפ אלעס וואס איר האט פארשריבן, און אייער מנהג, אלס א טעקע פארשלאסן מיט א פאסווארט וואס איר קלייבט. ניצט עס צו גיין צו א נייעם טעלעפאן אדער צו האלטן אן אייגענע קאפיע. אן דעם פאסווארט קען קיינער נישט עפענען די טעקע, אפילו נישט איר.</string>
     <string name="export_passphrase">פאסווארט</string>

@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_explain
 import app.fortyseah.ui.res.deleted_none
 import app.fortyseah.ui.res.deleted_restore
-import app.fortyseah.ui.text.shortDateText
-import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
@@ -38,7 +38,7 @@ fun RecentlyDeleted(model: AppModel) {
         val tz = e.place.timeZone
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${typeName(e.type)} · ${shortDateText(e.at, tz)} · ${timeText(e.at, tz)}",
+                stringResource(Res.string.date_line, typeName(e.type), dateTimeText(e.at, tz)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = color(p.text),
                 modifier = Modifier.weight(1f),
