@@ -268,6 +268,12 @@ fun EntryScreen(
                     }
                 }
 
+                // The countdown redraws this screen ten times a second; sunset changes only with the day or place.
+                val sunsetAt =
+                    draft.place?.let { place ->
+                        val date = draft.at.toLocalDateTime(place.timeZone).date
+                        remember(date, place) { sunset(date, place) }
+                    }
                 val helper =
                     buildList {
                         if (draft.timeChosen &&
@@ -275,14 +281,9 @@ fun EntryScreen(
                         ) {
                             add(stringResource(Res.string.entry_time_note))
                         }
-                        draft.place?.let { place ->
-                            val date = draft.at.toLocalDateTime(place.timeZone).date
-                            add(
-                                stringResource(
-                                    Res.string.entry_sunset_today,
-                                    timeText(sunset(date, place), place.timeZone),
-                                ),
-                            )
+                        val place = draft.place
+                        if (place != null && sunsetAt != null) {
+                            add(stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, place.timeZone)))
                         }
                     }.joinToString("\n")
                 Text(

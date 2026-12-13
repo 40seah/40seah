@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.concurrent.Volatile
 import kotlin.time.Instant
 
 /**
@@ -109,14 +110,35 @@ class EntryRepository internal constructor(
 
     fun get(id: String): StoredEntry? = queries.byId(id).executeAsOneOrNull()?.toStored()
 
-    /** Entries not deleted, oldest first. */
-    fun active(): List<StoredEntry> = queries.active().executeAsList().map { it.toStored() }
+    /** Entries not deleted, oldest first. Read once and kept until the next transaction. */
+    fun active(): List<StoredEntry> = snapshot().active
 
     /** Deleted entries, most recently deleted first. Deleted rows are never purged. */
     fun recentlyDeleted(): List<StoredEntry> = queries.recentlyDeleted().executeAsList().map { it.toStored() }
 
-    /** What the engine needs: every entry not deleted. */
-    fun forEngine(): List<Entry> = active().map { it.toEngineEntry() }
+    /** What the engine needs: every entry not deleted. Kept with [active]. */
+    fun forEngine(): List<Entry> = snapshot().forEngine
+
+    /**
+     * The active entries as of the store's [LocalStore.dataVersion]. Every screen reads them, often more than once,
+     * and decoding a few years of rows costs milliseconds each time. The version is read before the rows, so a
+     * write from another thread meanwhile only makes the next read fetch them again.
+     */
+    private class Snapshot(
+        val version: Long,
+        val active: List<StoredEntry>,
+    ) {
+        val forEngine: List<Entry> by lazy { active.map { it.toEngineEntry() } }
+    }
+
+    @Volatile
+    private var snapshot: Snapshot? = null
+
+    private fun snapshot(): Snapshot {
+        val version = store.dataVersion
+        snapshot?.takeIf { it.version == version }?.let { return it }
+        return Snapshot(version, queries.active().executeAsList().map { it.toStored() }).also { snapshot = it }
+    }
 
     private fun change(
         id: String,

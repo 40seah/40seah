@@ -48,6 +48,15 @@ object ReminderScheduler {
         context: Context,
         model: AppModel,
     ) = lock.withLock {
+        // The model is main-thread only (its zmanim cache is not thread-safe); with the cache warm this is quick.
+        val (reminders, words, tz) =
+            withContext(Dispatchers.Main) {
+                Triple(
+                    model.reminders(),
+                    model.notificationPrefs(),
+                    model.place()?.timeZone ?: TimeZone.currentSystemDefault(),
+                )
+            }
         withContext(Dispatchers.IO) {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -56,9 +65,6 @@ object ReminderScheduler {
                     ?.let { alarms.cancel(it) }
             }
 
-            val reminders = model.reminders()
-            val words = model.notificationPrefs()
-            val tz = model.place()?.timeZone ?: TimeZone.currentSystemDefault()
             val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
             val codes = mutableSetOf<String>()
             reminders.forEach { reminder ->

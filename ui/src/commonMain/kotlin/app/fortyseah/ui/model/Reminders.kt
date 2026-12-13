@@ -142,22 +142,22 @@ object Reminders {
         place: Place,
         now: Instant,
         days: Int = DAYS,
+        clock: HalachicClock = HalachicClock(settings.time),
     ): List<Reminder> {
         val tz = place.timeZone
         val today = now.toLocalDateTime(tz).date
         val last = today.plusDays(days)
         val until = last.atStartOfDayIn(tz)
-        val clock = HalachicClock(settings.time)
-        val timeline = Engine.computeTimeline(entries, settings, place, today.plusDays(-1), last)
+        val timeline = Engine.computeTimeline(entries, settings, place, today.plusDays(-1), last, clock)
         val windows = clock.restWindows(today, last, place)
-        val status = Engine.status(entries, settings, place, now)
+        val status = Engine.status(entries, settings, place, now, clock)
         val out = mutableListOf<Reminder>()
 
         val next = status.next
         if (prefs.hefsek && next is NextEntry.Hefsek) {
             var date = maxOf(next.earliestDate, today)
             repeat(HEFSEK_DAYS) {
-                val deadline = Engine.hefsekDeadline(settings, place, date)
+                val deadline = Engine.hefsekDeadline(settings, place, date, clock)
                 out += Reminder(ReminderKind.HEFSEK, deadline - prefs.hefsekLead, ReminderText.Hefsek(deadline), true)
                 date = date.plusDays(1)
             }
