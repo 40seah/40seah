@@ -52,7 +52,6 @@ internal fun SheetPage(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onTap: (() -> Unit)? = null,
-    bodyTop: Dp = Space.Section,
     bodySpacing: Dp = Space.Medium,
     footer: @Composable () -> Unit = {},
     body: @Composable () -> Unit,
@@ -80,7 +79,7 @@ internal fun SheetPage(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(top = bodyTop),
+                .padding(top = Space.Page),
             verticalArrangement = Arrangement.spacedBy(bodySpacing),
         ) { body() }
         footer()
@@ -89,7 +88,7 @@ internal fun SheetPage(
 
 /** The top of a full-screen sheet: a round close button and the centered [title]. */
 @Composable
-internal fun SheetHeader(
+private fun SheetHeader(
     title: String,
     onCancel: () -> Unit,
 ) {

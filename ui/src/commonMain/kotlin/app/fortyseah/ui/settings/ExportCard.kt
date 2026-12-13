@@ -1,12 +1,7 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,12 +10,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import app.fortyseah.data.ExportFile
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.LineField
+import app.fortyseah.ui.parts.MainButton
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.SectionTitle
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.export_explain
@@ -61,8 +58,8 @@ fun ExportChoices(
     var working by remember { mutableStateOf(false) }
 
     Note(stringResource(Res.string.export_explain))
-    PassphraseField(passphrase, stringResource(Res.string.export_passphrase)) { passphrase = it }
-    PassphraseField(repeat, stringResource(Res.string.export_repeat)) { repeat = it }
+    LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
+    LineField(repeat, stringResource(Res.string.export_repeat), secret = true) { repeat = it }
     val problem =
         when {
             passphrase.length < ExportFile.MIN_PASSPHRASE -> Res.string.export_short
@@ -110,7 +107,7 @@ private fun RestoreFromFile(
         platform.openFile { opened -> file = opened }
     })
     if (file != null) {
-        PassphraseField(passphrase, stringResource(Res.string.export_passphrase)) { passphrase = it }
+        LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
         Spacer(Modifier.height(Space.Small))
         MainButton(stringResource(Res.string.import_restore), {
             val bytes = file ?: return@MainButton
@@ -136,23 +133,6 @@ private fun importText(result: ImportResult): StringResource =
         ImportResult.NOT_A_FILE -> Res.string.import_not_file
         ImportResult.TOO_NEW -> Res.string.import_too_new
     }
-
-@Composable
-private fun PassphraseField(
-    value: String,
-    label: String,
-    onChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        singleLine = true,
-        label = { Text(label) },
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-        modifier = Modifier.fillMaxWidth().padding(vertical = Space.Tight),
-    )
-}
 
 private const val SAVED = "saved"
 private const val FAILED = "failed"

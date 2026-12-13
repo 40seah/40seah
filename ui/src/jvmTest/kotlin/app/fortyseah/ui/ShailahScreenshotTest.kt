@@ -5,20 +5,15 @@ import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.calendar.DayCardContent
-import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.theme.FortySeahTheme
-import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
-import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -34,8 +29,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
     private val model =
         AppModel(store, NoPlatform, clock).also {
             it.currentPlace = brooklyn
-            store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-            store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+            store.addSampleSeparation()
             store.entries.add(
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-05T14:05:00Z"),
@@ -58,32 +52,23 @@ class ShailahScreenshotTest : ScreenshotTests() {
         assertEquals(2, open.size)
         val state = assertNotNull(model.today(now))
         assertEquals(Action.SHAILAH, state.view.action)
-        for (dark in listOf(false, true)) {
-            val theme = if (dark) "dark" else "light"
-            render("shailah-today-$suffix-$theme", rtl = rtl) {
-                FortySeahTheme(dark) { TodayScreen(state, {}, false, {}, null, {}, openShailahs = open.size) }
-            }
-            render("shailah-list-$suffix-$theme", rtl = rtl) {
-                FortySeahTheme(dark) {
-                    ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, null, {})
-                }
-            }
+        lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
+        lightAndDark("shailah-list-$suffix", rtl) {
+            ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, null, {})
         }
         model.openAnswer(open.first().id, fromList = true)
         model.pickAnswer(ShailahOutcome.NIDDAH)
         model.tickAnswer(3.seconds)
         val card = assertNotNull(model.answering)
-        render("shailah-card-$suffix", rtl = rtl) {
-            FortySeahTheme(false) {
-                ShailahCard(card, false, true, { model.previewAnswer(card.shailah.id, it) }, NoAnswerActions)
-            }
+        themed("shailah-card-$suffix", rtl) {
+            ShailahCard(card, false, true, { model.previewAnswer(card.shailah.id, it) }, NoAnswerActions)
         }
         model.cancel()
         val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
-        render("shailah-day-card-$suffix", rtl = rtl) { FortySeahTheme(false) { DayCardContent(day, {}, {}, {}, {}) } }
-        render("shailah-entry-$suffix", rtl = rtl) { FortySeahTheme(false) { Entry() } }
-        render("shailah-list-empty-$suffix", rtl = rtl) {
-            FortySeahTheme(true) { ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, null, {}) }
+        themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}, {}) }
+        themed("shailah-entry-$suffix", rtl) { Entry() }
+        themed("shailah-list-empty-$suffix", rtl, dark = true) {
+            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, null, {})
         }
     }
 
@@ -111,30 +96,8 @@ class ShailahScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun englishShailahScreens() {
-        Locale.setDefault(Locale.ENGLISH)
-        shots("en", rtl = false)
-    }
+    fun englishShailahScreens() = inLanguage("en", ::shots)
 
     @Test
-    fun hebrewShailahScreens() {
-        Locale.setDefault(Locale.forLanguageTag("he"))
-        shots("he", rtl = true)
-    }
-
-    private object NoAnswerActions : AnswerActions {
-        override fun pick(outcome: ShailahOutcome) {}
-
-        override fun note(text: String) {}
-
-        override fun pause() {}
-
-        override fun tick(step: Duration) {}
-
-        override fun submit() {}
-
-        override fun notYet() {}
-
-        override fun move(step: Int) {}
-    }
+    fun hebrewShailahScreens() = inLanguage("he", ::shots)
 }

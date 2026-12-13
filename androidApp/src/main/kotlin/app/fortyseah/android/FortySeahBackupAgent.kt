@@ -5,6 +5,7 @@ import android.app.backup.BackupDataInput
 import android.app.backup.BackupDataOutput
 import android.app.backup.FullBackupDataOutput
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import app.fortyseah.data.LocalStore
@@ -110,7 +111,7 @@ class FortySeahBackupAgent : BackupAgent() {
         private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         /** The user's choice on the Backup card. Off until they turn it on. */
-        fun isOn(context: Context): Boolean = prefs(context).getBoolean(ON, false)
+        private fun isOn(context: Context): Boolean = prefs(context).getBoolean(ON, false)
 
         fun setOn(
             context: Context,
@@ -135,13 +136,18 @@ class FortySeahBackupAgent : BackupAgent() {
             if (!isOn(context)) return null
             val prefs = prefs(context)
             val since =
-                prefs.getLong(SINCE, 0L).takeIf { it > 0 }
-                    ?: System.currentTimeMillis().also { prefs.edit().putLong(SINCE, it).apply() }
-            return BackupRecord(
-                last = prefs.getLong(LAST, 0L).takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) },
-                since = Instant.fromEpochMilliseconds(since),
-            )
+                instantAt(prefs, SINCE)
+                    ?: Instant.fromEpochMilliseconds(System.currentTimeMillis()).also {
+                        prefs.edit().putLong(SINCE, it.toEpochMilliseconds()).apply()
+                    }
+            return BackupRecord(last = instantAt(prefs, LAST), since = since)
         }
+
+        /** A time kept as milliseconds, where 0 means none. */
+        private fun instantAt(
+            prefs: SharedPreferences,
+            key: String,
+        ): Instant? = prefs.getLong(key, 0L).takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) }
 
         /** Records a backup run now; returns the time it replaces (0 for none). Commits: the process may end soon. */
         private fun ranBackup(context: Context): Long {
@@ -161,6 +167,6 @@ class FortySeahBackupAgent : BackupAgent() {
         }
 
         /** The one file a backup carries, in the folder the backup rules include. */
-        fun backupFile(context: Context): File = File(File(context.filesDir, "backup"), "records.json")
+        private fun backupFile(context: Context): File = File(File(context.filesDir, "backup"), "records.json")
     }
 }

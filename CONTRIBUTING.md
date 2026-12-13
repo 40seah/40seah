@@ -93,17 +93,24 @@ Helpers to reach for first:
 | Distances, corners and sizes; a pill's round ends | `Space`, `Corner`, `Sizes`, `PillShape` | `ui/.../theme/Tokens.kt` |
 | Lists: a titled card of rows, a card of rows of your own (with hairlines between), a row, a tab's page title | `Section`, `SectionTitle`, `RowsCard`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
 | Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
-| A chip: one of a few choices (in a `selectableGroup`, such as `ChipsBlock`) or a small button, outlined or filled, with an optional colored dot | `Chip` | `ui/.../parts/Chip.kt` |
-| Setting cards: page, Back, choices (in a `ChoiceSection`) and toggles (in a `Section`), a row of chips, steppers, buttons, notes | `CardPage`, `BackButton`, `ChoiceSection`, `ChoiceRow`, `ToggleRow`, `ChipsBlock`, `Stepper`, `MainButton`, `QuietButton`, `Note` | `ui/.../settings/CardParts.kt` |
+| Chips: one chip (one of a few choices, or a small button, outlined or filled, with an optional dot); chips side by side in a card, under an optional muted title | `Chip`, `ChipsBlock` | `ui/.../parts/Chip.kt` |
+| Setting cards: the page and Back; a list of choices (`Choices` builds a `ChoiceSection` of `ChoiceRow`s); a switch in a card of its own, with what shows while it is on; a toggle row; a stepper | `CardPage`, `BackButton`, `Choices`, `ChoiceSection`, `ChoiceRow`, `SwitchCard`, `ToggleRow`, `Stepper` | `ui/.../settings/CardParts.kt` |
+| Text to type: one line, a secret one, or a note that grows | `LineField` | `ui/.../parts/Fields.kt` |
+| Buttons: the main one (with Skip under it), a quiet one in words, an outlined one, ‹ › beside a date, − + beside a number | `MainButton`, `MainButtonOrSkip`, `QuietButton`, `OutlineButton`, `ArrowButton`, `StepButton` | `ui/.../parts/Buttons.kt` |
+| Muted text: a note on a card, a small hint line | `Note`, `Hint` | `ui/.../parts/Notes.kt` |
+| A card's title and icon (on `CardKind`), its title on screen; the rows Settings and the first run share | `CardKind.title`, `CardKind.icon`, `cardTitle`, `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow` | `ui/.../settings/SettingsScreen.kt` |
+| When backup last ran, as text | `backupLastText` | `ui/.../settings/LockAndBackup.kt` |
 | Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
-| A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage`, `SheetHeader` | `ui/.../entry/Sheet.kt` |
-| An auto-save countdown: its ticks, its hint and the save button it fills | `CountdownTicker`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |
+| A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage` | `ui/.../entry/Sheet.kt` |
+| An auto-save countdown: what a screen does with it, its ticks, its hint, the save button it fills and a quiet button under it | `CountdownActions`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |
 | What a shailah's answer would change, as lines of text (runs the engine only for Niddah) | `answerEffect` | `ui/.../entry/ShailahScreen.kt` |
 | A slate `Chip` for a shailah (Today's count, the day card's line, the kind chips) | `ShailahPill` | `ui/.../entry/ShailahScreen.kt` |
-| "‹" and "›" beside a date | `ArrowButton` | `ui/.../settings/CardParts.kt` |
-| A sideways swipe to the next or previous day or item | `Modifier.swipeToMove` | `ui/.../theme/Gestures.kt` |
-| Screen tests: an entry screen that does nothing | `NoEntryActions` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |
-| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `dateTimeText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
+| Undo after a save, delete or answer | `JustSaved` (holds the entry) | `ui/.../AppModel.kt` |
+| The place and time zone of an entry being made, else the current one | `EntryDraft.placeOr`, `EntryDraft.zone` | `ui/.../AppModel.kt` |
+| A kind of reminder: its stored keys, default lead time, titles, switch and lead | `ReminderKind`, `NotificationPrefs.on`, `lead`, `turned`, `withLead` | `ui/.../model/Reminders.kt` |
+| A sideways swipe to the next or previous day or item; whether the layout is right to left | `Modifier.swipeToMove`, `layoutIsRtl` | `ui/.../theme/Gestures.kt`, `ui/.../theme/Theme.kt` |
+| Screen tests: drawing in the theme, light and dark, in a language; Today, an entry screen or a shailah card that does nothing; the sample history | `themed`, `lightAndDark`, `inLanguage`, `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`, `addSampleSeparation` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |
+| Times, dates, Hebrew dates and entry names as text | `timeText`, `uses24HourClock`, `shortDateText`, `dateTimeText`, `dayTitleText`, `hebrewDateText`, `weekdayText`, `shortWeekdayText`, `onahName`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
 | Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
 | An entry type's or button action's fill and the text on it | `Palette.fill`, `Palette.onFill` | `ui/.../model/Palette.kt` |
@@ -120,7 +127,7 @@ Helpers to reach for first:
 | Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock`; in the model, `halachicClock()`, which is kept between calls: pass it to every engine run | `engine/.../time/HalachicClock.kt` |
 | Several engine runs in one calculation: one zmanim cache for all of them | the `clock` argument of `Engine.computeTimeline` and `Engine.status` | `engine/.../Engine.kt` |
 | Midday, and half an hour into the night or ahead of a deadline | `DayBoundaries.midday`, `PastPeriods.MARGIN` | `engine/.../time/HalachicClock.kt`, `ui/.../model/PastPeriods.kt` |
-| A date some days later or earlier | `plusDays` | `engine/.../time/Dates.kt` |
+| A date some days later or earlier; the span of one or more civil days | `plusDays`, `civilDays` | `engine/.../time/Dates.kt` |
 | Start of a civil day | `atStartOfDayIn` from kotlinx-datetime | |
 | The entries, read once until the next write | `store.entries.active()`, `forEngine()` | `data/.../EntryRepository.kt` |
 | The stored halachic rule values | `SettingsRepository.halachic`, `storedRules` | `data/.../SettingsRepository.kt` |

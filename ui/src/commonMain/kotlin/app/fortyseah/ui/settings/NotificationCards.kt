@@ -1,11 +1,7 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,8 +11,12 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.parts.Chip
-import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.LineField
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
 import app.fortyseah.ui.res.discreet_on
@@ -28,23 +28,12 @@ import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_bedikah_times
-import app.fortyseah.ui.res.notif_bedikos
-import app.fortyseah.ui.res.notif_hefsek
-import app.fortyseah.ui.res.notif_lead
 import app.fortyseah.ui.res.notif_locked
-import app.fortyseah.ui.res.notif_mikvah
-import app.fortyseah.ui.res.notif_mikvah_lead
-import app.fortyseah.ui.res.notif_onah
 import app.fortyseah.ui.res.shabbos_explain
-import app.fortyseah.ui.res.shabbos_lead
-import app.fortyseah.ui.res.shabbos_status
 import app.fortyseah.ui.text.timeText
-import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
@@ -54,68 +43,73 @@ fun NotificationChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    val p = LocalPalette.current
     val prefs = remember(model.revision) { model.notificationPrefs() }
-    val set: (NotificationPrefs) -> Unit = model::setNotificationPrefs
     if (!platform.notificationsAllowed) {
-        OutlinedButton(
-            onClick = platform::requestNotifications,
-            modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
-        ) {
-            Text(stringResource(Res.string.notif_allow), color = color(p.text))
-        }
+        OutlineButton(
+            stringResource(Res.string.notif_allow),
+            platform::requestNotifications,
+            Modifier.fillMaxWidth().padding(vertical = Space.Small),
+        )
     }
     Note(stringResource(Res.string.notif_locked))
-
-    SwitchCard(stringResource(Res.string.notif_hefsek), prefs.hefsek, { set(prefs.copy(hefsek = it)) }) {
-        LeadChoices(stringResource(Res.string.notif_lead), prefs.hefsekLead) { set(prefs.copy(hefsekLead = it)) }
-    }
-    SwitchCard(stringResource(Res.string.notif_onah), prefs.onah, { set(prefs.copy(onah = it)) }) {
-        LeadChoices(stringResource(Res.string.notif_lead), prefs.onahLead) { set(prefs.copy(onahLead = it)) }
-    }
-    SwitchCard(stringResource(Res.string.notif_bedikos), prefs.bedikos, { set(prefs.copy(bedikos = it)) }) {
-        val perDay = remember(model.revision) { model.halachic().separation.bedikosPerDay }
-        ChipsBlock(stringResource(Res.string.notif_bedikah_times), choices = false) {
-            prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
-                TimeChip(time) { picked ->
-                    set(prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }))
+    // The status before Shabbos and Yom Tov has a card of its own.
+    (ReminderKind.entries - ReminderKind.REST_STATUS).forEach { kind ->
+        ReminderSwitch(kind, prefs, model::setNotificationPrefs) {
+            val perDay = remember(model.revision) { model.halachic().separation.bedikosPerDay }
+            ChipsBlock(stringResource(Res.string.notif_bedikah_times), choices = false) {
+                prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
+                    TimeChip(time) { picked ->
+                        model.setNotificationPrefs(
+                            prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }),
+                        )
+                    }
                 }
             }
         }
     }
-    SwitchCard(stringResource(Res.string.notif_mikvah), prefs.mikvah, { set(prefs.copy(mikvah = it)) }) {
-        LeadChoices(stringResource(Res.string.notif_mikvah_lead), prefs.mikvahLead) { set(prefs.copy(mikvahLead = it)) }
-    }
 }
 
-/** A switch and, while it is on, what belongs to it, together as one row of a card of their own. */
+/**
+ * One kind of reminder: its switch and, while on, how long before; [atTimes] stands in for that for the bedikos,
+ * which go at clock times.
+ */
 @Composable
-private fun SwitchCard(
-    label: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    more: @Composable () -> Unit = {},
+private fun ReminderSwitch(
+    kind: ReminderKind,
+    prefs: NotificationPrefs,
+    set: (NotificationPrefs) -> Unit,
+    atTimes: @Composable () -> Unit = {},
 ) {
-    Section(null) {
-        Column {
-            ToggleRow(label, checked, onChange)
-            if (checked) more()
+    val leadTitle = kind.leadTitle
+    SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }) {
+        if (leadTitle == null) {
+            atTimes()
+        } else {
+            ChipsBlock(stringResource(leadTitle)) {
+                LEADS.forEach { (lead, name) ->
+                    Chip(stringResource(name), { set(prefs.withLead(kind, lead)) }, selected = lead == prefs.lead(kind))
+                }
+            }
         }
     }
 }
+
+/** The lead times offered, with their names. */
+private val LEADS =
+    listOf(
+        15.minutes to Res.string.lead_15m,
+        30.minutes to Res.string.lead_30m,
+        1.hours to Res.string.lead_1h,
+        2.hours to Res.string.lead_2h,
+        3.hours to Res.string.lead_3h,
+    )
 
 /** The Shabbos mode card: nothing during Shabbos and Yom Tov, and the one status notification before. */
 @Composable
 fun ShabbosChoices(model: AppModel) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
     Note(stringResource(Res.string.shabbos_explain))
-    SwitchCard(stringResource(Res.string.shabbos_status), prefs.restStatus, {
-        model.setNotificationPrefs(prefs.copy(restStatus = it))
-    }) {
-        LeadChoices(stringResource(Res.string.shabbos_lead), prefs.restLead) {
-            model.setNotificationPrefs(prefs.copy(restLead = it))
-        }
-    }
+    ReminderSwitch(ReminderKind.REST_STATUS, prefs, model::setNotificationPrefs)
 }
 
 /** The Discreet wording card: the user's own words for every notification, even unlocked. */
@@ -128,42 +122,12 @@ fun DiscreetChoices(model: AppModel) {
         model.setNotificationPrefs(prefs.copy(discreet = it, discreetText = text))
     })
     if (prefs.discreet) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = {
-                text = it.take(MAX_WORDING)
-                model.setNotificationPrefs(prefs.copy(discreetText = text))
-            },
-            singleLine = true,
-            label = { Text(stringResource(Res.string.discreet_text)) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
-        )
+        LineField(text, stringResource(Res.string.discreet_text)) {
+            text = it.take(MAX_WORDING)
+            model.setNotificationPrefs(prefs.copy(discreetText = text))
+        }
     }
 }
-
-/** How long before, as chips under the switch they belong to. */
-@Composable
-private fun LeadChoices(
-    title: String,
-    current: Duration,
-    onPick: (Duration) -> Unit,
-) = ChipsBlock(title) {
-    NotificationPrefs.LEAD_CHOICES.forEach { lead ->
-        Chip(leadText(lead), { onPick(lead) }, selected = lead == current)
-    }
-}
-
-@Composable
-private fun leadText(lead: Duration): String =
-    stringResource(
-        when (lead) {
-            15.minutes -> Res.string.lead_15m
-            30.minutes -> Res.string.lead_30m
-            1.hours -> Res.string.lead_1h
-            2.hours -> Res.string.lead_2h
-            else -> Res.string.lead_3h
-        },
-    )
 
 /** A bedikah time; tapping it opens a time picker. */
 @Composable

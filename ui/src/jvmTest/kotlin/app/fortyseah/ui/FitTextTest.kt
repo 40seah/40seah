@@ -9,18 +9,17 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.use
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Fit
 import app.fortyseah.ui.theme.FortySeahTheme
+import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.breaksInsideAWord
 import app.fortyseah.ui.theme.firstFitting
 import app.fortyseah.ui.theme.sizesDownFrom
 import app.fortyseah.ui.today.RoundButton
-import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -76,21 +75,20 @@ class FitTextTest : ScreenshotTests() {
     /** The day card's small button with each action's label, in each language and at the largest font setting. */
     @Test
     fun smallRoundButtonLabels() {
-        for ((tag, rtl) in listOf("en" to false, "he" to true, "yi" to true)) {
-            Locale.setDefault(Locale.forLanguageTag(tag))
-            for (scale in listOf(1f, 2f)) {
-                render(
-                    "round-button-small-$tag-x${scale.toInt()}",
-                    width = 360,
-                    height = 90,
-                    rtl = rtl,
-                    fontScale = scale,
-                ) {
-                    FortySeahTheme(false) {
+        for (tag in listOf("en", "he", "yi")) {
+            inLanguage(tag) { suffix, rtl ->
+                for (scale in listOf(1f, 2f)) {
+                    themed(
+                        "round-button-small-$suffix-x${scale.toInt()}",
+                        rtl,
+                        width = 360,
+                        height = 90,
+                        fontScale = scale,
+                    ) {
                         Row {
                             for (action in listOf(Action.SIGHTING, Action.HEFSEK, Action.MIKVAH, Action.SHAILAH)) {
                                 val label = typeName(action.type)
-                                RoundButton(action, label, label, null, {}, diameter = 72.dp)
+                                RoundButton(action, label, label, null, {}, diameter = Sizes.SmallRoundButton)
                             }
                         }
                     }

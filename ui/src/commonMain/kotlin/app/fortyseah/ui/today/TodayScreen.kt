@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,15 +37,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
@@ -61,6 +57,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answered_line
 import app.fortyseah.ui.res.date_line
@@ -84,6 +81,7 @@ import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.text.weekdayText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -190,7 +188,7 @@ fun TodayScreen(
                             textAlign = TextAlign.Center,
                         )
                         if (canRequestLocation) {
-                            TextButton(onClick = onRequestLocation) { Text(stringResource(Res.string.location_allow)) }
+                            QuietButton(stringResource(Res.string.location_allow), onRequestLocation)
                         }
                     } else {
                         val tz = state.place.timeZone
@@ -255,7 +253,7 @@ private fun Chevron(
     ink: Color,
     modifier: Modifier = Modifier,
 ) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val rtl = layoutIsRtl()
     Canvas(modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }) {
         val w = size.minDimension
         val path =
@@ -399,32 +397,19 @@ fun UndoBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val answered = saved.answered
+            val what = typeName(saved.entry.type)
+            val time = timeText(saved.entry.at, saved.entry.place.timeZone)
             Text(
                 if (answered != null) {
-                    stringResource(
-                        Res.string.answered_line,
-                        typeName(saved.type),
-                        timeText(saved.at, saved.place.timeZone),
-                        answerName(answered.saved),
-                    )
+                    stringResource(Res.string.answered_line, what, time, answerName(answered.saved))
                 } else {
-                    stringResource(
-                        if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
-                        typeName(saved.type),
-                        timeText(saved.at, saved.place.timeZone),
-                    )
+                    stringResource(if (saved.deleted) Res.string.deleted_line else Res.string.saved_line, what, time)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.padding(4.dp))
-            TextButton(onClick = onUndo) {
-                Text(
-                    stringResource(Res.string.undo),
-                    color = color(p.snackbarAction),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            QuietButton(stringResource(Res.string.undo), onUndo, tint = color(p.snackbarAction))
         }
     }
 }

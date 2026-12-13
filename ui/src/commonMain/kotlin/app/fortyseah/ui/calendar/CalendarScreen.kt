@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +50,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -60,7 +58,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
@@ -99,6 +96,7 @@ import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -246,7 +244,6 @@ private fun QuickStrip(
  * one of six end at the same place. [toToday] is null on the month that holds today, where there is nowhere to go
  * back to; [onHandle] opens or closes the quick settings strip.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MonthSheet(
     grid: MonthGrid,
@@ -559,7 +556,7 @@ private fun DaySquare(
 ) {
     val p = LocalPalette.current
     val type = MaterialTheme.typography
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val rtl = layoutIsRtl()
     val description = shortDateText(cell.date)
     Box(
         modifier

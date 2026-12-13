@@ -3,9 +3,6 @@ package app.fortyseah.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +14,12 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
 import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.MainButtonOrSkip
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.OutlineButton
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
@@ -33,7 +35,6 @@ import app.fortyseah.ui.res.past_remove
 import app.fortyseah.ui.res.past_save
 import app.fortyseah.ui.res.past_went
 import app.fortyseah.ui.res.settings_past_periods
-import app.fortyseah.ui.res.setup_skip
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
@@ -66,16 +67,12 @@ fun PastPeriodsCard(
         stringResource(Res.string.settings_past_periods),
         onBack,
         bottom = {
-            Column {
-                MainButton(
-                    stringResource(Res.string.past_save),
-                    enabled = hasPlace && periods.isNotEmpty() && (went != null || !asks),
-                    onClick = { if (model.savePastPeriods(periods, went == true)) onDone() },
-                )
-                if (onSkip != null) {
-                    QuietButton(stringResource(Res.string.setup_skip), onSkip, Modifier.fillMaxWidth())
-                }
-            }
+            MainButtonOrSkip(
+                stringResource(Res.string.past_save),
+                onClick = { if (model.savePastPeriods(periods, went == true)) onDone() },
+                onSkip = onSkip,
+                enabled = hasPlace && periods.isNotEmpty() && (went != null || !asks),
+            )
         },
     ) {
         Note(stringResource(Res.string.past_intro))
@@ -91,9 +88,11 @@ fun PastPeriodsCard(
                     // language, so all four never fit on one line of a phone.
                     Column {
                         RowFrame(Modifier, icon = null, title = shortDateText(period.date), detail = null) {
-                            TextButton(onClick = { periods = periods - period }) {
-                                Text(stringResource(Res.string.past_remove), color = color(p.textMuted))
-                            }
+                            QuietButton(
+                                stringResource(Res.string.past_remove),
+                                { periods = periods - period },
+                                tint = color(p.textMuted),
+                            )
                         }
                         ChipsBlock(null) {
                             val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
@@ -108,19 +107,20 @@ fun PastPeriodsCard(
             }
         }
         if (periods.size < PastPeriods.MAX && today != null) {
-            OutlinedButton(
-                onClick = { picking = true },
-                modifier = Modifier.fillMaxWidth().padding(vertical = Space.Medium),
-            ) {
-                Text(stringResource(Res.string.past_add), color = color(p.text))
-            }
+            OutlineButton(
+                stringResource(Res.string.past_add),
+                { picking = true },
+                Modifier.fillMaxWidth().padding(vertical = Space.Medium),
+            )
         }
         if (asks) {
             // Only the latest needs asking: each earlier one is followed by another period, so it was closed.
-            ChoiceSection(stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date))) {
-                ChoiceRow(stringResource(Res.string.past_went), selected = went == true, onClick = { went = true })
-                ChoiceRow(stringResource(Res.string.past_not_yet), selected = went == false, onClick = { went = false })
-            }
+            Choices(
+                listOf(true, false),
+                selected = went,
+                label = { stringResource(if (it == true) Res.string.past_went else Res.string.past_not_yet) },
+                title = stringResource(Res.string.past_mikvah_question, shortDateText(periods.first().date)),
+            ) { went = it }
         }
     }
 

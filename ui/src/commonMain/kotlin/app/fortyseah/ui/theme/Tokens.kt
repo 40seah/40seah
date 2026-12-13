@@ -53,6 +53,16 @@ object Sizes {
     /** The least height of a row in a list. */
     val Row = 56.dp
 
+    /** Today's round button. */
+    val RoundButton = 280.dp
+
+    /** The small round button on the day card. */
+    val SmallRoundButton = 72.dp
+
+    /** The status ring around a round button, and its gap from the button's edge. */
+    val RingWidth = 8.dp
+    val RingInset = 4.dp
+
     /** A line icon. */
     val Icon = 20.dp
 
@@ -67,6 +77,9 @@ object Sizes {
 
     /** The outline of a chip or card that can be chosen; chosen ones take their color. */
     val Outline = 1.5.dp
+
+    /** How far a sideways swipe goes before it moves to the next or previous day or item. */
+    val SwipeToMove = 72.dp
 
     /** How far a row is dragged sideways before letting go answers it. */
     val SwipeToAnswer = 96.dp

@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.KavuaChoice
@@ -33,10 +28,14 @@ import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.PageTitle
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.place.PlaceSearch
@@ -45,7 +44,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
-import app.fortyseah.ui.res.backup_last
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
@@ -87,35 +85,13 @@ import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
-import app.fortyseah.ui.res.settings_about
-import app.fortyseah.ui.res.settings_app_lock
-import app.fortyseah.ui.res.settings_auto_save
-import app.fortyseah.ui.res.settings_backup
-import app.fortyseah.ui.res.settings_calendar
-import app.fortyseah.ui.res.settings_custom
-import app.fortyseah.ui.res.settings_deleted
-import app.fortyseah.ui.res.settings_discreet
-import app.fortyseah.ui.res.settings_export
-import app.fortyseah.ui.res.settings_home
-import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_kavua_to_review
-import app.fortyseah.ui.res.settings_language
-import app.fortyseah.ui.res.settings_notifications
-import app.fortyseah.ui.res.settings_past_periods
-import app.fortyseah.ui.res.settings_place_lookup
-import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
-import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.text.kavuaText
-import app.fortyseah.ui.text.shortDateText
-import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -126,7 +102,6 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val revision = model.revision
-    val settings = remember(revision) { model.halachic() }
     Column(
         modifier
             .fillMaxWidth()
@@ -135,137 +110,118 @@ fun SettingsScreen(
     ) {
         PageTitle(stringResource(Res.string.tab_settings))
         val open = { kind: CardKind -> { model.open(Card(kind)) } }
+
+        @Composable
+        fun Opens(
+            kind: CardKind,
+            value: String? = null,
+            detail: String? = null,
+        ) = CardRow(kind, value, detail, open(kind))
+
         Section(stringResource(Res.string.section_general)) {
-            if (platform.canChooseLanguage) {
-                ListRow(
-                    stringResource(Res.string.settings_language),
-                    icon = LineIcon.GLOBE,
-                    value = languageName(platform.language),
-                    onClick = open(CardKind.LANGUAGE),
-                )
-            }
+            LanguageRow(platform, open(CardKind.LANGUAGE))
             val hebrew = remember(revision) { model.hebrewCalendar() }
-            ListRow(
-                stringResource(Res.string.settings_calendar),
-                icon = LineIcon.CALENDAR,
-                value = stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil),
-                onClick = open(CardKind.CALENDAR),
-            )
-            ListRow(
-                stringResource(Res.string.settings_auto_save),
-                icon = LineIcon.TIMER,
-                value = autoSaveText(model.autoSaveSeconds()),
-                onClick = open(CardKind.AUTO_SAVE),
-            )
+            Opens(CardKind.CALENDAR, calendarName(hebrew))
+            Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
         }
         Section(stringResource(Res.string.section_halacha)) {
-            ListRow(
-                stringResource(Res.string.settings_custom),
-                icon = LineIcon.BOOK,
-                value = presetName(settings.preset),
-                onClick = open(CardKind.CUSTOM),
-            )
+            PresetRow(model, open(CardKind.CUSTOM))
             val review = remember(revision) { model.kavuahs().suggestions.size }
-            ListRow(
-                stringResource(Res.string.settings_kavua),
-                icon = LineIcon.REPEAT,
-                value =
-                    if (review >
-                        0
-                    ) {
-                        stringResource(Res.string.settings_kavua_to_review, review.toString())
-                    } else {
-                        null
-                    },
-                onClick = open(CardKind.KAVUA),
+            Opens(
+                CardKind.KAVUA,
+                stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
             )
-            ListRow(
-                stringResource(Res.string.settings_past_periods),
-                icon = LineIcon.HISTORY,
-                value = stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
-                onClick = open(CardKind.PAST_PERIODS),
-            )
+            PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
-            ListRow(
-                stringResource(Res.string.settings_home),
-                icon = LineIcon.HOME,
-                value =
-                    remember(revision) { model.homePlace() }?.let { placeName(it) }
-                        ?: stringResource(Res.string.home_none),
-                onClick = open(CardKind.HOME),
-            )
-            ListRow(
-                stringResource(Res.string.settings_place_lookup),
-                icon = LineIcon.PIN,
-                value = lookupName(model.placeLookup(), platform),
-                onClick = open(CardKind.PLACE_LOOKUP),
-            )
+            HomeRow(model, open(CardKind.HOME))
+            Opens(CardKind.PLACE_LOOKUP, lookupName(model.placeLookup(), platform))
         }
         Section(stringResource(Res.string.section_reminders)) {
             val prefs = remember(revision) { model.notificationPrefs() }
-            ListRow(
-                stringResource(Res.string.settings_notifications),
-                icon = LineIcon.BELL,
-                onClick = open(CardKind.NOTIFICATIONS),
-            )
-            ListRow(
-                stringResource(Res.string.settings_shabbos),
-                icon = LineIcon.SUNSET,
-                value = onOff(prefs.restStatus),
-                onClick = open(CardKind.SHABBOS),
-            )
-            ListRow(
-                stringResource(Res.string.settings_discreet),
-                icon = LineIcon.EYE_OFF,
-                value = onOff(prefs.discreet),
-                onClick = open(CardKind.DISCREET),
-            )
+            Opens(CardKind.NOTIFICATIONS)
+            Opens(CardKind.SHABBOS, onOff(prefs.on(ReminderKind.REST_STATUS)))
+            Opens(CardKind.DISCREET, onOff(prefs.discreet))
         }
         Section(stringResource(Res.string.section_privacy)) {
-            ListRow(
-                stringResource(Res.string.settings_app_lock),
-                icon = LineIcon.LOCK,
-                value = onOff(remember(revision) { model.appLock() }),
-                onClick = open(CardKind.APP_LOCK),
-            )
+            Opens(CardKind.APP_LOCK, onOff(remember(revision) { model.appLock() }))
             if (platform.backupName != null) {
                 // While backup is on, the row says when it last ran; otherwise On or Off.
                 val record = remember(revision) { platform.backupRecord() }
-                ListRow(
-                    stringResource(Res.string.settings_backup),
-                    icon = LineIcon.CLOUD,
-                    value = onOff(record != null),
-                    detail =
-                        record?.last?.let {
-                            stringResource(Res.string.backup_last, shortDateText(it, TimeZone.currentSystemDefault()))
-                        },
-                    onClick = open(CardKind.BACKUP),
-                )
+                Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
-            if (model.canExport()) {
-                ListRow(
-                    stringResource(Res.string.settings_export),
-                    icon = LineIcon.EXPORT,
-                    onClick = open(CardKind.EXPORT),
-                )
-            }
-            ListRow(
-                stringResource(Res.string.settings_deleted),
-                icon = LineIcon.TRASH,
-                onClick = open(CardKind.DELETED),
-            )
+            if (model.canExport()) Opens(CardKind.EXPORT)
+            Opens(CardKind.DELETED)
         }
-        Section(null) {
-            ListRow(
-                stringResource(Res.string.settings_about),
-                icon = LineIcon.INFO,
-                value = platform.appVersion,
-                onClick = open(CardKind.ABOUT),
-            )
-        }
+        Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
     }
 }
+
+/** A row that opens a card, with the card's title and icon; without [onClick] it only shows, as on the first run. */
+@Composable
+private fun CardRow(
+    kind: CardKind,
+    value: String? = null,
+    detail: String? = null,
+    onClick: (() -> Unit)?,
+) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
+
+/** The Language row, shown only where the app can choose its own language; [onClick] opens it. */
+@Composable
+fun LanguageRow(
+    platform: Platform,
+    onClick: () -> Unit,
+) {
+    if (platform.canChooseLanguage) CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = onClick)
+}
+
+/** The Home location row; [onClick] opens it. */
+@Composable
+fun HomeRow(
+    model: AppModel,
+    onClick: () -> Unit,
+) = CardRow(
+    CardKind.HOME,
+    remember(model.revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
+    onClick = onClick,
+)
+
+/** The rules row, naming the preset; without [onClick] it only shows, as on the first run. */
+@Composable
+fun PresetRow(
+    model: AppModel,
+    onClick: (() -> Unit)?,
+) = CardRow(CardKind.CUSTOM, presetName(remember(model.revision) { model.halachic() }.preset), onClick = onClick)
+
+/** The Past periods row, with how many are saved; [onClick] opens it. */
+@Composable
+fun PastPeriodsRow(
+    model: AppModel,
+    onClick: () -> Unit,
+) = CardRow(
+    CardKind.PAST_PERIODS,
+    stringResource(Res.string.past_count, remember(model.revision) { model.sightingCount() }.toString()),
+    onClick = onClick,
+)
+
+/** A card's title: its own, or the rule's or topic's it opens. */
+@Composable
+fun cardTitle(card: Card): String =
+    when (card.kind) {
+        CardKind.RULE_GROUP -> {
+            card.group?.let { stringResource(groupTitle(it)) }.orEmpty()
+        }
+
+        CardKind.RULE -> {
+            stringResource(ruleTitle(card.rule.orEmpty()))
+        }
+
+        else -> {
+            card.kind.title
+                ?.let { stringResource(it) }
+                .orEmpty()
+        }
+    }
 
 /** The card on top, drawn over the tabs. */
 @Composable
@@ -275,83 +231,79 @@ fun SettingCard(
     platform: Platform,
 ) {
     val back = model::closeCard
-    when (card.kind) {
-        CardKind.LANGUAGE -> {
-            CardPage(stringResource(Res.string.settings_language), back) { LanguageChoices(platform) }
-        }
+    // Past periods has its own Save button, so it draws its own page.
+    if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
+    CardPage(cardTitle(card), back) {
+        when (card.kind) {
+            CardKind.LANGUAGE -> {
+                LanguageChoices(platform)
+            }
 
-        CardKind.CUSTOM -> {
-            CardPage(stringResource(Res.string.settings_custom), back) { CustomCard(model) }
-        }
+            CardKind.CUSTOM -> {
+                CustomCard(model)
+            }
 
-        CardKind.RULE_GROUP -> {
-            val group = card.group ?: return
-            CardPage(stringResource(groupTitle(group)), back) { RuleGroupCard(model, group) }
-        }
+            CardKind.RULE_GROUP -> {
+                card.group?.let { RuleGroupCard(model, it) }
+            }
 
-        CardKind.RULE -> {
-            val key = card.rule ?: return
-            CardPage(stringResource(ruleTitle(key)), back) { RuleEditor(model, key) }
-        }
+            CardKind.RULE -> {
+                card.rule?.let { RuleEditor(model, it) }
+            }
 
-        CardKind.HOME -> {
-            CardPage(stringResource(Res.string.settings_home), back) { HomeChoices(model, platform, onDone = back) }
-        }
+            CardKind.HOME -> {
+                HomeChoices(model, platform, onDone = back)
+            }
 
-        CardKind.PLACE_LOOKUP -> {
-            CardPage(stringResource(Res.string.settings_place_lookup), back) { PlaceLookupChoices(model, platform) }
-        }
+            CardKind.PLACE_LOOKUP -> {
+                PlaceLookupChoices(model, platform)
+            }
 
-        CardKind.PAST_PERIODS -> {
-            PastPeriodsCard(model, onBack = back, onDone = back)
-        }
+            CardKind.CALENDAR -> {
+                CalendarChoices(model)
+            }
 
-        CardKind.CALENDAR -> {
-            CardPage(stringResource(Res.string.settings_calendar), back) { CalendarChoices(model) }
-        }
+            CardKind.AUTO_SAVE -> {
+                AutoSaveChoices(model)
+            }
 
-        CardKind.AUTO_SAVE -> {
-            CardPage(stringResource(Res.string.settings_auto_save), back) { AutoSaveChoices(model) }
-        }
+            CardKind.KAVUA -> {
+                KavuaChoices(model)
+            }
 
-        CardKind.KAVUA -> {
-            CardPage(stringResource(Res.string.settings_kavua), back) { KavuaChoices(model) }
-        }
+            CardKind.NOTIFICATIONS -> {
+                NotificationChoices(model, platform)
+            }
 
-        CardKind.NOTIFICATIONS -> {
-            CardPage(stringResource(Res.string.settings_notifications), back) { NotificationChoices(model, platform) }
-        }
+            CardKind.SHABBOS -> {
+                ShabbosChoices(model)
+            }
 
-        CardKind.SHABBOS -> {
-            CardPage(stringResource(Res.string.settings_shabbos), back) { ShabbosChoices(model) }
-        }
+            CardKind.DISCREET -> {
+                DiscreetChoices(model)
+            }
 
-        CardKind.DISCREET -> {
-            CardPage(stringResource(Res.string.settings_discreet), back) { DiscreetChoices(model) }
-        }
+            CardKind.APP_LOCK -> {
+                AppLockChoices(model, platform)
+            }
 
-        CardKind.APP_LOCK -> {
-            CardPage(stringResource(Res.string.settings_app_lock), back) { AppLockChoices(model, platform) }
-        }
+            CardKind.BACKUP -> {
+                BackupChoices(model, platform)
+            }
 
-        CardKind.BACKUP -> {
-            CardPage(stringResource(Res.string.settings_backup), back) { BackupChoices(model, platform) }
-        }
+            CardKind.DELETED -> {
+                RecentlyDeleted(model)
+            }
 
-        CardKind.DELETED -> {
-            CardPage(stringResource(Res.string.settings_deleted), back) { RecentlyDeleted(model) }
-        }
+            CardKind.EXPORT -> {
+                ExportChoices(model, platform)
+            }
 
-        CardKind.EXPORT -> {
-            CardPage(stringResource(Res.string.settings_export), back) { ExportChoices(model, platform) }
-        }
+            CardKind.ABOUT -> {
+                AboutChoices(platform)
+            }
 
-        CardKind.ABOUT -> {
-            CardPage(stringResource(Res.string.settings_about), back) { AboutChoices(platform) }
-        }
-
-        CardKind.ZMANIM_CITY -> {
-            CardPage(stringResource(Res.string.zmanim_other_city), back) {
+            CardKind.ZMANIM_CITY -> {
                 PlaceSearch(
                     search = model::search,
                     canSearch = model::canSearch,
@@ -368,16 +320,22 @@ fun SettingCard(
     }
 }
 
+/** The app's languages, each named in itself; null is the phone's own. */
+private val LANGUAGES =
+    listOf(
+        null to Res.string.language_system,
+        "en" to Res.string.lang_en,
+        "he" to Res.string.lang_he,
+        "yi" to Res.string.lang_yi,
+    )
+
 @Composable
 fun languageName(tag: String?): String =
-    stringResource(
-        when (tag) {
-            "en" -> Res.string.lang_en
-            "he" -> Res.string.lang_he
-            "yi" -> Res.string.lang_yi
-            else -> Res.string.language_system
-        },
-    )
+    stringResource(LANGUAGES.firstOrNull { it.first == tag }?.second ?: Res.string.language_system)
+
+@Composable
+private fun calendarName(hebrew: Boolean): String =
+    stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
 
 @Composable
 fun presetName(preset: PresetId): String =
@@ -387,12 +345,7 @@ fun presetName(preset: PresetId): String =
 private fun lookupName(
     lookup: PlaceLookup,
     platform: Platform,
-): String =
-    if (lookup == PlaceLookup.PHONE) {
-        platform.phoneLookupName ?: stringResource(Res.string.lookup_offline)
-    } else {
-        stringResource(Res.string.lookup_offline)
-    }
+): String = platform.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
 
 @Composable
 private fun autoSaveText(seconds: Int): String =
@@ -405,23 +358,14 @@ private fun autoSaveText(seconds: Int): String =
 /** The language card: the phone's language, or English, Hebrew or Yiddish, each named in itself. */
 @Composable
 fun LanguageChoices(platform: Platform) {
-    val current = platform.language
-    ChoiceSection {
-        listOf(null, "en", "he", "yi").forEach { tag ->
-            ChoiceRow(languageName(tag), selected = current == tag, onClick = { platform.chooseLanguage(tag) })
-        }
-    }
+    Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }
 
 /** The Custom card: the preset, then one row per topic, each opening a page of its rules. */
 @Composable
 private fun CustomCard(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
-    ChoiceSection {
-        PresetId.entries.forEach { id ->
-            ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
-        }
-    }
+    Choices(PresetId.entries, settings.preset, { presetName(it) }, onPick = model::choosePreset)
     if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
     Section(null) {
         RuleGroup.entries.forEach { group ->
@@ -466,7 +410,7 @@ private fun RuleEditor(
     val set: (String) -> Unit = { refused = !model.setRule(key, it) }
     when (val kind = rule.kind) {
         RuleKind.Toggle -> {
-            Section(null) { ToggleRow(stringResource(ruleTitle(key)), value == "true", { set(it.toString()) }) }
+            SwitchCard(stringResource(ruleTitle(key)), value == "true", { set(it.toString()) })
         }
 
         is RuleKind.Number -> {
@@ -481,31 +425,16 @@ private fun RuleEditor(
         }
 
         is RuleKind.Choice -> {
-            ChoiceSection {
-                kind.options.forEach { option ->
-                    ChoiceRow(
-                        stringResource(optionLabel(option)),
-                        selected = value == option,
-                        onClick = { set(option) },
-                    )
-                }
-            }
+            Choices(kind.options, value, { stringResource(optionLabel(it)) }, onPick = set)
         }
 
         RuleKind.Twilight -> {
             val t = TwilightValue.parse(value)
-            ChoiceSection {
-                ChoiceRow(
-                    stringResource(Res.string.twilight_minutes),
-                    selected = !t.degrees,
-                    onClick = { if (t.degrees) set(t.switchUnit().encode()) },
-                )
-                ChoiceRow(
-                    stringResource(Res.string.twilight_degrees),
-                    selected = t.degrees,
-                    onClick = { if (!t.degrees) set(t.switchUnit().encode()) },
-                )
-            }
+            Choices(
+                listOf(false, true),
+                t.degrees,
+                { stringResource(if (it) Res.string.twilight_degrees else Res.string.twilight_minutes) },
+            ) { if (it != t.degrees) set(t.switchUnit().encode()) }
             Stepper(
                 value = ruleValueText(kind, value),
                 canDown = true,
@@ -584,19 +513,12 @@ fun HomeChoices(
     platform: Platform,
     onDone: () -> Unit,
 ) {
-    val p = LocalPalette.current
     val home = remember(model.revision) { model.homePlace() }
     Note(stringResource(Res.string.home_explain))
     if (home != null) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                placeName(home),
-                style = MaterialTheme.typography.titleMedium,
-                color = color(p.text),
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = { model.setHomePlace(null) }) {
-                Text(stringResource(Res.string.home_remove), color = color(p.text))
+        Section(null) {
+            RowFrame(Modifier, icon = null, title = placeName(home), detail = null) {
+                QuietButton(stringResource(Res.string.home_remove), { model.setHomePlace(null) })
             }
         }
     }
@@ -619,7 +541,6 @@ fun PlaceLookupChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    val p = LocalPalette.current
     val scope = rememberCoroutineScope()
     val lookup = remember(model.revision) { model.placeLookup() }
     var hasList by remember { mutableStateOf<Boolean?>(null) }
@@ -627,23 +548,20 @@ fun PlaceLookupChoices(
     var result by remember { mutableStateOf<PlaceListResult?>(null) }
     LaunchedEffect(Unit) { hasList = platform.hasPlaceList() }
 
-    ChoiceSection {
-        ChoiceRow(
-            stringResource(Res.string.lookup_offline),
-            selected = lookup == PlaceLookup.OFFLINE,
-            onClick = { model.setPlaceLookup(PlaceLookup.OFFLINE) },
-            note = stringResource(Res.string.lookup_offline_note),
-        )
-        val phone = platform.phoneLookupName
-        if (phone != null) {
-            ChoiceRow(
-                phone,
-                selected = lookup == PlaceLookup.PHONE,
-                onClick = { model.setPlaceLookup(PlaceLookup.PHONE) },
-                note = stringResource(Res.string.lookup_phone_note),
+    Choices(
+        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { platform.phoneLookupName != null }),
+        lookup,
+        { lookupName(it, platform) },
+        note = {
+            stringResource(
+                when (it) {
+                    PlaceLookup.PHONE -> Res.string.lookup_phone_note
+                    else -> Res.string.lookup_offline_note
+                },
             )
-        }
-    }
+        },
+        onPick = model::setPlaceLookup,
+    )
     Spacer(Modifier.height(Space.Large))
     when {
         hasList == true -> {
@@ -653,7 +571,7 @@ fun PlaceLookupChoices(
         hasList == false -> {
             Note(stringResource(Res.string.places_size))
             result?.let { failed ->
-                Text(
+                Note(
                     stringResource(
                         when (failed) {
                             PlaceListResult.NO_CONNECTION -> Res.string.places_no_connection
@@ -661,12 +579,16 @@ fun PlaceLookupChoices(
                             else -> Res.string.places_failed
                         },
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = color(p.text),
-                    modifier = Modifier.padding(vertical = Space.Small),
                 )
             }
-            OutlinedButton(
+            OutlineButton(
+                stringResource(
+                    when {
+                        downloading -> Res.string.places_downloading
+                        result != null -> Res.string.places_try_again
+                        else -> Res.string.places_download
+                    },
+                ),
                 enabled = !downloading,
                 onClick = {
                     downloading = true
@@ -683,18 +605,7 @@ fun PlaceLookupChoices(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    stringResource(
-                        when {
-                            downloading -> Res.string.places_downloading
-                            result != null -> Res.string.places_try_again
-                            else -> Res.string.places_download
-                        },
-                    ),
-                    color = color(p.text),
-                )
-            }
+            )
         }
     }
 }
@@ -704,11 +615,7 @@ fun PlaceLookupChoices(
 private fun AutoSaveChoices(model: AppModel) {
     val current = remember(model.revision) { model.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
-    ChoiceSection {
-        AutoSave.CHOICES_SECONDS.forEach { seconds ->
-            ChoiceRow(autoSaveText(seconds), current == seconds, onClick = { model.setAutoSaveSeconds(seconds) })
-        }
-    }
+    Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
 }
 
 /** The Calendar card: civil or Hebrew months, and whether each square also shows the other calendar's date. */
@@ -716,17 +623,6 @@ private fun AutoSaveChoices(model: AppModel) {
 private fun CalendarChoices(model: AppModel) {
     val hebrew = remember(model.revision) { model.hebrewCalendar() }
     val other = remember(model.revision) { model.otherDates() }
-    ChoiceSection {
-        ChoiceRow(
-            stringResource(Res.string.calendar_civil),
-            selected = !hebrew,
-            onClick = { model.setHebrewCalendar(false) },
-        )
-        ChoiceRow(
-            stringResource(Res.string.calendar_hebrew),
-            selected = hebrew,
-            onClick = { model.setHebrewCalendar(true) },
-        )
-    }
-    Section(null) { ToggleRow(stringResource(Res.string.calendar_other_dates), other, model::setOtherDates) }
+    Choices(listOf(false, true), hebrew, { calendarName(it) }, onPick = model::setHebrewCalendar)
+    SwitchCard(stringResource(Res.string.calendar_other_dates), other, model::setOtherDates)
 }

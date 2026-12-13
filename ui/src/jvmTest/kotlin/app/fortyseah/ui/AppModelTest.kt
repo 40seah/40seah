@@ -45,7 +45,7 @@ class AppModelTest {
         assertNull(model.draft)
         val saved = store.entries.active().single()
         assertEquals(Instant.parse("2026-11-29T15:00:00Z"), saved.at)
-        assertEquals(EntryType.SIGHTING, model.justSaved?.type)
+        assertEquals(EntryType.SIGHTING, model.justSaved?.entry?.type)
     }
 
     @Test
@@ -199,14 +199,9 @@ class AppModelTest {
     }
 
     /** A sighting and a hefsek, so the seven days are running from Dec 4. */
-    private fun inTheSevenDays() {
-        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
-    }
-
     @Test
     fun aPendingShailahOpensItsCardAndTheCountdownSavesTheAnswer() {
-        inTheSevenDays()
+        store.addSampleSeparation()
         val shailah =
             store.entries.add(
                 EntryType.SHAILAH,
@@ -246,7 +241,7 @@ class AppModelTest {
 
     @Test
     fun theCardSavesWhenItsCountdownEndsOrTheAppIsLeft() {
-        inTheSevenDays()
+        store.addSampleSeparation()
         val first = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-05T16:00:00Z")
         model.openAnswer(first.id)
@@ -279,7 +274,7 @@ class AppModelTest {
 
     @Test
     fun severalOpenShailosOpenTheirListOldestFirst() {
-        inTheSevenDays()
+        store.addSampleSeparation()
         val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
         val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-06T16:00:00Z")
@@ -315,7 +310,7 @@ class AppModelTest {
 
     @Test
     fun aShailahFromTheEntryScreenKeepsItsKindNoteAndAnswer() {
-        inTheSevenDays()
+        store.addSampleSeparation()
         now = Instant.parse("2026-12-05T15:00:00Z")
         model.press(Action.MIKVAH)
         model.pickType(EntryType.SHAILAH)

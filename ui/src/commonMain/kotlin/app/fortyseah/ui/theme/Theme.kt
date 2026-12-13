@@ -10,10 +10,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import app.fortyseah.ui.model.Palette
 
@@ -112,3 +114,7 @@ private val typography =
         labelMedium = style(14, FontWeight.Medium, 18),
         labelSmall = style(12, FontWeight.Medium, 16),
     )
+
+/** Whether the screen is laid out right to left (Hebrew, Yiddish). */
+@Composable
+fun layoutIsRtl(): Boolean = LocalLayoutDirection.current == LayoutDirection.Rtl

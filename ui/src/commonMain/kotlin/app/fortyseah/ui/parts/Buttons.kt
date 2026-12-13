@@ -1,0 +1,125 @@
+package app.fortyseah.ui.parts
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.decrease
+import app.fortyseah.ui.res.increase
+import app.fortyseah.ui.res.setup_skip
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.color
+import org.jetbrains.compose.resources.stringResource
+
+/** The main button at the bottom of a card, a sheet or a first-run step. */
+@Composable
+fun MainButton(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    val p = LocalPalette.current
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().height(Sizes.Button),
+        colors = ButtonDefaults.buttonColors(containerColor = color(p.text), contentColor = color(p.background)),
+    ) { Text(label, style = MaterialTheme.typography.titleMedium) }
+}
+
+/** The main button with Skip under it, when [onSkip] is given. */
+@Composable
+fun MainButtonOrSkip(
+    label: String,
+    onClick: () -> Unit,
+    onSkip: (() -> Unit)?,
+    enabled: Boolean = true,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        MainButton(label, onClick, enabled)
+        if (onSkip != null) QuietButton(stringResource(Res.string.setup_skip), onSkip, Modifier.fillMaxWidth())
+    }
+}
+
+/** A quiet action in words: Skip, Cancel, Remove, Not yet, a dialog's OK. [tint] is the text's color. */
+@Composable
+fun QuietButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = color(LocalPalette.current.text),
+) {
+    TextButton(onClick = onClick, modifier = modifier.heightIn(min = Sizes.Touch)) { Text(label, color = tint) }
+}
+
+/** An outlined button for an action that stands on its own line, such as Download. */
+@Composable
+fun OutlineButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = Sizes.Touch)) {
+        Text(label, color = color(LocalPalette.current.text))
+    }
+}
+
+/** "‹" or "›" beside a date, moving to the previous or next one; the glyph mirrors in right-to-left text. */
+@Composable
+fun ArrowButton(
+    sign: String,
+    description: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) = SignButton(sign, description, enabled, MaterialTheme.typography.headlineSmall, Modifier, onClick)
+
+/** − or + beside a number. */
+@Composable
+fun StepButton(
+    up: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) = SignButton(
+    if (up) "+" else "−",
+    stringResource(if (up) Res.string.increase else Res.string.decrease),
+    enabled,
+    MaterialTheme.typography.headlineMedium,
+    Modifier.size(Sizes.Touch),
+    onClick,
+)
+
+/** A button that is one sign, named for screen readers by [description]. */
+@Composable
+private fun SignButton(
+    sign: String,
+    description: String,
+    enabled: Boolean,
+    style: TextStyle,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val p = LocalPalette.current
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        modifier = modifier.semantics { contentDescription = description },
+    ) { Text(sign, style = style, color = color(if (enabled) p.text else p.textDisabled)) }
+}

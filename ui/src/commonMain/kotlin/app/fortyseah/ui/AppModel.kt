@@ -64,12 +64,32 @@ import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.settings_about
+import app.fortyseah.ui.res.settings_app_lock
+import app.fortyseah.ui.res.settings_auto_save
+import app.fortyseah.ui.res.settings_backup
+import app.fortyseah.ui.res.settings_calendar
+import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_deleted
+import app.fortyseah.ui.res.settings_discreet
+import app.fortyseah.ui.res.settings_export
+import app.fortyseah.ui.res.settings_home
+import app.fortyseah.ui.res.settings_kavua
+import app.fortyseah.ui.res.settings_language
+import app.fortyseah.ui.res.settings_notifications
+import app.fortyseah.ui.res.settings_past_periods
+import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.settings_shabbos
+import app.fortyseah.ui.res.zmanim_other_city
+import app.fortyseah.ui.theme.LineIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
@@ -84,6 +104,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -138,12 +159,10 @@ interface Platform {
     /** The phone's own backup service, "Google" or "Apple", or null where backup is not offered. */
     val backupName: String? get() = null
 
-    /** Whether the user turned backup on. Kept by the platform, outside the backed-up data. */
-    fun backupOn(): Boolean = false
-
+    /** Turns the phone's backup on or off; the choice is kept by the platform, outside the backed-up data. */
     fun setBackupOn(on: Boolean) {}
 
-    /** When backup last ran and since when it has been on; null while it is off. */
+    /** When backup last ran and since when it has been on; null while it is off, so it also says whether it is on. */
     fun backupRecord(): BackupRecord? = null
 
     /** Whether the phone can save a file where the user picks and open one they pick. */
@@ -194,32 +213,38 @@ enum class PlaceListResult {
     FAILED,
 }
 
-/** The setting cards, each opened over Settings (or as a first-run step). */
-enum class CardKind {
-    LANGUAGE,
-    CUSTOM,
+/**
+ * The setting cards, each opened over Settings (or as a first-run step), with its [title] and the [icon] on its
+ * Settings row. A rule and a topic of rules take their titles from what they open.
+ */
+enum class CardKind(
+    val title: StringResource?,
+    val icon: LineIcon? = null,
+) {
+    LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
+    CUSTOM(Res.string.settings_custom, LineIcon.BOOK),
 
     /** One topic of the Custom card: its rules, each opening its own card. */
-    RULE_GROUP,
-    RULE,
-    HOME,
-    PLACE_LOOKUP,
-    PAST_PERIODS,
-    CALENDAR,
-    AUTO_SAVE,
-    KAVUA,
+    RULE_GROUP(null),
+    RULE(null),
+    HOME(Res.string.settings_home, LineIcon.HOME),
+    PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
+    PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
+    CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
+    AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
+    KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
-    NOTIFICATIONS,
-    SHABBOS,
-    DISCREET,
-    APP_LOCK,
-    BACKUP,
-    EXPORT,
-    DELETED,
-    ABOUT,
+    NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
+    SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
+    DISCREET(Res.string.settings_discreet, LineIcon.EYE_OFF),
+    APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
+    BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
+    EXPORT(Res.string.settings_export, LineIcon.EXPORT),
+    DELETED(Res.string.settings_deleted, LineIcon.TRASH),
+    ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
-    ZMANIM_CITY,
+    ZMANIM_CITY(Res.string.zmanim_other_city),
 }
 
 /** An open card; [rule] names the rule for [CardKind.RULE], [group] the topic for [CardKind.RULE_GROUP]. */
@@ -294,6 +319,12 @@ data class EntryDraft(
 
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
+
+    /** The entry's place, else [fallback]. */
+    fun placeOr(fallback: Place?): Place? = place ?: fallback
+
+    /** The time zone the entry's times are in: its place's, else [fallback]'s. */
+    fun zone(fallback: Place?): TimeZone? = placeOr(fallback)?.timeZone
 }
 
 /** The day card's content for one civil date. */
@@ -341,10 +372,7 @@ data class PreviousAnswer(
 
 /** An entry just saved, for the Undo bar. */
 data class JustSaved(
-    val id: String,
-    val type: EntryType,
-    val at: Instant,
-    val place: Place,
+    val entry: StoredEntry,
     /** When it was saved: Undo is offered for [AppModel.undoDuration] from then, whichever screen is open. */
     val savedAt: Instant,
     /** It was deleted, not saved: Undo brings it back. */
@@ -1045,7 +1073,7 @@ class AppModel(
     fun pickType(type: EntryType) {
         edit { d ->
             if (type == EntryType.MIKVAH && !d.timeChosen) {
-                val place = d.place ?: place()
+                val place = d.placeOr(place())
                 val date = place?.let { d.at.toLocalDateTime(it.timeZone).date }
                 val at = if (place != null && date != null) mikvahTime(date, place) else d.at
                 d.copy(type = type, at = at, timeChosen = place != null)
@@ -1061,7 +1089,7 @@ class AppModel(
      */
     fun pickDate(date: LocalDate) {
         edit { d ->
-            val place = d.place ?: place()
+            val place = d.placeOr(place())
             val tz = place?.timeZone ?: return@edit d
             if (d.type == EntryType.MIKVAH) {
                 d.copy(at = mikvahTime(date, place), timeChosen = true)
@@ -1074,7 +1102,7 @@ class AppModel(
     /** The entry's time of day changed; its day stays. */
     fun pickClock(time: LocalTime) {
         edit { d ->
-            val tz = (d.place ?: place())?.timeZone ?: return@edit d
+            val tz = d.zone(place()) ?: return@edit d
             d.copy(at = LocalDateTime(d.at.toLocalDateTime(tz).date, time).toInstant(tz), timeChosen = true)
         }
     }
@@ -1137,20 +1165,18 @@ class AppModel(
     fun pause() = edit { it }
 
     /** [step] of the countdown passed. Saves when it reaches zero. */
-    fun tick(step: Duration) {
-        val d = draft ?: return
-        if (!d.complete) return
-        val next = d.copy(autoSave = d.autoSave.advance(step))
-        draft = next
-        if (next.autoSave.saved) save()
-    }
+    fun tick(step: Duration) = stepDraft { it.advance(step) }
 
     /** Submit. Does nothing without a place: the screen asks for one first. */
-    fun submit() {
+    fun submit() = stepDraft { it.submit() }
+
+    /** Moves the entry's countdown by [step], once the entry is complete, and saves when that saves it. */
+    private fun stepDraft(step: (AutoSave) -> AutoSave) {
         val d = draft ?: return
         if (!d.complete) return
-        draft = d.copy(autoSave = d.autoSave.submit())
-        save()
+        val next = d.copy(autoSave = step(d.autoSave))
+        draft = next
+        if (next.autoSave.saved) save()
     }
 
     /** Closes the entry screen or the shailah card ("Not yet"). The open-shailos list stays under the card. */
@@ -1222,11 +1248,7 @@ class AppModel(
         inFront = false
         leftAt = clock.now()
         stepAnswer { it.leaveApp() }
-        val d = draft ?: return
-        if (!d.complete) return
-        val next = d.copy(autoSave = d.autoSave.leaveApp())
-        draft = next
-        if (next.autoSave.saved) save()
+        stepDraft { it.leaveApp() }
     }
 
     private fun save() {
@@ -1253,7 +1275,7 @@ class AppModel(
         }
         val saved = store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome)
         draft = null
-        justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
+        justSaved = JustSaved(saved, clock.now())
         revision++
     }
 
@@ -1262,9 +1284,9 @@ class AppModel(
         val s = justSaved ?: return
         val before = s.answered
         when {
-            before != null -> store.entries.answerShailah(s.id, before.outcome, before.note)
-            s.deleted -> store.entries.restore(s.id)
-            else -> store.entries.delete(s.id)
+            before != null -> store.entries.answerShailah(s.entry.id, before.outcome, before.note)
+            s.deleted -> store.entries.restore(s.entry.id)
+            else -> store.entries.delete(s.entry.id)
         }
         justSaved = null
         revision++
@@ -1294,7 +1316,7 @@ class AppModel(
         val id = d.editing ?: return
         val e = store.entries.delete(id)
         draft = null
-        justSaved = JustSaved(e.id, e.type, e.at, e.place, clock.now(), deleted = true)
+        justSaved = JustSaved(e, clock.now(), deleted = true)
         revision++
     }
 
@@ -1444,10 +1466,7 @@ class AppModel(
         if (saved != before) {
             justSaved =
                 JustSaved(
-                    saved.id,
-                    saved.type,
-                    saved.at,
-                    saved.place,
+                    saved,
                     clock.now(),
                     answered = PreviousAnswer(before.shailahOutcome, before.answerNote, outcome),
                 )
@@ -1465,7 +1484,7 @@ class AppModel(
 
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView? {
-        val place = d.place ?: place() ?: return null
+        val place = d.placeOr(place()) ?: return null
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place)
         val others = store.entries.forEngine().filter { it.id != d.editing }
         return preview(others + shailah, DRAFT_ID, d.outcome, place)

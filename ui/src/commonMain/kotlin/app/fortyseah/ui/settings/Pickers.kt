@@ -10,10 +10,8 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -27,10 +25,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import app.fortyseah.ui.parts.LineField
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
-import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.ok
+import app.fortyseah.ui.text.uses24HourClock
 import app.fortyseah.ui.theme.Sizes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -68,13 +68,13 @@ fun DateDialog(
     DatePickerDialog(
         onDismissRequest = { onDone(null) },
         confirmButton = {
-            TextButton(onClick = {
+            QuietButton(confirm, {
                 state.selectedDateMillis?.let {
                     onDone(
                         Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date,
                     )
                 }
-            }) { Text(confirm) }
+            })
         },
         dismissButton = { CancelButton { onDone(null) } },
     ) { DatePicker(state) }
@@ -88,13 +88,11 @@ fun TimeDialog(
     onDone: (LocalTime?) -> Unit,
 ) {
     val state =
-        rememberTimePickerState(initial.hour, initial.minute, is24Hour = stringResource(Res.string.clock_24h) == "true")
+        rememberTimePickerState(initial.hour, initial.minute, is24Hour = uses24HourClock())
     AlertDialog(
         onDismissRequest = { onDone(null) },
         confirmButton = {
-            TextButton(
-                onClick = { onDone(LocalTime(state.hour, state.minute)) },
-            ) { Text(stringResource(Res.string.ok)) }
+            QuietButton(stringResource(Res.string.ok), { onDone(LocalTime(state.hour, state.minute)) })
         },
         dismissButton = { CancelButton { onDone(null) } },
         text = { TimePicker(state) },
@@ -146,13 +144,12 @@ fun TextDialog(
     var text by remember { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = { onDone(null) },
-        confirmButton = { TextButton(onClick = { onDone(text) }) { Text(stringResource(Res.string.ok)) } },
+        confirmButton = { QuietButton(stringResource(Res.string.ok), { onDone(text) }) },
         dismissButton = { CancelButton { onDone(null) } },
         title = { Text(title) },
-        text = { OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth()) },
+        text = { LineField(text, label = null, oneLine = false) { text = it } },
     )
 }
 
 @Composable
-private fun CancelButton(onClick: () -> Unit) =
-    TextButton(onClick = onClick) { Text(stringResource(Res.string.cancel)) }
+private fun CancelButton(onClick: () -> Unit) = QuietButton(stringResource(Res.string.cancel), onClick)

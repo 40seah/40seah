@@ -12,7 +12,13 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.ui.entry.AnswerActions
+import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.text.isRtl
+import app.fortyseah.ui.theme.FortySeahTheme
+import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.EncodedImageFormat
@@ -20,20 +26,26 @@ import org.jetbrains.skia.Image
 import java.io.File
 import java.util.Locale
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
+import androidx.compose.ui.text.intl.Locale as TextLocale
 
 /** An empty database in memory, gone when the test ends. */
 fun testStore(clock: Clock): LocalStore = LocalStore(openDriver(":memory:"), clock)
 
 /**
  * For tests that draw screens off screen. The images go to ui/build/screenshots (uploaded by CI) for a person to
- * look at. A test may switch the language with `Locale.setDefault`; it is put back after each test.
+ * look at. Each test starts in English; one may switch the language with [inLanguage], and it is put back after.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests {
     private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }
     private val savedLocale = Locale.getDefault()
+
+    @BeforeTest
+    fun startInEnglish() = Locale.setDefault(Locale.ENGLISH)
 
     @AfterTest
     fun restoreLocale() = Locale.setDefault(savedLocale)
@@ -59,20 +71,68 @@ abstract class ScreenshotTests {
         return image
     }
 
+    /** [render] in the app's theme, light or [dark]. */
+    protected fun themed(
+        name: String,
+        rtl: Boolean = false,
+        dark: Boolean = false,
+        width: Int = 390,
+        height: Int = 844,
+        fontScale: Float = 1f,
+        content: @Composable () -> Unit,
+    ): Image = render(name, width, height, rtl, fontScale) { FortySeahTheme(dark) { content() } }
+
+    /** [themed] twice, as [name]-light and [name]-dark. */
+    protected fun lightAndDark(
+        name: String,
+        rtl: Boolean = false,
+        height: Int = 844,
+        content: @Composable () -> Unit,
+    ) {
+        for (dark in listOf(false, true)) {
+            themed("$name-${if (dark) "dark" else "light"}", rtl, dark, height = height, content = content)
+        }
+    }
+
+    /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
+    protected fun inLanguage(
+        tag: String,
+        shots: (suffix: String, rtl: Boolean) -> Unit,
+    ) {
+        Locale.setDefault(Locale.forLanguageTag(tag))
+        shots(tag, isRtl(TextLocale(tag)))
+    }
+
     protected companion object {
         /** Pixels per dp in the images. */
         const val SCALE = 2
     }
 }
 
-/** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : EntryActions {
+/** The start of a synthetic history: a sighting on Nov 29, 2026 and a hefsek on Dec 3, in Brooklyn. */
+fun LocalStore.addSampleSeparation() {
+    entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
+    entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+}
+
+/** Today as drawn in a test: nothing happens on a tap. */
+@Composable
+fun TodayShot(
+    state: TodayState,
+    openShailahs: Int = 0,
+) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs)
+
+/** A countdown that does nothing, for drawing the screens that have one. */
+open class NoCountdownActions : CountdownActions {
     override fun pause() {}
 
     override fun tick(step: Duration) {}
 
     override fun submit() {}
+}
 
+/** An entry screen that does nothing, for drawing it. */
+object NoEntryActions : NoCountdownActions(), EntryActions {
     override fun cancel() {}
 
     override fun pickType(type: EntryType) {}
@@ -86,4 +146,15 @@ object NoEntryActions : EntryActions {
     override fun pickPlace(place: Place) {}
 
     override fun delete() {}
+}
+
+/** A shailah card that does nothing, for drawing it. */
+object NoAnswerActions : NoCountdownActions(), AnswerActions {
+    override fun pick(outcome: ShailahOutcome) {}
+
+    override fun note(text: String) {}
+
+    override fun notYet() {}
+
+    override fun move(step: Int) {}
 }

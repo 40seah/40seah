@@ -21,23 +21,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
@@ -47,16 +44,12 @@ import app.fortyseah.ui.res.day_intervals
 import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
-import app.fortyseah.ui.res.day_title
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.shailah_pill
-import app.fortyseah.ui.res.status_day_onah
-import app.fortyseah.ui.res.status_night_onah
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.weekday_time
-import app.fortyseah.ui.res.weekdays_short
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
@@ -73,11 +66,12 @@ import app.fortyseah.ui.res.why_yom_hachodesh_moved
 import app.fortyseah.ui.res.zman_nightfall
 import app.fortyseah.ui.res.zman_sunrise
 import app.fortyseah.ui.res.zman_sunset
-import app.fortyseah.ui.settings.Note
 import app.fortyseah.ui.text.answerState
-import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.dayTitleText
 import app.fortyseah.ui.text.kavuaText
+import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.shortWeekdayText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
@@ -85,14 +79,12 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
-import app.fortyseah.ui.today.RoundButtonSize
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -128,7 +120,7 @@ internal fun DayCardContent(
     onOpenShailah: (String) -> Unit,
 ) {
     val p = LocalPalette.current
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val rtl = layoutIsRtl()
     val previous = stringResource(Res.string.day_previous)
     val next = stringResource(Res.string.day_next)
     Column(
@@ -155,7 +147,7 @@ internal fun DayCardContent(
         Row(Modifier.padding(horizontal = Space.Tight), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight)) {
                 Text(
-                    stringResource(Res.string.day_title, shortDateText(day.date), hebrewDateText(day.hebrewDate)),
+                    dayTitleText(day.date, day.hebrewDate),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -196,7 +188,7 @@ internal fun DayCardContent(
                         },
                     ring = null,
                     onClick = { onPress(day.action) },
-                    diameter = RoundButtonSize.Small,
+                    diameter = Sizes.SmallRoundButton,
                 )
             }
         }
@@ -223,9 +215,7 @@ internal fun DayCardContent(
             if (day.zmanim.isApproximate) Note(stringResource(Res.string.times_approximate))
             day.counts?.let { c ->
                 Section(null) {
-                    RowFrame(
-                        Modifier,
-                        icon = null,
+                    ListRow(
                         title =
                             stringResource(
                                 Res.string.day_counts,
@@ -261,12 +251,7 @@ private fun OnahRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(
-                    when (onah.onah) {
-                        Onah.NIGHT -> Res.string.status_night_onah
-                        Onah.DAY -> Res.string.status_day_onah
-                    },
-                ),
+                onahName(onah.onah),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 modifier = Modifier.weight(1f),
             )
@@ -302,8 +287,7 @@ private fun onahTime(
 ): String {
     val crossesMidnight = onah.start.toLocalDateTime(tz).date != onah.end.toLocalDateTime(tz).date
     if (!crossesMidnight) return timeText(at, tz)
-    val weekday = stringArrayResource(Res.array.weekdays_short)[at.toLocalDateTime(tz).dayOfWeek.isoDayNumber - 1]
-    return stringResource(Res.string.weekday_time, weekday, timeText(at, tz))
+    return stringResource(Res.string.weekday_time, shortWeekdayText(at.toLocalDateTime(tz).dayOfWeek), timeText(at, tz))
 }
 
 @Composable
