@@ -35,7 +35,8 @@ object Engine {
 
     /**
      * Periods, onahs, cycles and flags for the civil dates [from] to [to] (inclusive) at [place], where the
-     * user is now. Projected onahs take their times from [place]; entries use their own.
+     * user is now. Projected onahs take their times from [place]; entries use their own. [clock] must follow
+     * [settings]; passing one that a caller keeps lets its cached zmanim serve the next run too.
      */
     fun computeTimeline(
         entries: List<Entry>,
@@ -43,14 +44,16 @@ object Engine {
         place: Place,
         from: LocalDate,
         to: LocalDate,
-    ): Timeline = TimelineCalculator(settings, place).compute(entries, from, to)
+        clock: HalachicClock = HalachicClock(settings.time),
+    ): Timeline = TimelineCalculator(settings, place, clock).compute(entries, from, to)
 
-    /** Where things stand at [now] at [place], and what the button offers next. */
+    /** Where things stand at [now] at [place], and what the button offers next. [clock] as for [computeTimeline]. */
     fun status(
         entries: List<Entry>,
         settings: HalachicSettings,
         place: Place,
         now: Instant,
+        clock: HalachicClock = HalachicClock(settings.time),
     ): Status {
         val today = now.toLocalDateTime(place.timeZone).date
         val timeline =
@@ -60,10 +63,10 @@ object Engine {
                 place,
                 today.plusDays(-LOOK_BACK_DAYS),
                 today.plusDays(LOOK_AHEAD_DAYS),
+                clock,
             )
         val period = timeline.periods.last { it.start <= now }
         val cycle = timeline.cycles.lastOrNull { it.start <= now }
-        val clock = HalachicClock(settings.time)
         val dayDate = clock.classify(now, place).dayDate
         val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null
 

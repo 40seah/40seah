@@ -22,8 +22,8 @@ import kotlin.time.Instant
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
     private val place: Place,
+    private val clock: HalachicClock = HalachicClock(settings.time),
 ) {
-    private val clock = HalachicClock(settings.time)
     private val sep = settings.separation
     private val ves = settings.vestos
 
