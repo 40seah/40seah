@@ -84,10 +84,10 @@ fun PastPeriodsCard(
         if (periods.isNotEmpty()) {
             Section(null) {
                 periods.forEach { period ->
-                    // The date and Remove on one line, Day and Night under them: the Night label is long in every
-                    // language, so all four never fit on one line of a phone.
+                    // The date and Remove (under the date when they do not fit side by side), Day and Night under
+                    // them: the Night label is long in every language, so all four never fit on one line of a phone.
                     Column {
-                        RowFrame(Modifier, icon = null, title = shortDateText(period.date), detail = null, trailing = {
+                        RowFrame(shortDateText(period.date), trailing = {
                             QuietButton(
                                 stringResource(Res.string.past_remove),
                                 { periods = periods - period },

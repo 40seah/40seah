@@ -110,9 +110,8 @@ fun ChoiceRow(
 ) {
     val p = LocalPalette.current
     RowFrame(
+        label,
         Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
-        icon = null,
-        title = label,
         detail = note,
         enabled = enabled,
     ) {
@@ -176,9 +175,8 @@ fun ToggleRow(
 ) {
     val p = LocalPalette.current
     RowFrame(
+        label,
         Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
-        icon = null,
-        title = label,
         detail = note,
         enabled = enabled,
     ) {

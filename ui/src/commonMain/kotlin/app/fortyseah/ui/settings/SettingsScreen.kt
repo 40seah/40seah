@@ -460,7 +460,7 @@ private fun KavuaChoices(model: AppModel) {
     if (state.suggestions.isNotEmpty()) {
         Section(stringResource(Res.string.kavua_suggested)) {
             state.suggestions.forEach { pattern ->
-                RowFrame(Modifier, icon = null, title = kavuaText(pattern), detail = null, trailing = {
+                RowFrame(kavuaText(pattern), trailing = {
                     Row {
                         QuietButton(stringResource(Res.string.kavua_accept), {
                             model.decideKavua(pattern, KavuaChoice.ACCEPTED)
@@ -482,12 +482,7 @@ private fun KavuaChoices(model: AppModel) {
             )
         // One card for each veses kavua in effect: what it is, its onah beinonis switch, and Stop.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
-            RowFrame(
-                Modifier,
-                icon = null,
-                title = kavuaText(pattern),
-                detail = labels.joinToString(" · ").ifEmpty { null },
-            )
+            ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
             if (!kavua.uprooted) {
                 ToggleRow(
                     stringResource(Res.string.kavua_cancels_beinonis),
@@ -515,7 +510,7 @@ fun HomeChoices(
     Note(stringResource(Res.string.home_explain))
     if (home != null) {
         Section(null) {
-            RowFrame(Modifier, icon = null, title = placeName(home), detail = null, trailing = {
+            RowFrame(placeName(home), trailing = {
                 QuietButton(stringResource(Res.string.home_remove), { model.setHomePlace(null) })
             })
         }

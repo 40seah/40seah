@@ -206,7 +206,7 @@ fun ListRow(
                 }
             }
         }
-    RowFrame(modifier.then(tap), icon, title, detail, trailing = valueText) {
+    RowFrame(title, modifier.then(tap), icon, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
@@ -219,10 +219,10 @@ fun ListRow(
  */
 @Composable
 fun RowFrame(
-    modifier: Modifier,
-    icon: LineIcon?,
     title: String,
-    detail: String?,
+    modifier: Modifier = Modifier,
+    icon: LineIcon? = null,
+    detail: String? = null,
     enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
@@ -324,10 +324,7 @@ private object TextAndTrailing : MeasurePolicy {
             if (constraints.hasBoundedWidth) {
                 constraints.maxWidth
             } else {
-                maxIntrinsicWidth(
-                    measurables,
-                    Constraints.Infinity,
-                )
+                maxIntrinsicWidth(measurables, Constraints.Infinity).coerceAtLeast(constraints.minWidth)
             }
         val parts = Parts(measurables, this, width)
         val texts = parts.texts.map { it.measure(Constraints(maxWidth = parts.textWidth)) }
