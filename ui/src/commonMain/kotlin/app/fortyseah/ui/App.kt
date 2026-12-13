@@ -178,15 +178,19 @@ private fun Screens(
                         if (today == null) {
                             NoPlaceYet(model, platform, modifier)
                         } else {
+                            val hebrew = remember(model.revision) { model.hebrewCalendar() }
                             CalendarScreen(
                                 today = today,
                                 selected = model.calendarDay,
-                                startMonth = model.calendarDay?.let { model.monthsAway(it, now) } ?: 0,
+                                startMonth =
+                                    remember(model.calendarDay, hebrew, model.revision, now) {
+                                        model.calendarDay?.let { model.monthsAway(it, hebrew, now) } ?: 0
+                                    },
                                 revision = model.revision to model.currentPlace,
                                 month = { model.month(it, now) },
                                 onSelect = { model.calendarDay = it },
                                 modifier = modifier,
-                                hebrew = remember(model.revision) { model.hebrewCalendar() },
+                                hebrew = hebrew,
                                 otherDates = remember(model.revision) { model.otherDates() },
                                 hebrewMonth = { model.hebrewMonth(it, now) },
                                 onTapCalendar = model::tapCalendar,
@@ -203,7 +207,7 @@ private fun Screens(
                                     day = state,
                                     onMove = { model.calendarDay = shown.plusDays(it) },
                                     onPress = { model.pressOn(shown, it) },
-                                    onClose = { model.calendarDay = null },
+                                    onClose = model::closeDay,
                                     onOpenEntry = {
                                         model.calendarDay = null
                                         model.openEntry(it)

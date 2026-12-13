@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -217,8 +218,8 @@ private fun StatusLineText(
         Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(role = Role.Button, onClickLabel = label) { onShowDay(day) }
-            .heightIn(min = 32.dp)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -234,15 +235,13 @@ private fun Chevron(
     modifier: Modifier = Modifier,
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(modifier) {
+    Canvas(modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }) {
         val w = size.minDimension
-
-        fun x(f: Float) = if (rtl) w * (1 - f) else w * f
         val path =
             Path().apply {
-                moveTo(x(0.35f), w * 0.2f)
-                lineTo(x(0.65f), w * 0.5f)
-                lineTo(x(0.35f), w * 0.8f)
+                moveTo(w * 0.35f, w * 0.2f)
+                lineTo(w * 0.65f, w * 0.5f)
+                lineTo(w * 0.35f, w * 0.8f)
             }
         drawPath(path, ink, style = Stroke(w * CHEVRON_STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }

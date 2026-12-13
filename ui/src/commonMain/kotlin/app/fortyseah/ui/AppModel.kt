@@ -384,7 +384,7 @@ class AppModel(
         fromToday = false
     }
 
-    /** Opens [date]'s card on the Calendar tab, from the Today screen; Back returns to Today. */
+    /** Opens [date]'s card on the Calendar tab, from the Today screen; Back, or closing the card, returns to Today. */
     fun showDay(date: LocalDate) {
         tab = Tab.Calendar
         calendarDay = date
@@ -392,15 +392,16 @@ class AppModel(
     }
 
     /**
-     * How many months [date] is from this month, in Hebrew months when the calendar shows them: the page the
-     * calendar opens on. 0 with no place to work it out for.
+     * How many months [date] is from this month, in Hebrew months with [hebrew]: the page the calendar opens on.
+     * 0 with no place to work it out for.
      */
     fun monthsAway(
         date: LocalDate,
+        hebrew: Boolean,
         now: Instant = clock.now(),
     ): Int {
         val basis = calendarBasis(now) ?: return 0
-        return if (hebrewCalendar()) {
+        return if (hebrew) {
             hebrewMonthsBetween(basis.today, date, basis.clock::hebrewDate)
         } else {
             MonthKey.of(date).index - MonthKey.of(basis.today).index
@@ -423,7 +424,10 @@ class AppModel(
         }
     }
 
-    /** Something is open over the tabs that Back closes: an entry, the shailah answer or a card. */
+    /**
+     * Something is open over the tabs that Back closes: an entry, the shailah answer, a card, or the calendar
+     * opened from Today.
+     */
     val hasOverlay: Boolean
         get() =
             draft != null || answering != null || cards.isNotEmpty() || zmanimPlace != null || fromToday ||
@@ -438,6 +442,11 @@ class AppModel(
             fromToday -> backToToday()
             setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { moveTo(it) } }
         }
+    }
+
+    /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
+    fun closeDay() {
+        if (fromToday) backToToday() else calendarDay = null
     }
 
     private fun backToToday() {
