@@ -80,6 +80,7 @@ class KosherJavaOracleTest {
                         HebrewMonth.of(theirs.jewishMonth),
                         theirs.jewishDayOfMonth,
                         theirs.isJewishLeapYear,
+                        theirs.daysInJewishMonth,
                     )
                 if (ours.hebrewDate != expected) failures += "$date: ${ours.hebrewDate} vs $expected"
                 val where = "$date israel=$inIsrael"

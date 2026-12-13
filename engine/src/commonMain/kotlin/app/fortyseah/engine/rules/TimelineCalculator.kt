@@ -5,6 +5,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
+import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -789,12 +790,10 @@ internal class TimelineCalculator(
                 val known = sources.lastOrNull()?.slot ?: return
                 var misses = 0
                 var slot = k.setSlot
-                var day = clock.hebrewDate(slot.dayDate).day
                 // Enough to reach past any range asked for: a year of months or weeks beyond the last entry.
                 repeat(MAX_REPEATS) {
-                    val nextDate = nextExpected(p, slot.dayDate, day) ?: return
+                    val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
-                    day = clock.hebrewDate(nextDate).day
                     if (slot <= known) {
                         val hit = kavuaSources.any { it.slot.dayDate == slot.dayDate && onahMatches(p, it) }
                         misses = if (hit) 0 else misses + 1
@@ -810,19 +809,18 @@ internal class TimelineCalculator(
         }
     }
 
-    /** The next date a calendar pattern expects after [date], which is day [day] of its Hebrew month. */
+    /** The next date a calendar pattern expects after [date], the last one it expected or the one that set it. */
     private fun nextExpected(
         p: KavuaPattern,
         date: LocalDate,
-        day: Int,
     ): LocalDate? =
         when (p.kind) {
             KavuaKind.YOM_HACHODESH -> {
-                nextMonthDate(date, p.value)
+                nextMonthDate(date)
             }
 
             KavuaKind.SIRUG -> {
-                nextMonthDate(date, p.value)?.let { nextMonthDate(it, p.value) }
+                nextMonthDate(date)?.let(::nextMonthDate)
             }
 
             KavuaKind.DAY_OF_WEEK -> {
@@ -830,7 +828,7 @@ internal class TimelineCalculator(
             }
 
             KavuaKind.DILUG_YOM_HACHODESH -> {
-                val sameDay = nextMonthDate(date, day)
+                val sameDay = nextMonthDate(date)
                 val target = sameDay?.plusDays(p.step)
                 val month = sameDay?.let { clock.hebrewDate(it).month }
                 when {
@@ -971,7 +969,7 @@ internal class TimelineCalculator(
             val day = clock.hebrewDate(ks[j].slot.dayDate).day
             val prev = ks.getOrNull(j - 1)?.takeIf { it.segment == ks[j].segment }
             val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).day }
-            val sameDayNext = prev?.let { nextMonthDate(it.slot.dayDate, prevDay!!) }
+            val sameDayNext = prev?.let { nextMonthDate(it.slot.dayDate) }
             val nextMonth = sameDayNext?.let { clock.hebrewDate(it) }
             val here = clock.hebrewDate(ks[j].slot.dayDate)
             val inNextMonth = nextMonth != null && here.month == nextMonth.month && here.year == nextMonth.year
@@ -1014,8 +1012,8 @@ internal class TimelineCalculator(
             val chain = mutableListOf(a)
             while (chain.size < m) {
                 val tail = chain.last()
-                val between = nextMonthDate(tail.slot.dayDate, day) ?: break
-                val target = nextMonthDate(between, day) ?: break
+                val between = nextMonthDate(tail.slot.dayDate) ?: break
+                val target = nextMonthDate(between) ?: break
                 if (ks.any { it.slot.dayDate == between }) break
                 val hit =
                     ks.firstOrNull {
@@ -1026,7 +1024,7 @@ internal class TimelineCalculator(
             }
             if (chain.size < m) continue
             // Only from the start of a chain, so one sirug is one pattern.
-            val before = previousMonthDate(previousMonthDate(a.slot.dayDate, day), day)
+            val before = previousMonthDate(previousMonthDate(a.slot.dayDate))
             val continues =
                 before != null &&
                     ks.any { it.slot.dayDate == before && (!ves.kavuaSameOnah || it.slot.onah == a.slot.onah) }
@@ -1039,33 +1037,33 @@ internal class TimelineCalculator(
         }
     }
 
-    /** The date with [dayOfMonth] in the Hebrew month before the one containing [date], or null. */
-    private fun previousMonthDate(
-        date: LocalDate?,
-        dayOfMonth: Int,
-    ): LocalDate? {
+    /** The first day of the Hebrew month after the one containing [date]. */
+    private fun nextMonthStart(date: LocalDate): LocalDate =
+        hebrewMonthDays(date, clock::hebrewDate).endInclusive.plusDays(1)
+
+    /** Day [day] of the Hebrew month that starts on [first], or null when the month is too short to have it. */
+    private fun dayOfMonth(
+        first: LocalDate,
+        day: Int,
+    ): LocalDate? = first.plusDays(day - 1).takeIf { day <= clock.hebrewDate(first).monthLength }
+
+    /** The same day of the Hebrew month as [date], one month back; null when that month is too short. */
+    private fun previousMonthDate(date: LocalDate?): LocalDate? {
         if (date == null) return null
-        for (back in 29..31) {
-            val candidate = date.plusDays(-back)
-            if (clock.hebrewDate(candidate).day == dayOfMonth && nextMonthDate(candidate, dayOfMonth) == date) {
-                return candidate
-            }
-        }
-        return null
+        val day = clock.hebrewDate(date).day
+        return dayOfMonth(hebrewMonthDays(date.plusDays(-day), clock::hebrewDate).start, day)
     }
 
-    /** The date with [dayOfMonth] in the Hebrew month after the one containing [date], skipping missing days. */
-    private fun nextMonthDate(
-        date: LocalDate,
-        dayOfMonth: Int,
-    ): LocalDate? {
-        var d = date
+    /**
+     * The same day of the Hebrew month as [date] in the next month that has it. Looks three months on: null for
+     * a 30th followed by three months of 29 days.
+     */
+    private fun nextMonthDate(date: LocalDate): LocalDate? {
+        val day = clock.hebrewDate(date).day
+        var first = nextMonthStart(date)
         repeat(3) {
-            d = d.plusDays(29)
-            for (step in 0..1) {
-                val candidate = d.plusDays(step)
-                if (clock.hebrewDate(candidate).day == dayOfMonth) return candidate
-            }
+            dayOfMonth(first, day)?.let { return it }
+            first = nextMonthStart(first)
         }
         return null
     }
@@ -1075,26 +1073,15 @@ internal class TimelineCalculator(
      * date; none or two when the month lacks the date, per [VestosRules.yomHachodeshMissingDay].
      */
     private fun sameDateNextMonth(date: LocalDate): List<Pair<LocalDate, Boolean>> {
-        val day = clock.hebrewDate(date).day
-        val d29 = date.plusDays(29)
-        val d30 = date.plusDays(30)
-        return when {
-            clock.hebrewDate(d30).day == day -> {
-                listOf(d30 to false)
-            }
-
-            clock.hebrewDate(d29).day == day -> {
-                listOf(d29 to false)
-            }
-
-            else -> {
-                when (ves.yomHachodeshMissingDay) {
-                    MissingMonthDay.SKIP -> emptyList()
-                    MissingMonthDay.FIRST_OF_FOLLOWING_MONTH -> listOf(d30 to true)
-                    MissingMonthDay.LAST_OF_MONTH -> listOf(d29 to true)
-                    MissingMonthDay.BOTH -> listOf(d29 to true, d30 to true)
-                }
-            }
+        val first = nextMonthStart(date)
+        dayOfMonth(first, clock.hebrewDate(date).day)?.let { return listOf(it to false) }
+        val firstOfFollowing = nextMonthStart(first)
+        val lastOfMonth = firstOfFollowing.plusDays(-1)
+        return when (ves.yomHachodeshMissingDay) {
+            MissingMonthDay.SKIP -> emptyList()
+            MissingMonthDay.FIRST_OF_FOLLOWING_MONTH -> listOf(firstOfFollowing to true)
+            MissingMonthDay.LAST_OF_MONTH -> listOf(lastOfMonth to true)
+            MissingMonthDay.BOTH -> listOf(lastOfMonth to true, firstOfFollowing to true)
         }
     }
 

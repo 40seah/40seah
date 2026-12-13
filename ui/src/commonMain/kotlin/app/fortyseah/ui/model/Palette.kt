@@ -1,9 +1,6 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.engine.rules.EntryType
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
 
 /**
  * The app's colors as 0xRRGGBB values, light and dark (spec, "Color scheme"). Each entry color hints at its
@@ -163,26 +160,6 @@ data class Palette(
                 onSnackbar = 0x1F1D24,
                 snackbarAction = 0x1F6F6F,
             )
-
-        /** WCAG relative luminance of an 0xRRGGBB color. */
-        fun luminance(rgb: Int): Double {
-            fun channel(c: Int): Double {
-                val s = c / 255.0
-                return if (s <= 0.03928) s / 12.92 else ((s + 0.055) / 1.055).pow(2.4)
-            }
-            return 0.2126 * channel(rgb shr 16 and 0xFF) + 0.7152 * channel(rgb shr 8 and 0xFF) +
-                0.0722 * channel(rgb and 0xFF)
-        }
-
-        /** WCAG contrast ratio between two colors, 1 to 21. */
-        fun contrast(
-            a: Int,
-            b: Int,
-        ): Double {
-            val la = luminance(a)
-            val lb = luminance(b)
-            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
-        }
     }
 }
 

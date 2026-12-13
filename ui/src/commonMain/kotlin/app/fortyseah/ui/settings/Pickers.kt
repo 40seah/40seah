@@ -30,7 +30,7 @@ import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.ok
-import app.fortyseah.ui.text.uses24HourClock
+import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.Sizes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -80,15 +80,14 @@ fun DateDialog(
     ) { DatePicker(state) }
 }
 
-/** The app's time picker, on the 12 or 24 hour clock of the language. [onDone] gets null when it is dismissed. */
+/** The app's time picker, on the phone's 12 or 24 hour clock. [onDone] gets null when it is dismissed. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeDialog(
     initial: LocalTime,
     onDone: (LocalTime?) -> Unit,
 ) {
-    val state =
-        rememberTimePickerState(initial.hour, initial.minute, is24Hour = uses24HourClock())
+    val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = LocalUses24HourClock.current)
     AlertDialog(
         onDismissRequest = { onDone(null) },
         confirmButton = {

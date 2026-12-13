@@ -1,6 +1,7 @@
 package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.intl.Locale
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
@@ -10,16 +11,15 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.OnahReason
 import app.fortyseah.ui.model.StatusLine
-import app.fortyseah.ui.model.hebrewNumeral
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.adar_one
 import app.fortyseah.ui.res.am
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
-import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.date_short
 import app.fortyseah.ui.res.date_time
 import app.fortyseah.ui.res.day_title
@@ -81,6 +81,8 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
@@ -94,22 +96,18 @@ private val RTL_LANGUAGES = setOf("he", "iw", "yi", "ji")
 /** Whether the language in use is written right to left. */
 fun isRtl(locale: Locale = Locale.current): Boolean = locale.language in RTL_LANGUAGES
 
-/** A clock time in the language's usual form: "4:29 PM" in English, "16:29" in Hebrew. */
+/** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */
+val LocalUses24HourClock = staticCompositionLocalOf { false }
+
+/** A clock time on the clock the phone is set to: "4:29 PM" or "16:29". */
 @Composable
 fun timeText(time: LocalTime): String =
     clockText(
         time,
-        is24Hour = uses24HourClock(),
+        is24Hour = LocalUses24HourClock.current,
         am = stringResource(Res.string.am),
         pm = stringResource(Res.string.pm),
     )
-
-/** Whether the language in use writes the time on the 24 hour clock. */
-@Composable
-fun uses24HourClock(): Boolean = is24Hour(stringResource(Res.string.clock_24h))
-
-/** Reads the language's `clock_24h` string: "true" where it writes the time on the 24 hour clock. */
-internal fun is24Hour(clock24h: String): Boolean = clock24h == "true"
 
 /** The clock time of [instant] in [tz]. */
 @Composable
@@ -124,11 +122,26 @@ internal fun clockText(
     is24Hour: Boolean,
     am: String,
     pm: String,
-): String {
-    val minutes = time.minute.toString().padStart(2, '0')
-    if (is24Hour) return "${time.hour}:$minutes"
-    return "${(time.hour + 11) % 12 + 1}:$minutes ${if (time.hour < 12) am else pm}"
-}
+): String =
+    if (is24Hour) {
+        twentyFourHour.format(time)
+    } else {
+        LocalTime
+            .Format {
+                amPmHour(Padding.NONE)
+                char(':')
+                minute()
+                char(' ')
+                amPmMarker(am, pm)
+            }.format(time)
+    }
+
+private val twentyFourHour =
+    LocalTime.Format {
+        hour(Padding.NONE)
+        char(':')
+        minute()
+    }
 
 /** The weekday's full name: "Friday". */
 @Composable

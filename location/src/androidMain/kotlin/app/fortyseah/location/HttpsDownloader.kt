@@ -7,8 +7,9 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 /**
- * Plain HTTPS download with the platform's own TLS. Sends no cookies, no identifiers and a generic user agent;
- * follows only HTTPS redirects (GitHub serves release files from its download host).
+ * Plain HTTPS download with the platform's own TLS. Sends no cookies, no identifiers and a generic user agent.
+ * Redirects are the platform's own too: `HttpsURLConnection` follows a few and never leaves HTTPS, so a redirect
+ * to plain HTTP comes back as [DownloadRefused].
  */
 class HttpsDownloader : Downloader {
     override suspend fun download(
@@ -16,36 +17,29 @@ class HttpsDownloader : Downloader {
         maxBytes: Long,
     ): ByteArray =
         withContext(Dispatchers.IO) {
-            var current = URL(url)
-            for (hop in 0..MAX_REDIRECTS) {
-                if (current.protocol != "https") throw IOException("Refusing a download that is not HTTPS")
-                val connection = current.openConnection() as HttpsURLConnection
-                try {
-                    connection.instanceFollowRedirects = false
-                    connection.useCaches = false
-                    connection.connectTimeout = TIMEOUT_MS
-                    connection.readTimeout = TIMEOUT_MS
-                    connection.setRequestProperty("User-Agent", USER_AGENT)
-                    val code = connection.responseCode
-                    if (code in 300..399) {
-                        val location =
-                            connection.getHeaderField("Location") ?: throw IOException("Redirect without a location")
-                        current = URL(current, location)
-                        continue
+            val connection =
+                URL(url).openConnection() as? HttpsURLConnection
+                    ?: throw IOException("Refusing a download that is not HTTPS")
+            try {
+                connection.useCaches = false
+                connection.connectTimeout = TIMEOUT_MS
+                connection.readTimeout = TIMEOUT_MS
+                connection.setRequestProperty("User-Agent", USER_AGENT)
+                val code = connection.responseCode
+                if (code != HttpsURLConnection.HTTP_OK) throw DownloadRefused(code)
+                val body =
+                    if (connection.contentLengthLong > maxBytes) {
+                        null
+                    } else {
+                        connection.inputStream.use { it.readAtMost(maxBytes) }
                     }
-                    if (code != HttpsURLConnection.HTTP_OK) throw DownloadRefused(code)
-                    if (connection.contentLengthLong > maxBytes) throw IOException("Download is larger than expected")
-                    return@withContext connection.inputStream.use { it.readAtMost(maxBytes) }
-                        ?: throw IOException("Download is larger than expected")
-                } finally {
-                    connection.disconnect()
-                }
+                body ?: throw IOException("Download is larger than expected")
+            } finally {
+                connection.disconnect()
             }
-            throw IOException("Too many redirects")
         }
 
     private companion object {
-        const val MAX_REDIRECTS = 5
         const val TIMEOUT_MS = 30_000
         const val USER_AGENT = "40seah"
     }

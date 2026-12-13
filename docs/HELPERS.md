@@ -5,7 +5,9 @@ built from, the text formatters, the model's shared definitions, and the test fi
 button, a dialog, a formatter, a conversion, a `when` over an enum or a test fixture, find the helper here that
 already does it and use it. If none fits, look for a near one to extend before you write a new one.
 
-This is the project's hard rule (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY.
+These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY, and
+built-ins first. This list holds only what the Kotlin standard library, Compose and Material, the platform and the
+app's libraries do not already do; check those before adding a helper here.
 
 **Keeping this list current is part of every change.** A pull request that adds, renames or removes a shared helper
 updates this file in the same pull request. `HelpersDocTest` checks it:
@@ -36,7 +38,6 @@ card (`DesignRulesTest`). A value or piece that is missing is added here, once.
 - `Corner`: rounding.
   - `Tiny`, `Small`: a key's swatch; icon tiles and chips.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
-- `PillShape`: fully rounded ends, for chips and one-line buttons.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
@@ -44,9 +45,11 @@ card (`DesignRulesTest`). A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
-  - `SwipeToMove`, `SwipeToAnswer`: how far a swipe goes before it acts.
+  - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     calendar's strip, handle, stacked sheets, day squares and key.
+
+For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Theme.kt`
 
@@ -157,9 +160,10 @@ hand.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
 
 - Time:
-  - `timeText`: a clock time in the language's form ("4:29 PM", "16:29"), from a time or from an instant and time
-    zone.
-  - `uses24HourClock` and `is24Hour`: whether the language uses the 24 hour clock. `is24Hour` holds the one rule.
+  - `timeText`: a clock time on the clock the phone is set to ("4:29 PM", "16:29"), from a time or from an instant
+    and time zone.
+  - `LocalUses24HourClock`: whether the phone shows the 24 hour clock, as its own setting says, whatever the app's
+    language. `App` provides it.
   - `clockText`: the one place a clock time is built.
 - Dates:
   - `shortDateText`: "Thu, Dec 17".
@@ -187,7 +191,6 @@ These are for a notification's wording, outside any screen.
 - `NotificationText`: a notification's locked and unlocked faces.
 - `reminderText`: a reminder's words.
 - `reminderChannelName`: the channel's name.
-- `clockTime`: a clock time, through `clockText`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
@@ -196,10 +199,6 @@ These are for a notification's wording, outside any screen.
 - `optionLabel`: an option's label.
 - `ruleValueText`: a rule's value as the Custom card lists it.
 - `onOff`: "On" or "Off" under a switch's row.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/HebrewNumerals.kt`
-
-- `hebrewNumeral`: a number in Hebrew letters. On screen, use `hebrewNumber`, which follows the language.
 
 ## Shared definitions
 
@@ -273,7 +272,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
 
-- `UndoBar`: Undo along the foot of a screen after a save, delete or answer.
+- `UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
 
@@ -296,11 +295,22 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `plusDays`: a date some days later or earlier.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.
+- `hebrewMonthDays`: the civil days of the Hebrew month a date falls in.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
 - `DayBoundaries`: a day's times, with `midday`.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt` _(selected)_
+
+- `HebrewDate`, `monthLength`: a Hebrew date, and the days in its month that year (29 or 30), from KosherKotlin.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
+
+- `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
+  thousands left out), from the numerals library KosherKotlin uses. On screen, use `hebrewNumber`, which follows
+  the language.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
@@ -318,6 +328,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
 - `halachic`, `storedRules`: the stored halachic rule values.
+- `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src/javaMain` source set.
 
@@ -328,6 +339,11 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 ### `location/src/androidMain/kotlin/app/fortyseah/location/Streams.kt`
 
 - `readAtMost`: reads a stream with a size limit.
+
+### `androidApp/src/main/kotlin/app/fortyseah/android/AndroidPlatform.kt` _(selected)_
+
+- `phoneUses24HourClock`: whether the phone itself shows the 24 hour clock, whatever language the app is in. For a
+  screen, `LocalUses24HourClock` carries it; a notification asks this directly.
 
 ## Test fixtures
 
@@ -348,7 +364,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 ### `engine/src/commonTest/kotlin/app/fortyseah/engine/rules/History.kt`
 
 - `History`: builds entries one line each.
-- `monthsLater`, `hebrewDay`: find dates.
+- `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`, `customTime`: Standard Ashkenazi with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 

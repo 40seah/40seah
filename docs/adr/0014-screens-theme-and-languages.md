@@ -1,6 +1,6 @@
 # 0014. Screens: one model, text in resource files, three languages, and the entry countdown
 
-- Status: Accepted
+- Status: Accepted (parts changed by ADR 0025)
 - Date: 2026-12-12
 
 ## Context

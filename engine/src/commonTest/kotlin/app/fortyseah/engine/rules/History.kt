@@ -118,8 +118,7 @@ fun monthsLater(
     val day = testClock.hebrewDate(date).day
     var d = date
     repeat(months) {
-        d = d.plusDays(29)
-        if (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
+        d = d.plusDays(testClock.hebrewDate(d).monthLength)
         check(testClock.hebrewDate(d).day == day)
     }
     return d
@@ -132,6 +131,13 @@ fun hebrewDay(
 ): LocalDate {
     var d = from
     while (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
+    return d
+}
+
+/** The first 30th of a Hebrew month from [from] on that is followed by a month of 29 days. */
+fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
+    var d = hebrewDay(30, from)
+    while (testClock.hebrewDate(d.plusDays(1)).monthLength == 30) d = hebrewDay(30, d.plusDays(1))
     return d
 }
 

@@ -11,12 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -338,35 +337,26 @@ fun BoxScope.UndoBar(
     onUndo: () -> Unit,
 ) {
     val p = LocalPalette.current
-    Surface(
-        color = color(p.snackbar),
-        contentColor = color(p.onSnackbar),
-        shape = RoundedCornerShape(Corner.Card),
+    Snackbar(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
                 .padding(Space.Page)
-                .fillMaxWidth()
                 .semantics { liveRegion = LiveRegionMode.Polite },
+        action = { QuietButton(stringResource(Res.string.undo), onUndo, tint = color(p.snackbarAction)) },
+        shape = RoundedCornerShape(Corner.Card),
+        containerColor = color(p.snackbar),
+        contentColor = color(p.onSnackbar),
     ) {
-        Row(
-            Modifier.height(Sizes.Row).padding(start = Space.Large, end = Space.Small),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.Tight),
-        ) {
-            val answered = saved.answered
-            val what = typeName(saved.entry.type)
-            val time = timeText(saved.entry.at, saved.entry.place.timeZone)
-            Text(
-                if (answered != null) {
-                    stringResource(Res.string.answered_line, what, time, answerName(answered.saved))
-                } else {
-                    stringResource(if (saved.deleted) Res.string.deleted_line else Res.string.saved_line, what, time)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            QuietButton(stringResource(Res.string.undo), onUndo, tint = color(p.snackbarAction))
-        }
+        val answered = saved.answered
+        val what = typeName(saved.entry.type)
+        val time = timeText(saved.entry.at, saved.entry.place.timeZone)
+        Text(
+            if (answered != null) {
+                stringResource(Res.string.answered_line, what, time, answerName(answered.saved))
+            } else {
+                stringResource(if (saved.deleted) Res.string.deleted_line else Res.string.saved_line, what, time)
+            },
+        )
     }
 }

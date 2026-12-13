@@ -28,9 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.bandEnds
-import app.fortyseah.ui.model.hebrewNumeral
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.text.shortDateText
@@ -178,4 +178,4 @@ internal fun DaySquare(
  * A day of the Hebrew month for a square: Hebrew letters without the geresh marks, in every language, as printed
  * calendars show it. Beside a civil date in digits, letters cannot be taken for the other calendar's number.
  */
-private fun hebrewDayText(day: Int): String = if (day <= 0) "" else hebrewNumeral(day).filter { it != '׳' && it != '״' }
+private fun hebrewDayText(day: Int): String = if (day <= 0) "" else hebrewNumeral(day, marks = false)

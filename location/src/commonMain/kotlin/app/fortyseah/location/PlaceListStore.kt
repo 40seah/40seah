@@ -2,7 +2,6 @@ package app.fortyseah.location
 
 import app.fortyseah.engine.place.PlaceFile
 import app.fortyseah.engine.place.PlaceIndex
-import app.fortyseah.engine.place.Sha256
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,8 +22,11 @@ data class PlaceListPin(
         require(sizeBytes in 1..MAX_BYTES) { "Unexpected city list size: $sizeBytes" }
     }
 
-    /** Whether [bytes] are exactly the pinned file. */
-    fun matches(bytes: ByteArray): Boolean = bytes.size.toLong() == sizeBytes && Sha256.hex(bytes) == sha256
+    /** Whether [bytes] are exactly the pinned file; [digest] is the phone's own SHA-256. */
+    fun matches(
+        bytes: ByteArray,
+        digest: (ByteArray) -> ByteArray,
+    ): Boolean = bytes.size.toLong() == sizeBytes && digest(bytes).toHexString() == sha256
 
     companion object {
         /** No city list is larger than this; a bigger download stops early. */
@@ -62,17 +64,19 @@ class PlaceListRejected(
 /**
  * Downloads the offline city list once, checks it against [pin], keeps it in the app's private files, and
  * reads it back. The saved copy is checked again on every load, so a file changed on the phone is refused too.
+ * [sha256] is the phone's own hash (`MessageDigest` on Android), handed in like the downloader and the files.
  */
 class PlaceListStore(
     private val pin: PlaceListPin,
     private val files: FileStore,
     private val downloader: Downloader,
     private val work: CoroutineDispatcher = Dispatchers.Default,
+    private val sha256: (ByteArray) -> ByteArray,
 ) {
     /** The saved city list, or null when there is none or it is not the pinned file (it is then deleted). */
     suspend fun load(): PlaceIndex? {
         val bytes = files.read(FILE_NAME) ?: return null
-        val index = withContext(work) { if (pin.matches(bytes)) parse(bytes) else null }
+        val index = withContext(work) { if (pin.matches(bytes, sha256)) parse(bytes) else null }
         if (index == null) files.delete(FILE_NAME)
         return index
     }
@@ -85,7 +89,9 @@ class PlaceListStore(
         val bytes = downloader.download(pin.url, pin.sizeBytes)
         val index =
             withContext(work) {
-                if (!pin.matches(bytes)) throw PlaceListRejected("The city list's size or SHA-256 is not the app's")
+                if (!pin.matches(bytes, sha256)) {
+                    throw PlaceListRejected("The city list's size or SHA-256 is not the app's")
+                }
                 parse(bytes) ?: throw PlaceListRejected("The city list could not be read")
             }
         files.write(FILE_NAME, bytes)

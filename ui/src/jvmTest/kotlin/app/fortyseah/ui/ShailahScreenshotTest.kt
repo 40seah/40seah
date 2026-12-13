@@ -73,6 +73,14 @@ class ShailahScreenshotTest : ScreenshotTests() {
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
             ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, null, {})
         }
+        // Last, because it changes the history: one shailah answered from the list, with Undo offered.
+        model.answerNow(open.last().id, ShailahOutcome.CONTINUE)
+        val undo =
+            @Composable {
+                ShailahListScreen(model.openShailahs(), model::previewAnswer, {}, { _, _ -> }, {}, model.justSaved, {})
+            }
+        lightAndDark("shailah-list-undo-$suffix", rtl, content = undo)
+        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = 2f, content = undo)
     }
 
     @Composable

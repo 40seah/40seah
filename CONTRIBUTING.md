@@ -10,6 +10,11 @@ so the bar for privacy and correctness is high.
 > move both onto it. **Read [docs/HELPERS.md](docs/HELPERS.md), the list of every shared helper, before writing any
 > code.** `UnusedImportsTest`, `DesignRulesTest` and `HelpersDocTest` check part of this; reviewers check the rest.
 
+> **Hard rule: built-ins first.** Before writing a helper, check whether the Kotlin standard library, kotlinx,
+> Compose and Material, the platform (Android or iOS) or a library the app already uses does the job, and use that.
+> Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
+> check every change for reinvented wheels.
+
 ## Before you start
 
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before
@@ -88,6 +93,23 @@ Keep the code DRY: one piece of knowledge lives in one place.
   separate; do not add a parameter or a layer for a caller that does not exist yet.
 - **Keep the list current.** A pull request that adds, renames or removes a shared helper updates
   [docs/HELPERS.md](docs/HELPERS.md); `HelpersDocTest` fails when a shared file's helper is missing from it.
+
+## Review checklist
+
+Every pull request is reviewed against this list before it merges, by someone who did not write it. A finding on
+built-ins, boilerplate or DRY is fixed in the same pull request.
+
+1. **Correct.** It does what its description says, with tests for what changed. A halachic rule change has a source
+   and test cases.
+2. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
+   the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
+3. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
+   it. docs/HELPERS.md is up to date.
+4. **One design.** Screens use the shared tokens and pieces (above).
+5. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
+   and Yiddish.
+6. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
+7. **Easy to review.** The description says where the real changes are: which files hold the logic.
 
 ## Privacy and security rules
 

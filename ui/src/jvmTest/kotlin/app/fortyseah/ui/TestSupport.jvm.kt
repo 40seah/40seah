@@ -16,6 +16,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.intl.Locale as TextLocale
 /**
  * For tests that draw screens off screen. The images go to ui/build/screenshots (uploaded by CI) for a person to
  * look at. Each test starts in English; one may switch the language with [inLanguage], and it is put back after.
+ * Hebrew is drawn on the 24 hour clock, as a phone in Israel shows it; English and Yiddish on the 12 hour clock.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests {
@@ -61,7 +63,10 @@ abstract class ScreenshotTests {
         val image =
             ImageComposeScene(width * SCALE, height * SCALE, Density(SCALE.toFloat(), fontScale)) {
                 val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(LocalLayoutDirection provides direction) { content() }
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides direction,
+                    LocalUses24HourClock provides (Locale.getDefault().language == "he"),
+                ) { content() }
             }.use { it.render() }
         File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
         return image

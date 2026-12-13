@@ -280,7 +280,7 @@ private class Grid(
             c: Int,
         ) {
             if (r !in 0 until ROWS) return
-            val cell = r * COLS + floorMod(c, COLS)
+            val cell = r * COLS + c.mod(COLS)
             for (k in start[cell] until start[cell + 1]) {
                 val i = items[k]
                 val d = distanceKm(latitude, longitude, lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE)
@@ -339,7 +339,7 @@ private class Grid(
 
         fun rowOf(latitude: Double): Int = (floor(latitude) + 90).toInt().coerceIn(0, ROWS - 1)
 
-        fun colOf(longitude: Double): Int = floorMod((floor(longitude) + 180).toInt(), COLS)
+        fun colOf(longitude: Double): Int = (floor(longitude) + 180).toInt().mod(COLS)
 
         fun build(
             lat: IntArray,
@@ -357,8 +357,3 @@ private class Grid(
         }
     }
 }
-
-private fun floorMod(
-    x: Int,
-    m: Int,
-): Int = ((x % m) + m) % m

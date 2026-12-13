@@ -58,25 +58,6 @@ class AutoSaveTest {
     }
 }
 
-class HebrewNumeralsTest {
-    @Test
-    fun daysOfTheMonth() {
-        assertEquals("א׳", hebrewNumeral(1))
-        assertEquals("י׳", hebrewNumeral(10))
-        assertEquals("י״א", hebrewNumeral(11))
-        assertEquals("ט״ו", hebrewNumeral(15))
-        assertEquals("ט״ז", hebrewNumeral(16))
-        assertEquals("כ״ט", hebrewNumeral(29))
-        assertEquals("ל׳", hebrewNumeral(30))
-    }
-
-    @Test
-    fun yearsLeaveOutTheThousands() {
-        assertEquals("תשפ״ז", hebrewNumeral(5787))
-        assertEquals("תת״ק", hebrewNumeral(900))
-    }
-}
-
 class RingGeometryTest {
     @Test
     fun segmentsStartAtTheTopAndFilledDrawLast() {

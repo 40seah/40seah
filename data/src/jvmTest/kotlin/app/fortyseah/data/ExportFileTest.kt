@@ -4,13 +4,10 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ExportFileTest {
@@ -23,24 +20,41 @@ class ExportFileTest {
         assertEquals(
             "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc" +
                 "49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783",
-            cipher.deriveKey("passwd", "salt".encodeToByteArray(), 1, 64).hex(),
+            cipher.deriveKey("passwd", "salt".encodeToByteArray(), 1, 64).toHexString(),
         )
         assertEquals(
             "4ddcd8f60b98be21830cee5ef22701f9641a4418d04c0414aeff08876b34ab56" +
                 "a1d425a1225833549adb841b51c9b3176a272bdebba1d078478f62b397f33c8d",
-            cipher.deriveKey("Password", "NaCl".encodeToByteArray(), 80_000, 64).hex(),
+            cipher.deriveKey("Password", "NaCl".encodeToByteArray(), 80_000, 64).toHexString(),
         )
     }
 
     @Test
-    fun pbkdf2MatchesTheJvmsOwn() {
-        val salt = cipher.random(16)
-        val jvm =
-            SecretKeyFactory
-                .getInstance("PBKDF2WithHmacSHA256")
-                .generateSecret(PBEKeySpec("correct horse".toCharArray(), salt, 1000, 256))
-                .encoded
-        assertContentEquals(jvm, cipher.deriveKey("correct horse", salt, 1000, 32))
+    fun keysAreTheOnesTheHandWrittenLoopDerived() {
+        // Made by the PBKDF2 loop the phone's own replaced (ADR 0025), so a file sealed before the change still opens.
+        val salt = ByteArray(16) { it.toByte() }
+        mapOf(
+            "סיסמה ארוכה" to "90604a006a88e5f6f8f1ec326fcf05590a4860045b4c41441125eed6d6dc5884",
+            PRECOMPOSED_YIDDISH to "2f90737edc7a380177eca3d8e657507076fbdab989b7345d6306db7fc9bfd745",
+            "cafe\u0301 cre\u0300me" to "b11836398cb4097fb3094f6857857bd8446000a1c7a184b9b8a6a87881d2f025",
+            "emoji \uD83D\uDD10 key" to "8363dc6f1106c46e3225e2ad54facdf7e8b5d6ee1661cf6dcf8e3c4f06d5cf95",
+            // Half of a surrogate pair, as a paste cut in the middle of an emoji leaves.
+            "half \uD83D pair" to "e7efbed4704fafe2d0aabc533ddd5184ce8945542853887386883608ee07f5d1",
+        ).forEach { (passphrase, key) ->
+            assertEquals(key, cipher.deriveKey(passphrase, salt, 1000, 32).toHexString(), passphrase)
+        }
+        assertFailsWith<IllegalArgumentException> { cipher.deriveKey("", salt, 1000, 32) }
+    }
+
+    @Test
+    fun aFileSealedByTheHandWrittenLoopStillOpens() {
+        // A synthetic export, sealed with [PRECOMPOSED_YIDDISH] before the change; opened as typed letter by mark.
+        val file =
+            (
+                "343073656168580a0101000003e89aaa3fec369a56a8945f6cf94a727a335a94fcfa28f60be35eda19eb2cdb9291c5" +
+                    "d9be63b82d917fe0c0c495a814056b1bc92aa10a3ef131ab7fa345fc46d7befc642c3a15e6b2a97c6a438463095ac884f5"
+            ).hexToByteArray()
+        assertEquals(text, ExportFile.open(file, "אַ לאַנגער פּאַראָל", cipher))
     }
 
     @Test
@@ -48,7 +62,7 @@ class ExportFileTest {
         val file = ExportFile.seal(text, "correct horse", cipher, iterations = 1000)
         assertEquals(text, ExportFile.open(file, "correct horse", cipher))
         // A new salt and nonce every time.
-        assertNotEquals(file.hex(), ExportFile.seal(text, "correct horse", cipher, iterations = 1000).hex())
+        assertFalse(file.contentEquals(ExportFile.seal(text, "correct horse", cipher, iterations = 1000)))
     }
 
     @Test
@@ -103,5 +117,8 @@ class ExportFileTest {
         assertEquals(reason, assertFailsWith<ExportFileException> { block() }.reason)
     }
 
-    private fun ByteArray.hex(): String = joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+    private companion object {
+        /** A Yiddish passphrase typed with single-character pointed letters, which NFC splits into letter and mark. */
+        const val PRECOMPOSED_YIDDISH = "\uFB2E \u05DC\uFB2E\u05E0\u05D2\u05E2\u05E8 \uFB44\uFB2E\u05E8\uFB2F\u05DC"
+    }
 }

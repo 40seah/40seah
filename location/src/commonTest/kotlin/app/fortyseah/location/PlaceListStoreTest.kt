@@ -2,7 +2,6 @@ package app.fortyseah.location
 
 import app.fortyseah.engine.place.CityRecord
 import app.fortyseah.engine.place.PlaceFile
-import app.fortyseah.engine.place.Sha256
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -48,7 +47,11 @@ class PlaceListStoreTest {
             mapOf("US" to "United States", "IL" to "Israel"),
             emptyMap(),
         )
-    private val pin = PlaceListPin("https://example.org/places-v1.bin", Sha256.hex(list), list.size.toLong())
+    private val listHash = ByteArray(32) { it.toByte() }
+    private val pin = PlaceListPin("https://example.org/places-v1.bin", listHash.toHexString(), list.size.toLong())
+
+    /** Stands in for the phone's SHA-256: only the untouched list gives the pinned hash. */
+    private fun sha256(bytes: ByteArray) = if (bytes.contentEquals(list)) listHash else ByteArray(32)
 
     private class MemoryFiles : FileStore {
         val files = mutableMapOf<String, ByteArray>()
@@ -87,7 +90,7 @@ class PlaceListStoreTest {
     private fun TestScope.store(
         files: FileStore,
         downloader: Downloader,
-    ) = PlaceListStore(pin, files, downloader, StandardTestDispatcher(testScheduler))
+    ) = PlaceListStore(pin, files, downloader, StandardTestDispatcher(testScheduler), ::sha256)
 
     @Test
     fun downloadsOnceThenWorksWithNoNetwork() =

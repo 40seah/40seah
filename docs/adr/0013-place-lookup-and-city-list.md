@@ -1,6 +1,6 @@
 # 0013. Place lookup: one interface, a pinned offline city list, and time zones from it
 
-- Status: Accepted
+- Status: Accepted (parts changed by ADR 0025)
 - Date: 2026-12-12
 
 ## Context

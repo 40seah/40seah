@@ -6,9 +6,11 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.Parsha
+import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,22 +37,15 @@ class CalendarGridTest {
             entry(EntryType.MIKVAH, "2026-12-11T01:00:00Z"),
         )
 
-    private fun grid(month: MonthKey): MonthGrid {
+    private fun grid(month: YearMonth): MonthGrid {
         val range = gridRange(month.days)
         val timeline = Engine.computeTimeline(entries, settings, brooklyn, range.start, range.endInclusive)
         return spanGrid(month.days, false, timeline, tz, LocalDate(2026, 12, 12), zmanim::hebrewDate, { null })
     }
 
     @Test
-    fun monthsPageByNumber() {
-        assertEquals(MonthKey(2027, 1), MonthKey(2026, 12).plus(1))
-        assertEquals(MonthKey(2025, 12), MonthKey(2026, 1).plus(-1))
-        assertEquals(LocalDate(2026, 2, 28), MonthKey(2026, 2).lastDay)
-    }
-
-    @Test
     fun gridIsWholeWeeksFromSunday() {
-        val g = grid(MonthKey(2026, 12))
+        val g = grid(YearMonth(2026, 12))
         // December 2026 starts on a Tuesday and ends on a Thursday.
         assertEquals(5, g.weeks.size)
         assertTrue(g.weeks.all { it.size == 7 })
@@ -78,7 +73,7 @@ class CalendarGridTest {
 
     @Test
     fun theSightingDayIsShadedFromTheTimeOfTheSighting() {
-        val g = grid(MonthKey(2026, 12))
+        val g = grid(YearMonth(2026, 12))
         val sunday = g.weeks.first().first()
         val shade = sunday.shades.single()
         assertEquals(Tint.NIDDAH, shade.tint)
@@ -89,14 +84,14 @@ class CalendarGridTest {
 
     @Test
     fun theHefsekDayTurnsFromNiddahToTheSevenDays() {
-        val thursday = grid(MonthKey(2026, 12)).weeks.flatten().first { it.date == LocalDate(2026, 12, 3) }
+        val thursday = grid(YearMonth(2026, 12)).weeks.flatten().first { it.date == LocalDate(2026, 12, 3) }
         assertEquals(listOf(Tint.NIDDAH, Tint.SEVEN_DAYS), thursday.shades.map { it.tint })
         assertEquals(thursday.shades[0].end, thursday.shades[1].start)
     }
 
     @Test
     fun afterTheMikvahTheDaysAreUnshadedUntilAnOnah() {
-        val g = grid(MonthKey(2026, 12))
+        val g = grid(YearMonth(2026, 12))
         val monday = g.weeks.flatten().first { it.date == LocalDate(2026, 12, 14) }
         assertTrue(monday.shades.isEmpty())
         // Onah beinonis: day 30 from the sighting is Monday 2026-12-28, day onah.
@@ -138,7 +133,7 @@ class CalendarGridTest {
     fun withNoMikvahEnteredTheFutureIsDrawnAsIfSheWent() {
         // The same cycle, but no mikvah entered: mikvah night was Thursday, Dec 10.
         val noMikvah = entries.filter { it.type != EntryType.MIKVAH }
-        val month = MonthKey(2026, 12)
+        val month = YearMonth(2026, 12)
         val range = gridRange(month.days)
         val timeline = Engine.computeTimeline(noMikvah, settings, brooklyn, range.start, range.endInclusive)
         val now = Instant.parse("2026-12-12T17:00:00Z")
@@ -165,7 +160,7 @@ class CalendarGridTest {
         // A sighting Sunday, Nov 29 and nothing after; now is Tuesday, Dec 1.
         val sighting = entries.take(1)
         val projected = sighting + entry(EntryType.HEFSEK, "2026-12-03T20:00:00Z")
-        val range = gridRange(MonthKey(2026, 12).days)
+        val range = gridRange(YearMonth(2026, 12).days)
         val actual = Engine.computeTimeline(sighting, settings, brooklyn, range.start, range.endInclusive)
         val projection = Engine.computeTimeline(projected, settings, brooklyn, range.start, range.endInclusive)
         val now = Instant.parse("2026-12-01T17:00:00Z")

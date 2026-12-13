@@ -137,10 +137,7 @@ class VestosTest {
 
     @Test
     fun yomHachodeshFromThe30thBeforeA29DayMonthIsASetting() {
-        var date = LocalDate(2027, 1, 1)
-        while (!(clock.hebrewDate(date).day == 30 && clock.hebrewDate(date.plusDays(30)).day != 30)) {
-            date = date.plusDays(1)
-        }
+        val date = thirtiethBeforeAShortMonth(LocalDate(2027, 1, 1))
         val h = History()
         h.sighting("${date}T10:00")
         val target = date.plusDays(30)

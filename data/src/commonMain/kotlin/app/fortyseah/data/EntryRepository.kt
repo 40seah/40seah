@@ -224,7 +224,7 @@ class EntryRepository internal constructor(
                 device_id = r.deviceId,
                 author_role = r.authorRole,
                 payload = Json.encodeToString(JsonObject.serializer(), r.payload),
-                deleted = if (r.deleted) 1L else 0L,
+                deleted = r.deleted,
             ),
         )
     }
@@ -254,7 +254,7 @@ internal fun Entries.toRecord(): EntryRecord =
         deviceId = device_id,
         authorRole = author_role,
         payload = recordJson.decodeFromString(JsonObject.serializer(), payload),
-        deleted = deleted != 0L,
+        deleted = deleted,
     )
 
 private fun Entries.toStored(): StoredEntry = StoredEntry.fromRecord(toRecord())

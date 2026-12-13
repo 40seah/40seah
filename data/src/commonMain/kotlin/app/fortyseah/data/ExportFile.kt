@@ -7,7 +7,10 @@ package app.fortyseah.data
 interface ExportCipher {
     fun random(size: Int): ByteArray
 
-    /** PBKDF2-HMAC-SHA256 of the UTF-8 bytes of [passphrase] in Unicode NFC, [size] bytes long. */
+    /**
+     * PBKDF2-HMAC-SHA256 of the UTF-8 bytes of [passphrase] in Unicode NFC, [size] bytes long. The passphrase is
+     * never empty: the screens ask for one, and Android's own PBKDF2 refuses an empty one.
+     */
     fun deriveKey(
         passphrase: String,
         salt: ByteArray,

@@ -1,10 +1,12 @@
 package app.fortyseah.data
 
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -67,5 +69,53 @@ class SettingsRepositoryTest {
         assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
         settings.decideKavua(ignored.key, null)
         assertEquals(listOf(accepted), settings.kavuaDecisions())
+    }
+
+    @Test
+    fun placesAndKavuaDecisionsKeepTheirStoredForm() {
+        fun stored(key: String) =
+            store.db.settingsQueries
+                .byKey(key)
+                .executeAsOne()
+                .value_
+
+        // The text these values have always had, so rows and backups written by an earlier version read back.
+        settings.putPlace("home-place", brooklyn)
+        assertEquals(
+            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","elevation":0.0,"label":"Brooklyn, NY"}""",
+            stored("home-place"),
+        )
+        assertEquals(brooklyn, settings.place("home-place"))
+        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok", 58.5)
+        settings.putPlace("last-place", unnamed)
+        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok","elevation":58.5}""", stored("last-place"))
+        assertEquals(unnamed, settings.place("last-place"))
+
+        settings.decideKavua("a", KavuaDecision("a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false))
+        settings.decideKavua("b", KavuaDecision("b", KavuaChoice.IGNORED))
+        assertEquals("""{"choice":"accepted","cancels-onah-beinonis":false}""", stored("kavua.a"))
+        assertEquals("""{"choice":"ignored"}""", stored("kavua.b"))
+    }
+
+    @Test
+    fun aValueThisVersionCannotReadIsSkipped() {
+        fun put(
+            key: String,
+            json: String,
+        ) = settings.put(key, recordJson.parseToJsonElement(json))
+
+        // No elevation: sea level.
+        put("home-place", """{"lat":40.0,"lng":-74.0,"tz":"America/New_York"}""")
+        assertEquals(Place(40.0, -74.0, "America/New_York"), settings.place("home-place"))
+        put("home-place", """{"lat":95.0,"lng":-74.0,"tz":"America/New_York"}""")
+        assertNull(settings.place("home-place"))
+        put("home-place", """"Brooklyn"""")
+        assertNull(settings.place("home-place"))
+        assertNull(settings.place("never-set"))
+
+        put("kavua.a", """{"choice":"postponed"}""")
+        put("kavua.b", """{"cancels-onah-beinonis":true}""")
+        put("kavua.c", """{"choice":"ignored","added-later":1}""")
+        assertEquals(listOf(KavuaDecision("c", KavuaChoice.IGNORED)), settings.kavuaDecisions())
     }
 }

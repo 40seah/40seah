@@ -10,11 +10,13 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.MonthGrid
-import app.fortyseah.ui.model.MonthKey
 import app.fortyseah.ui.model.gridRange
 import app.fortyseah.ui.model.spanGrid
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -77,7 +79,7 @@ class CalendarCacheTest {
         val now = clock.now()
         // Paging a year each way from this month puts months at every place in the shared runs' windows.
         for (offset in -12..12) {
-            val month = MonthKey(2026, 12).plus(offset)
+            val month = YearMonth(2026, 12).plus(offset, DateTimeUnit.MONTH)
             assertEquals(alone(month.days), model.month(month, now), "$month")
         }
     }
@@ -85,7 +87,7 @@ class CalendarCacheTest {
     @Test
     fun aMonthIsWorkedOutOnceUntilSomethingChanges() {
         val now = clock.now()
-        val month = MonthKey(2026, 12)
+        val month = YearMonth(2026, 12)
         val first = model.month(month, now)
         assertSame(first, model.month(month, now))
 
