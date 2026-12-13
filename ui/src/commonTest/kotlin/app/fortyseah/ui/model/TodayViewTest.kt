@@ -6,11 +6,14 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -36,7 +39,7 @@ class TodayViewTest {
     fun noEntriesIsPermittedWithTheSightingButton() {
         val v = view(emptyList(), sightingAt)
         assertEquals(Action.SIGHTING, v.action)
-        assertEquals(StatusLine.Permitted, v.lines.first())
+        assertEquals(Tone.PERMITTED, v.tone)
         assertIs<Ring.Countdown>(v.ring)
     }
 
@@ -45,6 +48,8 @@ class TodayViewTest {
         val v = view(listOf(entry(EntryType.SIGHTING, sightingAt)), sightingAt + 2.days)
         assertEquals(Action.HEFSEK, v.action)
         assertEquals(Ring.Segments(Tone.NIDDAH, 5, 3), v.ring)
+        assertEquals(Tone.NIDDAH, v.tone)
+        assertNull(v.permittedDays)
         assertEquals(StatusLine.Separated(3), v.lines[0])
         assertEquals(StatusLine.EarliestHefsek(LocalDate(2026, 12, 3)), v.lines[1])
     }
@@ -92,9 +97,12 @@ class TodayViewTest {
         assertEquals(Action.SIGHTING, v.action)
         val ring = assertIs<Ring.Countdown>(v.ring)
         assertTrue(ring.remaining > 0f && ring.remaining < 1f, "remaining ${ring.remaining}")
-        assertEquals(StatusLine.Permitted, v.lines[0])
-        val next = assertIs<StatusLine.NextOnahIn>(v.lines[1])
-        assertTrue(next.days > 0)
+        assertEquals(Tone.PERMITTED, v.tone)
+        // The status word says permitted and for how many days, so the one line is when the next onah is.
+        val next = assertIs<StatusLine.NextOnah>(v.lines.single())
+        val days = assertNotNull(v.permittedDays)
+        assertTrue(days > 0)
+        assertEquals(LocalDate(2026, 12, 14).plusDays(days), next.date)
     }
 
     @Test
@@ -130,7 +138,7 @@ class TodayViewTest {
     fun pregnancyPausesPredictions() {
         val v = view(listOf(entry(EntryType.PREGNANCY, sightingAt)), sightingAt + 1.hours)
         assertEquals(Ring.Countdown(1f), v.ring)
-        assertEquals(listOf(StatusLine.Permitted, StatusLine.PredictionsPaused), v.lines)
+        assertEquals(listOf(StatusLine.PredictionsPaused), v.lines)
     }
 
     @Test

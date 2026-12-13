@@ -92,12 +92,14 @@ private fun style(
 )
 
 /**
- * Six sizes and no more: 12, 14, 16, 18, 20 and 24. Nothing on screen is smaller than 12, the least that stays
- * above the size where reading slows down at a phone's distance (ADR 0018). Screens take a style from here and
- * never set a size of their own.
+ * Six sizes for reading: 12, 14, 16, 18, 20 and 24. Nothing on screen is smaller than 12, the least that stays
+ * above the size where reading slows down at a phone's distance (ADR 0018). One more, 32, is for the status word
+ * on the Today screen alone, the one thing meant to be read at a glance (ADR 0020). Screens take a style from here
+ * and never set a size of their own.
  */
 private val typography =
     Typography(
+        displaySmall = style(32, FontWeight.SemiBold, 40),
         headlineMedium = style(24, FontWeight.SemiBold, 30),
         headlineSmall = style(20, FontWeight.SemiBold, 26),
         titleLarge = style(20, FontWeight.Medium, 26),

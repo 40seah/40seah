@@ -75,7 +75,8 @@ Helpers to reach for first:
 | Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText` | `ui/.../text/Texts.kt` |
 | Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
-| Text sizes: a style from the theme, never a font size or an opacity on text | `MaterialTheme.typography`, `Palette.textMuted`, `Palette.textDisabled` | `ui/.../theme/Theme.kt` |
+| A status's colors (ring, track, status word, glow) and the status a ring shows | `Palette.tone(tone)`, `Ring.tone` | `ui/.../model/Palette.kt`, `ui/.../model/TodayView.kt` |
+| Text sizes: a style from the theme (`displaySmall` is the Today status word's alone), never a font size or an opacity on text | `MaterialTheme.typography`, `Palette.textMuted`, `Palette.textDisabled` | `ui/.../theme/Theme.kt` |
 | A layout of fixed width that large text would overflow | `CapFontScale` | `ui/.../theme/Theme.kt` |
 | A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
 | An on/off setting kept per phone | `flag`, `setFlag` | `ui/.../AppModel.kt` |

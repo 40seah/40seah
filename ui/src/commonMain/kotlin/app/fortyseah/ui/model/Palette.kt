@@ -37,6 +37,11 @@ data class Palette(
     val onahRing: Int,
     val permittedRing: Int,
     val permittedTrack: Int,
+    /** The status word on the Today screen, one color per tone, each readable on the page. */
+    val niddahText: Int,
+    val sevenDaysText: Int,
+    val onahText: Int,
+    val permittedText: Int,
     /**
      * Calendar tints: light shades of the entry color that began each stretch, and violet-gray for an onah. Each
      * stands off the page by at least [TINT_CONTRAST].
@@ -65,13 +70,13 @@ data class Palette(
             Action.SHAILAH -> onShailah
         }
 
-    /** The ring's full color and its track for [tone]. */
-    fun ring(tone: Tone): Pair<Int, Int> =
+    /** Every color that shows [tone]: the ring, its track, the status word and any glow behind the button. */
+    fun tone(tone: Tone): ToneColors =
         when (tone) {
-            Tone.NIDDAH -> niddahRing to niddahTrack
-            Tone.SEVEN_DAYS -> sevenDaysRing to sevenDaysTrack
-            Tone.ONAH -> onahRing to onahRing
-            Tone.PERMITTED -> permittedRing to permittedTrack
+            Tone.NIDDAH -> ToneColors(niddahRing, niddahTrack, niddahText, glow = niddahTint)
+            Tone.SEVEN_DAYS -> ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
+            Tone.ONAH -> ToneColors(onahRing, onahRing, onahText, glow = onahTint)
+            Tone.PERMITTED -> ToneColors(permittedRing, permittedTrack, permittedText, glow = null)
         }
 
     /** The calendar's three tints. */
@@ -105,6 +110,10 @@ data class Palette(
                 onahRing = 0x9A94B0,
                 permittedRing = 0x3E8E6A,
                 permittedTrack = 0xCFE5DA,
+                niddahText = 0xA8323F,
+                sevenDaysText = 0x8F5E0A,
+                onahText = 0x5F5880,
+                permittedText = 0x2C7353,
                 niddahTint = 0xEBC4C9,
                 sevenDaysTint = 0xF0D699,
                 onahTint = 0xDAD5E8,
@@ -137,6 +146,10 @@ data class Palette(
                 onahRing = 0x8C86A3,
                 permittedRing = 0x4FA07B,
                 permittedTrack = 0x223A30,
+                niddahText = 0xE6808C,
+                sevenDaysText = 0xE2B354,
+                onahText = 0xB4AECB,
+                permittedText = 0x6CC79A,
                 niddahTint = 0x4A2A31,
                 sevenDaysTint = 0x40341E,
                 onahTint = 0x302D3B,
@@ -166,3 +179,16 @@ data class Palette(
         }
     }
 }
+
+/** The colors of one [Tone], so a new tone is added in one place. */
+data class ToneColors(
+    val ring: Int,
+    val track: Int,
+    /** The status word. Meets 4.5:1 on the page ([ContrastTest]). */
+    val text: Int,
+    /**
+     * The soft wash behind the round button: the same tint the day has on the calendar. Null when permitted: color
+     * around the button means there is something to keep track of, and a plain screen means there is not.
+     */
+    val glow: Int?,
+)
