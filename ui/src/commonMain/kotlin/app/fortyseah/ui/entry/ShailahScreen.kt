@@ -66,6 +66,7 @@ import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
@@ -219,6 +220,7 @@ fun ShailahPill(
     onClick: () -> Unit,
     selected: Boolean? = null,
     filled: Boolean = selected == true,
+    icon: LineIcon? = null,
 ) {
     val p = LocalPalette.current
     Chip(
@@ -226,6 +228,7 @@ fun ShailahPill(
         onClick,
         selected = selected,
         filled = filled,
+        icon = icon,
         tint = color(p.shailah),
         onTint = color(p.onShailah),
         ink = color(p.shailah),

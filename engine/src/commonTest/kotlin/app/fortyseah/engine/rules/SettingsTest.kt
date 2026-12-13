@@ -98,4 +98,18 @@ class SettingsTest {
         }
         assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(mapOf("preset" to "nusach-x")) }
     }
+
+    @Test
+    fun theMissingEntriesDaysAllowForTheLongestWaitBeforeTheHefsek() {
+        // 14 days is enough after a 5-day wait (5 + 7), but not after a 10-day wait.
+        val custom = Presets.custom()
+        for (key in listOf("separation.minimum-days-after-shailah", "separation.minimum-days-after-restart")) {
+            assertFailsWith<IllegalArgumentException> { SettingsCodec.rule(key).with(custom, "10") }
+            val stored = mapOf("preset" to "custom", key to "10", "separation.missing-entries-after-days" to "17")
+            // Decoding sets one rule at a time; they only have to fit together at the end.
+            assertEquals(17, SettingsCodec.decode(stored).separation.missingEntriesAfterDays)
+            val tooShort = stored - "separation.missing-entries-after-days"
+            assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(tooShort) }
+        }
+    }
 }

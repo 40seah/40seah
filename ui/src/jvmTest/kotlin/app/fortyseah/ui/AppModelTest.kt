@@ -12,6 +12,7 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.TickState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -229,6 +230,24 @@ class AppModelTest {
         assertTrue(missed.at in Instant.parse("2026-12-04T20:00:00Z")..Instant.parse("2026-12-04T22:00:00Z"))
         val firstDay = model.bedikahDays(now).first()
         assertEquals(TickState.DONE, firstDay.ticks[1].state)
+
+        // A shailah about the first day's bedikah opens with that day's open one picked, at its usual time, and
+        // waits for Save rather than counting down.
+        model.askAboutBedikah(model.bedikahDays(now).first())
+        val ask = assertNotNull(model.draft)
+        assertEquals(ShailahKind.BEDIKAH, ask.kind)
+        assertEquals(BedikahSlot.OfDay(1), ask.slot)
+        assertEquals(LocalDate(2026, 12, 4), ask.at.toLocalDateTime(brooklyn.timeZone).date)
+        assertNull(ask.autoSave.total)
+        model.cancel()
+        // With none of the day's bedikos open, it is that day's with the time still to choose.
+        model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 4))
+        model.askAboutBedikah(model.bedikahDays(now).first())
+        val none = assertNotNull(model.draft)
+        assertNull(none.slot)
+        assertFalse(none.timeChosen)
+        assertEquals(LocalDate(2026, 12, 4), none.at.toLocalDateTime(brooklyn.timeZone).date)
+        model.cancel()
 
         // Once is enough: Done on a reminder for a bedikah already checked off saves nothing.
         val count = store.entries.active().size

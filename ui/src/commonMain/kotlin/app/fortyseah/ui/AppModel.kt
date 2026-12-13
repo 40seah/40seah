@@ -986,21 +986,41 @@ class AppModel(
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active())
             }
         if (!open) return
-        val at =
-            if (day == now.toLocalDateTime(tz).date || slot !is BedikahSlot.OfDay) {
-                now
-            } else {
-                val perDay = settings.separation.bedikosPerDay
-                notificationPrefs().bedikahAt(day, slot.number, perDay, sunset(day, place), tz)
-            }
+        val at = bedikahTime(slot, day, place, now, settings.separation.bedikosPerDay)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
         revision++
     }
 
-    /** "Not sure about one?" on the week sheet: a new shailah about a bedikah, on the entry screen. */
-    fun askAboutBedikah() {
-        draft = newDraft(EntryType.SHAILAH).copy(kind = ShailahKind.BEDIKAH)
+    /**
+     * "Shailah" on a day of the week sheet: a new shailah about that day's bedikah, on the entry screen, with the
+     * day's first bedikah still open picked. Today's counts down like a press; an earlier day's waits for Save, at
+     * that bedikah's usual time, or with its time to choose when none is open.
+     */
+    fun askAboutBedikah(day: BedikahDay) {
+        val place = place() ?: return
+        val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
+        val base =
+            if (day.isToday) {
+                newDraft(EntryType.SHAILAH)
+            } else {
+                val at = slot?.let { bedikahTime(it, day.date, place, clock.now(), bedikosPerDay()) }
+                draftOn(day.date, EntryType.SHAILAH, place, at)
+            }
+        draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
+    }
+
+    /** When bedikah [slot] of [day] is saved: [now] for today's or the one after an onah, else its usual time. */
+    private fun bedikahTime(
+        slot: BedikahSlot,
+        day: LocalDate,
+        place: Place,
+        now: Instant,
+        perDay: Int,
+    ): Instant {
+        val tz = place.timeZone
+        if (day == now.toLocalDateTime(tz).date || slot !is BedikahSlot.OfDay) return now
+        return notificationPrefs().bedikahAt(day, slot.number, perDay, sunset(day, place), tz)
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
@@ -1200,7 +1220,7 @@ class AppModel(
         return DayState(
             date = date,
             hebrewDate = halachicClock.hebrewDate(date),
-            status = view.lines.firstOrNull(),
+            status = view.dayLine,
             onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
             entries = onDate.sortedBy { it.at },
             zmanim = zmanim,
@@ -1233,8 +1253,18 @@ class AppModel(
             press(action)
             return
         }
+        draft = draftOn(date, action.type, place)
+    }
+
+    /** A new entry of [type] on an earlier [date]: no countdown, at [at], or at noon with its time still to choose. */
+    private fun draftOn(
+        date: LocalDate,
+        type: EntryType,
+        place: Place,
+        at: Instant? = null,
+    ): EntryDraft {
         val noon = LocalDateTime(date, LocalTime(12, 0)).toInstant(place.timeZone)
-        draft = EntryDraft(action.type, noon, place, AutoSave(null), timeChosen = false)
+        return EntryDraft(type, at ?: noon, place, AutoSave(null), timeChosen = at != null)
     }
 
     /** The entry's type changed. A mikvah from a past day needs no time: it is that night's mikvah. */

@@ -110,8 +110,16 @@ data class SeparationRules(
         require(minimumDaysAfterShailah in MINIMUM_DAYS) { "Minimum days after a shailah must be 1 to 12" }
         require(bedikosPerDay in BEDIKOS_PER_DAY) { "Bedikos a day must be 0 to 4" }
         require(missingEntriesAfterDays in MISSING_ENTRIES_DAYS) { "Missing-entries days must be 0 to 60" }
-        require(missingEntriesAfterDays == 0 || missingEntriesAfterDays >= minimumDaysBeforeHefsek + 7) {
-            "Missing-entries days must be 0 or at least the minimum days plus seven"
+    }
+
+    /**
+     * Checks the rules that depend on each other. Not in `init`: decoding sets the rules one at a time, so they
+     * only fit together once all are set. [SettingsCodec] calls it after decoding and after each change.
+     */
+    fun requireConsistent() {
+        val longestWait = maxOf(minimumDaysBeforeHefsek, minimumDaysAfterRestart, minimumDaysAfterShailah)
+        require(missingEntriesAfterDays == 0 || missingEntriesAfterDays >= longestWait + 7) {
+            "Missing-entries days must be 0 or at least the longest minimum days plus seven"
         }
     }
 

@@ -621,7 +621,6 @@
     <string name="notify_done">Done</string>
     <string name="bedikah_week">This week</string>
     <string name="bedikah_week_day">Day %1$s · %2$s</string>
-    <string name="bedikah_ask">Not sure about one? Shailah</string>
     <string name="bedikah_not_checked">Not checked</string>
     <string name="day_bedikos">Bedikos</string>
     <string name="entry_which_bedikah">Which bedikah</string>

@@ -284,7 +284,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/ShailahScreen.kt` _(selected)_
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
-- `ShailahPill`: a slate `Chip` for a shailah.
+- `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
 

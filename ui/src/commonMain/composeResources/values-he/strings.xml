@@ -611,7 +611,6 @@
     <string name="notify_done">בוצע</string>
     <string name="bedikah_week">השבוע</string>
     <string name="bedikah_week_day">יום %1$s · %2$s</string>
-    <string name="bedikah_ask">ספק בבדיקה? שאלה</string>
     <string name="bedikah_not_checked">לא נבדק</string>
     <string name="day_bedikos">בדיקות</string>
     <string name="entry_which_bedikah">איזו בדיקה</string>

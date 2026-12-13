@@ -192,6 +192,12 @@ data class TodayView(
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */
     val tone: Tone get() = ring.tone
+
+    /**
+     * The one line for a day card: the first line, or for a shailah asked while permitted, which has no line on
+     * Today because the status word says it, that it is pending.
+     */
+    val dayLine: StatusLine? get() = lines.firstOrNull() ?: StatusLine.ShailahPending.takeIf { tone == Tone.PENDING }
 }
 
 /**
@@ -295,11 +301,11 @@ fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah matters more than the detail line; else, on the day to prepare for a mikvah night on
-    // Shabbos or Yom Tov, that comes second.
+    // The pending shailah matters more than the detail line, unless the neutral status word already says it; else,
+    // on the day to prepare for a mikvah night on Shabbos or Yom Tov, that comes second.
     val preparation = cycle?.preparationOn(today)
     when {
-        action == Action.SHAILAH -> second(StatusLine.ShailahPending)
+        action == Action.SHAILAH -> if (ring.tone != Tone.PENDING) second(StatusLine.ShailahPending)
         preparation != null -> second(preparation)
     }
     return TodayView(action, ring, lines.take(MAX_LINES), permittedDays)

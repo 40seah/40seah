@@ -54,8 +54,17 @@ class Rule internal constructor(
     /** The stored value in [settings]. */
     fun value(settings: HalachicSettings): String = read(settings)
 
-    /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
+    /**
+     * [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit,
+     * alone or with the other rules.
+     */
     fun with(
+        settings: HalachicSettings,
+        value: String,
+    ): HalachicSettings = write(settings, value).also { it.separation.requireConsistent() }
+
+    /** The same, unchecked against the other rules, while decoding sets them one at a time. */
+    internal fun withAlone(
         settings: HalachicSettings,
         value: String,
     ): HalachicSettings = write(settings, value)
@@ -325,6 +334,8 @@ object SettingsCodec {
         val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.STANDARD_ASHKENAZI
         val base = Presets.of(preset)
         if (preset != PresetId.CUSTOM) return base
-        return rules.fold(base) { settings, rule -> values[rule.key]?.let { rule.with(settings, it) } ?: settings }
+        return rules
+            .fold(base) { settings, rule -> values[rule.key]?.let { rule.withAlone(settings, it) } ?: settings }
+            .also { it.separation.requireConsistent() }
     }
 }

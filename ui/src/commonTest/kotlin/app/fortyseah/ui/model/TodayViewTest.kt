@@ -145,7 +145,9 @@ class TodayViewTest {
         val v = view(entries, Instant.parse("2026-12-15T16:00:00Z"))
         assertEquals(Action.SHAILAH, v.action)
         assertEquals(Ring.Solid(Tone.PENDING), v.ring)
-        assertEquals(StatusLine.ShailahPending, v.lines.last())
+        // The status word says it, so no line repeats it on Today; the day card, which has no word, keeps it.
+        assertEquals(emptyList(), v.lines)
+        assertEquals(StatusLine.ShailahPending, v.dayLine)
     }
 
     @Test
