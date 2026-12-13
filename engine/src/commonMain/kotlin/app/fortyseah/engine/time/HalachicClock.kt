@@ -3,7 +3,6 @@ package app.fortyseah.engine.time
 import app.fortyseah.engine.place.Place
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -267,8 +266,7 @@ class HalachicClock(
             date = date.plusDays(1)
         }
         if (run.isNotEmpty()) windows += windowOf(run, place)
-        val rangeStart = from.atStartOfDayIn(place.timeZone)
-        val rangeEnd = to.plusDays(1).atStartOfDayIn(place.timeZone)
+        val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
         return windows.filter { it.end > rangeStart && it.start < rangeEnd }
     }
 

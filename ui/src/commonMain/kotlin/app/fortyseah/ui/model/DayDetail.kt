@@ -5,10 +5,9 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.time.civilDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.time.Instant
@@ -128,9 +127,11 @@ fun onahsOn(
     tz: TimeZone,
     entryDate: (String) -> LocalDate?,
 ): List<OnahDetail> =
-    onahs
-        .filter { it.start < date.plusDays(1).atStartOfDayIn(tz) && it.end > date.atStartOfDayIn(tz) }
-        .map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
+    date
+        .civilDays(tz)
+        .let { (start, end) ->
+            onahs.filter { it.start < end && it.end > start }
+        }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
 
 /**
  * The day count on [date]: from the latest period that began on or before it, with the intervals between the

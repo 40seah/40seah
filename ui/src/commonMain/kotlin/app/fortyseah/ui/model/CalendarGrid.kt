@@ -4,11 +4,11 @@ import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Parsha
+import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -255,8 +255,7 @@ fun dayShades(
     now: Instant? = null,
     projection: Timeline? = null,
 ): List<Shade> {
-    val start = date.atStartOfDayIn(tz)
-    val end = date.plusDays(1).atStartOfDayIn(tz)
+    val (start, end) = date.civilDays(tz)
 
     fun spans(
         source: Timeline,
@@ -303,8 +302,7 @@ private fun pendingSpans(
     timeline: Timeline,
     tz: TimeZone,
 ): List<ClosedFloatingPointRange<Float>> {
-    val start = date.atStartOfDayIn(tz)
-    val end = date.plusDays(1).atStartOfDayIn(tz)
+    val (start, end) = date.civilDays(tz)
     return timeline.pendingShailahs.mapNotNull { p -> p.until?.let { clip(p.at, it, start, end) } }
 }
 

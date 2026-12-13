@@ -4,10 +4,10 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.time.Instant
@@ -92,8 +92,7 @@ internal class TimelineCalculator(
         pendingBeforeMikvah?.let { beginBeforeMikvah(it) }
         cycle?.let { cycles += it }
 
-        val rangeStart = from.atStartOfDayIn(place.timeZone)
-        val rangeEnd = to.plusDays(1).atStartOfDayIn(place.timeZone)
+        val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
         val kavuahs = findKavuahs()
         val vestos = projectVestos(from, to, kavuahs)
         val waived = flagOnahsOnMikvahNight(vestos)

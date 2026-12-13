@@ -53,6 +53,12 @@ object Sizes {
     /** The least height of a row in a list. */
     val Row = 56.dp
 
+    /** Today's round button. */
+    val RoundButton = 280.dp
+
+    /** The small round button on the day card. */
+    val SmallRoundButton = 72.dp
+
     /** A line icon. */
     val Icon = 20.dp
 

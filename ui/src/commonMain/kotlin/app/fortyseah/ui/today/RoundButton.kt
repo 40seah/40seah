@@ -25,12 +25,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.fortyseah.ui.model.Action
@@ -39,14 +37,11 @@ import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
-
-/** The round button's sizes: Today's, and the small one on the day card. */
-object RoundButtonSize {
-    val Large = 280.dp
-    val Small = 72.dp
-}
+import app.fortyseah.ui.theme.layoutIsRtl
 
 /**
  * The round entry button and its status ring. The fill is what comes next; the ring is where things stand now.
@@ -60,11 +55,11 @@ fun RoundButton(
     ring: Ring?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    diameter: Dp = RoundButtonSize.Large,
+    diameter: Dp = Sizes.RoundButton,
 ) {
     val p = LocalPalette.current
     val fill = color(p.fill(action))
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val rtl = layoutIsRtl()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
@@ -99,7 +94,7 @@ fun RoundButton(
                 .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
-            val small = diameter <= RoundButtonSize.Small
+            val small = diameter <= Sizes.SmallRoundButton
             val type = MaterialTheme.typography
             // The small button cannot grow with the phone's font size, so its label stops growing a little past
             // normal; the large one has room for the largest.
@@ -108,7 +103,7 @@ fun RoundButton(
                     label,
                     style = if (small) type.labelMedium else type.titleLarge.copy(letterSpacing = 1.sp),
                     color = color(p.onFill(action)),
-                    modifier = Modifier.padding(horizontal = if (small) 6.dp else 16.dp),
+                    modifier = Modifier.padding(horizontal = if (small) Space.Small else Space.Large),
                 )
             }
         }
@@ -148,6 +143,6 @@ private const val INNER_SHARE = 220f / 280f
 private const val PRESSED_SCALE = 0.97f
 private const val SMALL_LABEL_MAX_SCALE = 1.15f
 
-private val RING_WIDTH = 8.dp
-private val RING_INSET = 4.dp
+internal val RING_WIDTH = 8.dp
+internal val RING_INSET = 4.dp
 private val SHADOW = Color(0x331F1D24)

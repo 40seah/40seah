@@ -60,7 +60,6 @@
     <string name="entry_type">סוג</string>
     <string name="entry_time">שעה</string>
     <string name="entry_location">מקום</string>
-    <string name="entry_current_location">המיקום הנוכחי</string>
     <string name="entry_choose_place">בחירת מקום</string>
     <string name="entry_time_note">השעה היא הרגע שבו נלחץ הכפתור.</string>
     <string name="entry_sunset_today">השקיעה באותו יום %1$s.</string>

@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -46,7 +45,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
@@ -84,6 +82,7 @@ import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.text.weekdayText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -255,7 +254,7 @@ private fun Chevron(
     ink: Color,
     modifier: Modifier = Modifier,
 ) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val rtl = layoutIsRtl()
     Canvas(modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }) {
         val w = size.minDimension
         val path =

@@ -22,7 +22,10 @@ import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.entry_answer
@@ -31,7 +34,6 @@ import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_counts_explain
 import app.fortyseah.ui.res.entry_counts_for_kavua
 import app.fortyseah.ui.res.entry_counts_for_vestos
-import app.fortyseah.ui.res.entry_current_location
 import app.fortyseah.ui.res.entry_day
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_edit_title
@@ -121,6 +123,7 @@ fun EntryScreen(
     preview: (EntryDraft) -> TodayView? = { null },
 ) {
     val p = LocalPalette.current
+    val tz = draft.zone(currentPlace) ?: TimeZone.currentSystemDefault()
     // The one picker open over the screen; opening one pauses the countdown.
     var picking by remember { mutableStateOf<Picker?>(null) }
     val open = { picker: Picker ->
@@ -169,7 +172,6 @@ fun EntryScreen(
             }
         }
 
-        val tz = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
         RowsCard {
             // The day and the time of day are chosen apart, so an entry from a calendar day opens
             // on that day and a time is one tap. A mikvah has no time row: it is that night's mikvah.
@@ -243,7 +245,7 @@ fun EntryScreen(
             }.joinToString("\n")
         Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)
         if (draft.editing != null && draft.type == EntryType.SIGHTING) {
-            Column {
+            Section(null) {
                 ToggleRow(
                     stringResource(Res.string.entry_counts_for_vestos),
                     draft.countsForVestos,
@@ -255,19 +257,18 @@ fun EntryScreen(
                     { actions.setCounts(draft.countsForVestos, it) },
                     enabled = draft.countsForVestos,
                 )
-                Hint(stringResource(Res.string.entry_counts_explain))
             }
+            Note(stringResource(Res.string.entry_counts_explain))
         }
     }
 
-    val dialogZone = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
     when (picking) {
         Picker.DATE -> {
-            DateDialog(draft.at.toLocalDateTime(dialogZone).date) { done(it, actions::pickDate) }
+            DateDialog(draft.at.toLocalDateTime(tz).date) { done(it, actions::pickDate) }
         }
 
         Picker.CLOCK -> {
-            TimeDialog(draft.at.toLocalDateTime(dialogZone).time) { done(it, actions::pickClock) }
+            TimeDialog(draft.at.toLocalDateTime(tz).time) { done(it, actions::pickClock) }
         }
 
         Picker.ANSWER -> {
@@ -324,10 +325,17 @@ private fun placeLabel(
     current: Place?,
 ): String =
     when {
-        place == null -> stringResource(Res.string.entry_choose_place)
-        place.label != null -> place.label!!
-        place == current -> stringResource(Res.string.entry_current_location)
-        else -> "${(place.latitude * 100).toInt() / 100.0}, ${(place.longitude * 100).toInt() / 100.0}"
+        place == null -> {
+            stringResource(Res.string.entry_choose_place)
+        }
+
+        place.label == null && place != current -> {
+            "${(place.latitude * 100).toInt() / 100.0}, ${(place.longitude * 100).toInt() / 100.0}"
+        }
+
+        else -> {
+            placeName(place)
+        }
     }
 
 /** The hint over Submit and Submit itself, whose fill shows the countdown; Delete under it when editing. */

@@ -15,9 +15,10 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
-import app.fortyseah.ui.theme.FortySeahTheme
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.today.RING_INSET
+import app.fortyseah.ui.today.RING_WIDTH
 import app.fortyseah.ui.today.RoundButton
-import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.Bitmap
@@ -96,35 +97,22 @@ class ScreenshotTest : ScreenshotTests() {
     @Test
     fun everyRingStateInLightAndDark() {
         Locale.setDefault(Locale.ENGLISH)
-        for ((name, view) in states) {
-            for (dark in listOf(false, true)) {
-                render("today-$name-${if (dark) "dark" else "light"}") {
-                    FortySeahTheme(dark) {
-                        TodayScreen(today(view), {}, false, {}, null, {})
-                    }
-                }
-            }
-        }
+        for ((name, view) in states) lightAndDark("today-$name") { TodayShot(today(view)) }
     }
 
     @Test
     fun hebrewTodayAndEntryLayOutRightToLeft() {
         Locale.setDefault(Locale.forLanguageTag("he"))
-        render("today-he-seven-days", rtl = true) {
-            FortySeahTheme(false) { TodayScreen(today(states.getValue("5-seven-days")), {}, false, {}, null, {}) }
-        }
-        render("entry-he", rtl = true) { FortySeahTheme(false) { Entry() } }
+        themed("today-he-seven-days", rtl = true) { TodayShot(today(states.getValue("5-seven-days"))) }
+        themed("entry-he", rtl = true) { Entry() }
         Locale.setDefault(Locale.forLanguageTag("yi"))
-        render("today-yi-permitted", rtl = true) {
-            FortySeahTheme(true) { TodayScreen(today(states.getValue("1-permitted")), {}, false, {}, null, {}) }
-        }
+        themed("today-yi-permitted", rtl = true, dark = true) { TodayShot(today(states.getValue("1-permitted"))) }
     }
 
     @Test
     fun entryScreenCountingDown() {
         Locale.setDefault(Locale.ENGLISH)
-        render("entry-light") { FortySeahTheme(false) { Entry() } }
-        render("entry-dark") { FortySeahTheme(true) { Entry() } }
+        lightAndDark("entry") { Entry() }
     }
 
     @Composable
@@ -145,34 +133,26 @@ class ScreenshotTest : ScreenshotTests() {
     fun ringFillsInTheReadingDirection() {
         val p = Palette.LIGHT
         for (rtl in listOf(false, true)) {
-            val bitmap =
-                ringImage("ring-seven-days-${if (rtl) "rtl" else "ltr"}", 280, 280, rtl) {
-                    FortySeahTheme(false) {
-                        RoundButton(Action.MIKVAH, "Mikvah", "Record Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
-                    }
+            val size = Sizes.RoundButton.value.toInt()
+            val image =
+                themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = size, height = size) {
+                    RoundButton(Action.MIKVAH, "Mikvah", "Record Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                 }
+            val bitmap = Bitmap.makeFromImage(image)
             val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock
             val last = 360.0 - first
 
             fun at(deg: Double): Int {
                 val signed = if (rtl) -deg else deg
                 val a = (signed - 90) * PI / 180
-                val r = RING_RADIUS_DP * SCALE
-                val c = 140.0 * SCALE
+                val r = RING_RADIUS.value * SCALE
+                val c = size / 2.0 * SCALE
                 return bitmap.getColor((c + r * cos(a)).toInt(), (c + r * sin(a)).toInt())
             }
             assertClose(p.sevenDaysRing, at(first), "first segment, rtl=$rtl")
             assertClose(p.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
         }
     }
-
-    private fun ringImage(
-        name: String,
-        width: Int,
-        height: Int,
-        rtl: Boolean,
-        content: @Composable () -> Unit,
-    ): Bitmap = Bitmap.makeFromImage(render(name, width, height, rtl, content = content))
 
     private fun assertClose(
         expected: Int,
@@ -185,8 +165,9 @@ class ScreenshotTest : ScreenshotTests() {
     }
 
     private companion object {
-        // 140 dp from the center to the edge, less 4 dp inset and half the 8 dp stroke.
-        const val RING_RADIUS_DP = 132.0
+        /** From the button's center to the middle of its ring. */
+        val RING_RADIUS = Sizes.RoundButton / 2 - RING_INSET - RING_WIDTH / 2
+
         const val TOLERANCE = 12
     }
 }

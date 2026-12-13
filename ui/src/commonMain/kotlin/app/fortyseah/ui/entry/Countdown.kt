@@ -16,11 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.parts.Hint
@@ -34,6 +32,7 @@ import app.fortyseah.ui.theme.PillShape
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.stringResource
@@ -107,7 +106,7 @@ internal fun CountdownArea(
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.
-            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val rtl = layoutIsRtl()
             Box(
                 Modifier
                     .align(if (rtl) Alignment.CenterEnd else Alignment.CenterStart)

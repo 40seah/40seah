@@ -33,7 +33,6 @@ import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
-import app.fortyseah.ui.res.day_title
 import app.fortyseah.ui.res.shabbos
 import app.fortyseah.ui.res.yomtov_pesach
 import app.fortyseah.ui.res.yomtov_rosh_hashana
@@ -57,8 +56,7 @@ import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.res.zmanim_rule_degrees
 import app.fortyseah.ui.res.zmanim_rule_minutes
 import app.fortyseah.ui.res.zmanim_today
-import app.fortyseah.ui.text.hebrewDateText
-import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.dayTitleText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
@@ -109,7 +107,7 @@ fun ZmanimScreen(
             ArrowButton("‹", stringResource(Res.string.day_previous)) { onMove(-1) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    stringResource(Res.string.day_title, shortDateText(day.date), hebrewDateText(day.hebrewDate)),
+                    dayTitleText(day.date, day.hebrewDate),
                     style = MaterialTheme.typography.bodyLarge,
                     color = color(p.text),
                 )

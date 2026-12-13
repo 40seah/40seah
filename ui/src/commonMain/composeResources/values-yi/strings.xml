@@ -59,7 +59,6 @@
     <string name="entry_type">סארט</string>
     <string name="entry_time">צייט</string>
     <string name="entry_location">ארט</string>
-    <string name="entry_current_location">איצטיגער ארט</string>
     <string name="entry_choose_place">אויסקלייבן אן ארט</string>
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
     <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>

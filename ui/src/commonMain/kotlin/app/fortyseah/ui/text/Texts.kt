@@ -22,6 +22,7 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.date_short
 import app.fortyseah.ui.res.date_time
+import app.fortyseah.ui.res.day_title
 import app.fortyseah.ui.res.hebrew_date
 import app.fortyseah.ui.res.hebrew_months
 import app.fortyseah.ui.res.hebrew_numerals
@@ -98,10 +99,14 @@ fun isRtl(locale: Locale = Locale.current): Boolean = locale.language in RTL_LAN
 fun timeText(time: LocalTime): String =
     clockText(
         time,
-        is24Hour = stringResource(Res.string.clock_24h) == "true",
+        is24Hour = uses24HourClock(),
         am = stringResource(Res.string.am),
         pm = stringResource(Res.string.pm),
     )
+
+/** Whether the language in use writes the time on the 24 hour clock. */
+@Composable
+fun uses24HourClock(): Boolean = stringResource(Res.string.clock_24h) == "true"
 
 /** The clock time of [instant] in [tz]. */
 @Composable
@@ -126,10 +131,14 @@ internal fun clockText(
 @Composable
 fun weekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays)[day.isoDayNumber - 1]
 
+/** The weekday's short name: "Fri". */
+@Composable
+fun shortWeekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays_short)[day.isoDayNumber - 1]
+
 /** A short civil date: "Thu, Dec 17". */
 @Composable
 fun shortDateText(date: LocalDate): String {
-    val weekday = stringArrayResource(Res.array.weekdays_short)[date.dayOfWeek.isoDayNumber - 1]
+    val weekday = shortWeekdayText(date.dayOfWeek)
     val month = stringArrayResource(Res.array.months_short)[date.month.ordinal]
     return stringResource(Res.string.date_short, weekday, month, date.day.toString())
 }
@@ -261,9 +270,7 @@ fun statusText(
         }
 
         is StatusLine.OnahNow -> {
-            stringResource(
-                if (line.onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah,
-            )
+            onahName(line.onah)
         }
 
         is StatusLine.OnahTimes -> {
@@ -343,15 +350,17 @@ fun kavuaText(pattern: KavuaPattern): String {
                 stringResource(Res.string.kavua_dilug_hachodesh, pattern.value.toString(), step)
             }
         }
-    val onah =
-        stringResource(
-            if (pattern.onah ==
-                Onah.NIGHT
-            ) {
-                Res.string.status_night_onah
-            } else {
-                Res.string.status_day_onah
-            },
-        )
-    return stringResource(Res.string.kavua_line, onah, what)
+    return stringResource(Res.string.kavua_line, onahName(pattern.onah), what)
 }
+
+/** "Night onah" or "Day onah". */
+@Composable
+fun onahName(onah: Onah): String =
+    stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
+
+/** The day card's and Zmanim's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
+@Composable
+fun dayTitleText(
+    date: LocalDate,
+    hebrewDate: HebrewDate,
+): String = stringResource(Res.string.day_title, shortDateText(date), hebrewDateText(hebrewDate))

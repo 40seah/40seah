@@ -70,6 +70,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
@@ -292,6 +293,9 @@ data class EntryDraft(
 
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
+
+    /** The time zone the entry's times are in: its place's, else [fallback]'s. */
+    fun zone(fallback: Place?): TimeZone? = (place ?: fallback)?.timeZone
 }
 
 /** The day card's content for one civil date. */
@@ -349,7 +353,17 @@ data class JustSaved(
     val deleted: Boolean = false,
     /** A shailah's answer was saved: Undo puts back the one before. */
     val answered: PreviousAnswer? = null,
-)
+) {
+    companion object {
+        /** What Undo needs about [entry], saved or deleted [now]. */
+        fun of(
+            entry: StoredEntry,
+            now: Instant,
+            deleted: Boolean = false,
+            answered: PreviousAnswer? = null,
+        ): JustSaved = JustSaved(entry.id, entry.type, entry.at, entry.place, now, deleted, answered)
+    }
+}
 
 /**
  * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
@@ -1072,7 +1086,7 @@ class AppModel(
     /** The entry's time of day changed; its day stays. */
     fun pickClock(time: LocalTime) {
         edit { d ->
-            val tz = (d.place ?: place())?.timeZone ?: return@edit d
+            val tz = d.zone(place()) ?: return@edit d
             d.copy(at = LocalDateTime(d.at.toLocalDateTime(tz).date, time).toInstant(tz), timeChosen = true)
         }
     }
@@ -1245,7 +1259,7 @@ class AppModel(
         }
         val saved = store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome)
         draft = null
-        justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
+        justSaved = JustSaved.of(saved, clock.now())
         revision++
     }
 
@@ -1286,7 +1300,7 @@ class AppModel(
         val id = d.editing ?: return
         val e = store.entries.delete(id)
         draft = null
-        justSaved = JustSaved(e.id, e.type, e.at, e.place, clock.now(), deleted = true)
+        justSaved = JustSaved.of(e, clock.now(), deleted = true)
         revision++
     }
 
@@ -1435,11 +1449,8 @@ class AppModel(
         val saved = store.entries.answerShailah(id, outcome, note)
         if (saved != before) {
             justSaved =
-                JustSaved(
-                    saved.id,
-                    saved.type,
-                    saved.at,
-                    saved.place,
+                JustSaved.of(
+                    saved,
                     clock.now(),
                     answered = PreviousAnswer(before.shailahOutcome, before.answerNote, outcome),
                 )

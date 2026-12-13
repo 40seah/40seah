@@ -2,7 +2,19 @@ package app.fortyseah.engine.time
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
+import kotlin.time.Instant
 
 /** The civil date [days] after this one, or before it when [days] is negative. */
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
+
+/**
+ * The civil days from this one through [last] (this day alone by default) in [tz]: from the start of the first to
+ * the start of the day after the last.
+ */
+fun LocalDate.civilDays(
+    tz: TimeZone,
+    last: LocalDate = this,
+): Pair<Instant, Instant> = atStartOfDayIn(tz) to last.plusDays(1).atStartOfDayIn(tz)
