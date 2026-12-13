@@ -41,27 +41,22 @@ data class StoredEntry(
     val deleted: Boolean = false,
 ) {
     /** A note the user typed, if any. */
-    val note: String? get() = payload[NOTE]?.jsonPrimitive?.contentOrNull
+    val note: String? get() = text(NOTE)
 
-    /** What a shailah is about, if the user said. */
-    val shailahKind: ShailahKind?
-        get() =
-            payload[KIND]?.jsonPrimitive?.contentOrNull?.let { key ->
-                ShailahKind.entries.firstOrNull {
-                    it.key ==
-                        key
-                }
-            }
+    /** What a shailah is about, if the user said. A name this version does not know reads as none. */
+    val shailahKind: ShailahKind? get() = text(KIND)?.let { key -> ShailahKind.entries.firstOrNull { it.key == key } }
 
     /** A note on a shailah's answer, such as which rav answered and what was said. */
-    val answerNote: String? get() = payload[ANSWER_NOTE]?.jsonPrimitive?.contentOrNull
+    val answerNote: String? get() = text(ANSWER_NOTE)
 
-    /** A shailah's answer. Pending is stored as no answer at all, so it is also what other types have. */
+    /**
+     * A shailah's answer. Pending is stored as no answer at all, so it is also what other types have. An answer
+     * this version does not know (from a newer one) reads as pending, the cautious reading.
+     */
     val shailahOutcome: ShailahOutcome
         get() =
-            payload[OUTCOME]?.jsonPrimitive?.contentOrNull?.let { key ->
-                ShailahOutcome.entries.first { it.key == key }
-            } ?: ShailahOutcome.PENDING
+            text(OUTCOME)?.let { key -> ShailahOutcome.entries.firstOrNull { it.key == key } }
+                ?: ShailahOutcome.PENDING
 
     /** False for a sighting a rav said sets no vestos. Stored only when false. */
     val countsForVestos: Boolean get() = !flag(IGNORE_VESTOS)
@@ -69,7 +64,9 @@ data class StoredEntry(
     /** False for a sighting left out when looking for a veses kavua. Stored only when false. */
     val countsForKavua: Boolean get() = !flag(IGNORE_KAVUA)
 
-    private fun flag(key: String): Boolean = payload[key]?.jsonPrimitive?.contentOrNull == "true"
+    private fun flag(key: String): Boolean = text(key) == "true"
+
+    private fun text(key: String): String? = payload[key]?.jsonPrimitive?.contentOrNull
 
     /** The entry as the engine sees it. */
     fun toEngineEntry(): Entry =

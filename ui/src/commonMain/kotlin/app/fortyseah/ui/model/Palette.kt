@@ -1,5 +1,6 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.rules.EntryType
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -69,6 +70,14 @@ data class Palette(
             Action.MIKVAH -> onMikvah
             Action.SHAILAH -> onShailah
         }
+
+    /** The fill for an entry type: the main types' own colors, a quiet gray for the rest (bedikah, birth…). */
+    fun fill(type: EntryType): Int = actionFor(type)?.let { fill(it) } ?: textMuted
+
+    /** Text on [fill] for an entry type: white on the quiet gray. */
+    fun onFill(type: EntryType): Int = actionFor(type)?.let { onFill(it) } ?: WHITE
+
+    private fun actionFor(type: EntryType): Action? = Action.entries.firstOrNull { it.type == type }
 
     /** Every color that shows [tone]: the ring, its track, the status word and any glow behind the button. */
     fun tone(tone: Tone): ToneColors =
@@ -192,3 +201,5 @@ data class ToneColors(
      */
     val glow: Int?,
 )
+
+private const val WHITE = 0xFFFFFF

@@ -92,7 +92,7 @@
     <string name="shailah_next">השאלה הבאה</string>
     <string name="shailah_pending">ממתינה</string>
     <string name="shailah_pill">שאלה · %1$s · %2$s</string>
-    <string name="shailah_when">%1$s · %2$s</string>
+    <string name="shailah_time_kind">%1$s · %2$s</string>
     <string name="record_answer">רישום תשובה</string>
     <string name="shailos_title">שאלות פתוחות</string>
     <string name="shailos_none">אין שאלות פתוחות</string>

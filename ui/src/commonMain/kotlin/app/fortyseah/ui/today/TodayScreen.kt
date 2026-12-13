@@ -118,18 +118,29 @@ fun TodayScreen(
         ),
     ) {
         Column(Modifier.fillMaxSize()) {
-            Text(
-                state?.let {
-                    stringResource(Res.string.date_line, weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
-                } ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                color = color(p.textMuted),
-                // Clear of the open-shailos chip at the other end of the line.
-                modifier =
-                    Modifier
-                        .padding(start = 28.dp, end = if (openShailahs > 0) 140.dp else 28.dp, top = 28.dp)
-                        .heightIn(min = 20.dp),
-            )
+            // The date, and the open-shailos chip in line with it at the other end. The row keeps the chip's
+            // height with or without it, so the date never moves.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 28.dp, end = 20.dp, top = 14.dp).heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    state?.let {
+                        stringResource(Res.string.date_line, weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
+                    } ?: "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color(p.textMuted),
+                    modifier = Modifier.weight(1f),
+                )
+                if (openShailahs > 0) {
+                    ShailahPill(
+                        pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                        filled = true,
+                        onClick = onOpenShailahs,
+                    )
+                }
+            }
             Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -185,15 +196,6 @@ fun TodayScreen(
                     }
                 }
             }
-        }
-        if (openShailahs > 0) {
-            // In line with the date. The hidden countdown, which shares this corner, never runs with one open.
-            ShailahPill(
-                pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-                filled = true,
-                onClick = onOpenShailahs,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 20.dp),
-            )
         }
         if (justSaved != null) {
             UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(20.dp))

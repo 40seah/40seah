@@ -47,7 +47,7 @@ class EntryRepository internal constructor(
                     authorRole = authorRole,
                     payload =
                         JsonObject(emptyMap())
-                            .let { StoredEntry.payloadWith(it, StoredEntry.NOTE, note) }
+                            .let { StoredEntry.payloadWith(it, StoredEntry.NOTE, typed(note)) }
                             .let { if (type == EntryType.SHAILAH) withShailah(it, kind, outcome) else it },
                 )
             save(entry)
@@ -67,7 +67,7 @@ class EntryRepository internal constructor(
             val payload =
                 when {
                     clearNote -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, null)
-                    note != null -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, note)
+                    note != null -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, typed(note))
                     else -> old.payload
                 }.let {
                     val staysShailah = (type ?: old.type) == EntryType.SHAILAH
@@ -102,8 +102,11 @@ class EntryRepository internal constructor(
         change(id) { old ->
             require(old.type == EntryType.SHAILAH) { "Entry $id is not a shailah" }
             val withOutcome = withShailah(old.payload, null, outcome)
-            old.copy(payload = StoredEntry.payloadWith(withOutcome, StoredEntry.ANSWER_NOTE, note?.ifBlank { null }))
+            old.copy(payload = StoredEntry.payloadWith(withOutcome, StoredEntry.ANSWER_NOTE, typed(note)))
         }
+
+    /** Text the user typed, trimmed; blank is none, so it is removed rather than stored. */
+    private fun typed(text: String?): String? = text?.trim()?.ifEmpty { null }
 
     /** A shailah's [kind] (kept as it was when null) and [outcome]; pending is stored as no answer. */
     private fun withShailah(

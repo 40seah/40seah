@@ -2,10 +2,13 @@ package app.fortyseah.ui.entry
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,12 +21,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.hint_counting
+import app.fortyseah.ui.res.hint_paused
+import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
@@ -46,39 +57,67 @@ internal fun CountdownTicker(
 }
 
 /**
- * The wide button that saves an entry or an answer, filled with [tint]. The part of the countdown already passed
- * ([progress], 0 to 1) is darker and fills in the reading direction. Faded while it cannot save yet.
+ * The hint over the save button and the button itself, whose fill shows the countdown, filled in [type]'s color.
+ * [hint] defaults to the countdown's own ("Saving automatically…" or "Paused…", nothing when auto-save is off);
+ * [idleLabel] shows on the button when it is not counting. [below] goes under the button (Delete, Not yet).
  */
 @Composable
-internal fun CountdownButton(
-    label: String,
-    tint: Int,
+internal fun CountdownArea(
+    autoSave: AutoSave,
+    type: EntryType,
     enabled: Boolean,
-    progress: Float,
+    idleLabel: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    hint: String? = countdownHint(autoSave),
+    below: @Composable () -> Unit = {},
 ) {
     val p = LocalPalette.current
-    val ink = if (tint == p.hefsek) color(p.onHefsek) else Color.White
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(60.dp)
-            .clip(RoundedCornerShape(30.dp))
-            .background(color(tint).copy(alpha = if (enabled) 1f else 0.4f))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            hint.orEmpty(),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
+            color = color(p.textMuted),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.heightIn(min = 18.dp),
+        )
+        val seconds = autoSave.secondsShown
+        val label =
+            if (seconds != null && enabled) stringResource(Res.string.submit_seconds, seconds.toString()) else idleLabel
         Box(
             Modifier
-                .align(if (rtl) Alignment.CenterEnd else Alignment.CenterStart)
-                .fillMaxHeight()
-                .fillMaxWidth(progress)
-                .background(Color.Black.copy(alpha = 0.22f)),
-        )
-        Text(label, color = ink, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+                .fillMaxWidth()
+                .height(60.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            // The part of the countdown already passed, darker, filling in the reading direction.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            Box(
+                Modifier
+                    .align(if (rtl) Alignment.CenterEnd else Alignment.CenterStart)
+                    .fillMaxHeight()
+                    .fillMaxWidth(autoSave.progress)
+                    .background(Color.Black.copy(alpha = 0.22f)),
+            )
+            Text(
+                label,
+                color = color(p.onFill(type)),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
+        }
+        below()
     }
 }
+
+/** "Saving automatically · tap anywhere to edit" while counting, "Paused…" after a tap; null when auto-save is off. */
+@Composable
+internal fun countdownHint(autoSave: AutoSave): String? =
+    when {
+        autoSave.total == null -> null
+        autoSave.running -> stringResource(Res.string.hint_counting)
+        else -> stringResource(Res.string.hint_paused)
+    }
 
 private const val TICK_MS = 100L

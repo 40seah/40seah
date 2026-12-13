@@ -968,7 +968,7 @@ class AppModel(
     ) {
         val place = place()
         val today = place?.let { clock.now().toLocalDateTime(it.timeZone).date }
-        if (place == null || date == today || action == Action.SHAILAH) {
+        if (place == null || date == today || (action == Action.SHAILAH && openShailahs().isNotEmpty())) {
             press(action)
             return
         }
@@ -1156,11 +1156,7 @@ class AppModel(
     fun leaveApp() {
         inFront = false
         leftAt = clock.now()
-        answering?.let { a ->
-            val next = a.copy(autoSave = a.autoSave.leaveApp())
-            answering = next
-            if (next.autoSave.saved) saveAnswer()
-        }
+        stepAnswer { it.leaveApp() }
         val d = draft ?: return
         if (!d.complete) return
         val next = d.copy(autoSave = d.autoSave.leaveApp())
@@ -1171,15 +1167,13 @@ class AppModel(
     private fun save() {
         val d = draft ?: return
         val place = d.place ?: return
-        val note = d.note.trim().ifEmpty { null }
         if (d.editing != null) {
             store.entries.edit(
                 d.editing,
                 type = d.type,
                 at = d.at,
                 place = place,
-                note = note,
-                clearNote = note == null,
+                note = d.note,
                 kind = d.kind,
             )
             store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
@@ -1192,7 +1186,7 @@ class AppModel(
             revision++
             return
         }
-        val saved = store.entries.add(d.type, d.at, place, note = note, kind = d.kind, outcome = d.outcome)
+        val saved = store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome)
         draft = null
         justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
         revision++
@@ -1327,25 +1321,28 @@ class AppModel(
         answering = a.copy(outcome = outcome, autoSave = countdown)
     }
 
-    /** The note on the answer changed; typing pauses the countdown. */
-    fun editAnswerNote(note: String) {
+    /** Changes the card; any change but the countdown's own ticks pauses it, as on the entry screen. */
+    private fun editAnswer(change: (AnswerDraft) -> AnswerDraft) {
         val a = answering ?: return
-        answering = a.copy(note = note, autoSave = a.autoSave.pause())
+        answering = change(a).let { it.copy(autoSave = it.autoSave.pause()) }
     }
 
-    /** A tap anywhere on the card but its buttons. */
-    fun pauseAnswer() {
+    /** Moves the card's countdown on; saves the answer if that ends it. */
+    private fun stepAnswer(step: (AutoSave) -> AutoSave) {
         val a = answering ?: return
-        answering = a.copy(autoSave = a.autoSave.pause())
-    }
-
-    /** [step] of the card's countdown passed. Saves when it reaches zero. */
-    fun tickAnswer(step: Duration) {
-        val a = answering ?: return
-        val next = a.copy(autoSave = a.autoSave.advance(step))
+        val next = a.copy(autoSave = step(a.autoSave))
         answering = next
         if (next.autoSave.saved) saveAnswer()
     }
+
+    /** The note on the answer changed; typing pauses the countdown. */
+    fun editAnswerNote(note: String) = editAnswer { it.copy(note = note) }
+
+    /** A tap anywhere on the card but its buttons. */
+    fun pauseAnswer() = editAnswer { it }
+
+    /** [step] of the card's countdown passed. Saves when it reaches zero. */
+    fun tickAnswer(step: Duration) = stepAnswer { it.advance(step) }
 
     /** Save on the card. */
     fun submitAnswer() {
@@ -1357,7 +1354,7 @@ class AppModel(
     private fun saveAnswer() {
         val a = answering ?: return
         answering = null
-        recordAnswer(a.shailah.id, a.outcome, a.note.trim().ifEmpty { null })
+        recordAnswer(a.shailah.id, a.outcome, a.note)
     }
 
     /**
@@ -1399,22 +1396,23 @@ class AppModel(
     fun previewAnswer(
         id: String,
         outcome: ShailahOutcome,
-    ): TodayView? = preview(store.entries.forEngine(), id, outcome)
+    ): TodayView? = place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
 
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView? {
         val place = d.place ?: place() ?: return null
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place)
         val others = store.entries.forEngine().filter { it.id != d.editing }
-        return preview(others + shailah, DRAFT_ID, d.outcome)
+        return preview(others + shailah, DRAFT_ID, d.outcome, place)
     }
 
+    /** The status at [place] now, as if the shailah [id] among [entries] were answered [outcome]. */
     private fun preview(
         entries: List<Entry>,
         id: String,
         outcome: ShailahOutcome,
+        place: Place,
     ): TodayView? {
-        val place = place() ?: return null
         val now = clock.now()
         val settings = halachic()
         val status = Engine.previewShailah(entries, settings, place, now, id, outcome, halachicClock(settings))
