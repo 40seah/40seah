@@ -55,7 +55,7 @@
     <string name="reason_onah_beinonis">onah beinonis</string>
     <string name="reason_haflagah">haflagah</string>
     <string name="reason_yom_hachodesh">yom hachodesh</string>
-    <string name="reason_veses_kavua">veses kavua</string>
+    <string name="reason_veses_kavua">vest kavua</string>
     <string name="reason_or_zarua">or zarua</string>
     <string name="location_needed">Times need your location.</string>
     <string name="location_allow">Use my location</string>
@@ -193,8 +193,8 @@
     <string name="why_haflagah">Haflagah: %1$s days from the sighting on %2$s</string>
     <string name="why_yom_hachodesh">Yom hachodesh: the Hebrew date of the sighting on %1$s</string>
     <string name="why_yom_hachodesh_moved">Yom hachodesh: the sighting on %1$s fell on a date this month lacks, so the next day</string>
-    <string name="why_kavua_interval">Veses kavua: every %1$s days, set by %2$s sightings</string>
-    <string name="why_kavua_date">Veses kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
+    <string name="why_kavua_interval">Vest kavua: every %1$s days, set by %2$s sightings</string>
+    <string name="why_kavua_date">Vest kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
     <string name="why_or_zarua">Or zarua, the onah before · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
     <string-array name="months_full">
@@ -270,7 +270,7 @@
     <string name="group_haflagah">Haflagah</string>
     <string name="group_yom_hachodesh">Yom hachodesh</string>
     <string name="group_or_zarua">Or zarua</string>
-    <string name="group_kavua">Veses kavua</string>
+    <string name="group_kavua">Vest kavua</string>
     <string name="group_other_vestos">Other vestos rules</string>
     <string name="section_general">General</string>
     <string name="section_halacha">Halacha</string>
@@ -349,11 +349,11 @@
     <string name="rule_vestos_yom_hachodesh_missing_day">Yom hachodesh when the month lacks the date</string>
     <string name="rule_vestos_or_zarua">Or zarua, the onah before</string>
     <string name="rule_vestos_or_zarua_on_day_31">Or zarua for day 31 too</string>
-    <string name="rule_vestos_veses_kavua">Veses kavua</string>
-    <string name="rule_vestos_kavua_matches">Times in a row that fix a veses</string>
-    <string name="rule_vestos_kavua_uproot_misses">Misses that uproot a fixed veses</string>
-    <string name="rule_vestos_kavua_same_onah">A fixed veses needs the same onah each time</string>
-    <string name="rule_vestos_onah_beinonis_with_kavua">Keep onah beinonis with a veses kavua</string>
+    <string name="rule_vestos_veses_kavua">Vest kavua</string>
+    <string name="rule_vestos_kavua_matches">Times in a row that fix a vest</string>
+    <string name="rule_vestos_kavua_uproot_misses">Misses that uproot a fixed vest</string>
+    <string name="rule_vestos_kavua_same_onah">A fixed vest needs the same onah each time</string>
+    <string name="rule_vestos_onah_beinonis_with_kavua">Keep onah beinonis with a vest kavua</string>
     <string name="rule_vestos_bein_hashmashos_sighting">A sighting between sunset and nightfall</string>
     <string name="rule_vestos_sighting_in_seven_days_sets_vestos">A sighting in the seven days sets vestos</string>
     <string name="rule_vestos_onah_restriction">Not permitted during an onah</string>
@@ -545,15 +545,15 @@
     <string name="rule_vestos_or_zarua_for">Or zarua for</string>
     <string name="rule_vestos_or_zarua_before_beinonis">Or zarua for onah beinonis</string>
     <string name="rule_vestos_or_zarua_waived_on_mikvah_night">Or zarua gives way on mikvah night</string>
-    <string name="rule_vestos_kavua_activation">A veses kavua is set</string>
-    <string name="rule_vestos_suggest_kavua">Suggest patterns that look like a veses kavua</string>
+    <string name="rule_vestos_kavua_activation">A vest kavua is set</string>
+    <string name="rule_vestos_suggest_kavua">Suggest patterns that look like a vest kavua</string>
     <string name="rule_vestos_kavua_first_sighting_same_onah">For a fixed interval, the first sighting in the same onah too</string>
     <string name="rule_vestos_dilug_crosses_month">A stepping date carries into the next month</string>
     <string name="rule_vestos_skip_days_after_sighting">Days after a sighting with no onah (0 is off)</string>
     <string name="rule_vestos_bedikah_on_onah">Bedikah on the onah</string>
     <string name="rule_vestos_pregnancy_stops">Vestos stop in pregnancy</string>
     <string name="rule_vestos_after_birth">Vestos after a birth</string>
-    <string name="rule_vestos_no_kavua_within_24_months_of_birth">No veses kavua within 24 months of a birth</string>
+    <string name="rule_vestos_no_kavua_within_24_months_of_birth">No vest kavua within 24 months of a birth</string>
     <string name="option_sunrise">Sunrise</string>
     <string name="option_dawn">Dawn (alos)</string>
     <string name="option_night_start">When the night begins</string>
@@ -566,8 +566,8 @@
     <string name="option_onahs_hefsek_to_onset">In onahs, from the hefsek to the next period</string>
     <string name="option_not_carried">Uprooted; only the new date</string>
     <string name="option_carried">Kept again the next month</string>
-    <string name="option_every_veses">Every veses</string>
-    <string name="option_kavua_only">A veses kavua only</string>
+    <string name="option_every_veses">Every vest</string>
+    <string name="option_kavua_only">A vest kavua only</string>
     <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
     <string name="option_confirm_all">Only when I accept it</string>
     <string name="option_reminder_only">A reminder only</string>
@@ -581,9 +581,9 @@
     <string name="why_onah_beinonis_date">Onah beinonis: the Hebrew date of the sighting on %1$s</string>
     <string name="why_haflagah_onahs">Haflagah: %1$s onahs from the hefsek after the sighting on %2$s</string>
     <string name="why_yom_hachodesh_carried">Yom hachodesh: the sighting on %1$s, kept again because its date fell during a later flow</string>
-    <string name="why_kavua">Veses kavua: %1$s</string>
+    <string name="why_kavua">Vest kavua: %1$s</string>
     <string name="status_bedikah_needed">No bedikah recorded after the onah · ask before being together</string>
-    <string name="status_kavua_suggested">A pattern may be a veses kavua · see Settings</string>
+    <string name="status_kavua_suggested">A pattern may be a vest kavua · see Settings</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">every %1$s days</string>
     <string name="kavua_haflagah_onahs">every %1$s onahs from the hefsek</string>
@@ -592,9 +592,9 @@
     <string name="kavua_sirug">day %1$s of every second Hebrew month</string>
     <string name="kavua_dilug_haflagah">intervals from %1$s days, changing by %2$s each time</string>
     <string name="kavua_dilug_hachodesh">from day %1$s of the month, moving %2$s days each month</string>
-    <string name="settings_kavua">Veses kavua</string>
+    <string name="settings_kavua">Vest kavua</string>
     <string name="settings_kavua_to_review">%1$s to review</string>
-    <string name="kavua_explain">Patterns in your entries that may be a veses kavua. Ask your rav before you accept one; an ignored pattern is not offered again.</string>
+    <string name="kavua_explain">Patterns in your entries that may be a vest kavua. Ask your rav before you accept one; an ignored pattern is not offered again.</string>
     <string name="kavua_suggested">To review</string>
     <string name="kavua_in_effect">In effect</string>
     <string name="kavua_none">No patterns so far.</string>
@@ -605,6 +605,6 @@
     <string name="kavua_automatic">Set by itself</string>
     <string name="kavua_uprooted">Uprooted</string>
     <string name="entry_counts_for_vestos">Counts for vestos</string>
-    <string name="entry_counts_for_kavua">Counts toward a veses kavua</string>
+    <string name="entry_counts_for_kavua">Counts toward a vest kavua</string>
     <string name="entry_counts_explain">Turn off only if your rav said so, for example for a sighting from a medical cause.</string>
 </resources>
