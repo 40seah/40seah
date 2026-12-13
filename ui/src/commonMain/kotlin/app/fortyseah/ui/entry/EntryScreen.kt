@@ -93,6 +93,8 @@ import app.fortyseah.ui.res.ok
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.res.type_more
+import app.fortyseah.ui.settings.DateDialog
+import app.fortyseah.ui.settings.TimeDialog
 import app.fortyseah.ui.settings.ToggleRow
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
@@ -189,7 +191,8 @@ fun EntryScreen(
                 .safeDrawingPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
         ) {
-            Header(editing = draft.editing != null, onCancel = actions::cancel)
+            val title = if (draft.editing != null) Res.string.entry_edit_title else Res.string.entry_title
+            SheetHeader(stringResource(title), actions::cancel)
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
@@ -322,7 +325,7 @@ fun EntryScreen(
         }
     }
     if (pickingClock) {
-        ClockDialog(draft.at.toLocalDateTime(dialogZone).time) {
+        TimeDialog(draft.at.toLocalDateTime(dialogZone).time) {
             pickingClock = false
             if (it != null) actions.pickClock(it)
         }
@@ -339,9 +342,10 @@ fun EntryScreen(
     }
 }
 
+/** The top of a full-screen sheet: a round close button and the centered [title]. */
 @Composable
-private fun Header(
-    editing: Boolean,
+internal fun SheetHeader(
+    title: String,
     onCancel: () -> Unit,
 ) {
     val p = LocalPalette.current
@@ -365,7 +369,7 @@ private fun Header(
             }
         }
         Text(
-            stringResource(if (editing) Res.string.entry_edit_title else Res.string.entry_title),
+            title,
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f).semantics { heading() },
@@ -520,58 +524,6 @@ private fun SubmitArea(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateDialog(
-    initial: LocalDate,
-    onDone: (LocalDate?) -> Unit,
-) {
-    // The picker counts days in UTC milliseconds; only the date is used.
-    val state =
-        rememberDatePickerState(initialSelectedDateMillis = initial.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds())
-    DatePickerDialog(
-        onDismissRequest = { onDone(null) },
-        confirmButton = {
-            TextButton(onClick = {
-                onDone(
-                    state.selectedDateMillis?.let {
-                        Instant
-                            .fromEpochMilliseconds(
-                                it,
-                            ).toLocalDateTime(TimeZone.UTC)
-                            .date
-                    },
-                )
-            }) { Text(stringResource(Res.string.ok)) }
-        },
-        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
-    ) { DatePicker(state) }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ClockDialog(
-    initial: LocalTime,
-    onDone: (LocalTime?) -> Unit,
-) {
-    val state =
-        rememberTimePickerState(
-            initialHour = initial.hour,
-            initialMinute = initial.minute,
-            is24Hour = stringResource(Res.string.clock_24h) == "true",
-        )
-    AlertDialog(
-        onDismissRequest = { onDone(null) },
-        confirmButton = {
-            TextButton(
-                onClick = { onDone(LocalTime(state.hour, state.minute)) },
-            ) { Text(stringResource(Res.string.ok)) }
-        },
-        dismissButton = { TextButton(onClick = { onDone(null) }) { Text(stringResource(Res.string.cancel)) } },
-        text = { TimePicker(state) },
-    )
 }
 
 @Composable

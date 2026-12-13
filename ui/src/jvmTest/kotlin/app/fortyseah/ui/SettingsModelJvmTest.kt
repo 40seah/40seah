@@ -24,21 +24,11 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 class SettingsModelJvmTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
     private val jerusalem = Place(31.7683, 35.2137, "Asia/Jerusalem", 754.0, "Jerusalem")
-    private val file = File.createTempFile("fortyseah-test", ".db").also { it.delete() }
     private val now = Instant.parse("2026-12-09T17:00:00Z")
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = now
-        }
-    private val store = LocalStore(openDriver(file.absolutePath), clock)
-    private val platform = object : Platform {}
-
-    @AfterTest
-    fun cleanUp() {
-        file.delete()
-    }
+    private val clock = TestClock(now)
+    private val store = testStore(clock)
+    private val platform = NoPlatform
 
     @Test
     fun firstRunGoesThroughEachStepOnce() {
@@ -59,6 +49,25 @@ class SettingsModelJvmTest {
         model.nextStep()
         assertNull(model.setup)
         assertNull(AppModel(store, platform, clock).setup)
+    }
+
+    @Test
+    fun firstRunStartsWithTheLanguageOnceThePhoneOffersOne() {
+        // The model outlives the screens: it is made with no platform, and the screen brings one.
+        val model = AppModel(store, clock = clock)
+        assertEquals(SetupStep.PLACES, model.setup)
+        val canChoose =
+            object : Platform {
+                override val canChooseLanguage: Boolean get() = true
+            }
+        model.platform = canChoose
+        assertEquals(SetupStep.LANGUAGE, model.setup)
+        assertFalse(model.hasOverlay)
+        // Past the first step, a screen that comes and goes leaves setup where it is.
+        model.nextStep()
+        model.platform = NoPlatform
+        model.platform = canChoose
+        assertEquals(SetupStep.PLACES, model.setup)
     }
 
     @Test

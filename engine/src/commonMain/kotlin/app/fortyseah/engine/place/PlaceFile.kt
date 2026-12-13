@@ -187,11 +187,9 @@ object PlaceFile {
             }
         val keys = r.column(k)
         for (i in 1 until k) {
-            if (compareBytes(keys.blob, keys.start(i - 1), keys.end(i - 1), keys.blob, keys.start(i), keys.end(i)) >
-                0
-            ) {
-                throw PlaceFileException("Search keys are out of order")
-            }
+            val order =
+                compareBytes(keys.blob, keys.start(i - 1), keys.end(i - 1), keys.blob, keys.start(i), keys.end(i))
+            if (order > 0) throw PlaceFileException("Search keys are out of order")
         }
 
         val z = r.count()

@@ -3,7 +3,7 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.fastestCpuTime
 import app.fortyseah.engine.scaledBudget
-import kotlinx.datetime.DatePeriod
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
@@ -20,13 +20,13 @@ class SpeedTest {
         var n = 0
         while (date < LocalDate(2027, 1, 1)) {
             h.sighting("${date}T${(8 + n % 12).toString().padStart(2, '0')}:15")
-            h.hefsek("${date.plus(DatePeriod(days = 5))}T14:00")
+            h.hefsek("${date.plusDays(5)}T14:00")
             for (d in 6..12) {
-                h.add(EntryType.BEDIKAH, "${date.plus(DatePeriod(days = d))}T08:00")
-                h.add(EntryType.BEDIKAH, "${date.plus(DatePeriod(days = d))}T15:00")
+                h.add(EntryType.BEDIKAH, "${date.plusDays(d)}T08:00")
+                h.add(EntryType.BEDIKAH, "${date.plusDays(d)}T15:00")
             }
-            h.mikvah("${date.plus(DatePeriod(days = 12))}T21:00")
-            date = date.plus(DatePeriod(days = 26 + n % 6))
+            h.mikvah("${date.plusDays(12)}T21:00")
+            date = date.plusDays(26 + n % 6)
             n++
         }
 

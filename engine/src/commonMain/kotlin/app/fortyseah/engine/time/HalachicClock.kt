@@ -1,14 +1,10 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.hours
@@ -25,8 +21,6 @@ enum class Onah {
 data class HalachicMoment(
     val instant: Instant,
     val place: Place,
-    /** The local clock time at [place]. */
-    val localDateTime: LocalDateTime,
     /** The Hebrew date, which changes at night per [TimeRules.nightBegins]. */
     val hebrewDate: HebrewDate,
     /**
@@ -34,10 +28,8 @@ data class HalachicMoment(
      * engine counts Hebrew days by counting these dates.
      */
     val dayDate: LocalDate,
+    /** Which onah; [HalachicClock.onahWindow] gives when it begins and ends. */
     val onah: Onah,
-    /** When this onah began and ends. */
-    val onahStart: Instant,
-    val onahEnd: Instant,
     /** Between sunset and nightfall, when it is unclear whether it is day or night. */
     val isBeinHashmashos: Boolean,
     /**
@@ -154,60 +146,45 @@ class HalachicClock(
         place: Place,
     ): HalachicMoment {
         val tz = place.timeZone
-        val local = instant.toLocalDateTime(tz)
-        val date = local.date
+        val date = instant.toLocalDateTime(tz).date
         val today = boundaries(date, place)
-        val yesterday = boundaries(date.minus(ONE_DAY), place)
+        val yesterday = boundaries(date.plusDays(-1), place)
 
         val onah: Onah
-        val start: Instant
-        val end: Instant
         val hebrewDayDate: LocalDate
         var approximate = today.isApproximate
         when {
             instant < yesterday.nightStart -> {
                 // After midnight but before a late nightfall: still the previous day's daytime onah.
                 onah = Onah.DAY
-                start = yesterday.sunrise
-                end = yesterday.nightStart
-                hebrewDayDate = date.minus(ONE_DAY)
+                hebrewDayDate = date.plusDays(-1)
                 approximate = approximate || yesterday.isApproximate
             }
 
             instant < today.sunrise -> {
                 onah = Onah.NIGHT
-                start = yesterday.nightStart
-                end = today.sunrise
                 hebrewDayDate = date
                 approximate = approximate || yesterday.isApproximate
             }
 
             instant < today.nightStart -> {
                 onah = Onah.DAY
-                start = today.sunrise
-                end = today.nightStart
                 hebrewDayDate = date
             }
 
             else -> {
-                val tomorrow = boundaries(date.plus(ONE_DAY), place)
                 onah = Onah.NIGHT
-                start = today.nightStart
-                end = tomorrow.sunrise
-                hebrewDayDate = date.plus(ONE_DAY)
-                approximate = approximate || tomorrow.isApproximate
+                hebrewDayDate = date.plusDays(1)
+                approximate = approximate || boundaries(hebrewDayDate, place).isApproximate
             }
         }
         val beinHashmashos = yesterday.isBeinHashmashos(instant) || today.isBeinHashmashos(instant)
         return HalachicMoment(
             instant = instant,
             place = place,
-            localDateTime = local,
             hebrewDate = zmanim.hebrewDate(hebrewDayDate),
             dayDate = hebrewDayDate,
             onah = onah,
-            onahStart = start,
-            onahEnd = end,
             isBeinHashmashos = beinHashmashos,
             isApproximate = approximate,
         )
@@ -228,7 +205,7 @@ class HalachicClock(
         val window =
             when (onah) {
                 Onah.NIGHT -> {
-                    val eve = boundaries(dayDate.minus(ONE_DAY), place)
+                    val eve = boundaries(dayDate.plusDays(-1), place)
                     val dawn = rules.nightOnahEnds == NightOnahEnd.DAWN
                     val end = if (dawn) today.dawn else today.sunrise
                     val approximate = eve.isApproximate || today.isApproximate || (dawn && today.dawnIsApproximate)
@@ -275,8 +252,8 @@ class HalachicClock(
         require(from <= to) { "from must not be after to" }
         val inIsrael = inIsrael(place)
         // Widen by the longest run (three days) so a window that starts or ends outside the range is whole.
-        var date = from.minus(DatePeriod(days = MAX_REST_RUN))
-        val last = to.plus(DatePeriod(days = MAX_REST_RUN))
+        var date = from.plusDays(-MAX_REST_RUN)
+        val last = to.plusDays(MAX_REST_RUN)
         val windows = mutableListOf<RestWindow>()
         var run = mutableListOf<CalendarDay>()
         while (date <= last) {
@@ -287,21 +264,12 @@ class HalachicClock(
                 windows += windowOf(run, place)
                 run = mutableListOf()
             }
-            date = date.plus(ONE_DAY)
+            date = date.plusDays(1)
         }
         if (run.isNotEmpty()) windows += windowOf(run, place)
-        val rangeStart = place.timeZone.startOf(from)
-        val rangeEnd = place.timeZone.startOf(to.plus(ONE_DAY))
+        val rangeStart = from.atStartOfDayIn(place.timeZone)
+        val rangeEnd = to.plusDays(1).atStartOfDayIn(place.timeZone)
         return windows.filter { it.end > rangeStart && it.start < rangeEnd }
-    }
-
-    /** The Shabbos or Yom Tov window that [instant] falls in at [place], or null. */
-    fun restWindowAt(
-        instant: Instant,
-        place: Place,
-    ): RestWindow? {
-        val date = instant.toLocalDateTime(place.timeZone).date
-        return restWindows(date, date, place).firstOrNull { instant in it }
     }
 
     /** Halfway between [sunset] and the next day's sunrise; 72 minutes after sunset if there is no sunrise. */
@@ -310,7 +278,7 @@ class HalachicClock(
         date: LocalDate,
         place: Place,
     ): Instant {
-        val nextSunrise = zmanim.day(date.plus(ONE_DAY), place).sunrise
+        val nextSunrise = zmanim.day(date.plusDays(1), place).sunrise
         return if (nextSunrise != null && nextSunrise > sunset) {
             sunset + (nextSunrise - sunset) / 2
         } else {
@@ -322,7 +290,7 @@ class HalachicClock(
         days: List<CalendarDay>,
         place: Place,
     ): RestWindow {
-        val eve = boundaries(days.first().date.minus(ONE_DAY), place)
+        val eve = boundaries(days.first().date.plusDays(-1), place)
         val lastDay = boundaries(days.last().date, place)
         return RestWindow(
             start = eve.candleLighting,
@@ -333,7 +301,6 @@ class HalachicClock(
     }
 
     private companion object {
-        val ONE_DAY = DatePeriod(days = 1)
         const val MAX_REST_RUN = 3
         val FALLBACK_SUNRISE = LocalTime(6, 0)
         val FALLBACK_SUNSET = LocalTime(18, 0)
@@ -366,8 +333,9 @@ data class DayBoundaries(
     val dawn: Instant = sunrise,
     val dawnIsApproximate: Boolean = false,
 ) {
+    /** Halfway between sunrise and sunset. */
+    val midday: Instant get() = sunrise + (sunset - sunrise) / 2
+
     /** Between sunset and nightfall of this date. */
     fun isBeinHashmashos(instant: Instant): Boolean = instant >= sunset && instant < nightfall
 }
-
-private fun TimeZone.startOf(date: LocalDate): Instant = date.atTime(LocalTime(0, 0)).toInstant(this)

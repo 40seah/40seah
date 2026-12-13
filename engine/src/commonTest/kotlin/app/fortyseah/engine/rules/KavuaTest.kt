@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -113,13 +114,13 @@ class KavuaTest {
     @Test
     fun dilugYomHachodeshStepsTheDateEachMonth() {
         val first = hebrewDay(5, LocalDate(2027, 1, 1))
-        val dates = (0..2).map { monthsLater(first, it).days(it) }
+        val dates = (0..2).map { monthsLater(first, it).plusDays(it) }
         val h = History().apply { sightings("10:00", *dates.map { "$it" }.toTypedArray()) }
         val dilug = h.timeline("$first", "${dates.last()}").suggestion(KavuaKind.DILUG_YOM_HACHODESH)
         assertEquals(5, dilug.value)
         assertEquals(1, dilug.step)
         h.decide(dilug, KavuaChoice.ACCEPTED)
-        val next = monthsLater(dates.last(), 1).days(1) // the 8th of the next month
+        val next = monthsLater(dates.last(), 1).plusDays(1) // the 8th of the next month
         val t = h.timeline("$next", "$next")
         assertEquals(listOf("kavua-dilug-hachodesh"), t.onah("day of $next")!!.kinds())
     }

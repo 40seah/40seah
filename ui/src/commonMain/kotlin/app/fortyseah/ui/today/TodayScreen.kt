@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.model.Action
@@ -78,7 +77,7 @@ fun TodayScreen(
                 verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
             ) {
                 val action = state?.view?.action ?: Action.SIGHTING
-                val label = actionLabel(action)
+                val label = typeName(action.type)
                 RoundButton(
                     action = action,
                     label = label,
@@ -111,14 +110,7 @@ fun TodayScreen(
                         state.view.lines.forEachIndexed { i, line ->
                             Text(
                                 statusText(line, tz),
-                                style =
-                                    if (i ==
-                                        0
-                                    ) {
-                                        MaterialTheme.typography.titleMedium
-                                    } else {
-                                        MaterialTheme.typography.bodySmall
-                                    },
+                                style = MaterialTheme.typography.run { if (i == 0) titleMedium else bodySmall },
                                 color = color(if (i == 0) p.text else p.textMuted),
                                 textAlign = TextAlign.Center,
                             )
@@ -132,18 +124,6 @@ fun TodayScreen(
         }
     }
 }
-
-/** The button's quiet label: the name of the entry it records. */
-@Composable
-fun actionLabel(action: Action): String =
-    typeName(
-        when (action) {
-            Action.SIGHTING -> EntryType.SIGHTING
-            Action.HEFSEK -> EntryType.HEFSEK
-            Action.MIKVAH -> EntryType.MIKVAH
-            Action.SHAILAH -> EntryType.SHAILAH
-        },
-    )
 
 /** "Sighting · 2:14 PM   Undo", for about 10 seconds after an entry saves. */
 @Composable

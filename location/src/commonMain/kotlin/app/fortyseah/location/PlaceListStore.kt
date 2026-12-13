@@ -18,12 +18,8 @@ data class PlaceListPin(
 ) {
     init {
         require(url.startsWith("https://")) { "The city list is only fetched over HTTPS" }
-        require(
-            sha256.length == 64 &&
-                sha256.all {
-                    it in '0'..'9' || it in 'a'..'f'
-                },
-        ) { "SHA-256 must be 64 lowercase hex digits" }
+        val isLowercaseHex = sha256.all { it in '0'..'9' || it in 'a'..'f' }
+        require(sha256.length == 64 && isLowercaseHex) { "SHA-256 must be 64 lowercase hex digits" }
         require(sizeBytes in 1..MAX_BYTES) { "Unexpected city list size: $sizeBytes" }
     }
 
@@ -89,18 +85,12 @@ class PlaceListStore(
         val bytes = downloader.download(pin.url, pin.sizeBytes)
         val index =
             withContext(work) {
-                if (bytes.size.toLong() != pin.sizeBytes) {
-                    throw PlaceListRejected("The city list is ${bytes.size} bytes, expected ${pin.sizeBytes}")
-                }
-                if (!pin.matches(bytes)) throw PlaceListRejected("The city list's SHA-256 does not match the app's")
+                if (!pin.matches(bytes)) throw PlaceListRejected("The city list's size or SHA-256 is not the app's")
                 parse(bytes) ?: throw PlaceListRejected("The city list could not be read")
             }
         files.write(FILE_NAME, bytes)
         return index
     }
-
-    /** The saved city list, downloading it first if there is none. */
-    suspend fun loadOrDownload(): PlaceIndex = load() ?: download()
 
     /** Removes the saved city list. */
     suspend fun clear() = files.delete(FILE_NAME)

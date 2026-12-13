@@ -6,6 +6,7 @@ import app.fortyseah.engine.time.DayOnahStart
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.NightOnahEnd
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,21 +69,21 @@ class OnahRulesTest {
         val clock = HalachicClock()
         // A 30th followed by a month of 29 days.
         var d = LocalDate(2027, 1, 1)
-        while (!(clock.hebrewDate(d).day == 30 && clock.hebrewDate(d.days(30)).day == 1)) d = d.days(1)
+        while (!(clock.hebrewDate(d).day == 30 && clock.hebrewDate(d.plusDays(30)).day == 1)) d = d.plusDays(1)
         val h = History().apply { sighting("${d}T10:00") }
 
         fun hachodesh(rule: MissingMonthDay) =
             h
                 .timeline(
                     "$d",
-                    "${d.days(40)}",
+                    "${d.plusDays(40)}",
                     customVestos { it.copy(yomHachodeshMissingDay = rule, onahBeinonis = false) },
                 ).onahs
                 .filter { "hachodesh-moved" in it.kinds() }
                 .map { it.slot.dayDate }
-        assertEquals(listOf(d.days(30)), hachodesh(MissingMonthDay.FIRST_OF_FOLLOWING_MONTH))
-        assertEquals(listOf(d.days(29)), hachodesh(MissingMonthDay.LAST_OF_MONTH))
-        assertEquals(listOf(d.days(29), d.days(30)), hachodesh(MissingMonthDay.BOTH))
+        assertEquals(listOf(d.plusDays(30)), hachodesh(MissingMonthDay.FIRST_OF_FOLLOWING_MONTH))
+        assertEquals(listOf(d.plusDays(29)), hachodesh(MissingMonthDay.LAST_OF_MONTH))
+        assertEquals(listOf(d.plusDays(29), d.plusDays(30)), hachodesh(MissingMonthDay.BOTH))
         assertEquals(emptyList(), hachodesh(MissingMonthDay.SKIP))
     }
 

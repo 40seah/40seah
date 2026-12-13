@@ -17,31 +17,17 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class LockAndExportTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
-    private val files = mutableListOf<File>()
-    private var now = Instant.parse("2026-12-09T17:00:00Z")
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = now
-        }
+    private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
+    private var now: Instant by clock::time
     private val platform =
         object : Platform {
             override val canPickFiles: Boolean get() = true
         }
 
-    private fun store(): LocalStore {
-        val file = File.createTempFile("fortyseah-test", ".db").also { it.delete() }
-        files += file
-        return LocalStore(openDriver(file.absolutePath), clock)
-    }
+    private fun store(): LocalStore = testStore(clock)
 
     private fun pass(time: Duration) {
         now += time
-    }
-
-    @AfterTest
-    fun cleanUp() {
-        files.forEach { it.delete() }
     }
 
     @Test

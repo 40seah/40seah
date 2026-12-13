@@ -49,13 +49,8 @@ class KosherZmanim(
         inIsrael: Boolean,
     ): Parsha? {
         val reading = JewishCalendar(date, inIsrael).parshah
-        return if (reading ==
-            JewishCalendar.Parsha.NONE
-        ) {
-            null
-        } else {
-            Parsha.entries.firstOrNull { it.name == reading.name }
-        }
+        if (reading == JewishCalendar.Parsha.NONE) return null
+        return Parsha.entries.firstOrNull { it.name == reading.name }
     }
 
     override fun calendarDay(

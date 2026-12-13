@@ -57,8 +57,6 @@
     <string name="entry_type">סוג</string>
     <string name="entry_time">שעה</string>
     <string name="entry_location">מקום</string>
-    <string name="entry_today_at">היום · %1$s</string>
-    <string name="entry_date_at">%1$s · %2$s</string>
     <string name="entry_current_location">המיקום הנוכחי</string>
     <string name="entry_choose_place">בחירת מקום</string>
     <string name="entry_time_note">השעה היא הרגע שבו נלחץ הכפתור.</string>
@@ -265,7 +263,6 @@
     <string name="past_save">שמירה</string>
     <string name="past_needs_place">יש לקבוע קודם מיקום בית, כדי שלתאריכים יהיו שעות.</string>
     <string name="past_count">%1$s נשמרו</string>
-    <string name="past_saved">נשמר</string>
     <string name="settings_auto_save">שמירה אוטומטית</string>
     <string name="auto_save_off">כבוי</string>
     <string name="auto_save_seconds">%1$s שניות</string>
@@ -277,7 +274,6 @@
     <string name="setup_start">התחלה</string>
     <string name="setup_ready">מוכן</string>
     <string name="setup_places_title">מקומות</string>
-    <string name="setup_google_instead">שימוש בחיפוש של %1$s במקום</string>
 
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
@@ -353,7 +349,6 @@
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
     <string name="notif_bedikah_times">שעות</string>
     <string name="notif_allow">אישור התראות</string>
-    <string name="notif_blocked">ההתראות של האפליקציה כבויות בהגדרות הטלפון.</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה אומרת רק "תזכורת".</string>
     <string name="lead_15m">15 דקות</string>
     <string name="lead_30m">30 דקות</string>

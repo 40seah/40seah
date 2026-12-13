@@ -10,10 +10,12 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.RestWindow
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -143,10 +145,10 @@ object Reminders {
     ): List<Reminder> {
         val tz = place.timeZone
         val today = now.toLocalDateTime(tz).date
-        val last = today.plus(DatePeriod(days = days))
-        val until = LocalDateTime(last, LocalTime(0, 0)).toInstant(tz)
+        val last = today.plusDays(days)
+        val until = last.atStartOfDayIn(tz)
         val clock = HalachicClock(settings.time)
-        val timeline = Engine.computeTimeline(entries, settings, place, today.minus(DatePeriod(days = 1)), last)
+        val timeline = Engine.computeTimeline(entries, settings, place, today.plusDays(-1), last)
         val windows = clock.restWindows(today, last, place)
         val status = Engine.status(entries, settings, place, now)
         val out = mutableListOf<Reminder>()
@@ -157,7 +159,7 @@ object Reminders {
             repeat(HEFSEK_DAYS) {
                 val deadline = Engine.hefsekDeadline(settings, place, date)
                 out += Reminder(ReminderKind.HEFSEK, deadline - prefs.hefsekLead, ReminderText.Hefsek(deadline), true)
-                date = date.plus(DatePeriod(days = 1))
+                date = date.plusDays(1)
             }
         }
 

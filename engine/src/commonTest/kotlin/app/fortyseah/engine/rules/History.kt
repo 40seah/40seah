@@ -5,7 +5,7 @@ import app.fortyseah.engine.TestPlaces
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.TimeRules
-import kotlinx.datetime.DatePeriod
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.plus
@@ -26,7 +26,7 @@ class History(
     fun add(
         type: EntryType,
         localDateTime: String,
-        outcome: ShailahOutcome? = null,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
     ): Entry {
         val entry =
@@ -68,10 +68,10 @@ class History(
 
     fun shailah(
         t: String,
-        outcome: ShailahOutcome? = null,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
     ) = add(EntryType.SHAILAH, t, outcome)
 
-    /** A whole cycle: sighting, hefsek on the earliest day at 15:00 (or [hefsekDate]), mikvah on the night after day 7. */
+    /** A whole cycle: sighting, hefsek on the earliest day at 13:00, mikvah on the night after day 7. */
     fun cycle(
         sightingAt: String,
         settings: HalachicSettings = Presets.standardAshkenazi,
@@ -118,8 +118,8 @@ fun monthsLater(
     val day = testClock.hebrewDate(date).day
     var d = date
     repeat(months) {
-        d = d.plus(DatePeriod(days = 29))
-        if (testClock.hebrewDate(d).day != day) d = d.plus(DatePeriod(days = 1))
+        d = d.plusDays(29)
+        if (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
         check(testClock.hebrewDate(d).day == day)
     }
     return d
@@ -131,12 +131,9 @@ fun hebrewDay(
     from: LocalDate,
 ): LocalDate {
     var d = from
-    while (testClock.hebrewDate(d).day != day) d = d.plus(DatePeriod(days = 1))
+    while (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
     return d
 }
-
-/** [date] moved by [days]. */
-fun LocalDate.days(days: Int): LocalDate = plus(DatePeriod(days = days))
 
 /** Custom settings: Standard Ashkenazi with the vestos rules changed by [change]. */
 fun customVestos(change: (VestosRules) -> VestosRules): HalachicSettings =

@@ -10,18 +10,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.NoPlatform
 
 class MainActivity : ComponentActivity() {
+    private val app get() = application as FortySeahApplication
     private lateinit var model: AppModel
     private lateinit var platform: AndroidPlatform
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val app = application as FortySeahApplication
-        model = app.model { AppModel(app.store, it) }
+        model = app.model
         platform = AndroidPlatform(this) { model.currentPlace = it }
-        app.platform = platform
+        model.platform = platform
 
         // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
         // button), a setting card, another city on the Zmanim tab, or a first-run step.
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(overlay) { back.isEnabled = overlay }
             val lockOn = remember(model.revision) { model.appLock() }
             LaunchedEffect(lockOn) { secure(lockOn) }
-            App(model, platform)
+            App(model)
         }
     }
 
@@ -63,13 +64,12 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         model.leaveApp()
         // Entries or settings may have changed: the reminders follow.
-        (application as FortySeahApplication).rebuildReminders()
+        app.rebuildReminders()
         super.onStop()
     }
 
     override fun onDestroy() {
-        val app = application as FortySeahApplication
-        if (app.platform === platform) app.platform = null
+        if (model.platform === platform) model.platform = NoPlatform
         platform.close()
         super.onDestroy()
     }

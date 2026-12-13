@@ -27,12 +27,14 @@ class HalachicClockTest {
         dateTime: String,
     ): Instant = LocalDateTime.parse(dateTime).toInstant(TimeZone.of(place.tzId))
 
+    private fun window(moment: HalachicMoment): OnahWindow = clock.onahWindow(moment.dayDate, moment.onah, moment.place)
+
     @Test
     fun noonIsTheDayOnahOfTheSameHebrewDate() {
         val moment = clock.classify(at(brooklyn, "2026-12-10T12:00"), brooklyn)
         assertEquals(Onah.DAY, moment.onah)
-        assertEquals(clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunrise, moment.onahStart)
-        assertEquals(clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunset, moment.onahEnd)
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunrise, window(moment).start)
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunset, window(moment).end)
         assertEquals(KosherZmanim().hebrewDate(LocalDate(2026, 12, 10)), moment.hebrewDate)
         assertFalse(moment.isBeinHashmashos)
         assertFalse(moment.isApproximate)
@@ -43,7 +45,7 @@ class HalachicClockTest {
         val sunset = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunset
         val justAfter = clock.classify(sunset + 1.minutes, brooklyn)
         assertEquals(Onah.NIGHT, justAfter.onah)
-        assertEquals(sunset, justAfter.onahStart)
+        assertEquals(sunset, window(justAfter).start)
         assertEquals(KosherZmanim().hebrewDate(LocalDate(2026, 12, 11)), justAfter.hebrewDate)
         assertTrue(justAfter.isBeinHashmashos)
 
@@ -60,8 +62,8 @@ class HalachicClockTest {
     fun earlyMorningBelongsToTheNightThatBeganYesterday() {
         val moment = clock.classify(at(brooklyn, "2026-12-10T03:00"), brooklyn)
         assertEquals(Onah.NIGHT, moment.onah)
-        assertEquals(clock.boundaries(LocalDate(2026, 12, 9), brooklyn).sunset, moment.onahStart)
-        assertEquals(clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunrise, moment.onahEnd)
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 9), brooklyn).sunset, window(moment).start)
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunrise, window(moment).end)
         assertEquals(KosherZmanim().hebrewDate(LocalDate(2026, 12, 10)), moment.hebrewDate)
     }
 
@@ -94,8 +96,8 @@ class HalachicClockTest {
                 while (instant < end) {
                     instant += 1.hours
                     val current = clock.classify(instant, place)
-                    if (current.onahStart != previous.onahStart) {
-                        assertEquals(previous.onahEnd, current.onahStart, "gap at $instant in ${place.label}")
+                    if (window(current).start != window(previous).start) {
+                        assertEquals(window(previous).end, window(current).start, "gap at $instant in ${place.label}")
                         assertTrue(
                             current.onah != previous.onah,
                             "onah did not alternate at $instant in ${place.label}",
@@ -107,7 +109,7 @@ class HalachicClockTest {
                         }
                     }
                     assertTrue(
-                        current.onahStart <= instant && instant < current.onahEnd,
+                        window(current).start <= instant && instant < window(current).end,
                         "outside its onah at $instant",
                     )
                     previous = current
@@ -168,8 +170,8 @@ class HalachicClockTest {
         assertEquals(friday.sunset - 18.minutes, shabbos.start)
         assertEquals(saturday.sunset + 72.minutes, shabbos.end)
         assertTrue(at(brooklyn, "2026-12-12T12:00") in shabbos)
-        assertNull(clock.restWindowAt(at(brooklyn, "2026-12-11T12:00"), brooklyn))
-        assertEquals(shabbos, clock.restWindowAt(at(brooklyn, "2026-12-11T23:00"), brooklyn))
+        assertFalse(at(brooklyn, "2026-12-11T12:00") in shabbos)
+        assertTrue(at(brooklyn, "2026-12-11T23:00") in shabbos)
     }
 
     @Test

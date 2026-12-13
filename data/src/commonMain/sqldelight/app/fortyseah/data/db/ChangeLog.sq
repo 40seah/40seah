@@ -17,8 +17,7 @@ INSERT OR IGNORE INTO change_log(table_name, row_id, hlc, device_id, contents) V
 all:
 SELECT * FROM change_log ORDER BY seq;
 
-since:
-SELECT * FROM change_log WHERE seq > ? ORDER BY seq;
+
 
 count:
 SELECT count(*) FROM change_log;

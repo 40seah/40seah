@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.thorough
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -22,14 +23,14 @@ class PropertyTest {
         val end = date.plus(DatePeriod(years = years))
         while (date < end) {
             h.sighting("${date}T${random.nextInt(0, 24).pad()}:${random.nextInt(0, 60).pad()}")
-            val hefsek = date.plus(DatePeriod(days = random.nextInt(4, 8)))
+            val hefsek = date.plusDays(random.nextInt(4, 8))
             h.hefsek("${hefsek}T13:${random.nextInt(0, 60).pad()}")
             when (random.nextInt(10)) {
-                0 -> h.sighting("${hefsek.plus(DatePeriod(days = 3))}T09:00")
-                1 -> h.shailah("${hefsek.plus(DatePeriod(days = 2))}T08:00", ShailahOutcome.entries.random(random))
-                else -> h.mikvah("${hefsek.plus(DatePeriod(days = 7))}T21:30")
+                0 -> h.sighting("${hefsek.plusDays(3)}T09:00")
+                1 -> h.shailah("${hefsek.plusDays(2)}T08:00", ShailahOutcome.entries.random(random))
+                else -> h.mikvah("${hefsek.plusDays(7)}T21:30")
             }
-            date = date.plus(DatePeriod(days = random.nextInt(21, 41)))
+            date = date.plusDays(random.nextInt(21, 41))
         }
         return h
     }

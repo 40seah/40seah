@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -6,6 +8,17 @@ plugins {
 }
 
 kotlin {
+    // The desktop JVM and Android share javax.crypto, so the export cipher is written once, in javaMain.
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("java") {
+                withJvm()
+                withCompilations { it.target.name == "android" }
+            }
+        }
+    }
+
     jvm()
 
     android {

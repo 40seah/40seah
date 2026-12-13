@@ -10,15 +10,6 @@ object EntryChoices {
     val main: List<EntryType> = listOf(EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH, EntryType.SHAILAH)
     val more: List<EntryType> = listOf(EntryType.BEDIKAH, EntryType.PREGNANCY, EntryType.BIRTH, EntryType.MISCARRIAGE)
 
-    /** The type preselected for the button's [action]. A pending shailah opens its answer instead. */
-    fun preselected(action: Action): EntryType =
-        when (action) {
-            Action.SIGHTING -> EntryType.SIGHTING
-            Action.HEFSEK -> EntryType.HEFSEK
-            Action.MIKVAH -> EntryType.MIKVAH
-            Action.SHAILAH -> EntryType.SHAILAH
-        }
-
     /**
      * Places of earlier entries to offer on the location row, newest first and without repeats: two places
      * within about a kilometer with the same label are the same place.

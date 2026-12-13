@@ -4,6 +4,7 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
@@ -92,7 +93,7 @@ internal class TimelineCalculator(
         cycle?.let { cycles += it }
 
         val rangeStart = from.atStartOfDayIn(place.timeZone)
-        val rangeEnd = to.plus(ONE_DAY).atStartOfDayIn(place.timeZone)
+        val rangeEnd = to.plusDays(1).atStartOfDayIn(place.timeZone)
         val kavuahs = findKavuahs()
         val vestos = projectVestos(from, to, kavuahs)
         val waived = flagOnahsOnMikvahNight(vestos)
@@ -143,7 +144,7 @@ internal class TimelineCalculator(
                 val threeMonths =
                     lastMikvahDate
                         ?.takeIf { ves.pregnancyStops == PregnancyStops.AT_THREE_MONTHS }
-                        ?.let { OnahSlot(it.plus(DatePeriod(days = THREE_MONTHS_DAYS)), Onah.NIGHT) }
+                        ?.let { OnahSlot(it.plusDays(THREE_MONTHS_DAYS), Onah.NIGHT) }
                 pause(item, maxOf(item.slot, threeMonths ?: item.slot))
             }
 
@@ -167,7 +168,7 @@ internal class TimelineCalculator(
 
     private fun shailah(item: Item) {
         val e = item.entry
-        when (e.shailahOutcome) {
+        when (e.outcome) {
             ShailahOutcome.PENDING -> {
                 flags += Flag(FlagKind.SHAILAH_PENDING, e.at, e.id)
                 pendingShailahs += e
@@ -246,12 +247,12 @@ internal class TimelineCalculator(
         // A sighting in bein hashmashos counts its days from the later of the two days it could belong to.
         val countFrom =
             if (item.moment.isBeinHashmashos && item.moment.onah == Onah.DAY) {
-                item.slot.dayDate.plus(ONE_DAY)
+                item.slot.dayDate.plusDays(1)
             } else {
                 item.slot.dayDate
             }
         val minimum = if (isRestart) sep.minimumDaysAfterRestart else sep.minimumDaysBeforeHefsek
-        val earliest = countFrom.plus(DatePeriod(days = minimum - 1))
+        val earliest = countFrom.plusDays(minimum - 1)
         cycle =
             Cycle(
                 startEntryId = e.id,
@@ -302,23 +303,23 @@ internal class TimelineCalculator(
                 flags += Flag(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING, e.at, e.id)
             } else {
                 flags += Flag(FlagKind.HEFSEK_AFTER_DEADLINE, e.at, e.id)
-                day = day.plus(ONE_DAY)
+                day = day.plusDays(1)
             }
         }
         if (day < current.earliestHefsekDate) {
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
         }
-        val sevenDays = (1..7).map { day.plus(DatePeriod(days = it)) }
+        val sevenDays = (1..7).map { day.plusDays(it) }
         var night = clock.boundaries(sevenDays.last(), e.place)
         var mikvahNight = night.nightfall
-        val holiday = clock.calendarDay(sevenDays.last().plus(ONE_DAY), e.place)
+        val holiday = clock.calendarDay(sevenDays.last().plusDays(1), e.place)
         val fast = holiday.isYomKippur || holiday.isTishaBav
         val moved = fast && sep.mikvahNightOnFast == MikvahNightOnFast.NEXT_NIGHT
         if (moved) {
             // The night after the fast, with a note on the day.
             flags += Flag(FlagKind.MIKVAH_NIGHT_MOVED, mikvahNight, e.id)
-            night = clock.boundaries(sevenDays.last().plus(ONE_DAY), e.place)
+            night = clock.boundaries(sevenDays.last().plusDays(1), e.place)
             mikvahNight = night.nightfall
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
@@ -383,7 +384,7 @@ internal class TimelineCalculator(
         val day = clock.boundaries(date, at)
         if (sep.hefsekDeadline == HefsekDeadline.SUNSET) return day.sunset
         val today = clock.calendarDay(date, at)
-        val tomorrow = clock.calendarDay(date.plus(ONE_DAY), at)
+        val tomorrow = clock.calendarDay(date.plusDays(1), at)
         return if (tomorrow.isRestDay && !today.isRestDay) day.candleLighting else day.sunset
     }
 
@@ -399,7 +400,7 @@ internal class TimelineCalculator(
     /** Each period's flow, from its first onah through the day of its hefsek (or the earliest hefsek day). */
     private val flows: List<ClosedRange<OnahSlot>> by lazy {
         (cycles + listOfNotNull(cycle)).map { c ->
-            val lastDay = c.sevenDays.firstOrNull()?.plus(DatePeriod(days = -1)) ?: c.earliestHefsekDate
+            val lastDay = c.sevenDays.firstOrNull()?.plusDays(-1) ?: c.earliestHefsekDate
             c.startSlot..OnahSlot(lastDay, Onah.DAY)
         }
     }
@@ -439,8 +440,8 @@ internal class TimelineCalculator(
         kavuahs: KavuaResult,
     ): Map<OnahSlot, MutableList<Reason>> {
         val found = LinkedHashMap<OnahSlot, MutableList<Reason>>()
-        val last = OnahSlot(to.plus(DatePeriod(days = 2)), Onah.DAY)
-        val first = OnahSlot(from.plus(DatePeriod(days = -2)), Onah.NIGHT)
+        val last = OnahSlot(to.plusDays(2), Onah.DAY)
+        val first = OnahSlot(from.plusDays(-2), Onah.NIGHT)
 
         fun open(slot: OnahSlot) = !isPaused(slot) && !isSkipped(slot) && slot in first..last
 
@@ -603,7 +604,7 @@ internal class TimelineCalculator(
     private fun isSkipped(slot: OnahSlot): Boolean {
         val days = ves.skipDaysAfterSighting
         if (days == 0) return false
-        return sources.any { slot > it.slot && slot.dayDate < it.slot.dayDate.plus(DatePeriod(days = days)) }
+        return sources.any { slot > it.slot && slot.dayDate < it.slot.dayDate.plusDays(days) }
     }
 
     /** Whether onah beinonis is set aside for long cycles, from the intervals in days so far. */
@@ -804,7 +805,7 @@ internal class TimelineCalculator(
                         }
                     }
                     k.repeats += slot
-                    if (slot.dayDate > known.dayDate.plus(DatePeriod(days = REPEAT_AHEAD_DAYS))) return
+                    if (slot.dayDate > known.dayDate.plusDays(REPEAT_AHEAD_DAYS)) return
                 }
             }
         }
@@ -826,12 +827,12 @@ internal class TimelineCalculator(
             }
 
             KavuaKind.DAY_OF_WEEK -> {
-                date.plus(DatePeriod(days = 7 * p.value))
+                date.plusDays(7 * p.value)
             }
 
             KavuaKind.DILUG_YOM_HACHODESH -> {
                 val sameDay = nextMonthDate(date, day)
-                val target = sameDay?.plus(DatePeriod(days = p.step))
+                val target = sameDay?.plusDays(p.step)
                 val month = sameDay?.let { clock.hebrewDate(it).month }
                 when {
                     target == null -> null
@@ -1046,7 +1047,7 @@ internal class TimelineCalculator(
     ): LocalDate? {
         if (date == null) return null
         for (back in 29..31) {
-            val candidate = date.plus(DatePeriod(days = -back))
+            val candidate = date.plusDays(-back)
             if (clock.hebrewDate(candidate).day == dayOfMonth && nextMonthDate(candidate, dayOfMonth) == date) {
                 return candidate
             }
@@ -1061,9 +1062,9 @@ internal class TimelineCalculator(
     ): LocalDate? {
         var d = date
         repeat(3) {
-            d = d.plus(DatePeriod(days = 29))
+            d = d.plusDays(29)
             for (step in 0..1) {
-                val candidate = d.plus(DatePeriod(days = step))
+                val candidate = d.plusDays(step)
                 if (clock.hebrewDate(candidate).day == dayOfMonth) return candidate
             }
         }
@@ -1076,8 +1077,8 @@ internal class TimelineCalculator(
      */
     private fun sameDateNextMonth(date: LocalDate): List<Pair<LocalDate, Boolean>> {
         val day = clock.hebrewDate(date).day
-        val d29 = date.plus(DatePeriod(days = 29))
-        val d30 = date.plus(DatePeriod(days = 30))
+        val d29 = date.plusDays(29)
+        val d30 = date.plusDays(30)
         return when {
             clock.hebrewDate(d30).day == day -> {
                 listOf(d30 to false)
@@ -1158,7 +1159,6 @@ internal class TimelineCalculator(
             this is Reason.Kavua
 
     private companion object {
-        val ONE_DAY = DatePeriod(days = 1)
         const val THREE_MONTHS_DAYS = 90
         const val LONG_CYCLE_RUN = 3
         const val MAX_REPEATS = 400

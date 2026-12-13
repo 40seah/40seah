@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.Parsha
+import app.fortyseah.ui.brooklyn
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
@@ -18,7 +19,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class CalendarGridTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
     private val tz = brooklyn.timeZone
     private val settings = Presets.standardAshkenazi
     private val zmanim = KosherZmanim(settings.time)
@@ -37,9 +37,9 @@ class CalendarGridTest {
         )
 
     private fun grid(month: MonthKey): MonthGrid {
-        val range = gridRange(month)
+        val range = gridRange(month.days)
         val timeline = Engine.computeTimeline(entries, settings, brooklyn, range.start, range.endInclusive)
-        return monthGrid(month, timeline, tz, LocalDate(2026, 12, 12), zmanim::hebrewDate)
+        return spanGrid(month.days, false, timeline, tz, LocalDate(2026, 12, 12), zmanim::hebrewDate, { null })
     }
 
     @Test
@@ -140,7 +140,7 @@ class CalendarGridTest {
         // The same cycle, but no mikvah entered: mikvah night was Thursday, Dec 10.
         val noMikvah = entries.filter { it.type != EntryType.MIKVAH }
         val month = MonthKey(2026, 12)
-        val range = gridRange(month)
+        val range = gridRange(month.days)
         val timeline = Engine.computeTimeline(noMikvah, settings, brooklyn, range.start, range.endInclusive)
         val now = Instant.parse("2026-12-12T17:00:00Z")
 
@@ -166,7 +166,7 @@ class CalendarGridTest {
         // A sighting Sunday, Nov 29 and nothing after; now is Tuesday, Dec 1.
         val sighting = entries.take(1)
         val projected = sighting + entry(EntryType.HEFSEK, "2026-12-03T20:00:00Z")
-        val range = gridRange(MonthKey(2026, 12))
+        val range = gridRange(MonthKey(2026, 12).days)
         val actual = Engine.computeTimeline(sighting, settings, brooklyn, range.start, range.endInclusive)
         val projection = Engine.computeTimeline(projected, settings, brooklyn, range.start, range.endInclusive)
         val now = Instant.parse("2026-12-01T17:00:00Z")

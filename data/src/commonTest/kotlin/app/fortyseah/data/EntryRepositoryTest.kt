@@ -95,8 +95,8 @@ class EntryRepositoryTest {
     @Test
     fun shailahStartsPendingAndKeepsItsAnswer() {
         val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, note = "bedikah day 2")
-        assertNull(s.shailahOutcome)
-        assertEquals(ShailahOutcome.PENDING, s.toEngineEntry().shailahOutcome)
+        assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
+        assertNull(s.payload["outcome"])
 
         val answered = entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
         assertEquals(ShailahOutcome.NIDDAH, entries.get(s.id)!!.shailahOutcome)
@@ -106,8 +106,8 @@ class EntryRepositoryTest {
         entries.answerShailah(s.id, ShailahOutcome.CONTINUE)
         assertEquals(ShailahOutcome.CONTINUE, entries.get(s.id)!!.shailahOutcome)
 
-        entries.answerShailah(s.id, null)
-        assertNull(entries.get(s.id)!!.shailahOutcome)
+        entries.answerShailah(s.id, ShailahOutcome.PENDING)
+        assertNull(entries.get(s.id)!!.payload["outcome"])
         assertEquals(4, store.changeLog.size())
     }
 
@@ -122,7 +122,7 @@ class EntryRepositoryTest {
         val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn)
         entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
         val changed = entries.edit(s.id, type = EntryType.SIGHTING)
-        assertNull(changed.shailahOutcome)
+        assertEquals(ShailahOutcome.PENDING, changed.shailahOutcome)
     }
 
     @Test

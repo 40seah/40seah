@@ -21,12 +21,6 @@ enum class SettingScope(
 
     /** Notifications, discreet wording, Shabbos mode, app lock, role: never leave the phone. */
     DEVICE("device"),
-    ;
-
-    companion object {
-        fun of(key: String): SettingScope =
-            entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown scope: $key")
-    }
 }
 
 /**
@@ -85,13 +79,11 @@ class SettingsRepository internal constructor(
      * The halachic settings the engine uses: the stored preset and, for Custom, every stored rule value, with the
      * user's kavua decisions.
      */
-    fun halachic(): HalachicSettings =
-        SettingsCodec
-            .decode(
-                SettingsCodec.names
-                    .mapNotNull { key -> get(key)?.jsonPrimitive?.contentOrNull?.let { key to it } }
-                    .toMap(),
-            ).copy(kavuaDecisions = kavuaDecisions())
+    fun halachic(): HalachicSettings = SettingsCodec.decode(storedRules()).copy(kavuaDecisions = kavuaDecisions())
+
+    /** The stored rule values by key, Custom's included while another preset is chosen. */
+    fun storedRules(): Map<String, String> =
+        SettingsCodec.names.mapNotNull { key -> get(key)?.jsonPrimitive?.contentOrNull?.let { key to it } }.toMap()
 
     /** Saves [settings] as one row per rule, writing only the rows whose value changed. */
     fun saveHalachic(settings: HalachicSettings) {
@@ -189,11 +181,9 @@ class SettingsRepository internal constructor(
         private const val CANCELS_ONAH_BEINONIS = "cancels-onah-beinonis"
 
         /** Halachic rule keys and kavua decisions are shared; every other key stays on the phone. */
-        fun scopeOf(key: String): SettingScope =
-            if (key in SettingsCodec.names || key.startsWith(KAVUA_PREFIX)) {
-                SettingScope.SHARED
-            } else {
-                SettingScope.DEVICE
-            }
+        fun scopeOf(key: String): SettingScope {
+            val shared = key in SettingsCodec.names || key.startsWith(KAVUA_PREFIX)
+            return if (shared) SettingScope.SHARED else SettingScope.DEVICE
+        }
     }
 }

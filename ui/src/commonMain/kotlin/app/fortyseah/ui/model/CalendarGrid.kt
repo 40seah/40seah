@@ -4,6 +4,7 @@ import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Parsha
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -28,7 +29,10 @@ data class MonthKey(
 
     val firstDay: LocalDate get() = LocalDate(year, month, 1)
 
-    val lastDay: LocalDate get() = plus(1).firstDay.minus(DatePeriod(days = 1))
+    val lastDay: LocalDate get() = plus(1).firstDay.plusDays(-1)
+
+    /** Every day of the month. */
+    val days: ClosedRange<LocalDate> get() = firstDay..lastDay
 
     fun plus(months: Int): MonthKey = ofIndex(index + months)
 
@@ -93,10 +97,10 @@ fun hebrewMonthDays(
     date: LocalDate,
     hebrewDate: (LocalDate) -> HebrewDate,
 ): ClosedRange<LocalDate> {
-    val first = date.minus(DatePeriod(days = hebrewDate(date).day - 1))
+    val first = date.plusDays(1 - hebrewDate(date).day)
     // A Hebrew month has 29 or 30 days.
-    val thirtieth = first.plus(DatePeriod(days = 29))
-    val last = if (hebrewDate(thirtieth).day == 1) thirtieth.minus(DatePeriod(days = 1)) else thirtieth
+    val thirtieth = first.plusDays(29)
+    val last = if (hebrewDate(thirtieth).day == 1) thirtieth.plusDays(-1) else thirtieth
     return first..last
 }
 
@@ -108,60 +112,25 @@ fun hebrewMonthAt(
 ): ClosedRange<LocalDate> {
     var days = hebrewMonthDays(today, hebrewDate)
     repeat(kotlin.math.abs(offset)) {
-        val step =
-            if (offset >
-                0
-            ) {
-                days.endInclusive.plus(DatePeriod(days = 1))
-            } else {
-                days.start.minus(DatePeriod(days = 1))
-            }
+        val step = if (offset > 0) days.endInclusive.plusDays(1) else days.start.plusDays(-1)
         days = hebrewMonthDays(step, hebrewDate)
     }
     return days
 }
 
-/** The days to calculate for [month]: whole weeks, Sunday to Shabbos. */
-fun gridRange(
-    month: MonthKey,
-    firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
-): ClosedRange<LocalDate> = gridRange(month.firstDay..month.lastDay, firstDayOfWeek)
-
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
-fun gridRange(
-    days: ClosedRange<LocalDate>,
-    firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
-): ClosedRange<LocalDate> {
-    val first = days.start
-    val back = (first.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber).mod(7)
-    val start = first.minus(DatePeriod(days = back))
-    val last = days.endInclusive
-    val forward = (firstDayOfWeek.isoDayNumber + 6 - last.dayOfWeek.isoDayNumber).mod(7)
-    return start..last.plus(DatePeriod(days = forward))
+fun gridRange(days: ClosedRange<LocalDate>): ClosedRange<LocalDate> {
+    // ISO numbers the days Monday 1 to Sunday 7.
+    val back = days.start.dayOfWeek.isoDayNumber % 7
+    val forward = (6 - days.endInclusive.dayOfWeek.isoDayNumber).mod(7)
+    return days.start.plusDays(-back)..days.endInclusive.plusDays(forward)
 }
 
 /**
- * Builds the month grid for [month] from the engine's [timeline], which must cover [gridRange]. Each period of
+ * The grid for a month whose own days are [days]: a civil month, or with [hebrew] a Hebrew month, which also
+ * carries each Shabbos's [parsha]. [timeline] is the engine's, and must cover [gridRange]. Each period of
  * separation and each onah becomes a shade placed by its actual start and end times in [tz]. With [now], the
  * future is drawn as if the mikvah is on mikvah night (see [dayShades]).
- */
-fun monthGrid(
-    month: MonthKey,
-    timeline: Timeline,
-    tz: TimeZone,
-    today: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewDate,
-    firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
-    now: Instant? = null,
-    projection: Timeline? = null,
-): MonthGrid =
-    spanGrid(month.firstDay..month.lastDay, false, timeline, tz, today, hebrewDate, {
-        null
-    }, firstDayOfWeek, now, projection)
-
-/**
- * The grid for a month whose own days are [days]: a civil month, or with [hebrew] a Hebrew month, which also
- * carries each Shabbos's [parsha]. Shades as in [monthGrid].
  */
 fun spanGrid(
     days: ClosedRange<LocalDate>,
@@ -171,11 +140,10 @@ fun spanGrid(
     today: LocalDate,
     hebrewDate: (LocalDate) -> HebrewDate,
     parsha: (LocalDate) -> Parsha?,
-    firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
     now: Instant? = null,
     projection: Timeline? = null,
 ): MonthGrid {
-    val range = gridRange(days, firstDayOfWeek)
+    val range = gridRange(days)
     val cells = mutableListOf<DayCell>()
     var date = range.start
     while (date <= range.endInclusive) {
@@ -189,7 +157,7 @@ fun spanGrid(
                 hebrewDay = hebrewDate(date).day,
                 parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
             )
-        date = date.plus(DatePeriod(days = 1))
+        date = date.plusDays(1)
     }
     return MonthGrid(
         MonthKey.of(days.start),
@@ -218,7 +186,7 @@ fun dayShades(
     projection: Timeline? = null,
 ): List<Shade> {
     val start = date.atStartOfDayIn(tz)
-    val end = date.plus(DatePeriod(days = 1)).atStartOfDayIn(tz)
+    val end = date.plusDays(1).atStartOfDayIn(tz)
 
     fun spans(
         source: Timeline,
@@ -266,7 +234,7 @@ private fun pendingSpans(
     tz: TimeZone,
 ): List<ClosedFloatingPointRange<Float>> {
     val start = date.atStartOfDayIn(tz)
-    val end = date.plus(DatePeriod(days = 1)).atStartOfDayIn(tz)
+    val end = date.plusDays(1).atStartOfDayIn(tz)
     return timeline.pendingShailahs.mapNotNull { p -> p.until?.let { clip(p.at, it, start, end) } }
 }
 

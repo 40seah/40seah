@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +17,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class TodayViewTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
     private val settings = Presets.standardAshkenazi
 
     // Sunday 2026-11-29, 10 AM in Brooklyn (day onah).

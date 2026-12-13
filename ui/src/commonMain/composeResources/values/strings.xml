@@ -64,8 +64,6 @@
     <string name="entry_type">Type</string>
     <string name="entry_time">Time</string>
     <string name="entry_location">Location</string>
-    <string name="entry_today_at">Today · %1$s</string>
-    <string name="entry_date_at">%1$s · %2$s</string>
     <string name="entry_current_location">Current location</string>
     <string name="entry_choose_place">Choose a place</string>
     <string name="entry_time_note">Time is when you pressed the button.</string>
@@ -276,7 +274,6 @@
     <string name="past_save">Save</string>
     <string name="past_needs_place">Set a home location first, so the dates have times.</string>
     <string name="past_count">%1$s saved</string>
-    <string name="past_saved">Saved</string>
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
@@ -288,7 +285,6 @@
     <string name="setup_start">Start</string>
     <string name="setup_ready">Ready</string>
     <string name="setup_places_title">Places</string>
-    <string name="setup_google_instead">Use %1$s lookup instead</string>
 
     <!-- Rules -->
     <string name="rule_time_nightfall">Nightfall</string>
@@ -364,7 +360,6 @@
     <string name="notif_mikvah_lead">How long before nightfall</string>
     <string name="notif_bedikah_times">Times</string>
     <string name="notif_allow">Allow notifications</string>
-    <string name="notif_blocked">Notifications are off for this app in the phone’s settings.</string>
     <string name="notif_locked">Locked, every notification says only "Reminder".</string>
     <string name="lead_15m">15 minutes</string>
     <string name="lead_30m">30 minutes</string>

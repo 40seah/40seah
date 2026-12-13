@@ -2,6 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Cycle
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Reason
@@ -9,18 +10,22 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** What the round button records next. Its fill color is the entry type's color. */
-enum class Action {
-    SIGHTING,
-    HEFSEK,
-    MIKVAH,
+enum class Action(
+    /** The entry type the button records, preselected on the entry screen. */
+    val type: EntryType,
+) {
+    SIGHTING(EntryType.SIGHTING),
+    HEFSEK(EntryType.HEFSEK),
+    MIKVAH(EntryType.MIKVAH),
 
     /** A shailah is waiting for its answer; the button opens it. */
-    SHAILAH,
+    SHAILAH(EntryType.SHAILAH),
 }
 
 /** Status colors of the ring and the calendar tints. */
@@ -184,26 +189,12 @@ fun todayView(
         PeriodKind.SEVEN_DAYS -> {
             val day = status.sevenDaysDay ?: 1
             ring = Ring.Segments(Tone.SEVEN_DAYS, SEVEN, day.coerceIn(0, SEVEN))
-            val night = cycle?.mikvahNight
-            if (night != null && night.toLocalDateTime(tz).date == today) {
-                lines += StatusLine.MikvahTonight
-                lines += StatusLine.AfterNightfall(night)
-            } else {
-                lines += StatusLine.DayOfSeven(day)
-                night?.let { lines += StatusLine.MikvahNight(it) }
-            }
+            lines += mikvahLines(cycle?.mikvahNight, tz, today, StatusLine.DayOfSeven(day))
         }
 
         PeriodKind.BEFORE_MIKVAH -> {
             ring = Ring.Segments(Tone.SEVEN_DAYS, SEVEN, SEVEN)
-            val night = cycle?.mikvahNight
-            if (night != null && night.toLocalDateTime(tz).date == today) {
-                lines += StatusLine.MikvahTonight
-                lines += StatusLine.AfterNightfall(night)
-            } else {
-                lines += StatusLine.BeforeMikvah
-                night?.let { lines += StatusLine.MikvahNight(it) }
-            }
+            lines += mikvahLines(cycle?.mikvahNight, tz, today, StatusLine.BeforeMikvah)
         }
 
         PeriodKind.PERMITTED -> {
@@ -256,6 +247,19 @@ fun todayView(
     }
     return TodayView(action, ring, lines.take(MAX_LINES))
 }
+
+/** "Mikvah tonight" with its time on the day of mikvah [night]; before that, [otherwise] and when the night is. */
+private fun mikvahLines(
+    night: Instant?,
+    tz: TimeZone,
+    today: LocalDate,
+    otherwise: StatusLine,
+): List<StatusLine> =
+    when {
+        night == null -> listOf(otherwise)
+        night.toLocalDateTime(tz).date == today -> listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night))
+        else -> listOf(otherwise, StatusLine.MikvahNight(night))
+    }
 
 /** Segments in the niddah ring: one per day from the sighting's day to the earliest hefsek day. */
 internal fun hefsekSegments(cycle: Cycle): Int =

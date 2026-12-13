@@ -11,7 +11,7 @@ on the lock screen.
 
 ## Decision
 
-- **Calendar tints come from the engine's timeline**, clipped to each square by actual time (`monthGrid`), so a
+- **Calendar tints come from the engine's timeline**, clipped to each square by actual time (`spanGrid`), so a
   tint starts at the sighting, sunset or nightfall that began it. The day card lists the day's onahs with their
   reasons ("Why"), entries, times and counts; it swipes between days.
 - **One card per setting, each editing one settings row.** Rules are listed by `RuleCards`, one per key of

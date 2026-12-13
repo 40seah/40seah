@@ -3,6 +3,7 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.Onah
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -15,6 +16,9 @@ data class PastPeriod(
 /** The Past periods card: up to [MAX] start dates, newest first. */
 object PastPeriods {
     const val MAX = 6
+
+    /** Half an hour: how far inside the night, or ahead of a deadline, an estimated entry is placed. */
+    val MARGIN: Duration = 30.minutes
 
     /** [list] with [period] added, newest first, without a second period on the same date. */
     fun add(
@@ -31,7 +35,7 @@ object PastPeriods {
         day: DayBoundaries,
     ): Instant =
         when (period.onah) {
-            Onah.DAY -> day.sunrise + (day.sunset - day.sunrise) / 2
-            Onah.NIGHT -> day.nightfall + 30.minutes
+            Onah.DAY -> day.midday
+            Onah.NIGHT -> day.nightfall + MARGIN
         }
 }

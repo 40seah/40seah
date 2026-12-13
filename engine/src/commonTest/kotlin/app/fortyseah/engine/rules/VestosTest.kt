@@ -2,7 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.TestPlaces
 import app.fortyseah.engine.time.HalachicClock
-import kotlinx.datetime.DatePeriod
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
@@ -138,13 +138,13 @@ class VestosTest {
     @Test
     fun yomHachodeshFromThe30thBeforeA29DayMonthIsASetting() {
         var date = LocalDate(2027, 1, 1)
-        while (!(clock.hebrewDate(date).day == 30 && clock.hebrewDate(date.plus(DatePeriod(days = 30))).day != 30)) {
-            date = date.plus(DatePeriod(days = 1))
+        while (!(clock.hebrewDate(date).day == 30 && clock.hebrewDate(date.plusDays(30)).day != 30)) {
+            date = date.plusDays(1)
         }
         val h = History()
         h.sighting("${date}T10:00")
-        val target = date.plus(DatePeriod(days = 30))
-        val t = h.timeline(date.toString(), target.plus(DatePeriod(days = 3)).toString())
+        val target = date.plusDays(30)
+        val t = h.timeline(date.toString(), target.plusDays(3).toString())
         assertEquals(1, clock.hebrewDate(target).day)
         assertTrue("hachodesh-moved" in t.onah("day of $target")!!.kinds())
 
@@ -218,12 +218,12 @@ class VestosTest {
         while (clock.hebrewDate(earlier).day !=
             clock.hebrewDate(mikvahNightDay).day
         ) {
-            earlier = earlier.plus(DatePeriod(days = 1))
+            earlier = earlier.plusDays(1)
         }
         val h = History()
-        h.sighting("${earlier.plus(DatePeriod(days = -1))}T21:00")
-        h.hefsek("${earlier.plus(DatePeriod(days = 4))}T13:00")
-        h.mikvah("${earlier.plus(DatePeriod(days = 11))}T21:00")
+        h.sighting("${earlier.plusDays(-1)}T21:00")
+        h.hefsek("${earlier.plusDays(4)}T13:00")
+        h.mikvah("${earlier.plusDays(11)}T21:00")
         h.sighting("2027-01-03T21:00")
         h.hefsek("2027-01-08T13:00")
         val t = h.timeline("2027-01-01", "2027-01-31")
