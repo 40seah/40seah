@@ -196,13 +196,13 @@ fun SettingsScreen(
         }
         if (platform.backupName != null) {
             // While backup is on and has run, the row says when; otherwise On or Off.
-            val on = remember(revision) { platform.backupOn() }
-            val last = remember(revision) { platform.backupRecord() }?.last
+            val record = remember(revision) { platform.backupRecord() }
+            val last = record?.last
             val value =
                 if (last != null) {
                     stringResource(Res.string.backup_last, shortDateText(last, TimeZone.currentSystemDefault()))
                 } else {
-                    onOff(on)
+                    onOff(record != null)
                 }
             SettingRow(stringResource(Res.string.settings_backup), value) { model.open(Card(CardKind.BACKUP)) }
         }

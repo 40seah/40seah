@@ -85,7 +85,7 @@ Helpers to reach for first:
 | A status's colors (ring, track, status word, glow) and the status a ring shows | `Palette.tone(tone)`, `Ring.tone` | `ui/.../model/Palette.kt`, `ui/.../model/TodayView.kt` |
 | Text sizes: a style from the theme (`displaySmall` is the Today status word's alone), never a font size or an opacity on text | `MaterialTheme.typography`, `Palette.textMuted`, `Palette.textDisabled` | `ui/.../theme/Theme.kt` |
 | A layout of fixed width that large text would overflow | `CapFontScale` | `ui/.../theme/Theme.kt` |
-| A short label in a fixed space that may wrap between words but never inside one | `WholeWords` | `ui/.../theme/WholeWords.kt` |
+| Text in a fixed space that steps down through the theme's sizes to fit: on one line, or wrapping only between words | `OneLine`, `WholeWords` | `ui/.../theme/FitText.kt` |
 | A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
 | An on/off setting kept per phone | `flag`, `setFlag` | `ui/.../AppModel.kt` |
 | The entry type a button action records | `Action.type` | `ui/.../model/TodayView.kt` |

@@ -24,9 +24,13 @@ import kotlin.time.Instant
  * leaves the user's hands. On a new phone, the restored file is replayed into the database.
  */
 class FortySeahBackupAgent : BackupAgent() {
+    /** The last-backup time before this run, put back if the run turns out to be over quota. */
+    private var before: Long? = null
+
     override fun onFullBackup(data: FullBackupDataOutput) {
         val file = backupFile(this)
-        if (!isOn(this) || !allowed(data)) {
+        val to = if (isOn(this)) destination(data) else null
+        if (to == null) {
             file.delete()
             return
         }
@@ -34,11 +38,19 @@ class FortySeahBackupAgent : BackupAgent() {
         withStore { file.writeText(RecordsFile.write(it)) }
         try {
             super.onFullBackup(data)
-            // Only a backup to the user's account counts as "last backed up"; a phone-to-phone transfer does not.
-            if (data.transportFlags and BackupAgent.FLAG_DEVICE_TO_DEVICE_TRANSFER == 0) backedUp(this)
+            // Only a backup to the user's account counts as the last backup; a phone-to-phone transfer does not.
+            if (to == Destination.ACCOUNT) before = ranBackup(this)
         } finally {
             file.delete()
         }
+    }
+
+    override fun onQuotaExceeded(
+        backupDataBytes: Long,
+        quotaBytes: Long,
+    ) {
+        before?.let { restoreLast(this, it) }
+        super.onQuotaExceeded(backupDataBytes, quotaBytes)
     }
 
     override fun onRestoreFinished() {
@@ -50,11 +62,20 @@ class FortySeahBackupAgent : BackupAgent() {
         super.onRestoreFinished()
     }
 
-    private fun allowed(data: FullBackupDataOutput): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+    private enum class Destination { ACCOUNT, PHONE }
+
+    /**
+     * Where this backup goes: the user's account, only when it is end to end encrypted, or another phone over a
+     * cable or phone-to-phone transfer, which never leaves the user's hands. Null for anything else.
+     */
+    private fun destination(data: FullBackupDataOutput): Destination? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
         val flags = data.transportFlags
-        return flags and BackupAgent.FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED != 0 ||
-            flags and BackupAgent.FLAG_DEVICE_TO_DEVICE_TRANSFER != 0
+        return when {
+            flags and BackupAgent.FLAG_DEVICE_TO_DEVICE_TRANSFER != 0 -> Destination.PHONE
+            flags and BackupAgent.FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED != 0 -> Destination.ACCOUNT
+            else -> null
+        }
     }
 
     /** The agent can run without the app's own Application, so it opens the database itself. */
@@ -96,7 +117,8 @@ class FortySeahBackupAgent : BackupAgent() {
             on: Boolean,
         ) {
             val edit = prefs(context).edit().putBoolean(ON, on)
-            if (on && !isOn(context)) edit.putLong(SINCE, System.currentTimeMillis())
+            // Turned on again: the week is counted afresh, and a backup from before it was off is not shown.
+            if (on && !isOn(context)) edit.putLong(SINCE, System.currentTimeMillis()).remove(LAST)
             edit.apply()
             android.app.backup
                 .BackupManager(context)
@@ -104,22 +126,39 @@ class FortySeahBackupAgent : BackupAgent() {
         }
 
         /**
-         * When backup last ran and since when it has been on; null while it is off. Backup turned on before the
-         * date was kept counts as on from the first time this is asked.
+         * When the phone last ran a backup of the app to the user's account, and since when backup has been on; null
+         * while it is off. Android does not tell an app whether the upload that follows succeeded, so this is the
+         * last run, not a receipt. Backup turned on before the date was kept counts as on from the first time this
+         * is asked.
          */
         fun record(context: Context): BackupRecord? {
             if (!isOn(context)) return null
             val prefs = prefs(context)
-            if (!prefs.contains(SINCE)) prefs.edit().putLong(SINCE, System.currentTimeMillis()).apply()
+            val since =
+                prefs.getLong(SINCE, 0L).takeIf { it > 0 }
+                    ?: System.currentTimeMillis().also { prefs.edit().putLong(SINCE, it).apply() }
             return BackupRecord(
                 last = prefs.getLong(LAST, 0L).takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) },
-                since = Instant.fromEpochMilliseconds(prefs.getLong(SINCE, System.currentTimeMillis())),
+                since = Instant.fromEpochMilliseconds(since),
             )
         }
 
-        // commit, not apply: the backup process may end as soon as this returns.
-        private fun backedUp(context: Context) =
-            prefs(context).edit().putLong(LAST, System.currentTimeMillis()).commit()
+        /** Records a backup run now; returns the time it replaces (0 for none). Commits: the process may end soon. */
+        private fun ranBackup(context: Context): Long {
+            val prefs = prefs(context)
+            val before = prefs.getLong(LAST, 0L)
+            prefs.edit().putLong(LAST, System.currentTimeMillis()).commit()
+            return before
+        }
+
+        private fun restoreLast(
+            context: Context,
+            before: Long,
+        ) {
+            val edit = prefs(context).edit()
+            if (before > 0) edit.putLong(LAST, before) else edit.remove(LAST)
+            edit.commit()
+        }
 
         /** The one file a backup carries, in the folder the backup rules include. */
         fun backupFile(context: Context): File = File(File(context.filesDir, "backup"), "records.json")

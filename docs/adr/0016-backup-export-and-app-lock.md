@@ -18,6 +18,11 @@ export file the user keeps, and an opt-in app lock. The spec rules out accounts,
   backup and deletes it after. The backup rules include only that folder, and only when the transport says the
   backup is end-to-end encrypted (Android 9+, with a screen lock) or is a phone-to-phone transfer. Otherwise
   nothing is backed up. After a restore, the file is replayed into the new phone's database.
+- **The Backup card shows the last backup run, and warns after a quiet week.** Android does not tell an app whether
+  the phone's own backup is on, or whether an upload succeeded. The agent keeps, in preferences outside the backup,
+  the time of the last run to the user's account (put back if the run is over quota) and when backup was turned
+  on. The card shows that date, and a note when a week passes with neither, which is the only sign the phone gives
+  that its backup is off.
 - **The export uses the phone's own crypto: AES-256-GCM, with a key from PBKDF2-HMAC-SHA256.** Both are standard
   (NIST SP 800-38D, RFC 8018) and built into Android (`javax.crypto`) and iOS (CryptoKit, CommonCrypto), so the
   app ships no crypto library. The defaults are 600,000 iterations (OWASP's figure), a 16-byte random salt and a
