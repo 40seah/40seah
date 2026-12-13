@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.MonthKey
@@ -28,7 +29,7 @@ import kotlin.time.Instant
  */
 class CalendarCacheTest {
     private val clock = TestClock(Instant.parse("2026-12-13T04:00:00Z"))
-    private val store = testStore(clock)
+    private val store = freshStore(clock)
     private val model = AppModel(store, clock = clock).also { it.currentPlace = brooklyn }
 
     init {

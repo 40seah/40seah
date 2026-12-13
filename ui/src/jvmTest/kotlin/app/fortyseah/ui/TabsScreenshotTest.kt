@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -24,7 +25,7 @@ import kotlin.time.Instant
 class TabsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val clock = TestClock(now)
-    private val store = testStore(clock)
+    private val store = freshStore(clock)
     private val platform = NoPlatform
 
     private fun model(): AppModel {

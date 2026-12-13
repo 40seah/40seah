@@ -4,6 +4,7 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +22,7 @@ class LockAndExportTest {
             override val canPickFiles: Boolean get() = true
         }
 
-    private fun store(): LocalStore = testStore(clock)
+    private fun store(): LocalStore = freshStore(clock)
 
     private fun pass(time: Duration) {
         now += time

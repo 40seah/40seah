@@ -1,12 +1,12 @@
 package app.fortyseah.testing
 
+import app.cash.sqldelight.db.SqlDriver
+import app.fortyseah.data.LocalStore
+import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.place.Place
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
-
-// Test code every module shares. This folder is not a module of its own: each module's tests compile it in (see
-// `commonTest` in each build file), so the fixtures are written once and nothing here ever ships.
 
 /** Places used across the tests. */
 object TestPlaces {
@@ -28,3 +28,10 @@ class TestClock(
         time += by
     }
 }
+
+/** An empty in-memory database with no tables, on each platform. */
+expect fun emptyDriver(): SqlDriver
+
+/** A store on an in-memory database of its own, with the current schema. */
+fun freshStore(clock: Clock = TestClock()): LocalStore =
+    LocalStore(emptyDriver().also { FortyseahDatabase.Schema.create(it) }, clock)

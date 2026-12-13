@@ -14,7 +14,8 @@ Taking that inventory turned up test fixtures written more than once:
 
 - a Brooklyn place, in three modules' tests, at two slightly different coordinates;
 - Jerusalem, in two modules;
-- a hand-moved test clock, in two modules.
+- a hand-moved test clock, in two modules;
+- an empty in-memory store, built two ways in two modules.
 
 ## Decision
 
@@ -29,8 +30,12 @@ Taking that inventory turned up test fixtures written more than once:
   - a fully listed file gains a declaration the list does not name;
   - a selected heading names something its file no longer has;
   - a shared folder gains a file with no heading.
-- **Shared test fixtures** (`TestPlaces`, `TestClock`) live once, in `test-fixtures/kotlin`. Each module's
-  `commonTest` compiles that folder in, with no module or publishing of its own, so nothing in it can ship.
+- **Shared test fixtures** live once, in a `:testkit` module: `TestPlaces`, `TestClock`, `freshStore` and
+  `emptyDriver`. The root build file adds it to every multiplatform module's `commonTest` and to nothing else, so
+  it never ships.
+  - It targets only what runs tests: the JVM and iOS. No module has Android host tests.
+  - Only a module can be shared between modules' tests and also have per-platform code. The empty driver needs
+    that, and IDEs expect it.
 - **DesignRulesTest** no longer has a list of screens still to move: every screen is on the shared pieces.
 
 ## Consequences

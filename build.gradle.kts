@@ -24,12 +24,13 @@ allprojects {
     }
 }
 
-// The fixtures every module's tests share (TestPlaces, TestClock) are written once and compiled into each Kotlin
-// Multiplatform module's tests (ADR 0024).
+// Every Kotlin Multiplatform module's tests use the shared fixtures in :testkit (ADR 0024).
 subprojects {
-    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
-        configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
-            sourceSets.named("commonTest") { kotlin.srcDir(rootProject.file("test-fixtures/kotlin")) }
+    if (path != ":testkit") {
+        pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+            configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+                sourceSets.named("commonTest") { dependencies { implementation(project(":testkit")) } }
+            }
         }
     }
 }

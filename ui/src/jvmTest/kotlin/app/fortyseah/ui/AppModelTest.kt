@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import kotlinx.datetime.LocalDate
@@ -23,7 +24,7 @@ import kotlin.time.Instant
 class AppModelTest {
     // The store's own clock stays put; the model's is moved with `now`.
     private val start = Instant.parse("2026-11-29T15:00:00Z")
-    private val store = testStore(TestClock(start))
+    private val store = freshStore(TestClock(start))
     private val clock = TestClock(start)
     private var now: Instant by clock::time
     private val platform =

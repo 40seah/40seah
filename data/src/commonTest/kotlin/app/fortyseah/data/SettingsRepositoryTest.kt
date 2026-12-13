@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals

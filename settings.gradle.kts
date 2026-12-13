@@ -53,6 +53,7 @@ dependencyResolutionManagement {
 
 include(":engine")
 include(":data")
+include(":testkit")
 include(":location")
 include(":ui")
 include(":androidApp")

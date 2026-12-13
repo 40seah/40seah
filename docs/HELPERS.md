@@ -334,13 +334,17 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 
 Fixtures are synthetic and say so. Never commit a real history.
 
-### `test-fixtures/kotlin/app/fortyseah/testing/Fixtures.kt`
+### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Fixtures.kt`
 
-This file is shared by every module's tests. Each module compiles it into its own `commonTest`.
+The `:testkit` module holds the fixtures every module's tests share. Every multiplatform module's `commonTest`
+depends on it (root `build.gradle.kts`), and nothing else does, so it never ships.
 
 - `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`: places used across the
   tests.
 - `TestClock`: a clock the test moves by hand.
+- `freshStore`: a store on an in-memory database of its own, with the current schema.
+- `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
+  `TestDriver.ios.kt`), for the migration tests.
 
 ### `engine/src/commonTest/kotlin/app/fortyseah/engine/rules/History.kt`
 
@@ -367,12 +371,10 @@ This file is shared by every module's tests. Each module compiles it into its ow
 
 ### `data/src/commonTest/kotlin/app/fortyseah/data/Fixtures.kt`
 
-- `freshStore`, `emptyDriver`: an empty database, on each platform's driver.
 - `at`: an instant from text.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
-- `testStore`: an in-memory database.
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
   a language. Each test starts in English.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.

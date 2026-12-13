@@ -5,6 +5,8 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.emptyDriver
+import app.fortyseah.testing.freshStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
