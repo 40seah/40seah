@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +50,6 @@ import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.day_title
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
-import app.fortyseah.ui.res.record_answer
 import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_night_onah
@@ -210,9 +211,6 @@ internal fun DayCardContent(
                             value = timeText(e.at, e.place.timeZone),
                             onClick = { onOpenEntry(e.id) },
                         )
-                        if (e.type == EntryType.SHAILAH) {
-                            ListRow(stringResource(Res.string.record_answer), onClick = { onOpenShailah(e.id) })
-                        }
                     }
                 }
             }
@@ -255,7 +253,8 @@ private fun OnahRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable { open = !open }
+            .heightIn(min = Sizes.Row)
+            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.why)) { open = !open }
             .padding(horizontal = Space.Large, vertical = Space.Medium),
         verticalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {

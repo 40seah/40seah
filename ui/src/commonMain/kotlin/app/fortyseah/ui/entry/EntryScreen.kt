@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -198,8 +199,10 @@ fun EntryScreen(
                 stringResource(Res.string.entry_type),
                 style = MaterialTheme.typography.labelMedium,
                 color = color(p.textMuted),
+                modifier = Modifier.semantics { heading() },
             )
             FlowRow(
+                Modifier.selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(Space.Small),
                 verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
@@ -217,6 +220,7 @@ fun EntryScreen(
             // What a shailah is about: a second, smaller row inside the Type block, which grows by it.
             if (draft.type == EntryType.SHAILAH) {
                 FlowRow(
+                    Modifier.selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(Space.Small),
                     verticalArrangement = Arrangement.spacedBy(Space.Small),
                 ) {
@@ -225,8 +229,7 @@ fun EntryScreen(
                             kindName(kind),
                             filled = kind == draft.kind,
                             onClick = { actions.pickKind(kind) },
-                            selected =
-                                kind == draft.kind,
+                            selected = kind == draft.kind,
                         )
                     }
                 }
@@ -408,8 +411,9 @@ private fun TypeChip(
             Modifier
                 .heightIn(min = Sizes.Touch)
                 .clip(PillShape)
-                .clickable(role = Role.RadioButton, onClick = onClick)
-                .semantics { this.selected = selected },
+                // More… opens more types rather than being one of them.
+                .clickable(role = if (type == null) Role.Button else Role.RadioButton, onClick = onClick)
+                .then(if (type == null) Modifier else Modifier.semantics { this.selected = selected }),
     ) {
         Row(
             Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Large),

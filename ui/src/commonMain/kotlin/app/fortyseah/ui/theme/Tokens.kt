@@ -23,7 +23,7 @@ object Space {
     /** A page's side margin for text that is not in a card. */
     val Page = 20.dp
 
-    /** Between sections, and a sheet's side margin. */
+    /** Between sections. */
     val Section = 24.dp
 
     /** At the foot of a scrolling page, so the last card does not sit on the edge. */

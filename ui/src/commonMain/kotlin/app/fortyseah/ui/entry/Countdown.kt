@@ -81,7 +81,6 @@ internal fun CountdownArea(
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
             color = color(p.textMuted),
             textAlign = TextAlign.Center,
-            minLines = 1,
         )
         val seconds = autoSave.secondsShown
         val label =
