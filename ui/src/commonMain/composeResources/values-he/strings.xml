@@ -113,6 +113,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %3$s ב%2$s</string>
+    <string name="date_time">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">
         <item>ניסן</item>
@@ -414,6 +415,9 @@
     <string name="settings_backup">גיבוי</string>
     <string name="backup_explain">פעם ביום הרישומים והמנהג נשמרים בחשבון Google שלך, מוצפנים מקצה לקצה בנעילת המסך של הטלפון. טלפון שלא יכול להצפין את הגיבוי לא מגובה. ההתראות, הנעילה ושאר ההגדרות של הטלפון הזה לעולם לא נכללים. בטלפון חדש הם חוזרים כשהאפליקציה משוחזרת.</string>
     <string name="backup_on">גיבוי ב־%1$s</string>
+    <string name="backup_last">גיבוי אחרון: %1$s</string>
+    <string name="backup_not_yet">עדיין לא גובה. הגיבוי הראשון רץ בלילה, כשהטלפון בטעינה ומחובר ל־Wi-Fi.</string>
+    <string name="backup_overdue">לא היה גיבוי יותר משבוע. כדאי לבדוק שהגיבוי פועל בהגדרות הטלפון, תחת Google › גיבוי.</string>
     <string name="settings_export">ייצוא</string>
     <string name="export_explain">שומר את כל מה שרשמת, ואת המנהג שלך, כקובץ נעול בסיסמה שתבחרי. אפשר להשתמש בו כדי לעבור לטלפון חדש או לשמור עותק משלך. בלי הסיסמה אף אחד לא יכול לפתוח את הקובץ, גם לא את.</string>
     <string name="export_passphrase">סיסמה</string>

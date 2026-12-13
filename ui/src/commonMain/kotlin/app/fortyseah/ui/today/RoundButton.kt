@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +38,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 
 /**
@@ -92,12 +92,15 @@ fun RoundButton(
                 .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
-            Text(
+            val small = diameter < 120.dp
+            WholeWords(
                 label,
+                style =
+                    with(
+                        MaterialTheme.typography,
+                    ) { if (small) labelMedium else titleLarge }.copy(letterSpacing = 1.sp),
                 color = color(p.onFill(action)),
-                style = with(MaterialTheme.typography) { if (diameter < 120.dp) labelMedium else titleLarge },
-                letterSpacing = 1.sp,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = if (small) 6.dp else 16.dp),
             )
         }
     }

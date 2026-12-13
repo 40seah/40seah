@@ -10,7 +10,9 @@ import android.os.ParcelFileDescriptor
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.openDriver
+import app.fortyseah.ui.model.BackupRecord
 import java.io.File
+import kotlin.time.Instant
 
 /**
  * Android Auto Backup, opt-in, and only end to end encrypted. A backup carries one file: the change log (every
@@ -30,8 +32,13 @@ class FortySeahBackupAgent : BackupAgent() {
         }
         file.parentFile?.mkdirs()
         withStore { file.writeText(RecordsFile.write(it)) }
-        super.onFullBackup(data)
-        file.delete()
+        try {
+            super.onFullBackup(data)
+            // Only a backup to the user's account counts as "last backed up"; a phone-to-phone transfer does not.
+            if (data.transportFlags and BackupAgent.FLAG_DEVICE_TO_DEVICE_TRANSFER == 0) backedUp(this)
+        } finally {
+            file.delete()
+        }
     }
 
     override fun onRestoreFinished() {
@@ -76,24 +83,43 @@ class FortySeahBackupAgent : BackupAgent() {
     companion object {
         private const val PREFS = "backup"
         private const val ON = "on"
+        private const val SINCE = "since"
+        private const val LAST = "last"
+
+        private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         /** The user's choice on the Backup card. Off until they turn it on. */
-        fun isOn(context: Context): Boolean =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ON, false)
+        fun isOn(context: Context): Boolean = prefs(context).getBoolean(ON, false)
 
         fun setOn(
             context: Context,
             on: Boolean,
         ) {
-            context
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(ON, on)
-                .apply()
+            val edit = prefs(context).edit().putBoolean(ON, on)
+            if (on && !isOn(context)) edit.putLong(SINCE, System.currentTimeMillis())
+            edit.apply()
             android.app.backup
                 .BackupManager(context)
                 .dataChanged()
         }
+
+        /**
+         * When backup last ran and since when it has been on; null while it is off. Backup turned on before the
+         * date was kept counts as on from the first time this is asked.
+         */
+        fun record(context: Context): BackupRecord? {
+            if (!isOn(context)) return null
+            val prefs = prefs(context)
+            if (!prefs.contains(SINCE)) prefs.edit().putLong(SINCE, System.currentTimeMillis()).apply()
+            return BackupRecord(
+                last = prefs.getLong(LAST, 0L).takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) },
+                since = Instant.fromEpochMilliseconds(prefs.getLong(SINCE, System.currentTimeMillis())),
+            )
+        }
+
+        // commit, not apply: the backup process may end as soon as this returns.
+        private fun backedUp(context: Context) =
+            prefs(context).edit().putLong(LAST, System.currentTimeMillis()).commit()
 
         /** The one file a backup carries, in the folder the backup rules include. */
         fun backupFile(context: Context): File = File(File(context.filesDir, "backup"), "records.json")

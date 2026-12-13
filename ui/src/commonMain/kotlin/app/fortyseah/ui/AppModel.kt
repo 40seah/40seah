@@ -40,6 +40,7 @@ import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
@@ -141,6 +142,9 @@ interface Platform {
     fun backupOn(): Boolean = false
 
     fun setBackupOn(on: Boolean) {}
+
+    /** When backup last ran and since when it has been on; null while it is off. */
+    fun backupRecord(): BackupRecord? = null
 
     /** Whether the phone can save a file where the user picks and open one they pick. */
     val canPickFiles: Boolean get() = false

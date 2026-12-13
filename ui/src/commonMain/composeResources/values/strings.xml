@@ -121,6 +121,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %2$s %3$s</string>
+    <string name="date_time">%1$s, %2$s</string>
     <string name="adar_one">Adar I</string>
     <string-array name="hebrew_months">
         <item>Nisan</item>
@@ -424,6 +425,9 @@
     <string name="settings_backup">Backup</string>
     <string name="backup_explain">Once a day, your entries and custom go to your Google account, end-to-end encrypted with your phone’s screen lock. Phones that cannot encrypt their backup are not backed up. Notifications, app lock and other settings of this phone are never included. On a new phone, they come back when the app is restored.</string>
     <string name="backup_on">Back up with %1$s</string>
+    <string name="backup_last">Last backed up: %1$s</string>
+    <string name="backup_not_yet">Not backed up yet. The first backup runs overnight while the phone is charging on Wi-Fi.</string>
+    <string name="backup_overdue">Nothing has been backed up for over a week. Check that backup is on in the phone’s settings, under Google › Backup.</string>
     <string name="settings_export">Export</string>
     <string name="export_explain">Saves everything you entered, and your custom, as a file locked with a passphrase you choose. Use it to move to a new phone or to keep your own copy. Without the passphrase, no one can open the file, not even you.</string>
     <string name="export_passphrase">Passphrase</string>

@@ -21,6 +21,7 @@ import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.date_short
+import app.fortyseah.ui.res.date_time
 import app.fortyseah.ui.res.hebrew_date
 import app.fortyseah.ui.res.hebrew_months
 import app.fortyseah.ui.res.hebrew_numerals
@@ -139,6 +140,13 @@ fun shortDateText(
     instant: Instant,
     tz: TimeZone,
 ): String = shortDateText(instant.toLocalDateTime(tz).date)
+
+/** A short civil date and a time of [instant] in [tz]: "Sat, Dec 12, 3:10 AM". */
+@Composable
+fun dateTimeText(
+    instant: Instant,
+    tz: TimeZone,
+): String = stringResource(Res.string.date_time, shortDateText(instant, tz), timeText(instant, tz))
 
 /** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
 @Composable

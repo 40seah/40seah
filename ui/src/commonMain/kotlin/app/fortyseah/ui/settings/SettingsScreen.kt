@@ -44,6 +44,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.backup_last
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
@@ -107,9 +108,11 @@ import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.text.kavuaText
+import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -192,9 +195,16 @@ fun SettingsScreen(
             model.open(Card(CardKind.APP_LOCK))
         }
         if (platform.backupName != null) {
-            SettingRow(stringResource(Res.string.settings_backup), onOff(remember(revision) { platform.backupOn() })) {
-                model.open(Card(CardKind.BACKUP))
-            }
+            // While backup is on and has run, the row says when; otherwise On or Off.
+            val on = remember(revision) { platform.backupOn() }
+            val last = remember(revision) { platform.backupRecord() }?.last
+            val value =
+                if (last != null) {
+                    stringResource(Res.string.backup_last, shortDateText(last, TimeZone.currentSystemDefault()))
+                } else {
+                    onOff(on)
+                }
+            SettingRow(stringResource(Res.string.settings_backup), value) { model.open(Card(CardKind.BACKUP)) }
         }
         if (model.canExport()) {
             SettingRow(stringResource(Res.string.settings_export), "") { model.open(Card(CardKind.EXPORT)) }
