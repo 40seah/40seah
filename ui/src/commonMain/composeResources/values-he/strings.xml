@@ -619,4 +619,14 @@
     <string name="bedikos_on_today">סימון בדיקות במסך היום</string>
     <string name="bedikos_explain">רישום אישי: סימון בדיקות אינו משנה את הלוח, מלבד הבדיקה אחרי העונה, שנדרשת לפני ההיתר. שעות התזכורת נמצאות תחת התראות.</string>
     <string name="rule_separation_minimum_days_after_shailah">הפסק טהרה המוקדם ביותר אחרי שאלה בימי היתר שנפסקה טמאה</string>
+    <string name="rule_vestos_bedikah_on_irregular">בדיקה אחרי וסת שאינו קבוע (הפלגה, יום החודש)</string>
+    <string name="rule_vestos_bedikah_on_day_31">בדיקה גם אחרי יום ל״א</string>
+    <string name="option_none">אין</string>
+    <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
+    <string name="option_prepare_before">נשאר; להכין לפני הדלקת נרות</string>
+    <string name="rule_separation_separated_while_shailah_pending">אסורה כל זמן ששאלה ממתינה לתשובה</string>
+    <string name="rule_separation_warn_missing_bedikah">התראה כשאין בדיקה ביום הראשון או ביום השביעי</string>
+    <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
+    <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
+    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · לשאול רב</string>
 </resources>

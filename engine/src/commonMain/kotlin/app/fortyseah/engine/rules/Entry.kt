@@ -61,9 +61,8 @@ data class Entry(
 
 /** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */
 val Entry.isBedikah: Boolean
-    get() =
-        when {
-            deleted -> false
-            type == EntryType.BEDIKAH -> true
-            else -> type == EntryType.SHAILAH && aboutBedikah && outcome == ShailahOutcome.CONTINUE
-        }
+    get() = (!deleted && type == EntryType.BEDIKAH) || asksAboutBedikah(ShailahOutcome.CONTINUE)
+
+/** A shailah about a bedikah with the answer [outcome] (pending, until the rav answers). */
+fun Entry.asksAboutBedikah(outcome: ShailahOutcome): Boolean =
+    !deleted && type == EntryType.SHAILAH && aboutBedikah && this.outcome == outcome

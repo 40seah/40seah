@@ -50,6 +50,13 @@ class SettingsTest {
         val sep = Presets.standardAshkenazi.separation
         assertEquals(MikvahNightOnFast.NEXT_NIGHT, sep.mikvahNightOnFast)
         assertEquals(sep.minimumDaysBeforeHefsek, sep.minimumDaysAfterShailah)
+        // Changed on purpose on 13 December 2026 to follow the Code of Jewish Family Purity: no bedikah after day 31,
+        // a reminder after an irregular vest, prepare before a mikvah night after Shabbos or Yom Tov, separated while
+        // a shailah waits, and a warning for day 1 or day 7 with no bedikah.
+        assertFalse(v.bedikahOnDay31)
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, v.bedikahOnIrregular)
+        assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, sep.mikvahNightAfterRestDay)
+        assertTrue(sep.separatedWhileShailahPending && sep.warnMissingBedikah)
     }
 
     @Test

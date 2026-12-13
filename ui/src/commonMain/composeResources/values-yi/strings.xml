@@ -617,4 +617,14 @@
     <string name="bedikos_on_today">אפצייכענען אויף היינט</string>
     <string name="bedikos_explain">א פערזענליכער רעקארד: אפצייכענען טוישט נישט דעם קאלענדאר, אחוץ די בדיקה נאך דער עונה, וואס מען דארף פאר מען איז ווידער מותר. די צייטן פון דערמאנונגען זענען אונטער מעלדונגען.</string>
     <string name="rule_separation_minimum_days_after_shailah">דער פריסטער הפסק נאך א שאלה ביי מותר וואס מ׳האט געפסקנט נדה</string>
+    <string name="rule_vestos_bedikah_on_irregular">בדיקה נאך א וסת וואס איז נישט קבוע (הפלגה, יום החודש)</string>
+    <string name="rule_vestos_bedikah_on_day_31">בדיקה אויך נאך טאג ל״א</string>
+    <string name="option_none">קיינע</string>
+    <string name="rule_separation_mikvah_night_after_rest_day">טבילה־נאכט מוצאי שבת אדער יום טוב</string>
+    <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
+    <string name="rule_separation_separated_while_shailah_pending">אסור ביז מ׳באקומט אן ענטפער אויף א שאלה</string>
+    <string name="rule_separation_warn_missing_bedikah">ווארענען ווען ס׳איז נישטא קיין בדיקה דעם ערשטן אדער זיבעטן טאג</string>
+    <string name="status_prepare_after_shabbos">טבילה נאכט איז מוצאי שבת: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
+    <string name="status_prepare_after_yomtov">טבילה נאכט איז מוצאי יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
+    <string name="status_bedikah_missing">קיין בדיקה פארשריבן טאג %1$s פון 7 · פרעגט א רב</string>
 </resources>

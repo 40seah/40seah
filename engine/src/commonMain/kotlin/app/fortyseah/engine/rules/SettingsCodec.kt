@@ -217,6 +217,15 @@ object SettingsCodec {
             sep.choice<MikvahNightOnFast>("mikvah-night-on-fast", {
                 it.mikvahNightOnFast
             }, { r, v -> r.copy(mikvahNightOnFast = v) }),
+            sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
+                it.mikvahNightAfterRestDay
+            }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
+            sep.toggle("separated-while-shailah-pending", {
+                it.separatedWhileShailahPending
+            }, { r, v -> r.copy(separatedWhileShailahPending = v) }),
+            sep.toggle("warn-missing-bedikah", {
+                it.warnMissingBedikah
+            }, { r, v -> r.copy(warnMissingBedikah = v) }),
             sep.number("missing-entries-after-days", SeparationRules.MISSING_ENTRIES_DAYS, {
                 it.missingEntriesAfterDays
             }, { r, v -> r.copy(missingEntriesAfterDays = v) }),
@@ -303,6 +312,10 @@ object SettingsCodec {
                 it.skipDaysAfterSighting
             }, { r, v -> r.copy(skipDaysAfterSighting = v) }),
             ves.choice<BedikahOnOnah>("bedikah-on-onah", { it.bedikahOnOnah }, { r, v -> r.copy(bedikahOnOnah = v) }),
+            ves.choice<BedikahOnOnah>("bedikah-on-irregular", {
+                it.bedikahOnIrregular
+            }, { r, v -> r.copy(bedikahOnIrregular = v) }),
+            ves.toggle("bedikah-on-day-31", { it.bedikahOnDay31 }, { r, v -> r.copy(bedikahOnDay31 = v) }),
             ves.choice<PregnancyStops>(
                 "pregnancy-stops",
                 { it.pregnancyStops },

@@ -4,6 +4,7 @@ import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /**
@@ -160,6 +161,15 @@ data class VesesOnah(
      */
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
+
+    /**
+     * Whether its bedikah is still awaited at [now], once the onah is over: a required one until it is recorded, any
+     * reminder-only one for a day, after which the vest lapses with nothing felt (Code of Jewish Family Purity,
+     * p. 69).
+     */
+    fun awaitsBedikah(now: Instant): Boolean =
+        bedikah != null && bedikahAt == null && end <= now &&
+            (bedikah == BedikahOnOnah.REQUIRED || now < end + 1.days)
 }
 
 /** One period of separation, from its first sighting to the mikvah. */
@@ -191,13 +201,15 @@ data class Cycle(
 )
 
 /**
- * Mikvah night falls on Shabbos or Yom Tov, and stays there. She prepares on [date], the last weekday before it,
- * before candle lighting.
+ * Mikvah night falls on Shabbos or Yom Tov, or the night after one, and stays there. She prepares on [date], the
+ * last weekday before it, before candle lighting.
  */
 data class MikvahPreparation(
     val date: LocalDate,
-    /** It falls on Yom Tov rather than Shabbos alone. */
+    /** It falls on Yom Tov, or after one, rather than Shabbos alone. */
     val yomTov: Boolean,
+    /** It is the night after Shabbos or Yom Tov. */
+    val after: Boolean = false,
 )
 
 /** Something the engine does not decide, shown to the user as a question for a rav or a note. */
@@ -297,4 +309,6 @@ data class PendingShailah(
     val entryId: String,
     val at: Instant,
     val until: Instant?,
+    /** She is separated while it waits ([SeparationRules.separatedWhileShailahPending]). */
+    val separates: Boolean,
 )

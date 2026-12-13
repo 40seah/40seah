@@ -290,10 +290,21 @@ private fun StatusWord(view: TodayView?) {
             if (permitted) LineIconView(LineIcon.CHECK, ink, size = Sizes.StatusMark)
             Text(
                 when (tone) {
-                    null -> ""
-                    Tone.PERMITTED -> stringResource(Res.string.status_permitted)
-                    Tone.PENDING -> stringResource(Res.string.status_pending)
-                    Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.ONAH -> stringResource(Res.string.status_separated)
+                    null -> {
+                        ""
+                    }
+
+                    Tone.PERMITTED -> {
+                        stringResource(Res.string.status_permitted)
+                    }
+
+                    Tone.PENDING -> {
+                        stringResource(Res.string.status_pending)
+                    }
+
+                    Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.ONAH, Tone.SHAILAH_HELD -> {
+                        stringResource(Res.string.status_separated)
+                    }
                 },
                 style = MaterialTheme.typography.displaySmall,
                 color = ink,

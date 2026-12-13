@@ -261,7 +261,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 
 - `Action`, `type`: the button's actions, each with the entry type it records.
-- `preparationOn`: the line to prepare on a day for a mikvah night on Shabbos or Yom Tov.
+- `preparationOn`: the line to prepare on a day for a mikvah night on Shabbos or Yom Tov, or the night after one.
 - `Ring`, `tone`: the status a ring shows. `Tone.PENDING` is the neutral tone of a shailah asked while permitted.
 - `day`: the day a status line names, for opening it in the calendar.
 
@@ -337,6 +337,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
 
 - `isBedikah`: a bedikah, or a shailah about one answered OK; both check a bedikah off, in the engine and on screen.
+- `asksAboutBedikah`: a shailah about a bedikah with a given answer; pending, it holds that bedikah's tick and
+  counts as asked for the missing-bedikah warning.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 

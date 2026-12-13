@@ -1,11 +1,10 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
-import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.Cycle
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -69,7 +68,7 @@ fun bedikahTicks(
     slots.map { slot ->
         val mine = entries.filter { it.bedikahSlot == slot }
         mine.firstOrNull { it.checksOff }?.let { BedikahTick(slot, TickState.DONE, it) }
-            ?: mine.firstOrNull { it.asksAboutBedikah(ShailahOutcome.PENDING) }?.let {
+            ?: mine.firstOrNull { it.asksAboutBedikah }?.let {
                 BedikahTick(slot, TickState.QUESTION, it)
             }
             ?: BedikahTick(slot, TickState.OPEN)
@@ -78,7 +77,7 @@ fun bedikahTicks(
 /** The day's bedikos that are checked off or asked about, with their civil dates: they need no reminder. */
 fun handledBedikos(entries: List<StoredEntry>): Set<Pair<LocalDate, BedikahSlot>> =
     entries
-        .filter { it.checksOff || it.asksAboutBedikah(ShailahOutcome.PENDING) }
+        .filter { it.checksOff || it.asksAboutBedikah }
         .mapNotNull { e -> e.bedikahSlot?.let { e.date to it } }
         .toSet()
 
@@ -89,5 +88,6 @@ fun List<StoredEntry>.on(date: LocalDate): List<StoredEntry> = filter { it.date 
 private val StoredEntry.checksOff: Boolean
     get() = toEngineEntry().isBedikah
 
-private fun StoredEntry.asksAboutBedikah(outcome: ShailahOutcome): Boolean =
-    type == EntryType.SHAILAH && shailahKind == ShailahKind.BEDIKAH && shailahOutcome == outcome
+/** A shailah about a bedikah still waiting for its answer, as the engine reads it. */
+private val StoredEntry.asksAboutBedikah: Boolean
+    get() = toEngineEntry().asksAboutBedikah(ShailahOutcome.PENDING)

@@ -104,7 +104,7 @@ sealed interface ReminderText {
         val state: RestState,
         /** A hefsek is due before candle lighting. */
         val hefsekDue: Boolean,
-        /** Mikvah night falls inside it, then: she prepares before candle lighting. */
+        /** Mikvah night falls inside it or right after it, then: she prepares before candle lighting. */
         val mikvahNight: Instant? = null,
     ) : ReminderText
 }
@@ -274,7 +274,10 @@ object Reminders {
                             mikvahNight =
                                 timeline.cycles
                                     .filter { !it.endedBySighting && it.mikvahAt == null }
-                                    .firstNotNullOfOrNull { c -> c.mikvahNight?.takeIf { it in window } },
+                                    .firstOrNull { c ->
+                                        c.mikvahNight?.let { it in window } == true ||
+                                            c.preparationOn(window.start.toLocalDateTime(tz).date) != null
+                                    }?.mikvahNight,
                         ),
                     )
             }
@@ -287,7 +290,7 @@ object Reminders {
             .take(MAX_REMINDERS)
     }
 
-    /** Separated (any period but permitted, or an onah) for none, all or part of [window]. */
+    /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */
     fun restState(
         timeline: Timeline,
         window: RestWindow,
@@ -297,7 +300,8 @@ object Reminders {
                 timeline.periods
                     .filter { it.kind != PeriodKind.PERMITTED }
                     .map { it.start to (it.end ?: window.end) } +
-                    timeline.onahs.map { it.start to (it.heldUntil ?: window.end) }
+                    timeline.onahs.map { it.start to (it.heldUntil ?: window.end) } +
+                    timeline.pendingShailahs.filter { it.separates }.map { it.at to (it.until ?: window.end) }
             ).mapNotNull { (s, e) ->
                 val from = maxOf(s, window.start)
                 val to = minOf(e, window.end)

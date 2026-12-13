@@ -10,9 +10,11 @@ import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 /** The onah settings from the rabbinic review research: each changes one thing, and only when set. */
@@ -160,6 +162,38 @@ class OnahRulesTest {
         assertEquals(BedikahOnOnah.REMINDER_ONLY, h.status("2027-02-01T20:00", reminder).bedikahNeeded?.bedikah)
         h.add(EntryType.BEDIKAH, "2027-02-01T21:30")
         assertNull(h.status("2027-02-02T08:00").bedikahNeeded)
+    }
+
+    @Test
+    fun day31AsksForNoBedikahUnlessSet() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        // Day 31 is 2 February: after day 30 alone (Code of Jewish Family Purity, pp. 68 to 69).
+        val day31 = h.timeline("2027-01-30", "2027-02-04").onah("day of 2027-02-02")
+        assertNull(day31?.bedikah)
+        val set = customVestos { it.copy(bedikahOnDay31 = true) }
+        val asked = h.timeline("2027-01-30", "2027-02-04", set).onah("day of 2027-02-02")
+        assertEquals(BedikahOnOnah.REQUIRED, asked?.bedikah)
+    }
+
+    @Test
+    fun anIrregularVestAsksForABedikahReminderForADay() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        // Yom hachodesh, the same Hebrew date a month later, alone: onah beinonis is off.
+        val alone = customVestos { it.copy(onahBeinonis = false) }
+        val onah = h.timeline("2027-01-25", "2027-02-10", alone).onahs.single { "hachodesh" in it.kinds() }
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
+        assertTrue(onah.awaitsBedikah(onah.end))
+        // With nothing felt the vest lapses: the reminder is gone a day later.
+        assertFalse(onah.awaitsBedikah(onah.end + 1.days))
+        val none = customVestos { it.copy(onahBeinonis = false, bedikahOnIrregular = BedikahOnOnah.NONE) }
+        val off = h.timeline("2027-01-25", "2027-02-10", none).onahs
+        assertNull(off.single { "hachodesh" in it.kinds() }.bedikah)
     }
 
     @Test

@@ -110,6 +110,23 @@ class RemindersTest {
     }
 
     @Test
+    fun aMikvahNightAfterShabbosIsNamedInTheNotificationBefore() {
+        // Hefsek on Shabbos Dec 5: the seven days end on Shabbos Dec 12, so mikvah night is Motzei Shabbos.
+        val shabbosHefsek = Entry("h", EntryType.HEFSEK, Instant.parse("2026-12-05T19:00:00Z"), brooklyn)
+        val list = schedule(listOf(sighting, shabbosHefsek), "2026-12-10T15:00:00Z")
+        val status = list.first { it.kind == ReminderKind.REST_STATUS }.text as ReminderText.RestStatus
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 12), brooklyn).nightfall, status.mikvahNight)
+    }
+
+    @Test
+    fun aShailahWhilePermittedKeepsShabbosSeparated() {
+        val shailah = Entry("q", EntryType.SHAILAH, Instant.parse("2026-12-15T15:00:00Z"), brooklyn)
+        val list = schedule(listOf(sighting, hefsek, mikvah, shailah), "2026-12-16T15:00:00Z")
+        val status = list.first { it.kind == ReminderKind.REST_STATUS }.text as ReminderText.RestStatus
+        assertEquals(RestState.AllSeparated, status.state)
+    }
+
+    @Test
     fun aBedikahIsDueAsTheOnahEnds() {
         val entries = listOf(sighting, hefsek, mikvah)
         val now = Instant.parse("2026-12-24T15:00:00Z")

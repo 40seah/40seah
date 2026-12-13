@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
@@ -105,7 +106,10 @@ internal class TimelineCalculator(
             cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(i) > rangeStart },
             flags = flags.filter { it.at >= rangeStart && it.at < rangeEnd }.sortedBy { it.at },
             vestosPausedFrom = pausedFromInstant,
-            pendingShailahs = pendingShailahs.map { PendingShailah(it.id, it.at, pendingUntil(it)) },
+            pendingShailahs =
+                pendingShailahs.map {
+                    PendingShailah(it.id, it.at, pendingUntil(it), separates = sep.separatedWhileShailahPending)
+                },
             kavuaSuggestions = kavuahs.suggestions,
             kavuahs = kavuahs.set.map { it.toKavua() },
         )
@@ -320,9 +324,17 @@ internal class TimelineCalculator(
         var mikvahNight = night.nightfall
         val holiday = clock.calendarDay(sevenDays.last().plusDays(1), e.place)
         val fast = holiday.isYomKippur || holiday.isTishaBav
-        val moved = fast && sep.mikvahNightOnFast == MikvahNightOnFast.NEXT_NIGHT
+        val moved =
+            if (fast) {
+                sep.mikvahNightOnFast == MikvahNightOnFast.NEXT_NIGHT
+            } else {
+                // Only onto a plain night: one that is Shabbos, Yom Tov or a fast keeps it after the rest day.
+                val next = clock.calendarDay(sevenDays.last().plusDays(2), e.place)
+                sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
+                    restDayEndingOn(sevenDays.last(), e.place) != null && !next.isRestDay && !next.isTishaBav
+            }
         if (moved) {
-            // The night after the fast, with a note on the day.
+            // The next night, with a note on the day.
             flags += Flag(FlagKind.MIKVAH_NIGHT_MOVED, mikvahNight, e.id)
             night = clock.boundaries(sevenDays.last().plusDays(1), e.place)
             mikvahNight = night.nightfall
@@ -340,7 +352,7 @@ internal class TimelineCalculator(
                 hefsekAt = e.at,
                 sevenDays = sevenDays,
                 mikvahNight = mikvahNight,
-                preparation = preparation(night.date.plusDays(1), e.place),
+                preparation = preparation(night.date, e.place),
             )
         state = PeriodKind.SEVEN_DAYS
         begin(PeriodKind.SEVEN_DAYS, e.at, Reason.FromEntry(e.id, e.type))
@@ -348,20 +360,31 @@ internal class TimelineCalculator(
     }
 
     /**
-     * Mikvah night begins the Hebrew day [day]. When that day is Shabbos or Yom Tov, tevilah stays in its time (YD
-     * 197:2) and she prepares on the last weekday before the run of days it is in, since nothing can be prepared
-     * in between. Not for Yom Kippur, which is flagged or moved instead.
+     * Mikvah night is the evening of the civil date [evening]. When that night is Shabbos or Yom Tov, tevilah stays in
+     * its time (YD 197:2); when it is the night after one, she prepares before it, in daylight (Code of Jewish
+     * Family Purity, p. 41). Either way she prepares on the last weekday before the run of rest days, since nothing
+     * can be prepared in between. Not for a night on Yom Kippur, which is flagged or moved instead.
      */
     private fun preparation(
-        day: LocalDate,
+        evening: LocalDate,
         place: Place,
     ): MikvahPreparation? {
-        val holy = clock.calendarDay(day, place)
-        if (!holy.isRestDay || holy.isYomKippur) return null
-        var eve = day.plusDays(-1)
+        val night = clock.calendarDay(evening.plusDays(1), place)
+        val holy = if (night.isRestDay) night.takeUnless { it.isYomKippur } else restDayEndingOn(evening, place)
+        if (holy == null) return null
+        var eve = evening
         while (clock.calendarDay(eve, place).isRestDay) eve = eve.plusDays(-1)
-        return MikvahPreparation(eve, yomTov = holy.yomTov != null)
+        return MikvahPreparation(eve, yomTov = holy.yomTov != null, after = !night.isRestDay)
     }
+
+    /** The Shabbos or Yom Tov on the civil date [evening] when the night that follows is not one, else null. */
+    private fun restDayEndingOn(
+        evening: LocalDate,
+        place: Place,
+    ): CalendarDay? =
+        clock.calendarDay(evening, place).takeIf {
+            it.isRestDay && !clock.calendarDay(evening.plusDays(1), place).isRestDay
+        }
 
     private fun mikvah(item: Item) {
         val e = item.entry
@@ -1128,8 +1151,8 @@ internal class TimelineCalculator(
                 // counts for vestos, it no longer matters.
                 val before = cycles.lastOrNull { it.start < window.start }
                 val permitted = before == null || before.mikvahAt?.let { it < window.end } == true
-                val needsBedikah =
-                    permitted && reasons.any { it.needsBedikah() } && cycles.none { it.start >= window.start }
+                val bedikah = bedikahAfter(reasons).takeIf { permitted && cycles.none { it.start >= window.start } }
+                val needsBedikah = bedikah != null
                 // An onah before the range still belongs to it while its bedikah is awaited, as she is separated.
                 if (window.end <= rangeStart && !needsBedikah) return@mapNotNull null
                 // An or zarua that is also a veses of its own lists the veses first.
@@ -1141,7 +1164,7 @@ internal class TimelineCalculator(
                     end = window.end,
                     reasons = ordered,
                     isApproximate = window.isApproximate,
-                    bedikah = ves.bedikahOnOnah.takeIf { needsBedikah },
+                    bedikah = bedikah,
                     bedikahAt = bedikahs.firstOrNull { it >= window.start }?.takeIf { needsBedikah },
                 )
             }.filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
@@ -1166,10 +1189,26 @@ internal class TimelineCalculator(
         return waived
     }
 
-    /** Onah beinonis and a veses kavua need a bedikah (SA 184:9 with the Rema); an or zarua alone does not. */
-    private fun Reason.needsBedikah(): Boolean =
-        this is Reason.OnahBeinonis || this is Reason.KavuaHaflagah || this is Reason.KavuaHachodesh ||
-            this is Reason.Kavua
+    /**
+     * The bedikah an onah with [reasons] calls for, the most any of them asks, or null for none. Onah beinonis (day 31
+     * only with [VestosRules.bedikahOnDay31]) and a vest kavua ask for [VestosRules.bedikahOnOnah] (SA 184:9 with the
+     * Rema), an irregular vest for
+     * [VestosRules.bedikahOnIrregular]; an or zarua alone asks for none.
+     */
+    private fun bedikahAfter(reasons: List<Reason>): BedikahOnOnah? =
+        reasons
+            .mapNotNull {
+                when (it) {
+                    is Reason.OnahBeinonis -> ves.bedikahOnOnah.takeIf { _ -> !it.isDay31 || ves.bedikahOnDay31 }
+                    is Reason.KavuaHaflagah, is Reason.KavuaHachodesh, is Reason.Kavua -> ves.bedikahOnOnah
+                    is Reason.Haflagah, is Reason.YomHachodesh -> ves.bedikahOnIrregular
+                    else -> null
+                }
+            }.maxOrNull()
+            ?.takeIf { it != BedikahOnOnah.NONE }
+
+    /** Day 31 of onah beinonis, not the Shach's date onah: the booklet asks for no bedikah after it (pp. 68 to 69). */
+    private val Reason.OnahBeinonis.isDay31: Boolean get() = day == 31 && !onDate
 
     private companion object {
         const val THREE_MONTHS_DAYS = 90

@@ -23,10 +23,14 @@ sealed interface NextEntry {
         val night: Instant,
     ) : NextEntry
 
-    /** A shailah is waiting for the rav's answer; the button opens it. Mikvah night holds only if it is OK. */
+    /**
+     * A shailah is waiting for the rav's answer; the button opens it. Mikvah night holds only if it is OK. With
+     * [separates], she is separated meanwhile even when permitted.
+     */
     data class Shailah(
         val entryId: String,
         val mikvahNight: Instant?,
+        val separates: Boolean,
     ) : NextEntry
 }
 
@@ -52,6 +56,8 @@ data class Status(
      * [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
+    /** Day 1 or day 7 of the seven days, on the day after it, when it had no bedikah recorded: a question for a rav. */
+    val missingBedikahDay: Int? = null,
     /** Patterns that look like a veses kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
 )

@@ -1,6 +1,7 @@
 package app.fortyseah.engine
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
@@ -10,6 +11,8 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
+import app.fortyseah.engine.rules.asksAboutBedikah
+import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
@@ -81,11 +84,11 @@ object Engine {
             } else {
                 null
             }
-        val pending = timeline.pendingShailahIds.lastOrNull()
+        val pending = timeline.pendingShailahs.lastOrNull()
         val next =
             when {
                 pending != null -> {
-                    NextEntry.Shailah(pending, cycle?.takeIf { inCycle }?.mikvahNight)
+                    NextEntry.Shailah(pending.entryId, cycle?.takeIf { inCycle }?.mikvahNight, pending.separates)
                 }
 
                 !inCycle -> {
@@ -117,10 +120,36 @@ object Engine {
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
             bedikahNeeded =
                 timeline.onahs
-                    .lastOrNull { it.bedikah != null && it.end <= now && it.bedikahAt == null }
+                    .lastOrNull { it.awaitsBedikah(now) }
                     ?.takeIf { period.kind == PeriodKind.PERMITTED && it.start >= period.start },
+            missingBedikahDay =
+                cycle?.takeIf { inCycle }?.let { missingBedikahDay(it, entries, settings, dayDate, clock) },
             kavuaSuggestions = timeline.kavuaSuggestions,
         )
+    }
+
+    /**
+     * Day 1 or day 7 of [cycle]'s seven days, on the Hebrew day [today] right after it, when it had no bedikah (Code
+     * of Jewish Family Purity, pp. 32 to 33). A bedikah counts for the Hebrew day it was done on; one held by a
+     * shailah still waiting for its answer counts too, as it is already a question for a rav. None when the settings
+     * turn the warning off or ask for no bedikos a day.
+     */
+    private fun missingBedikahDay(
+        cycle: Cycle,
+        entries: List<Entry>,
+        settings: HalachicSettings,
+        today: LocalDate,
+        clock: HalachicClock,
+    ): Int? {
+        val sep = settings.separation
+        if (!sep.warnMissingBedikah || sep.bedikosPerDay == 0 || cycle.sevenDays.isEmpty()) return null
+        val days = cycle.sevenDays
+        val n = listOf(1, days.size).firstOrNull { days[it - 1].plusDays(1) == today } ?: return null
+        val bedikahDays =
+            entries
+                .filter { it.isBedikah || it.asksAboutBedikah(ShailahOutcome.PENDING) }
+                .map { clock.classify(it.at, it.place).dayDate }
+        return n.takeIf { days[it - 1] !in bedikahDays }
     }
 
     /** The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov. */

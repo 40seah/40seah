@@ -54,6 +54,7 @@ import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.slot_number
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_needed
 import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
@@ -71,6 +72,8 @@ import app.fortyseah.ui.res.status_night_onah
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.status_onah_times_reason
 import app.fortyseah.ui.res.status_predictions_paused
+import app.fortyseah.ui.res.status_prepare_after_shabbos
+import app.fortyseah.ui.res.status_prepare_after_yomtov
 import app.fortyseah.ui.res.status_prepare_shabbos
 import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
@@ -359,7 +362,19 @@ fun statusText(
         }
 
         is StatusLine.PrepareMikvah -> {
-            stringResource(if (line.yomTov) Res.string.status_prepare_yomtov else Res.string.status_prepare_shabbos)
+            val p = line.preparation
+            stringResource(
+                when {
+                    p.after && p.yomTov -> Res.string.status_prepare_after_yomtov
+                    p.after -> Res.string.status_prepare_after_shabbos
+                    p.yomTov -> Res.string.status_prepare_yomtov
+                    else -> Res.string.status_prepare_shabbos
+                },
+            )
+        }
+
+        is StatusLine.BedikahMissing -> {
+            stringResource(Res.string.status_bedikah_missing, line.day)
         }
     }
 

@@ -86,7 +86,7 @@ data class Palette(
             Tone.SEVEN_DAYS -> ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
             Tone.ONAH -> ToneColors(onahRing, onahRing, onahText, glow = onahTint)
             Tone.PERMITTED -> ToneColors(permittedRing, permittedTrack, permittedText, glow = null)
-            Tone.PENDING -> ToneColors(pendingRing, pendingRing, pendingText, glow = null)
+            Tone.PENDING, Tone.SHAILAH_HELD -> ToneColors(pendingRing, pendingRing, pendingText, glow = null)
         }
 
     companion object {
