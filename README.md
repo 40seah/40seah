@@ -19,6 +19,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 | `ui` | Shared screens in Compose Multiplatform, used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
+| `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
 | `tools/placelist` | Builds the offline city list from GeoNames data (not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
 

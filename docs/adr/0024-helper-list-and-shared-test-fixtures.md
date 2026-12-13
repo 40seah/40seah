@@ -34,8 +34,8 @@ Taking that inventory turned up test fixtures written more than once:
   `emptyDriver`. The root build file adds it to every multiplatform module's `commonTest` and to nothing else, so
   it never ships.
   - It targets only what runs tests: the JVM and iOS. No module has Android host tests.
-  - Only a module can be shared between modules' tests and also have per-platform code. The empty driver needs
-    that, and IDEs expect it.
+  - Only a module can be shared between modules' tests and also have per-platform code, which the empty driver
+    needs.
 - **DesignRulesTest** no longer has a list of screens still to move: every screen is on the shared pieces.
 
 ## Consequences
@@ -43,3 +43,7 @@ Taking that inventory turned up test fixtures written more than once:
 A pull request that adds, renames or removes a shared helper updates docs/HELPERS.md, or the tests fail. The data
 module's tests now use the same Brooklyn as the rest, about 3 km from the one they used before. Their tests still
 pass unchanged.
+
+The testkit depends on data, so the engine's tests now build against data: a change to data reruns the engine's
+tests. The location module's tests get the testkit too, under the same blanket rule, though they use none of it yet.
+One rule for every module is simpler than a list of who needs what, so the rule stays blanket.

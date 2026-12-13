@@ -323,8 +323,7 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
-- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`). Tests on the JVM
-  open `":memory:"`.
+- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
 
 ### `location/src/androidMain/kotlin/app/fortyseah/location/Streams.kt`
 

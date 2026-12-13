@@ -1,6 +1,7 @@
 // The fixtures every module's tests share, written once (ADR 0024). Only tests depend on it, so nothing here ships.
-// It has the targets that run tests: the desktop JVM and the iPhone simulator and device. No module has Android
-// host tests.
+// It has the targets the other modules' tests build for: the desktop JVM and both iPhone targets (the device target
+// is there so those modules' iosArm64 test sources resolve; tests run on the simulator). No module has Android host
+// tests.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
