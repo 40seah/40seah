@@ -1,0 +1,1096 @@
+package app.fortyseah.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.fortyseah.data.ExportFile
+import app.fortyseah.data.ExportFileException
+import app.fortyseah.data.LocalStore
+import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.SyncFormatMismatchException
+import app.fortyseah.data.exportCipher
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.place.LocationService
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.place.PlaceMatch
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.NextEntry
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.time.CalendarDay
+import app.fortyseah.engine.time.DayBoundaries
+import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.HebrewDate
+import app.fortyseah.engine.time.KosherZmanim
+import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.ui.model.Action
+import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.DayCounts
+import app.fortyseah.ui.model.EntryChoices
+import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.MonthKey
+import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.model.NotificationPrefsCodec
+import app.fortyseah.ui.model.OnahDetail
+import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.PastPeriods
+import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.Reminders
+import app.fortyseah.ui.model.RuleCards
+import app.fortyseah.ui.model.StatusLine
+import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.ZmanRow
+import app.fortyseah.ui.model.dayCounts
+import app.fortyseah.ui.model.gridRange
+import app.fortyseah.ui.model.hebrewMonthAt
+import app.fortyseah.ui.model.onahsOn
+import app.fortyseah.ui.model.spanGrid
+import app.fortyseah.ui.model.todayView
+import app.fortyseah.ui.model.zmanimRows
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+/** What each phone supplies to the shared screens. */
+interface Platform {
+    /**
+     * The accessibility timeout for content the user must act on: Android's "Time to take action" setting.
+     * Takes and returns milliseconds; returns [millis] where the phone has no such setting.
+     */
+    fun accessibilityTimeout(millis: Long): Long = millis
+
+    /** Asks for the current location, with the phone's permission prompt if needed. The answer comes later. */
+    fun requestLocation() {}
+
+    /** Whether [requestLocation] can do anything on this phone. */
+    val canRequestLocation: Boolean get() = false
+
+    /**
+     * Place names and search through [lookup]: the offline city list, or the phone's own lookup when chosen.
+     * Null when neither is available yet.
+     */
+    suspend fun locationService(lookup: PlaceLookup): LocationService? = null
+
+    /** The phone's own place lookup, "Google" or "Apple", or null where there is none. A name, not translated. */
+    val phoneLookupName: String? get() = null
+
+    /** Whether the offline city list is on the phone. */
+    suspend fun hasPlaceList(): Boolean = false
+
+    /** Downloads the offline city list and checks it against the hash built into the app. */
+    suspend fun downloadPlaceList(): PlaceListResult = PlaceListResult.FAILED
+
+    /** Whether the app's language can be chosen apart from the phone's. */
+    val canChooseLanguage: Boolean get() = false
+
+    /** The app's chosen language ("en", "he" or "yi"), or null to follow the phone. */
+    val language: String? get() = null
+
+    /** Switches the app's language; null follows the phone again. The screens are recreated. */
+    fun chooseLanguage(tag: String?) {}
+
+    /** Whether the phone lets this app post notifications. */
+    val notificationsAllowed: Boolean get() = true
+
+    /** Asks for permission to post notifications, with the phone's prompt if needed. */
+    fun requestNotifications() {}
+
+    /** The phone's own backup service, "Google" or "Apple", or null where backup is not offered. */
+    val backupName: String? get() = null
+
+    /** Whether the user turned backup on. Kept by the platform, outside the backed-up data. */
+    fun backupOn(): Boolean = false
+
+    fun setBackupOn(on: Boolean) {}
+
+    /** Whether the phone can save a file where the user picks and open one they pick. */
+    val canPickFiles: Boolean get() = false
+
+    /** Asks where to save [bytes], suggesting [name]; [onDone] is true once the file is written. */
+    fun saveFile(
+        name: String,
+        bytes: ByteArray,
+        onDone: (Boolean) -> Unit,
+    ) {
+        onDone(false)
+    }
+
+    /** Asks the user for a file and reads it; null when they cancel or it cannot be read. */
+    fun openFile(onOpened: (ByteArray?) -> Unit) {
+        onOpened(null)
+    }
+
+    /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
+    val canLock: Boolean get() = false
+
+    /** Asks for the fingerprint, face or screen lock; [onResult] is true once the user is let in. */
+    fun authenticate(onResult: (Boolean) -> Unit) {
+        onResult(false)
+    }
+}
+
+/** How restoring an export file ended. */
+enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
+
+/** How a download of the offline city list ended. */
+enum class PlaceListResult {
+    DONE,
+    NO_CONNECTION,
+
+    /** The file did not pass its check and was deleted. */
+    REJECTED,
+    FAILED,
+}
+
+/** The setting cards, each opened over Settings (or as a first-run step). */
+enum class CardKind {
+    LANGUAGE,
+    CUSTOM,
+    RULE,
+    HOME,
+    PLACE_LOOKUP,
+    PAST_PERIODS,
+    CALENDAR,
+    AUTO_SAVE,
+
+    NOTIFICATIONS,
+    SHABBOS,
+    DISCREET,
+    APP_LOCK,
+    BACKUP,
+    EXPORT,
+    DELETED,
+
+    /** Another city for the Zmanim tab: a search, not a setting. */
+    ZMANIM_CITY,
+}
+
+/** An open card; [rule] names the rule for [CardKind.RULE]. */
+data class Card(
+    val kind: CardKind,
+    val rule: String? = null,
+)
+
+/** The first-run steps, in order. */
+enum class SetupStep {
+    LANGUAGE,
+    PLACES,
+    HOME,
+    PAST_PERIODS,
+    READY,
+}
+
+/** One day on the Zmanim tab. */
+data class ZmanimDay(
+    val date: LocalDate,
+    val hebrewDate: HebrewDate,
+    val calendarDay: CalendarDay,
+    val rows: List<ZmanRow>,
+    val place: Place,
+    val nightfall: TwilightRule,
+)
+
+/** The Today screen's content for one moment. */
+data class TodayState(
+    val view: TodayView,
+    val weekday: DayOfWeek,
+    val hebrewDate: HebrewDate,
+    val place: Place,
+)
+
+/** The entry being made: everything filled in from the button press, editable until it saves. */
+data class EntryDraft(
+    val type: EntryType,
+    /** The effective time: the button press, unless the user changes it. Pausing never moves it. */
+    val at: Instant,
+    val place: Place?,
+    val autoSave: AutoSave,
+    val showMore: Boolean = type in EntryChoices.more,
+    /** False when opened from a past day: the time must be chosen before it can save. */
+    val timeChosen: Boolean = true,
+    /** The id of the saved entry being changed; null for a new entry. */
+    val editing: String? = null,
+) {
+    /** Everything needed to save is there. */
+    val complete: Boolean get() = place != null && timeChosen
+}
+
+/** The day card's content for one civil date. */
+data class DayState(
+    val date: LocalDate,
+    val hebrewDate: HebrewDate,
+    val status: StatusLine?,
+    val onahs: List<OnahDetail>,
+    val entries: List<StoredEntry>,
+    val zmanim: DayBoundaries,
+    val counts: DayCounts?,
+    /** The round button is hidden on future days. */
+    val isFuture: Boolean,
+    val isToday: Boolean,
+    val action: Action,
+    val place: Place,
+)
+
+/** An entry just saved, for the Undo bar. */
+data class JustSaved(
+    val id: String,
+    val type: EntryType,
+    val at: Instant,
+    val place: Place,
+    /** When it was saved: Undo is offered for [AppModel.undoDuration] from then, whichever screen is open. */
+    val savedAt: Instant,
+    /** It was deleted, not saved: Undo brings it back. */
+    val deleted: Boolean = false,
+)
+
+/**
+ * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
+ * write. All calls come from the main thread, so the store's writes stay in one place.
+ */
+class AppModel(
+    private val store: LocalStore,
+    private val platform: Platform,
+    private val clock: Clock = Clock.System,
+) {
+    private var current: Place? by mutableStateOf(null)
+
+    /**
+     * The phone's current place, set by the platform when it has a fix. The last one is kept on the phone, so
+     * the app opens with it and reminders scheduled in the background use it.
+     */
+    var currentPlace: Place?
+        get() = current
+        set(value) {
+            current = value
+            if (value != null) store.settings.put(LAST_PLACE_KEY, encodePlace(value))
+        }
+
+    /** Bumped on every write, so screens that read the store recompose. */
+    var revision: Int by mutableIntStateOf(0)
+        private set
+
+    var draft: EntryDraft? by mutableStateOf(null)
+        private set
+
+    /** The shailah whose answer is being recorded. */
+    var answering: StoredEntry? by mutableStateOf(null)
+        private set
+
+    var justSaved: JustSaved? by mutableStateOf(null)
+        private set
+
+    /** Open setting cards, the top one last. */
+    var cards: List<Card> by mutableStateOf(emptyList())
+        private set
+
+    /** The app lock is up: nothing shows until the user unlocks. */
+    var locked: Boolean by mutableStateOf(false)
+        private set
+
+    private var leftAt: Instant? = null
+
+    /** Another city chosen on the Zmanim tab; null shows the usual place. */
+    var zmanimPlace: Place? by mutableStateOf(null)
+
+    /** The first-run step on screen, or null once setup is done. */
+    var setup: SetupStep? by mutableStateOf(null)
+        private set
+
+    init {
+        current = store.settings[LAST_PLACE_KEY]?.let { decodePlace(it) }
+        locked = appLock()
+        if (store.settings[SETUP_DONE_KEY] == null) {
+            if (store.entries.active().isEmpty()) {
+                setup = SetupStep.entries.first { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
+            } else {
+                store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
+            }
+        }
+    }
+
+    /** Something is open over the tabs that Back closes: an entry, the shailah answer or a card. */
+    val hasOverlay: Boolean
+        get() =
+            draft != null || answering != null || cards.isNotEmpty() || zmanimPlace != null ||
+                (setup != null && setup != firstStep())
+
+    /** The phone's Back: closes the top thing open, one at a time. */
+    fun back() {
+        when {
+            draft != null || answering != null -> cancel()
+            cards.isNotEmpty() -> cards = cards.dropLast(1)
+            zmanimPlace != null -> zmanimPlace = null
+            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
+        }
+    }
+
+    fun open(card: Card) {
+        cards = cards + card
+    }
+
+    fun closeCard() {
+        cards = cards.dropLast(1)
+    }
+
+    private fun steps(): List<SetupStep> =
+        SetupStep.entries.filter { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
+
+    private fun firstStep(): SetupStep = steps().first()
+
+    /** The next first-run step; after Ready, setup is done and Today opens. */
+    fun nextStep() {
+        val step = setup ?: return
+        val next = steps().getOrNull(steps().indexOf(step) + 1)
+        if (next == null) {
+            store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
+            revision++
+            // Reminders are on by default; Start is when the phone asks to allow them.
+            platform.requestNotifications()
+        }
+        setup = next
+    }
+
+    /** Opens a first-run step from the Ready summary. */
+    fun goToStep(step: SetupStep) {
+        if (setup != null) setup = step
+    }
+
+    // Settings
+
+    /** The halachic settings in use. */
+    fun halachic(): HalachicSettings = store.settings.halachic()
+
+    /** Picks a preset. Custom starts from the values last saved for it, or Standard Ashkenazi's. */
+    fun choosePreset(id: PresetId) {
+        if (id == PresetId.CUSTOM) {
+            val stored = SettingsCodec.decode(storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
+            store.settings.saveHalachic(stored)
+        } else {
+            store.settings.put(SettingsCodec.PRESET, JsonPrimitive(id.key))
+        }
+        revision++
+    }
+
+    private fun storedRules(): Map<String, String> =
+        SettingsCodec.names
+            .mapNotNull { key ->
+                store.settings[key]
+                    ?.jsonPrimitive
+                    ?.contentOrNull
+                    ?.let { key to it }
+            }.toMap()
+
+    /** Sets one rule of Custom. False when the value is refused, for example out of range. */
+    fun setRule(
+        key: String,
+        value: String,
+    ): Boolean {
+        val changed = RuleCards.change(halachic(), key, value) ?: return false
+        store.settings.saveHalachic(changed)
+        revision++
+        return true
+    }
+
+    /** The auto-save countdown in whole seconds, 0 for off. */
+    fun autoSaveSeconds(): Int =
+        store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
+            ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
+
+    fun setAutoSaveSeconds(seconds: Int) {
+        store.settings.put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
+        revision++
+    }
+
+    /** The home location, used when the phone's location is not known. */
+    fun homePlace(): Place? = store.settings[HOME_KEY]?.let { decodePlace(it) }
+
+    fun setHomePlace(place: Place?) {
+        if (place == null) store.settings.remove(HOME_KEY) else store.settings.put(HOME_KEY, encodePlace(place))
+        revision++
+    }
+
+    fun placeLookup(): PlaceLookup =
+        PlaceLookup.of(store.settings[PlaceLookup.SETTING_KEY]?.jsonPrimitive?.contentOrNull)
+
+    fun setPlaceLookup(lookup: PlaceLookup) {
+        store.settings.put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
+        revision++
+    }
+
+    /** The notification settings: per phone, never backed up. */
+    fun notificationPrefs(): NotificationPrefs =
+        store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
+
+    fun setNotificationPrefs(prefs: NotificationPrefs) {
+        store.settings.put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+        revision++
+    }
+
+    /** The rolling reminder schedule from [now], or none with no place to work out times for. */
+    fun reminders(now: Instant = clock.now()): List<Reminder> {
+        val place = place() ?: return emptyList()
+        return Reminders.schedule(store.entries.forEngine(), halachic(), notificationPrefs(), place, now)
+    }
+
+    /** Something outside the store changed (the city list, a platform setting): screens read it again. */
+    fun placesChanged() {
+        revision++
+    }
+
+    /** Places matching [query] through the chosen lookup; empty when there is nothing to search with. */
+    suspend fun search(query: String): List<PlaceMatch> {
+        if (query.isBlank()) return emptyList()
+        return platform.locationService(placeLookup())?.search(query.trim()).orEmpty()
+    }
+
+    /** Whether a search can run: the city list is on the phone, or the phone's lookup is chosen. */
+    suspend fun canSearch(): Boolean = platform.locationService(placeLookup()) != null
+
+    /**
+     * Saves past periods as sightings, skipping a date that already has one. Each period that a later one follows
+     * also gets an estimated hefsek on its earliest day and a mikvah on its mikvah night, when both fit before the
+     * next period began. The latest gets them only with [wentToMikvah], so the app starts out permitted; otherwise
+     * it starts out separated. Returns false with no place to work out times for.
+     */
+    fun savePastPeriods(
+        periods: List<PastPeriod>,
+        wentToMikvah: Boolean,
+    ): Boolean {
+        val place = place() ?: return false
+        if (periods.isEmpty()) return true
+        val settings = halachic()
+        val halachicClock = HalachicClock(settings.time)
+        val now = clock.now()
+        val saved = sightingDates().toSet()
+        val times =
+            periods
+                .filter { it.date !in saved }
+                .map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }
+                .filter { it < now }
+                .sorted()
+        times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
+        val sightings =
+            store.entries
+                .forEngine()
+                .filter { it.type == EntryType.SIGHTING }
+                .map { it.at }
+        times.forEachIndexed { i, start ->
+            val next = sightings.filter { it > start }.minOrNull()
+            if (next == null) {
+                if (wentToMikvah) closePeriod(start, now, fitsOnly = false, place)
+            } else {
+                closePeriod(start, next, fitsOnly = true, place)
+            }
+        }
+        revision++
+        return true
+    }
+
+    /**
+     * Adds an estimated hefsek and mikvah after the sighting at [start], judged only by the entries up to then.
+     * With [fitsOnly], adds them only when the mikvah night comes before [limit]; otherwise each is held just
+     * before [limit] (now, for the latest period).
+     */
+    private fun closePeriod(
+        start: Instant,
+        limit: Instant,
+        fitsOnly: Boolean,
+        place: Place,
+    ) {
+        val settings = halachic()
+
+        fun upTo(t: Instant) = store.entries.forEngine().filter { it.at <= t }
+        val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes).next
+        if (after !is NextEntry.Hefsek) return
+        val hefsek = after.earliestDeadline - 30.minutes
+        if (fitsOnly && hefsek >= limit) return
+        val hefsekAt = minOf(hefsek, limit - 2.minutes)
+        val mikvah =
+            Engine
+                .status(
+                    upTo(hefsekAt) + hefsekEntry(hefsekAt, place),
+                    settings,
+                    place,
+                    hefsekAt + 1.minutes,
+                ).next
+        if (mikvah !is NextEntry.Mikvah) return
+        val mikvahAt = mikvah.night + 30.minutes
+        if (fitsOnly && mikvahAt >= limit) return
+        store.entries.add(EntryType.HEFSEK, hefsekAt, place)
+        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
+    }
+
+    private fun hefsekEntry(
+        at: Instant,
+        place: Place,
+    ) = Entry("past-hefsek", EntryType.HEFSEK, at, place)
+
+    /** The dates of the stored sightings, newest first, for the Past periods card. */
+    fun sightingDates(): List<LocalDate> =
+        store.entries
+            .active()
+            .filter { it.type == EntryType.SIGHTING }
+            .sortedByDescending { it.at }
+            .map { it.at.toLocalDateTime(it.place.timeZone).date }
+            .distinct()
+
+    /** The number of sightings stored, for the Ready summary. */
+    fun sightingCount(): Int = store.entries.active().count { it.type == EntryType.SIGHTING }
+
+    /** The Zmanim tab for [date] at [place]. */
+    fun zmanim(
+        date: LocalDate,
+        place: Place,
+        full: Boolean,
+    ): ZmanimDay {
+        val settings = halachic()
+        val zmanim = KosherZmanim(settings.time)
+        val clock = HalachicClock(settings.time)
+        val israel = clock.inIsrael(place)
+        val today = zmanim.calendarDay(date, israel)
+        val tomorrow = zmanim.calendarDay(date.plus(DatePeriod(days = 1)), israel)
+        val rows = zmanimRows(zmanim.day(date, place), today, tomorrow, full)
+        return ZmanimDay(date, today.hebrewDate, today, rows, place, settings.time.nightfall)
+    }
+
+    fun now(): Instant = clock.now()
+
+    /** Where times are worked out for: the current place, else the home location, else the latest entry's. */
+    fun place(): Place? =
+        currentPlace ?: homePlace() ?: store.entries
+            .active()
+            .maxByOrNull { it.at }
+            ?.place
+
+    /** The Today screen at [now], or null with no place to work out times for. */
+    fun today(now: Instant = clock.now()): TodayState? {
+        val place = place() ?: return null
+        val entries = store.entries.forEngine()
+        val settings = store.settings.halachic()
+        val status = Engine.status(entries, settings, place, now)
+        val today = now.toLocalDateTime(place.timeZone).date
+        val lastOnahEnd =
+            Engine
+                .computeTimeline(entries, settings, place, today.minus(DatePeriod(days = LOOK_BACK_DAYS)), today)
+                .onahs
+                .lastOrNull { it.end <= now }
+                ?.end
+        val moment = HalachicClock(settings.time).classify(now, place)
+        return TodayState(todayView(status, place, now, lastOnahEnd), today.dayOfWeek, moment.hebrewDate, place)
+    }
+
+    /** The Hebrew date whose daytime falls on [date]. */
+    fun hebrewDate(date: LocalDate): HebrewDate = KosherZmanim(store.settings.halachic().time).hebrewDate(date)
+
+    /** The month grid for [month], or null with no place to work out times for. */
+    fun month(
+        month: MonthKey,
+        now: Instant = clock.now(),
+    ): MonthGrid? = grid(month.firstDay..month.lastDay, hebrew = false, now)
+
+    /** The Hebrew month [offset] months from this one, or null with no place to work out times for. */
+    fun hebrewMonth(
+        offset: Int,
+        now: Instant = clock.now(),
+    ): MonthGrid? {
+        val place = place() ?: return null
+        val zmanim = KosherZmanim(store.settings.halachic().time)
+        val today = now.toLocalDateTime(place.timeZone).date
+        return grid(hebrewMonthAt(today, offset, zmanim::hebrewDate), hebrew = true, now)
+    }
+
+    private fun grid(
+        days: ClosedRange<LocalDate>,
+        hebrew: Boolean,
+        now: Instant,
+    ): MonthGrid? {
+        val place = place() ?: return null
+        val settings = store.settings.halachic()
+        val range = gridRange(days)
+        val entries = store.entries.forEngine()
+        val timeline = Engine.computeTimeline(entries, settings, place, range.start, range.endInclusive)
+        val projection =
+            projectedEntries(entries, settings, place, now)?.let {
+                Engine.computeTimeline(it, settings, place, range.start, range.endInclusive)
+            }
+        val zmanim = KosherZmanim(settings.time)
+        val inIsrael = HalachicClock(settings.time).inIsrael(place)
+        return spanGrid(
+            days,
+            hebrew,
+            timeline,
+            place.timeZone,
+            now.toLocalDateTime(place.timeZone).date,
+            zmanim::hebrewDate,
+            { zmanim.parsha(it, inIsrael) },
+            now = now,
+            projection = projection,
+        )
+    }
+
+    /** Whether the calendar shows Hebrew months instead of civil ones. */
+    fun hebrewCalendar(): Boolean = store.settings[HEBREW_CALENDAR_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+
+    fun setHebrewCalendar(on: Boolean) {
+        store.settings.put(HEBREW_CALENDAR_KEY, JsonPrimitive(on))
+        revision++
+    }
+
+    /**
+     * A tap on a calendar's icon in the calendar header ([hebrew] for the Hebrew one). The other calendar's icon
+     * goes off, then overlay, then main, and the old main stays on as the overlay; the main one's icon turns the
+     * overlay off, back to one calendar alone.
+     */
+    fun tapCalendar(hebrew: Boolean) {
+        when {
+            hebrew == hebrewCalendar() -> setOtherDates(false)
+            otherDates() -> setHebrewCalendar(hebrew)
+            else -> setOtherDates(true)
+        }
+    }
+
+    /** Whether each calendar square also shows its date in the other calendar, small. */
+    fun otherDates(): Boolean = store.settings[OTHER_DATES_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+
+    fun setOtherDates(on: Boolean) {
+        store.settings.put(OTHER_DATES_KEY, JsonPrimitive(on))
+        revision++
+    }
+
+    /**
+     * The entries as if the next step happens on time, for drawing the days ahead: while a hefsek is due, one is
+     * added half an hour before its earliest deadline that is still ahead. The seven days and mikvah night then
+     * follow from the engine; after mikvah night the calendar draws the mikvah as done (see dayShades). Null when
+     * no hefsek is due.
+     */
+    private fun projectedEntries(
+        entries: List<Entry>,
+        settings: HalachicSettings,
+        place: Place,
+        now: Instant,
+    ): List<Entry>? {
+        val next = Engine.status(entries, settings, place, now).next as? NextEntry.Hefsek ?: return null
+        val today = now.toLocalDateTime(place.timeZone).date
+        val margin = 30.minutes
+        val deadline =
+            listOfNotNull(next.deadlineToday, next.earliestDeadline).firstOrNull { it - margin > now }
+                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plus(DatePeriod(days = 1)))
+        return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, deadline - margin, place)
+    }
+
+    /** The day card for [date], or null with no place. */
+    fun day(
+        date: LocalDate,
+        now: Instant = clock.now(),
+    ): DayState? {
+        val place = place() ?: return null
+        val tz = place.timeZone
+        val settings = store.settings.halachic()
+        val stored = store.entries.active()
+        val entries = stored.map { it.toEngineEntry() }
+        val today = now.toLocalDateTime(tz).date
+        val zmanim = HalachicClock(settings.time).boundaries(date, place)
+        // The status in the middle of the day, or now for today.
+        val at = if (date == today) now else zmanim.sunrise + (zmanim.sunset - zmanim.sunrise) / 2
+        val status = Engine.status(entries, settings, place, at)
+        val view = todayView(status, place, at)
+        val first = stored.minOfOrNull { it.at.toLocalDateTime(it.place.timeZone).date } ?: date
+        val history = Engine.computeTimeline(entries, settings, place, minOf(first, date), date)
+        val dates = stored.associate { it.id to it.at.toLocalDateTime(it.place.timeZone).date }
+        val around =
+            Engine.computeTimeline(
+                entries,
+                settings,
+                place,
+                date.minus(DatePeriod(days = 1)),
+                date.plus(DatePeriod(days = 1)),
+            )
+        return DayState(
+            date = date,
+            hebrewDate = KosherZmanim(settings.time).hebrewDate(date),
+            status = view.lines.firstOrNull(),
+            onahs = onahsOn(date, around.onahs, tz) { dates[it] },
+            entries = stored.filter { dates[it.id] == date }.sortedBy { it.at },
+            zmanim = zmanim,
+            counts = dayCounts(date, history.cycles),
+            isFuture = date > today,
+            isToday = date == today,
+            action = if (date == today) today(now)?.view?.action ?: view.action else view.action,
+            place = place,
+        )
+    }
+
+    /**
+     * The day card's button on [date]. Today behaves like the Today screen's button; on a past day the screen has
+     * no countdown and the time must be chosen.
+     */
+    fun pressOn(
+        date: LocalDate,
+        action: Action,
+    ) {
+        val place = place()
+        val today = place?.let { clock.now().toLocalDateTime(it.timeZone).date }
+        if (place == null || date == today) {
+            press(action)
+            return
+        }
+        val noon = LocalDateTime(date, LocalTime(12, 0)).toInstant(place.timeZone)
+        val type = if (action == Action.SHAILAH) EntryType.SHAILAH else EntryChoices.preselected(action)
+        draft = EntryDraft(type, noon, place, AutoSave(null), timeChosen = false)
+    }
+
+    /** The entry's type changed. A mikvah from a past day needs no time: it is that night's mikvah. */
+    fun pickType(type: EntryType) {
+        edit { d ->
+            if (type == EntryType.MIKVAH && !d.timeChosen) {
+                val place = d.place ?: place()
+                val date = place?.let { d.at.toLocalDateTime(it.timeZone).date }
+                val at = if (place != null && date != null) mikvahTime(date, place) else d.at
+                d.copy(type = type, at = at, timeChosen = place != null)
+            } else {
+                d.copy(type = type)
+            }
+        }
+    }
+
+    /**
+     * The entry's day changed; its time of day stays. A mikvah is that night's mikvah, so it takes the night's time
+     * and needs no time of its own.
+     */
+    fun pickDate(date: LocalDate) {
+        edit { d ->
+            val place = d.place ?: place()
+            val tz = place?.timeZone ?: return@edit d
+            if (d.type == EntryType.MIKVAH) {
+                d.copy(at = mikvahTime(date, place), timeChosen = true)
+            } else {
+                d.copy(at = LocalDateTime(date, d.at.toLocalDateTime(tz).time).toInstant(tz))
+            }
+        }
+    }
+
+    /** The entry's time of day changed; its day stays. */
+    fun pickClock(time: LocalTime) {
+        edit { d ->
+            val tz = (d.place ?: place())?.timeZone ?: return@edit d
+            d.copy(at = LocalDateTime(d.at.toLocalDateTime(tz).date, time).toInstant(tz), timeChosen = true)
+        }
+    }
+
+    /**
+     * When a mikvah on the night of [date] is saved: half an hour after nightfall, as for a past period's night,
+     * but never later than now, so tonight's mikvah entered right after is saved at the time it is entered.
+     */
+    fun mikvahTime(
+        date: LocalDate,
+        place: Place,
+    ): Instant {
+        val night = HalachicClock(store.settings.halachic().time).boundaries(date, place).nightfall + 30.minutes
+        return minOf(night, clock.now())
+    }
+
+    /** Sunset on [date] at [place], for the helper line under the entry form. */
+    fun sunset(
+        date: LocalDate,
+        place: Place,
+    ): Instant = HalachicClock(store.settings.halachic().time).boundaries(date, place).sunset
+
+    /** Places of earlier entries, newest first. */
+    fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
+
+    /** The round button was pressed: the press time is the entry's time. */
+    fun press(action: Action) {
+        val at = clock.now()
+        if (action == Action.SHAILAH) {
+            val entries = store.entries.forEngine()
+            val place = place()
+            val pendingId =
+                place?.let {
+                    Engine
+                        .status(entries, store.settings.halachic(), it, at)
+                        .let { s -> (s.next as? NextEntry.Shailah)?.entryId }
+                }
+            val pending = pendingId?.let { store.entries.get(it) }
+            if (pending != null) {
+                answering = pending
+                return
+            }
+        }
+        draft = EntryDraft(EntryChoices.preselected(action), at, place(), AutoSave(autoSaveDuration()))
+    }
+
+    /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
+    fun autoSaveDuration(): Duration? {
+        val seconds = store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
+        return AutoSave.durationFor(seconds, platform::accessibilityTimeout)
+    }
+
+    /** How long the Undo bar stays: about 10 seconds, scaled the same way. */
+    fun undoDuration(): Duration = platform.accessibilityTimeout(UNDO_SECONDS.inWholeMilliseconds).milliseconds
+
+    /** Changes the draft; any change other than the countdown's own ticks pauses it. */
+    fun edit(change: (EntryDraft) -> EntryDraft) {
+        val d = draft ?: return
+        draft = change(d).let { it.copy(autoSave = it.autoSave.pause()) }
+    }
+
+    /** A tap anywhere on the entry screen. */
+    fun pause() = edit { it }
+
+    /** [step] of the countdown passed. Saves when it reaches zero. */
+    fun tick(step: Duration) {
+        val d = draft ?: return
+        if (!d.complete) return
+        val next = d.copy(autoSave = d.autoSave.advance(step))
+        draft = next
+        if (next.autoSave.saved) save()
+    }
+
+    /** Submit. Does nothing without a place: the screen asks for one first. */
+    fun submit() {
+        val d = draft ?: return
+        if (!d.complete) return
+        draft = d.copy(autoSave = d.autoSave.submit())
+        save()
+    }
+
+    fun cancel() {
+        draft = null
+        answering = null
+    }
+
+    fun canExport(): Boolean = platform.canPickFiles && exportCipher() != null
+
+    /** Everything entered, sealed with [passphrase]. The key derivation takes about a second, off the main thread. */
+    suspend fun exportFile(passphrase: String): ByteArray {
+        val cipher = exportCipher() ?: error("Export is not available")
+        val text = RecordsFile.write(store)
+        return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
+    }
+
+    /** A name for the export that says nothing about what the app is for. */
+    fun exportName(): String = "40seah-${clock.now().toString().take(10)}.40seah"
+
+    /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
+    suspend fun importFile(
+        file: ByteArray,
+        passphrase: String,
+    ): ImportResult {
+        val cipher = exportCipher() ?: return ImportResult.NOT_A_FILE
+        val text =
+            try {
+                withContext(Dispatchers.Default) { ExportFile.open(file, passphrase, cipher) }
+            } catch (e: ExportFileException) {
+                return when (e.reason) {
+                    ExportFileException.Reason.NOT_AN_EXPORT -> ImportResult.NOT_A_FILE
+                    ExportFileException.Reason.TOO_NEW -> ImportResult.TOO_NEW
+                    ExportFileException.Reason.WRONG_PASSPHRASE -> ImportResult.WRONG_PASSPHRASE
+                }
+            }
+        try {
+            RecordsFile.apply(store, text)
+        } catch (e: SyncFormatMismatchException) {
+            return ImportResult.TOO_NEW
+        } catch (e: IllegalArgumentException) {
+            return ImportResult.NOT_A_FILE
+        } catch (e: IllegalStateException) {
+            return ImportResult.NOT_A_FILE
+        }
+        revision++
+        return ImportResult.DONE
+    }
+
+    /** Whether the app asks for the fingerprint, face or screen lock when it opens. Per phone. */
+    fun appLock(): Boolean = store.settings[APP_LOCK_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+
+    fun setAppLock(on: Boolean) {
+        store.settings.put(APP_LOCK_KEY, JsonPrimitive(on))
+        revision++
+    }
+
+    /** The app came to the front: it locks again after [LOCK_GRACE] away. */
+    fun returnToApp() {
+        expireUndo()
+        val left = leftAt
+        if (appLock() && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
+    }
+
+    fun unlock() {
+        locked = false
+    }
+
+    /** The app went to the background or the phone locked: an entry still counting down saves at once. */
+    fun leaveApp() {
+        leftAt = clock.now()
+        val d = draft ?: return
+        if (!d.complete) return
+        val next = d.copy(autoSave = d.autoSave.leaveApp())
+        draft = next
+        if (next.autoSave.saved) save()
+    }
+
+    private fun save() {
+        val d = draft ?: return
+        val place = d.place ?: return
+        if (d.editing != null) {
+            store.entries.edit(d.editing, type = d.type, at = d.at, place = place)
+            draft = null
+            justSaved = null
+            revision++
+            return
+        }
+        val saved = store.entries.add(d.type, d.at, place)
+        draft = null
+        justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
+        revision++
+    }
+
+    /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
+    fun undo() {
+        val s = justSaved ?: return
+        if (s.deleted) store.entries.restore(s.id) else store.entries.delete(s.id)
+        justSaved = null
+        revision++
+    }
+
+    /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
+    fun openEntry(id: String) {
+        val e = store.entries.get(id)?.takeUnless { it.deleted } ?: return
+        draft = EntryDraft(e.type, e.at, e.place, AutoSave(null), editing = e.id)
+    }
+
+    /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */
+    fun deleteEditing() {
+        val d = draft ?: return
+        val id = d.editing ?: return
+        val e = store.entries.delete(id)
+        draft = null
+        justSaved = JustSaved(e.id, e.type, e.at, e.place, clock.now(), deleted = true)
+        revision++
+    }
+
+    /** Deleted entries, most recently deleted first, for the Recently deleted card. */
+    fun recentlyDeleted(): List<StoredEntry> = store.entries.recentlyDeleted()
+
+    fun restore(id: String) {
+        store.entries.restore(id)
+        revision++
+    }
+
+    fun dismissUndo() {
+        justSaved = null
+    }
+
+    /** How much longer Undo is offered. */
+    fun undoLeft(): Duration {
+        val s = justSaved ?: return Duration.ZERO
+        return undoDuration() - (clock.now() - s.savedAt)
+    }
+
+    /** Takes the Undo bar away once its time is up. */
+    fun expireUndo() {
+        if (justSaved != null && undoLeft() <= Duration.ZERO) justSaved = null
+    }
+
+    /** What the Today screen would show if the open shailah were answered [outcome]. */
+    fun previewAnswer(outcome: ShailahOutcome): TodayView? {
+        val shailah = answering ?: return null
+        val place = place() ?: return null
+        val now = clock.now()
+        val status =
+            Engine.previewShailah(
+                store.entries.forEngine(),
+                store.settings.halachic(),
+                place,
+                now,
+                shailah.id,
+                outcome,
+            )
+        return todayView(status, place, now)
+    }
+
+    /** Saves the rav's answer; [ShailahOutcome.PENDING] keeps it waiting. */
+    fun answer(outcome: ShailahOutcome) {
+        val shailah = answering ?: return
+        store.entries.answerShailah(shailah.id, outcome.takeUnless { it == ShailahOutcome.PENDING })
+        answering = null
+        revision++
+    }
+
+    internal companion object {
+        const val SETUP_DONE_KEY = "setup-done"
+        const val HOME_KEY = "home-place"
+        const val LAST_PLACE_KEY = "last-place"
+        const val NOTIFICATIONS_KEY = "notifications"
+        const val APP_LOCK_KEY = "app-lock"
+        const val HEBREW_CALENDAR_KEY = "calendar-hebrew"
+        const val OTHER_DATES_KEY = "calendar-other-dates"
+
+        /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
+        const val PROJECTED_HEFSEK = "projected-hefsek"
+
+        /** How long the app may be away before it locks again: a short grace period. */
+        val LOCK_GRACE: Duration = 60.seconds
+
+        fun encodePlace(place: Place): JsonObject =
+            buildJsonObject {
+                put("lat", place.latitude)
+                put("lng", place.longitude)
+                put("tz", place.tzId)
+                put("elevation", place.elevationMeters)
+                place.label?.let { put("label", it) }
+            }
+
+        fun decodePlace(json: JsonElement): Place? =
+            try {
+                val o = json.jsonObject
+                Place(
+                    o.getValue("lat").jsonPrimitive.double,
+                    o.getValue("lng").jsonPrimitive.double,
+                    o.getValue("tz").jsonPrimitive.content,
+                    o["elevation"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                    o["label"]?.jsonPrimitive?.contentOrNull,
+                )
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: NoSuchElementException) {
+                null
+            }
+
+        /** Far enough back to find the latest onah, which is at most about a month and a half before today. */
+        const val LOOK_BACK_DAYS = 45
+        val UNDO_SECONDS = 10.seconds
+    }
+}

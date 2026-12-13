@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and earlier: the same one file as data_extraction_rules.xml, and only with end-to-end encryption
+  (clientSideEncryption) or a direct phone-to-phone transfer. The agent also checks this itself.
+-->
+<full-backup-content>
+    <include domain="file" path="backup/" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+</full-backup-content>

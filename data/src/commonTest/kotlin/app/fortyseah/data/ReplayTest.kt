@@ -64,6 +64,23 @@ class ReplayTest {
     }
 
     @Test
+    fun aRecordsFileRestoresTheSameData() {
+        val source = busyStore()
+        val text = RecordsFile.write(source)
+        val target = freshStore(TestClock(at("2020-01-01T00:00:00Z")))
+        RecordsFile.apply(target, text)
+        assertEquals(source.snapshot(), target.snapshot())
+        assertTrue("notifications.enabled" !in text)
+        // Restoring the same file again changes nothing.
+        RecordsFile.apply(target, text)
+        assertEquals(source.snapshot(), target.snapshot())
+        assertFailsWith<IllegalArgumentException> { RecordsFile.read("{\"hello\": 1}") }
+        assertFailsWith<SyncFormatMismatchException> {
+            RecordsFile.apply(target, RecordsFile.write(source.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION + 1))
+        }
+    }
+
+    @Test
     fun perPhoneSettingsNeverLeaveThePhone() {
         val source = busyStore()
         val target = freshStore()

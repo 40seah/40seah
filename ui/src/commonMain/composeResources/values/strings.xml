@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every on-screen text, in English. Hebrew is in values-he and Yiddish in values-yi, both right to left.
+  The build copies them to values-iw and values-ji too, because Android names those languages by their old codes.
+  Wording rule: never call the seven days "clean", in any language (in Hebrew: שבעת הימים, not שבעה נקיים).
+-->
+<resources>
+    <!-- Tabs -->
+    <string name="tab_today">Today</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_zmanim">Zmanim</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Entry types -->
+    <string name="type_sighting">Sighting</string>
+    <string name="type_hefsek">Hefsek</string>
+    <string name="type_mikvah">Mikvah</string>
+    <string name="type_shailah">Shailah</string>
+    <string name="type_bedikah">Bedikah</string>
+    <string name="type_pregnancy">Pregnancy</string>
+    <string name="type_birth">Birth</string>
+    <string name="type_miscarriage">Miscarriage</string>
+    <string name="type_more">More…</string>
+    <string name="record_action">Record %1$s</string>
+    <string name="open_shailah">Answer the shailah</string>
+
+    <!-- Today: status lines -->
+    <string name="status_permitted">Permitted</string>
+    <string name="status_separated_day">Separated · day %1$s</string>
+    <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
+    <string name="status_hefsek_today">Hefsek today</string>
+    <string name="status_hefsek_by">By %1$s</string>
+    <string name="status_day_of_seven">Day %1$s of 7</string>
+    <string name="status_mikvah_night">Mikvah night · %1$s</string>
+    <string name="status_mikvah_tonight">Mikvah tonight</string>
+    <string name="status_after_nightfall">After nightfall · %1$s</string>
+    <string name="status_before_mikvah">Before mikvah</string>
+    <string name="status_night_onah">Night onah</string>
+    <string name="status_day_onah">Day onah</string>
+    <string name="status_onah_times">%1$s to %2$s</string>
+    <string name="status_onah_times_reason">%1$s to %2$s · %3$s</string>
+    <string name="status_next_onah_tonight">Onah tonight · from %1$s</string>
+    <string name="status_next_onah_today">Onah today · from %1$s</string>
+    <plurals name="status_next_onah_in">
+        <item quantity="one">Next onah in %1$s day · %2$s</item>
+        <item quantity="other">Next onah in %1$s days · %2$s</item>
+    </plurals>
+    <string name="onah_when_night">%1$s night</string>
+    <string name="onah_when_day">%1$s daytime</string>
+    <string name="status_shailah_pending">Shailah waiting for an answer</string>
+    <string name="status_predictions_paused">Predictions paused · ask your rav</string>
+    <string name="reason_onah_beinonis">onah beinonis</string>
+    <string name="reason_haflagah">haflagah</string>
+    <string name="reason_yom_hachodesh">yom hachodesh</string>
+    <string name="reason_veses_kavua">veses kavua</string>
+    <string name="reason_or_zarua">or zarua</string>
+    <string name="location_needed">Times need your location.</string>
+    <string name="location_allow">Use my location</string>
+
+    <!-- Entry screen -->
+    <string name="entry_title">New entry</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="entry_type">Type</string>
+    <string name="entry_time">Time</string>
+    <string name="entry_location">Location</string>
+    <string name="entry_today_at">Today · %1$s</string>
+    <string name="entry_date_at">%1$s · %2$s</string>
+    <string name="entry_current_location">Current location</string>
+    <string name="entry_choose_place">Choose a place</string>
+    <string name="entry_time_note">Time is when you pressed the button.</string>
+    <string name="entry_sunset_today">Sunset that day %1$s.</string>
+    <string name="submit">Submit</string>
+    <string name="submit_seconds">Submit · %1$s</string>
+    <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
+    <string name="hint_paused">Paused · press Submit to save</string>
+    <string name="hint_needs_place">Choose a place to save</string>
+    <string name="saved_line">%1$s · %2$s</string>
+    <string name="undo">Undo</string>
+
+    <!-- Shailah answer -->
+    <string name="shailah_title">Shailah</string>
+    <string name="shailah_asked">Asked %1$s · %2$s</string>
+    <string name="answer_waiting">Still waiting</string>
+    <string name="answer_ok">OK</string>
+    <string name="answer_niddah">Niddah</string>
+    <string name="save">Save</string>
+
+    <!-- Dates and times. clock_24h and hebrew_numerals are switches read by the code, not shown. -->
+    <string name="clock_24h">false</string>
+    <string name="hebrew_numerals">false</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+    <string name="date_line">%1$s · %2$s</string>
+    <string name="hebrew_date">%1$s %2$s</string>
+    <string name="date_short">%1$s, %2$s %3$s</string>
+    <string name="adar_one">Adar I</string>
+    <string-array name="hebrew_months">
+        <item>Nisan</item>
+        <item>Iyar</item>
+        <item>Sivan</item>
+        <item>Tammuz</item>
+        <item>Av</item>
+        <item>Elul</item>
+        <item>Tishrei</item>
+        <item>Cheshvan</item>
+        <item>Kislev</item>
+        <item>Tevet</item>
+        <item>Shevat</item>
+        <item>Adar</item>
+        <item>Adar II</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Shabbos</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Shabbos</item>
+        <item>Sun</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+
+    <!-- Entry from a past day -->
+    <string name="entry_choose_time">Choose</string>
+    <string name="hint_needs_time">Choose the time to save</string>
+
+    <!-- Calendar and day card -->
+    <string name="month_year">%1$s %2$s</string>
+    <string name="hebrew_months_span">%1$s – %2$s %3$s</string>
+    <string name="hebrew_month_year">%1$s %2$s</string>
+    <string name="day_title">%1$s · %2$s</string>
+    <string name="day_previous">Previous day</string>
+    <string name="day_next">Next day</string>
+    <string name="day_entries">Entries</string>
+    <string name="day_times">Times</string>
+    <string name="zman_sunrise">Sunrise</string>
+    <string name="zman_sunset">Sunset</string>
+    <string name="zman_nightfall">Nightfall</string>
+    <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
+    <string name="day_counts">Day %1$s since the sighting on %2$s</string>
+    <string name="day_intervals">Recent intervals: %1$s days</string>
+    <string name="why">Why</string>
+    <string name="why_onah_beinonis">Onah beinonis: day %1$s from the sighting on %2$s</string>
+    <string name="why_haflagah">Haflagah: %1$s days from the sighting on %2$s</string>
+    <string name="why_yom_hachodesh">Yom hachodesh: the Hebrew date of the sighting on %1$s</string>
+    <string name="why_yom_hachodesh_moved">Yom hachodesh: the sighting on %1$s fell on a date this month lacks, so the next day</string>
+    <string name="why_kavua_interval">Veses kavua: every %1$s days, set by %2$s sightings</string>
+    <string name="why_kavua_date">Veses kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
+    <string name="why_or_zarua">Or zarua, the onah before · %1$s</string>
+    <string name="why_earlier_entry">an earlier entry</string>
+    <string-array name="months_full">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="weekdays_narrow">
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+        <item>S</item>
+    </string-array>
+
+    <!-- Zmanim tab -->
+    <string name="zman_dawn">Dawn</string>
+    <string name="zman_midday">Midday</string>
+    <string name="zman_candle_lighting">Candle lighting</string>
+    <string name="zman_havdalah">Havdalah</string>
+    <string name="zman_none">—</string>
+    <string name="zmanim_all">All times</string>
+    <string name="zmanim_fewer">Fewer times</string>
+    <string name="zmanim_today">Today</string>
+    <string name="zmanim_other_city">Another city</string>
+    <string name="zmanim_back_here">Back to my location</string>
+    <string name="zmanim_rule_minutes">Nightfall: %1$s minutes after sunset</string>
+    <string name="zmanim_rule_degrees">Nightfall: the sun %1$s° below the horizon</string>
+    <string name="shabbos">Shabbos</string>
+    <string name="yomtov_rosh_hashana">Rosh Hashana</string>
+    <string name="yomtov_yom_kippur">Yom Kippur</string>
+    <string name="yomtov_succos">Succos</string>
+    <string name="yomtov_shemini_atzeres">Shemini Atzeres</string>
+    <string name="yomtov_simchas_torah">Simchas Torah</string>
+    <string name="yomtov_pesach">Pesach</string>
+    <string name="yomtov_shavuos">Shavuos</string>
+
+    <!-- Place search -->
+    <string name="place_current">Current location</string>
+    <string name="place_search_hint">City or ZIP code</string>
+    <string name="place_search_none">No places found</string>
+    <string name="place_search_unavailable">To search, download the place list in Settings › Place lookup.</string>
+    <string name="place_use_current">Use current location</string>
+
+    <!-- Settings -->
+    <string name="back">Back</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">The phone’s language</string>
+    <string name="lang_en">English</string>
+    <string name="lang_he">עברית</string>
+    <string name="lang_yi">ייִדיש</string>
+    <string name="settings_custom">Custom</string>
+    <string name="preset_standard">Standard Ashkenazi</string>
+    <string name="preset_custom">Custom: your own values</string>
+    <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
+    <string name="group_times">Times</string>
+    <string name="group_separation">Niddah days and the seven days</string>
+    <string name="group_vestos">Vestos</string>
+    <string name="rule_invalid">That value does not fit with the other rules.</string>
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
+    <string name="increase">Increase</string>
+    <string name="decrease">Decrease</string>
+    <string name="twilight_minutes">Minutes after sunset</string>
+    <string name="twilight_degrees">Degrees below the horizon</string>
+    <string name="twilight_minutes_value">%1$s minutes</string>
+    <string name="twilight_degrees_value">%1$s°</string>
+    <string name="settings_home">Home location</string>
+    <string name="home_none">Not set</string>
+    <string name="home_explain">Times use the phone’s location when it is known, and this place otherwise.</string>
+    <string name="home_remove">Remove</string>
+    <string name="settings_place_lookup">Place lookup</string>
+    <string name="lookup_offline">Local</string>
+    <string name="lookup_offline_note">Will download offline cities</string>
+    <string name="lookup_phone_note">Requires internet connection</string>
+    <string name="places_ready">The place list is on this phone.</string>
+    <string name="places_download">Download places for offline use</string>
+    <string name="places_downloading">Downloading…</string>
+    <string name="places_size">About 11 MB, once, from the project’s GitHub page. Nothing is sent.</string>
+    <string name="places_no_connection">No connection; connect and try again</string>
+    <string name="places_rejected">The file did not pass its check and was deleted</string>
+    <string name="places_failed">The download did not finish</string>
+    <string name="places_try_again">Try again</string>
+    <string name="settings_past_periods">Past periods</string>
+    <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
+    <string name="past_add">Add a date</string>
+    <string name="past_day">Day</string>
+    <string name="past_night">Night, after nightfall</string>
+    <string name="past_remove">Remove</string>
+    <string name="past_mikvah_question">Mikvah since %1$s?</string>
+    <string name="past_already">Already saved</string>
+    <string name="past_went">Went</string>
+    <string name="past_not_yet">Not yet</string>
+    <string name="past_save">Save</string>
+    <string name="past_needs_place">Set a home location first, so the dates have times.</string>
+    <string name="past_count">%1$s saved</string>
+    <string name="past_saved">Saved</string>
+    <string name="settings_auto_save">Entry auto-save</string>
+    <string name="auto_save_off">Off</string>
+    <string name="auto_save_seconds">%1$s seconds</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
+
+    <!-- First run -->
+    <string name="setup_continue">Continue</string>
+    <string name="setup_skip">Skip</string>
+    <string name="setup_start">Start</string>
+    <string name="setup_ready">Ready</string>
+    <string name="setup_places_title">Places</string>
+    <string name="setup_google_instead">Use %1$s lookup instead</string>
+
+    <!-- Rules -->
+    <string name="rule_time_nightfall">Nightfall</string>
+    <string name="rule_time_havdalah">End of Shabbos and Yom Tov</string>
+    <string name="rule_time_candle_lighting_minutes">Candle lighting, minutes before sunset</string>
+    <string name="rule_time_night_begins">The night onah begins at</string>
+    <string name="rule_time_yom_tov_days">Days of Yom Tov</string>
+    <string name="rule_time_use_elevation">Use elevation for sunrise and sunset</string>
+    <string name="rule_separation_minimum_days">Earliest hefsek, counting the first day as day 1</string>
+    <string name="rule_separation_minimum_days_after_restart">Earliest hefsek after a sighting in the seven days</string>
+    <string name="rule_separation_hefsek_deadline">Hefsek by</string>
+    <string name="rule_separation_bedikos_per_day">Bedikos a day in the seven days, for reminders</string>
+    <string name="rule_separation_missing_entries_after_days">Days after which a sighting with no hefsek or mikvah starts a new period (0 is off)</string>
+    <string name="rule_separation_shailah_niddah_sets_vestos">A shailah answered niddah sets vestos</string>
+    <string name="rule_vestos_onah_beinonis">Onah beinonis on day 30</string>
+    <string name="rule_vestos_onah_beinonis_day_31">Also day 31</string>
+    <string name="rule_vestos_onah_beinonis_span">Onah beinonis keeps</string>
+    <string name="rule_vestos_haflagah">Haflagah</string>
+    <string name="rule_vestos_haflagah_kept">Haflagah intervals kept</string>
+    <string name="rule_vestos_yom_hachodesh">Yom hachodesh</string>
+    <string name="rule_vestos_yom_hachodesh_missing_day">Yom hachodesh when the month lacks the date</string>
+    <string name="rule_vestos_or_zarua">Or zarua, the onah before</string>
+    <string name="rule_vestos_or_zarua_on_day_31">Or zarua for day 31 too</string>
+    <string name="rule_vestos_veses_kavua">Veses kavua</string>
+    <string name="rule_vestos_kavua_matches">Times in a row that fix a veses</string>
+    <string name="rule_vestos_kavua_uproot_misses">Misses that uproot a fixed veses</string>
+    <string name="rule_vestos_kavua_same_onah">A fixed veses needs the same onah each time</string>
+    <string name="rule_vestos_onah_beinonis_with_kavua">Keep onah beinonis with a veses kavua</string>
+    <string name="rule_vestos_bein_hashmashos_sighting">A sighting between sunset and nightfall</string>
+    <string name="rule_vestos_sighting_in_seven_days_sets_vestos">A sighting in the seven days sets vestos</string>
+    <string name="rule_vestos_onah_restriction">Not permitted during an onah</string>
+    <string name="option_sunset">Sunset</string>
+    <string name="option_nightfall">Nightfall</string>
+    <string name="option_by_place">By the place: one day in Israel, two elsewhere</string>
+    <string name="option_one_day_israel">One day, as in Israel</string>
+    <string name="option_two_days_diaspora">Two days</string>
+    <string name="option_sunset_or_candle_lighting">Sunset, or candle lighting before Shabbos and Yom Tov</string>
+    <string name="option_onah">The onah of the sighting</string>
+    <string name="option_full_day">The full day, both onahs</string>
+    <string name="option_last_interval">Only the latest interval</string>
+    <string name="option_until_passed">Longer earlier intervals until passed</string>
+    <string name="option_skip">No yom hachodesh that month</string>
+    <string name="option_first_of_following_month">The next day, Rosh Chodesh</string>
+    <string name="option_as_classified">By the time rules alone</string>
+    <string name="option_both_onahs">Keep both onahs it could belong to</string>
+    <string name="option_relations">Relations</string>
+    <string name="option_relations_and_affection">Relations and affection</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel">Reminders</string>
+    <string name="notify_public">Reminder</string>
+    <string name="notify_hefsek">Hefsek by %1$s</string>
+    <string name="notify_onah_night">Onah tonight from %1$s</string>
+    <string name="notify_onah_day">Onah today from %1$s</string>
+    <string name="notify_bedikah">Bedikah · day %1$s of 7</string>
+    <string name="notify_mikvah">Mikvah night · after %1$s</string>
+    <string name="notify_permitted_shabbos">Permitted all Shabbos</string>
+    <string name="notify_permitted_yomtov">Permitted all Yom Tov</string>
+    <string name="notify_separated_shabbos">Separated all Shabbos</string>
+    <string name="notify_separated_yomtov">Separated all Yom Tov</string>
+    <string name="notify_separated_part">Separated from %1$s to %2$s</string>
+    <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="yomtov">Yom Tov</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_shabbos">Shabbos mode</string>
+    <string name="settings_discreet">Discreet wording</string>
+    <string name="notif_hefsek">Hefsek deadline</string>
+    <string name="notif_onah">Onah start</string>
+    <string name="notif_bedikos">Bedikos in the seven days</string>
+    <string name="notif_mikvah">Mikvah night</string>
+    <string name="notif_lead">How long before</string>
+    <string name="notif_mikvah_lead">How long before nightfall</string>
+    <string name="notif_bedikah_times">Times</string>
+    <string name="notif_allow">Allow notifications</string>
+    <string name="notif_blocked">Notifications are off for this app in the phone’s settings.</string>
+    <string name="notif_locked">Locked, every notification says only "Reminder".</string>
+    <string name="lead_15m">15 minutes</string>
+    <string name="lead_30m">30 minutes</string>
+    <string name="lead_1h">1 hour</string>
+    <string name="lead_2h">2 hours</string>
+    <string name="lead_3h">3 hours</string>
+    <string name="shabbos_explain">Nothing is scheduled during Shabbos or Yom Tov. One notification before candle lighting gives the status until havdalah.</string>
+    <string name="shabbos_status">Status before Shabbos and Yom Tov</string>
+    <string name="shabbos_lead">How long before candle lighting</string>
+    <string name="discreet_explain">Locked, notifications already say only "Reminder". With this on, the unlocked text is your own wording too.</string>
+    <string name="discreet_on">Use my own wording</string>
+    <string name="discreet_text">Wording</string>
+
+    <!-- App lock and backup -->
+    <string name="settings_app_lock">App lock</string>
+    <string name="app_lock_explain">Asks for your fingerprint, face or screen lock when the app opens, and after a minute away. The app also stays blank in the list of recent apps.</string>
+    <string name="app_lock_on">Lock the app</string>
+    <string name="app_lock_unavailable">Set a screen lock on the phone first.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="settings_backup">Backup</string>
+    <string name="backup_explain">Once a day, your entries and custom go to your Google account, end-to-end encrypted with your phone’s screen lock. Phones that cannot encrypt their backup are not backed up. Notifications, app lock and other settings of this phone are never included. On a new phone, they come back when the app is restored.</string>
+    <string name="backup_on">Back up with %1$s</string>
+    <string name="settings_export">Export</string>
+    <string name="export_explain">Saves everything you entered, and your custom, as a file locked with a passphrase you choose. Use it to move to a new phone or to keep your own copy. Without the passphrase, no one can open the file, not even you.</string>
+    <string name="export_passphrase">Passphrase</string>
+    <string name="export_repeat">Passphrase again</string>
+    <string name="export_short">At least 8 characters.</string>
+    <string name="export_mismatch">The two passphrases are different.</string>
+    <string name="export_save">Save file</string>
+    <string name="export_working">Working…</string>
+    <string name="export_saved">Saved.</string>
+    <string name="export_failed">The file was not saved.</string>
+    <string name="import_title">Restore from a file</string>
+    <string name="import_explain">Adds the entries in the file to the ones on this phone. Where both have the same entry, the newer change stays.</string>
+    <string name="import_choose">Choose file</string>
+    <string name="import_restore">Restore</string>
+    <string name="import_done">Restored.</string>
+    <string name="import_wrong">This passphrase does not open the file.</string>
+    <string name="import_not_file">This is not an export file from this app.</string>
+    <string name="import_too_new">This file comes from a newer version of the app. Update the app first.</string>
+    <string name="entry_day">Day</string>
+    <string name="entry_night_of">Night of</string>
+    <string name="entry_today">Today</string>
+    <string name="entry_edit_title">Edit entry</string>
+    <string name="entry_save">Save</string>
+    <string name="entry_delete">Delete</string>
+    <string name="deleted_line">Deleted · %1$s · %2$s</string>
+    <string name="settings_deleted">Recently deleted</string>
+    <string name="deleted_none">Nothing deleted.</string>
+    <string name="deleted_restore">Restore</string>
+    <string name="deleted_explain">Deleted entries stay here and count for nothing until you restore them.</string>
+    <string name="calendar_state_main">main</string>
+    <string name="calendar_state_overlay">overlay</string>
+    <string name="calendar_state_off">off</string>
+    <string name="span_two">%1$s – %2$s</string>
+    <string name="settings_calendar">Calendar</string>
+    <string name="calendar_civil">Gregorian months</string>
+    <string name="calendar_hebrew">Hebrew months</string>
+    <string name="calendar_other_dates">Show the other calendar’s dates too</string>
+    <string-array name="parshiyos">
+        <item>Bereishis</item>
+        <item>Noach</item>
+        <item>Lech Lecha</item>
+        <item>Vayera</item>
+        <item>Chayei Sarah</item>
+        <item>Toldos</item>
+        <item>Vayetzei</item>
+        <item>Vayishlach</item>
+        <item>Vayeshev</item>
+        <item>Miketz</item>
+        <item>Vayigash</item>
+        <item>Vayechi</item>
+        <item>Shemos</item>
+        <item>Va\'eira</item>
+        <item>Bo</item>
+        <item>Beshalach</item>
+        <item>Yisro</item>
+        <item>Mishpatim</item>
+        <item>Terumah</item>
+        <item>Tetzaveh</item>
+        <item>Ki Sisa</item>
+        <item>Vayakhel</item>
+        <item>Pekudei</item>
+        <item>Vayikra</item>
+        <item>Tzav</item>
+        <item>Shemini</item>
+        <item>Tazria</item>
+        <item>Metzora</item>
+        <item>Acharei Mos</item>
+        <item>Kedoshim</item>
+        <item>Emor</item>
+        <item>Behar</item>
+        <item>Bechukosai</item>
+        <item>Bamidbar</item>
+        <item>Nasso</item>
+        <item>Beha\'alosecha</item>
+        <item>Shelach</item>
+        <item>Korach</item>
+        <item>Chukas</item>
+        <item>Balak</item>
+        <item>Pinchas</item>
+        <item>Matos</item>
+        <item>Masei</item>
+        <item>Devarim</item>
+        <item>Va\'eschanan</item>
+        <item>Eikev</item>
+        <item>Re\'eh</item>
+        <item>Shoftim</item>
+        <item>Ki Seitzei</item>
+        <item>Ki Savo</item>
+        <item>Nitzavim</item>
+        <item>Vayeilech</item>
+        <item>Haazinu</item>
+        <item>Vezos Haberachah</item>
+        <item>Vayakhel-Pekudei</item>
+        <item>Tazria-Metzora</item>
+        <item>Acharei-Kedoshim</item>
+        <item>Behar-Bechukosai</item>
+        <item>Chukas-Balak</item>
+        <item>Matos-Masei</item>
+        <item>Nitzavim-Vayeilech</item>
+    </string-array>
+</resources>

@@ -1,0 +1,348 @@
+package app.fortyseah.android
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.KeyguardManager
+import android.app.LocaleManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.CancellationSignal
+import android.os.LocaleList
+import android.view.accessibility.AccessibilityManager
+import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import app.fortyseah.engine.place.ChosenLocationService
+import app.fortyseah.engine.place.LocationService
+import app.fortyseah.engine.place.OfflineLocationService
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.place.currentPlace
+import app.fortyseah.location.DirectoryFileStore
+import app.fortyseah.location.DownloadRefused
+import app.fortyseah.location.GoogleLocationService
+import app.fortyseah.location.HttpsDownloader
+import app.fortyseah.location.PlaceListRejected
+import app.fortyseah.location.PlaceListStore
+import app.fortyseah.location.PlaceLists
+import app.fortyseah.ui.PlaceListResult
+import app.fortyseah.ui.Platform
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.InputStream
+
+/**
+ * Android's part of the shared screens: the accessibility timeout, the phone's position at city accuracy (coarse
+ * location, only while the app is open), the offline city list and the opt-in Google lookup, and the app's
+ * language. Positions are named from the offline city list when it is on the phone; nothing is sent anywhere
+ * unless the user downloads the list or picks Google lookup.
+ */
+class AndroidPlatform(
+    private val activity: ComponentActivity,
+    private val onPlace: (Place) -> Unit,
+) : Platform {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+    private val placeList =
+        PlaceListStore(PlaceLists.CURRENT, DirectoryFileStore.forPlaceList(activity), HttpsDownloader())
+
+    private val permission: ActivityResultLauncher<String> =
+        activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) refreshLocation()
+        }
+
+    override fun accessibilityTimeout(millis: Long): Long =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            accessibility
+                .getRecommendedTimeoutMillis(
+                    millis.toInt(),
+                    AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT,
+                ).toLong()
+        } else {
+            millis
+        }
+
+    private val notifications: ActivityResultLauncher<String> =
+        activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) (activity.application as FortySeahApplication).rebuildReminders()
+        }
+
+    override val notificationsAllowed: Boolean
+        get() =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+
+    override fun requestNotifications() {
+        if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    override val canRequestLocation: Boolean get() = true
+
+    override fun requestLocation() {
+        if (hasPermission()) refreshLocation() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
+
+    override suspend fun locationService(lookup: PlaceLookup): LocationService? {
+        val offline = offline()
+        val phone = if (lookup == PlaceLookup.PHONE && offline != null) google(offline) else null
+        return if (offline == null) null else ChosenLocationService(lookup, offline, phone)
+    }
+
+    /** Google gives no time zone, so its lookup works only on top of the city list. */
+    override val phoneLookupName: String? get() = if (Geocoder.isPresent()) "Google" else null
+
+    override suspend fun hasPlaceList(): Boolean = offline() != null
+
+    override suspend fun downloadPlaceList(): PlaceListResult =
+        try {
+            names = OfflineLocationService(placeList.download())
+            PlaceListResult.DONE
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: PlaceListRejected) {
+            PlaceListResult.REJECTED
+        } catch (_: DownloadRefused) {
+            PlaceListResult.FAILED
+        } catch (_: IOException) {
+            PlaceListResult.NO_CONNECTION
+        } catch (_: RuntimeException) {
+            PlaceListResult.FAILED
+        }
+
+    /** Android 13 and later keep a language per app; earlier versions follow the phone. */
+    override val canChooseLanguage: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+    override val language: String?
+        get() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+            val locales = activity.getSystemService(LocaleManager::class.java).applicationLocales
+            if (locales.isEmpty) return null
+            return when (locales[0].language) {
+                "iw", "he" -> "he"
+                "ji", "yi" -> "yi"
+                else -> "en"
+            }
+        }
+
+    override fun chooseLanguage(tag: String?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val manager = activity.getSystemService(LocaleManager::class.java)
+        manager.applicationLocales =
+            if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+    }
+
+    override val canPickFiles: Boolean get() = true
+
+    private var saving: Pair<ByteArray, (Boolean) -> Unit>? = null
+    private var opening: ((ByteArray?) -> Unit)? = null
+
+    // The phone's own file picker: the app never sees any folder but the one file the user picks.
+    private val create: ActivityResultLauncher<String> =
+        activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+            val (bytes, done) = saving ?: return@registerForActivityResult
+            saving = null
+            if (uri == null) {
+                done(false)
+                return@registerForActivityResult
+            }
+            scope.launch {
+                val ok =
+                    withContext(Dispatchers.IO) {
+                        try {
+                            activity.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
+                        } catch (e: IOException) {
+                            false
+                        } catch (e: SecurityException) {
+                            false
+                        }
+                    }
+                done(ok)
+            }
+        }
+
+    private val open: ActivityResultLauncher<Array<String>> =
+        activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val done = opening ?: return@registerForActivityResult
+            opening = null
+            if (uri == null) {
+                done(null)
+                return@registerForActivityResult
+            }
+            scope.launch {
+                val bytes =
+                    withContext(Dispatchers.IO) {
+                        try {
+                            activity.contentResolver.openInputStream(uri)?.use { input ->
+                                // An export is far smaller than this; anything bigger is not one.
+                                input.readNBytesCompat(MAX_IMPORT)
+                            }
+                        } catch (e: IOException) {
+                            null
+                        } catch (e: SecurityException) {
+                            null
+                        }
+                    }
+                done(bytes)
+            }
+        }
+
+    override fun saveFile(
+        name: String,
+        bytes: ByteArray,
+        onDone: (Boolean) -> Unit,
+    ) {
+        saving = bytes to onDone
+        create.launch(name)
+    }
+
+    override fun openFile(onOpened: (ByteArray?) -> Unit) {
+        opening = onOpened
+        open.launch(arrayOf("*/*"))
+    }
+
+    override val backupName: String? get() = "Google"
+
+    override fun backupOn(): Boolean = FortySeahBackupAgent.isOn(activity)
+
+    override fun setBackupOn(on: Boolean) = FortySeahBackupAgent.setOn(activity, on)
+
+    private val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+
+    override val canLock: Boolean get() = keyguard.isDeviceSecure
+
+    private var confirmResult: ((Boolean) -> Unit)? = null
+
+    // Up to Android 9 the screen lock's own page; from Android 10 the fingerprint or face prompt with the screen lock.
+    private val confirm: ActivityResultLauncher<android.content.Intent> =
+        activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+            confirmResult?.invoke(result.resultCode == android.app.Activity.RESULT_OK)
+            confirmResult = null
+        }
+
+    override fun authenticate(onResult: (Boolean) -> Unit) {
+        if (!keyguard.isDeviceSecure) {
+            onResult(false)
+            return
+        }
+        // The prompt shows only the app's launcher name: nothing says what the app is for.
+        val title = activity.getString(R.string.app_name)
+        // Android 8 and 9: the screen lock's own page.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            @Suppress("DEPRECATION")
+            val intent = keyguard.createConfirmDeviceCredentialIntent(title, null)
+            if (intent == null) {
+                onResult(true)
+                return
+            }
+            confirmResult = onResult
+            confirm.launch(intent)
+            return
+        }
+        val builder = BiometricPrompt.Builder(activity).setTitle(title)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            builder.setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            builder.setDeviceCredentialAllowed(true)
+        }
+        builder.build().authenticate(
+            CancellationSignal(),
+            activity.mainExecutor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) = onResult(true)
+
+                override fun onAuthenticationError(
+                    errorCode: Int,
+                    errString: CharSequence?,
+                ) = onResult(false)
+            },
+        )
+    }
+
+    /** Called when the app comes to the front: updates the place if location was already allowed. */
+    fun onStart() {
+        if (hasPermission()) refreshLocation()
+    }
+
+    fun close() = scope.cancel()
+
+    private fun hasPermission(): Boolean =
+        activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission") // Checked by hasPermission() before every call.
+    private fun refreshLocation() {
+        if (!hasPermission()) return
+        val provider = bestProvider() ?: return
+        locations.getLastKnownLocation(provider)?.let { publish(it) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            locations.getCurrentLocation(provider, CancellationSignal(), activity.mainExecutor) { fix ->
+                fix?.let { publish(it) }
+            }
+        }
+    }
+
+    /** City accuracy is enough: zmanim move about a minute for every 15 to 20 km east or west. */
+    private fun bestProvider(): String? {
+        val preferred =
+            buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+                add(LocationManager.NETWORK_PROVIDER)
+                add(LocationManager.GPS_PROVIDER)
+                add(LocationManager.PASSIVE_PROVIDER)
+            }
+        val enabled = locations.getProviders(true)
+        return preferred.firstOrNull { it in enabled }
+    }
+
+    private fun publish(fix: Location) {
+        scope.launch {
+            onPlace(currentPlace(fix.latitude, fix.longitude, offline()))
+        }
+    }
+
+    /** The offline city list, if it is on the phone. This never downloads anything itself. */
+    private suspend fun offline(): LocationService? =
+        names ?: placeList.load()?.let { OfflineLocationService(it) }?.also { names = it }
+
+    private fun google(offline: LocationService): LocationService? =
+        if (Geocoder.isPresent()) GoogleLocationService(activity, offline) else null
+
+    private companion object {
+        const val MAX_IMPORT = 50 * 1024 * 1024
+
+        /** The city list, loaded once per process: it is about 11 MB to read and check. */
+        @Volatile
+        var names: LocationService? = null
+    }
+}
+
+/** Reads at most [limit] bytes; null when the stream is longer. */
+private fun InputStream.readNBytesCompat(limit: Int): ByteArray? {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val n = read(buffer)
+        if (n < 0) return out.toByteArray()
+        if (out.size() + n > limit) return null
+        out.write(buffer, 0, n)
+    }
+}

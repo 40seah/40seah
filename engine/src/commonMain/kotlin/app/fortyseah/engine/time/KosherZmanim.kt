@@ -43,6 +43,21 @@ class KosherZmanim(
 
     override fun hebrewDate(date: LocalDate): HebrewDate = JewishCalendar(date).toHebrewDate()
 
+    /** The Torah reading on [date], when it is a Shabbos with one (not a Yom Tov), else null. */
+    fun parsha(
+        date: LocalDate,
+        inIsrael: Boolean,
+    ): Parsha? {
+        val reading = JewishCalendar(date, inIsrael).parshah
+        return if (reading ==
+            JewishCalendar.Parsha.NONE
+        ) {
+            null
+        } else {
+            Parsha.entries.firstOrNull { it.name == reading.name }
+        }
+    }
+
     override fun calendarDay(
         date: LocalDate,
         inIsrael: Boolean,

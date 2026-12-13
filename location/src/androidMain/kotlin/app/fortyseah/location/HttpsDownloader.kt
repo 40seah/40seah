@@ -34,7 +34,7 @@ class HttpsDownloader : Downloader {
                         current = URL(current, location)
                         continue
                     }
-                    if (code != HttpsURLConnection.HTTP_OK) throw IOException("Download failed with HTTP $code")
+                    if (code != HttpsURLConnection.HTTP_OK) throw DownloadRefused(code)
                     if (connection.contentLengthLong > maxBytes) throw IOException("Download is larger than expected")
                     return@withContext readAtMost(connection, maxBytes)
                 } finally {
@@ -67,3 +67,8 @@ class HttpsDownloader : Downloader {
         const val USER_AGENT = "40seah"
     }
 }
+
+/** The server answered, but not with the file: the phone is online, so this is not a connection problem. */
+class DownloadRefused(
+    val code: Int,
+) : IOException("Download failed with HTTP $code")

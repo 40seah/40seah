@@ -35,3 +35,4 @@ DerivedData/
 
 # OS
 .DS_Store
+!androidApp/debug.keystore

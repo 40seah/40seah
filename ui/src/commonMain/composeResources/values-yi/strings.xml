@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="tab_today">היינט</string>
+    <string name="tab_calendar">קאלענדאר</string>
+    <string name="tab_zmanim">זמנים</string>
+    <string name="tab_settings">איינשטעלונגען</string>
+
+    <string name="type_sighting">ראיה</string>
+    <string name="type_hefsek">הפסק טהרה</string>
+    <string name="type_mikvah">טבילה</string>
+    <string name="type_shailah">שאלה</string>
+    <string name="type_bedikah">בדיקה</string>
+    <string name="type_pregnancy">הריון</string>
+    <string name="type_birth">לידה</string>
+    <string name="type_miscarriage">הפלה</string>
+    <string name="type_more">מער…</string>
+    <string name="record_action">פארשרייבן %1$s</string>
+    <string name="open_shailah">פארשרייבן דעם תשובה אויף דער שאלה</string>
+
+    <string name="status_permitted">מותר</string>
+    <string name="status_separated_day">נדה · טאג %1$s</string>
+    <string name="status_earliest_hefsek">הפסק טהרה פון %1$s</string>
+    <string name="status_hefsek_today">הפסק טהרה היינט</string>
+    <string name="status_hefsek_by">ביז %1$s</string>
+    <string name="status_day_of_seven">טאג %1$s פון 7</string>
+    <string name="status_mikvah_night">ליל טבילה · %1$s</string>
+    <string name="status_mikvah_tonight">ליל טבילה היינט ביינאכט</string>
+    <string name="status_after_nightfall">נאך צאת הכוכבים · %1$s</string>
+    <string name="status_before_mikvah">פאר טבילה</string>
+    <string name="status_night_onah">נאכט עונה</string>
+    <string name="status_day_onah">טאג עונה</string>
+    <string name="status_onah_times">%1$s ביז %2$s</string>
+    <string name="status_onah_times_reason">%1$s ביז %2$s · %3$s</string>
+    <string name="status_next_onah_tonight">עונה היינט ביינאכט · פון %1$s</string>
+    <string name="status_next_onah_today">עונה היינט · פון %1$s</string>
+    <plurals name="status_next_onah_in">
+        <item quantity="one">קומענדיגע עונה מארגן · %2$s</item>
+        <item quantity="other">קומענדיגע עונה אין %1$s טעג · %2$s</item>
+    </plurals>
+    <string name="onah_when_night">%1$s ביינאכט</string>
+    <string name="onah_when_day">%1$s בייטאג</string>
+    <string name="status_shailah_pending">שאלה ווארט אויף א תשובה</string>
+    <string name="status_predictions_paused">וסתות אפגעשטעלט · פרעגט א רב</string>
+    <string name="reason_onah_beinonis">עונה בינונית</string>
+    <string name="reason_haflagah">הפלגה</string>
+    <string name="reason_yom_hachodesh">יום החודש</string>
+    <string name="reason_veses_kavua">וסת קבוע</string>
+    <string name="reason_or_zarua">אור זרוע</string>
+    <string name="location_needed">די זמנים דארפן אייער ארט.</string>
+    <string name="location_allow">ניצן מיין ארט</string>
+
+    <string name="entry_title">נייע רעקארד</string>
+    <string name="cancel">אנולירן</string>
+    <string name="ok">גוט</string>
+    <string name="entry_type">סארט</string>
+    <string name="entry_time">צייט</string>
+    <string name="entry_location">ארט</string>
+    <string name="entry_today_at">היינט · %1$s</string>
+    <string name="entry_date_at">%1$s · %2$s</string>
+    <string name="entry_current_location">איצטיגער ארט</string>
+    <string name="entry_choose_place">אויסקלייבן אן ארט</string>
+    <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
+    <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>
+    <string name="submit">אפהיטן</string>
+    <string name="submit_seconds">אפהיטן · %1$s</string>
+    <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
+    <string name="hint_paused">אפגעשטעלט · דריקט אפהיטן</string>
+    <string name="hint_needs_place">קלייבט אויס אן ארט צו אפהיטן</string>
+    <string name="saved_line">%1$s · %2$s</string>
+    <string name="undo">צוריק</string>
+
+    <string name="shailah_title">שאלה</string>
+    <string name="shailah_asked">געפרעגט %1$s · %2$s</string>
+    <string name="answer_waiting">ווארט נאך</string>
+    <string name="answer_ok">טהור</string>
+    <string name="answer_niddah">נדה</string>
+    <string name="save">אפהיטן</string>
+
+    <string name="clock_24h">false</string>
+    <string name="hebrew_numerals">true</string>
+    <string name="am">פארמיטאג</string>
+    <string name="pm">נאכמיטאג</string>
+    <string name="date_line">%1$s · %2$s</string>
+    <string name="hebrew_date">%1$s %2$s</string>
+    <string name="date_short">%1$s, %3$s %2$s</string>
+    <string name="adar_one">אדר א׳</string>
+    <string-array name="hebrew_months">
+        <item>ניסן</item>
+        <item>אייר</item>
+        <item>סיון</item>
+        <item>תמוז</item>
+        <item>אב</item>
+        <item>אלול</item>
+        <item>תשרי</item>
+        <item>חשון</item>
+        <item>כסלו</item>
+        <item>טבת</item>
+        <item>שבט</item>
+        <item>אדר</item>
+        <item>אדר ב׳</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>מאנטאג</item>
+        <item>דינסטאג</item>
+        <item>מיטוואך</item>
+        <item>דאנערשטאג</item>
+        <item>פרייטאג</item>
+        <item>שבת קודש</item>
+        <item>זונטאג</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>מאנטאג</item>
+        <item>דינסטאג</item>
+        <item>מיטוואך</item>
+        <item>דאנערשטאג</item>
+        <item>פרייטאג</item>
+        <item>שבת</item>
+        <item>זונטאג</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>יאנואר</item>
+        <item>פעברואר</item>
+        <item>מערץ</item>
+        <item>אפריל</item>
+        <item>מיי</item>
+        <item>יוני</item>
+        <item>יולי</item>
+        <item>אויגוסט</item>
+        <item>סעפטעמבער</item>
+        <item>אקטאבער</item>
+        <item>נאוועמבער</item>
+        <item>דעצעמבער</item>
+    </string-array>
+
+    <string name="entry_choose_time">אויסקלייבן</string>
+    <string name="hint_needs_time">קלייבט אויס די צייט צו אפהיטן</string>
+
+    <string name="month_year">%1$s %2$s</string>
+    <string name="hebrew_months_span">%1$s – %2$s %3$s</string>
+    <string name="hebrew_month_year">%1$s %2$s</string>
+    <string name="day_title">%1$s · %2$s</string>
+    <string name="day_previous">פריערדיגער טאג</string>
+    <string name="day_next">קומענדיגער טאג</string>
+    <string name="day_entries">רעקארדס</string>
+    <string name="day_times">זמנים</string>
+    <string name="zman_sunrise">הנץ החמה</string>
+    <string name="zman_sunset">שקיעה</string>
+    <string name="zman_nightfall">צאת הכוכבים</string>
+    <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
+    <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
+    <string name="day_intervals">לעצטע הפלגות: %1$s טעג</string>
+    <string name="why">פארוואס</string>
+    <string name="why_onah_beinonis">עונה בינונית: טאג %1$s פון דער ראיה %2$s</string>
+    <string name="why_haflagah">הפלגה: %1$s טעג פון דער ראיה %2$s</string>
+    <string name="why_yom_hachodesh">יום החודש: די העברעישע דאטום פון דער ראיה %1$s</string>
+    <string name="why_yom_hachodesh_moved">יום החודש: די ראיה %1$s איז געפאלן אויף א טאג וואס דער חודש האט נישט, דערפאר דער טאג נאכדעם</string>
+    <string name="why_kavua_interval">וסת קבוע: יעדע %1$s טעג, באשטימט דורך %2$s ראיות</string>
+    <string name="why_kavua_date">וסת קבוע: טאג %1$s אין העברעישן חודש, באשטימט דורך %2$s ראיות</string>
+    <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
+    <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
+    <string-array name="months_full">
+        <item>יאנואר</item>
+        <item>פעברואר</item>
+        <item>מערץ</item>
+        <item>אפריל</item>
+        <item>מיי</item>
+        <item>יוני</item>
+        <item>יולי</item>
+        <item>אויגוסט</item>
+        <item>סעפטעמבער</item>
+        <item>אקטאבער</item>
+        <item>נאוועמבער</item>
+        <item>דעצעמבער</item>
+    </string-array>
+    <string-array name="weekdays_narrow">
+        <item>ב</item>
+        <item>ג</item>
+        <item>ד</item>
+        <item>ה</item>
+        <item>ו</item>
+        <item>ש</item>
+        <item>א</item>
+    </string-array>
+
+    <!-- Zmanim tab -->
+    <string name="zman_dawn">עלות השחר</string>
+    <string name="zman_midday">חצות</string>
+    <string name="zman_candle_lighting">ליכט צינדן</string>
+    <string name="zman_havdalah">הבדלה</string>
+    <string name="zman_none">—</string>
+    <string name="zmanim_all">אלע זמנים</string>
+    <string name="zmanim_fewer">ווייניקער זמנים</string>
+    <string name="zmanim_today">היינט</string>
+    <string name="zmanim_other_city">אן אנדער שטאט</string>
+    <string name="zmanim_back_here">צוריק צו מיין ארט</string>
+    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s מינוט נאך שקיעה</string>
+    <string name="zmanim_rule_degrees">צאת הכוכבים: די זון %1$s° אונטערן האריזאנט</string>
+    <string name="shabbos">שבת</string>
+    <string name="yomtov_rosh_hashana">ראש השנה</string>
+    <string name="yomtov_yom_kippur">יום כיפור</string>
+    <string name="yomtov_succos">סוכות</string>
+    <string name="yomtov_shemini_atzeres">שמיני עצרת</string>
+    <string name="yomtov_simchas_torah">שמחת תורה</string>
+    <string name="yomtov_pesach">פסח</string>
+    <string name="yomtov_shavuos">שבועות</string>
+
+    <!-- Place search -->
+    <string name="place_current">איצטיקער ארט</string>
+    <string name="place_search_hint">שטאט אדער ZIP קאוד</string>
+    <string name="place_search_none">קיין ערטער נישט געפונען</string>
+    <string name="place_search_unavailable">כדי צו זוכן, לאדט אראפ די ליסטע פון ערטער אין איינשטעלונגען › זוכן ערטער.</string>
+    <string name="place_use_current">ניצן דעם איצטיקן ארט</string>
+
+    <!-- Settings -->
+    <string name="back">צוריק</string>
+    <string name="settings_language">שפראך</string>
+    <string name="language_system">דעם טעלעפאן’ס שפראך</string>
+    <string name="lang_en">English</string>
+    <string name="lang_he">עברית</string>
+    <string name="lang_yi">ייִדיש</string>
+    <string name="settings_custom">מנהג</string>
+    <string name="preset_standard">אשכנזיש געווענליך</string>
+    <string name="preset_custom">אייגענע: אייערע ווערטן</string>
+    <string name="custom_locked">קלייבט אייגענע כדי צו טוישן א כלל. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="group_times">זמנים</string>
+    <string name="group_separation">נדה טעג און די זיבן טעג</string>
+    <string name="group_vestos">וסתות</string>
+    <string name="rule_invalid">די ווערט פאסט נישט מיט די אנדערע כללים.</string>
+    <string name="value_on">אן</string>
+    <string name="value_off">אויס</string>
+    <string name="increase">מער</string>
+    <string name="decrease">ווייניקער</string>
+    <string name="twilight_minutes">מינוט נאך שקיעה</string>
+    <string name="twilight_degrees">גראד אונטערן האריזאנט</string>
+    <string name="twilight_minutes_value">%1$s מינוט</string>
+    <string name="twilight_degrees_value">%1$s°</string>
+    <string name="settings_home">היים ארט</string>
+    <string name="home_none">נישט באשטימט</string>
+    <string name="home_explain">די זמנים ניצן דעם טעלעפאן’ס ארט ווען מען ווייסט אים, און אנדערש דעם ארט.</string>
+    <string name="home_remove">אראפנעמען</string>
+    <string name="settings_place_lookup">זוכן ערטער</string>
+    <string name="lookup_offline">לאקאל</string>
+    <string name="lookup_offline_note">וועט אראפלאדן שטעט אן אינטערנעט</string>
+    <string name="lookup_phone_note">דארף אן אינטערנעט פארבינדונג</string>
+    <string name="places_ready">די ליסטע פון ערטער איז אויפן טעלעפאן.</string>
+    <string name="places_download">אראפלאדן ערטער אן אינטערנעט</string>
+    <string name="places_downloading">לאדט אראפ…</string>
+    <string name="places_size">בערך 11 MB, איין מאל, פונעם פראיעקט’ס GitHub בלאט. גארנישט ווערט געשיקט.</string>
+    <string name="places_no_connection">קיין פארבינדונג; פארבינדט און פרובירט נאכאמאל</string>
+    <string name="places_rejected">די טעקע איז נישט דורכגעגאנגען די קאנטראל און איז אויסגעמעקט</string>
+    <string name="places_failed">דאס אראפלאדן האט נישט געענדיגט</string>
+    <string name="places_try_again">פרובירט נאכאמאל</string>
+    <string name="settings_past_periods">פריערדיגע וסתות</string>
+    <string name="past_intro">לייגט צו די לעצטע אנהייב דאטעס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
+    <string name="past_add">צולייגן א דאטע</string>
+    <string name="past_day">טאג</string>
+    <string name="past_night">נאכט, נאך צאת הכוכבים</string>
+    <string name="past_remove">אראפנעמען</string>
+    <string name="past_mikvah_question">מקוה זינט %1$s?</string>
+    <string name="past_already">שוין אפגעהיטן</string>
+    <string name="past_went">געווען</string>
+    <string name="past_not_yet">נאכנישט</string>
+    <string name="past_save">אפהיטן</string>
+    <string name="past_needs_place">באשטימט ערשט א היים ארט, כדי די דאטעס זאלן האבן צייטן.</string>
+    <string name="past_count">%1$s אפגעהיטן</string>
+    <string name="past_saved">אפגעהיטן</string>
+    <string name="settings_auto_save">אויטאמאטיש אפהיטן</string>
+    <string name="auto_save_off">אויס</string>
+    <string name="auto_save_seconds">%1$s סעקונדעס</string>
+    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
+
+    <!-- First run -->
+    <string name="setup_continue">ווייטער</string>
+    <string name="setup_skip">איבערהיפּן</string>
+    <string name="setup_start">אנהייבן</string>
+    <string name="setup_ready">גרייט</string>
+    <string name="setup_places_title">ערטער</string>
+    <string name="setup_google_instead">ניצן %1$s זוכן אנשטאט</string>
+
+    <!-- Rules -->
+    <string name="rule_time_nightfall">צאת הכוכבים</string>
+    <string name="rule_time_havdalah">מוצאי שבת און יום טוב</string>
+    <string name="rule_time_candle_lighting_minutes">ליכט צינדן, מינוט פאר שקיעה</string>
+    <string name="rule_time_night_begins">די נאכט עונה הייבט זיך אן ביי</string>
+    <string name="rule_time_yom_tov_days">טעג יום טוב</string>
+    <string name="rule_time_use_elevation">רעכענען די הייך פאר הנץ און שקיעה</string>
+    <string name="rule_separation_minimum_days">דער פריסטער הפסק, מיטן ערשטן טאג ווי טאג 1</string>
+    <string name="rule_separation_minimum_days_after_restart">דער פריסטער הפסק נאך א ראיה אין די זיבן טעג</string>
+    <string name="rule_separation_hefsek_deadline">הפסק ביז</string>
+    <string name="rule_separation_bedikos_per_day">בדיקות א טאג אין די זיבן טעג, פאר דערמאנונגען</string>
+    <string name="rule_separation_missing_entries_after_days">טעג נאך וועלכע א ראיה אן הפסק אדער מקוה הייבט אן א נייעם וסת (0 איז אויס)</string>
+    <string name="rule_separation_shailah_niddah_sets_vestos">א שאלה וואס איז נדה גיט וסתות</string>
+    <string name="rule_vestos_onah_beinonis">עונה בינונית אויפן 30סטן טאג</string>
+    <string name="rule_vestos_onah_beinonis_day_31">אויך דעם 31סטן טאג</string>
+    <string name="rule_vestos_onah_beinonis_span">עונה בינונית האלט</string>
+    <string name="rule_vestos_haflagah">הפלגה</string>
+    <string name="rule_vestos_haflagah_kept">וועלכע הפלגות מען האלט</string>
+    <string name="rule_vestos_yom_hachodesh">יום החודש</string>
+    <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש ווען דער חודש האט נישט די דאטע</string>
+    <string name="rule_vestos_or_zarua">אור זרוע, די עונה פריער</string>
+    <string name="rule_vestos_or_zarua_on_day_31">אור זרוע אויך פארן 31סטן טאג</string>
+    <string name="rule_vestos_veses_kavua">וסת קבוע</string>
+    <string name="rule_vestos_kavua_matches">מאל נאכאנאנד וואס מאכן א וסת קבוע</string>
+    <string name="rule_vestos_kavua_uproot_misses">מאל וואס רייסן אפ א וסת קבוע</string>
+    <string name="rule_vestos_kavua_same_onah">א וסת קבוע דארף די זעלבע עונה יעדעס מאל</string>
+    <string name="rule_vestos_onah_beinonis_with_kavua">האלטן עונה בינונית מיט א וסת קבוע</string>
+    <string name="rule_vestos_bein_hashmashos_sighting">א ראיה בין השמשות</string>
+    <string name="rule_vestos_sighting_in_seven_days_sets_vestos">א ראיה אין די זיבן טעג גיט וסתות</string>
+    <string name="rule_vestos_onah_restriction">אסור אין א עונה</string>
+    <string name="option_sunset">שקיעה</string>
+    <string name="option_nightfall">צאת הכוכבים</string>
+    <string name="option_by_place">לויטן ארט: איין טאג אין ארץ ישראל, צוויי אין חוץ לארץ</string>
+    <string name="option_one_day_israel">איין טאג, ווי אין ארץ ישראל</string>
+    <string name="option_two_days_diaspora">צוויי טעג</string>
+    <string name="option_sunset_or_candle_lighting">שקיעה, אדער ליכט צינדן ערב שבת און יום טוב</string>
+    <string name="option_onah">די עונה פון דער ראיה</string>
+    <string name="option_full_day">א גאנצן טאג, ביידע עונות</string>
+    <string name="option_last_interval">נאר די לעצטע הפלגה</string>
+    <string name="option_until_passed">אויך לענגערע פריערדיגע הפלגות ביז זיי זענען אפגערייסן</string>
+    <string name="option_skip">קיין יום החודש יענעם חודש</string>
+    <string name="option_first_of_following_month">דער טאג נאכדעם, ראש חודש</string>
+    <string name="option_as_classified">נאר לויט די צייט כללים</string>
+    <string name="option_both_onahs">ביידע עונות וואו זי קען געהערן</string>
+    <string name="option_relations">תשמיש</string>
+    <string name="option_relations_and_affection">תשמיש און קירבה</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel">דערמאנונגען</string>
+    <string name="notify_public">דערמאנונג</string>
+    <string name="notify_hefsek">הפסק ביז %1$s</string>
+    <string name="notify_onah_night">עונה היינט ביינאכט פון %1$s</string>
+    <string name="notify_onah_day">עונה היינט פון %1$s</string>
+    <string name="notify_bedikah">בדיקה · טאג %1$s פון 7</string>
+    <string name="notify_mikvah">ליל טבילה · נאך %1$s</string>
+    <string name="notify_permitted_shabbos">מותר גאנץ שבת</string>
+    <string name="notify_permitted_yomtov">מותר גאנץ יום טוב</string>
+    <string name="notify_separated_shabbos">אסור גאנץ שבת</string>
+    <string name="notify_separated_yomtov">אסור גאנץ יום טוב</string>
+    <string name="notify_separated_part">אסור פון %1$s ביז %2$s</string>
+    <string name="notify_hefsek_before_candles">הפסק פאר ליכט צינדן</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="yomtov">יום טוב</string>
+    <string name="settings_notifications">מעלדונגען</string>
+    <string name="settings_shabbos">שבת מאָדע</string>
+    <string name="settings_discreet">דיסקרעטע ווערטער</string>
+    <string name="notif_hefsek">הפסק צייט</string>
+    <string name="notif_onah">אנהייב פון עונה</string>
+    <string name="notif_bedikos">בדיקות אין די זיבן טעג</string>
+    <string name="notif_mikvah">ליל טבילה</string>
+    <string name="notif_lead">וויפל פריער</string>
+    <string name="notif_mikvah_lead">וויפל פאר צאת הכוכבים</string>
+    <string name="notif_bedikah_times">צייטן</string>
+    <string name="notif_allow">ערלויבן מעלדונגען</string>
+    <string name="notif_blocked">די מעלדונגען פון דער אפליקאציע זענען אויס אין די טעלעפאן איינשטעלונגען.</string>
+    <string name="notif_locked">ווען דער טעלעפאן איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
+    <string name="lead_15m">15 מינוט</string>
+    <string name="lead_30m">30 מינוט</string>
+    <string name="lead_1h">1 שעה</string>
+    <string name="lead_2h">2 שעה</string>
+    <string name="lead_3h">3 שעה</string>
+    <string name="shabbos_explain">גארנישט ווערט באשטימט אום שבת און יום טוב. איין מעלדונג פאר ליכט צינדן גיט דעם מצב ביז הבדלה.</string>
+    <string name="shabbos_status">מצב פאר שבת און יום טוב</string>
+    <string name="shabbos_lead">וויפל פאר ליכט צינדן</string>
+    <string name="discreet_explain">ווען פארשלאסן זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, איז אויך דער טעקסט ווען אפן אייער אייגענע ווערטער.</string>
+    <string name="discreet_on">ניצן מיינע אייגענע ווערטער</string>
+    <string name="discreet_text">ווערטער</string>
+
+    <!-- App lock and backup -->
+    <string name="settings_app_lock">שלאס פאר דער אפליקאציע</string>
+    <string name="app_lock_explain">פרעגט פאר אייער פינגער, פנים אדער סקרין שלאס ווען די אפליקאציע עפנט זיך, און נאך א מינוט אוועק. די אפליקאציע איז אויך באהאלטן אין דער ליסטע פון לעצטע אפליקאציעס.</string>
+    <string name="app_lock_on">פארשליסן די אפליקאציע</string>
+    <string name="app_lock_unavailable">שטעלט קודם א סקרין שלאס אויפן טעלעפאן.</string>
+    <string name="lock_unlock">אויפשליסן</string>
+    <string name="settings_backup">באקאפ</string>
+    <string name="backup_explain">איין מאל א טאג גייען אייערע רעקארדס און מנהג צו אייער Google חשבון, פארשלאסן פון עק צו עק מיט אייער טעלעפאן’ס סקרין שלאס. א טעלעפאן וואס קען נישט פארשליסן זיין באקאפ ווערט נישט געבאקאפט. מעלדונגען, שלאס און אנדערע איינשטעלונגען פון דעם טעלעפאן ווערן קיינמאל נישט אריינגענומען. אויף א נייעם טעלעפאן קומען זיי צוריק ווען די אפליקאציע ווערט צוריקגעשטעלט.</string>
+    <string name="backup_on">באקאפ מיט %1$s</string>
+    <string name="settings_export">עקספארט</string>
+    <string name="export_explain">היט אפ אלעס וואס איר האט פארשריבן, און אייער מנהג, אלס א טעקע פארשלאסן מיט א פאסווארט וואס איר קלייבט. ניצט עס צו גיין צו א נייעם טעלעפאן אדער צו האלטן אן אייגענע קאפיע. אן דעם פאסווארט קען קיינער נישט עפענען די טעקע, אפילו נישט איר.</string>
+    <string name="export_passphrase">פאסווארט</string>
+    <string name="export_repeat">פאסווארט נאכאמאל</string>
+    <string name="export_short">כאטש 8 אותיות.</string>
+    <string name="export_mismatch">די צוויי פאסווערטער זענען אנדערש.</string>
+    <string name="export_save">היט אפ טעקע</string>
+    <string name="export_working">ארבעט…</string>
+    <string name="export_saved">אפגעהיטן.</string>
+    <string name="export_failed">די טעקע איז נישט אפגעהיטן געווארן.</string>
+    <string name="import_title">צוריקשטעלן פון א טעקע</string>
+    <string name="import_explain">לייגט צו די רעקארדס פון דער טעקע צו די וואס אויף דעם טעלעפאן. ווו ביידע האבן דעם זעלבן רעקארד, בלייבט די נייערע ענדערונג.</string>
+    <string name="import_choose">קלייב טעקע</string>
+    <string name="import_restore">שטעל צוריק</string>
+    <string name="import_done">צוריקגעשטעלט.</string>
+    <string name="import_wrong">דער פאסווארט עפנט נישט די טעקע.</string>
+    <string name="import_not_file">דאס איז נישט קיין עקספארט טעקע פון דער אפליקאציע.</string>
+    <string name="import_too_new">די טעקע איז פון א נייערער ווערסיע פון דער אפליקאציע. דערנייערט ערשט די אפליקאציע.</string>
+    <string name="entry_day">טאג</string>
+    <string name="entry_night_of">נאכט פון</string>
+    <string name="entry_today">היינט</string>
+    <string name="entry_edit_title">רעדאקטירן רעקארד</string>
+    <string name="entry_save">היט אפ</string>
+    <string name="entry_delete">אויסמעקן</string>
+    <string name="deleted_line">אויסגעמעקט · %1$s · %2$s</string>
+    <string name="settings_deleted">לעצטנס אויסגעמעקט</string>
+    <string name="deleted_none">גארנישט אויסגעמעקט.</string>
+    <string name="deleted_restore">שטעל צוריק</string>
+    <string name="deleted_explain">אויסגעמעקטע רעקארדס בלייבן דא און ציילן נישט ביז איר שטעלט זיי צוריק.</string>
+    <string name="calendar_state_main">הויפט</string>
+    <string name="calendar_state_overlay">קליין געוויזן</string>
+    <string name="calendar_state_off">אויס</string>
+    <string name="span_two">%1$s – %2$s</string>
+    <string name="settings_calendar">קאלענדאר</string>
+    <string name="calendar_civil">לועזישע חדשים</string>
+    <string name="calendar_hebrew">יידישע חדשים</string>
+    <string name="calendar_other_dates">ווייזן אויך די דאטע אינעם אנדערן קאלענדאר</string>
+    <string-array name="parshiyos">
+        <item>בראשית</item>
+        <item>נח</item>
+        <item>לך לך</item>
+        <item>וירא</item>
+        <item>חיי שרה</item>
+        <item>תולדות</item>
+        <item>ויצא</item>
+        <item>וישלח</item>
+        <item>וישב</item>
+        <item>מקץ</item>
+        <item>ויגש</item>
+        <item>ויחי</item>
+        <item>שמות</item>
+        <item>וארא</item>
+        <item>בא</item>
+        <item>בשלח</item>
+        <item>יתרו</item>
+        <item>משפטים</item>
+        <item>תרומה</item>
+        <item>תצוה</item>
+        <item>כי תשא</item>
+        <item>ויקהל</item>
+        <item>פקודי</item>
+        <item>ויקרא</item>
+        <item>צו</item>
+        <item>שמיני</item>
+        <item>תזריע</item>
+        <item>מצורע</item>
+        <item>אחרי מות</item>
+        <item>קדושים</item>
+        <item>אמור</item>
+        <item>בהר</item>
+        <item>בחוקותי</item>
+        <item>במדבר</item>
+        <item>נשא</item>
+        <item>בהעלותך</item>
+        <item>שלח</item>
+        <item>קרח</item>
+        <item>חקת</item>
+        <item>בלק</item>
+        <item>פינחס</item>
+        <item>מטות</item>
+        <item>מסעי</item>
+        <item>דברים</item>
+        <item>ואתחנן</item>
+        <item>עקב</item>
+        <item>ראה</item>
+        <item>שופטים</item>
+        <item>כי תצא</item>
+        <item>כי תבוא</item>
+        <item>נצבים</item>
+        <item>וילך</item>
+        <item>האזינו</item>
+        <item>וזאת הברכה</item>
+        <item>ויקהל-פקודי</item>
+        <item>תזריע-מצורע</item>
+        <item>אחרי-קדושים</item>
+        <item>בהר-בחוקותי</item>
+        <item>חקת-בלק</item>
+        <item>מטות-מסעי</item>
+        <item>נצבים-וילך</item>
+    </string-array>
+</resources>

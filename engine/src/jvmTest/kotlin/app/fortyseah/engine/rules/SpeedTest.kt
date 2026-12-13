@@ -1,7 +1,8 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.measureCpuTime
+import app.fortyseah.engine.fastestCpuTime
+import app.fortyseah.engine.scaledBudget
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -10,7 +11,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/** The build plan's bar: a 5-year history computes in under 50 ms of CPU time on the JVM. */
+/** The build plan's bar: a 5-year history computes in under 50 ms of CPU time on the JVM (scaled to the machine). */
 class SpeedTest {
     @Test
     fun fiveYearsInUnder50Milliseconds() {
@@ -37,10 +38,16 @@ class SpeedTest {
                 LocalDate(2026, 12, 1),
                 LocalDate(2027, 2, 28),
             )
-        repeat(20) { run() } // warm up the JIT
-        val best = (1..10).minOf { measureCpuTime { run() } }
-        println("5 years, ${h.entries.size} entries ($n cycles): best of 10 = $best")
-        assertTrue(best < 50.milliseconds, "took $best")
+        repeat(WARM_UP) { run() }
+        val budget = scaledBudget(BUDGET)
+        val best = fastestCpuTime(budget) { run() }
+        println("5 years, ${h.entries.size} entries ($n cycles): fastest = $best, budget $budget")
+        assertTrue(best < budget, "took $best, budget $budget")
         assertTrue(best > Duration.ZERO)
+    }
+
+    private companion object {
+        const val WARM_UP = 20
+        val BUDGET = 50.milliseconds
     }
 }
