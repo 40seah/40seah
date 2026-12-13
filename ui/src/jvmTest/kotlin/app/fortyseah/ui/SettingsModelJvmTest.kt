@@ -7,6 +7,7 @@ import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HefsekDeadline
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
@@ -80,11 +81,14 @@ class SettingsModelJvmTest {
     fun cardsOpenAndBackClosesThemInOrder() {
         val model = AppModel(store, platform, clock)
         repeat(4) { model.nextStep() }
+        val times = Card(CardKind.RULE_GROUP, group = RuleGroup.TIMES)
         model.open(Card(CardKind.CUSTOM))
+        model.open(times)
         model.open(Card(CardKind.RULE, "time.nightfall"))
         assertTrue(model.hasOverlay)
         model.back()
-        assertEquals(listOf(Card(CardKind.CUSTOM)), model.cards)
+        assertEquals(listOf(Card(CardKind.CUSTOM), times), model.cards)
+        model.back()
         model.back()
         assertFalse(model.hasOverlay)
     }
