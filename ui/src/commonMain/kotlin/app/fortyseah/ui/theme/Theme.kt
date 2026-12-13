@@ -59,20 +59,25 @@ fun FortySeahTheme(
 }
 
 /**
- * Draws [content] with the phone's font-size setting held to [max] times the normal size. For the few layouts
- * whose width is fixed, such as seven calendar columns, where larger text would be cut off; text that can wrap
- * follows the setting all the way.
+ * Draws [content] with the phone's font-size setting slowed and held: text grows past its normal size at [growth]
+ * times the rate the setting asks for (a smaller setting is followed as it is), and never past [max] times the normal size. A cap is for the few layouts
+ * whose width is fixed, such as seven calendar columns, where larger text would be cut off; a slower growth keeps
+ * secondary text, such as a row's value, smaller than the text it goes with. Other text follows the setting all
+ * the way.
  */
 @Composable
 fun CapFontScale(
     max: Float,
+    growth: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    if (density.fontScale <= max) {
+    val asked = density.fontScale
+    val scale = minOf(if (asked > 1f) 1f + (asked - 1f) * growth else asked, max)
+    if (scale == density.fontScale) {
         content()
     } else {
-        CompositionLocalProvider(LocalDensity provides Density(density.density, max), content = content)
+        CompositionLocalProvider(LocalDensity provides Density(density.density, scale), content = content)
     }
 }
 

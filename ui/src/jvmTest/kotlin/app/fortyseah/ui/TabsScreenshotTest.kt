@@ -64,6 +64,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             ZmanimScreen(model.zmanim(today, brooklyn, true), now, true, true, false, {}, {}, {}, {}, {})
         }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
+        themed("settings-large-text-$suffix", rtl, fontScale = 1.5f) { SettingsScreen(model, platform) }
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }

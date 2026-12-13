@@ -44,8 +44,7 @@ card (`DesignRulesTest`). A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
-  - `SwipeToMove`, `SwipeToAnswer`, `RowValue`: how far a swipe goes before it acts, and the most a row's value
-    takes.
+  - `SwipeToMove`, `SwipeToAnswer`: how far a swipe goes before it acts.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     calendar's strip, handle, stacked sheets, day squares and key.
 
@@ -55,7 +54,7 @@ card (`DesignRulesTest`). A value or piece that is missing is added here, once.
 - `LocalPalette`: the palette in use.
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
-  columns.
+  columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
 
 Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
@@ -86,10 +85,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Section`: a titled card of rows. With no title, the card alone after a section's gap.
 - `SectionTitle`: a section's heading on its own.
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
-- `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value at the
-  end, and a chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
+- `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
+  chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
-  one control.
+  one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
+  and under the title otherwise, so no word of the title breaks.
 - `PageTitle`: the title at the top of a tab's page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`

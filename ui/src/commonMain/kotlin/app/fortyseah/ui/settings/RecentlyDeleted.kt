@@ -2,7 +2,6 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
@@ -28,13 +27,10 @@ fun RecentlyDeleted(model: AppModel) {
     Section(null) {
         deleted.forEach { e ->
             RowFrame(
-                Modifier,
-                icon = null,
-                title = typeName(e.type),
+                typeName(e.type),
                 detail = dateTimeText(e.at, e.place.timeZone),
-            ) {
-                QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) })
-            }
+                trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) }) },
+            )
         }
     }
 }

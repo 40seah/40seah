@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,8 +39,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -171,8 +171,9 @@ private class RowsPolicy(
 }
 
 /**
- * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and at
- * the end [value] and, when [onClick] opens something ([opens]), a chevron; a row that acts at once has none. A row
+ * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and
+ * [value] and, when [onClick] opens something ([opens]), a chevron; a row that acts at once has none. The value sits
+ * at the end when it and the title each fit on one line, and under the title otherwise, so no word is broken. A row
  * with a switch or a radio button is built on [RowFrame] instead, so the whole row is the one control. A [strong]
  * value stands out in full ink, such as the next time to come.
  */
@@ -189,66 +190,87 @@ fun ListRow(
 ) {
     val p = LocalPalette.current
     val tap = onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
-    RowFrame(modifier.then(tap), icon, title, detail) {
-        if (value != null) {
-            Text(
-                value,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (strong) FontWeight.SemiBold else null,
-                color = color(if (strong) p.text else p.textMuted),
-                textAlign = TextAlign.End,
-                modifier = Modifier.widthIn(max = Sizes.RowValue),
-            )
+    val valueText: (@Composable () -> Unit)? =
+        value?.let {
+            {
+                // With large text the value grows more slowly than the title, so the title stays the first thing read.
+                CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (strong) FontWeight.SemiBold else null,
+                        color = color(if (strong) p.text else p.textMuted),
+                    )
+                }
+            }
         }
+    RowFrame(title, modifier.then(tap), icon, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
 
 /**
  * The frame every row shares: its height, padding, icon tile and text. [modifier] carries what tapping it does,
- * as a button, switch or radio button; [end] fills the space after the text.
+ * as a button, switch or radio button. [trailing], a value or buttons, sits at the end when it and the title each
+ * fit on one line, and under the text otherwise, so it never squeezes the title into broken words. [end] is always
+ * at the end, after everything: a chevron, a switch.
  */
 @Composable
 fun RowFrame(
-    modifier: Modifier,
-    icon: LineIcon?,
     title: String,
-    detail: String?,
+    modifier: Modifier = Modifier,
+    icon: LineIcon? = null,
+    detail: String? = null,
     enabled: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
+    val ink = color(if (enabled) p.text else p.textDisabled)
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.Row)
             .padding(horizontal = Space.Large, vertical = Space.Small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+        horizontalArrangement = Arrangement.spacedBy(RowGap),
     ) {
         if (icon != null) {
             Box(
                 Modifier.size(Sizes.IconTile).clip(RoundedCornerShape(Corner.Small)).background(color(p.background)),
                 contentAlignment = Alignment.Center,
-            ) { LineIconView(icon, color(if (enabled) p.text else p.textDisabled)) }
+            ) { LineIconView(icon, ink) }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = color(if (enabled) p.text else p.textDisabled),
-            )
-            if (detail != null) {
-                Text(
-                    detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = color(if (enabled) p.textMuted else p.textDisabled),
-                )
+        // The built-in flow row puts the trailing part beside the text when both fit, and on a line under it otherwise.
+        FlowRow(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The gap after the text keeps the trailing part off it when they share a line.
+            Column(Modifier.padding(end = RowGap)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
+                if (detail != null) {
+                    Text(
+                        detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = color(if (enabled) p.textMuted else p.textDisabled),
+                    )
+                }
             }
+            trailing?.invoke()
         }
         end()
     }
 }
+
+/** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */
+private const val VALUE_GROWTH = 1f / 3
+
+private const val VALUE_MAX_SCALE = 1.3f
+
+/** The gap between the parts of a row. */
+private val RowGap = Space.Medium
 
 /** The title at the top of a tab's page, inset a little so it lines up with the page's margin over its cards. */
 @Composable
