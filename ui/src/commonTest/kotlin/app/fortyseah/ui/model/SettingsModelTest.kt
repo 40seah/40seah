@@ -8,7 +8,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.ui.brooklyn
+import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test

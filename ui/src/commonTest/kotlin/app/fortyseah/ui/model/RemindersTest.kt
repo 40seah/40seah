@@ -4,7 +4,7 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.ui.brooklyn
+import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test

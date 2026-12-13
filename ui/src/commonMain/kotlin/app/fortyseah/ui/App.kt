@@ -1,11 +1,9 @@
 package app.fortyseah.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -22,18 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
@@ -53,7 +43,9 @@ import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.UndoBar
@@ -243,7 +235,7 @@ private fun Screens(
                         // After a delete from the day card, Undo shows over the calendar.
                         model.justSaved?.takeIf { it.deleted }?.let { deleted ->
                             Box(modifier) {
-                                UndoBar(deleted, model::undo, Modifier.align(Alignment.BottomCenter).padding(20.dp))
+                                UndoBar(deleted, model::undo)
                             }
                         }
                     }
@@ -358,7 +350,7 @@ private fun BottomBar(
             NavigationBarItem(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                icon = { TabIcon(tab) },
+                icon = { LineIconView(tab.icon, LocalContentColor.current, size = Sizes.ToolbarIcon) },
                 label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
                 colors =
                     NavigationBarItemDefaults.colors(
@@ -372,61 +364,5 @@ private fun BottomBar(
         }
     }
 }
-
-/** The four line icons from the mockup, drawn rather than shipped as files. */
-@Composable
-private fun TabIcon(tab: Tab) {
-    val ink = LocalContentColor.current
-    Canvas(Modifier.size(24.dp)) {
-        val u = size.width / 24f
-        val stroke = Stroke(width = 1.8f * u, cap = StrokeCap.Round)
-        when (tab) {
-            Tab.Today -> {
-                drawCircle(ink, radius = 8f * u, style = stroke)
-                drawCircle(ink, radius = 3f * u)
-            }
-
-            Tab.Calendar -> {
-                drawRoundRect(
-                    ink,
-                    Offset(3.5f * u, 5f * u),
-                    Size(17f * u, 15f * u),
-                    CornerRadius(3f * u),
-                    style = stroke,
-                )
-                line(ink, 3.5f, 10f, 20.5f, 10f, u)
-                line(ink, 8f, 3f, 8f, 7f, u)
-                line(ink, 16f, 3f, 16f, 7f, u)
-            }
-
-            Tab.Zmanim -> {
-                drawCircle(ink, radius = 8.5f * u, style = stroke)
-                line(ink, 12f, 7f, 12f, 12f, u)
-                line(ink, 12f, 12f, 15f, 14f, u)
-            }
-
-            Tab.Settings -> {
-                drawCircle(ink, radius = 3f * u, style = stroke)
-                line(ink, 12f, 2.5f, 12f, 5.5f, u)
-                line(ink, 12f, 18.5f, 12f, 21.5f, u)
-                line(ink, 2.5f, 12f, 5.5f, 12f, u)
-                line(ink, 18.5f, 12f, 21.5f, 12f, u)
-                line(ink, 5.3f, 5.3f, 7.4f, 7.4f, u)
-                line(ink, 16.6f, 16.6f, 18.7f, 18.7f, u)
-                line(ink, 5.3f, 18.7f, 7.4f, 16.6f, u)
-                line(ink, 16.6f, 7.4f, 18.7f, 5.3f, u)
-            }
-        }
-    }
-}
-
-private fun DrawScope.line(
-    ink: Color,
-    x1: Float,
-    y1: Float,
-    x2: Float,
-    y2: Float,
-    u: Float,
-) = drawLine(ink, Offset(x1 * u, y1 * u), Offset(x2 * u, y2 * u), strokeWidth = 1.8f * u, cap = StrokeCap.Round)
 
 private const val MINUTE_MS = 60_000L

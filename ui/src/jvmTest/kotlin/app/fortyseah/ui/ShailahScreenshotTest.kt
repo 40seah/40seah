@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
@@ -25,7 +28,7 @@ import kotlin.time.Instant
 class ShailahScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-06T16:00:00Z")
     private val clock = TestClock(now)
-    private val store = testStore(clock)
+    private val store = freshStore(clock)
     private val model =
         AppModel(store, NoPlatform, clock).also {
             it.currentPlace = brooklyn

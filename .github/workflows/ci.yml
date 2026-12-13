@@ -50,7 +50,7 @@ jobs:
         run: |
           active=true; ios=false; oracle=sample
           # Merges: anything that reaches the iPhone build (JVM-only tests never do).
-          ios_paths='^(engine|data|location|ui|iosApp)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
+          ios_paths='^(engine|data|location|ui|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
           # Pull requests: iOS-specific code only, the iPhone app and the iOS source sets.
           ios_pr_paths='^iosApp/|/src/ios[A-Za-z]*/'
           # Paths whose change can move a zman or a Hebrew date: run the full KosherJava comparison.

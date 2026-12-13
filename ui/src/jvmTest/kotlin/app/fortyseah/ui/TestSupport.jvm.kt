@@ -9,10 +9,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
@@ -27,13 +27,9 @@ import java.io.File
 import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 import androidx.compose.ui.text.intl.Locale as TextLocale
-
-/** An empty database in memory, gone when the test ends. */
-fun testStore(clock: Clock): LocalStore = LocalStore(openDriver(":memory:"), clock)
 
 /**
  * For tests that draw screens off screen. The images go to ui/build/screenshots (uploaded by CI) for a person to

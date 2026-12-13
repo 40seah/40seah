@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.TestPlaces
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test

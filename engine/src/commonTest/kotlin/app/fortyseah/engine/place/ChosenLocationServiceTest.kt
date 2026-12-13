@@ -1,5 +1,6 @@
 package app.fortyseah.engine.place
 
+import app.fortyseah.testing.TestPlaces
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -65,7 +66,7 @@ class ChosenLocationServiceTest {
 
     @Test
     fun aFixNearTheNamedPlaceKeepsIt() {
-        val named = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
+        val named = TestPlaces.brooklyn
         // About 1.1 km north: the same place.
         assertEquals(true, stillAt(named, 40.6601, -73.9496))
         // About 5.6 km north: named again.

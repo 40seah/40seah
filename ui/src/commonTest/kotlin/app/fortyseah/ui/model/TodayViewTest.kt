@@ -6,7 +6,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
-import app.fortyseah.ui.brooklyn
+import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

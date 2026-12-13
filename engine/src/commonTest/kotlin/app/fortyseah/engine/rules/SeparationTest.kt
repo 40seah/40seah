@@ -1,7 +1,7 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.TestPlaces
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

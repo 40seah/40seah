@@ -6,12 +6,17 @@ import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Parsha
 import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.calendar_key_niddah
+import app.fortyseah.ui.res.calendar_key_onah
+import app.fortyseah.ui.res.calendar_key_seven_days
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
 /** A civil month, counted from year 0 so months can be paged through by number. */
@@ -44,11 +49,21 @@ data class MonthKey(
     }
 }
 
-/** The light tints of the calendar, matching the entry that began each stretch. */
-enum class Tint {
-    NIDDAH,
-    SEVEN_DAYS,
-    ONAH,
+/**
+ * The light tints of the calendar, matching the entry that began each stretch, in the order they happen, with
+ * each one's name in the calendar's key.
+ */
+enum class Tint(
+    val keyName: StringResource,
+    private val inPalette: (Palette) -> Int,
+) {
+    NIDDAH(Res.string.calendar_key_niddah, Palette::niddahTint),
+    SEVEN_DAYS(Res.string.calendar_key_seven_days, Palette::sevenDaysTint),
+    ONAH(Res.string.calendar_key_onah, Palette::onahTint),
+    ;
+
+    /** The tint's color in [p]. */
+    fun rgb(p: Palette): Int = inPalette(p)
 }
 
 /**

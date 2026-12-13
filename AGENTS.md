@@ -4,19 +4,20 @@
 > copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
 > finding of this kind is fixed in the same pull request, never kept "on purpose" or left for later. Look for a
 > shared helper before writing code, and when code you touch could share one with existing code, extract it and
-> move both onto it. `UnusedImportsTest` and `DesignRulesTest` check part of this; reviewers check the rest.
+> move both onto it. **Read [docs/HELPERS.md](docs/HELPERS.md), the list of every shared helper, before writing any
+> code.** `UnusedImportsTest`, `DesignRulesTest` and `HelpersDocTest` check part of this; reviewers check the rest.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
 
 ## Keep it DRY
 
 - Before writing a dialog, formatter, settings accessor, conversion or test fixture, search the codebase for an
-  existing helper and use it. Start with the table in CONTRIBUTING.md, "Shared helpers before boilerplate".
+  existing helper and use it. Start with [docs/HELPERS.md](docs/HELPERS.md).
 - If you are about to write the same few lines a second time, extract a helper and use it in both places in the
   same change. Never paste a block and edit it.
 - When a new rule, setting or type would need edits to several parallel lists or `when` blocks, put the data on
   one definition instead.
-- When you add a helper others should use, add it to the table in CONTRIBUTING.md.
+- When you add, rename or remove a shared helper, update docs/HELPERS.md in the same change.
 - Do not add layers, parameters or abstractions for callers that do not exist.
 
 ## One design

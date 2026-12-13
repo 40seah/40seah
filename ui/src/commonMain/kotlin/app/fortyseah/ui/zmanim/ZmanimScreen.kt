@@ -1,34 +1,29 @@
 package app.fortyseah.ui.zmanim
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.YomTov
 import app.fortyseah.ui.ZmanimDay
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.model.Zman
+import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.nextZman
 import app.fortyseah.ui.parts.ArrowButton
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_next
@@ -41,14 +36,7 @@ import app.fortyseah.ui.res.yomtov_shemini_atzeres
 import app.fortyseah.ui.res.yomtov_simchas_torah
 import app.fortyseah.ui.res.yomtov_succos
 import app.fortyseah.ui.res.yomtov_yom_kippur
-import app.fortyseah.ui.res.zman_candle_lighting
-import app.fortyseah.ui.res.zman_dawn
-import app.fortyseah.ui.res.zman_havdalah
-import app.fortyseah.ui.res.zman_midday
-import app.fortyseah.ui.res.zman_nightfall
 import app.fortyseah.ui.res.zman_none
-import app.fortyseah.ui.res.zman_sunrise
-import app.fortyseah.ui.res.zman_sunset
 import app.fortyseah.ui.res.zmanim_all
 import app.fortyseah.ui.res.zmanim_back_here
 import app.fortyseah.ui.res.zmanim_fewer
@@ -61,7 +49,7 @@ import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import org.jetbrains.compose.resources.StringResource
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -86,15 +74,15 @@ fun ZmanimScreen(
     val p = LocalPalette.current
     val tz = day.place.timeZone
     val next = if (isToday) nextZman(day.rows, now) else null
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+    ) {
         // Place
-        Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                placeName(day.place),
-                style = MaterialTheme.typography.titleLarge,
-                color = color(p.text),
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PageTitle(placeName(day.place), Modifier.weight(1f))
             QuietButton(
                 stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
                 if (otherCity) onBackHere else onOtherCity,
@@ -102,7 +90,7 @@ fun ZmanimScreen(
         }
 
         // Day, with arrows to the next and previous days
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             ArrowButton("‹", stringResource(Res.string.day_previous)) { onMove(-1) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -120,37 +108,8 @@ fun ZmanimScreen(
             ArrowButton("›", stringResource(Res.string.day_next)) { onMove(1) }
         }
 
-        // Times
-        day.rows.forEach { row ->
-            val highlighted = row.zman == next
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .then(
-                        if (highlighted) {
-                            Modifier.background(color(p.surfaceMuted), RoundedCornerShape(10.dp))
-                        } else {
-                            Modifier
-                        },
-                    ).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    stringResource(zmanName(row.zman)),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color(p.text),
-                )
-                Text(
-                    row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (highlighted) FontWeight.SemiBold else FontWeight.Normal,
-                    color = color(p.text),
-                )
-            }
-            HorizontalDivider(color = color(p.border))
-        }
+        // Times, the next one to come in full ink
+        Section(null) { ZmanRows(day.rows, tz, next) }
         QuietButton(
             stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all),
             onToggleFull,
@@ -168,21 +127,24 @@ fun ZmanimScreen(
             },
             style = MaterialTheme.typography.bodySmall,
             color = color(p.textMuted),
-            modifier = Modifier.padding(vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = Space.Tight, vertical = Space.Medium),
         )
     }
 }
 
-private fun zmanName(zman: Zman): StringResource =
-    when (zman) {
-        Zman.DAWN -> Res.string.zman_dawn
-        Zman.SUNRISE -> Res.string.zman_sunrise
-        Zman.MIDDAY -> Res.string.zman_midday
-        Zman.CANDLE_LIGHTING -> Res.string.zman_candle_lighting
-        Zman.SUNSET -> Res.string.zman_sunset
-        Zman.NIGHTFALL -> Res.string.zman_nightfall
-        Zman.HAVDALAH -> Res.string.zman_havdalah
-    }
+/** A list of times, each named; [next] stands out. Missing where the sun does not reach that position. */
+@Composable
+fun ZmanRows(
+    rows: List<ZmanRow>,
+    tz: TimeZone,
+    next: Zman? = null,
+) = rows.forEach { row ->
+    ListRow(
+        stringResource(row.zman.title),
+        value = row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
+        strong = row.zman == next,
+    )
+}
 
 /** "Shabbos", "Pesach" or null on a weekday. */
 @Composable

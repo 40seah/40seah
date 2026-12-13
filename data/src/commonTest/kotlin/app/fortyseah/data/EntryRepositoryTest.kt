@@ -4,6 +4,10 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -28,7 +32,7 @@ class EntryRepositoryTest {
         assertEquals(jerusalem, read.place)
         assertEquals("Asia/Jerusalem", read.place.tzId)
         assertEquals("after shul", read.note)
-        assertEquals(clock.now, read.createdAt)
+        assertEquals(clock.time, read.createdAt)
         assertEquals(store.deviceId, read.version.deviceId)
         assertEquals(AuthorRole.WIFE, read.authorRole)
         assertEquals(36, e.id.length)
@@ -57,7 +61,7 @@ class EntryRepositoryTest {
         clock.advance(5.minutes)
         val edited = entries.edit(e.id, at = at("2026-12-04T20:30:00Z"), place = jerusalem)
         assertEquals(e.createdAt, edited.createdAt)
-        assertEquals(clock.now, edited.updatedAt)
+        assertEquals(clock.time, edited.updatedAt)
         assertTrue(edited.version > e.version)
         assertEquals(listOf(edited), entries.active())
     }

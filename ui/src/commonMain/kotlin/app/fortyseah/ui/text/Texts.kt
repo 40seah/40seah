@@ -162,17 +162,22 @@ fun dateTimeText(
 
 /** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
 @Composable
-fun hebrewDateText(date: HebrewDate): String {
-    val months = stringArrayResource(Res.array.hebrew_months)
-    val month =
-        if (date.month == HebrewMonth.ADAR && date.isLeapYear) {
-            stringResource(Res.string.adar_one)
-        } else {
-            months[date.month.number - 1]
-        }
-    val day = if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(date.day) else date.day.toString()
-    return stringResource(Res.string.hebrew_date, day, month)
-}
+fun hebrewDateText(date: HebrewDate): String =
+    stringResource(Res.string.hebrew_date, hebrewNumber(date.day), hebrewMonthName(date))
+
+/** A Hebrew month's name: "Tevet", with Adar of a leap year as Adar I. */
+@Composable
+fun hebrewMonthName(date: HebrewDate): String =
+    if (date.month == HebrewMonth.ADAR && date.isLeapYear) {
+        stringResource(Res.string.adar_one)
+    } else {
+        stringArrayResource(Res.array.hebrew_months)[date.month.number - 1]
+    }
+
+/** A day or year of a Hebrew date: in Hebrew letters where the language writes them so, else in digits. */
+@Composable
+fun hebrewNumber(number: Int): String =
+    if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(number) else number.toString()
 
 /** The name of an entry type: "Sighting". */
 @Composable

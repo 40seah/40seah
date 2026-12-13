@@ -1,7 +1,6 @@
 package app.fortyseah.ui.calendar
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,11 +41,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -56,47 +51,36 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.time.HebrewDate
-import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.ui.extras.LocalReduceMotion
-import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.MonthKey
-import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.Tint
-import app.fortyseah.ui.model.bandEnds
-import app.fortyseah.ui.model.hebrewNumeral
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.adar_one
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_dates_shown
 import app.fortyseah.ui.res.calendar_hebrew
-import app.fortyseah.ui.res.calendar_key_niddah
-import app.fortyseah.ui.res.calendar_key_onah
-import app.fortyseah.ui.res.calendar_key_seven_days
 import app.fortyseah.ui.res.calendar_options
 import app.fortyseah.ui.res.calendar_state_main
 import app.fortyseah.ui.res.calendar_state_off
 import app.fortyseah.ui.res.calendar_state_overlay
 import app.fortyseah.ui.res.hebrew_month_year
-import app.fortyseah.ui.res.hebrew_months
 import app.fortyseah.ui.res.hebrew_months_span
-import app.fortyseah.ui.res.hebrew_numerals
 import app.fortyseah.ui.res.month_year
 import app.fortyseah.ui.res.months_full
-import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.span_two
 import app.fortyseah.ui.res.tab_today
 import app.fortyseah.ui.res.weekdays_calendar
-import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.hebrewMonthName
+import app.fortyseah.ui.text.hebrewNumber
 import app.fortyseah.ui.theme.CapFontScale
+import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.OneLine
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -140,7 +124,7 @@ fun CalendarScreen(
     CapFontScale(GRID_FONT_SCALE) {
         val scope = rememberCoroutineScope()
         val still = LocalReduceMotion.current
-        val strip = with(LocalDensity.current) { STRIP_HEIGHT.toPx() }
+        val strip = with(LocalDensity.current) { Sizes.QuickStrip.toPx() }
         // How far the sheet is pulled down, in pixels: 0 is closed, [strip] fully open.
         val reveal = remember { Animatable(0f) }
         val uncovered by remember { derivedStateOf { reveal.value > 0f } }
@@ -224,9 +208,12 @@ private fun QuickStrip(
     modifier: Modifier,
 ) {
     Row(
-        modifier.fillMaxWidth().height(STRIP_HEIGHT).padding(start = 28.dp, end = 14.dp, top = 8.dp),
+        modifier
+            .fillMaxWidth()
+            .height(Sizes.QuickStrip)
+            .padding(start = Space.Section, end = Space.Medium, top = Space.Small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
         OneLine(
             stringResource(Res.string.calendar_dates_shown),
@@ -255,42 +242,47 @@ private fun MonthSheet(
 ) {
     val p = LocalPalette.current
     val type = MaterialTheme.typography
-    val shape = RoundedCornerShape(SHEET_RADIUS)
+    val shape = RoundedCornerShape(Corner.Sheet)
     Column(
         Modifier
             .fillMaxSize()
-            .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 4.dp)
+            .padding(start = Space.Small, end = Space.Small, top = Space.Small, bottom = Space.Tight)
             // The edges of two more sheets under this one: a calendar to page through.
             .drawBehind {
+                // Each sheet underneath shows this far below the one on top.
+                val edge = Sizes.SheetEdge.toPx()
                 listOf(2 to p.border, 1 to p.surfaceMuted).forEach { (depth, rgb) ->
-                    val inset = SHEET_EDGE.toPx() * depth * 1.2f
+                    val inset = edge * depth * 1.2f
                     drawRoundRect(
                         color(rgb),
                         topLeft = Offset(inset, size.height / 2),
-                        size = Size(size.width - inset * 2, size.height / 2 - SHEET_EDGE.toPx() * (2 - depth)),
-                        cornerRadius = CornerRadius(SHEET_RADIUS.toPx()),
+                        size = Size(size.width - inset * 2, size.height / 2 - edge * (2 - depth)),
+                        cornerRadius = CornerRadius(Corner.Sheet.toPx()),
                     )
                 }
-            }.padding(bottom = SHEET_EDGE * 2)
+            }.padding(bottom = Sizes.SheetEdge * 2)
             .clip(shape)
             .background(color(p.surface))
-            .border(1.dp, color(p.border), shape),
+            .border(Sizes.Line, color(p.border), shape),
     ) {
         val options = stringResource(Res.string.calendar_options)
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(24.dp)
+                .height(Sizes.HandleArea)
                 .clickable(role = Role.Button, onClick = onHandle)
                 .semantics { contentDescription = options },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(40.dp, 5.dp).background(color(p.border), CircleShape))
+            Box(Modifier.size(Sizes.Handle).background(color(p.border), CircleShape))
         }
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 18.dp, end = 12.dp, bottom = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = Sizes.Row)
+                .padding(start = Space.Large, end = Space.Medium, bottom = Space.Medium),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.Medium),
         ) {
             Column(Modifier.weight(1f)) {
                 OneLine(
@@ -311,24 +303,15 @@ private fun MonthSheet(
                     color(p.textMuted),
                 )
             }
-            if (toToday != null) {
-                Row(
-                    Modifier
-                        .clip(CircleShape)
-                        .background(color(p.text))
-                        .clickable(role = Role.Button, onClick = toToday)
-                        .heightIn(min = 44.dp)
-                        .padding(start = 12.dp, end = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    // The ring that marks today in the grid.
-                    Box(Modifier.size(16.dp).border(2.dp, color(p.background), CircleShape))
-                    Text(stringResource(Res.string.tab_today), style = type.labelLarge, color = color(p.background))
-                }
-            }
+            if (toToday != null) Chip(stringResource(Res.string.tab_today), toToday, filled = true)
         }
-        Row(Modifier.fillMaxWidth().background(color(p.background)).padding(horizontal = 6.dp, vertical = 8.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color(p.background),
+                ).padding(horizontal = Space.Tight, vertical = Space.Small),
+        ) {
             // Sunday first: the list is Monday-first, as kotlinx-datetime numbers the days.
             val names = stringArrayResource(Res.array.weekdays_calendar)
             (listOf(names[6]) + names.take(6)).forEach { d ->
@@ -343,10 +326,13 @@ private fun MonthSheet(
             }
         }
         // Rows grow with the phone's font size (up to GRID_FONT_SCALE), so larger text is never cut off.
-        val circle = with(LocalDensity.current) { (type.titleMedium.lineHeight.toDp() + 8.dp).coerceIn(36.dp, 48.dp) }
+        val circle =
+            with(LocalDensity.current) {
+                (type.titleMedium.lineHeight.toDp() + Space.Small).coerceIn(Sizes.DayMark, Sizes.Touch)
+            }
         val secondLine = with(LocalDensity.current) { type.labelMedium.lineHeight.toDp() }
-        val smallestRow = maxOf(72.dp, circle + secondLine + 14.dp)
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp)) {
+        val smallestRow = maxOf(Sizes.WeekRow, circle + secondLine + Space.Medium)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.Tight)) {
             // The weeks share the sheet. Only where they cannot all fit at their smallest do they scroll.
             val rowHeight = maxOf(smallestRow, maxHeight / grid.weeks.size)
             val line = color(p.border)
@@ -377,30 +363,25 @@ private fun MonthSheet(
         }
         // The key: what each tint means, in one quiet line along the foot of the sheet.
         FlowRow(
-            Modifier.fillMaxWidth().background(color(p.background)).padding(horizontal = 8.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier
+                .fillMaxWidth()
+                .background(color(p.background))
+                .padding(horizontal = Space.Small, vertical = Space.Medium),
+            horizontalArrangement = Arrangement.spacedBy(Space.Large, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(Space.Tight),
         ) {
-            TINT_NAMES.forEach { (tint, name) ->
+            Tint.entries.forEach { tint ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.Tight),
                 ) {
-                    Box(Modifier.size(18.dp, 12.dp).background(color(tintColor(tint, p)), RoundedCornerShape(4.dp)))
-                    Text(stringResource(name), style = type.labelMedium, color = color(p.textMuted))
+                    Box(Modifier.size(Sizes.Swatch).background(color(tint.rgb(p)), RoundedCornerShape(Corner.Tiny)))
+                    Text(stringResource(tint.keyName), style = type.labelMedium, color = color(p.textMuted))
                 }
             }
         }
     }
 }
-
-/** The tints in the order they happen, each with its name for the key. */
-private val TINT_NAMES =
-    listOf(
-        Tint.NIDDAH to Res.string.calendar_key_niddah,
-        Tint.SEVEN_DAYS to Res.string.calendar_key_seven_days,
-        Tint.ONAH to Res.string.calendar_key_onah,
-    )
 
 /**
  * The two calendar icons, side by side in a pill: "12" for the Gregorian calendar and א for the Hebrew one. The
@@ -415,12 +396,12 @@ private fun CalendarIcons(
 ) {
     val p = LocalPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(color(p.surfaceMuted)).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.clip(RoundedCornerShape(Corner.Card)).background(color(p.surfaceMuted)).padding(Space.Tight),
+        horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
         listOf(false, true).forEach { isHebrew ->
             val main = isHebrew == hebrew
-            val shape = RoundedCornerShape(12.dp)
+            val shape = RoundedCornerShape(Corner.Small)
             val state =
                 stringResource(
                     when {
@@ -432,12 +413,12 @@ private fun CalendarIcons(
             val name = stringResource(if (isHebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
             Box(
                 Modifier
-                    .size(44.dp)
+                    .size(Sizes.Touch)
                     .clip(shape)
                     .then(
                         when {
                             main -> Modifier.background(color(p.text), shape)
-                            otherDates -> Modifier.border(2.dp, color(p.text), shape)
+                            otherDates -> Modifier.border(Sizes.Outline, color(p.text), shape)
                             else -> Modifier
                         },
                     ).clickable(role = Role.Button) { onTap(isHebrew) }
@@ -472,11 +453,8 @@ private fun civilMonthYear(date: LocalDate): String =
 
 /** "Tevet 5787". */
 @Composable
-private fun hebrewMonthYear(date: HebrewDate): String {
-    val numerals = stringResource(Res.string.hebrew_numerals) == "true"
-    val year = if (numerals) hebrewNumeral(date.year) else date.year.toString()
-    return stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), year)
-}
+private fun hebrewMonthYear(date: HebrewDate): String =
+    stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), hebrewNumber(date.year))
 
 /** "November – December 2026", or "December 2026 – January 2027" across a new year. */
 @Composable
@@ -505,197 +483,26 @@ private fun civilSpan(
     }
 }
 
-/**
- * A day of the Hebrew month for a square: Hebrew letters without the geresh marks, in every language, as printed
- * calendars show it. Beside a civil date in digits, letters cannot be taken for the other calendar's number.
- */
-private fun hebrewDayText(day: Int): String = if (day <= 0) "" else hebrewNumeral(day).filter { it != '׳' && it != '״' }
-
 /** "Kislev – Tevet 5787", or one month when the civil month lies inside it. */
 @Composable
 private fun hebrewSpan(
     first: HebrewDate,
     last: HebrewDate,
 ): String {
-    val numerals = stringResource(Res.string.hebrew_numerals) == "true"
-    val year = if (numerals) hebrewNumeral(last.year) else last.year.toString()
     val a = hebrewMonthName(first)
     val b = hebrewMonthName(last)
     return if (a == b) {
-        stringResource(Res.string.hebrew_month_year, a, year)
+        hebrewMonthYear(last)
     } else {
-        stringResource(Res.string.hebrew_months_span, a, b, year)
+        stringResource(Res.string.hebrew_months_span, a, b, hebrewNumber(last.year))
     }
 }
-
-@Composable
-private fun hebrewMonthName(date: HebrewDate): String =
-    if (date.month == HebrewMonth.ADAR && date.isLeapYear) {
-        stringResource(Res.string.adar_one)
-    } else {
-        stringArrayResource(Res.array.hebrew_months)[date.month.number - 1]
-    }
-
-/**
- * One square: the tints run midnight to midnight in the reading direction, so a shade starts or stops at the
- * moment it does, as a band rounded where its stretch begins, ends or meets the edge of the week. Today has a
- * ring; the selected day a filled circle. Under the number, small: the parsha on a Shabbos of a Hebrew month,
- * otherwise the other calendar's date when [otherDates] is on.
- */
-@Composable
-private fun DaySquare(
-    cell: DayCell,
-    hebrew: Boolean,
-    otherDates: Boolean,
-    isSelected: Boolean,
-    weekStart: Boolean,
-    weekEnd: Boolean,
-    circle: Dp,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    val p = LocalPalette.current
-    val type = MaterialTheme.typography
-    val rtl = layoutIsRtl()
-    val description = shortDateText(cell.date)
-    Box(
-        modifier
-            .clickable(onClick = onClick)
-            .semantics {
-                contentDescription = description
-                selected = isSelected
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            fun x(f: Float) = if (rtl) size.width * (1 - f) else size.width * f
-            val inset = BAND_INSET.toPx()
-            val round = CornerRadius(BAND_RADIUS.toPx())
-            cell.shades.forEach { shade ->
-                val ends = bandEnds(cell.shades, shade, weekStart, weekEnd)
-                val left = if (if (rtl) ends.end else ends.start) round else CornerRadius.Zero
-                val right = if (if (rtl) ends.start else ends.end) round else CornerRadius.Zero
-                val a = x(shade.start)
-                val b = x(shade.end)
-                val band = Rect(minOf(a, b), inset, maxOf(a, b), size.height - inset)
-                drawPath(
-                    Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
-                    color(tintColor(shade.tint, p)),
-                )
-            }
-            // A faint slate hatch where a shailah waits for its answer.
-            cell.pending.forEach { span ->
-                val a = x(span.start)
-                val b = x(span.endInclusive)
-                clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) {
-                    val step = 6.dp.toPx()
-                    var i = -size.height
-                    while (i < size.width) {
-                        drawLine(
-                            color(p.shailah).copy(alpha = 0.28f),
-                            Offset(i, size.height),
-                            Offset(i + size.height, 0f),
-                            strokeWidth = 1.dp.toPx(),
-                        )
-                        i += step
-                    }
-                }
-            }
-        }
-        val ring = Modifier.size(circle)
-        val mark =
-            when {
-                isSelected -> ring.background(color(p.text), CircleShape)
-                cell.isToday -> ring.border(2.dp, color(p.text), CircleShape)
-                else -> ring
-            }
-        val hebrewDay = hebrewDayText(cell.hebrewDay)
-        val civilDay = cell.date.day.toString()
-        val parsha = cell.parsha
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(mark, contentAlignment = Alignment.Center) {
-                Text(
-                    if (hebrew) hebrewDay else civilDay,
-                    style =
-                        type.titleMedium.copy(
-                            fontWeight = if (cell.isToday) FontWeight.SemiBold else FontWeight.Medium,
-                        ),
-                    color =
-                        color(
-                            if (isSelected) {
-                                p.background
-                            } else if (cell.inMonth) {
-                                p.text
-                            } else {
-                                p.textMuted
-                            },
-                        ),
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
-            // Hebrew letters run a size larger than digits: several look alike when small (ה and ח, ו and ז).
-            val (second, style) =
-                when {
-                    hebrew && parsha != null -> {
-                        stringArrayResource(Res.array.parshiyos)[parsha.ordinal] to
-                            type.labelSmall
-                    }
-
-                    !otherDates -> {
-                        null to type.labelSmall
-                    }
-
-                    hebrew -> {
-                        civilDay to type.labelSmall
-                    }
-
-                    else -> {
-                        hebrewDay to type.labelMedium
-                    }
-                }
-            if (second != null) {
-                Text(
-                    second,
-                    style = style,
-                    color = color(p.textMuted),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-    }
-}
-
-/** The calendar tint for [tint]: the light shade of the entry color that began it. */
-fun tintColor(
-    tint: Tint,
-    p: Palette,
-): Int =
-    when (tint) {
-        Tint.NIDDAH -> p.niddahTint
-        Tint.SEVEN_DAYS -> p.sevenDaysTint
-        Tint.ONAH -> p.onahTint
-    }
 
 /** The most the phone's font-size setting enlarges the month: beyond it two digits no longer fit a square. */
 private const val GRID_FONT_SCALE = 1.5f
-
-/** The quick settings strip's height: how far the sheet comes down. */
-private val STRIP_HEIGHT = 68.dp
 
 /** A flick up or down faster than this, in pixels a second, closes or opens the strip wherever the sheet is. */
 private const val STRIP_FLING = 300f
 
 /** The pause before the sheet dips to show the strip the first time; it stays down twice as long. */
 private const val STRIP_HINT_MILLIS = 600L
-
-private val SHEET_RADIUS = 20.dp
-
-/** How far each sheet underneath shows below the one on top. */
-private val SHEET_EDGE = 4.dp
-
-private val BAND_INSET = 3.dp
-private val BAND_RADIUS = 10.dp

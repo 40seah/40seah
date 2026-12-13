@@ -24,6 +24,17 @@ allprojects {
     }
 }
 
+// Every Kotlin Multiplatform module's tests use the shared fixtures in :testkit (ADR 0024).
+subprojects {
+    if (path != ":testkit") {
+        pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+            configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+                sourceSets.named("commonTest") { dependencies { implementation(project(":testkit")) } }
+            }
+        }
+    }
+}
+
 // The check to run before every push (the pre-push hook in .githooks runs it): style and every test that runs on
 // the JVM. With a warm Gradle daemon it takes seconds, and only for the modules that changed. CI adds the slower
 // checks: Android lint, the license check, the app builds and the iOS tests.
