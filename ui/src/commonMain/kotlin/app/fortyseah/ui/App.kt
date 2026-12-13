@@ -89,6 +89,9 @@ private fun Screens(
             now = model.now()
         }
     }
+    // An entry is saved at the moment it was made, often after the last tick. Without a fresh now, the screens
+    // would be worked out from before it, and the button would still ask for the entry just saved.
+    LaunchedEffect(model.revision) { now = model.now() }
 
     var selected by rememberSaveable { mutableStateOf(Tab.Today) }
     var day by remember { mutableStateOf<LocalDate?>(null) }
