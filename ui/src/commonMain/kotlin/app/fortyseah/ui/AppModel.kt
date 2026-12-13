@@ -912,7 +912,7 @@ class AppModel(
         if (afterOnah != null) {
             return bedikahTicks(listOf(BedikahSlot.AfterOnah), stored.filter { it.at >= afterOnah.start })
         }
-        if (!daily || sevenDaysOn(date, listOfNotNull(status.cycle), place.timeZone) == null) return emptyList()
+        if (!daily || status.sevenDaysOn(date, place.timeZone) == null) return emptyList()
         return dayTicks(date, perDay, stored)
     }
 
@@ -940,7 +940,7 @@ class AppModel(
         val settings = halachic()
         val status = Engine.status(store.entries.forEngine(), settings, place, now, halachicClock(settings))
         val today = now.toLocalDateTime(place.timeZone).date
-        val cycle = sevenDaysOn(today, listOfNotNull(status.cycle), place.timeZone) ?: return emptyList()
+        val cycle = status.sevenDaysOn(today, place.timeZone) ?: return emptyList()
         val stored = store.entries.active()
         val perDay = settings.separation.bedikosPerDay
         return cycle.sevenDays

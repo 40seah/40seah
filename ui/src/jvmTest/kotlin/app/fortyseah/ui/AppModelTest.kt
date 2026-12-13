@@ -37,6 +37,11 @@ class AppModelTest {
         }
     private val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
 
+    private fun todayTicks() = assertNotNull(model.today(now)).ticks
+
+    /** The bedikos on the day card of [day] December 2026. */
+    private fun card(day: Int) = assertNotNull(model.day(LocalDate(2026, 12, day), now)).bedikos
+
     @Test
     fun thePressTimeIsTheEntryTimeAndTheCountdownSavesIt() {
         model.press(Action.SIGHTING)
@@ -209,7 +214,7 @@ class AppModelTest {
     fun bedikosAreCheckedOffFromTodayAndTheWeek() {
         store.addSampleSeparation()
         now = Instant.parse("2026-12-06T15:00:00Z")
-        val ticks = assertNotNull(model.today(now)).ticks
+        val ticks = todayTicks()
         assertEquals(listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(2)), ticks.map { it.slot })
         assertTrue(ticks.all { it.state == TickState.OPEN })
 
@@ -219,7 +224,6 @@ class AppModelTest {
         assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
         assertEquals(now, saved.at)
 
-        fun todayTicks() = assertNotNull(model.today(now)).ticks
         assertEquals(TickState.DONE, todayTicks().first().state)
 
         // A missed afternoon bedikah of the first day, filled in from the week, goes before that day's sunset.
@@ -263,18 +267,17 @@ class AppModelTest {
     fun aTickAfterSunsetIsMarkedEverywhere() {
         store.addSampleSeparation()
         // Sunday 6 December in Brooklyn: the afternoon bedikah at 3 PM, before sunset, has no hint.
-        val day = LocalDate(2026, 12, 6)
         now = Instant.parse("2026-12-06T20:00:00Z")
-        model.tapBedikah(assertNotNull(model.today(now)).ticks[1])
+        model.tapBedikah(todayTicks()[1])
         // The morning one ticked at 6 PM, after sunset: saved as she ticked it, with the quiet hint (decided Dec 13).
         now = Instant.parse("2026-12-06T23:00:00Z")
-        model.tapBedikah(assertNotNull(model.today(now)).ticks[0])
+        model.tapBedikah(todayTicks()[0])
         val marks = listOf(true, false)
-        assertEquals(marks, assertNotNull(model.today(now)).ticks.map { it.afterSunset })
+        assertEquals(marks, todayTicks().map { it.afterSunset })
         val week = model.bedikahDays(now).last()
         assertEquals(marks, week.ticks.map { it.afterSunset })
-        assertEquals(marks, assertNotNull(model.day(day, now)).bedikos.map { it.afterSunset })
-        assertTrue(assertNotNull(model.today(now)).ticks.all { it.state == TickState.DONE })
+        assertEquals(marks, card(6).map { it.afterSunset })
+        assertTrue(todayTicks().all { it.state == TickState.DONE })
     }
 
     @Test
@@ -282,7 +285,7 @@ class AppModelTest {
         store.addSampleSeparation()
         // The afternoon of the hefsek, Dec 3, is not one of the seven days.
         now = Instant.parse("2026-12-03T21:00:00Z")
-        assertTrue(assertNotNull(model.today(now)).ticks.isEmpty())
+        assertTrue(todayTicks().isEmpty())
         assertTrue(model.bedikahDays(now).isEmpty())
 
         // On day 1, a bedikah saved from the entry screen with no slot picked fills the morning.
@@ -295,15 +298,50 @@ class AppModelTest {
     }
 
     @Test
+    fun noBedikosToCheckOffOnceTheMikvahIsRecorded() {
+        store.addSampleSeparation()
+        // Mikvah night is Thursday Dec 10, day 7. Before nightfall that day's bedikos are still there to check off.
+        now = Instant.parse("2026-12-10T20:00:00Z")
+        assertEquals(2, todayTicks().size)
+        // Back from the mikvah at 8 PM, still the civil date of day 7: permitted, with nothing left to check off.
+        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T01:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-11T01:30:00Z")
+        assertTrue(todayTicks().isEmpty())
+        assertTrue(model.bedikahDays(now).isEmpty())
+        // Day 7's own card keeps its bedikos, as a record.
+        assertEquals(2, card(10).size)
+    }
+
+    @Test
+    fun aMikvahRecordedEarlyEndsTheSevenDaysBedikos() {
+        store.addSampleSeparation()
+        // Saved at 8 PM on Sunday Dec 6, day 3: Monday's Hebrew day has begun, so Sunday is the last with bedikos.
+        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-07T01:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-08T15:00:00Z")
+        assertTrue(todayTicks().isEmpty())
+        assertTrue(model.bedikahDays(now).isEmpty())
+        assertEquals(listOf(2, 0, 0), listOf(card(6), card(7), card(8)).map { it.size })
+    }
+
+    @Test
+    fun aMikvahAfterMidnightEndsTheSameHebrewDay() {
+        store.addSampleSeparation()
+        // Saved at 12:30 AM on Monday Dec 7: the same Hebrew day as one at 8 PM Sunday, with the same result.
+        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-07T05:30:00Z"), brooklyn)
+        now = Instant.parse("2026-12-08T15:00:00Z")
+        assertEquals(listOf(2, 0), listOf(card(6), card(7)).map { it.size })
+    }
+
+    @Test
     fun aShailahAboutABedikahHoldsItsTickUntilAnswered() {
         store.addSampleSeparation()
         now = Instant.parse("2026-12-05T15:00:00Z")
         val shailah =
             store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.BEDIKAH, slot = BedikahSlot.OfDay(1))
-        val tick = assertNotNull(model.today(now)).ticks.first()
+        val tick = todayTicks().first()
         assertEquals(TickState.QUESTION, tick.state)
         store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
-        assertEquals(TickState.DONE, assertNotNull(model.today(now)).ticks.first().state)
+        assertEquals(TickState.DONE, todayTicks().first().state)
     }
 
     /** A sighting and a hefsek, so the seven days are running from Dec 4. */

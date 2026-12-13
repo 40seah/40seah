@@ -192,6 +192,8 @@ data class Cycle(
     val mikvahNight: Instant? = null,
     val mikvahId: String? = null,
     val mikvahAt: Instant? = null,
+    /** The Hebrew day of the mikvah, as a civil date: the day after day 7 when it was on time. */
+    val mikvahDay: LocalDate? = null,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
     /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */

@@ -3,7 +3,9 @@ package app.fortyseah.ui.model
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.Cycle
+import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
 import kotlinx.datetime.LocalDate
@@ -48,7 +50,10 @@ fun daySlots(perDay: Int): List<BedikahSlot.OfDay> = (1..perDay).map { BedikahSl
  */
 fun sunsetSlot(perDay: Int): Int? = perDay.takeIf { it >= 2 }
 
-/** The cycle among [cycles] whose seven days hold [date], unless a sighting ended them before it. */
+/**
+ * The cycle among [cycles] whose seven days hold [date], unless a sighting ended them before it or the mikvah ended
+ * them on its Hebrew day or before.
+ */
 fun sevenDaysOn(
     date: LocalDate,
     cycles: List<Cycle>,
@@ -56,8 +61,19 @@ fun sevenDaysOn(
 ): Cycle? =
     cycles
         .filterIndexed { i, c ->
-            date in c.sevenDays && cycles.getOrNull(i + 1)?.let { it.start.toLocalDateTime(tz).date > date } != false
+            date in c.sevenDays &&
+                cycles.getOrNull(i + 1)?.let { it.start.toLocalDateTime(tz).date > date } != false &&
+                c.mikvahDay?.let { date < it } != false
         }.firstOrNull()
+
+/**
+ * The cycle whose seven days hold [date] at the moment of this status: none once the mikvah has ended them, even on
+ * the evening of day 7, so Today, the week sheet and a new entry find no bedikos to check off after it.
+ */
+fun Status.sevenDaysOn(
+    date: LocalDate,
+    tz: TimeZone,
+): Cycle? = cycle?.takeIf { kind != PeriodKind.PERMITTED }?.let { sevenDaysOn(date, listOf(it), tz) }
 
 /**
  * Where each of [slots] stands from [entries], which are already narrowed to the day (or, after an onah, to the

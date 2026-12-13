@@ -433,7 +433,7 @@ internal class TimelineCalculator(
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
-        cycles += current.copy(mikvahId = e.id, mikvahAt = e.at)
+        cycles += current.copy(mikvahId = e.id, mikvahAt = e.at, mikvahDay = item.slot.dayDate)
         cycle = null
         state = PeriodKind.PERMITTED
         begin(PeriodKind.PERMITTED, e.at, Reason.FromEntry(e.id, e.type))

@@ -238,16 +238,15 @@ object Reminders {
         }
 
         if (prefs.on(ReminderKind.BEDIKAH)) {
+            val perDay = settings.separation.bedikosPerDay
             timeline.cycles.forEach { cycle ->
-                val hefsekAt = cycle.hefsekAt ?: return@forEach
-                val end = cycle.mikvahNight ?: return@forEach
-                if (cycle.endedBySighting) return@forEach
                 cycle.sevenDays.forEachIndexed { index, date ->
+                    // Not once a sighting or the mikvah has ended the seven days.
+                    if (sevenDaysOn(date, timeline.cycles, tz) != cycle) return@forEachIndexed
                     val sunset = clock.boundaries(date, place).sunset
-                    val perDay = settings.separation.bedikosPerDay
                     daySlots(perDay).forEach { slot ->
                         val at = prefs.bedikahAt(date, slot.number, perDay, sunset, tz)
-                        if (at > hefsekAt && at < end && (date to slot) !in checkedOff) {
+                        if ((date to slot) !in checkedOff) {
                             val before = sunset.takeIf { slot.number == sunsetSlot(perDay) }
                             out += Reminder(ReminderKind.BEDIKAH, at, ReminderText.Bedikah(slot, index + 1, before))
                         }
