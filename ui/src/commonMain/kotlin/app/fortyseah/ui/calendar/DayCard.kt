@@ -188,7 +188,7 @@ fun DayCard(
 
             Spacer(Modifier.height(8.dp))
             if (day.entries.isNotEmpty()) {
-                Section(stringResource(Res.string.day_entries)) {
+                DaySection(stringResource(Res.string.day_entries)) {
                     day.entries.forEach { e ->
                         // Tapping an entry opens it to change or delete.
                         Row(
@@ -213,7 +213,7 @@ fun DayCard(
                     }
                 }
             }
-            Section(stringResource(Res.string.day_times)) {
+            DaySection(stringResource(Res.string.day_times)) {
                 ZmanRow(stringResource(Res.string.zman_sunrise), timeText(day.zmanim.sunrise, tz))
                 ZmanRow(stringResource(Res.string.zman_sunset), timeText(day.zmanim.sunset, tz))
                 ZmanRow(stringResource(Res.string.zman_nightfall), timeText(day.zmanim.nightfall, tz))
@@ -226,7 +226,7 @@ fun DayCard(
                 }
             }
             day.counts?.let { c ->
-                Section(null) {
+                DaySection(null) {
                     Text(
                         stringResource(
                             Res.string.day_counts,
@@ -358,7 +358,7 @@ private fun whyText(line: WhyLine): String =
     }
 
 @Composable
-private fun Section(
+private fun DaySection(
     title: String?,
     content: @Composable () -> Unit,
 ) {

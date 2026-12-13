@@ -3,7 +3,6 @@ package app.fortyseah.ui.theme
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -67,8 +66,7 @@ fun LineIconView(
     modifier: Modifier = Modifier,
     size: Dp = Sizes.Icon,
 ) {
-    val vector = remember(icon) { icon.vector }
-    Icon(vector, contentDescription = null, tint = tint, modifier = modifier.size(size))
+    Icon(icon.vector, contentDescription = null, tint = tint, modifier = modifier.size(size))
 }
 
 /** A circle as path commands, for icons drawn on the same stroke as the rest. */

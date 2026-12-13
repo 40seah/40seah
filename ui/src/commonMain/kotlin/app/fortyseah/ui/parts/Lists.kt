@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,18 +28,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.ui.model.Palette
+import androidx.compose.ui.unit.Constraints
 import app.fortyseah.ui.theme.Corner
-import app.fortyseah.ui.theme.Ground
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
-import app.fortyseah.ui.theme.LocalGround
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
@@ -57,7 +63,7 @@ fun Section(
     content: @Composable () -> Unit,
 ) {
     Column(modifier.fillMaxWidth()) {
-        if (title != null) SectionTitle(title)
+        if (title != null) SectionTitle(title) else Spacer(Modifier.height(Space.Section))
         RowsCard(content)
     }
 }
@@ -77,62 +83,97 @@ fun SectionTitle(text: String) {
     )
 }
 
-/** The card's color, the light color that is not the ground it sits on. */
-@Composable
-internal fun cardFill(p: Palette): Int = if (LocalGround.current == Ground.SHEET) p.background else p.surface
-
-/** The other light color, for small tiles inside a card. */
-@Composable
-internal fun tileFill(p: Palette): Int = if (LocalGround.current == Ground.SHEET) p.surface else p.background
-
 /** The rounded card: lays its children out in a column and draws a hairline between each two. */
 @Composable
 private fun RowsCard(content: @Composable () -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(Corner.Card)
     val line = color(p.surfaceMuted)
-    var gaps by remember { mutableStateOf(emptyList<Int>()) }
+    // Where the hairlines go, found while placing the rows and read only when drawing.
+    var lines by remember { mutableStateOf(emptyList<Float>()) }
     Layout(
         content,
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(color(cardFill(p)))
+            .background(color(p.surface))
             .border(Sizes.Line, line, shape)
             .drawBehind {
                 val inset = Space.Large.toPx()
-                gaps.forEach { y ->
-                    drawLine(
-                        line,
-                        Offset(inset, y.toFloat()),
-                        Offset(size.width - inset, y.toFloat()),
-                        Sizes.Line.toPx(),
-                    )
+                lines.forEach { y ->
+                    drawLine(line, Offset(inset, y), Offset(size.width - inset, y), Sizes.Line.toPx())
                 }
             },
-    ) { measurables, constraints ->
-        val rows = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+        RowsPolicy { if (it != lines) lines = it },
+    )
+}
+
+/** Rows one under another, a hairline's height apart; rows that draw nothing take no hairline. */
+private class RowsPolicy(
+    val onLines: (List<Float>) -> Unit,
+) : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val rows = measurables.map { it.measure(constraints.copy(minHeight = 0)) }.filter { it.height > 0 }
         val hair = Sizes.Line.roundToPx()
+        val width =
+            if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                rows.maxOfOrNull { it.width }
+                    ?: constraints.minWidth
+            }
         val height = rows.sumOf { it.height } + hair * (rows.size - 1).coerceAtLeast(0)
-        layout(constraints.maxWidth, height) {
+        return layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
             var y = 0
-            val lines = mutableListOf<Int>()
+            val lines = mutableListOf<Float>()
             rows.forEachIndexed { i, row ->
                 if (i > 0) {
-                    lines += y
+                    lines += y + hair / 2f
                     y += hair
                 }
-                row.place(0, y)
+                row.placeRelative(0, y)
                 y += row.height
             }
-            if (lines != gaps) gaps = lines
+            onLines(lines)
         }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ) = stacked(measurables) { it.minIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ) = stacked(measurables) { it.maxIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ) = measurables.maxOfOrNull { it.minIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ) = measurables.maxOfOrNull { it.maxIntrinsicWidth(height) } ?: 0
+
+    private fun IntrinsicMeasureScope.stacked(
+        measurables: List<IntrinsicMeasurable>,
+        height: (IntrinsicMeasurable) -> Int,
+    ): Int {
+        val heights = measurables.map(height).filter { it > 0 }
+        return heights.sum() + Sizes.Line.roundToPx() * (heights.size - 1).coerceAtLeast(0)
     }
 }
 
 /**
  * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and at
- * the end either [value] with a chevron (when [onClick] opens something) or [trailing] (a switch, a button).
+ * the end [value] and, when [onClick] opens something, a chevron. A row with a switch or a radio button is built on
+ * [RowFrame] instead, so the whole row is the one control.
  */
 @Composable
 fun ListRow(
@@ -141,20 +182,11 @@ fun ListRow(
     icon: LineIcon? = null,
     detail: String? = null,
     value: String? = null,
-    enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
-    trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
-    val tap =
-        if (onClick !=
-            null
-        ) {
-            Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        } else {
-            Modifier
-        }
-    RowFrame(modifier.then(tap), icon, title, detail, enabled) {
+    val tap = onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
+    RowFrame(modifier.then(tap), icon, title, detail) {
         if (value != null) {
             Text(
                 value,
@@ -164,10 +196,7 @@ fun ListRow(
                 modifier = Modifier.widthIn(max = Sizes.RowValue),
             )
         }
-        when {
-            trailing != null -> trailing()
-            onClick != null -> LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.Icon)
-        }
+        if (onClick != null) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
 
@@ -195,25 +224,29 @@ fun RowFrame(
     ) {
         if (icon != null) {
             Box(
-                Modifier.size(Sizes.IconTile).clip(RoundedCornerShape(Corner.Small)).background(color(tileFill(p))),
+                Modifier.size(Sizes.IconTile).clip(RoundedCornerShape(Corner.Small)).background(color(p.background)),
                 contentAlignment = Alignment.Center,
             ) { LineIconView(icon, color(if (enabled) p.text else p.textDisabled)) }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight / 2)) {
+        Column(Modifier.weight(1f)) {
             Text(
                 title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = color(if (enabled) p.text else p.textDisabled),
             )
             if (detail != null) {
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = color(p.textMuted))
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = color(if (enabled) p.textMuted else p.textDisabled),
+                )
             }
         }
         end()
     }
 }
 
-/** The title at the top of a tab's page. */
+/** The title at the top of a tab's page, inset a little so it lines up with the page's margin over its cards. */
 @Composable
 fun PageTitle(
     text: String,

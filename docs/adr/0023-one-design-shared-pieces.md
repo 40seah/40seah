@@ -13,15 +13,16 @@ across the app, so it cannot drift.
 ## Decision
 
 - **Values.** `Space`, `Corner` and `Sizes` in `ui/.../theme/Tokens.kt` hold every distance, corner and fixed
-  size. `LocalGround` says whether a screen is drawn on the page or on a sheet, so a card takes the other light
-  color and stands off either.
+  size. A card of rows is white on the cream page; a white sheet
+  that needs cards will add the other way round here when it moves over.
 - **Pieces.** A list is a `Section`: a small heading over a rounded card of rows with a hairline between them
   (design canvas, "Settings · less flat", option B, picked by the owner). A row is a `ListRow` (icon tile, title,
   optional detail line, value and chevron, or a switch or button at the end), built on `RowFrame`, which other
   rows (choices, toggles) share. Icons are `LineIcon`s on one 24-unit grid with one stroke.
-- **The check.** `DesignRulesTest` fails when a screen writes a number of dp or sp, draws its own divider or sets
-  its own corner. Drawings are exempt by name. Screens still to move are on a list that only shrinks: the test
-  also fails when a listed screen no longer needs to be there.
+- **The check.** `DesignRulesTest` fails when a screen writes a number of dp, sp or em, draws its own divider or
+  sets its own corner, outside comments and strings. Only the files that define the values are exempt, and
+  drawings by name. Each screen still to move is listed with its count of such lines today: more fails, and fewer
+  fails until the count is lowered, so the list only shrinks.
 - Screens move over in small pull requests: Settings first, then the setting cards, then the day card, the
   shailah screens, the calendar, Today and the rest.
 

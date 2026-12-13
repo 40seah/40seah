@@ -60,8 +60,9 @@ Every screen is built from the same pieces, so screens cannot drift apart.
   a rounded card, a hairline between rows, an icon tile, the value and a chevron at the end. A screen never draws
   its own divider or card.
 - **Icons** are `LineIcon`s, drawn on one grid with one stroke (`ui/.../theme/LineIcon.kt`).
-- `DesignRulesTest` fails on a number of dp or sp, a `HorizontalDivider` or a corner of a screen's own. Drawings,
-  whose numbers are their geometry, are listed there; screens not moved yet are on a list that only shrinks.
+- `DesignRulesTest` fails on a number of dp, sp or em, a divider or a corner of a screen's own. Drawings, whose
+  numbers are their geometry, are listed there; screens not moved yet are listed with their count, which only
+  goes down.
 
 ## Shared helpers before boilerplate
 
@@ -83,10 +84,10 @@ Helpers to reach for first:
 
 | For | Use | Where |
 | --- | --- | --- |
-| Distances, corners and sizes; what a screen is drawn on | `Space`, `Corner`, `Sizes`, `LocalGround` | `ui/.../theme/Tokens.kt` |
+| Distances, corners and sizes | `Space`, `Corner`, `Sizes` | `ui/.../theme/Tokens.kt` |
 | Lists: a titled card of rows, a row, a tab's page title | `Section`, `SectionTitle`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
 | Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
-| Setting cards: page, rows, choices, toggles, steppers, buttons | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
+| Setting cards: page, rows, choices, toggles, steppers, buttons (`SettingRow` and `SectionLabel` are being replaced by `ListRow` and `Section`) | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
 | Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
 | A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage`, `SheetHeader` | `ui/.../entry/Sheet.kt` |
 | An auto-save countdown: its ticks, its hint and the save button it fills | `CountdownTicker`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |

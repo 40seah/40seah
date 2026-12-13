@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
@@ -258,7 +257,7 @@ fun SettingsScreen(
                 onClick = open(CardKind.DELETED),
             )
         }
-        Section(null, Modifier.padding(top = Space.Section)) {
+        Section(null) {
             ListRow(
                 stringResource(Res.string.settings_about),
                 icon = LineIcon.INFO,
@@ -421,11 +420,11 @@ private fun CustomCard(model: AppModel) {
         ChoiceRow(presetName(id), selected = settings.preset == id, onClick = { model.choosePreset(id) })
     }
     if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(Space.Large))
     RuleGroup.entries.forEach { group ->
         SettingRow(stringResource(groupTitle(group)), null) { model.open(Card(CardKind.RULE_GROUP, group = group)) }
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(Space.Section))
 }
 
 /** One topic's rules, each opening its own card; only Custom can change them, but every value can be seen. */
@@ -444,7 +443,7 @@ private fun RuleGroupCard(
             enabled = settings.isEditable,
         )
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(Space.Section))
 }
 
 /** One rule's card. Each change is saved at once; a refused value leaves the rule as it was and says why. */
@@ -541,7 +540,7 @@ private fun KavuaChoices(model: AppModel) {
         }
         QuietButton(stringResource(Res.string.kavua_stop), { model.decideKavua(pattern, KavuaChoice.IGNORED) })
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(Space.Section))
 }
 
 /** The home location card: the place now set, and search to change it. */
@@ -609,7 +608,7 @@ fun PlaceLookupChoices(
             note = stringResource(Res.string.lookup_phone_note),
         )
     }
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(Space.Large))
     when {
         hasList == true -> {
             Note(stringResource(Res.string.places_ready))
@@ -628,7 +627,7 @@ fun PlaceLookupChoices(
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = color(p.text),
-                    modifier = Modifier.padding(vertical = 8.dp),
+                    modifier = Modifier.padding(vertical = Space.Small),
                 )
             }
             OutlinedButton(

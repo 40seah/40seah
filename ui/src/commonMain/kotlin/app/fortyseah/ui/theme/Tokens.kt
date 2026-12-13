@@ -1,6 +1,5 @@
 package app.fortyseah.ui.theme
 
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 
 /**
@@ -37,9 +36,6 @@ object Corner {
 
     /** A section's card of rows. */
     val Card = 18.dp
-
-    /** The top of a sheet. */
-    val Sheet = 24.dp
 }
 
 /** Fixed sizes of the shared pieces. */
@@ -62,11 +58,3 @@ object Sizes {
     /** A hairline between rows, or around a card. */
     val Line = 1.dp
 }
-
-/**
- * What a screen is drawn on. A card of rows takes the other of the two light colors, so it stands off the page
- * whether the page is the app's cream or a white sheet.
- */
-enum class Ground { PAGE, SHEET }
-
-val LocalGround = staticCompositionLocalOf { Ground.PAGE }
