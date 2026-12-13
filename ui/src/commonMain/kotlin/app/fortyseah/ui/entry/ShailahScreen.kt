@@ -1,6 +1,5 @@
 package app.fortyseah.ui.entry
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -30,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -38,11 +35,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -50,6 +45,9 @@ import app.fortyseah.ui.AnswerDraft
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
@@ -68,12 +66,18 @@ import app.fortyseah.ui.res.shailah_title
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
 import app.fortyseah.ui.settings.ArrowButton
+import app.fortyseah.ui.settings.ChoiceRow
+import app.fortyseah.ui.settings.ChoiceSection
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.UndoBar
@@ -144,16 +148,17 @@ private fun ShailahWhen(
     modifier: Modifier = Modifier,
 ) {
     val p = LocalPalette.current
-    val tz = shailah.place.timeZone
-    val time = timeText(shailah.at, tz)
-    Column(modifier, horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(shortDateText(shailah.at, tz), style = MaterialTheme.typography.bodyLarge)
-        Text(
-            shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time,
-            style = MaterialTheme.typography.bodySmall,
-            color = color(p.textMuted),
-        )
+    Column(modifier, horizontalAlignment = align) {
+        Text(shortDateText(shailah.at, shailah.place.timeZone), style = MaterialTheme.typography.bodyLarge)
+        Text(timeAndKind(shailah), style = MaterialTheme.typography.bodySmall, color = color(p.textMuted))
     }
+}
+
+/** A shailah's time and, when picked, what it is about: "9:05 AM · Bedikah". */
+@Composable
+private fun timeAndKind(shailah: StoredEntry): String {
+    val time = timeText(shailah.at, shailah.place.timeZone)
+    return shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
 }
 
 /**
@@ -180,7 +185,7 @@ fun ShailahCard(
         onClose = actions::notYet,
         modifier = if (draft.fromList) modifier.swipeToMove(shailah.id, rtl, actions::move) else modifier,
         onTap = actions::pause,
-        bodyTop = 20.dp,
+        bodyTop = Space.Page,
         footer = {
             CountdownArea(
                 autoSave = draft.autoSave,
@@ -189,7 +194,7 @@ fun ShailahCard(
                 idleLabel = stringResource(Res.string.save),
                 onClick = actions::submit,
             ) {
-                TextButton(onClick = actions::notYet, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = actions::notYet, modifier = Modifier.heightIn(min = Sizes.Touch)) {
                     Text(stringResource(Res.string.answer_not_yet), color = color(p.textMuted))
                 }
             }
@@ -208,17 +213,20 @@ fun ShailahCard(
         val choices =
             listOf(ShailahOutcome.CONTINUE, ShailahOutcome.NIDDAH) +
                 listOfNotNull(ShailahOutcome.PENDING.takeIf { shailah.shailahOutcome != ShailahOutcome.PENDING })
-        choices.forEach { outcome ->
-            AnswerChoice(
-                label =
-                    if (outcome == ShailahOutcome.CONTINUE) {
-                        stringResource(Res.string.answer_ok_continue)
-                    } else {
-                        answerName(outcome)
-                    },
-                lines = answerEffect(outcome, shailah.at, tz, shailah) { preview(outcome) },
-                selected = outcome == draft.outcome,
-            ) { actions.pick(outcome) }
+        ChoiceSection {
+            choices.forEach { outcome ->
+                ChoiceRow(
+                    label =
+                        if (outcome == ShailahOutcome.CONTINUE) {
+                            stringResource(Res.string.answer_ok_continue)
+                        } else {
+                            answerName(outcome)
+                        },
+                    selected = outcome == draft.outcome,
+                    onClick = { actions.pick(outcome) },
+                    note = answerEffect(outcome, shailah.at, tz, shailah) { preview(outcome) }.joinToString("\n"),
+                )
+            }
         }
         OutlinedTextField(
             value = draft.note,
@@ -230,35 +238,6 @@ fun ShailahCard(
     }
 }
 
-/** One answer on the card, with what it would change under it. */
-@Composable
-private fun AnswerChoice(
-    label: String,
-    lines: List<String>,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val p = LocalPalette.current
-    Surface(
-        color = color(p.surface),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.5.dp, color(if (selected) p.shailah else p.border)),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .clickable(role = Role.RadioButton, onClick = onClick)
-                .semantics { this.selected = selected },
-    ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold))
-            lines.forEach {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = color(p.textMuted))
-            }
-        }
-    }
-}
-
 /**
  * A small slate pill for a shailah: "2 Shailos" on Today and a picked kind on the entry screen ([filled]),
  * "Shailah · 9:05 AM · pending" on the day card and a kind not picked (outlined). With [selected], it is one of
@@ -267,28 +246,23 @@ private fun AnswerChoice(
 @Composable
 fun ShailahPill(
     text: String,
-    filled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean? = null,
+    filled: Boolean = selected == true,
 ) {
     val p = LocalPalette.current
-    Surface(
-        color = color(if (filled) p.shailah else p.surface),
-        contentColor = color(if (filled) p.onShailah else p.shailah),
-        shape = RoundedCornerShape(16.dp),
-        border = if (filled) null else BorderStroke(1.dp, color(p.shailah)),
-        modifier =
-            modifier
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier),
-        onClick = onClick,
-    ) {
-        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = MaterialTheme.typography.labelMedium)
-        }
-    }
+    Chip(
+        text,
+        onClick,
+        modifier,
+        selected = selected,
+        filled = filled,
+        tint = color(p.shailah),
+        onTint = color(p.onShailah),
+        ink = color(p.shailah),
+        outline = color(p.shailah),
+    )
 }
 
 /**
@@ -311,36 +285,39 @@ fun ShailahListScreen(
     val p = LocalPalette.current
     var confirming by remember { mutableStateOf<StoredEntry?>(null) }
     Box(modifier.fillMaxSize()) {
-        SheetPage(stringResource(Res.string.shailos_title), onClose, bodyTop = 20.dp, bodySpacing = 8.dp) {
+        SheetPage(stringResource(Res.string.shailos_title), onClose, bodyTop = Space.Page, bodySpacing = Space.Small) {
             if (shailahs.isEmpty()) {
                 Text(
                     stringResource(Res.string.shailos_none),
                     style = MaterialTheme.typography.bodyLarge,
                     color = color(p.textMuted),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 160.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Space.EmptyList),
                 )
-            }
-            shailahs.forEach { shailah ->
-                key(shailah.id) {
-                    ShailahRow(
-                        shailah = shailah,
-                        onOpen = { onOpen(shailah.id) },
-                        onOk = { onAnswer(shailah.id, ShailahOutcome.CONTINUE) },
-                        onNiddah = { confirming = shailah },
-                    )
+            } else {
+                RowsCard {
+                    shailahs.forEach { shailah ->
+                        key(shailah.id) {
+                            ShailahRow(
+                                shailah = shailah,
+                                onOpen = { onOpen(shailah.id) },
+                                onOk = { onAnswer(shailah.id, ShailahOutcome.CONTINUE) },
+                                onNiddah = { confirming = shailah },
+                            )
+                        }
+                    }
                 }
             }
         }
         if (justSaved != null) {
-            UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(20.dp))
+            UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(Space.Page))
         }
     }
     confirming?.let { shailah ->
         ModalBottomSheet(onDismissRequest = { confirming = null }, containerColor = color(p.surface)) {
             Column(
-                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+                verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
                 Text(answerName(ShailahOutcome.NIDDAH), style = MaterialTheme.typography.titleSmall)
                 answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
@@ -348,7 +325,7 @@ fun ShailahListScreen(
                 }.forEach {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = color(p.textMuted))
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = { confirming = null }) { Text(stringResource(Res.string.cancel)) }
                     TextButton(onClick = {
                         confirming = null
@@ -379,7 +356,6 @@ private fun ShailahRow(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
             .background(
                 color(
                     if (drag == 0f) {
@@ -401,19 +377,18 @@ private fun ShailahRow(
                 modifier =
                     Modifier
                         .align(if (towardEnd) Alignment.CenterStart else Alignment.CenterEnd)
-                        .padding(horizontal = 20.dp),
+                        .padding(horizontal = Space.Page),
             )
         }
+        // The row on the card's own white, sliding over the color of the answer it would give.
         Surface(
             color = color(p.surface),
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, color(p.border)),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .absoluteOffset { IntOffset(drag.roundToInt(), 0) }
                     .pointerInput(shailah.id, rtl) {
-                        val threshold = 96.dp.toPx()
+                        val threshold = Sizes.SwipeToAnswer.toPx()
                         detectHorizontalDragGestures(
                             onDragStart = { drag = 0f },
                             onDragCancel = { drag = 0f },
@@ -442,11 +417,12 @@ private fun ShailahRow(
                             )
                     },
         ) {
-            ShailahWhen(
-                shailah,
-                Alignment.Start,
-                Modifier.heightIn(min = 64.dp).padding(horizontal = 18.dp, vertical = 10.dp),
-            )
+            RowFrame(
+                Modifier,
+                icon = null,
+                title = shortDateText(shailah.at, shailah.place.timeZone),
+                detail = timeAndKind(shailah),
+            ) { LineIconView(LineIcon.FORWARD, color(p.textMuted)) }
         }
     }
 }

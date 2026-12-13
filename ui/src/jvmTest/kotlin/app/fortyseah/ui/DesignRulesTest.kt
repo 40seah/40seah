@@ -32,11 +32,6 @@ class DesignRulesTest {
         mapOf(
             "App.kt" to 2,
             "calendar/CalendarScreen.kt" to 34,
-            "calendar/DayCard.kt" to 11,
-            "entry/Countdown.kt" to 4,
-            "entry/EntryScreen.kt" to 21,
-            "entry/ShailahScreen.kt" to 24,
-            "entry/Sheet.kt" to 9,
             "place/PlaceSearch.kt" to 4,
             "today/TodayScreen.kt" to 21,
             "zmanim/ZmanimScreen.kt" to 9,
@@ -52,16 +47,13 @@ class DesignRulesTest {
             ).joinToString("|"),
         )
 
-    /** Comments and string literals, which may mention sizes freely. */
-    private val noise = Regex("""//[^\n]*|/\*[\s\S]*?\*/|"(\\.|[^"\\\n])*"""")
-
     /** Each checked file with how many of its lines set their own values. */
     private fun counts(): Map<String, Int> =
-        root
-            .walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
+        SourceScan
+            .kotlinFiles(root)
             .associate { file ->
-                val code = noise.replace(file.readText()) { m -> "\n".repeat(m.value.count { it == '\n' }) }
+                // Comments and string literals may mention sizes freely.
+                val code = SourceScan.code(file.readText(), strings = true)
                 file.relativeTo(root).invariantSeparatorsPath to code.lines().count { ownValue.containsMatchIn(it) }
             }.filterKeys { it !in definitions && it !in drawings }
 

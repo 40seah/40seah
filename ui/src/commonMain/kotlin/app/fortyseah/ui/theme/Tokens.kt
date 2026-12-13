@@ -1,5 +1,6 @@
 package app.fortyseah.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 /**
@@ -22,11 +23,14 @@ object Space {
     /** A page's side margin for text that is not in a card. */
     val Page = 20.dp
 
-    /** Between sections, and a sheet's side margin. */
+    /** Between sections. */
     val Section = 24.dp
 
     /** At the foot of a scrolling page, so the last card does not sit on the edge. */
     val End = 32.dp
+
+    /** How far down an empty list's one line sits, about a third of the way down a phone. */
+    val EmptyList = 160.dp
 }
 
 /** Corner rounding, from the smallest to the largest surface. */
@@ -37,6 +41,9 @@ object Corner {
     /** A section's card of rows. */
     val Card = 18.dp
 }
+
+/** A shape with fully rounded ends: chips, and buttons of one line. */
+val PillShape = RoundedCornerShape(percent = 50)
 
 /** Fixed sizes of the shared pieces. */
 object Sizes {
@@ -52,8 +59,17 @@ object Sizes {
     /** A line icon on its own as a button, such as Back. */
     val ToolbarIcon = 24.dp
 
-    /** The height of a card's main button. */
-    val Button = 52.dp
+    /** The height of a page's main button: a card's, and the entry screen's Submit. */
+    val Button = 56.dp
+
+    /** A small colored dot, such as the one on an entry type's chip. */
+    val Dot = 10.dp
+
+    /** The outline of a chip or card that can be chosen; chosen ones take their color. */
+    val Outline = 1.5.dp
+
+    /** How far a row is dragged sideways before letting go answers it. */
+    val SwipeToAnswer = 96.dp
 
     /** The tile an icon sits on at the start of a row. */
     val IconTile = 36.dp

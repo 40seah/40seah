@@ -1,5 +1,11 @@
 # Instructions for coding agents
 
+> **Hard rule: no boilerplate, always DRY.** No pull request merges with a repeated block, a pasted-and-edited
+> copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
+> finding of this kind is fixed in the same pull request, never kept "on purpose" or left for later. Look for a
+> shared helper before writing code, and when code you touch could share one with existing code, extract it and
+> move both onto it. `UnusedImportsTest` and `DesignRulesTest` check part of this; reviewers check the rest.
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
 
 ## Keep it DRY

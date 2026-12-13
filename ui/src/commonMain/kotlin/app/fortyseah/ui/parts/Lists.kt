@@ -83,9 +83,9 @@ fun SectionTitle(text: String) {
     )
 }
 
-/** The rounded card: lays its children out in a column and draws a hairline between each two. */
+/** The rounded card of a [Section], without a heading: its children in a column with a hairline between each two. */
 @Composable
-private fun RowsCard(content: @Composable () -> Unit) {
+fun RowsCard(content: @Composable () -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(Corner.Card)
     val line = color(p.surfaceMuted)

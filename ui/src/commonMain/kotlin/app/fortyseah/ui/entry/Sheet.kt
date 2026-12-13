@@ -1,6 +1,5 @@
 package app.fortyseah.ui.entry
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -26,18 +25,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
@@ -52,8 +52,8 @@ internal fun SheetPage(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onTap: (() -> Unit)? = null,
-    bodyTop: Dp = 28.dp,
-    bodySpacing: Dp = 12.dp,
+    bodyTop: Dp = Space.Section,
+    bodySpacing: Dp = Space.Medium,
     footer: @Composable () -> Unit = {},
     body: @Composable () -> Unit,
 ) {
@@ -72,7 +72,7 @@ internal fun SheetPage(
                     Modifier
                 },
             ).safeDrawingPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
+            .padding(start = Space.Large, end = Space.Large, top = Space.Page, bottom = Space.Section),
     ) {
         SheetHeader(title, onClose)
         Column(
@@ -94,24 +94,18 @@ internal fun SheetHeader(
     onCancel: () -> Unit,
 ) {
     val p = LocalPalette.current
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = Sizes.Touch), verticalAlignment = Alignment.CenterVertically) {
         val cancel = stringResource(Res.string.cancel)
         Box(
             Modifier
-                .size(44.dp)
+                .size(Sizes.Touch)
                 .clip(CircleShape)
                 .background(color(p.surfaceMuted))
                 .clickable(role = Role.Button, onClick = onCancel)
                 .semantics { contentDescription = cancel },
             contentAlignment = Alignment.Center,
         ) {
-            val ink = color(p.text)
-            Canvas(Modifier.size(18.dp)) {
-                val a = size.width * 0.25f
-                val b = size.width * 0.75f
-                drawLine(ink, Offset(a, a), Offset(b, b), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                drawLine(ink, Offset(b, a), Offset(a, b), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-            }
+            LineIconView(LineIcon.CLOSE, color(p.text))
         }
         Text(
             title,
@@ -119,6 +113,6 @@ internal fun SheetHeader(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        Spacer(Modifier.width(44.dp))
+        Spacer(Modifier.width(Sizes.Touch))
     }
 }

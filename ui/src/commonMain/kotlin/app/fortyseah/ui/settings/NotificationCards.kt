@@ -3,15 +3,9 @@ package app.fortyseah.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,9 +15,9 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.discreet_explain
 import app.fortyseah.ui.res.discreet_on
 import app.fortyseah.ui.res.discreet_text
@@ -44,7 +38,6 @@ import app.fortyseah.ui.res.notif_onah
 import app.fortyseah.ui.res.shabbos_explain
 import app.fortyseah.ui.res.shabbos_lead
 import app.fortyseah.ui.res.shabbos_status
-import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
@@ -82,7 +75,7 @@ fun NotificationChoices(
     }
     SwitchCard(stringResource(Res.string.notif_bedikos), prefs.bedikos, { set(prefs.copy(bedikos = it)) }) {
         val perDay = remember(model.revision) { model.halachic().separation.bedikosPerDay }
-        ChipsBlock(stringResource(Res.string.notif_bedikah_times)) {
+        ChipsBlock(stringResource(Res.string.notif_bedikah_times), choices = false) {
             prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
                 TimeChip(time) { picked ->
                     set(prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }))
@@ -156,7 +149,7 @@ private fun LeadChoices(
     onPick: (Duration) -> Unit,
 ) = ChipsBlock(title) {
     NotificationPrefs.LEAD_CHOICES.forEach { lead ->
-        FilterChip(selected = lead == current, onClick = { onPick(lead) }, label = { Text(leadText(lead)) })
+        Chip(leadText(lead), { onPick(lead) }, selected = lead == current)
     }
 }
 
@@ -179,7 +172,7 @@ private fun TimeChip(
     onPick: (LocalTime) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    FilterChip(selected = false, onClick = { open = true }, label = { Text(timeText(time)) })
+    Chip(timeText(time), { open = true })
     if (open) {
         TimeDialog(time) { picked ->
             if (picked != null) onPick(picked)

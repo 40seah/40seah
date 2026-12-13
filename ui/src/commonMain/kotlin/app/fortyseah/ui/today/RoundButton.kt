@@ -42,6 +42,12 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 
+/** The round button's sizes: Today's, and the small one on the day card. */
+object RoundButtonSize {
+    val Large = 280.dp
+    val Small = 72.dp
+}
+
 /**
  * The round entry button and its status ring. The fill is what comes next; the ring is where things stand now.
  * The same button is used on the Today screen and, later, on the day card (spec: "One way to add").
@@ -54,7 +60,7 @@ fun RoundButton(
     ring: Ring?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    diameter: Dp = 280.dp,
+    diameter: Dp = RoundButtonSize.Large,
 ) {
     val p = LocalPalette.current
     val fill = color(p.fill(action))
@@ -93,7 +99,7 @@ fun RoundButton(
                 .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
-            val small = diameter < 120.dp
+            val small = diameter <= RoundButtonSize.Small
             val type = MaterialTheme.typography
             // The small button cannot grow with the phone's font size, so its label stops growing a little past
             // normal; the large one has room for the largest.

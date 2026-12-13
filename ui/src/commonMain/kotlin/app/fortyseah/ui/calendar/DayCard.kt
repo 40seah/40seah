@@ -4,19 +4,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +29,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.DayState
@@ -41,6 +36,10 @@ import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.WhyLine
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_counts
 import app.fortyseah.ui.res.day_entries
@@ -51,7 +50,6 @@ import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.day_title
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
-import app.fortyseah.ui.res.record_answer
 import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_night_onah
@@ -75,6 +73,7 @@ import app.fortyseah.ui.res.why_yom_hachodesh_moved
 import app.fortyseah.ui.res.zman_nightfall
 import app.fortyseah.ui.res.zman_sunrise
 import app.fortyseah.ui.res.zman_sunset
+import app.fortyseah.ui.settings.Note
 import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.kavuaText
@@ -83,9 +82,12 @@ import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
+import app.fortyseah.ui.today.RoundButtonSize
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
@@ -111,137 +113,130 @@ fun DayCard(
 ) {
     val p = LocalPalette.current
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = color(p.background)) {
+        DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah)
+    }
+}
+
+/** What the day card shows, apart from the sheet it opens in. */
+@Composable
+internal fun DayCardContent(
+    day: DayState,
+    onMove: (Int) -> Unit,
+    onPress: (Action) -> Unit,
+    onOpenEntry: (String) -> Unit,
+    onOpenShailah: (String) -> Unit,
+) {
+    val p = LocalPalette.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val previous = stringResource(Res.string.day_previous)
     val next = stringResource(Res.string.day_next)
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = color(p.surface)) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .swipeToMove(day.date, rtl, onMove)
-                .semantics {
-                    customActions =
-                        listOf(
-                            CustomAccessibilityAction(previous) {
-                                onMove(-1)
-                                true
-                            },
-                            CustomAccessibilityAction(next) {
-                                onMove(1)
-                                true
-                            },
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .swipeToMove(day.date, rtl, onMove)
+            .semantics {
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(previous) {
+                            onMove(-1)
+                            true
+                        },
+                        CustomAccessibilityAction(next) {
+                            onMove(1)
+                            true
+                        },
+                    )
+            }.padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+        verticalArrangement = Arrangement.spacedBy(Space.Large),
+    ) {
+        val tz = day.place.timeZone
+        Row(Modifier.padding(horizontal = Space.Tight), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight)) {
+                Text(
+                    stringResource(Res.string.day_title, shortDateText(day.date), hebrewDateText(day.hebrewDate)),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+                // A day with a shailah, open or answered, shows it in place of the detail line.
+                val shailahs = day.entries.filter { it.type == EntryType.SHAILAH }
+                if (shailahs.isNotEmpty()) {
+                    shailahs.forEach { s ->
+                        ShailahPill(
+                            stringResource(
+                                Res.string.shailah_pill,
+                                timeText(s.at, s.place.timeZone),
+                                answerState(s.shailahOutcome),
+                            ),
+                            filled = false,
+                            onClick = { onOpenShailah(s.id) },
                         )
-                }.padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            val tz = day.place.timeZone
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(Res.string.day_title, shortDateText(day.date), hebrewDateText(day.hebrewDate)),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    // A day with a shailah, open or answered, shows it in place of the detail line.
-                    val shailahs = day.entries.filter { it.type == EntryType.SHAILAH }
-                    if (shailahs.isNotEmpty()) {
-                        shailahs.forEach { s ->
-                            ShailahPill(
-                                stringResource(
-                                    Res.string.shailah_pill,
-                                    timeText(s.at, s.place.timeZone),
-                                    answerState(s.shailahOutcome),
-                                ),
-                                filled = false,
-                                onClick = { onOpenShailah(s.id) },
-                            )
-                        }
-                    } else {
-                        day.status?.let {
-                            Text(
-                                statusText(it, tz),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = color(p.textMuted),
-                            )
-                        }
                     }
-                }
-                if (!day.isFuture) {
-                    val label = typeName(day.action.type)
-                    RoundButton(
-                        action = day.action,
-                        label = label,
-                        description =
-                            if (day.action == Action.SHAILAH) {
-                                stringResource(Res.string.open_shailah)
-                            } else {
-                                stringResource(Res.string.record_action, label)
-                            },
-                        ring = null,
-                        onClick = { onPress(day.action) },
-                        diameter = 72.dp,
-                    )
-                }
-            }
-            day.onahs.forEach { OnahRow(it, tz) }
-
-            Spacer(Modifier.height(8.dp))
-            if (day.entries.isNotEmpty()) {
-                DaySection(stringResource(Res.string.day_entries)) {
-                    day.entries.forEach { e ->
-                        // Tapping an entry opens it to change or delete.
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable(role = Role.Button) { onOpenEntry(e.id) },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                typeName(e.type),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(timeText(e.at, e.place.timeZone), style = MaterialTheme.typography.bodyLarge)
-                        }
-                        if (e.type == EntryType.SHAILAH) {
-                            TextButton(onClick = { onOpenShailah(e.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(stringResource(Res.string.record_answer), color = color(p.mikvah))
-                            }
-                        }
-                    }
-                }
-            }
-            DaySection(stringResource(Res.string.day_times)) {
-                ZmanRow(stringResource(Res.string.zman_sunrise), timeText(day.zmanim.sunrise, tz))
-                ZmanRow(stringResource(Res.string.zman_sunset), timeText(day.zmanim.sunset, tz))
-                ZmanRow(stringResource(Res.string.zman_nightfall), timeText(day.zmanim.nightfall, tz))
-                if (day.zmanim.isApproximate) {
-                    Text(
-                        stringResource(Res.string.times_approximate),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = color(p.textMuted),
-                    )
-                }
-            }
-            day.counts?.let { c ->
-                DaySection(null) {
-                    Text(
-                        stringResource(
-                            Res.string.day_counts,
-                            c.sinceSighting.toString(),
-                            shortDateText(c.sightingDate),
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    if (c.intervals.isNotEmpty()) {
+                } else {
+                    day.status?.let {
                         Text(
-                            stringResource(Res.string.day_intervals, c.intervals.joinToString(", ")),
+                            statusText(it, tz),
                             style = MaterialTheme.typography.bodySmall,
                             color = color(p.textMuted),
                         )
                     }
+                }
+            }
+            if (!day.isFuture) {
+                val label = typeName(day.action.type)
+                RoundButton(
+                    action = day.action,
+                    label = label,
+                    description =
+                        if (day.action == Action.SHAILAH) {
+                            stringResource(Res.string.open_shailah)
+                        } else {
+                            stringResource(Res.string.record_action, label)
+                        },
+                    ring = null,
+                    onClick = { onPress(day.action) },
+                    diameter = RoundButtonSize.Small,
+                )
+            }
+        }
+        if (day.onahs.isNotEmpty()) RowsCard { day.onahs.forEach { OnahRow(it, tz) } }
+
+        Column {
+            if (day.entries.isNotEmpty()) {
+                Section(stringResource(Res.string.day_entries)) {
+                    day.entries.forEach { e ->
+                        // Tapping an entry opens it to change or delete.
+                        ListRow(
+                            typeName(e.type),
+                            value = timeText(e.at, e.place.timeZone),
+                            onClick = { onOpenEntry(e.id) },
+                        )
+                    }
+                }
+            }
+            Section(stringResource(Res.string.day_times)) {
+                ListRow(stringResource(Res.string.zman_sunrise), value = timeText(day.zmanim.sunrise, tz))
+                ListRow(stringResource(Res.string.zman_sunset), value = timeText(day.zmanim.sunset, tz))
+                ListRow(stringResource(Res.string.zman_nightfall), value = timeText(day.zmanim.nightfall, tz))
+            }
+            if (day.zmanim.isApproximate) Note(stringResource(Res.string.times_approximate))
+            day.counts?.let { c ->
+                Section(null) {
+                    RowFrame(
+                        Modifier,
+                        icon = null,
+                        title =
+                            stringResource(
+                                Res.string.day_counts,
+                                c.sinceSighting.toString(),
+                                shortDateText(c.sightingDate),
+                            ),
+                        detail =
+                            c.intervals
+                                .takeIf { it.isNotEmpty() }
+                                ?.let { stringResource(Res.string.day_intervals, it.joinToString(", ")) },
+                    )
                 }
             }
         }
@@ -257,8 +252,12 @@ private fun OnahRow(
     val p = LocalPalette.current
     var open by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.Row)
+            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.why)) { open = !open }
+            .padding(horizontal = Space.Large, vertical = Space.Medium),
+        verticalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -356,29 +355,3 @@ private fun whyText(line: WhyLine): String =
             stringResource(Res.string.why_or_zarua, whyText(line.of))
         }
     }
-
-@Composable
-private fun DaySection(
-    title: String?,
-    content: @Composable () -> Unit,
-) {
-    val p = LocalPalette.current
-    HorizontalDivider(color = color(p.surfaceMuted))
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (title != null) {
-            Text(title, style = MaterialTheme.typography.labelMedium, color = color(p.textMuted))
-        }
-        content()
-    }
-}
-
-@Composable
-private fun ZmanRow(
-    label: String,
-    time: String,
-) {
-    Row(Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(time, style = MaterialTheme.typography.bodyLarge)
-    }
-}

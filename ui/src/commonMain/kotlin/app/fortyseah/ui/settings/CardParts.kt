@@ -204,18 +204,26 @@ fun ToggleRow(
     }
 }
 
-/** A row of chips in a section, under an optional muted [title], such as how long before a reminder. */
+/**
+ * A row of chips in a section, under an optional muted [title], such as how long before a reminder. With [choices]
+ * the chips are one set of choices for screen readers; without, they are buttons.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChipsBlock(
     title: String?,
+    choices: Boolean = true,
     chips: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.Small)) {
         if (title != null) {
             Text(title, style = MaterialTheme.typography.bodySmall, color = color(LocalPalette.current.textMuted))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Small)) { chips() }
+        FlowRow(
+            if (choices) Modifier.selectableGroup() else Modifier,
+            horizontalArrangement = Arrangement.spacedBy(Space.Small),
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
+        ) { chips() }
     }
 }
 

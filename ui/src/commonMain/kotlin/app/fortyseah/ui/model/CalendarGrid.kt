@@ -5,7 +5,6 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Parsha
 import app.fortyseah.engine.time.plusDays
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

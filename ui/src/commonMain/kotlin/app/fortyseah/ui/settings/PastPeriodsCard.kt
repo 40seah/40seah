@@ -1,32 +1,22 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
@@ -46,15 +36,10 @@ import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.setup_skip
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
 
 /**
  * The Past periods card: the last few start dates, each by day or at night, newest first, up to six, and whether
@@ -113,13 +98,9 @@ fun PastPeriodsCard(
                         ChipsBlock(null) {
                             val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
                             onahs.forEach { (onah, name) ->
-                                FilterChip(
-                                    selected = period.onah == onah,
-                                    onClick = {
-                                        periods = periods.map { if (it == period) it.copy(onah = onah) else it }
-                                    },
-                                    label = { Text(stringResource(name)) },
-                                )
+                                Chip(stringResource(name), selected = period.onah == onah, onClick = {
+                                    periods = periods.map { if (it == period) it.copy(onah = onah) else it }
+                                })
                             }
                         }
                     }

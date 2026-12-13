@@ -1,6 +1,5 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.HefsekDeadline
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RuleKind
