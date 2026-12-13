@@ -33,7 +33,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.fortyseah
         # The Kotlin framework that the build phase below compiles.
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
-        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared"]
+        # Shared is a static framework, so the app links what it uses: the phone's own SQLite, for the database.
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared", "-lsqlite3"]
         # The Gradle build phase writes outside the sandbox Xcode gives scripts by default.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     preBuildScripts:
