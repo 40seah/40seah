@@ -2,6 +2,8 @@ package app.fortyseah.data
 
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
+import kotlin.concurrent.atomics.AtomicLong
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -53,7 +55,23 @@ class LocalStore(
 
     internal fun newId(): String = Uuid.random().toString()
 
-    internal fun <T> transaction(body: () -> T): T = db.transactionWithResult { body() }
+    @OptIn(ExperimentalAtomicApi::class)
+    internal fun <T> transaction(body: () -> T): T =
+        try {
+            db.transactionWithResult { body() }
+        } finally {
+            version.addAndFetch(1)
+        }
+
+    @OptIn(ExperimentalAtomicApi::class)
+    private val version = AtomicLong(0)
+
+    /**
+     * Moves on after every transaction, committed or rolled back, so what was read from the database before it is
+     * read again. Only writes run in transactions.
+     */
+    @OptIn(ExperimentalAtomicApi::class)
+    internal val dataVersion: Long get() = version.load()
 
     /** Runs [body] in a transaction with a new clock value for this change, and saves the clock with it. */
     internal fun <T> write(body: (Version, Instant) -> T): T =

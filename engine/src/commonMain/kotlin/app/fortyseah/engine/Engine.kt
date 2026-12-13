@@ -128,7 +128,8 @@ object Engine {
         settings: HalachicSettings,
         place: Place,
         date: LocalDate,
-    ): Instant = TimelineCalculator(settings, place).hefsekDeadline(date, place)
+        clock: HalachicClock = HalachicClock(settings.time),
+    ): Instant = TimelineCalculator(settings, place, clock).hefsekDeadline(date, place)
 
     /**
      * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as
@@ -141,9 +142,10 @@ object Engine {
         now: Instant,
         shailahId: String,
         outcome: ShailahOutcome,
+        clock: HalachicClock = HalachicClock(settings.time),
     ): Status {
         require(entries.any { it.id == shailahId && it.type == EntryType.SHAILAH }) { "No shailah $shailahId" }
         val answered = entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it }
-        return status(answered, settings, place, now)
+        return status(answered, settings, place, now, clock)
     }
 }

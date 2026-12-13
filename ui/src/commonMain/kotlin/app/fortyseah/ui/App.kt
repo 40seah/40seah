@@ -85,9 +85,12 @@ private fun Screens(
     platform: Platform,
 ) {
     val p = LocalPalette.current
-    // The time moves on while the app is open; once a minute is enough for the Today screen.
+    // The time moves on while the app is open; once a minute is enough for the Today screen. In the background
+    // nothing shows, so the clock stops, and catches up as soon as the app is back.
     var now by remember { mutableStateOf(model.now()) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(model.inFront) {
+        if (!model.inFront) return@LaunchedEffect
+        now = model.now()
         while (true) {
             delay(MINUTE_MS - now.toEpochMilliseconds() % MINUTE_MS)
             now = model.now()

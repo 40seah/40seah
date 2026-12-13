@@ -162,4 +162,25 @@ class EntryRepositoryTest {
         entries.setCounts(e.id, forVestos = true, forKavua = true)
         assertTrue(entries.get(e.id)!!.payload.isEmpty(), "only \"does not count\" is stored")
     }
+
+    @Test
+    fun theKeptListFollowsEveryWriteAndNothingThatFailed() {
+        val first = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        val kept = entries.active()
+        assertTrue(kept === entries.active(), "read once until something is written")
+        assertEquals(listOf(first.id), entries.forEngine().map { it.id })
+
+        val second = entries.add(EntryType.HEFSEK, at("2026-12-04T20:00:00Z"), brooklyn)
+        assertEquals(listOf(first.id, second.id), entries.active().map { it.id })
+        assertEquals(listOf(first.id, second.id), entries.forEngine().map { it.id })
+
+        entries.delete(first.id)
+        assertEquals(listOf(second.id), entries.active().map { it.id })
+
+        // A write that fails rolls back, and the list read afterwards matches the database.
+        assertFailsWith<IllegalArgumentException> {
+            entries.add(EntryType.MIKVAH, at("2026-12-10T23:00:00Z"), brooklyn, id = second.id)
+        }
+        assertEquals(listOf(second.id), entries.active().map { it.id })
+    }
 }

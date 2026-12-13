@@ -33,6 +33,7 @@ import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.KosherZmanim
+import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.model.Action
@@ -329,6 +330,8 @@ class AppModel(
     var currentPlace: Place?
         get() = current
         set(value) {
+            // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
+            if (value == current) return
             current = value
             if (value != null) store.settings.put(LAST_PLACE_KEY, encodePlace(value))
         }
@@ -356,6 +359,10 @@ class AppModel(
         private set
 
     private var leftAt: Instant? = null
+
+    /** The app is on screen: false between [leaveApp] and [returnToApp], when nothing needs to keep time. */
+    var inFront: Boolean by mutableStateOf(true)
+        private set
 
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
@@ -436,8 +443,22 @@ class AppModel(
     /** The halachic settings in use. */
     fun halachic(): HalachicSettings = store.settings.halachic()
 
-    /** A clock for the times and Hebrew dates of the settings in use. It caches, so one serves a whole calculation. */
-    private fun halachicClock(settings: HalachicSettings = halachic()) = HalachicClock(settings.time)
+    /**
+     * A clock for the times and Hebrew dates of the settings in use, kept while they stay the same. Every engine run
+     * is given it: almost all of a run's time goes to the zmanim of the days in the history, which the clock caches
+     * (up to a few thousand days), so a screen after the first costs a few milliseconds instead of tens. Main thread
+     * only, like the rest of the model: the clock is not thread-safe.
+     */
+    private fun halachicClock(settings: HalachicSettings = halachic()): HalachicClock =
+        kept?.takeIf { it.rules == settings.time }?.clock
+            ?: KeptClock(settings.time, HalachicClock(settings.time)).also { kept = it }.clock
+
+    private class KeptClock(
+        val rules: TimeRules,
+        val clock: HalachicClock,
+    )
+
+    private var kept: KeptClock? = null
 
     /** Picks a preset. Custom starts from the values last saved for it, or Standard Ashkenazi's. */
     fun choosePreset(id: PresetId) {
@@ -478,7 +499,9 @@ class AppModel(
     fun kavuahs(now: Instant = clock.now()): KavuaState {
         val place = place() ?: return KavuaState()
         val today = now.toLocalDateTime(place.timeZone).date
-        val timeline = Engine.computeTimeline(store.entries.forEngine(), halachic(), place, today, today)
+        val settings = halachic()
+        val timeline =
+            Engine.computeTimeline(store.entries.forEngine(), settings, place, today, today, halachicClock(settings))
         return KavuaState(timeline.kavuaSuggestions, timeline.kavuahs)
     }
 
@@ -528,7 +551,15 @@ class AppModel(
     /** The rolling reminder schedule from [now], or none with no place to work out times for. */
     fun reminders(now: Instant = clock.now()): List<Reminder> {
         val place = place() ?: return emptyList()
-        return Reminders.schedule(store.entries.forEngine(), halachic(), notificationPrefs(), place, now)
+        val settings = halachic()
+        return Reminders.schedule(
+            store.entries.forEngine(),
+            settings,
+            notificationPrefs(),
+            place,
+            now,
+            clock = halachicClock(settings),
+        )
     }
 
     /** Something outside the store changed (the city list, a platform setting): screens read it again. */
@@ -596,9 +627,10 @@ class AppModel(
         place: Place,
     ) {
         val settings = halachic()
+        val clock = halachicClock(settings)
 
         fun upTo(t: Instant) = store.entries.forEngine().filter { it.at <= t }
-        val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes).next
+        val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes, clock).next
         if (after !is NextEntry.Hefsek) return
         val hefsek = after.earliestDeadline - PastPeriods.MARGIN
         if (fitsOnly && hefsek >= limit) return
@@ -610,6 +642,7 @@ class AppModel(
                     settings,
                     place,
                     hefsekAt + 1.minutes,
+                    clock,
                 ).next
         if (mikvah !is NextEntry.Mikvah) return
         val mikvahAt = mikvah.night + PastPeriods.MARGIN
@@ -832,7 +865,7 @@ class AppModel(
         val margin = PastPeriods.MARGIN
         val deadline =
             listOfNotNull(next.deadlineToday, next.earliestDeadline).firstOrNull { it - margin > now }
-                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plusDays(1))
+                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plusDays(1), clock)
         return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, deadline - margin, place)
     }
 
@@ -951,10 +984,11 @@ class AppModel(
         if (action == Action.SHAILAH) {
             val entries = store.entries.forEngine()
             val place = place()
+            val settings = halachic()
             val pendingId =
                 place?.let {
                     Engine
-                        .status(entries, halachic(), it, at)
+                        .status(entries, settings, it, at, halachicClock(settings))
                         .let { s -> (s.next as? NextEntry.Shailah)?.entryId }
                 }
             val pending = pendingId?.let { store.entries.get(it) }
@@ -1051,6 +1085,7 @@ class AppModel(
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
+        inFront = true
         expireUndo()
         val left = leftAt
         if (appLock() && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
@@ -1062,6 +1097,7 @@ class AppModel(
 
     /** The app went to the background or the phone locked: an entry still counting down saves at once. */
     fun leaveApp() {
+        inFront = false
         leftAt = clock.now()
         val d = draft ?: return
         if (!d.complete) return
@@ -1144,14 +1180,16 @@ class AppModel(
         val shailah = answering ?: return null
         val place = place() ?: return null
         val now = clock.now()
+        val settings = halachic()
         val status =
             Engine.previewShailah(
                 store.entries.forEngine(),
-                halachic(),
+                settings,
                 place,
                 now,
                 shailah.id,
                 outcome,
+                halachicClock(settings),
             )
         return todayView(status, place, now)
     }
