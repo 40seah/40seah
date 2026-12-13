@@ -165,6 +165,25 @@ fun hebrewMonthAt(
     return days
 }
 
+/** How many Hebrew months [date] is from the one [today] falls in: the offset [hebrewMonthAt] takes. */
+fun hebrewMonthsBetween(
+    today: LocalDate,
+    date: LocalDate,
+    hebrewDate: (LocalDate) -> HebrewDate,
+): Int {
+    var days = hebrewMonthDays(today, hebrewDate)
+    var months = 0
+    while (date > days.endInclusive) {
+        days = hebrewMonthDays(days.endInclusive.plusDays(1), hebrewDate)
+        months++
+    }
+    while (date < days.start) {
+        days = hebrewMonthDays(days.start.plusDays(-1), hebrewDate)
+        months--
+    }
+    return months
+}
+
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
 fun gridRange(days: ClosedRange<LocalDate>): ClosedRange<LocalDate> {
     // ISO numbers the days Monday 1 to Sunday 7.

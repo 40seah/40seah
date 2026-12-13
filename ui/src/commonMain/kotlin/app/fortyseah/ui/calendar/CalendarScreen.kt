@@ -115,7 +115,8 @@ private const val MONTHS_EACH_WAY = 120
 /**
  * The calendar: one month to a page, printed on a sheet that is the same size every month, with the day number in
  * each square, shaded by actual time. Swiping sideways moves between months, and away from this month a Today
- * button on the sheet comes back to it. Tapping a day selects it and opens its card. With [hebrew] the months are
+ * button on the sheet comes back to it. It opens [startMonth] months away from this one, in Hebrew months with
+ * [hebrew]: the month of a day opened from elsewhere. Tapping a day selects it and opens its card. With [hebrew] the months are
  * Hebrew months, each Shabbos carries its parsha; with [otherDates] each square also shows its date in the other
  * calendar, small, under its number.
  *
@@ -137,6 +138,7 @@ fun CalendarScreen(
     onTapCalendar: (Boolean) -> Unit = {},
     hintStrip: Boolean = false,
     onStripHinted: () -> Unit = {},
+    startMonth: Int = 0,
 ) {
     val home = MonthKey.of(today)
     CapFontScale(GRID_FONT_SCALE) {
@@ -186,7 +188,10 @@ fun CalendarScreen(
                 )
             }
             key(hebrew) {
-                val pager = rememberPagerState(initialPage = MONTHS_EACH_WAY) { MONTHS_EACH_WAY * 2 + 1 }
+                val pager =
+                    rememberPagerState(
+                        initialPage = MONTHS_EACH_WAY + startMonth.coerceIn(-MONTHS_EACH_WAY, MONTHS_EACH_WAY),
+                    ) { MONTHS_EACH_WAY * 2 + 1 }
                 HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
                     val offset = page - MONTHS_EACH_WAY
                     val grid =

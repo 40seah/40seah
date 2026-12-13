@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -35,12 +37,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
@@ -53,6 +58,7 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
+import app.fortyseah.ui.model.day
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_line
@@ -61,6 +67,7 @@ import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
+import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
@@ -73,6 +80,7 @@ import app.fortyseah.ui.text.weekdayText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -90,6 +98,7 @@ fun TodayScreen(
     justSaved: JustSaved?,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
+    onShowDay: (LocalDate) -> Unit = {},
 ) {
     val p = LocalPalette.current
     // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
@@ -164,12 +173,7 @@ fun TodayScreen(
                     } else {
                         val tz = state.place.timeZone
                         state.view.lines.forEachIndexed { i, line ->
-                            Text(
-                                statusText(line, tz),
-                                style = MaterialTheme.typography.run { if (i == 0) bodyMedium else bodySmall },
-                                color = color(if (i == 0) p.text else p.textMuted),
-                                textAlign = TextAlign.Center,
-                            )
+                            StatusLineText(statusText(line, tz), first = i == 0, line.day(tz), onShowDay)
                         }
                     }
                 }
@@ -189,6 +193,62 @@ fun TodayScreen(
         if (celebrating) Celebration(onFinished = { celebrating = false })
     }
 }
+
+/**
+ * One line of detail under the button. A line that names a day ahead (the hefsek, mikvah night, the next onah)
+ * opens that day in the calendar when tapped, with a small chevron to show it can be.
+ */
+@Composable
+private fun StatusLineText(
+    text: String,
+    first: Boolean,
+    day: LocalDate?,
+    onShowDay: (LocalDate) -> Unit,
+) {
+    val p = LocalPalette.current
+    val ink = color(if (first) p.text else p.textMuted)
+    val style = MaterialTheme.typography.run { if (first) bodyMedium else bodySmall }
+    if (day == null) {
+        Text(text, style = style, color = ink, textAlign = TextAlign.Center)
+        return
+    }
+    val label = stringResource(Res.string.show_day)
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClickLabel = label) { onShowDay(day) }
+            .heightIn(min = 32.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text, style = style, color = ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, false))
+        Chevron(color(p.textMuted), Modifier.size(12.dp))
+    }
+}
+
+/** A small chevron pointing forward in the reading direction. Decoration: the line's click label says it. */
+@Composable
+private fun Chevron(
+    ink: Color,
+    modifier: Modifier = Modifier,
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Canvas(modifier) {
+        val w = size.minDimension
+
+        fun x(f: Float) = if (rtl) w * (1 - f) else w * f
+        val path =
+            Path().apply {
+                moveTo(x(0.35f), w * 0.2f)
+                lineTo(x(0.65f), w * 0.5f)
+                lineTo(x(0.35f), w * 0.8f)
+            }
+        drawPath(path, ink, style = Stroke(w * CHEVRON_STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+private const val CHEVRON_STROKE = 0.14f
 
 /**
  * The answer to the question the screen is opened for, large, in the color of the status. Permitted has a check

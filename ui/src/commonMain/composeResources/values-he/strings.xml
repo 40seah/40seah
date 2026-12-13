@@ -17,6 +17,7 @@
     <string name="type_more">עוד…</string>
     <string name="record_action">רישום %1$s</string>
     <string name="open_shailah">רישום תשובה לשאלה</string>
+    <string name="show_day">הצגת היום בלוח השנה</string>
 
     <string name="status_permitted">מותרת</string>
     <plurals name="status_permitted_for">

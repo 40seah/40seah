@@ -148,6 +148,30 @@ sealed interface StatusLine {
     data object KavuaSuggested : StatusLine
 }
 
+/**
+ * The day a line points ahead to, which tapping it opens in the calendar: the hefsek, mikvah night or next onah.
+ * Null for a line about how things stand now.
+ */
+fun StatusLine.day(tz: TimeZone): LocalDate? =
+    when (this) {
+        is StatusLine.EarliestHefsek -> date
+
+        is StatusLine.HefsekBy -> deadline.toLocalDateTime(tz).date
+
+        is StatusLine.MikvahNight -> night.toLocalDateTime(tz).date
+
+        is StatusLine.AfterNightfall -> at.toLocalDateTime(tz).date
+
+        is StatusLine.NextOnahToday -> start.toLocalDateTime(tz).date
+
+        is StatusLine.NextOnah -> date
+
+        is StatusLine.Separated, StatusLine.HefsekToday, is StatusLine.DayOfSeven, StatusLine.MikvahTonight,
+        StatusLine.BeforeMikvah, is StatusLine.OnahNow, is StatusLine.OnahTimes, StatusLine.ShailahPending,
+        StatusLine.PredictionsPaused, StatusLine.BedikahNeeded, StatusLine.KavuaSuggested,
+        -> null
+    }
+
 /** Everything the Today screen shows below the date line. */
 data class TodayView(
     val action: Action,

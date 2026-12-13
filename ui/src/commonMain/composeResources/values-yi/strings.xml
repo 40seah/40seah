@@ -17,6 +17,7 @@
     <string name="type_more">מער…</string>
     <string name="record_action">פארשרייבן %1$s</string>
     <string name="open_shailah">פארשרייבן דעם תשובה אויף דער שאלה</string>
+    <string name="show_day">ווייזן דעם טאג אין קאלענדאר</string>
 
     <string name="status_permitted">מותר</string>
     <plurals name="status_permitted_for">

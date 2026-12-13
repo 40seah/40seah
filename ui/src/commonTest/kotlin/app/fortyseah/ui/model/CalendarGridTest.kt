@@ -198,6 +198,18 @@ class CalendarGridTest {
     }
 
     @Test
+    fun hebrewMonthsBetweenIsTheOffsetOfTheMonthADayFallsIn() {
+        val today = LocalDate(2026, 12, 12)
+        assertEquals(0, hebrewMonthsBetween(today, LocalDate(2027, 1, 8), zmanim::hebrewDate))
+        assertEquals(1, hebrewMonthsBetween(today, LocalDate(2027, 1, 9), zmanim::hebrewDate))
+        assertEquals(-1, hebrewMonthsBetween(today, LocalDate(2026, 12, 10), zmanim::hebrewDate))
+        listOf(-3, 2, 7).forEach { offset ->
+            val start = hebrewMonthAt(today, offset, zmanim::hebrewDate).start
+            assertEquals(offset, hebrewMonthsBetween(today, start, zmanim::hebrewDate))
+        }
+    }
+
+    @Test
     fun aHebrewMonthGridCarriesHebrewDaysAndTheParsha() {
         val days = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
         val range = gridRange(days)

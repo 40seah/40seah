@@ -100,8 +100,6 @@ private fun Screens(
     // would be worked out from before it, and the button would still ask for the entry just saved.
     LaunchedEffect(model.revision) { now = model.now() }
 
-    var selected by rememberSaveable { mutableStateOf(Tab.Today) }
-    var day by remember { mutableStateOf<LocalDate?>(null) }
     var zmanimOffset by rememberSaveable { mutableIntStateOf(0) }
     var zmanimFull by rememberSaveable { mutableStateOf(false) }
 
@@ -153,10 +151,10 @@ private fun Screens(
             }
             Scaffold(
                 containerColor = color(p.background),
-                bottomBar = { BottomBar(selected) { selected = it } },
+                bottomBar = { BottomBar(model.tab, model::selectTab) },
             ) { padding ->
                 val modifier = Modifier.fillMaxSize().padding(padding)
-                when (selected) {
+                when (model.tab) {
                     Tab.Today -> {
                         val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
                         val saved = model.justSaved
@@ -167,6 +165,7 @@ private fun Screens(
                             onRequestLocation = platform::requestLocation,
                             justSaved = saved,
                             onUndo = model::undo,
+                            onShowDay = model::showDay,
                             modifier = modifier,
                         )
                     }
@@ -181,10 +180,11 @@ private fun Screens(
                         } else {
                             CalendarScreen(
                                 today = today,
-                                selected = day,
+                                selected = model.calendarDay,
+                                startMonth = model.calendarDay?.let { model.monthsAway(it, now) } ?: 0,
                                 revision = model.revision to model.currentPlace,
                                 month = { model.month(it, now) },
-                                onSelect = { day = it },
+                                onSelect = { model.calendarDay = it },
                                 modifier = modifier,
                                 hebrew = remember(model.revision) { model.hebrewCalendar() },
                                 otherDates = remember(model.revision) { model.otherDates() },
@@ -194,18 +194,18 @@ private fun Screens(
                                 onStripHinted = model::setCalendarStripHinted,
                             )
                         }
-                        val shown = day
+                        val shown = model.calendarDay
                         if (shown != null) {
                             val state =
                                 remember(shown, model.revision, now, model.currentPlace) { model.day(shown, now) }
                             if (state != null) {
                                 DayCard(
                                     day = state,
-                                    onMove = { day = shown.plusDays(it) },
+                                    onMove = { model.calendarDay = shown.plusDays(it) },
                                     onPress = { model.pressOn(shown, it) },
-                                    onClose = { day = null },
+                                    onClose = { model.calendarDay = null },
                                     onOpenEntry = {
-                                        day = null
+                                        model.calendarDay = null
                                         model.openEntry(it)
                                     },
                                 )

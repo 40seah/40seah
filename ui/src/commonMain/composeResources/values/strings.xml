@@ -23,6 +23,7 @@
     <string name="type_more">More…</string>
     <string name="record_action">Record %1$s</string>
     <string name="open_shailah">Answer the shailah</string>
+    <string name="show_day">Show this day in the calendar</string>
 
     <!-- Today: status lines -->
     <string name="status_permitted">Permitted</string>

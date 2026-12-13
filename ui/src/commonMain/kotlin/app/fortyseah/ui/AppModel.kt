@@ -56,6 +56,7 @@ import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.dayCounts
 import app.fortyseah.ui.model.gridRange
 import app.fortyseah.ui.model.hebrewMonthAt
+import app.fortyseah.ui.model.hebrewMonthsBetween
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
@@ -367,6 +368,45 @@ class AppModel(
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
 
+    /** The tab on screen. */
+    var tab: Tab by mutableStateOf(Tab.Today)
+        private set
+
+    /** The day whose card is open on the Calendar tab, if any. */
+    var calendarDay: LocalDate? by mutableStateOf(null)
+
+    /** The calendar was opened from a line on the Today screen, so Back goes back to Today. */
+    private var fromToday: Boolean by mutableStateOf(false)
+
+    /** The user picked [tab] in the bottom bar. */
+    fun selectTab(tab: Tab) {
+        this.tab = tab
+        fromToday = false
+    }
+
+    /** Opens [date]'s card on the Calendar tab, from the Today screen; Back returns to Today. */
+    fun showDay(date: LocalDate) {
+        tab = Tab.Calendar
+        calendarDay = date
+        fromToday = true
+    }
+
+    /**
+     * How many months [date] is from this month, in Hebrew months when the calendar shows them: the page the
+     * calendar opens on. 0 with no place to work it out for.
+     */
+    fun monthsAway(
+        date: LocalDate,
+        now: Instant = clock.now(),
+    ): Int {
+        val basis = calendarBasis(now) ?: return 0
+        return if (hebrewCalendar()) {
+            hebrewMonthsBetween(basis.today, date, basis.clock::hebrewDate)
+        } else {
+            MonthKey.of(date).index - MonthKey.of(basis.today).index
+        }
+    }
+
     /** The first-run step on screen, or null once setup is done. */
     var setup: SetupStep? by mutableStateOf(null)
         private set
@@ -386,7 +426,7 @@ class AppModel(
     /** Something is open over the tabs that Back closes: an entry, the shailah answer or a card. */
     val hasOverlay: Boolean
         get() =
-            draft != null || answering != null || cards.isNotEmpty() || zmanimPlace != null ||
+            draft != null || answering != null || cards.isNotEmpty() || zmanimPlace != null || fromToday ||
                 (setup != null && setup != firstStep())
 
     /** The phone's Back: closes the top thing open, one at a time. */
@@ -395,8 +435,14 @@ class AppModel(
             draft != null || answering != null -> cancel()
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
+            fromToday -> backToToday()
             setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { moveTo(it) } }
         }
+    }
+
+    private fun backToToday() {
+        calendarDay = null
+        selectTab(Tab.Today)
     }
 
     fun open(card: Card) {
