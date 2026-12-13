@@ -55,6 +55,20 @@ suspend fun currentPlace(
     service?.placeAt(latitude, longitude)
         ?: Place(latitude, longitude, service?.timeZoneAt(latitude, longitude) ?: phoneTimeZoneId())
 
+/**
+ * Whether a fix at [latitude], [longitude] still counts as [known], the place last named: it has a label and lies
+ * within [SAME_PLACE_KM]. Then the phone keeps [known], and neither reads the city list to name the fix nor works
+ * the screens out again; zmanim move by seconds over that distance.
+ */
+fun stillAt(
+    known: Place?,
+    latitude: Double,
+    longitude: Double,
+): Boolean = known?.label != null && distanceKm(known.latitude, known.longitude, latitude, longitude) < SAME_PLACE_KM
+
+/** About 12 seconds of zmanim east or west, and inside the scatter of a coarse fix. */
+const val SAME_PLACE_KM: Double = 3.0
+
 /** The phone's time zone ID, or UTC if the phone reports something that is not a region zone. */
 fun phoneTimeZoneId(): String {
     val id = TimeZone.currentSystemDefault().id

@@ -1,0 +1,8 @@
+# Baseline profile: code Android compiles ahead of time on install, so a cold start and the first screens run
+# compiled code instead of being interpreted. AndroidX and Compose ship their own profiles; these rules add the
+# app's own code and the zmanim library, which run on every screen. The app is small, so whole packages are listed.
+# R8 rewrites these names to match the shrunk release build.
+HSPLapp/fortyseah/**->**(**)**
+Lapp/fortyseah/**;
+HSPLio/github/kdroidfilter/kosherkotlin/**->**(**)**
+Lio/github/kdroidfilter/kosherkotlin/**;

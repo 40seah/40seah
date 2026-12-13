@@ -26,6 +26,7 @@ import app.fortyseah.engine.place.OfflineLocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.currentPlace
+import app.fortyseah.engine.place.stillAt
 import app.fortyseah.location.DirectoryFileStore
 import app.fortyseah.location.DownloadRefused
 import app.fortyseah.location.GoogleLocationService
@@ -53,6 +54,8 @@ import java.io.IOException
  */
 class AndroidPlatform(
     private val activity: ComponentActivity,
+    /** The place the phone was last at, if any. */
+    private val known: () -> Place?,
     private val onPlace: (Place) -> Unit,
 ) : Platform {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -325,6 +328,8 @@ class AndroidPlatform(
     }
 
     private fun publish(fix: Location) {
+        // Most opens are where the app was last opened: keep that place, and leave the 11 MB city list unread.
+        if (stillAt(known(), fix.latitude, fix.longitude)) return
         scope.launch {
             onPlace(currentPlace(fix.latitude, fix.longitude, offline()))
         }
