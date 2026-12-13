@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
+import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.extras.SecretCountdown
@@ -61,6 +62,7 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.answered_line
 import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
@@ -68,11 +70,13 @@ import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
+import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
 import app.fortyseah.ui.res.undo
+import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
@@ -99,6 +103,8 @@ fun TodayScreen(
     justSaved: JustSaved?,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
+    openShailahs: Int = 0,
+    onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
 ) {
     val p = LocalPalette.current
@@ -121,14 +127,29 @@ fun TodayScreen(
         ),
     ) {
         Column(Modifier.fillMaxSize()) {
-            Text(
-                state?.let {
-                    stringResource(Res.string.date_line, weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
-                } ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                color = color(p.textMuted),
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 28.dp).heightIn(min = 20.dp),
-            )
+            // The date, and the open-shailos chip in line with it at the other end. The row keeps the chip's
+            // height with or without it, so the date never moves.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 28.dp, end = 20.dp, top = 14.dp).heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    state?.let {
+                        stringResource(Res.string.date_line, weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
+                    } ?: "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = color(p.textMuted),
+                    modifier = Modifier.weight(1f),
+                )
+                if (openShailahs > 0) {
+                    ShailahPill(
+                        pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                        filled = true,
+                        onClick = onOpenShailahs,
+                    )
+                }
+            }
             Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -377,12 +398,22 @@ fun UndoBar(
             Modifier.height(56.dp).padding(start = 18.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val answered = saved.answered
             Text(
-                stringResource(
-                    if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
-                    typeName(saved.type),
-                    timeText(saved.at, saved.place.timeZone),
-                ),
+                if (answered != null) {
+                    stringResource(
+                        Res.string.answered_line,
+                        typeName(saved.type),
+                        timeText(saved.at, saved.place.timeZone),
+                        answerName(answered.saved),
+                    )
+                } else {
+                    stringResource(
+                        if (saved.deleted) Res.string.deleted_line else Res.string.saved_line,
+                        typeName(saved.type),
+                        timeText(saved.at, saved.place.timeZone),
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )

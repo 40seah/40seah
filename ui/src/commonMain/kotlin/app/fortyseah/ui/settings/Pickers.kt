@@ -1,9 +1,15 @@
 package app.fortyseah.ui.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -11,6 +17,16 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.clock_24h
@@ -81,6 +97,57 @@ fun TimeDialog(
         },
         dismissButton = { CancelButton { onDone(null) } },
         text = { TimePicker(state) },
+    )
+}
+
+/** A short list of choices in a dialog, the current one in bold; [onDone] gets null when it is dismissed. */
+@Composable
+fun <T> ChoiceDialog(
+    title: String,
+    choices: List<Pair<T, String>>,
+    selected: T,
+    onDone: (T?) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = { CancelButton { onDone(null) } },
+        title = { Text(title) },
+        text = {
+            Column {
+                choices.forEach { (value, label) ->
+                    Text(
+                        label,
+                        style =
+                            MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = if (value == selected) FontWeight.SemiBold else FontWeight.Normal,
+                            ),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.RadioButton) { onDone(value) }
+                                .semantics { this.selected = value == selected }
+                                .padding(vertical = 14.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** A line of text to type, such as a note; [onDone] gets null when it is cancelled. */
+@Composable
+fun TextDialog(
+    title: String,
+    initial: String,
+    onDone: (String?) -> Unit,
+) {
+    var text by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = { TextButton(onClick = { onDone(text) }) { Text(stringResource(Res.string.ok)) } },
+        dismissButton = { CancelButton { onDone(null) } },
+        title = { Text(title) },
+        text = { OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth()) },
     )
 }
 

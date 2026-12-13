@@ -41,14 +41,22 @@ data class StoredEntry(
     val deleted: Boolean = false,
 ) {
     /** A note the user typed, if any. */
-    val note: String? get() = payload[NOTE]?.jsonPrimitive?.contentOrNull
+    val note: String? get() = text(NOTE)
 
-    /** A shailah's answer. Pending is stored as no answer at all, so it is also what other types have. */
+    /** What a shailah is about, if the user said. A name this version does not know reads as none. */
+    val shailahKind: ShailahKind? get() = text(KIND)?.let { key -> ShailahKind.entries.firstOrNull { it.key == key } }
+
+    /** A note on a shailah's answer, such as which rav answered and what was said. */
+    val answerNote: String? get() = text(ANSWER_NOTE)
+
+    /**
+     * A shailah's answer. Pending is stored as no answer at all, so it is also what other types have. An answer
+     * this version does not know (from a newer one) reads as pending, the cautious reading.
+     */
     val shailahOutcome: ShailahOutcome
         get() =
-            payload[OUTCOME]?.jsonPrimitive?.contentOrNull?.let { key ->
-                ShailahOutcome.entries.first { it.key == key }
-            } ?: ShailahOutcome.PENDING
+            text(OUTCOME)?.let { key -> ShailahOutcome.entries.firstOrNull { it.key == key } }
+                ?: ShailahOutcome.PENDING
 
     /** False for a sighting a rav said sets no vestos. Stored only when false. */
     val countsForVestos: Boolean get() = !flag(IGNORE_VESTOS)
@@ -56,7 +64,9 @@ data class StoredEntry(
     /** False for a sighting left out when looking for a veses kavua. Stored only when false. */
     val countsForKavua: Boolean get() = !flag(IGNORE_KAVUA)
 
-    private fun flag(key: String): Boolean = payload[key]?.jsonPrimitive?.contentOrNull == "true"
+    private fun flag(key: String): Boolean = text(key) == "true"
+
+    private fun text(key: String): String? = payload[key]?.jsonPrimitive?.contentOrNull
 
     /** The entry as the engine sees it. */
     fun toEngineEntry(): Entry =
@@ -93,6 +103,11 @@ data class StoredEntry(
     companion object {
         internal const val NOTE = "note"
         internal const val OUTCOME = "outcome"
+        internal const val KIND = "kind"
+        internal const val ANSWER_NOTE = "answer-note"
+
+        /** Keys that belong to a shailah alone: they go when an entry stops being one. */
+        internal val SHAILAH_KEYS = listOf(OUTCOME, KIND, ANSWER_NOTE)
         internal const val IGNORE_VESTOS = "ignore-vestos"
         internal const val IGNORE_KAVUA = "ignore-kavua"
 
@@ -120,6 +135,19 @@ data class StoredEntry(
 
 /** Stored names never change meaning once released. */
 val EntryType.key: String get() = name.lowercase()
+
+/**
+ * What a shailah is about, chosen on the entry screen. Only a label for the user: the engine treats every shailah
+ * alike. Stored names never change meaning once released.
+ */
+enum class ShailahKind {
+    STAIN,
+    BEDIKAH,
+    OTHER,
+    ;
+
+    val key: String get() = name.lowercase()
+}
 
 /** Stored names of a shailah's answer. */
 val ShailahOutcome.key: String get() = name.lowercase()

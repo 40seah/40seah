@@ -19,7 +19,10 @@ class EntryRepository internal constructor(
 ) {
     private val queries get() = store.db.entriesQueries
 
-    /** Saves a new entry and returns it. A shailah starts pending. */
+    /**
+     * Saves a new entry and returns it. A shailah starts pending unless its answer is already known, and may say
+     * what it is about ([kind]); both are ignored for other types.
+     */
     fun add(
         type: EntryType,
         at: Instant,
@@ -27,6 +30,8 @@ class EntryRepository internal constructor(
         note: String? = null,
         authorRole: AuthorRole = AuthorRole.WIFE,
         id: String = store.newId(),
+        kind: ShailahKind? = null,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
     ): StoredEntry =
         store.write { version, now ->
             require(queries.byId(id).executeAsOneOrNull() == null) { "An entry with id $id already exists" }
@@ -40,7 +45,10 @@ class EntryRepository internal constructor(
                     updatedAt = now,
                     version = version,
                     authorRole = authorRole,
-                    payload = StoredEntry.payloadWith(JsonObject(emptyMap()), StoredEntry.NOTE, note),
+                    payload =
+                        JsonObject(emptyMap())
+                            .let { StoredEntry.payloadWith(it, StoredEntry.NOTE, typed(note)) }
+                            .let { if (type == EntryType.SHAILAH) withShailah(it, kind, outcome) else it },
                 )
             save(entry)
         }
@@ -53,16 +61,31 @@ class EntryRepository internal constructor(
         place: Place? = null,
         note: String? = null,
         clearNote: Boolean = false,
+        kind: ShailahKind? = null,
     ): StoredEntry =
         change(id) { old ->
             val payload =
                 when {
                     clearNote -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, null)
-                    note != null -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, note)
+                    note != null -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, typed(note))
                     else -> old.payload
                 }.let {
                     val staysShailah = (type ?: old.type) == EntryType.SHAILAH
-                    if (staysShailah) it else StoredEntry.payloadWith(it, StoredEntry.OUTCOME, null)
+                    when {
+                        !staysShailah -> {
+                            StoredEntry.SHAILAH_KEYS.fold(
+                                it,
+                            ) { p, key -> StoredEntry.payloadWith(p, key, null) }
+                        }
+
+                        kind != null -> {
+                            StoredEntry.payloadWith(it, StoredEntry.KIND, kind.key)
+                        }
+
+                        else -> {
+                            it
+                        }
+                    }
                 }
             old.copy(type = type ?: old.type, at = at ?: old.at, place = place ?: old.place, payload = payload)
         }
@@ -74,12 +97,30 @@ class EntryRepository internal constructor(
     fun answerShailah(
         id: String,
         outcome: ShailahOutcome,
+        note: String? = null,
     ): StoredEntry =
         change(id) { old ->
             require(old.type == EntryType.SHAILAH) { "Entry $id is not a shailah" }
-            val key = outcome.takeUnless { it == ShailahOutcome.PENDING }?.key
-            old.copy(payload = StoredEntry.payloadWith(old.payload, StoredEntry.OUTCOME, key))
+            val withOutcome = withShailah(old.payload, null, outcome)
+            old.copy(payload = StoredEntry.payloadWith(withOutcome, StoredEntry.ANSWER_NOTE, typed(note)))
         }
+
+    /** Text the user typed, trimmed; blank is none, so it is removed rather than stored. */
+    private fun typed(text: String?): String? = text?.trim()?.ifEmpty { null }
+
+    /** A shailah's [kind] (kept as it was when null) and [outcome]; pending is stored as no answer. */
+    private fun withShailah(
+        payload: JsonObject,
+        kind: ShailahKind?,
+        outcome: ShailahOutcome,
+    ): JsonObject {
+        val withKind = kind?.let { StoredEntry.payloadWith(payload, StoredEntry.KIND, it.key) } ?: payload
+        return StoredEntry.payloadWith(
+            withKind,
+            StoredEntry.OUTCOME,
+            outcome.takeUnless { it == ShailahOutcome.PENDING }?.key,
+        )
+    }
 
     /**
      * Whether a sighting counts for vestos and for finding a veses kavua, as a rav may rule (for example, a

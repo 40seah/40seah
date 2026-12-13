@@ -1,7 +1,6 @@
 package app.fortyseah.ui.calendar
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -35,8 +34,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.DayState
+import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.WhyLine
@@ -50,6 +51,8 @@ import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.day_title
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.res.record_answer
+import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_night_onah
 import app.fortyseah.ui.res.status_onah_times
@@ -72,6 +75,7 @@ import app.fortyseah.ui.res.why_yom_hachodesh_moved
 import app.fortyseah.ui.res.zman_nightfall
 import app.fortyseah.ui.res.zman_sunrise
 import app.fortyseah.ui.res.zman_sunset
+import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.shortDateText
@@ -80,6 +84,7 @@ import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -102,6 +107,7 @@ fun DayCard(
     onPress: (Action) -> Unit,
     onClose: () -> Unit,
     onOpenEntry: (String) -> Unit = {},
+    onOpenShailah: (String) -> Unit = {},
 ) {
     val p = LocalPalette.current
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
@@ -109,27 +115,12 @@ fun DayCard(
     val previous = stringResource(Res.string.day_previous)
     val next = stringResource(Res.string.day_next)
     ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = color(p.surface)) {
-        var drag by remember { mutableStateOf(0f) }
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .pointerInput(day.date, rtl) {
-                    val threshold = 72.dp.toPx()
-                    detectHorizontalDragGestures(
-                        onDragStart = { drag = 0f },
-                        onDragEnd = {
-                            // A swipe toward the start of the line goes forward, as a page turns.
-                            val forward = if (rtl) drag > threshold else drag < -threshold
-                            val back = if (rtl) drag < -threshold else drag > threshold
-                            if (forward) {
-                                onMove(1)
-                            } else if (back) {
-                                onMove(-1)
-                            }
-                        },
-                    ) { _, amount -> drag += amount }
-                }.semantics {
+                .swipeToMove(day.date, rtl, onMove)
+                .semantics {
                     customActions =
                         listOf(
                             CustomAccessibilityAction(previous) {
@@ -152,8 +143,28 @@ fun DayCard(
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.semantics { heading() },
                     )
-                    day.status?.let {
-                        Text(statusText(it, tz), style = MaterialTheme.typography.bodySmall, color = color(p.textMuted))
+                    // A day with a shailah, open or answered, shows it in place of the detail line.
+                    val shailahs = day.entries.filter { it.type == EntryType.SHAILAH }
+                    if (shailahs.isNotEmpty()) {
+                        shailahs.forEach { s ->
+                            ShailahPill(
+                                stringResource(
+                                    Res.string.shailah_pill,
+                                    timeText(s.at, s.place.timeZone),
+                                    answerState(s.shailahOutcome),
+                                ),
+                                filled = false,
+                                onClick = { onOpenShailah(s.id) },
+                            )
+                        }
+                    } else {
+                        day.status?.let {
+                            Text(
+                                statusText(it, tz),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = color(p.textMuted),
+                            )
+                        }
                     }
                 }
                 if (!day.isFuture) {
@@ -193,6 +204,11 @@ fun DayCard(
                                 modifier = Modifier.weight(1f),
                             )
                             Text(timeText(e.at, e.place.timeZone), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        if (e.type == EntryType.SHAILAH) {
+                            TextButton(onClick = { onOpenShailah(e.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(stringResource(Res.string.record_answer), color = color(p.mikvah))
+                            }
                         }
                     }
                 }

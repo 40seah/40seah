@@ -8,6 +8,7 @@ import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.SyncFormatMismatchException
 import app.fortyseah.data.exportCipher
@@ -272,7 +273,21 @@ data class EntryDraft(
     /** For a saved sighting: whether it counts for vestos and toward a veses kavua (off only on the rav's word). */
     val countsForVestos: Boolean = true,
     val countsForKavua: Boolean = true,
+    /** A note the user typed; blank is none. */
+    val note: String = "",
+    /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
+    val kind: ShailahKind? = null,
+    val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    /**
+     * Shailah is offered on the type row. Not during the niddah days before a hefsek, when a question changes
+     * nothing, unless the entry already is one.
+     */
+    val shailahOffered: Boolean = true,
 ) {
+    /** The type chips on the first row, from the stage. */
+    val mainTypes: List<EntryType>
+        get() = EntryChoices.main.filter { it != EntryType.SHAILAH || shailahOffered || type == EntryType.SHAILAH }
+
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
 }
@@ -293,6 +308,33 @@ data class DayState(
     val place: Place,
 )
 
+/**
+ * The shailah card: one shailah's answer being recorded (spec, "Shailah card"). Picking an answer starts the
+ * countdown, as on the entry screen; a change to an answer saved before has no countdown and saves with Save.
+ */
+data class AnswerDraft(
+    val shailah: StoredEntry,
+    /** The answer picked; pending until one is. */
+    val outcome: ShailahOutcome,
+    /** A note on the answer, such as which rav answered; blank is none. */
+    val note: String,
+    val autoSave: AutoSave,
+    /** Opened from the open-shailos list: the arrows and a swipe move to the next or previous open one. */
+    val fromList: Boolean,
+) {
+    /** Something can be saved: an answer is picked, or an answer saved before is being changed. */
+    val complete: Boolean
+        get() = outcome != ShailahOutcome.PENDING || shailah.shailahOutcome != ShailahOutcome.PENDING
+}
+
+/** A shailah's answer as it was before the one just saved, for Undo. */
+data class PreviousAnswer(
+    val outcome: ShailahOutcome,
+    val note: String?,
+    /** The answer just saved, for the Undo bar's line. */
+    val saved: ShailahOutcome,
+)
+
 /** An entry just saved, for the Undo bar. */
 data class JustSaved(
     val id: String,
@@ -303,6 +345,8 @@ data class JustSaved(
     val savedAt: Instant,
     /** It was deleted, not saved: Undo brings it back. */
     val deleted: Boolean = false,
+    /** A shailah's answer was saved: Undo puts back the one before. */
+    val answered: PreviousAnswer? = null,
 )
 
 /**
@@ -349,8 +393,12 @@ class AppModel(
     var draft: EntryDraft? by mutableStateOf(null)
         private set
 
-    /** The shailah whose answer is being recorded. */
-    var answering: StoredEntry? by mutableStateOf(null)
+    /** The shailah card on screen: the answer being recorded. */
+    var answering: AnswerDraft? by mutableStateOf(null)
+        private set
+
+    /** The open-shailos list is on screen. */
+    var shailahList: Boolean by mutableStateOf(false)
         private set
 
     var justSaved: JustSaved? by mutableStateOf(null)
@@ -435,13 +483,15 @@ class AppModel(
      */
     val hasOverlay: Boolean
         get() =
-            draft != null || answering != null || cards.isNotEmpty() || zmanimPlace != null || fromToday ||
+            draft != null || answering != null || shailahList || cards.isNotEmpty() || zmanimPlace != null ||
+                fromToday ||
                 (setup != null && setup != firstStep())
 
     /** The phone's Back: closes the top thing open, one at a time. */
     fun back() {
         when {
             draft != null || answering != null -> cancel()
+            shailahList -> shailahList = false
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
             fromToday -> backToToday()
@@ -979,7 +1029,7 @@ class AppModel(
     ) {
         val place = place()
         val today = place?.let { clock.now().toLocalDateTime(it.timeZone).date }
-        if (place == null || date == today) {
+        if (place == null || date == today || (action == Action.SHAILAH && openShailahs().isNotEmpty())) {
             press(action)
             return
         }
@@ -1043,26 +1093,28 @@ class AppModel(
     /** Places of earlier entries, newest first. */
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
-    /** The round button was pressed: the press time is the entry's time. */
+    /**
+     * The round button was pressed: the press time is the entry's time. While a shailah is open, the button
+     * opens its card, or the open-shailos list when there are several.
+     */
     fun press(action: Action) {
         val at = clock.now()
         if (action == Action.SHAILAH) {
-            val entries = store.entries.forEngine()
-            val place = place()
-            val settings = halachic()
-            val pendingId =
-                place?.let {
-                    Engine
-                        .status(entries, settings, it, at, halachicClock(settings))
-                        .let { s -> (s.next as? NextEntry.Shailah)?.entryId }
-                }
-            val pending = pendingId?.let { store.entries.get(it) }
-            if (pending != null) {
-                answering = pending
-                return
+            val open = openShailahs()
+            when (open.size) {
+                0 -> Unit
+                1 -> return openAnswer(open.single().id)
+                else -> return openShailahList()
             }
         }
-        draft = EntryDraft(action.type, at, place(), AutoSave(autoSaveDuration()))
+        draft =
+            EntryDraft(
+                action.type,
+                at,
+                place(),
+                AutoSave(autoSaveDuration()),
+                shailahOffered = action != Action.HEFSEK,
+            )
     }
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
@@ -1097,6 +1149,7 @@ class AppModel(
         save()
     }
 
+    /** Closes the entry screen or the shailah card ("Not yet"). The open-shailos list stays under the card. */
     fun cancel() {
         draft = null
         answering = null
@@ -1164,6 +1217,7 @@ class AppModel(
     fun leaveApp() {
         inFront = false
         leftAt = clock.now()
+        stepAnswer { it.leaveApp() }
         val d = draft ?: return
         if (!d.complete) return
         val next = d.copy(autoSave = d.autoSave.leaveApp())
@@ -1175,14 +1229,25 @@ class AppModel(
         val d = draft ?: return
         val place = d.place ?: return
         if (d.editing != null) {
-            store.entries.edit(d.editing, type = d.type, at = d.at, place = place)
+            store.entries.edit(
+                d.editing,
+                type = d.type,
+                at = d.at,
+                place = place,
+                note = d.note,
+                kind = d.kind,
+            )
             store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
+            val shailah = store.entries.get(d.editing)?.takeIf { it.type == EntryType.SHAILAH }
+            if (shailah != null && shailah.shailahOutcome != d.outcome) {
+                store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote)
+            }
             draft = null
             justSaved = null
             revision++
             return
         }
-        val saved = store.entries.add(d.type, d.at, place)
+        val saved = store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome)
         draft = null
         justSaved = JustSaved(saved.id, saved.type, saved.at, place, clock.now())
         revision++
@@ -1191,7 +1256,12 @@ class AppModel(
     /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
     fun undo() {
         val s = justSaved ?: return
-        if (s.deleted) store.entries.restore(s.id) else store.entries.delete(s.id)
+        val before = s.answered
+        when {
+            before != null -> store.entries.answerShailah(s.id, before.outcome, before.note)
+            s.deleted -> store.entries.restore(s.id)
+            else -> store.entries.delete(s.id)
+        }
         justSaved = null
         revision++
     }
@@ -1208,6 +1278,9 @@ class AppModel(
                 editing = e.id,
                 countsForVestos = e.countsForVestos,
                 countsForKavua = e.countsForKavua,
+                note = e.note.orEmpty(),
+                kind = e.shailahKind,
+                outcome = e.shailahOutcome,
             )
     }
 
@@ -1240,31 +1313,171 @@ class AppModel(
         if (justSaved != null && undoLeft() <= Duration.ZERO) justSaved = null
     }
 
-    /** What the Today screen would show if the open shailah were answered [outcome]. */
-    fun previewAnswer(outcome: ShailahOutcome): TodayView? {
-        val shailah = answering ?: return null
-        val place = place() ?: return null
-        val now = clock.now()
-        val settings = halachic()
-        val status =
-            Engine.previewShailah(
-                store.entries.forEngine(),
-                settings,
-                place,
-                now,
-                shailah.id,
-                outcome,
-                halachicClock(settings),
-            )
-        return todayView(status, place, now)
+    /** Shailahs with no answer yet, oldest first: the open-shailos list. */
+    fun openShailahs(): List<StoredEntry> =
+        store.entries
+            .active()
+            .filter { it.type == EntryType.SHAILAH && it.shailahOutcome == ShailahOutcome.PENDING }
+            .sortedBy { it.at }
+
+    fun openShailahList() {
+        shailahList = true
     }
 
-    /** Saves the rav's answer; [ShailahOutcome.PENDING] keeps it waiting. */
-    fun answer(outcome: ShailahOutcome) {
-        val shailah = answering ?: return
-        store.entries.answerShailah(shailah.id, outcome)
+    fun closeShailahList() {
+        shailahList = false
+    }
+
+    /**
+     * Opens the card for the shailah [id]: from the Today button, the day card or a row of the open-shailos list
+     * ([fromList]). A shailah answered before opens with its answer and note, to change them.
+     */
+    fun openAnswer(
+        id: String,
+        fromList: Boolean = false,
+    ) {
+        val shailah = store.entries.get(id)?.takeIf { it.type == EntryType.SHAILAH && !it.deleted } ?: return
+        answering =
+            AnswerDraft(
+                shailah = shailah,
+                outcome = shailah.shailahOutcome,
+                note = shailah.answerNote.orEmpty(),
+                autoSave = AutoSave(null),
+                fromList = fromList,
+            )
+    }
+
+    /**
+     * The card moves [step] open shailahs on (or back), as the arrows and a swipe do. An answer picked and not
+     * saved is dropped, as "Not yet" would.
+     */
+    fun moveAnswer(step: Int) {
+        val next = shailahBeside(step) ?: return
+        openAnswer(next.id, fromList = true)
+    }
+
+    /** Whether the card's arrows lead anywhere: (previous, next). */
+    fun answerNeighbours(): Pair<Boolean, Boolean> = (shailahBeside(-1) != null) to (shailahBeside(1) != null)
+
+    /** The open shailah [step] places from the one on the card, when the card came from the list. */
+    private fun shailahBeside(step: Int): StoredEntry? {
+        val a = answering?.takeIf { it.fromList } ?: return null
+        val open = openShailahs()
+        val i = open.indexOfFirst { it.id == a.shailah.id }
+        return if (i < 0) null else open.getOrNull(i + step)
+    }
+
+    /**
+     * An answer was picked on the card. For an open shailah the countdown starts; it saves at zero, like an entry.
+     * Changing an answer saved before has no countdown.
+     */
+    fun pickAnswer(outcome: ShailahOutcome) {
+        val a = answering ?: return
+        val countdown =
+            if (a.shailah.shailahOutcome == ShailahOutcome.PENDING && outcome != ShailahOutcome.PENDING) {
+                AutoSave(autoSaveDuration())
+            } else {
+                AutoSave(null)
+            }
+        answering = a.copy(outcome = outcome, autoSave = countdown)
+    }
+
+    /** Changes the card; any change but the countdown's own ticks pauses it, as on the entry screen. */
+    private fun editAnswer(change: (AnswerDraft) -> AnswerDraft) {
+        val a = answering ?: return
+        answering = change(a).let { it.copy(autoSave = it.autoSave.pause()) }
+    }
+
+    /** Moves the card's countdown on; saves the answer if that ends it. */
+    private fun stepAnswer(step: (AutoSave) -> AutoSave) {
+        val a = answering ?: return
+        val next = a.copy(autoSave = step(a.autoSave))
+        answering = next
+        if (next.autoSave.saved) saveAnswer()
+    }
+
+    /** The note on the answer changed; typing pauses the countdown. */
+    fun editAnswerNote(note: String) = editAnswer { it.copy(note = note) }
+
+    /** A tap anywhere on the card but its buttons. */
+    fun pauseAnswer() = editAnswer { it }
+
+    /** [step] of the card's countdown passed. Saves when it reaches zero. */
+    fun tickAnswer(step: Duration) = stepAnswer { it.advance(step) }
+
+    /** Save on the card. */
+    fun submitAnswer() {
+        val a = answering ?: return
+        if (!a.complete) return
+        saveAnswer()
+    }
+
+    private fun saveAnswer() {
+        val a = answering ?: return
         answering = null
+        recordAnswer(a.shailah.id, a.outcome, a.note)
+    }
+
+    /**
+     * Answers the shailah [id] at once, with Undo: a swipe on the open-shailos list (right for OK, left and
+     * confirmed for Niddah).
+     */
+    fun answerNow(
+        id: String,
+        outcome: ShailahOutcome,
+    ) {
+        val shailah = store.entries.get(id) ?: return
+        recordAnswer(id, outcome, shailah.answerNote)
+    }
+
+    private fun recordAnswer(
+        id: String,
+        outcome: ShailahOutcome,
+        note: String?,
+    ) {
+        val before = store.entries.get(id) ?: return
+        val saved = store.entries.answerShailah(id, outcome, note)
+        if (saved != before) {
+            justSaved =
+                JustSaved(
+                    saved.id,
+                    saved.type,
+                    saved.at,
+                    saved.place,
+                    clock.now(),
+                    answered = PreviousAnswer(before.shailahOutcome, before.answerNote, outcome),
+                )
+        }
+        // The list closes with its last open shailah; Undo then shows on Today.
+        if (openShailahs().isEmpty()) shailahList = false
         revision++
+    }
+
+    /** What the Today screen would show if the shailah [id] were answered [outcome]. */
+    fun previewAnswer(
+        id: String,
+        outcome: ShailahOutcome,
+    ): TodayView? = place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
+
+    /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
+    fun previewDraft(d: EntryDraft): TodayView? {
+        val place = d.place ?: place() ?: return null
+        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place)
+        val others = store.entries.forEngine().filter { it.id != d.editing }
+        return preview(others + shailah, DRAFT_ID, d.outcome, place)
+    }
+
+    /** The status at [place] now, as if the shailah [id] among [entries] were answered [outcome]. */
+    private fun preview(
+        entries: List<Entry>,
+        id: String,
+        outcome: ShailahOutcome,
+        place: Place,
+    ): TodayView? {
+        val now = clock.now()
+        val settings = halachic()
+        val status = Engine.previewShailah(entries, settings, place, now, id, outcome, halachicClock(settings))
+        return todayView(status, place, now)
     }
 
     internal companion object {
@@ -1276,6 +1489,9 @@ class AppModel(
         const val HEBREW_CALENDAR_KEY = "calendar-hebrew"
         const val OTHER_DATES_KEY = "calendar-other-dates"
         const val CALENDAR_STRIP_HINTED_KEY = "calendar-strip-hinted"
+
+        /** The id of a shailah on the entry screen, for its preview; never saved. */
+        const val DRAFT_ID = "draft-shailah"
 
         /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
         const val PROJECTED_HEFSEK = "projected-hefsek"

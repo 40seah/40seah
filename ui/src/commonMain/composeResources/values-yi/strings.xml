@@ -72,11 +72,37 @@
     <string name="undo">צוריק</string>
 
     <string name="shailah_title">שאלה</string>
-    <string name="shailah_asked">געפרעגט %1$s · %2$s</string>
-    <string name="answer_waiting">ווארט נאך</string>
+    <string name="answer_ask_rav">פרעגן א רב</string>
     <string name="answer_ok">טהור</string>
     <string name="answer_niddah">נדה</string>
     <string name="save">אפהיטן</string>
+    <string name="answer_ok_continue">טהור · ווייטער</string>
+    <string name="answer_not_yet">נאך נישט</string>
+    <string name="answer_note">באמערקונג אויפן תשובה</string>
+    <string name="answer_note_hint">וועלכער רב, און וואס ער האט געזאגט</string>
+    <string name="answer_effect_ok">גארנישט טוישט זיך</string>
+    <string name="answer_effect_niddah">ווערט גערעכנט ווי א ראיה ביי %1$s</string>
+    <string name="answer_effect_pending">ווארט אויפן רב׳ס תשובה</string>
+    <string name="answer_confirm">באשטעטיגן</string>
+    <string name="answered_line">%1$s · %2$s · %3$s</string>
+    <string name="shailah_kind_stain">כתם</string>
+    <string name="shailah_kind_bedikah">בדיקה</string>
+    <string name="shailah_kind_other">אנדערש</string>
+    <string name="shailah_previous">פריערדיגע שאלה</string>
+    <string name="shailah_next">קומענדיגע שאלה</string>
+    <string name="shailah_pending">ווארט</string>
+    <string name="shailah_pill">שאלה · %1$s · %2$s</string>
+    <string name="shailah_time_kind">%1$s · %2$s</string>
+    <string name="record_answer">פארשרייבן תשובה</string>
+    <string name="shailos_title">אפענע שאלות</string>
+    <string name="shailos_none">קיין אפענע שאלות</string>
+    <plurals name="shailos_open">
+        <item quantity="one">איין שאלה</item>
+        <item quantity="other">%1$s שאלות</item>
+    </plurals>
+    <string name="entry_answer">תשובה</string>
+    <string name="entry_note">באמערקונג</string>
+    <string name="entry_note_add">צולייגן</string>
 
     <string name="clock_24h">false</string>
     <string name="hebrew_numerals">true</string>

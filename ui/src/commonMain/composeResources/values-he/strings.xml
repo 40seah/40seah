@@ -73,11 +73,38 @@
     <string name="undo">ביטול</string>
 
     <string name="shailah_title">שאלה</string>
-    <string name="shailah_asked">נשאלה %1$s · %2$s</string>
-    <string name="answer_waiting">עדיין ממתינה</string>
+    <string name="answer_ask_rav">לשאול רב</string>
     <string name="answer_ok">טהור</string>
     <string name="answer_niddah">נידה</string>
     <string name="save">שמירה</string>
+    <string name="answer_ok_continue">טהור · ממשיכים</string>
+    <string name="answer_not_yet">עדיין לא</string>
+    <string name="answer_note">הערה על התשובה</string>
+    <string name="answer_note_hint">איזה רב, ומה נאמר</string>
+    <string name="answer_effect_ok">שום דבר לא משתנה</string>
+    <string name="answer_effect_niddah">נחשבת כראייה ב־%1$s</string>
+    <string name="answer_effect_pending">ממתינה לתשובת הרב</string>
+    <string name="answer_confirm">אישור</string>
+    <string name="answered_line">%1$s · %2$s · %3$s</string>
+    <string name="shailah_kind_stain">כתם</string>
+    <string name="shailah_kind_bedikah">בדיקה</string>
+    <string name="shailah_kind_other">אחר</string>
+    <string name="shailah_previous">השאלה הקודמת</string>
+    <string name="shailah_next">השאלה הבאה</string>
+    <string name="shailah_pending">ממתינה</string>
+    <string name="shailah_pill">שאלה · %1$s · %2$s</string>
+    <string name="shailah_time_kind">%1$s · %2$s</string>
+    <string name="record_answer">רישום תשובה</string>
+    <string name="shailos_title">שאלות פתוחות</string>
+    <string name="shailos_none">אין שאלות פתוחות</string>
+    <plurals name="shailos_open">
+        <item quantity="one">שאלה אחת</item>
+        <item quantity="two">שתי שאלות</item>
+        <item quantity="other">%1$s שאלות</item>
+    </plurals>
+    <string name="entry_answer">תשובה</string>
+    <string name="entry_note">הערה</string>
+    <string name="entry_note_add">הוספה</string>
 
     <string name="clock_24h">true</string>
     <string name="hebrew_numerals">true</string>

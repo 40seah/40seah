@@ -57,6 +57,7 @@ import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.res.zmanim_rule_degrees
 import app.fortyseah.ui.res.zmanim_rule_minutes
 import app.fortyseah.ui.res.zmanim_today
+import app.fortyseah.ui.settings.ArrowButton
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
@@ -106,7 +107,7 @@ fun ZmanimScreen(
 
         // Day, with arrows to the next and previous days
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Arrow("‹", stringResource(Res.string.day_previous)) { onMove(-1) }
+            ArrowButton("‹", stringResource(Res.string.day_previous)) { onMove(-1) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     stringResource(Res.string.day_title, shortDateText(day.date), hebrewDateText(day.hebrewDate)),
@@ -122,7 +123,7 @@ fun ZmanimScreen(
                     ) { Text(stringResource(Res.string.zmanim_today), color = color(p.text)) }
                 }
             }
-            Arrow("›", stringResource(Res.string.day_next)) { onMove(1) }
+            ArrowButton("›", stringResource(Res.string.day_next)) { onMove(1) }
         }
 
         // Times
@@ -173,17 +174,6 @@ fun ZmanimScreen(
             color = color(p.textMuted),
             modifier = Modifier.padding(vertical = 12.dp),
         )
-    }
-}
-
-@Composable
-private fun Arrow(
-    sign: String,
-    description: String,
-    onClick: () -> Unit,
-) {
-    TextButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = description }) {
-        Text(sign, style = MaterialTheme.typography.headlineSmall, color = color(LocalPalette.current.text))
     }
 }
 

@@ -4,6 +4,8 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -123,6 +125,45 @@ class EntryRepositoryTest {
         entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
         val changed = entries.edit(s.id, type = EntryType.SIGHTING)
         assertEquals(ShailahOutcome.PENDING, changed.shailahOutcome)
+    }
+
+    @Test
+    fun aShailahKeepsItsKindAndTheNoteOnItsAnswer() {
+        val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, kind = ShailahKind.STAIN)
+        assertEquals(ShailahKind.STAIN, s.shailahKind)
+        assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
+
+        val answered = entries.answerShailah(s.id, ShailahOutcome.CONTINUE, note = "Rabbi K., by phone")
+        assertEquals("Rabbi K., by phone", answered.answerNote)
+        assertEquals(ShailahKind.STAIN, answered.shailahKind)
+        // A blank note is no note.
+        assertNull(entries.answerShailah(s.id, ShailahOutcome.CONTINUE, note = " ").answerNote)
+
+        // Names from a newer version read as no kind and no answer, so the shailah stays open.
+        val newer = s.copy(payload = JsonObject(mapOf("kind" to JsonPrimitive("x"), "outcome" to JsonPrimitive("y"))))
+        assertNull(newer.shailahKind)
+        assertEquals(ShailahOutcome.PENDING, newer.shailahOutcome)
+
+        assertEquals(ShailahKind.OTHER, entries.edit(s.id, kind = ShailahKind.OTHER).shailahKind)
+        val sighting = entries.edit(s.id, type = EntryType.SIGHTING)
+        assertTrue(StoredEntry.SHAILAH_KEYS.none { it in sighting.payload })
+    }
+
+    @Test
+    fun aShailahCanBeSavedWithItsAnswer() {
+        val s =
+            entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, outcome = ShailahOutcome.NIDDAH)
+        assertEquals(ShailahOutcome.NIDDAH, entries.get(s.id)!!.shailahOutcome)
+        // Other types take neither a kind nor an answer.
+        val e =
+            entries.add(
+                EntryType.SIGHTING,
+                s.at,
+                brooklyn,
+                kind = ShailahKind.STAIN,
+                outcome = ShailahOutcome.NIDDAH,
+            )
+        assertTrue(e.payload.isEmpty())
     }
 
     @Test

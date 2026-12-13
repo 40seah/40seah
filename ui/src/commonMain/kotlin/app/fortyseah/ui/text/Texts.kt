@@ -2,9 +2,11 @@ package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.intl.Locale
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
@@ -14,6 +16,9 @@ import app.fortyseah.ui.model.hebrewNumeral
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.adar_one
 import app.fortyseah.ui.res.am
+import app.fortyseah.ui.res.answer_ask_rav
+import app.fortyseah.ui.res.answer_niddah
+import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.date_short
 import app.fortyseah.ui.res.hebrew_date
@@ -36,6 +41,10 @@ import app.fortyseah.ui.res.reason_onah_beinonis
 import app.fortyseah.ui.res.reason_or_zarua
 import app.fortyseah.ui.res.reason_veses_kavua
 import app.fortyseah.ui.res.reason_yom_hachodesh
+import app.fortyseah.ui.res.shailah_kind_bedikah
+import app.fortyseah.ui.res.shailah_kind_other
+import app.fortyseah.ui.res.shailah_kind_stain
+import app.fortyseah.ui.res.shailah_pending
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_bedikah_needed
 import app.fortyseah.ui.res.status_before_mikvah
@@ -160,6 +169,33 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.BIRTH -> Res.string.type_birth
         EntryType.MISCARRIAGE -> Res.string.type_miscarriage
     }
+
+/** What a shailah is about: "Stain". */
+@Composable
+fun kindName(kind: ShailahKind): String =
+    stringResource(
+        when (kind) {
+            ShailahKind.STAIN -> Res.string.shailah_kind_stain
+            ShailahKind.BEDIKAH -> Res.string.shailah_kind_bedikah
+            ShailahKind.OTHER -> Res.string.shailah_kind_other
+        },
+    )
+
+/** A shailah's answer as a choice: "Ask rav", "OK" or "Niddah". */
+@Composable
+fun answerName(outcome: ShailahOutcome): String =
+    stringResource(
+        when (outcome) {
+            ShailahOutcome.PENDING -> Res.string.answer_ask_rav
+            ShailahOutcome.CONTINUE -> Res.string.answer_ok
+            ShailahOutcome.NIDDAH -> Res.string.answer_niddah
+        },
+    )
+
+/** A shailah's state in a line about it: "pending", "OK" or "Niddah". */
+@Composable
+fun answerState(outcome: ShailahOutcome): String =
+    if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.shailah_pending) else answerName(outcome)
 
 @Composable
 private fun reasonText(reason: OnahReason): String =

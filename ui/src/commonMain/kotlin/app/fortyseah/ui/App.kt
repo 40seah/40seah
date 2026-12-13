@@ -34,14 +34,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
+import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.entry.ShailahScreen
+import app.fortyseah.ui.entry.ShailahCard
+import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
@@ -107,6 +111,14 @@ private fun Screens(
     val answering = model.answering
     val setup = model.setup
     val card = model.cards.lastOrNull()
+    // The Undo bar's time runs from the save, also while another tab or the open-shailos list is open.
+    val pendingUndo = model.justSaved
+    if (pendingUndo != null) {
+        LaunchedEffect(pendingUndo) {
+            delay(model.undoLeft())
+            model.expireUndo()
+        }
+    }
     when {
         model.locked -> {
             LockScreen(platform, model::unlock)
@@ -124,15 +136,30 @@ private fun Screens(
                 recentPlaces = remember(model.revision) { model.recentPlaces() },
                 sunset = model::sunset,
                 actions = remember(model) { ModelEntryActions(model) },
+                preview = model::previewDraft,
             )
         }
 
         answering != null -> {
-            ShailahScreen(
-                shailah = answering,
+            val (previous, next) = remember(answering.shailah.id, model.revision) { model.answerNeighbours() }
+            ShailahCard(
+                draft = answering,
+                hasPrevious = previous,
+                hasNext = next,
+                preview = { model.previewAnswer(answering.shailah.id, it) },
+                actions = remember(model) { ModelAnswerActions(model) },
+            )
+        }
+
+        model.shailahList -> {
+            ShailahListScreen(
+                shailahs = remember(model.revision) { model.openShailahs() },
                 preview = model::previewAnswer,
-                onSave = model::answer,
-                onCancel = model::cancel,
+                onOpen = { model.openAnswer(it, fromList = true) },
+                onAnswer = model::answerNow,
+                onClose = model::closeShailahList,
+                justSaved = model.justSaved,
+                onUndo = model::undo,
             )
         }
 
@@ -141,14 +168,6 @@ private fun Screens(
         }
 
         else -> {
-            // The Undo bar's time runs from the save, also while another tab is open.
-            val pendingUndo = model.justSaved
-            if (pendingUndo != null) {
-                LaunchedEffect(pendingUndo) {
-                    delay(model.undoLeft())
-                    model.expireUndo()
-                }
-            }
             Scaffold(
                 containerColor = color(p.background),
                 bottomBar = { BottomBar(model.tab, model::selectTab) },
@@ -167,6 +186,8 @@ private fun Screens(
                             onUndo = model::undo,
                             onShowDay = model::showDay,
                             modifier = modifier,
+                            openShailahs = remember(model.revision) { model.openShailahs().size },
+                            onOpenShailahs = model::openShailahList,
                         )
                     }
 
@@ -211,6 +232,10 @@ private fun Screens(
                                     onOpenEntry = {
                                         model.calendarDay = null
                                         model.openEntry(it)
+                                    },
+                                    onOpenShailah = {
+                                        model.calendarDay = null
+                                        model.openAnswer(it)
                                     },
                                 )
                             }
@@ -295,6 +320,31 @@ private class ModelEntryActions(
         forVestos: Boolean,
         forKavua: Boolean,
     ) = model.edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
+
+    override fun pickKind(kind: ShailahKind) = model.edit { it.copy(kind = kind) }
+
+    override fun pickAnswer(outcome: ShailahOutcome) = model.edit { it.copy(outcome = outcome) }
+
+    override fun setNote(note: String) = model.edit { it.copy(note = note) }
+}
+
+/** Connects the shailah card to the model. */
+private class ModelAnswerActions(
+    private val model: AppModel,
+) : AnswerActions {
+    override fun pick(outcome: ShailahOutcome) = model.pickAnswer(outcome)
+
+    override fun note(text: String) = model.editAnswerNote(text)
+
+    override fun pause() = model.pauseAnswer()
+
+    override fun tick(step: Duration) = model.tickAnswer(step)
+
+    override fun submit() = model.submitAnswer()
+
+    override fun notYet() = model.cancel()
+
+    override fun move(step: Int) = model.moveAnswer(step)
 }
 
 @Composable

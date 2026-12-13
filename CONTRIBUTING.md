@@ -70,11 +70,18 @@ Helpers to reach for first:
 | For | Use | Where |
 | --- | --- | --- |
 | Setting cards: page, rows, choices, toggles, steppers, buttons | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
-| Picking a date or a time of day | `DateDialog`, `TimeDialog` | `ui/.../settings/Pickers.kt` |
-| The top of a full-screen sheet: close button and title | `SheetHeader` | `ui/.../entry/EntryScreen.kt` |
-| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText` | `ui/.../text/Texts.kt` |
+| Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
+| A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage`, `SheetHeader` | `ui/.../entry/Sheet.kt` |
+| An auto-save countdown: its ticks, its hint and the save button it fills | `CountdownTicker`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |
+| What a shailah's answer would change, as lines of text (runs the engine only for Niddah) | `answerEffect` | `ui/.../entry/ShailahScreen.kt` |
+| A slate pill for a shailah (Today's count, the day card's line, the kind chips) | `ShailahPill` | `ui/.../entry/ShailahScreen.kt` |
+| "‹" and "›" beside a date | `ArrowButton` | `ui/.../settings/CardParts.kt` |
+| A sideways swipe to the next or previous day or item | `Modifier.swipeToMove` | `ui/.../theme/Gestures.kt` |
+| Screen tests: an entry screen that does nothing | `NoEntryActions` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |
+| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText`; for a shailah `kindName`, `answerName`, `answerState` | `ui/.../text/Texts.kt` |
 | Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
+| An entry type's or button action's fill and the text on it | `Palette.fill`, `Palette.onFill` | `ui/.../model/Palette.kt` |
 | A status's colors (ring, track, status word, glow) and the status a ring shows | `Palette.tone(tone)`, `Ring.tone` | `ui/.../model/Palette.kt`, `ui/.../model/TodayView.kt` |
 | Text sizes: a style from the theme (`displaySmall` is the Today status word's alone), never a font size or an opacity on text | `MaterialTheme.typography`, `Palette.textMuted`, `Palette.textDisabled` | `ui/.../theme/Theme.kt` |
 | A layout of fixed width that large text would overflow | `CapFontScale` | `ui/.../theme/Theme.kt` |

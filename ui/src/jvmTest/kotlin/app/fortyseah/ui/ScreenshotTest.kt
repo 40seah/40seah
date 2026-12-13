@@ -13,7 +13,6 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
@@ -150,30 +149,8 @@ class ScreenshotTest : ScreenshotTests() {
             currentPlace = brooklyn,
             recentPlaces = emptyList(),
             sunset = { _, _ -> Instant.parse("2026-12-11T21:29:00Z") },
-            actions = NoActions,
+            actions = NoEntryActions,
         )
-    }
-
-    private object NoActions : EntryActions {
-        override fun pause() {}
-
-        override fun tick(step: Duration) {}
-
-        override fun submit() {}
-
-        override fun cancel() {}
-
-        override fun pickType(type: EntryType) {}
-
-        override fun showMore() {}
-
-        override fun pickDate(date: LocalDate) {}
-
-        override fun pickClock(time: LocalTime) {}
-
-        override fun pickPlace(place: Place) {}
-
-        override fun delete() {}
     }
 
     /** Ring pixels: the first segment is full color, the last is track, and right to left mirrors them. */
