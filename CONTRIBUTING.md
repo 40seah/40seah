@@ -85,6 +85,7 @@ Helpers to reach for first:
 | A long hold and a tap on the same spot, apart from any button on it | `Modifier.holdOrTap` | `ui/.../extras/SecretCountdown.kt` |
 | Where the phone supplies nothing (desktop, iOS for now, tests) | `NoPlatform` | `ui/.../AppModel.kt` |
 | Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock`; in the model, `halachicClock()` | `engine/.../time/HalachicClock.kt` |
+| Several engine runs in one calculation: one zmanim cache for all of them | the `clock` argument of `Engine.computeTimeline` and `Engine.status` | `engine/.../Engine.kt` |
 | Midday, and half an hour into the night or ahead of a deadline | `DayBoundaries.midday`, `PastPeriods.MARGIN` | `engine/.../time/HalachicClock.kt`, `ui/.../model/PastPeriods.kt` |
 | A date some days later or earlier | `plusDays` | `engine/.../time/Dates.kt` |
 | Start of a civil day | `atStartOfDayIn` from kotlinx-datetime | |

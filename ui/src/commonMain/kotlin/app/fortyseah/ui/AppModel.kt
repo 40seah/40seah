@@ -27,6 +27,7 @@ import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
@@ -662,15 +663,17 @@ class AppModel(
         val place = place() ?: return null
         val entries = store.entries.forEngine()
         val settings = halachic()
-        val status = Engine.status(entries, settings, place, now)
+        // One clock for both runs, so the zmanim of the history's days are worked out once.
+        val clock = halachicClock(settings)
+        val status = Engine.status(entries, settings, place, now, clock)
         val today = now.toLocalDateTime(place.timeZone).date
         val lastOnahEnd =
             Engine
-                .computeTimeline(entries, settings, place, today.plusDays(-LOOK_BACK_DAYS), today)
+                .computeTimeline(entries, settings, place, today.plusDays(-LOOK_BACK_DAYS), today, clock)
                 .onahs
                 .lastOrNull { it.end <= now }
                 ?.end
-        val moment = halachicClock(settings).classify(now, place)
+        val moment = clock.classify(now, place)
         return TodayState(todayView(status, place, now, lastOnahEnd), today.dayOfWeek, moment.hebrewDate, place)
     }
 
@@ -688,39 +691,104 @@ class AppModel(
         offset: Int,
         now: Instant = clock.now(),
     ): MonthGrid? {
-        val place = place() ?: return null
-        val today = now.toLocalDateTime(place.timeZone).date
-        return grid(hebrewMonthAt(today, offset, halachicClock()::hebrewDate), hebrew = true, now)
+        val basis = calendarBasis(now) ?: return null
+        return grid(hebrewMonthAt(basis.today, offset, basis.clock::hebrewDate), hebrew = true, now)
     }
 
     private fun grid(
         days: ClosedRange<LocalDate>,
         hebrew: Boolean,
         now: Instant,
-    ): MonthGrid? {
+    ): MonthGrid? = calendarBasis(now)?.grid(days, hebrew)
+
+    /**
+     * What the calendar is drawn from at [now], kept while nothing it depends on changes, so that opening the
+     * calendar again, or paging back to a month already seen, costs nothing. Null with no place. Main thread only:
+     * the basis and its clock are not thread-safe.
+     */
+    private fun calendarBasis(now: Instant): CalendarBasis? {
         val place = place() ?: return null
         val settings = halachic()
-        val range = gridRange(days)
+        val key = CalendarBasis.Key(revision, place, settings, now)
+        basis?.takeIf { it.key == key }?.let { return it }
         val entries = store.entries.forEngine()
-        val timeline = Engine.computeTimeline(entries, settings, place, range.start, range.endInclusive)
-        val projection =
-            projectedEntries(entries, settings, place, now)?.let {
-                Engine.computeTimeline(it, settings, place, range.start, range.endInclusive)
-            }
-        val halachicClock = halachicClock(settings)
-        val parshas = KosherZmanim(settings.time)
-        val inIsrael = halachicClock.inIsrael(place)
-        return spanGrid(
-            days,
-            hebrew,
-            timeline,
-            place.timeZone,
-            now.toLocalDateTime(place.timeZone).date,
-            halachicClock::hebrewDate,
-            { parshas.parsha(it, inIsrael) },
-            now = now,
-            projection = projection,
+        val clock = halachicClock(settings)
+        return CalendarBasis(key, entries, projectedEntries(entries, settings, place, now, clock), clock)
+            .also { basis = it }
+    }
+
+    private var basis: CalendarBasis? = null
+
+    /**
+     * The calendar's grids for one state of the data. The engine walks the whole history on every run, whatever
+     * range it is asked for, so one run covers [WINDOW_MONTHS] months either side of the month asked for, and the
+     * neighbouring months the calendar draws while it pages come out of the same run. Every run shares [clock], so
+     * the zmanim of the history's days are worked out once.
+     */
+    private class CalendarBasis(
+        val key: Key,
+        private val entries: List<Entry>,
+        /** The entries with the next step on time, for the days ahead; see [projectedEntries]. */
+        private val projected: List<Entry>?,
+        val clock: HalachicClock,
+    ) {
+        data class Key(
+            val revision: Int,
+            val place: Place,
+            val settings: HalachicSettings,
+            val now: Instant,
         )
+
+        private val place = key.place
+        private val settings = key.settings
+        val today: LocalDate = key.now.toLocalDateTime(place.timeZone).date
+        private val parshas = KosherZmanim(settings.time)
+        private val inIsrael = clock.inIsrael(place)
+        private val grids = mutableMapOf<Pair<ClosedRange<LocalDate>, Boolean>, MonthGrid>()
+        private var run: Run? = null
+
+        /** One engine run: the timeline over [days], and the projected one with it. */
+        private class Run(
+            val days: ClosedRange<LocalDate>,
+            val timeline: Timeline,
+            val projection: Timeline?,
+        )
+
+        fun grid(
+            days: ClosedRange<LocalDate>,
+            hebrew: Boolean,
+        ): MonthGrid =
+            grids.getOrPut(days to hebrew) {
+                val range = gridRange(days)
+                val run =
+                    run?.takeIf { range.start >= it.days.start && range.endInclusive <= it.days.endInclusive }
+                        ?: runAround(range).also { run = it }
+                spanGrid(
+                    days,
+                    hebrew,
+                    run.timeline,
+                    place.timeZone,
+                    today,
+                    clock::hebrewDate,
+                    { parshas.parsha(it, inIsrael) },
+                    now = key.now,
+                    projection = run.projection,
+                )
+            }
+
+        private fun runAround(range: ClosedRange<LocalDate>): Run {
+            val from = MonthKey.of(range.start).plus(-WINDOW_MONTHS).firstDay
+            val to = MonthKey.of(range.endInclusive).plus(WINDOW_MONTHS).lastDay
+            return Run(
+                from..to,
+                Engine.computeTimeline(entries, settings, place, from, to, clock),
+                projected?.let { Engine.computeTimeline(it, settings, place, from, to, clock) },
+            )
+        }
+
+        private companion object {
+            const val WINDOW_MONTHS = 3
+        }
     }
 
     /** Whether the calendar shows Hebrew months instead of civil ones. */
@@ -757,8 +825,9 @@ class AppModel(
         settings: HalachicSettings,
         place: Place,
         now: Instant,
+        clock: HalachicClock,
     ): List<Entry>? {
-        val next = Engine.status(entries, settings, place, now).next as? NextEntry.Hefsek ?: return null
+        val next = Engine.status(entries, settings, place, now, clock).next as? NextEntry.Hefsek ?: return null
         val today = now.toLocalDateTime(place.timeZone).date
         val margin = PastPeriods.MARGIN
         val deadline =
@@ -782,11 +851,11 @@ class AppModel(
         val zmanim = halachicClock.boundaries(date, place)
         // The status in the middle of the day, or now for today.
         val at = if (date == today) now else zmanim.midday
-        val view = todayView(Engine.status(entries, settings, place, at), place, at)
+        val view = todayView(Engine.status(entries, settings, place, at, halachicClock), place, at)
         val dates = stored.associate { it.id to it.at.toLocalDateTime(it.place.timeZone).date }
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
-        val timeline = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1))
+        val timeline = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), halachicClock)
         return DayState(
             date = date,
             hebrewDate = halachicClock.hebrewDate(date),
