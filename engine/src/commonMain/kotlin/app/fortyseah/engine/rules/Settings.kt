@@ -385,7 +385,7 @@ data class VestosRules(
     /** This and the next three: Code of Jewish Family Purity, p. 75. */
     val pregnancyStops: PregnancyStops = PregnancyStops.AT_THREE_MONTHS,
     val afterBirth: AfterBirth = AfterBirth.EXEMPT_24_MONTHS,
-    /** No veses kavua is set from periods within 24 months after a birth. */
+    /** No vest kavua is set from periods within 24 months after a birth. */
     val noKavuaWithin24MonthsOfBirth: Boolean = true,
     /** What a sighting sets while vestos are stopped for a pregnancy or after a birth. */
     val sightingWhileStopped: SightingWhileStopped = SightingWhileStopped.IRREGULAR_VESTOS,

@@ -3,15 +3,22 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.time.Onah
 import kotlin.time.Instant
 
-/** The kinds of veses kavua the engine looks for (Shulchan Aruch YD 189). */
+/** The kinds of vest kavua the engine looks for (Shulchan Aruch YD 189). */
 enum class KavuaKind(
     val key: String,
+    /** Counted as an interval from the last period, rather than as dates on the calendar. */
+    val byInterval: Boolean = false,
+    /**
+     * A fixed interval or day of the month: set by itself under [KavuaActivation.AUTOMATIC_SIMPLE], and brought back
+     * after one period on it ([VestosRules.kavuaReturnsAfterOne]).
+     */
+    val simple: Boolean = false,
 ) {
     /** The same interval between periods (189:2). */
-    HAFLAGAH("haflagah"),
+    HAFLAGAH("haflagah", byInterval = true, simple = true),
 
     /** The same day of the Hebrew month, month after month. */
-    YOM_HACHODESH("hachodesh"),
+    YOM_HACHODESH("hachodesh", simple = true),
 
     /** The same day of the week, a fixed number of weeks apart (189:6). */
     DAY_OF_WEEK("weekday"),
@@ -20,7 +27,7 @@ enum class KavuaKind(
     SIRUG("sirug"),
 
     /** Intervals that grow or shrink by a fixed step (dilug, 189:5 and 7 to 11). */
-    DILUG_HAFLAGAH("dilug-haflagah"),
+    DILUG_HAFLAGAH("dilug-haflagah", byInterval = true),
 
     /** A day of the month that moves by a fixed step each month (dilug, 189:7). */
     DILUG_YOM_HACHODESH("dilug-hachodesh"),

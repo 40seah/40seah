@@ -268,7 +268,7 @@ data class Card(
     val group: RuleGroup? = null,
 )
 
-/** The Veses kavua card's content, as of [now]. */
+/** The Vest kavua card's content, as of [now]. */
 data class KavuaState(
     val suggestions: List<KavuaPattern> = emptyList(),
     val kavuahs: List<Kavua> = emptyList(),

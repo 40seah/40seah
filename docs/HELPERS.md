@@ -401,6 +401,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`, `customTime`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
+- `vestSlots`: the onahs kept for a vest of their own, without those kept only as an or zarua.
 
 ### `engine/src/jvmTest/kotlin/app/fortyseah/engine/CpuTime.kt`
 

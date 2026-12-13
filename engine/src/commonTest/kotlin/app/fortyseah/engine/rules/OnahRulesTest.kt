@@ -314,6 +314,10 @@ class OnahRulesTest {
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
         assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
         assertTrue(t.flags.none { it.kind == FlagKind.KAVUA_MIXED_ONAHS })
+        // Today shows them as any vest, not as paused.
+        val now = h.status("2027-08-01T12:00")
+        assertFalse(now.vestosPaused)
+        assertNotNull(now.nextOnah)
     }
 
     @Test
@@ -329,14 +333,7 @@ class OnahRulesTest {
         val t = h.timeline("2030-04-01", "2030-05-10", rules)
         assertEquals(listOf("kavua-hachodesh1"), t.kinds("day of 2030-05-04"))
         assertTrue(t.kinds("day of 2030-04-04").isEmpty())
-        assertTrue(
-            t.onahs.all {
-                it.slot.dayDate == LocalDate(2030, 5, 4) ||
-                    it.reasons.all { r ->
-                        r is Reason.OrZarua
-                    }
-            },
-        )
+        assertEquals(listOf("day of 2030-05-04"), t.vestSlots())
     }
 
     @Test

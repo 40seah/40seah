@@ -37,6 +37,9 @@ internal class TimelineCalculator(
         val slot = OnahSlot(moment.dayDate, moment.onah)
     }
 
+    /** The onah of the last period entered: what comes after it is known only if nothing more is entered. */
+    private val known: OnahSlot get() = sources.last().slot
+
     /** A period start that sets vestos. */
     private class Source(
         val id: String,
@@ -224,12 +227,15 @@ internal class TimelineCalculator(
     ) {
         if (openPause == null) {
             pausedFromInstant =
-                if (from == item.slot) item.entry.at else clock.onahWindow(from.dayDate, from.onah, place).start
+                if (from == item.slot) item.entry.at else from.window().start
             pauses += Pause(from)
             segment++
             flags += Flag(FlagKind.PREDICTIONS_PAUSED, item.entry.at, item.entry.id)
         }
     }
+
+    /** The times of an onah, where the user is now. */
+    private fun OnahSlot.window() = clock.onahWindow(dayDate, onah, place)
 
     /** The pause vestos are in now, while the entries are walked. */
     private val openPause: Pause? get() = pauses.lastOrNull()?.takeIf { it.isOpen }
@@ -304,6 +310,8 @@ internal class TimelineCalculator(
             val stopped = pause != null && (!awaitingResume || pause.nursingUntil.let { it != null && item.slot < it })
             if (stopped) {
                 if (ves.sightingWhileStopped == SightingWhileStopped.NO_VESTOS) return
+                // Its vestos are kept, so they are not shown as paused.
+                pausedFromInstant = null
             } else if (pause != null) {
                 // The first period after a birth or miscarriage resumes vestos, counted afresh, apart from any
                 // sighting while they were stopped.
@@ -793,7 +801,6 @@ internal class TimelineCalculator(
 
         fun bringBack(at: OnahSlot) {
             aside.last().until = at
-            hits += at
         }
 
         fun toKavua() =
@@ -802,7 +809,7 @@ internal class TimelineCalculator(
                 automatic,
                 cancelsOnahBeinonis,
                 setAt,
-                uprootedAt?.let { clock.onahWindow(it.dayDate, it.onah, place).start },
+                uprootedAt?.window()?.start,
             )
 
         fun reason(
@@ -829,12 +836,13 @@ internal class TimelineCalculator(
         val decisions = settings.kavuaDecisions.associateBy { it.key }
         val set = mutableListOf<SetKavua>()
         val suggestions = mutableListOf<KavuaPattern>()
-        val known = sources.last().slot
 
-        fun kept(pattern: KavuaPattern): Boolean {
-            val choice = decisions[pattern.key]?.choice
-            val automatic = ves.kavuaActivation == KavuaActivation.AUTOMATIC_SIMPLE && pattern.kind.isSimple
-            return choice == KavuaChoice.ACCEPTED || (automatic && choice != KavuaChoice.IGNORED)
+        fun kept(
+            pattern: KavuaPattern,
+            decision: KavuaDecision? = decisions[pattern.key],
+        ): Boolean {
+            val automatic = ves.kavuaActivation == KavuaActivation.AUTOMATIC_SIMPLE && pattern.kind.simple
+            return decision?.choice == KavuaChoice.ACCEPTED || (automatic && decision?.choice != KavuaChoice.IGNORED)
         }
         for ((pattern, setSource) in patterns) {
             val decision = decisions[pattern.key]
@@ -847,8 +855,8 @@ internal class TimelineCalculator(
                     automatic = !accepted,
                     cancelsOnahBeinonis = decision?.cancelsOnahBeinonis ?: !ves.onahBeinonisWithKavua,
                 )
-            // Another vest kavua set after this one replaces it for good (Code of Jewish Family Purity, Appendix B,
-            // example 3).
+            // Once set aside, it cannot come back after another vest kavua was set (Code of Jewish Family Purity,
+            // Appendix B, example 3).
             val replacedAt =
                 patterns
                     .filter { (other, at) -> at.slot > setSource.slot && !other.sameVesesAs(pattern) && kept(other) }
@@ -861,7 +869,7 @@ internal class TimelineCalculator(
                     Unit
                 }
 
-                kept(pattern) -> {
+                kept(pattern, decision) -> {
                     set += k
                     flagOffPattern(k, kavuaSources)
                 }
@@ -908,8 +916,7 @@ internal class TimelineCalculator(
         val start = kavuaSources.indexOfFirst { it.slot == k.setSlot }
         var misses = 0
 
-        fun comesBack(at: OnahSlot): Boolean =
-            ves.kavuaReturnsAfterOne && p.kind.isSimple && replacedAt.none { it <= at }
+        fun comesBack(at: OnahSlot): Boolean = ves.kavuaReturnsAfterOne && p.kind.simple && replacedAt.none { it <= at }
 
         /** Counts a miss; with enough of them, sets the kavua aside from [from] and says so. */
         fun miss(from: OnahSlot): Boolean {
@@ -921,11 +928,12 @@ internal class TimelineCalculator(
         }
 
         fun hit(at: OnahSlot) {
-            if (k.uprootedAt != null) k.bringBack(at) else k.hits += at
+            if (k.uprootedAt != null) k.bringBack(at)
+            k.hits += at
             misses = 0
         }
-        when (p.kind) {
-            KavuaKind.HAFLAGAH, KavuaKind.DILUG_HAFLAGAH -> {
+        when {
+            p.kind.byInterval -> {
                 // The interval expected next: fixed, or growing by the step with each match.
                 val matches = ves.kavuaMatches
                 var expected = if (p.kind == KavuaKind.HAFLAGAH) p.value else p.value + p.step * matches
@@ -972,7 +980,6 @@ internal class TimelineCalculator(
             }
 
             else -> {
-                val known = sources.last().slot
                 var slot = k.setSlot
                 // Enough to reach past any range asked for: a year of months or weeks beyond the last entry, or
                 // beyond the 24 months after a birth, when a kavua of a date is kept again.
@@ -1004,12 +1011,9 @@ internal class TimelineCalculator(
                             Unit
                         }
 
+                        // She keeps the onah of the miss that sets it aside.
                         else -> {
-                            // She keeps the onah of the miss that sets it aside.
-                            if (miss(slot.plusOnahs(1))) {
-                                k.repeats += slot
-                                return@repeat
-                            }
+                            miss(slot.plusOnahs(1))
                         }
                     }
                     k.repeats += slot
@@ -1060,11 +1064,10 @@ internal class TimelineCalculator(
     ) {
         if (!k.cancelsOnahBeinonis) return
         val p = k.pattern
-        val byInterval = p.kind == KavuaKind.HAFLAGAH || p.kind == KavuaKind.DILUG_HAFLAGAH
         for ((j, s) in kavuaSources.withIndex()) {
             if (!(s.slot > k.setSlot) || !k.inEffectAt(s.slot)) continue
             // The first period after a pause has no interval to be off by.
-            val afterPause = byInterval && kavuaSources.getOrNull(j - 1)?.segment != s.segment
+            val afterPause = p.kind.byInterval && kavuaSources.getOrNull(j - 1)?.segment != s.segment
             if (s.slot !in k.hits && !afterPause) flags += Flag(FlagKind.KAVUA_OFF_PATTERN, s.at, s.id)
         }
     }
@@ -1307,7 +1310,7 @@ internal class TimelineCalculator(
         found.entries
             .sortedBy { it.key }
             .mapNotNull { (slot, reasons) ->
-                val window = clock.onahWindow(slot.dayDate, slot.onah, place)
+                val window = slot.window()
                 if (window.start >= rangeEnd) return@mapNotNull null
                 // Only an onah while she is permitted calls for one, and once a period begins, whether or not it
                 // counts for vestos, it no longer matters.
@@ -1371,9 +1374,6 @@ internal class TimelineCalculator(
 
     /** Day 31 of onah beinonis, not the Shach's date onah: the booklet asks for no bedikah after it (pp. 68 to 69). */
     private val Reason.OnahBeinonis.isDay31: Boolean get() = day == 31 && !onDate
-
-    /** A fixed interval or day of the month, the kinds set by themselves and brought back after one period. */
-    private val KavuaKind.isSimple: Boolean get() = this == KavuaKind.HAFLAGAH || this == KavuaKind.YOM_HACHODESH
 
     private companion object {
         const val THREE_MONTHS_DAYS = 90

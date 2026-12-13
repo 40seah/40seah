@@ -210,5 +210,9 @@ fun Reason.code(): String =
 
 fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }
 
+/** The onahs kept for a vest of their own, leaving out those kept only as an or zarua. */
+fun Timeline.vestSlots(): List<String> =
+    onahs.filter { onah -> onah.reasons.any { it !is Reason.OrZarua } }.map { it.slot.toString() }
+
 /** The reason codes on [slot], none when no onah is kept there. */
 fun Timeline.kinds(slot: String): List<String> = onah(slot)?.kinds().orEmpty()

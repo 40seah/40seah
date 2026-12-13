@@ -33,8 +33,9 @@ differed, and seven behaviours were missing or differed.
   3. A period before a fixed interval's day never reached it, so it is not a miss (p. 82), and a date of a kavua
      that falls while she is still niddah from an earlier onset is not a miss when yom hachodesh is carried (p. 91).
      `kavuaEarlyPeriodIsMiss`, default off.
-  4. A kavua set aside by its misses comes back after one period on it, unless another kavua was set after it
-     (pp. 74 to 75 and 81; Appendix B, examples 2 and 3). `kavuaReturnsAfterOne`, default on. Only a fixed interval
+  4. A kavua set aside by its misses comes back after one period on it, unless another kavua was set after it;
+     until it is set aside, it stays in effect beside the new one (pp. 74 to 75 and 81; Appendix B, examples 2 and
+     3). `kavuaReturnsAfterOne`, default on. Only a fixed interval
      or day of the month comes back this way.
   5. Equal intervals in mixed onahs set no kavua but carry some of its stringencies: the engine raises
      `FlagKind.KAVUA_MIXED_ONAHS`, a question for a rav (pp. 67 to 68 and 80). No vest is kept for it. Flags are not
@@ -45,8 +46,9 @@ differed, and seven behaviours were missing or differed.
   7. A miss counts once the kavua's onah passes with no period, not when the next period is entered. With one miss
      to go, the timeline sets the kavua aside after its next onah unless a period is entered, and onah beinonis is
      kept again from then, for the current period too (p. 74; Appendix B, example 2, where 27 Av is kept as day
-     30). `Kavua.uprootedFrom` says when, so the Vest kavua card shows it uprooted only once that time has passed.
-     A fix, with no setting.
+     30). A kavua of a date counts each of its dates the same way, so with no period entered it is set aside after
+     its third date passes. `Kavua.uprootedFrom` says when, so the Vest kavua card shows it uprooted only once that
+     time has passed. A fix, with no setting.
 - **Where the source is credited.** This record is the one home for the source, with the page for each value;
   `Presets.chassidish` points here. Nothing in the app names the booklet or a reviewer until the owner and the rav
   agree on the wording. The booklet's title says what the app is for, so it is never shown on a locked phone, in a
