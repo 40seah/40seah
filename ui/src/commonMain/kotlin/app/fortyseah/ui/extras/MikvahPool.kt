@@ -33,14 +33,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_license
 import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
-import app.fortyseah.ui.settings.Note
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,9 +89,9 @@ fun MikvahPool(seah: Int) {
     val water = color(p.mikvah)
     val edge = color(p.border)
     Column(
-        Modifier.fillMaxWidth().padding(top = 24.dp),
+        Modifier.fillMaxWidth().padding(top = Space.Section),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
         Canvas(Modifier.size(width = 180.dp, height = 100.dp)) {
             val wall = 3.dp.toPx()

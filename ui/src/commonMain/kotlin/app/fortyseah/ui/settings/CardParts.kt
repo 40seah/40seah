@@ -5,13 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -21,16 +18,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,12 +35,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.StepButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
-import app.fortyseah.ui.res.decrease
-import app.fortyseah.ui.res.increase
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
@@ -105,42 +104,6 @@ fun BackButton(onBack: () -> Unit) {
     }
 }
 
-/** "‹" or "›" beside a date, moving to the previous or next one; the glyph mirrors in right-to-left text. */
-@Composable
-fun ArrowButton(
-    sign: String,
-    description: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    val p = LocalPalette.current
-    TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.semantics { contentDescription = description },
-    ) {
-        Text(
-            sign,
-            style = MaterialTheme.typography.headlineSmall,
-            color = color(if (enabled) p.text else p.textDisabled),
-        )
-    }
-}
-
-/** Muted explanatory text on a card. */
-@Composable
-fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = color(LocalPalette.current.textMuted),
-        modifier = modifier.padding(horizontal = Space.Large, vertical = Space.Small),
-    )
-}
-
 /** One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. */
 @Composable
 fun ChoiceRow(
@@ -165,6 +128,63 @@ fun ChoiceRow(
             colors = RadioButtonDefaults.colors(selectedColor = color(p.text), unselectedColor = color(p.textMuted)),
         )
     }
+}
+
+/**
+ * One [ChoiceRow] per option in a [ChoiceSection], the [selected] one marked; each may have a muted [note] under
+ * its [label].
+ */
+@Composable
+fun <T> Choices(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    title: String? = null,
+    note: @Composable (T) -> String? = { null },
+    onPick: (T) -> Unit,
+) = ChoiceSection(title) {
+    options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
+}
+
+/** A switch alone in a card of its own and, while it is on, what belongs to it ([more]) under it. */
+@Composable
+fun SwitchCard(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    note: String? = null,
+    more: @Composable () -> Unit = {},
+) {
+    Section(null) {
+        Column {
+            ToggleRow(label, checked, onChange, note = note)
+            if (checked) more()
+        }
+    }
+}
+
+/** A labelled line of text to type on a card; [secret] hides what is typed, for a passphrase. */
+@Composable
+fun LineField(
+    value: String,
+    label: String,
+    secret: Boolean = false,
+    onChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        singleLine = true,
+        label = { Text(label) },
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions =
+            if (secret) {
+                KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
+            } else {
+                KeyboardOptions.Default
+            },
+        modifier = Modifier.fillMaxWidth().padding(vertical = Space.Small),
+    )
 }
 
 /** A [Section] of [ChoiceRow]s, which screen readers announce as one group ("2 of 3"). */
@@ -204,29 +224,6 @@ fun ToggleRow(
     }
 }
 
-/**
- * A row of chips in a section, under an optional muted [title], such as how long before a reminder. With [choices]
- * the chips are one set of choices for screen readers; without, they are buttons.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun ChipsBlock(
-    title: String?,
-    choices: Boolean = true,
-    chips: @Composable () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.Small)) {
-        if (title != null) {
-            Text(title, style = MaterialTheme.typography.bodySmall, color = color(LocalPalette.current.textMuted))
-        }
-        FlowRow(
-            if (choices) Modifier.selectableGroup() else Modifier,
-            horizontalArrangement = Arrangement.spacedBy(Space.Small),
-            verticalArrangement = Arrangement.spacedBy(Space.Small),
-        ) { chips() }
-    }
-}
-
 /** A number with − and + buttons, for whole numbers and tenths of a degree alike. */
 @Composable
 fun Stepper(
@@ -237,74 +234,18 @@ fun Stepper(
     onUp: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val less = stringResource(Res.string.decrease)
-    val more = stringResource(Res.string.increase)
     Row(
         Modifier.fillMaxWidth().padding(vertical = Space.Medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        StepButton("−", less, canDown, onDown)
+        StepButton(up = false, canDown, onDown)
         Text(
             value,
             style = MaterialTheme.typography.headlineMedium,
             color = color(p.text),
             modifier = Modifier.padding(horizontal = Space.Section),
         )
-        StepButton("+", more, canUp, onUp)
-    }
-}
-
-@Composable
-private fun StepButton(
-    sign: String,
-    description: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val p = LocalPalette.current
-    TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        modifier = Modifier.size(Sizes.Touch).semantics { contentDescription = description },
-    ) {
-        Text(
-            sign,
-            style = MaterialTheme.typography.headlineMedium,
-            color = color(if (enabled) p.text else p.textDisabled),
-        )
-    }
-}
-
-/** The main button at the bottom of a card or first-run step. */
-@Composable
-fun MainButton(
-    label: String,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-) {
-    val p = LocalPalette.current
-    androidx.compose.material3.Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(Sizes.Button),
-        colors =
-            androidx.compose.material3.ButtonDefaults.buttonColors(
-                containerColor = color(p.text),
-                contentColor = color(p.background),
-            ),
-    ) { Text(label, style = MaterialTheme.typography.titleMedium) }
-}
-
-/** A quiet secondary action, such as Skip. */
-@Composable
-fun QuietButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = Sizes.Touch)) {
-        Text(label, color = color(LocalPalette.current.text))
+        StepButton(up = true, canUp, onUp)
     }
 }

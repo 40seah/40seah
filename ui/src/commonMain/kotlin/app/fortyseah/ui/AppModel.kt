@@ -138,12 +138,10 @@ interface Platform {
     /** The phone's own backup service, "Google" or "Apple", or null where backup is not offered. */
     val backupName: String? get() = null
 
-    /** Whether the user turned backup on. Kept by the platform, outside the backed-up data. */
-    fun backupOn(): Boolean = false
-
+    /** Turns the phone's backup on or off; the choice is kept by the platform, outside the backed-up data. */
     fun setBackupOn(on: Boolean) {}
 
-    /** When backup last ran and since when it has been on; null while it is off. */
+    /** When backup last ran and since when it has been on; null while it is off, so it also says whether it is on. */
     fun backupRecord(): BackupRecord? = null
 
     /** Whether the phone can save a file where the user picks and open one they pick. */
@@ -1137,20 +1135,18 @@ class AppModel(
     fun pause() = edit { it }
 
     /** [step] of the countdown passed. Saves when it reaches zero. */
-    fun tick(step: Duration) {
-        val d = draft ?: return
-        if (!d.complete) return
-        val next = d.copy(autoSave = d.autoSave.advance(step))
-        draft = next
-        if (next.autoSave.saved) save()
-    }
+    fun tick(step: Duration) = stepDraft { it.advance(step) }
 
     /** Submit. Does nothing without a place: the screen asks for one first. */
-    fun submit() {
+    fun submit() = stepDraft { it.submit() }
+
+    /** Moves the entry's countdown by [step], once the entry is complete, and saves when that saves it. */
+    private fun stepDraft(step: (AutoSave) -> AutoSave) {
         val d = draft ?: return
         if (!d.complete) return
-        draft = d.copy(autoSave = d.autoSave.submit())
-        save()
+        val next = d.copy(autoSave = step(d.autoSave))
+        draft = next
+        if (next.autoSave.saved) save()
     }
 
     /** Closes the entry screen or the shailah card ("Not yet"). The open-shailos list stays under the card. */
@@ -1222,11 +1218,7 @@ class AppModel(
         inFront = false
         leftAt = clock.now()
         stepAnswer { it.leaveApp() }
-        val d = draft ?: return
-        if (!d.complete) return
-        val next = d.copy(autoSave = d.autoSave.leaveApp())
-        draft = next
-        if (next.autoSave.saved) save()
+        stepDraft { it.leaveApp() }
     }
 
     private fun save() {

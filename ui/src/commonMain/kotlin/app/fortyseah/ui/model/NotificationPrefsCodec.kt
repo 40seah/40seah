@@ -9,25 +9,19 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /** The stored form of [NotificationPrefs]: one JSON object in one per-phone settings row. */
 object NotificationPrefsCodec {
     fun encode(p: NotificationPrefs): JsonObject =
         buildJsonObject {
-            put("hefsek", JsonPrimitive(p.hefsek))
-            put("hefsek-lead", JsonPrimitive(p.hefsekLead.inWholeMinutes))
-            put("onah", JsonPrimitive(p.onah))
-            put("onah-lead", JsonPrimitive(p.onahLead.inWholeMinutes))
-            put("bedikos", JsonPrimitive(p.bedikos))
-            put("bedikah-times", JsonArray(p.bedikahTimes.map { JsonPrimitive(it.toString()) }))
-            put("mikvah", JsonPrimitive(p.mikvah))
-            put("mikvah-lead", JsonPrimitive(p.mikvahLead.inWholeMinutes))
-            put("rest-status", JsonPrimitive(p.restStatus))
-            put("rest-lead", JsonPrimitive(p.restLead.inWholeMinutes))
-            put("discreet", JsonPrimitive(p.discreet))
-            put("discreet-text", JsonPrimitive(p.discreetText))
+            ReminderKind.entries.forEach { kind ->
+                put(kind.key, JsonPrimitive(p.on(kind)))
+                kind.leadKey?.let { put(it, JsonPrimitive(p.lead(kind).inWholeMinutes)) }
+            }
+            put(BEDIKAH_TIMES, JsonArray(p.bedikahTimes.map { JsonPrimitive(it.toString()) }))
+            put(DISCREET, JsonPrimitive(p.discreet))
+            put(DISCREET_TEXT, JsonPrimitive(p.discreetText))
         }
 
     /** Missing or unreadable values keep their defaults, so an older or newer phone's row still reads. */
@@ -35,18 +29,12 @@ object NotificationPrefsCodec {
         val d = NotificationPrefs()
         val o = json as? JsonObject ?: return d
 
-        fun bool(
-            key: String,
-            default: Boolean,
-        ) = (o[key] as? JsonPrimitive)?.booleanOrNull ?: default
+        fun bool(key: String) = (o[key] as? JsonPrimitive)?.booleanOrNull
 
-        fun minutes(
-            key: String,
-            default: Duration,
-        ) = (o[key] as? JsonPrimitive)?.longOrNull?.takeIf { it in 0..MAX_LEAD_MINUTES }?.minutes ?: default
+        fun minutes(key: String) = (o[key] as? JsonPrimitive)?.longOrNull?.takeIf { it in 0..MAX_LEAD_MINUTES }?.minutes
 
         val times =
-            (o["bedikah-times"] as? JsonArray)
+            (o[BEDIKAH_TIMES] as? JsonArray)
                 ?.mapNotNull {
                     (it as? JsonPrimitive)?.contentOrNull?.let { t ->
                         runCatching { LocalTime.parse(t) }.getOrNull()
@@ -54,20 +42,16 @@ object NotificationPrefsCodec {
                 }?.takeIf { it.isNotEmpty() }
                 ?: d.bedikahTimes
         return NotificationPrefs(
-            hefsek = bool("hefsek", d.hefsek),
-            hefsekLead = minutes("hefsek-lead", d.hefsekLead),
-            onah = bool("onah", d.onah),
-            onahLead = minutes("onah-lead", d.onahLead),
-            bedikos = bool("bedikos", d.bedikos),
+            off = ReminderKind.entries.filter { bool(it.key) == false }.toSet(),
+            leads = d.leads + ReminderKind.entries.mapNotNull { k -> k.leadKey?.let(::minutes)?.let { k to it } },
             bedikahTimes = times,
-            mikvah = bool("mikvah", d.mikvah),
-            mikvahLead = minutes("mikvah-lead", d.mikvahLead),
-            restStatus = bool("rest-status", d.restStatus),
-            restLead = minutes("rest-lead", d.restLead),
-            discreet = bool("discreet", d.discreet),
-            discreetText = (o["discreet-text"] as? JsonPrimitive)?.contentOrNull ?: d.discreetText,
+            discreet = bool(DISCREET) ?: d.discreet,
+            discreetText = (o[DISCREET_TEXT] as? JsonPrimitive)?.contentOrNull ?: d.discreetText,
         )
     }
 
+    private const val BEDIKAH_TIMES = "bedikah-times"
+    private const val DISCREET = "discreet"
+    private const val DISCREET_TEXT = "discreet-text"
     private const val MAX_LEAD_MINUTES = 24 * 60L
 }

@@ -22,13 +22,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceMatch
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.place_current
 import app.fortyseah.ui.res.place_search_hint
 import app.fortyseah.ui.res.place_search_none
 import app.fortyseah.ui.res.place_search_unavailable
 import app.fortyseah.ui.res.place_use_current
-import app.fortyseah.ui.settings.Note
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay

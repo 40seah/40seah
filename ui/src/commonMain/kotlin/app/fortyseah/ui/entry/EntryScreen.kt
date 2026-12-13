@@ -1,25 +1,15 @@
 package app.fortyseah.ui.entry
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
@@ -29,6 +19,8 @@ import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
@@ -69,7 +61,6 @@ import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
@@ -77,17 +68,10 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration
 import kotlin.time.Instant
 
 /** What the entry screen can do; the model behind it makes every change. */
-interface EntryActions {
-    fun pause()
-
-    fun tick(step: Duration)
-
-    fun submit()
-
+interface EntryActions : CountdownActions {
     fun cancel()
 
     fun pickType(type: EntryType)
@@ -153,8 +137,6 @@ fun EntryScreen(
         if (value != null) use(value)
     }
 
-    CountdownTicker(draft.autoSave.running && draft.complete, actions::tick)
-
     val title = if (draft.editing != null) Res.string.entry_edit_title else Res.string.entry_title
     SheetPage(
         title = stringResource(title),
@@ -164,18 +146,8 @@ fun EntryScreen(
         bodySpacing = Space.Section,
         footer = { SubmitArea(draft, actions) },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
-            Text(
-                stringResource(Res.string.entry_type),
-                style = MaterialTheme.typography.labelMedium,
-                color = color(p.textMuted),
-                modifier = Modifier.semantics { heading() },
-            )
-            FlowRow(
-                Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(Space.Small),
-                verticalArrangement = Arrangement.spacedBy(Space.Small),
-            ) {
+        Column {
+            ChipsBlock(stringResource(Res.string.entry_type)) {
                 val types = if (draft.showMore) draft.mainTypes + EntryChoices.more else draft.mainTypes
                 types.forEach { type -> TypeChip(type, type == draft.type) { actions.pickType(type) } }
                 if (!draft.showMore) {
@@ -185,11 +157,7 @@ fun EntryScreen(
             }
             // What a shailah is about: a second, smaller row inside the Type block, which grows by it.
             if (draft.type == EntryType.SHAILAH) {
-                FlowRow(
-                    Modifier.selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(Space.Small),
-                    verticalArrangement = Arrangement.spacedBy(Space.Small),
-                ) {
+                ChipsBlock(null) {
                     ShailahKind.entries.forEach { kind ->
                         ShailahPill(
                             kindName(kind),
@@ -273,13 +241,7 @@ fun EntryScreen(
                     add(stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, place.timeZone)))
                 }
             }.joinToString("\n")
-        Text(
-            helper,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-            color = color(p.textMuted),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)
         if (draft.editing != null && draft.type == EntryType.SIGHTING) {
             Column {
                 ToggleRow(
@@ -293,11 +255,7 @@ fun EntryScreen(
                     { actions.setCounts(draft.countsForVestos, it) },
                     enabled = draft.countsForVestos,
                 )
-                Text(
-                    stringResource(Res.string.entry_counts_explain),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-                    color = color(p.textMuted),
-                )
+                Hint(stringResource(Res.string.entry_counts_explain))
             }
         }
     }
@@ -384,7 +342,7 @@ private fun SubmitArea(
         type = draft.type,
         enabled = draft.complete,
         idleLabel = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit),
-        onClick = actions::submit,
+        actions = actions,
         hint =
             when {
                 draft.place == null -> stringResource(Res.string.hint_needs_place)
@@ -392,14 +350,10 @@ private fun SubmitArea(
                 draft.editing != null -> null
                 else -> countdownHint(draft.autoSave)
             },
-    ) {
-        if (draft.editing != null) {
-            // Delete is quiet and comes with Undo, so no confirmation is asked.
-            TextButton(onClick = actions::delete, modifier = Modifier.heightIn(min = Sizes.Touch)) {
-                Text(stringResource(Res.string.entry_delete), color = color(p.textMuted))
-            }
-        }
-    }
+        // Delete is quiet and comes with Undo, so no confirmation is asked.
+        secondary = stringResource(Res.string.entry_delete).takeIf { draft.editing != null },
+        onSecondary = actions::delete,
+    )
 }
 
 /** The helper line under the card has room for three lines. */

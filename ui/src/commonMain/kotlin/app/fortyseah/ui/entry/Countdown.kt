@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.parts.Hint
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_paused
@@ -38,9 +40,21 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
+/** What a screen with an auto-save countdown does with it. */
+interface CountdownActions {
+    /** A tap anywhere but the buttons: the countdown stops, so the user can change things. */
+    fun pause()
+
+    /** [step] of the countdown passed. */
+    fun tick(step: Duration)
+
+    /** The save button. */
+    fun submit()
+}
+
 /** While [running], reports the time passed to [onTick] about ten times a second, for an auto-save countdown. */
 @Composable
-internal fun CountdownTicker(
+private fun CountdownTicker(
     running: Boolean,
     onTick: (Duration) -> Unit,
 ) {
@@ -57,9 +71,10 @@ internal fun CountdownTicker(
 }
 
 /**
- * The hint over the save button and the button itself, whose fill shows the countdown, filled in [type]'s color.
- * [hint] defaults to the countdown's own ("Saving automatically…" or "Paused…", nothing when auto-save is off);
- * [idleLabel] shows on the button when it is not counting. [below] goes under the button (Delete, Not yet).
+ * The countdown and what shows it: the hint over the save button and the button itself, whose fill shows the
+ * countdown, filled in [type]'s color. It counts only while [enabled]. [hint] defaults to the countdown's own
+ * ("Saving automatically…" or "Paused…", nothing when auto-save is off); [idleLabel] shows on the button when it is
+ * not counting. A quiet [secondary] button goes under it (Delete, Not yet).
  */
 @Composable
 internal fun CountdownArea(
@@ -67,21 +82,18 @@ internal fun CountdownArea(
     type: EntryType,
     enabled: Boolean,
     idleLabel: String,
-    onClick: () -> Unit,
+    actions: CountdownActions,
     hint: String? = countdownHint(autoSave),
-    below: @Composable () -> Unit = {},
+    secondary: String? = null,
+    onSecondary: () -> Unit = {},
 ) {
     val p = LocalPalette.current
+    CountdownTicker(autoSave.running && enabled, actions::tick)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
-        Text(
-            hint.orEmpty(),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-            color = color(p.textMuted),
-            textAlign = TextAlign.Center,
-        )
+        Hint(hint.orEmpty(), align = TextAlign.Center)
         val seconds = autoSave.secondsShown
         val label =
             if (seconds != null && enabled) stringResource(Res.string.submit_seconds, seconds.toString()) else idleLabel
@@ -91,7 +103,7 @@ internal fun CountdownArea(
                 .height(Sizes.Button)
                 .clip(PillShape)
                 .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+                .clickable(enabled = enabled, role = Role.Button, onClick = actions::submit),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.
@@ -109,7 +121,7 @@ internal fun CountdownArea(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
         }
-        below()
+        if (secondary != null) QuietButton(secondary, onSecondary, tint = color(p.textMuted))
     }
 }
 

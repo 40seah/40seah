@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import app.fortyseah.ui.AnswerDraft
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.parts.ArrowButton
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.RowsCard
@@ -65,7 +65,6 @@ import app.fortyseah.ui.res.shailah_time_kind
 import app.fortyseah.ui.res.shailah_title
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
-import app.fortyseah.ui.settings.ArrowButton
 import app.fortyseah.ui.settings.ChoiceRow
 import app.fortyseah.ui.settings.ChoiceSection
 import app.fortyseah.ui.text.answerName
@@ -84,20 +83,13 @@ import app.fortyseah.ui.today.UndoBar
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
-import kotlin.time.Duration
 import kotlin.time.Instant
 
 /** What the shailah card can do; the model behind it makes every change. */
-interface AnswerActions {
+interface AnswerActions : CountdownActions {
     fun pick(outcome: ShailahOutcome)
 
     fun note(text: String)
-
-    fun pause()
-
-    fun tick(step: Duration)
-
-    fun submit()
 
     /** "Not yet": closes the card and saves nothing. */
     fun notYet()
@@ -178,7 +170,6 @@ fun ShailahCard(
     val p = LocalPalette.current
     val shailah = draft.shailah
     val tz = shailah.place.timeZone
-    CountdownTicker(draft.autoSave.running && draft.complete, actions::tick)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     SheetPage(
         title = stringResource(Res.string.shailah_title),
@@ -192,12 +183,10 @@ fun ShailahCard(
                 type = EntryType.SHAILAH,
                 enabled = draft.complete,
                 idleLabel = stringResource(Res.string.save),
-                onClick = actions::submit,
-            ) {
-                TextButton(onClick = actions::notYet, modifier = Modifier.heightIn(min = Sizes.Touch)) {
-                    Text(stringResource(Res.string.answer_not_yet), color = color(p.textMuted))
-                }
-            }
+                actions = actions,
+                secondary = stringResource(Res.string.answer_not_yet),
+                onSecondary = actions::notYet,
+            )
         },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

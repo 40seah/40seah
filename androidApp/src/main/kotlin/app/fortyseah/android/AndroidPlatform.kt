@@ -11,6 +11,7 @@ import android.hardware.biometrics.BiometricPrompt
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.LocaleList
@@ -20,6 +21,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ChecksSdkIntAtLeast
+import androidx.annotation.RequiresApi
 import app.fortyseah.engine.place.ChosenLocationService
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.OfflineLocationService
@@ -89,8 +92,7 @@ class AndroidPlatform(
     override val notificationsAllowed: Boolean
         get() =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
+                granted(Manifest.permission.POST_NOTIFICATIONS)
 
     override fun requestNotifications() {
         if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -142,12 +144,16 @@ class AndroidPlatform(
         }
 
     /** Android 13 and later keep a language per app; earlier versions follow the phone. */
+    @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
     override val canChooseLanguage: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun localeManager(): LocaleManager = activity.getSystemService(LocaleManager::class.java)
 
     override val language: String?
         get() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-            val locales = activity.getSystemService(LocaleManager::class.java).applicationLocales
+            if (!canChooseLanguage) return null
+            val locales = localeManager().applicationLocales
             if (locales.isEmpty) return null
             return when (locales[0].language) {
                 "iw", "he" -> "he"
@@ -157,9 +163,8 @@ class AndroidPlatform(
         }
 
     override fun chooseLanguage(tag: String?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val manager = activity.getSystemService(LocaleManager::class.java)
-        manager.applicationLocales =
+        if (!canChooseLanguage) return
+        localeManager().applicationLocales =
             if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
     }
 
@@ -173,22 +178,8 @@ class AndroidPlatform(
         activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             val (bytes, done) = saving ?: return@registerForActivityResult
             saving = null
-            if (uri == null) {
-                done(false)
-                return@registerForActivityResult
-            }
-            scope.launch {
-                val ok =
-                    withContext(Dispatchers.IO) {
-                        try {
-                            activity.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
-                        } catch (e: IOException) {
-                            false
-                        } catch (e: SecurityException) {
-                            false
-                        }
-                    }
-                done(ok)
+            finishPick(uri, done, false) {
+                activity.contentResolver.openOutputStream(it, "wt")?.use { out -> out.write(bytes) } != null
             }
         }
 
@@ -196,27 +187,37 @@ class AndroidPlatform(
         activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             val done = opening ?: return@registerForActivityResult
             opening = null
-            if (uri == null) {
-                done(null)
-                return@registerForActivityResult
-            }
-            scope.launch {
-                val bytes =
-                    withContext(Dispatchers.IO) {
-                        try {
-                            activity.contentResolver.openInputStream(uri)?.use { input ->
-                                // An export is far smaller than this; anything bigger is not one.
-                                input.readAtMost(MAX_IMPORT)
-                            }
-                        } catch (e: IOException) {
-                            null
-                        } catch (e: SecurityException) {
-                            null
-                        }
-                    }
-                done(bytes)
+            // An export is far smaller than the limit; anything bigger is not one.
+            finishPick(uri, done, null) {
+                activity.contentResolver.openInputStream(it)?.use { input -> input.readAtMost(MAX_IMPORT) }
             }
         }
+
+    /**
+     * Ends a file pick: [fallback] when nothing was picked or the file could not be read or written, otherwise what
+     * [io] gives, worked out off the main thread.
+     */
+    private fun <T> finishPick(
+        uri: Uri?,
+        done: (T) -> Unit,
+        fallback: T,
+        io: (Uri) -> T,
+    ) {
+        if (uri == null) return done(fallback)
+        scope.launch {
+            val result =
+                withContext(Dispatchers.IO) {
+                    try {
+                        io(uri)
+                    } catch (_: IOException) {
+                        fallback
+                    } catch (_: SecurityException) {
+                        fallback
+                    }
+                }
+            done(result)
+        }
+    }
 
     override fun saveFile(
         name: String,
@@ -233,8 +234,6 @@ class AndroidPlatform(
     }
 
     override val backupName: String? get() = "Google"
-
-    override fun backupOn(): Boolean = FortySeahBackupAgent.isOn(activity)
 
     override fun setBackupOn(on: Boolean) = FortySeahBackupAgent.setOn(activity, on)
 
@@ -296,14 +295,14 @@ class AndroidPlatform(
     }
 
     /** Called when the app comes to the front: updates the place if location was already allowed. */
-    fun onStart() {
-        if (hasPermission()) refreshLocation()
-    }
+    fun onStart() = refreshLocation()
 
     fun close() = scope.cancel()
 
-    private fun hasPermission(): Boolean =
-        activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    private fun hasPermission(): Boolean = granted(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    private fun granted(permission: String): Boolean =
+        activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission") // Checked by hasPermission() before every call.
     private fun refreshLocation() {
@@ -343,7 +342,7 @@ class AndroidPlatform(
         names ?: placeList.load()?.let { OfflineLocationService(it) }?.also { names = it }
 
     private fun google(offline: LocationService): LocationService? =
-        if (Geocoder.isPresent()) GoogleLocationService(activity, offline) else null
+        phoneLookupName?.let { GoogleLocationService(activity, offline) }
 
     private companion object {
         const val MAX_IMPORT = 50L * 1024 * 1024

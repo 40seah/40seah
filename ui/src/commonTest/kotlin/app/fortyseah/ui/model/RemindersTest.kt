@@ -76,7 +76,13 @@ class RemindersTest {
         val list = schedule(entries, "2026-12-11T15:00:00Z")
         val status = list.first { it.kind == ReminderKind.REST_STATUS }
         assertEquals(ReminderText.RestStatus(false, RestState.AllPermitted, false), status.text)
-        assertTrue(schedule(entries, "2026-12-11T15:00:00Z", NotificationPrefs(restStatus = false)).isEmpty())
+        assertTrue(
+            schedule(
+                entries,
+                "2026-12-11T15:00:00Z",
+                NotificationPrefs(off = setOf(ReminderKind.REST_STATUS)),
+            ).isEmpty(),
+        )
     }
 
     @Test
@@ -121,8 +127,8 @@ class NotificationPrefsCodecTest {
     fun roundTripAndDefaults() {
         val prefs =
             NotificationPrefs(
-                onah = false,
-                hefsekLead = kotlin.time.Duration.parse("30m"),
+                off = setOf(ReminderKind.ONAH),
+                leads = NotificationPrefs.DEFAULT_LEADS + (ReminderKind.HEFSEK to kotlin.time.Duration.parse("30m")),
                 bedikahTimes = listOf(kotlinx.datetime.LocalTime(8, 15)),
                 discreet = true,
                 discreetText = "Water the plants",

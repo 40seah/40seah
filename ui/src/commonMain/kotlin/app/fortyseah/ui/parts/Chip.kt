@@ -5,11 +5,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.PillShape
 import app.fortyseah.ui.theme.Sizes
@@ -66,5 +73,44 @@ fun Chip(
             if (dot) Box(Modifier.size(Sizes.Dot).clip(CircleShape).background(if (filled) onTint else tint))
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+/** Chips side by side, wrapping onto more lines; with [choices] they are one set of choices for screen readers. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ChipRow(
+    choices: Boolean = true,
+    modifier: Modifier = Modifier,
+    chips: @Composable () -> Unit,
+) {
+    FlowRow(
+        modifier.then(if (choices) Modifier.selectableGroup() else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(Space.Small),
+        verticalArrangement = Arrangement.spacedBy(Space.Small),
+    ) { chips() }
+}
+
+/**
+ * A row of chips in a section, under an optional muted [title], such as how long before a reminder. With [choices]
+ * the chips are one set of choices for screen readers; without, they are buttons.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ChipsBlock(
+    title: String?,
+    choices: Boolean = true,
+    chips: @Composable () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.Small)) {
+        if (title != null) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodySmall,
+                color = color(LocalPalette.current.textMuted),
+                modifier = Modifier.padding(bottom = Space.Tight).semantics { heading() },
+            )
+        }
+        ChipRow(choices, chips = chips)
     }
 }

@@ -3,10 +3,9 @@ package app.fortyseah.ui.theme
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 
 /**
- * A sideways swipe of at least [SWIPE_DP] calls [onMove] with 1 (toward the start of the line, as a page turns)
+ * A sideways swipe of at least [Sizes.SwipeToMove] calls [onMove] with 1 (toward the start of the line, as a page turns)
  * or -1 (back). [key] restarts the gesture when what it moves through changes.
  */
 fun Modifier.swipeToMove(
@@ -15,7 +14,7 @@ fun Modifier.swipeToMove(
     onMove: (Int) -> Unit,
 ): Modifier =
     pointerInput(key, rtl) {
-        val threshold = SWIPE_DP.dp.toPx()
+        val threshold = Sizes.SwipeToMove.toPx()
         var drag = 0f
         detectHorizontalDragGestures(
             onDragStart = { drag = 0f },
@@ -30,5 +29,3 @@ fun Modifier.swipeToMove(
             },
         ) { _, amount -> drag += amount }
     }
-
-private const val SWIPE_DP = 72

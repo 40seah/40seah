@@ -37,6 +37,7 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
@@ -73,7 +74,6 @@ import app.fortyseah.ui.res.why_yom_hachodesh_moved
 import app.fortyseah.ui.res.zman_nightfall
 import app.fortyseah.ui.res.zman_sunrise
 import app.fortyseah.ui.res.zman_sunset
-import app.fortyseah.ui.settings.Note
 import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.kavuaText

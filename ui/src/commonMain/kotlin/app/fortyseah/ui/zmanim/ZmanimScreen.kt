@@ -28,6 +28,7 @@ import app.fortyseah.ui.ZmanimDay
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.nextZman
+import app.fortyseah.ui.parts.ArrowButton
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_next
@@ -56,7 +57,6 @@ import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.res.zmanim_rule_degrees
 import app.fortyseah.ui.res.zmanim_rule_minutes
 import app.fortyseah.ui.res.zmanim_today
-import app.fortyseah.ui.settings.ArrowButton
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText

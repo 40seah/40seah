@@ -83,7 +83,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
-        model.setNotificationPrefs(model.notificationPrefs().copy(bedikos = true, mikvah = true, restStatus = true))
+        model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, platform) }
         themed("setup-places-$suffix", rtl) { FirstRun(SetupStep.PLACES, model, platform) }
