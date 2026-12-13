@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Parsha
 import app.fortyseah.engine.time.civilDays
+import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
@@ -14,40 +15,8 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
-
-/** A civil month, counted from year 0 so months can be paged through by number. */
-data class MonthKey(
-    val year: Int,
-    /** 1 to 12. */
-    val month: Int,
-) : Comparable<MonthKey> {
-    init {
-        require(month in 1..12) { "Month must be 1 to 12, was $month" }
-    }
-
-    val index: Int get() = year * 12 + (month - 1)
-
-    val firstDay: LocalDate get() = LocalDate(year, month, 1)
-
-    val lastDay: LocalDate get() = plus(1).firstDay.plusDays(-1)
-
-    /** Every day of the month. */
-    val days: ClosedRange<LocalDate> get() = firstDay..lastDay
-
-    fun plus(months: Int): MonthKey = ofIndex(index + months)
-
-    override fun compareTo(other: MonthKey): Int = index.compareTo(other.index)
-
-    companion object {
-        fun of(date: LocalDate): MonthKey = MonthKey(date.year, date.month.ordinal + 1)
-
-        fun ofIndex(index: Int): MonthKey = MonthKey(index.floorDiv(12), index.mod(12) + 1)
-    }
-}
 
 /**
  * The light tints of the calendar, matching the entry that began each stretch, in the order they happen, with
@@ -139,31 +108,18 @@ data class DayCell(
 )
 
 /**
- * A month as the calendar shows it: whole weeks from Sunday. A civil month by default; with [hebrew], the Hebrew
- * month whose days run from [first] to [last].
+ * A month as the calendar shows it: whole weeks from Sunday. Its own days run from [first] to [last]: a civil
+ * month, or with [hebrew] a Hebrew month.
  */
 data class MonthGrid(
-    val month: MonthKey,
     val weeks: List<List<DayCell>>,
     /** The Hebrew dates of the month's first and last days, for the header ("Kislev – Tevet 5787"). */
     val hebrewFirst: HebrewDate,
     val hebrewLast: HebrewDate,
-    val hebrew: Boolean = false,
-    val first: LocalDate = month.firstDay,
-    val last: LocalDate = month.lastDay,
+    val hebrew: Boolean,
+    val first: LocalDate,
+    val last: LocalDate,
 )
-
-/** The civil days of the Hebrew month that [date] falls in, by the Hebrew date of each day's daytime. */
-fun hebrewMonthDays(
-    date: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewDate,
-): ClosedRange<LocalDate> {
-    val first = date.plusDays(1 - hebrewDate(date).day)
-    // A Hebrew month has 29 or 30 days.
-    val thirtieth = first.plusDays(29)
-    val last = if (hebrewDate(thirtieth).day == 1) thirtieth.plusDays(-1) else thirtieth
-    return first..last
-}
 
 /** The Hebrew month [offset] months from the one [today] falls in. */
 fun hebrewMonthAt(
@@ -245,10 +201,9 @@ fun spanGrid(
         date = date.plusDays(1)
     }
     return MonthGrid(
-        MonthKey.of(days.start),
-        cells.chunked(7),
-        hebrewDate(days.start),
-        hebrewDate(days.endInclusive),
+        weeks = cells.chunked(7),
+        hebrewFirst = hebrewDate(days.start),
+        hebrewLast = hebrewDate(days.endInclusive),
         hebrew = hebrew,
         first = days.start,
         last = days.endInclusive,

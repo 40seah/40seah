@@ -22,7 +22,6 @@ class CachedZmanim(
 
     private class MonthSpan(
         val firstEpochDay: Long,
-        val length: Int,
         val first: HebrewDate,
     )
 
@@ -37,19 +36,16 @@ class CachedZmanim(
 
     /**
      * Converting a date to the Hebrew calendar costs about a hundred times more than a day's zmanim, so this asks
-     * the library once or twice per Hebrew month and counts days within a month it has seen.
+     * the library once per Hebrew month and counts days within a month it has seen.
      */
     override fun hebrewDate(date: LocalDate): HebrewDate {
         val epochDay = date.toEpochDays()
-        months.firstOrNull { epochDay >= it.firstEpochDay && epochDay < it.firstEpochDay + it.length }?.let {
+        months.firstOrNull { epochDay >= it.firstEpochDay && epochDay < it.firstEpochDay + it.first.monthLength }?.let {
             return it.first.copy(day = (epochDay - it.firstEpochDay).toInt() + 1)
         }
         val hebrew = zmanim.hebrewDate(date)
-        val firstEpochDay = epochDay - (hebrew.day - 1)
-        val day30 = zmanim.hebrewDate(LocalDate.fromEpochDays(firstEpochDay + 29))
-        val length = if (day30.day == 30) 30 else 29
         if (months.size >= capacity) months.clear()
-        months += MonthSpan(firstEpochDay, length, hebrew.copy(day = 1))
+        months += MonthSpan(hebrewMonthDays(date) { hebrew }.start.toEpochDays(), hebrew.copy(day = 1))
         return hebrew
     }
 

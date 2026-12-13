@@ -7,6 +7,11 @@
 > move both onto it. **Read [docs/HELPERS.md](docs/HELPERS.md), the list of every shared helper, before writing any
 > code.** `UnusedImportsTest`, `DesignRulesTest` and `HelpersDocTest` check part of this; reviewers check the rest.
 
+> **Hard rule: built-ins first.** Before writing a helper, check whether the Kotlin standard library, kotlinx,
+> Compose and Material, the platform (Android or iOS) or a library the app already uses does the job, and use that.
+> Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
+> check every change for reinvented wheels.
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
 
 ## Keep it DRY
@@ -31,6 +36,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 - Branch from `develop` and open pull requests against `develop`. Never push or merge to `main`.
 - Run `./gradlew quick` before pushing, and push finished work in one push: every push starts a CI run.
+- Before calling a pull request ready, have it reviewed against the
+  [review checklist](CONTRIBUTING.md#review-checklist) by a reviewer who sees only the diff and the repository, not
+  the author's reasoning.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Never call the seven days "clean". Nothing visible on a locked phone may say what the app is for.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.

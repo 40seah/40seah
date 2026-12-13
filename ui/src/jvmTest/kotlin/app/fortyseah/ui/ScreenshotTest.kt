@@ -90,7 +90,12 @@ class ScreenshotTest : ScreenshotTests() {
         )
 
     private fun today(view: TodayView) =
-        TodayState(view, DayOfWeek.FRIDAY, HebrewDate(5787, HebrewMonth.TEVES, 1, isLeapYear = false), brooklyn)
+        TodayState(
+            view,
+            DayOfWeek.FRIDAY,
+            HebrewDate(5787, HebrewMonth.TEVES, 1, isLeapYear = false, monthLength = 29),
+            brooklyn,
+        )
 
     @Test
     fun everyRingStateInLightAndDark() {

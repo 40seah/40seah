@@ -1,8 +1,8 @@
 package app.fortyseah.tools.placelist
 
 import app.fortyseah.engine.place.PlaceFile
-import app.fortyseah.engine.place.Sha256
 import java.io.File
+import java.security.MessageDigest
 import kotlin.system.exitProcess
 
 /**
@@ -41,5 +41,5 @@ fun main(args: Array<String>) {
     println("places=${index.placeCount}")
     println("zips=${index.zipCount}")
     println("bytes=${bytes.size}")
-    println("sha256=${Sha256.hex(bytes)}")
+    println("sha256=${MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()}")
 }

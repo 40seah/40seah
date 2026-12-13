@@ -3,6 +3,7 @@ package app.fortyseah.engine.time
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -14,19 +15,43 @@ class HebrewCalendarTest {
     fun hebrewDatesOfKnownDays() {
         // Rosh Hashana 5787 (a leap year) is Shabbos, 12 September 2026.
         assertEquals(
-            HebrewDate(5787, HebrewMonth.TISHREI, 1, isLeapYear = true),
+            HebrewDate(5787, HebrewMonth.TISHREI, 1, isLeapYear = true, monthLength = 30),
             zmanim.hebrewDate(LocalDate(2026, 9, 12)),
         )
         // 15 Nisan 5786, first day of Pesach, is Thursday 2 April 2026.
         assertEquals(
-            HebrewDate(5786, HebrewMonth.NISAN, 15, isLeapYear = false),
+            HebrewDate(5786, HebrewMonth.NISAN, 15, isLeapYear = false, monthLength = 30),
             zmanim.hebrewDate(LocalDate(2026, 4, 2)),
         )
         // 5784 was a leap year: Purim (14 Adar II) was 24 March 2024.
         assertEquals(
-            HebrewDate(5784, HebrewMonth.ADAR_II, 14, isLeapYear = true),
+            HebrewDate(5784, HebrewMonth.ADAR_II, 14, isLeapYear = true, monthLength = 29),
             zmanim.hebrewDate(LocalDate(2024, 3, 24)),
         )
+    }
+
+    @Test
+    fun aMonthKnowsItsLength() {
+        // Cheshvan and Kislev vary: 29 and 30 days in 5786, 30 and 30 in 5785.
+        assertEquals(29, zmanim.hebrewDate(LocalDate(2025, 11, 1)).monthLength)
+        assertEquals(30, zmanim.hebrewDate(LocalDate(2025, 12, 1)).monthLength)
+        assertEquals(30, zmanim.hebrewDate(LocalDate(2024, 11, 15)).monthLength)
+        // Adar has 30 days as Adar I of a leap year and 29 otherwise.
+        assertEquals(30, zmanim.hebrewDate(LocalDate(2024, 2, 20)).monthLength)
+        assertEquals(29, zmanim.hebrewDate(LocalDate(2026, 2, 20)).monthLength)
+    }
+
+    @Test
+    fun hebrewNumeralsOfDaysAndYears() {
+        val days = mapOf(1 to "א׳", 10 to "י׳", 11 to "י״א", 15 to "ט״ו", 16 to "ט״ז", 29 to "כ״ט", 30 to "ל׳")
+        days.forEach { (day, letters) -> assertEquals(letters, hebrewNumeral(day)) }
+        assertEquals("טו", hebrewNumeral(15, marks = false))
+        assertEquals("ל", hebrewNumeral(30, marks = false))
+        // Years leave out the thousands.
+        assertEquals("תשפ״ז", hebrewNumeral(5787))
+        assertEquals("תת״ק", hebrewNumeral(900))
+        assertEquals("ו׳", hebrewNumeral(6000))
+        assertFailsWith<IllegalArgumentException> { hebrewNumeral(0) }
     }
 
     @Test

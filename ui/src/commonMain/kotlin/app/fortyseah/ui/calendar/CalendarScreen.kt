@@ -1,12 +1,15 @@
 package app.fortyseah.ui.calendar
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
+import androidx.compose.foundation.gestures.AnchoredDraggableState
+import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -54,7 +57,6 @@ import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.model.MonthGrid
-import app.fortyseah.ui.model.MonthKey
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.res.Res
@@ -83,10 +85,13 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** How many months either side of today the calendar can page to. */
@@ -109,7 +114,7 @@ fun CalendarScreen(
     today: LocalDate,
     selected: LocalDate?,
     revision: Any,
-    month: (MonthKey) -> MonthGrid?,
+    month: (YearMonth) -> MonthGrid?,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     hebrew: Boolean = false,
@@ -120,36 +125,41 @@ fun CalendarScreen(
     onStripHinted: () -> Unit = {},
     startMonth: Int = 0,
 ) {
-    val home = MonthKey.of(today)
+    val home = today.yearMonth
     CapFontScale(GRID_FONT_SCALE) {
         val scope = rememberCoroutineScope()
         val still = LocalReduceMotion.current
         val strip = with(LocalDensity.current) { Sizes.QuickStrip.toPx() }
-        // How far the sheet is pulled down, in pixels: 0 is closed, [strip] fully open.
-        val reveal = remember { Animatable(0f) }
-        val uncovered by remember { derivedStateOf { reveal.value > 0f } }
-        val settle: suspend (Boolean) -> Unit = { open ->
-            val target = if (open) strip else 0f
-            if (still) reveal.snapTo(target) else reveal.animateTo(target)
-        }
+        // The sheet rests closed (false) or open (true), pulled down by the strip's height. Its offset is how far
+        // down it is, in pixels. Let go, it goes the way of a flick, or else to the nearer of the two.
+        val sheet =
+            remember(strip) {
+                AnchoredDraggableState(
+                    false,
+                    DraggableAnchors {
+                        false at 0f
+                        true at strip
+                    },
+                )
+            }
+        val uncovered by remember(sheet) { derivedStateOf { sheet.offset > 0f } }
+        val settling = if (still) snap() else AnchoredDraggableDefaults.SnapAnimationSpec
         if (hintStrip) {
             LaunchedEffect(Unit) {
                 if (!still) {
                     delay(STRIP_HINT_MILLIS)
-                    settle(true)
+                    sheet.animateTo(true)
                     delay(STRIP_HINT_MILLIS * 2)
-                    settle(false)
+                    sheet.animateTo(false)
                 }
                 onStripHinted()
             }
         }
         Column(
-            modifier.fillMaxSize().draggable(
-                rememberDraggableState { scope.launch { reveal.snapTo((reveal.value + it).coerceIn(0f, strip)) } },
+            modifier.fillMaxSize().anchoredDraggable(
+                sheet,
                 Orientation.Vertical,
-                onDragStopped = { velocity ->
-                    settle(if (abs(velocity) > STRIP_FLING) velocity > 0 else reveal.value > strip / 2)
-                },
+                flingBehavior = AnchoredDraggableDefaults.flingBehavior(sheet, animationSpec = settling),
             ),
         ) {
             if (uncovered) {
@@ -161,10 +171,10 @@ fun CalendarScreen(
                     Modifier
                         .layout { measurable, constraints ->
                             val content = measurable.measure(constraints)
-                            val height = reveal.value.roundToInt()
+                            val height = sheet.offset.roundToInt()
                             layout(content.width, height) { content.place(0, height - content.height) }
                         }.clipToBounds()
-                        .graphicsLayer { alpha = reveal.value / strip },
+                        .graphicsLayer { alpha = sheet.offset / strip },
                 )
             }
             key(hebrew) {
@@ -176,7 +186,7 @@ fun CalendarScreen(
                     val offset = page - MONTHS_EACH_WAY
                     val grid =
                         remember(offset, hebrew, revision) {
-                            if (hebrew) hebrewMonth(offset) else month(home.plus(offset))
+                            if (hebrew) hebrewMonth(offset) else month(home.plus(offset, DateTimeUnit.MONTH))
                         }
                     if (grid != null) {
                         val toToday: (() -> Unit)? =
@@ -187,7 +197,7 @@ fun CalendarScreen(
                             otherDates,
                             onSelect,
                             toToday,
-                            onHandle = { scope.launch { settle(reveal.value < strip / 2) } },
+                            onHandle = { scope.launch { sheet.animateTo(sheet.offset < strip / 2, settling) } },
                         )
                     }
                 }
@@ -500,9 +510,6 @@ private fun hebrewSpan(
 
 /** The most the phone's font-size setting enlarges the month: beyond it two digits no longer fit a square. */
 private const val GRID_FONT_SCALE = 1.5f
-
-/** A flick up or down faster than this, in pixels a second, closes or opens the strip wherever the sheet is. */
-private const val STRIP_FLING = 300f
 
 /** The pause before the sheet dips to show the strip the first time; it stays down twice as long. */
 private const val STRIP_HINT_MILLIS = 600L

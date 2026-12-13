@@ -35,9 +35,12 @@ data class HebrewDate(
     val day: Int,
     /** Whether [year] has thirteen months, so that [HebrewMonth.ADAR] is Adar I. */
     val isLeapYear: Boolean,
+    /** The days in [month] this year, 29 or 30: Cheshvan and Kislev vary, and so does Adar with the leap year. */
+    val monthLength: Int,
 ) {
     init {
-        require(day in 1..30) { "Hebrew day of month must be 1 to 30, was $day" }
+        require(monthLength in 29..30) { "A Hebrew month has 29 or 30 days, was $monthLength" }
+        require(day in 1..monthLength) { "Hebrew day of month must be 1 to $monthLength, was $day" }
         require(month != HebrewMonth.ADAR_II || isLeapYear) { "Adar II only exists in a leap year" }
     }
 

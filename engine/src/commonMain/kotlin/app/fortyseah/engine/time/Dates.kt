@@ -18,3 +18,13 @@ fun LocalDate.civilDays(
     tz: TimeZone,
     last: LocalDate = this,
 ): Pair<Instant, Instant> = atStartOfDayIn(tz) to last.plusDays(1).atStartOfDayIn(tz)
+
+/** The civil days of the Hebrew month that [date] falls in, by the Hebrew date of each day's daytime. */
+fun hebrewMonthDays(
+    date: LocalDate,
+    hebrewDate: (LocalDate) -> HebrewDate,
+): ClosedRange<LocalDate> {
+    val hebrew = hebrewDate(date)
+    val first = date.plusDays(1 - hebrew.day)
+    return first..first.plusDays(hebrew.monthLength - 1)
+}

@@ -66,9 +66,10 @@ object ReminderScheduler {
             }
 
             val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
+            val uses24HourClock = context.phoneUses24HourClock()
             val codes = mutableSetOf<String>()
             reminders.forEach { reminder ->
-                val text = reminderText(reminder, words, tz)
+                val text = reminderText(reminder, words, tz, uses24HourClock)
                 val code = reminder.key.hashCode()
                 val intent =
                     Intent(context, ReminderReceiver::class.java)

@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.PillShape
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
@@ -60,9 +59,9 @@ fun Chip(
     Surface(
         color = if (filled) tint else color(LocalPalette.current.surface),
         contentColor = if (filled) onTint else ink,
-        shape = PillShape,
+        shape = CircleShape,
         border = BorderStroke(Sizes.Outline, if (filled) tint else outline),
-        modifier = modifier.heightIn(min = Sizes.Touch).clip(PillShape).then(tap),
+        modifier = modifier.heightIn(min = Sizes.Touch).clip(CircleShape).then(tap),
     ) {
         Row(
             Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Large),

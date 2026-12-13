@@ -7,7 +7,6 @@ import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.model.RestState
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.am
-import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.notify_bedikah
 import app.fortyseah.ui.res.notify_channel
 import app.fortyseah.ui.res.notify_hefsek
@@ -40,14 +39,15 @@ data class NotificationText(
 )
 
 /**
- * The words of a [Reminder] in the user's language, outside any screen (the phone posts them later). Locked, a
- * notification says only "Reminder", or "Shabbos" or "Yom Tov" for the status; with discreet wording on, the
- * unlocked text is the user's own wording too.
+ * The words of a [Reminder] in the user's language, outside any screen (the phone posts them later), with times on
+ * the phone's 12 or 24 hour clock ([uses24HourClock]). Locked, a notification says only "Reminder", or "Shabbos" or
+ * "Yom Tov" for the status; with discreet wording on, the unlocked text is the user's own wording too.
  */
 suspend fun reminderText(
     reminder: Reminder,
     prefs: NotificationPrefs,
     tz: TimeZone,
+    uses24HourClock: Boolean,
 ): NotificationText {
     val text = reminder.text
     val neutral = getString(Res.string.notify_public)
@@ -63,13 +63,13 @@ suspend fun reminderText(
     val words =
         when (text) {
             is ReminderText.Hefsek -> {
-                getString(Res.string.notify_hefsek, clockTime(text.deadline, tz))
+                getString(Res.string.notify_hefsek, clockTime(text.deadline, tz, uses24HourClock))
             }
 
             is ReminderText.OnahStart -> {
                 getString(
                     if (text.onah == Onah.NIGHT) Res.string.notify_onah_night else Res.string.notify_onah_day,
-                    clockTime(text.start, tz),
+                    clockTime(text.start, tz, uses24HourClock),
                 )
             }
 
@@ -78,7 +78,7 @@ suspend fun reminderText(
             }
 
             is ReminderText.Mikvah -> {
-                getString(Res.string.notify_mikvah, clockTime(text.night, tz))
+                getString(Res.string.notify_mikvah, clockTime(text.night, tz, uses24HourClock))
             }
 
             is ReminderText.RestStatus -> {
@@ -97,8 +97,8 @@ suspend fun reminderText(
                         is RestState.SeparatedPart -> {
                             getString(
                                 Res.string.notify_separated_part,
-                                dayAndTime(state.from, tz),
-                                dayAndTime(state.to, tz),
+                                dayAndTime(state.from, tz, uses24HourClock),
+                                dayAndTime(state.to, tz, uses24HourClock),
                             )
                         }
                     }
@@ -111,14 +111,15 @@ suspend fun reminderText(
 /** The name of the phone's notification channel: "Reminders", which says nothing about the app. */
 suspend fun reminderChannelName(): String = getString(Res.string.notify_channel)
 
-/** "4:12 PM", or "16:12" in Hebrew. */
-suspend fun clockTime(
+/** "4:12 PM", or "16:12" on the 24 hour clock. */
+private suspend fun clockTime(
     instant: Instant,
     tz: TimeZone,
+    uses24HourClock: Boolean,
 ): String =
     clockText(
         instant.toLocalDateTime(tz).time,
-        is24Hour = is24Hour(getString(Res.string.clock_24h)),
+        is24Hour = uses24HourClock,
         am = getString(Res.string.am),
         pm = getString(Res.string.pm),
     )
@@ -127,7 +128,8 @@ suspend fun clockTime(
 private suspend fun dayAndTime(
     instant: Instant,
     tz: TimeZone,
+    uses24HourClock: Boolean,
 ): String {
     val weekday = getStringArray(Res.array.weekdays)[instant.toLocalDateTime(tz).dayOfWeek.isoDayNumber - 1]
-    return getString(Res.string.weekday_time, weekday, clockTime(instant, tz))
+    return getString(Res.string.weekday_time, weekday, clockTime(instant, tz, uses24HourClock))
 }

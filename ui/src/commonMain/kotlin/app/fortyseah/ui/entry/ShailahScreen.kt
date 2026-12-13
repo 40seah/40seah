@@ -1,35 +1,34 @@
 package app.fortyseah.ui.entry
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -68,15 +67,14 @@ import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.UndoBar
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 /** What the shailah card can do; the model behind it makes every change. */
@@ -305,7 +303,10 @@ fun ShailahListScreen(
     }
 }
 
-/** One open shailah: its date, time and kind. Follows a sideways drag, and answers when let go far enough. */
+/**
+ * One open shailah: its date, time and kind. Swiped toward the end of the line (right in English, left in Hebrew
+ * and Yiddish) it answers OK; swiped toward the start it asks about Niddah.
+ */
 @Composable
 private fun ShailahRow(
     shailah: StoredEntry,
@@ -314,40 +315,37 @@ private fun ShailahRow(
     onNiddah: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val rtl = layoutIsRtl()
-    // In screen pixels, right positive, as the drag reports it, whatever the reading direction.
-    var drag by remember { mutableFloatStateOf(0f) }
     val ok = answerName(ShailahOutcome.CONTINUE)
     val niddah = answerName(ShailahOutcome.NIDDAH)
-    // Toward the end of the line is OK (right in English, left in Hebrew and Yiddish).
-    val towardEnd = if (rtl) drag < 0 else drag > 0
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .background(
-                color(
-                    if (drag == 0f) {
-                        p.surface
-                    } else if (towardEnd) {
-                        p.mikvah
-                    } else {
-                        p.sighting
-                    },
-                ),
-            ),
+    // Material's own swipe, as people know it from the phone's other apps, with its own settings: a flick answers,
+    // and so does a row let go past half its width, or past 56 dp while still moving.
+    val state = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
+    SwipeToDismissBox(
+        state = state,
+        backgroundContent = {
+            // The color and name of the answer show where the row has moved away from: the start of the line for OK.
+            val towardEnd = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                Box(Modifier.fillMaxSize().background(color(if (towardEnd) p.mikvah else p.sighting))) {
+                    Text(
+                        if (towardEnd) ok else niddah,
+                        color = color(if (towardEnd) p.onMikvah else p.onSighting),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier =
+                            Modifier
+                                .align(if (towardEnd) Alignment.CenterStart else Alignment.CenterEnd)
+                                .padding(horizontal = Space.Page),
+                    )
+                }
+            }
+        },
+        onDismiss = { direction ->
+            if (direction == SwipeToDismissBoxValue.StartToEnd) onOk() else onNiddah()
+            // The row never stays swiped away: an answer takes it off the list, and Niddah waits to be confirmed.
+            scope.launch { state.reset() }
+        },
     ) {
-        if (drag != 0f) {
-            // The label sits where the row has moved away from: the start of the line for OK.
-            Text(
-                if (towardEnd) ok else niddah,
-                color = color(if (towardEnd) p.onMikvah else p.onSighting),
-                style = MaterialTheme.typography.labelLarge,
-                modifier =
-                    Modifier
-                        .align(if (towardEnd) Alignment.CenterStart else Alignment.CenterEnd)
-                        .padding(horizontal = Space.Page),
-            )
-        }
         // The row on the card's own white, sliding over the color of the answer it would give.
         ListRow(
             shortDateText(shailah.at, shailah.place.timeZone),
@@ -355,24 +353,8 @@ private fun ShailahRow(
             onClick = onOpen,
             modifier =
                 Modifier
-                    .absoluteOffset { IntOffset(drag.roundToInt(), 0) }
                     .background(color(p.surface))
-                    .pointerInput(shailah.id, rtl) {
-                        val threshold = Sizes.SwipeToAnswer.toPx()
-                        detectHorizontalDragGestures(
-                            onDragStart = { drag = 0f },
-                            onDragCancel = { drag = 0f },
-                            onDragEnd = {
-                                val end = if (rtl) -drag else drag
-                                drag = 0f
-                                if (end > threshold) {
-                                    onOk()
-                                } else if (end < -threshold) {
-                                    onNiddah()
-                                }
-                            },
-                        ) { _, amount -> drag += amount }
-                    }.semantics {
+                    .semantics {
                         customActions =
                             listOf(
                                 CustomAccessibilityAction(ok) {

@@ -1,6 +1,7 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
+import com.kdroid.gematria.converter.toHebrewNumeral
 import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
 import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
@@ -107,6 +108,7 @@ class KosherZmanim(
             month = HebrewMonth.of(jewishMonth.value),
             day = jewishDayOfMonth,
             isLeapYear = isJewishLeapYear,
+            monthLength = daysInJewishMonth,
         )
 
     private fun JewishCalendar.yomTovOrNull(): YomTov? =
@@ -125,4 +127,18 @@ class KosherZmanim(
         /** Alos hashachar at 16.1 degrees, the common default for 72 minutes in Jerusalem at the equinox. */
         const val DAWN_DEGREES = 16.1
     }
+}
+
+/**
+ * [number] in Hebrew letters, as Hebrew dates are written: 1 is א׳, 15 is ט״ו, 16 is ט״ז, and the year 5787 is
+ * תשפ״ז (the thousands are left out, as usual). With [marks] false the geresh and gershayim are left out: טו.
+ */
+fun hebrewNumeral(
+    number: Int,
+    marks: Boolean = true,
+): String {
+    require(number > 0) { "Hebrew numerals start at 1, was $number" }
+    // The library writes the thousands too (ה׳תשפ״ז). A round thousand keeps them: it has nothing else to write.
+    val short = if (number % 1000 == 0) number else number % 1000
+    return short.toHebrewNumeral(marks)
 }

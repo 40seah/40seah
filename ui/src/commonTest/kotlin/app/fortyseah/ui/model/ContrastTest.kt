@@ -1,17 +1,24 @@
 package app.fortyseah.ui.model
 
+import androidx.compose.ui.graphics.luminance
+import app.fortyseah.ui.theme.color
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /** Every text the app draws meets WCAG AA (4.5:1) on its background, in both themes. */
 class ContrastTest {
+    /** WCAG relative luminance of a palette value: Compose's own. */
+    private fun luminance(rgb: Int) = color(rgb).luminance()
+
     private fun assertContrast(
         name: String,
         fg: Int,
         bg: Int,
         min: Double,
     ) {
-        val ratio = Palette.contrast(fg, bg)
+        val (darker, lighter) = listOf(luminance(fg), luminance(bg)).sorted()
+        val ratio = (lighter + 0.05) / (darker + 0.05)
         assertTrue(ratio >= min, "$name: ${(ratio * 100).toInt() / 100.0}:1 is below $min:1")
     }
 
@@ -58,8 +65,8 @@ class ContrastTest {
     @Test
     fun theThreeMainColorsDifferInLightness() {
         listOf(Palette.LIGHT, Palette.DARK).forEach { p ->
-            val l = listOf(p.sighting, p.hefsek, p.mikvah).map { Palette.luminance(it) }
-            assertTrue(l.zipWithNext().all { (a, b) -> kotlin.math.abs(a - b) > 0.02 }, "lightness $l")
+            val l = listOf(p.sighting, p.hefsek, p.mikvah).map(::luminance)
+            assertTrue(l.zipWithNext().all { (a, b) -> abs(a - b) > 0.02 }, "lightness $l")
         }
     }
 }

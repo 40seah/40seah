@@ -41,6 +41,7 @@ import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
+import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LineIconView
@@ -67,9 +68,12 @@ fun App(
     dark: Boolean? = null,
 ) {
     val direction = if (isRtl()) LayoutDirection.Rtl else LayoutDirection.Ltr
+    // The phone's clock setting can change while another app is in front, so it is read again on the way back.
+    val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
     CompositionLocalProvider(
         LocalLayoutDirection provides direction,
         LocalReduceMotion provides model.platform.reduceMotion,
+        LocalUses24HourClock provides uses24HourClock,
     ) {
         FortySeahTheme(dark ?: isSystemInDarkTheme()) { Screens(model, model.platform) }
     }

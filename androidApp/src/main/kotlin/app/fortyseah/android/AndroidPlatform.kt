@@ -6,6 +6,7 @@ import android.app.KeyguardManager
 import android.app.LocaleManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.location.Geocoder
@@ -16,6 +17,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.os.LocaleList
 import android.provider.Settings
+import android.text.format.DateFormat
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResult
@@ -49,6 +51,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.security.MessageDigest
 
 /**
  * Android's part of the shared screens: the accessibility timeout, the phone's position at city accuracy (coarse
@@ -66,7 +69,9 @@ class AndroidPlatform(
     private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
     private val placeList =
-        PlaceListStore(PlaceLists.CURRENT, DirectoryFileStore.forPlaceList(activity), HttpsDownloader())
+        PlaceListStore(PlaceLists.CURRENT, DirectoryFileStore.forPlaceList(activity), HttpsDownloader()) {
+            MessageDigest.getInstance("SHA-256").digest(it)
+        }
 
     private val permission: ActivityResultLauncher<String> =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -112,6 +117,8 @@ class AndroidPlatform(
     override val reduceMotion: Boolean
         get() = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
+    override val uses24HourClock: Boolean get() = activity.phoneUses24HourClock()
+
     override fun requestLocation() {
         if (hasPermission()) refreshLocation() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
@@ -147,13 +154,10 @@ class AndroidPlatform(
     @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
     override val canChooseLanguage: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun localeManager(): LocaleManager = activity.getSystemService(LocaleManager::class.java)
-
     override val language: String?
         get() {
             if (!canChooseLanguage) return null
-            val locales = localeManager().applicationLocales
+            val locales = activity.localeManager().applicationLocales
             if (locales.isEmpty) return null
             return when (locales[0].language) {
                 "iw", "he" -> "he"
@@ -164,7 +168,7 @@ class AndroidPlatform(
 
     override fun chooseLanguage(tag: String?) {
         if (!canChooseLanguage) return
-        localeManager().applicationLocales =
+        activity.localeManager().applicationLocales =
             if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
     }
 
@@ -352,3 +356,18 @@ class AndroidPlatform(
         var names: LocationService? = null
     }
 }
+
+/**
+ * Whether the phone itself shows the 24 hour clock. Where the user has not picked a clock, Android answers by the
+ * language in use, and a language picked for this app alone must not decide it: Android has Yiddish on the 24 hour
+ * clock, whatever the phone shows. So the phone's own languages are asked.
+ */
+fun Context.phoneUses24HourClock(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return DateFormat.is24HourFormat(this)
+    val phone = Configuration(resources.configuration)
+    phone.setLocales(localeManager().systemLocales)
+    return DateFormat.is24HourFormat(createConfigurationContext(phone))
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun Context.localeManager(): LocaleManager = getSystemService(LocaleManager::class.java)

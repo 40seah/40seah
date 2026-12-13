@@ -1,6 +1,5 @@
 package app.fortyseah.ui.theme
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
@@ -49,9 +48,6 @@ object Corner {
     val Sheet = 20.dp
 }
 
-/** A shape with fully rounded ends: chips, and buttons of one line. */
-val PillShape = RoundedCornerShape(percent = 50)
-
 /** Fixed sizes of the shared pieces. */
 object Sizes {
     /** The least height or width anything tappable has. */
@@ -93,9 +89,6 @@ object Sizes {
 
     /** How far a sideways swipe goes before it moves to the next or previous day or item. */
     val SwipeToMove = 72.dp
-
-    /** How far a row is dragged sideways before letting go answers it. */
-    val SwipeToAnswer = 96.dp
 
     /** The tile an icon sits on at the start of a row. */
     val IconTile = 36.dp

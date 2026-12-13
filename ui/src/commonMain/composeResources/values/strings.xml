@@ -112,8 +112,7 @@
     <string name="entry_note">Note</string>
     <string name="entry_note_add">Add</string>
 
-    <!-- Dates and times. clock_24h and hebrew_numerals are switches read by the code, not shown. -->
-    <string name="clock_24h">false</string>
+    <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">false</string>
     <string name="am">AM</string>
     <string name="pm">PM</string>

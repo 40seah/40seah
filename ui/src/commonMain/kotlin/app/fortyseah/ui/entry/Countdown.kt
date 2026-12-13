@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +29,6 @@ import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_paused
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.PillShape
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
@@ -100,7 +100,7 @@ internal fun CountdownArea(
             Modifier
                 .fillMaxWidth()
                 .height(Sizes.Button)
-                .clip(PillShape)
+                .clip(CircleShape)
                 .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
                 .clickable(enabled = enabled, role = Role.Button, onClick = actions::submit),
             contentAlignment = Alignment.Center,

@@ -1,15 +1,18 @@
 package app.fortyseah.data
 
 import app.fortyseah.data.db.Settings
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.SettingsCodec
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Where a setting may go. */
@@ -37,7 +40,7 @@ class SettingsRepository internal constructor(
         queries
             .byKey(key)
             .executeAsOneOrNull()
-            ?.takeIf { it.deleted == 0L }
+            ?.takeUnless { it.deleted }
             ?.let { recordJson.parseToJsonElement(it.value_) }
 
     /** Saves [value] for [key]. Writing the value already stored changes nothing and logs nothing. */
@@ -48,7 +51,7 @@ class SettingsRepository internal constructor(
     ) {
         store.write { version, _ ->
             val old = queries.byKey(key).executeAsOneOrNull()
-            if (old != null && old.deleted == 0L && old.scope == scope.key &&
+            if (old != null && !old.deleted && old.scope == scope.key &&
                 recordJson.parseToJsonElement(old.value_) == value
             ) {
                 return@write
@@ -61,7 +64,7 @@ class SettingsRepository internal constructor(
     fun remove(key: String) {
         store.write { version, _ ->
             val old = queries.byKey(key).executeAsOneOrNull() ?: return@write
-            if (old.deleted != 0L) return@write
+            if (old.deleted) return@write
             save(
                 SettingRecord(
                     key,
@@ -99,15 +102,13 @@ class SettingsRepository internal constructor(
         queries
             .everything()
             .executeAsList()
-            .filter { it.deleted == 0L && it.key.startsWith(KAVUA_PREFIX) }
+            .filter { !it.deleted && it.key.startsWith(KAVUA_PREFIX) }
             .mapNotNull { row ->
-                val value = recordJson.parseToJsonElement(row.value_) as? JsonObject ?: return@mapNotNull null
-                val choice = value[CHOICE]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-                KavuaDecision(
-                    row.key.removePrefix(KAVUA_PREFIX),
-                    KavuaChoice.entries.firstOrNull { it.name.lowercase() == choice } ?: return@mapNotNull null,
-                    value[CANCELS_ONAH_BEINONIS]?.jsonPrimitive?.booleanOrNull,
-                )
+                recordJson.parseToJsonElement(row.value_).readAs<StoredKavuaDecision, KavuaDecision> { stored ->
+                    KavuaChoice.entries.firstOrNull { it.name.lowercase() == stored.choice }?.let {
+                        KavuaDecision(row.key.removePrefix(KAVUA_PREFIX), it, stored.cancelsOnahBeinonis)
+                    }
+                }
             }
 
     /** Saves the user's answer to a pattern; null clears it, so the pattern is offered again. */
@@ -116,12 +117,21 @@ class SettingsRepository internal constructor(
         decision: KavuaDecision?,
     ) {
         if (decision == null) return remove(KAVUA_PREFIX + key)
-        val value =
-            buildMap {
-                put(CHOICE, JsonPrimitive(decision.choice.name.lowercase()))
-                decision.cancelsOnahBeinonis?.let { put(CANCELS_ONAH_BEINONIS, JsonPrimitive(it)) }
-            }
-        put(KAVUA_PREFIX + key, JsonObject(value), SettingScope.SHARED)
+        val stored = StoredKavuaDecision(decision.choice.name.lowercase(), decision.cancelsOnahBeinonis)
+        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored), SettingScope.SHARED)
+    }
+
+    /** The place stored under [key]; null when there is none or it is not a place this version can read. */
+    fun place(key: String): Place? =
+        get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.elevation, it.label) }
+
+    /** Saves [place] under [key]. */
+    fun putPlace(
+        key: String,
+        place: Place,
+    ) {
+        val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.elevationMeters, place.label)
+        put(key, recordJson.encodeToJsonElement(stored))
     }
 
     private fun save(record: SettingRecord) {
@@ -147,7 +157,7 @@ class SettingsRepository internal constructor(
                 scope = r.scope,
                 hlc = r.hlc,
                 device_id = r.deviceId,
-                deleted = if (r.deleted) 1L else 0L,
+                deleted = r.deleted,
             ),
         )
     }
@@ -170,15 +180,13 @@ class SettingsRepository internal constructor(
                     it.scope,
                     it.hlc,
                     it.device_id,
-                    it.deleted != 0L,
+                    it.deleted,
                 )
             }
 
     companion object {
         /** Each kavua decision is stored under this prefix and the pattern's key. */
         const val KAVUA_PREFIX = "kavua."
-        private const val CHOICE = "choice"
-        private const val CANCELS_ONAH_BEINONIS = "cancels-onah-beinonis"
 
         /** Halachic rule keys and kavua decisions are shared; every other key stays on the phone. */
         fun scopeOf(key: String): SettingScope {
@@ -187,3 +195,28 @@ class SettingsRepository internal constructor(
         }
     }
 }
+
+/** A kavua decision as its row's value. Null is left out, so the starting value still applies. */
+@Serializable
+private class StoredKavuaDecision(
+    val choice: String,
+    @SerialName("cancels-onah-beinonis") val cancelsOnahBeinonis: Boolean? = null,
+)
+
+/** A place as a setting's value. */
+@Serializable
+private class StoredPlace(
+    val lat: Double,
+    val lng: Double,
+    val tz: String,
+    val elevation: Double = 0.0,
+    val label: String? = null,
+)
+
+/** This value read as a [T] and built into an [R]; null when it is not one this version can read. */
+private inline fun <reified T, R> JsonElement.readAs(build: (T) -> R?): R? =
+    try {
+        build(recordJson.decodeFromJsonElement<T>(this))
+    } catch (_: IllegalArgumentException) {
+        null
+    }

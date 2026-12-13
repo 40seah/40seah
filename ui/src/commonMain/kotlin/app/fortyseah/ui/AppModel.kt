@@ -44,7 +44,6 @@ import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
-import app.fortyseah.ui.model.MonthKey
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.OnahDetail
@@ -85,25 +84,24 @@ import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.theme.LineIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.minus
+import kotlinx.datetime.monthsUntil
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
+import kotlinx.datetime.yearMonth
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.double
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -187,6 +185,9 @@ interface Platform {
 
     /** Whether the user turned animations off on the phone. */
     val reduceMotion: Boolean get() = false
+
+    /** Whether the phone itself shows the time on the 24 hour clock ("16:29"), as its own clock does. */
+    val uses24HourClock: Boolean get() = false
 
     /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
     val canLock: Boolean get() = false
@@ -415,7 +416,7 @@ class AppModel(
             // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
             if (value == current) return
             current = value
-            if (value != null) store.settings.put(LAST_PLACE_KEY, encodePlace(value))
+            if (value != null) store.settings.putPlace(LAST_PLACE_KEY, value)
         }
 
     /** Bumped on every write, so screens that read the store recompose. */
@@ -489,7 +490,7 @@ class AppModel(
         return if (hebrew) {
             hebrewMonthsBetween(basis.today, date, basis.clock::hebrewDate)
         } else {
-            MonthKey.of(date).index - MonthKey.of(basis.today).index
+            basis.today.yearMonth.monthsUntil(date.yearMonth)
         }
     }
 
@@ -498,7 +499,7 @@ class AppModel(
         private set
 
     init {
-        current = store.settings[LAST_PLACE_KEY]?.let { decodePlace(it) }
+        current = store.settings.place(LAST_PLACE_KEY)
         locked = appLock()
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
@@ -666,10 +667,10 @@ class AppModel(
     }
 
     /** The home location, used when the phone's location is not known. */
-    fun homePlace(): Place? = store.settings[HOME_KEY]?.let { decodePlace(it) }
+    fun homePlace(): Place? = store.settings.place(HOME_KEY)
 
     fun setHomePlace(place: Place?) {
-        if (place == null) store.settings.remove(HOME_KEY) else store.settings.put(HOME_KEY, encodePlace(place))
+        if (place == null) store.settings.remove(HOME_KEY) else store.settings.putPlace(HOME_KEY, place)
         revision++
     }
 
@@ -857,7 +858,7 @@ class AppModel(
 
     /** The month grid for [month], or null with no place to work out times for. */
     fun month(
-        month: MonthKey,
+        month: YearMonth,
         now: Instant = clock.now(),
     ): MonthGrid? = grid(month.days, hebrew = false, now)
 
@@ -952,8 +953,14 @@ class AppModel(
             }
 
         private fun runAround(range: ClosedRange<LocalDate>): Run {
-            val from = MonthKey.of(range.start).plus(-WINDOW_MONTHS).firstDay
-            val to = MonthKey.of(range.endInclusive).plus(WINDOW_MONTHS).lastDay
+            val from =
+                range.start.yearMonth
+                    .minus(WINDOW_MONTHS, DateTimeUnit.MONTH)
+                    .firstDay
+            val to =
+                range.endInclusive.yearMonth
+                    .plus(WINDOW_MONTHS, DateTimeUnit.MONTH)
+                    .lastDay
             return Run(
                 from..to,
                 Engine.computeTimeline(entries, settings, place, from, to, clock),
@@ -1521,31 +1528,6 @@ class AppModel(
 
         /** How long the app may be away before it locks again: a short grace period. */
         val LOCK_GRACE: Duration = 60.seconds
-
-        fun encodePlace(place: Place): JsonObject =
-            buildJsonObject {
-                put("lat", place.latitude)
-                put("lng", place.longitude)
-                put("tz", place.tzId)
-                put("elevation", place.elevationMeters)
-                place.label?.let { put("label", it) }
-            }
-
-        fun decodePlace(json: JsonElement): Place? =
-            try {
-                val o = json.jsonObject
-                Place(
-                    o.getValue("lat").jsonPrimitive.double,
-                    o.getValue("lng").jsonPrimitive.double,
-                    o.getValue("tz").jsonPrimitive.content,
-                    o["elevation"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
-                    o["label"]?.jsonPrimitive?.contentOrNull,
-                )
-            } catch (_: IllegalArgumentException) {
-                null
-            } catch (_: NoSuchElementException) {
-                null
-            }
 
         /** Far enough back to find the latest onah, which is at most about a month and a half before today. */
         const val LOOK_BACK_DAYS = 45

@@ -66,10 +66,7 @@ class OnahRulesTest {
 
     @Test
     fun aMissingThirtiethCanMoveToThe29thOrBoth() {
-        val clock = HalachicClock()
-        // A 30th followed by a month of 29 days.
-        var d = LocalDate(2027, 1, 1)
-        while (!(clock.hebrewDate(d).day == 30 && clock.hebrewDate(d.plusDays(30)).day == 1)) d = d.plusDays(1)
+        val d = thirtiethBeforeAShortMonth(LocalDate(2027, 1, 1))
         val h = History().apply { sighting("${d}T10:00") }
 
         fun hachodesh(rule: MissingMonthDay) =

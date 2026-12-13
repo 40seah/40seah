@@ -3,7 +3,7 @@ package app.fortyseah.android
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -24,18 +24,12 @@ class MainActivity : ComponentActivity() {
         platform = AndroidPlatform(this, { model.currentPlace }) { model.currentPlace = it }
         model.platform = platform
 
-        // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
-        // button), a setting card, another city on the Zmanim tab, or a first-run step.
-        val back =
-            object : OnBackPressedCallback(false) {
-                override fun handleOnBackPressed() = model.back()
-            }
-        onBackPressedDispatcher.addCallback(this, back)
         secure(model.appLock())
 
         setContent {
-            val overlay = model.hasOverlay
-            LaunchedEffect(overlay) { back.isEnabled = overlay }
+            // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
+            // button), a setting card, another city on the Zmanim tab, or a first-run step.
+            BackHandler(model.hasOverlay, model::back)
             val lockOn = remember(model.revision) { model.appLock() }
             LaunchedEffect(lockOn) { secure(lockOn) }
             App(model)

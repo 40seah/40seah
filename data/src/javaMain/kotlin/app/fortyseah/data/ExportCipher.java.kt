@@ -5,16 +5,17 @@ import java.security.SecureRandom
 import java.text.Normalizer
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
-import javax.crypto.Mac
+import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 actual fun exportCipher(): ExportCipher? = JcaExportCipher
 
 /**
- * [ExportCipher] on the JVM's own crypto (on Android, the platform's). PBKDF2 is written out over HMAC-SHA256
- * rather than through PBEKeySpec, whose character encoding differs between providers: the passphrase is always the
- * UTF-8 bytes of its NFC form, so a file made on one phone opens on any other.
+ * [ExportCipher] on the JVM's own crypto (on Android, the platform's). The key comes from the provider's own
+ * `PBKDF2WithHmacSHA256`, which reads the passphrase as UTF-8 on the JVM and on every Android the app runs on
+ * (ADR 0025). The passphrase goes in as its NFC form, so a file made on one phone opens on any other.
  */
 internal object JcaExportCipher : ExportCipher {
     private val random = SecureRandom()
@@ -27,35 +28,20 @@ internal object JcaExportCipher : ExportCipher {
         iterations: Int,
         size: Int,
     ): ByteArray {
-        val password = Normalizer.normalize(passphrase, Normalizer.Form.NFC).encodeToByteArray()
-        val mac = Mac.getInstance("HmacSHA256")
-        // HMAC pads its key with zeros, so one zero byte is the same key as none (which SecretKeySpec refuses).
-        mac.init(SecretKeySpec(if (password.isEmpty()) ByteArray(1) else password, "HmacSHA256"))
-        password.fill(0)
-        val out = ByteArray(size)
-        var block = 1
-        var at = 0
-        while (at < size) {
-            mac.update(salt)
-            mac.update(
-                byteArrayOf(
-                    (block ushr 24).toByte(),
-                    (block ushr 16).toByte(),
-                    (block ushr 8).toByte(),
-                    block.toByte(),
-                ),
-            )
-            var u = mac.doFinal()
-            val t = u.copyOf()
-            repeat(iterations - 1) {
-                u = mac.doFinal(u)
-                for (i in t.indices) t[i] = (t[i].toInt() xor u[i].toInt()).toByte()
-            }
-            t.copyInto(out, at, 0, minOf(t.size, size - at))
-            at += t.size
-            block++
+        require(passphrase.isNotEmpty()) { "Android's PBKDF2 refuses an empty passphrase" }
+        // Half of a surrogate pair is where providers differ (Android's throws). Encoding and decoding first turns
+        // one into the '?' this app has always derived the key from.
+        val bytes = Normalizer.normalize(passphrase, Normalizer.Form.NFC).encodeToByteArray()
+        val chars = bytes.decodeToString().toCharArray()
+        bytes.fill(0)
+        // The spec keeps its own copy, which clearPassword wipes.
+        val spec = PBEKeySpec(chars, salt, iterations, size * Byte.SIZE_BITS)
+        chars.fill(Char(0))
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
         }
-        return out
     }
 
     override fun seal(

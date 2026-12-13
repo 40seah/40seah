@@ -1,6 +1,6 @@
 # 0016. Backup, encrypted export and app lock
 
-- Status: Accepted
+- Status: Accepted (parts changed by ADR 0025)
 - Date: 2026-12-12
 
 ## Context
