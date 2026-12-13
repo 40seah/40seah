@@ -92,7 +92,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
-        themed("settings-rules-vestos-$suffix", rtl) {
+        themed("settings-rule-group-$suffix", rtl) {
             SettingCard(Card(CardKind.RULE_GROUP, group = RuleGroup.ONAH_BEINONIS), model, platform)
         }
         themed("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }

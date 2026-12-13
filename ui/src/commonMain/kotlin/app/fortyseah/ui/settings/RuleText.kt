@@ -1,6 +1,7 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.res.Res
@@ -23,8 +24,15 @@ private fun textNamed(name: String): StringResource =
 /** The title of a rule's card. */
 fun ruleTitle(key: String): StringResource = textNamed("rule_$key")
 
+/** The title of one topic of the Custom card: `group_<topic>`. */
+fun groupTitle(group: RuleGroup): StringResource = textNamed("group_${group.name.lowercase()}")
+
 /** The label of one option of a choice rule. */
 fun optionLabel(option: String): StringResource = textNamed("option_$option")
+
+/** "On" or "Off", as a switch's value under its row. */
+@Composable
+fun onOff(on: Boolean): String = stringResource(if (on) Res.string.value_on else Res.string.value_off)
 
 /** A rule's value as the Custom card lists it: "On", "72 minutes", "Sunset". */
 @Composable
@@ -34,7 +42,7 @@ fun ruleValueText(
 ): String =
     when (kind) {
         RuleKind.Toggle -> {
-            stringResource(if (value == "true") Res.string.value_on else Res.string.value_off)
+            onOff(value == "true")
         }
 
         is RuleKind.Number -> {

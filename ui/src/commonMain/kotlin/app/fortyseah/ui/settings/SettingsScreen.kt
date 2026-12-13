@@ -48,14 +48,6 @@ import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.custom_locked
-import app.fortyseah.ui.res.group_haflagah
-import app.fortyseah.ui.res.group_kavua
-import app.fortyseah.ui.res.group_onah_beinonis
-import app.fortyseah.ui.res.group_or_zarua
-import app.fortyseah.ui.res.group_other_vestos
-import app.fortyseah.ui.res.group_separation
-import app.fortyseah.ui.res.group_times
-import app.fortyseah.ui.res.group_yom_hachodesh
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
 import app.fortyseah.ui.res.home_remove
@@ -113,14 +105,11 @@ import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
-import app.fortyseah.ui.res.value_off
-import app.fortyseah.ui.res.value_on
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -217,9 +206,6 @@ fun SettingsScreen(
         Spacer(Modifier.height(24.dp))
     }
 }
-
-@Composable
-private fun onOff(on: Boolean): String = stringResource(if (on) Res.string.value_on else Res.string.value_off)
 
 /** The card on top, drawn over the tabs. */
 @Composable
@@ -398,18 +384,6 @@ private fun RuleGroupCard(
     }
     Spacer(Modifier.height(24.dp))
 }
-
-private fun groupTitle(group: RuleGroup): StringResource =
-    when (group) {
-        RuleGroup.TIMES -> Res.string.group_times
-        RuleGroup.SEPARATION -> Res.string.group_separation
-        RuleGroup.ONAH_BEINONIS -> Res.string.group_onah_beinonis
-        RuleGroup.HAFLAGAH -> Res.string.group_haflagah
-        RuleGroup.YOM_HACHODESH -> Res.string.group_yom_hachodesh
-        RuleGroup.OR_ZARUA -> Res.string.group_or_zarua
-        RuleGroup.KAVUA -> Res.string.group_kavua
-        RuleGroup.OTHER_VESTOS -> Res.string.group_other_vestos
-    }
 
 /** One rule's card. Each change is saved at once; a refused value leaves the rule as it was and says why. */
 @Composable

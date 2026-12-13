@@ -69,8 +69,9 @@ class Rule internal constructor(
  * ignored; with Custom every stored value applies and a missing key keeps the Standard Ashkenazi value.
  *
  * To add a rule: add its field (with its default) to the rules class, then one line to [rules] below, in the
- * order the Custom card lists it, built from the section of its topic (its page on the Custom card). Choice options come from the enum's values; number ranges from the rules
- * class's own constants. Then add the `rule_` and `option_` strings in English, Hebrew and Yiddish.
+ * order the Custom card lists it, built from the section of its topic (its page on the Custom card). Choice
+ * options come from the enum's values; number ranges from the rules class's own constants. Then add the `rule_`
+ * and `option_` strings in English, Hebrew and Yiddish. A new topic needs a `group_` string.
  */
 object SettingsCodec {
     const val PRESET = "preset"
