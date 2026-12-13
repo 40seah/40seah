@@ -85,6 +85,27 @@ class EntryRepository internal constructor(
             old.copy(payload = StoredEntry.payloadWith(old.payload, StoredEntry.OUTCOME, key))
         }
 
+    /**
+     * Whether a sighting counts for vestos and for finding a veses kavua, as a rav may rule (for example, a
+     * sighting from a medical cause). Both count unless set otherwise; only "does not count" is stored.
+     */
+    fun setCounts(
+        id: String,
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ): StoredEntry =
+        change(id) { old ->
+            val vestos =
+                StoredEntry.payloadWith(
+                    old.payload,
+                    StoredEntry.IGNORE_VESTOS,
+                    "true".takeUnless { forVestos },
+                )
+            old.copy(
+                payload = StoredEntry.payloadWith(vestos, StoredEntry.IGNORE_KAVUA, "true".takeUnless { forKavua }),
+            )
+        }
+
     /** Moves an entry to Recently deleted. */
     fun delete(id: String): StoredEntry = change(id) { it.copy(deleted = true) }
 

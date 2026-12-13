@@ -150,4 +150,16 @@ class EntryRepositoryTest {
         assertEquals(direct, fromStore)
         assertNotEquals(Engine.status(emptyList(), settings, brooklyn, now), fromStore)
     }
+
+    @Test
+    fun aSightingCanBeMarkedAsNotCountingForVestosOrKavua() {
+        val e = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        assertTrue(e.toEngineEntry().countsForVestos && e.toEngineEntry().countsForKavua)
+        entries.setCounts(e.id, forVestos = false, forKavua = true)
+        val off = entries.forEngine().single()
+        assertEquals(false, off.countsForVestos)
+        assertEquals(true, off.countsForKavua)
+        entries.setCounts(e.id, forVestos = true, forKavua = true)
+        assertTrue(entries.get(e.id)!!.payload.isEmpty(), "only \"does not count\" is stored")
+    }
 }

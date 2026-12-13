@@ -20,3 +20,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Never call the seven days "clean". Nothing visible on a locked phone may say what the app is for.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
+
+## Halachic rules
+
+- Every halachic rule is a setting with a default. Do not change a Standard Ashkenazi default without saying so in
+  the pull request; `SettingsTest.theStandardDefaultsAreUnchangedByThisRelease` fails if you do.
+- A rule change needs a source and test cases. Fixtures are synthetic and say so; never commit a real history.
+- Other apps (for example Luach) may be read for behaviour, but their code is never copied: every contribution must
+  be ours to license under the contributor agreement.

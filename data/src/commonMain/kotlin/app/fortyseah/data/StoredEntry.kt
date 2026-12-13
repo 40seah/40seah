@@ -50,9 +50,26 @@ data class StoredEntry(
                 ShailahOutcome.entries.first { it.key == key }
             }
 
+    /** False for a sighting a rav said sets no vestos. Stored only when false. */
+    val countsForVestos: Boolean get() = !flag(IGNORE_VESTOS)
+
+    /** False for a sighting left out when looking for a veses kavua. Stored only when false. */
+    val countsForKavua: Boolean get() = !flag(IGNORE_KAVUA)
+
+    private fun flag(key: String): Boolean = payload[key]?.jsonPrimitive?.contentOrNull == "true"
+
     /** The entry as the engine sees it. */
     fun toEngineEntry(): Entry =
-        Entry(id = id, type = type, at = at, place = place, deleted = deleted, outcome = shailahOutcome)
+        Entry(
+            id = id,
+            type = type,
+            at = at,
+            place = place,
+            deleted = deleted,
+            outcome = shailahOutcome,
+            countsForVestos = countsForVestos,
+            countsForKavua = countsForKavua,
+        )
 
     internal fun toRecord(): EntryRecord =
         EntryRecord(
@@ -76,6 +93,8 @@ data class StoredEntry(
     companion object {
         internal const val NOTE = "note"
         internal const val OUTCOME = "outcome"
+        internal const val IGNORE_VESTOS = "ignore-vestos"
+        internal const val IGNORE_KAVUA = "ignore-kavua"
 
         internal fun fromRecord(r: EntryRecord): StoredEntry =
             StoredEntry(

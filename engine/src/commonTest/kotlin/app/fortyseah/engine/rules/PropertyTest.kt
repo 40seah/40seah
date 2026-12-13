@@ -91,7 +91,7 @@ class PropertyTest {
                 h.timeline(
                     from,
                     to,
-                    Presets.custom().let { it.copy(vestos = it.vestos.copy(onahBeinonisDay31 = false)) },
+                    customVestos { it.copy(onahBeinonisDay31 = false) },
                 )
             assertEquals(on.periods, off.periods)
             val expected =
@@ -109,7 +109,7 @@ class PropertyTest {
         for (seed in 1..seeds) {
             val h = randomHistory(seed)
             val on = h.timeline(from, to)
-            val off = h.timeline(from, to, Presets.custom().let { it.copy(vestos = it.vestos.copy(orZarua = false)) })
+            val off = h.timeline(from, to, customVestos { it.copy(orZarua = false) })
             val expected =
                 on.onahs.mapNotNull { onah ->
                     onah

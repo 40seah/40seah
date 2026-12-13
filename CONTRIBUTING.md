@@ -76,7 +76,9 @@ Helpers to reach for first:
 | A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
 | Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock` | `engine/.../time/HalachicClock.kt` |
 | Start of a civil day | `atStartOfDayIn` from kotlinx-datetime | |
-| Engine tests: places and histories | `TestPlaces`, `History` | `engine/src/commonTest` |
+| A new halachic rule: its stored key, Custom card, editor and order | one field with its default in the rules class, plus one line in `SettingsCodec.rules`; then `rule_<key>` and `option_<value>` strings in all three languages | `engine/.../rules/SettingsCodec.kt` |
+| A rule's title and option labels on screen | `ruleTitle`, `optionLabel`, `ruleValueText` | `ui/.../settings/RuleText.kt` |
+| Engine tests: places and histories | `TestPlaces`, `History` (`sighting`, `sightings`, `hefsek`, `mikvah`, `cycle`, `decide`), `customVestos`, `customSeparation`, `customTime`, `monthsLater`, `hebrewDay`, `Reason.code()` | `engine/src/commonTest`, `.../rules/History.kt` |
 | Storage tests: an empty database and a clock moved by hand | `freshStore`, `TestClock` | `data/src/commonTest/.../Fixtures.kt` |
 | Speed tests | `fastestCpuTime`, `scaledBudget` | `engine/src/jvmTest/.../CpuTime.kt` |
 

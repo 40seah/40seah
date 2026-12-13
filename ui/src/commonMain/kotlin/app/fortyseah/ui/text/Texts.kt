@@ -3,6 +3,8 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.intl.Locale
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.KavuaKind
+import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
@@ -17,6 +19,14 @@ import app.fortyseah.ui.res.date_short
 import app.fortyseah.ui.res.hebrew_date
 import app.fortyseah.ui.res.hebrew_months
 import app.fortyseah.ui.res.hebrew_numerals
+import app.fortyseah.ui.res.kavua_dilug_hachodesh
+import app.fortyseah.ui.res.kavua_dilug_haflagah
+import app.fortyseah.ui.res.kavua_hachodesh
+import app.fortyseah.ui.res.kavua_haflagah
+import app.fortyseah.ui.res.kavua_haflagah_onahs
+import app.fortyseah.ui.res.kavua_line
+import app.fortyseah.ui.res.kavua_sirug
+import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.months_short
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
@@ -27,12 +37,14 @@ import app.fortyseah.ui.res.reason_or_zarua
 import app.fortyseah.ui.res.reason_veses_kavua
 import app.fortyseah.ui.res.reason_yom_hachodesh
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_bedikah_needed
 import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_earliest_hefsek
 import app.fortyseah.ui.res.status_hefsek_by
 import app.fortyseah.ui.res.status_hefsek_today
+import app.fortyseah.ui.res.status_kavua_suggested
 import app.fortyseah.ui.res.status_mikvah_night
 import app.fortyseah.ui.res.status_mikvah_tonight
 import app.fortyseah.ui.res.status_next_onah_in
@@ -237,4 +249,58 @@ fun statusText(
         StatusLine.PredictionsPaused -> {
             stringResource(Res.string.status_predictions_paused)
         }
+
+        StatusLine.BedikahNeeded -> {
+            stringResource(Res.string.status_bedikah_needed)
+        }
+
+        StatusLine.KavuaSuggested -> {
+            stringResource(Res.string.status_kavua_suggested)
+        }
     }
+
+/** A kavua pattern in words: its onah and what repeats, such as "Day onah · every 28 days". */
+@Composable
+fun kavuaText(pattern: KavuaPattern): String {
+    val step = if (pattern.step > 0) "+${pattern.step}" else "${pattern.step}"
+    val what =
+        when (pattern.kind) {
+            KavuaKind.HAFLAGAH -> {
+                stringResource(
+                    if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
+                    pattern.value.toString(),
+                )
+            }
+
+            KavuaKind.YOM_HACHODESH -> {
+                stringResource(Res.string.kavua_hachodesh, pattern.value.toString())
+            }
+
+            KavuaKind.DAY_OF_WEEK -> {
+                stringResource(Res.string.kavua_weekday, pattern.value.toString())
+            }
+
+            KavuaKind.SIRUG -> {
+                stringResource(Res.string.kavua_sirug, pattern.value.toString())
+            }
+
+            KavuaKind.DILUG_HAFLAGAH -> {
+                stringResource(Res.string.kavua_dilug_haflagah, pattern.value.toString(), step)
+            }
+
+            KavuaKind.DILUG_YOM_HACHODESH -> {
+                stringResource(Res.string.kavua_dilug_hachodesh, pattern.value.toString(), step)
+            }
+        }
+    val onah =
+        stringResource(
+            if (pattern.onah ==
+                Onah.NIGHT
+            ) {
+                Res.string.status_night_onah
+            } else {
+                Res.string.status_day_onah
+            },
+        )
+    return stringResource(Res.string.kavua_line, onah, what)
+}
