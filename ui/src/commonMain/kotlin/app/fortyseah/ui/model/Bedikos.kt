@@ -1,0 +1,93 @@
+package app.fortyseah.ui.model
+
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.rules.Cycle
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.isBedikah
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+
+/** Where one bedikah stands: still to do, checked off, or held by a shailah about it until the rav answers. */
+enum class TickState {
+    OPEN,
+    DONE,
+    QUESTION,
+}
+
+/**
+ * One bedikah on Today, the week sheet or the day card (spec, "Check-off screens"): its [slot], where it stands, and
+ * the entry behind it, if any. These are a personal record and never change a calculation, except the one after an
+ * onah that needs it.
+ */
+data class BedikahTick(
+    val slot: BedikahSlot,
+    val state: TickState,
+    val entry: StoredEntry? = null,
+)
+
+/** One day of the seven days on the week sheet: its [number], 1 to 7, and its bedikos. */
+data class BedikahDay(
+    val date: LocalDate,
+    val number: Int,
+    val ticks: List<BedikahTick>,
+    val isToday: Boolean,
+)
+
+/** The day's bedikos in the seven days, numbered from 1; none with zero a day. */
+fun daySlots(perDay: Int): List<BedikahSlot.OfDay> = (1..perDay).map { BedikahSlot.OfDay(it) }
+
+/**
+ * The number of the day's bedikah that goes before sunset, the last, or null with fewer than two a day. With two
+ * a day it is the afternoon one.
+ */
+fun sunsetSlot(perDay: Int): Int? = perDay.takeIf { it >= 2 }
+
+/** The cycle among [cycles] whose seven days hold [date], unless a sighting ended them before it. */
+fun sevenDaysOn(
+    date: LocalDate,
+    cycles: List<Cycle>,
+    tz: TimeZone,
+): Cycle? =
+    cycles
+        .filterIndexed { i, c ->
+            date in c.sevenDays && cycles.getOrNull(i + 1)?.let { it.start.toLocalDateTime(tz).date > date } != false
+        }.firstOrNull()
+
+/**
+ * Where each of [slots] stands from [entries], which are already narrowed to the day (or, after an onah, to the
+ * time since it began). A bedikah checks its slot off; a shailah about a bedikah holds it as a question until
+ * answered, and OK then checks it off. A Niddah answer counted as a sighting, so its slot stays open.
+ */
+fun bedikahTicks(
+    slots: List<BedikahSlot>,
+    entries: List<StoredEntry>,
+): List<BedikahTick> =
+    slots.map { slot ->
+        val mine = entries.filter { it.bedikahSlot == slot }
+        mine.firstOrNull { it.checksOff }?.let { BedikahTick(slot, TickState.DONE, it) }
+            ?: mine.firstOrNull { it.asksAboutBedikah(ShailahOutcome.PENDING) }?.let {
+                BedikahTick(slot, TickState.QUESTION, it)
+            }
+            ?: BedikahTick(slot, TickState.OPEN)
+    }
+
+/** The day's bedikos that are checked off or asked about, with their civil dates: they need no reminder. */
+fun handledBedikos(entries: List<StoredEntry>): Set<Pair<LocalDate, BedikahSlot>> =
+    entries
+        .filter { it.checksOff || it.asksAboutBedikah(ShailahOutcome.PENDING) }
+        .mapNotNull { e -> e.bedikahSlot?.let { e.date to it } }
+        .toSet()
+
+/** The entries saved on the civil [date], in each entry's own time zone. */
+fun List<StoredEntry>.on(date: LocalDate): List<StoredEntry> = filter { it.date == date }
+
+/** A bedikah, or a shailah about one that was answered OK, as the engine counts it. */
+private val StoredEntry.checksOff: Boolean
+    get() = toEngineEntry().isBedikah
+
+private fun StoredEntry.asksAboutBedikah(outcome: ShailahOutcome): Boolean =
+    type == EntryType.SHAILAH && shailahKind == ShailahKind.BEDIKAH && shailahOutcome == outcome

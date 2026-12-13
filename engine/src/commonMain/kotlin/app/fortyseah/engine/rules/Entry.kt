@@ -55,4 +55,15 @@ data class Entry(
     val countsForVestos: Boolean = true,
     /** False for a sighting that sets its own vestos but is left out when looking for a veses kavua. */
     val countsForKavua: Boolean = true,
+    /** Only read for [EntryType.SHAILAH]: it is about a bedikah, so answered OK it counts as that bedikah. */
+    val aboutBedikah: Boolean = false,
 )
+
+/** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */
+val Entry.isBedikah: Boolean
+    get() =
+        when {
+            deleted -> false
+            type == EntryType.BEDIKAH -> true
+            else -> type == EntryType.SHAILAH && aboutBedikah && outcome == ShailahOutcome.CONTINUE
+        }

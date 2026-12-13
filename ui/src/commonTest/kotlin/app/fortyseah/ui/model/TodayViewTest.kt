@@ -134,6 +134,35 @@ class TodayViewTest {
     }
 
     @Test
+    fun aShailahAskedWhilePermittedIsNeutral() {
+        val entries =
+            listOf(
+                entry(EntryType.SIGHTING, sightingAt),
+                entry(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z")),
+                entry(EntryType.MIKVAH, Instant.parse("2026-12-11T01:00:00Z")),
+                entry(EntryType.SHAILAH, Instant.parse("2026-12-15T15:00:00Z")),
+            )
+        val v = view(entries, Instant.parse("2026-12-15T16:00:00Z"))
+        assertEquals(Action.SHAILAH, v.action)
+        assertEquals(Ring.Solid(Tone.PENDING), v.ring)
+        assertEquals(StatusLine.ShailahPending, v.lines.last())
+    }
+
+    @Test
+    fun theWeekdayBeforeAMikvahNightOnShabbosSaysToPrepare() {
+        // A hefsek on Friday Dec 4 puts mikvah night on Friday night Dec 11: she prepares on Friday, before Shabbos.
+        val entries =
+            listOf(
+                entry(EntryType.SIGHTING, sightingAt),
+                entry(EntryType.HEFSEK, Instant.parse("2026-12-04T19:00:00Z")),
+            )
+        val friday = view(entries, Instant.parse("2026-12-11T15:00:00Z"))
+        assertEquals(StatusLine.PrepareMikvah(yomTov = false), friday.lines.last())
+        val thursday = view(entries, Instant.parse("2026-12-10T16:00:00Z"))
+        assertTrue(thursday.lines.none { it is StatusLine.PrepareMikvah })
+    }
+
+    @Test
     fun pregnancyPausesPredictions() {
         val v = view(listOf(entry(EntryType.PREGNANCY, sightingAt)), sightingAt + 1.hours)
         assertEquals(Ring.Countdown(1f), v.ring)

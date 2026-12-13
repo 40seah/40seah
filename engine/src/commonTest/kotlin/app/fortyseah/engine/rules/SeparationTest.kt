@@ -212,12 +212,13 @@ class SeparationTest {
     }
 
     @Test
-    fun mikvahNightOnYomKippurIsFlagged() {
+    fun mikvahNightOnYomKippurCanBeFlaggedInstead() {
         // Yom Kippur 5788 begins the evening of Sunday 10 October 2027. Day 7 must be that Sunday: hefsek on 3 Oct.
         val h = History()
         h.sighting("2027-09-29T10:00")
         h.hefsek("2027-10-03T15:00")
-        val t = h.timeline("2027-09-25", "2027-10-15")
+        val flag = customSeparation { it.copy(mikvahNightOnFast = MikvahNightOnFast.FLAG) }
+        val t = h.timeline("2027-09-25", "2027-10-15", flag)
         assertEquals(
             LocalDate(2027, 10, 10),
             t.cycles
@@ -229,7 +230,7 @@ class SeparationTest {
     }
 
     @Test
-    fun mikvahNightOnYomTovIsFlagged() {
+    fun mikvahNightOnYomTovStaysWithADayToPrepare() {
         // First night of Succos 5788: the evening of Friday 15 October 2027.
         val h = History()
         h.sighting("2027-10-04T10:00")
@@ -242,7 +243,35 @@ class SeparationTest {
                 .sevenDays
                 .last(),
         )
-        assertTrue(FlagKind.MIKVAH_NIGHT_YOM_TOV in t.flagKinds())
+        // Tevilah in its time is done on Yom Tov (YD 197:2): no flag, and she prepares on Friday, its eve.
+        assertTrue(t.flagKinds().none { it.name.startsWith("MIKVAH_NIGHT") })
+        assertEquals(MikvahPreparation(LocalDate(2027, 10, 15), yomTov = true), t.cycles.single().preparation)
+    }
+
+    @Test
+    fun mikvahNightOnTheSecondDayOfYomTovIsPreparedForBeforeTheFirst() {
+        // Shavuos 5787 outside Israel: Friday 11 and Shabbos 12 June 2027. Day 7 is the first day, so mikvah night
+        // is the second, and she prepares on Thursday.
+        val h = History()
+        h.sighting("2027-05-31T10:00")
+        h.hefsek("2027-06-04T15:00")
+        val cycle = h.timeline("2027-05-25", "2027-06-20").cycles.single()
+        assertEquals(LocalDate(2027, 6, 11), cycle.sevenDays.last())
+        assertEquals(MikvahPreparation(LocalDate(2027, 6, 10), yomTov = true), cycle.preparation)
+    }
+
+    @Test
+    fun aWeekdayMikvahNightNeedsNoPreparationDay() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        assertNull(
+            h
+                .timeline("2027-01-01", "2027-01-20")
+                .cycles
+                .single()
+                .preparation,
+        )
     }
 
     @Test

@@ -194,6 +194,9 @@ object SettingsCodec {
             sep.number("minimum-days-after-restart", SeparationRules.MINIMUM_DAYS, {
                 it.minimumDaysAfterRestart
             }, { r, v -> r.copy(minimumDaysAfterRestart = v) }),
+            sep.number("minimum-days-after-shailah", SeparationRules.MINIMUM_DAYS, {
+                it.minimumDaysAfterShailah
+            }, { r, v -> r.copy(minimumDaysAfterShailah = v) }),
             sep.choice<HefsekDeadline>(
                 "hefsek-deadline",
                 { it.hefsekDeadline },

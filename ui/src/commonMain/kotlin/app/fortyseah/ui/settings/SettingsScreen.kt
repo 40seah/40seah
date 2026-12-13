@@ -44,6 +44,8 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.bedikos_explain
+import app.fortyseah.ui.res.bedikos_on_today
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
@@ -123,6 +125,7 @@ fun SettingsScreen(
             val hebrew = remember(revision) { model.hebrewCalendar() }
             Opens(CardKind.CALENDAR, calendarName(hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
+            Opens(CardKind.BEDIKOS, onOff(remember(revision) { model.bedikahTicksShown() }))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.CUSTOM))
@@ -265,6 +268,10 @@ fun SettingCard(
 
             CardKind.AUTO_SAVE -> {
                 AutoSaveChoices(model)
+            }
+
+            CardKind.BEDIKOS -> {
+                BedikosChoices(model)
             }
 
             CardKind.KAVUA -> {
@@ -609,6 +616,17 @@ private fun AutoSaveChoices(model: AppModel) {
     val current = remember(model.revision) { model.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
     Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
+}
+
+/** The Bedikos card: whether the day's bedikos show on Today to check off. They are a personal record. */
+@Composable
+private fun BedikosChoices(model: AppModel) {
+    Note(stringResource(Res.string.bedikos_explain))
+    SwitchCard(
+        stringResource(Res.string.bedikos_on_today),
+        remember(model.revision) { model.bedikahTicksShown() },
+        model::setBedikahTicksShown,
+    )
 }
 
 /** The Calendar card: civil or Hebrew months, and whether each square also shows the other calendar's date. */

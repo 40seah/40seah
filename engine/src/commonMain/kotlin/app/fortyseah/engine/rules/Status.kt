@@ -48,8 +48,8 @@ data class Status(
     /** Vestos are paused (pregnancy, birth, miscarriage). */
     val vestosPaused: Boolean,
     /**
-     * With [BedikahOnOnah.REQUIRED]: the latest onah that has ended, needs a bedikah and has none recorded. Until
-     * one is, the status is to ask.
+     * The latest onah that has ended, calls for a bedikah and has none recorded. With [BedikahOnOnah.REQUIRED] (its
+     * [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
     /** Patterns that look like a veses kavua, waiting for the user's answer. */

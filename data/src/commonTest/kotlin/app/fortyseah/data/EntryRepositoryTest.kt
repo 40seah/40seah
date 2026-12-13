@@ -154,6 +154,16 @@ class EntryRepositoryTest {
     }
 
     @Test
+    fun aBedikahKeepsItsSlot() {
+        val b = entries.add(EntryType.BEDIKAH, at("2026-12-14T14:12:00Z"), brooklyn, slot = BedikahSlot.OfDay(1))
+        assertEquals(BedikahSlot.OfDay(1), b.bedikahSlot)
+        assertEquals(BedikahSlot.AfterOnah, entries.edit(b.id, slot = BedikahSlot.AfterOnah).bedikahSlot)
+        // A name from a newer version reads as no slot.
+        assertNull(b.copy(payload = JsonObject(mapOf("slot" to JsonPrimitive("noon")))).bedikahSlot)
+        assertNull(entries.add(EntryType.BEDIKAH, at("2026-12-14T20:00:00Z"), brooklyn).bedikahSlot)
+    }
+
+    @Test
     fun aShailahCanBeSavedWithItsAnswer() {
         val s =
             entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, outcome = ShailahOutcome.NIDDAH)

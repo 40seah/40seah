@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -8,6 +9,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.TickState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.JsonPrimitive
@@ -200,6 +202,71 @@ class AppModelTest {
         model.press(Action.SIGHTING)
         model.submit()
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun bedikosAreCheckedOffFromTodayAndTheWeek() {
+        store.addSampleSeparation()
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        val ticks = assertNotNull(model.today(now)).ticks
+        assertEquals(listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(2)), ticks.map { it.slot })
+        assertTrue(ticks.all { it.state == TickState.OPEN })
+
+        // A tap on today's morning tick checks it off at once, with Undo.
+        model.tapBedikah(ticks.first())
+        val saved = assertNotNull(model.justSaved).entry
+        assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
+        assertEquals(now, saved.at)
+
+        fun todayTicks() = assertNotNull(model.today(now)).ticks
+        assertEquals(TickState.DONE, todayTicks().first().state)
+
+        // A missed afternoon bedikah of the first day, filled in from the week, goes before that day's sunset.
+        val week = model.bedikahDays(now)
+        assertEquals(listOf(1, 2, 3), week.map { it.number })
+        model.tapBedikah(week.first().ticks[1], week.first().date)
+        val missed = assertNotNull(model.justSaved).entry
+        assertTrue(missed.at in Instant.parse("2026-12-04T20:00:00Z")..Instant.parse("2026-12-04T22:00:00Z"))
+        val firstDay = model.bedikahDays(now).first()
+        assertEquals(TickState.DONE, firstDay.ticks[1].state)
+
+        // Once is enough: Done on a reminder for a bedikah already checked off saves nothing.
+        val count = store.entries.active().size
+        model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 6))
+        assertEquals(count, store.entries.active().size)
+
+        // Switched off, Today shows no ticks; the week stays.
+        model.setBedikahTicksShown(false)
+        assertTrue(todayTicks().isEmpty())
+    }
+
+    @Test
+    fun theHefsekDayHasNoTicksAndABedikahFromTheEntryScreenFindsItsPlace() {
+        store.addSampleSeparation()
+        // The afternoon of the hefsek, Dec 3, is not one of the seven days.
+        now = Instant.parse("2026-12-03T21:00:00Z")
+        assertTrue(assertNotNull(model.today(now)).ticks.isEmpty())
+        assertTrue(model.bedikahDays(now).isEmpty())
+
+        // On day 1, a bedikah saved from the entry screen with no slot picked fills the morning.
+        now = Instant.parse("2026-12-04T15:00:00Z")
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.submit()
+        val saved = store.entries.active().single { it.type == EntryType.BEDIKAH }
+        assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
+    }
+
+    @Test
+    fun aShailahAboutABedikahHoldsItsTickUntilAnswered() {
+        store.addSampleSeparation()
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        val shailah =
+            store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.BEDIKAH, slot = BedikahSlot.OfDay(1))
+        val tick = assertNotNull(model.today(now)).ticks.first()
+        assertEquals(TickState.QUESTION, tick.state)
+        store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
+        assertEquals(TickState.DONE, assertNotNull(model.today(now)).ticks.first().state)
     }
 
     /** A sighting and a hefsek, so the seven days are running from Dec 4. */

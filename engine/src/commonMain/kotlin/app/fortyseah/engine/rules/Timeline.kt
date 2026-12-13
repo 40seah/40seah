@@ -145,14 +145,22 @@ data class VesesOnah(
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
     /**
-     * With [BedikahOnOnah.REQUIRED], an onah of onah beinonis or of a veses kavua needs a bedikah, and the status
-     * stays "ask" until one is recorded. False when a period began on or after it, since then it no longer
+     * An onah of onah beinonis or of a veses kavua calls for a bedikah after it, and this says what it does: with
+     * [BedikahOnOnah.REQUIRED] she stays separated until one is recorded; with [BedikahOnOnah.REMINDER_ONLY] it is
+     * only a reminder. Null when none is called for, or a period began on or after it, since then it no longer
      * matters.
      */
-    val bedikahRequired: Boolean = false,
-    /** The first bedikah recorded from the onah's start, if any. */
+    val bedikah: BedikahOnOnah? = null,
+    /** The first bedikah recorded from the onah's start, if one is called for. */
     val bedikahAt: Instant? = null,
-)
+) {
+    /**
+     * Until when the onah keeps her separated: its end, or with a required bedikah the later of its end and the
+     * bedikah. Null while a required bedikah is still awaited.
+     */
+    val heldUntil: Instant?
+        get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
+}
 
 /** One period of separation, from its first sighting to the mikvah. */
 data class Cycle(
@@ -178,6 +186,18 @@ data class Cycle(
     val endedBySighting: Boolean = false,
     /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */
     val pendingShailahIds: List<String> = emptyList(),
+    /** Mikvah night falls on Shabbos or Yom Tov: when to prepare. */
+    val preparation: MikvahPreparation? = null,
+)
+
+/**
+ * Mikvah night falls on Shabbos or Yom Tov, and stays there. She prepares on [date], the last weekday before it,
+ * before candle lighting.
+ */
+data class MikvahPreparation(
+    val date: LocalDate,
+    /** It falls on Yom Tov rather than Shabbos alone. */
+    val yomTov: Boolean,
 )
 
 /** Something the engine does not decide, shown to the user as a question for a rav or a note. */
@@ -203,7 +223,6 @@ enum class FlagKind {
     /** A mikvah with no period before it. It changes nothing. */
     MIKVAH_NOT_EXPECTED,
 
-    MIKVAH_NIGHT_YOM_TOV,
     MIKVAH_NIGHT_YOM_KIPPUR,
     MIKVAH_NIGHT_TISHA_BAV,
 

@@ -46,6 +46,10 @@ enum class LineIcon(
     CLOSE("M6 6l12 12M18 6L6 18"),
     CHECK(circle(12f, 12f, 9f) + "M8 12.5l3 3 5-6"),
 
+    /** A bedikah still to check off, and one held by a shailah. */
+    OPEN(circle(12f, 12f, 9f)),
+    QUESTION(circle(12f, 12f, 9f) + "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v0.01"),
+
     /** The tabs. */
     TODAY(circle(12f, 12f, 8f) + circle(12f, 12f, 2.5f)),
     CLOCK(circle(12f, 12f, 8.5f) + "M12 7v5l3 2"),

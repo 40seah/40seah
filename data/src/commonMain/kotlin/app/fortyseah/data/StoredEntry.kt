@@ -4,6 +4,8 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -25,8 +27,8 @@ enum class AuthorRole(
 }
 
 /**
- * One row of the entries table, typed. [payload] holds type-specific extras without a schema change: today the
- * shailah's answer and an optional note. Keys it does not know are kept as they are.
+ * One row of the entries table, typed. [payload] holds type-specific extras without a schema change: a shailah's
+ * answer, what it is about, a bedikah's slot and an optional note. Keys it does not know are kept as they are.
  */
 data class StoredEntry(
     val id: String,
@@ -40,11 +42,17 @@ data class StoredEntry(
     val payload: JsonObject = JsonObject(emptyMap()),
     val deleted: Boolean = false,
 ) {
+    /** The civil date it happened on, in its own place's time zone. */
+    val date: LocalDate get() = at.toLocalDateTime(place.timeZone).date
+
     /** A note the user typed, if any. */
     val note: String? get() = text(NOTE)
 
     /** What a shailah is about, if the user said. A name this version does not know reads as none. */
     val shailahKind: ShailahKind? get() = text(KIND)?.let { key -> ShailahKind.entries.firstOrNull { it.key == key } }
+
+    /** Which bedikah a check-off, or a shailah about one, is. A name this version does not know reads as none. */
+    val bedikahSlot: BedikahSlot? get() = text(SLOT)?.let { BedikahSlot.of(it) }
 
     /** A note on a shailah's answer, such as which rav answered and what was said. */
     val answerNote: String? get() = text(ANSWER_NOTE)
@@ -79,6 +87,7 @@ data class StoredEntry(
             outcome = shailahOutcome,
             countsForVestos = countsForVestos,
             countsForKavua = countsForKavua,
+            aboutBedikah = shailahKind == ShailahKind.BEDIKAH,
         )
 
     internal fun toRecord(): EntryRecord =
@@ -105,6 +114,7 @@ data class StoredEntry(
         internal const val OUTCOME = "outcome"
         internal const val KIND = "kind"
         internal const val ANSWER_NOTE = "answer-note"
+        internal const val SLOT = "slot"
 
         /** Keys that belong to a shailah alone: they go when an entry stops being one. */
         internal val SHAILAH_KEYS = listOf(OUTCOME, KIND, ANSWER_NOTE)
@@ -147,6 +157,30 @@ enum class ShailahKind {
     ;
 
     val key: String get() = name.lowercase()
+}
+
+/**
+ * Which bedikah a check-off is: one of the day's bedikos in the seven days, counted from 1 (named Morning and
+ * Afternoon when there are two a day), or the one after an onah. Saved with the entry, so a check-off filled in
+ * later lands in its place. Stored names never change meaning once released.
+ */
+sealed interface BedikahSlot {
+    val key: String
+
+    data class OfDay(
+        val number: Int,
+    ) : BedikahSlot {
+        override val key: String get() = number.toString()
+    }
+
+    data object AfterOnah : BedikahSlot {
+        override val key: String = "after-onah"
+    }
+
+    companion object {
+        fun of(key: String): BedikahSlot? =
+            if (key == AfterOnah.key) AfterOnah else key.toIntOrNull()?.takeIf { it > 0 }?.let(::OfDay)
+    }
 }
 
 /** Stored names of a shailah's answer. */

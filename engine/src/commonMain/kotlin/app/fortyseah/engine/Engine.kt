@@ -117,7 +117,7 @@ object Engine {
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
             bedikahNeeded =
                 timeline.onahs
-                    .lastOrNull { it.bedikahRequired && it.end <= now && it.bedikahAt == null }
+                    .lastOrNull { it.bedikah != null && it.end <= now && it.bedikahAt == null }
                     ?.takeIf { period.kind == PeriodKind.PERMITTED && it.start >= period.start },
             kavuaSuggestions = timeline.kavuaSuggestions,
         )

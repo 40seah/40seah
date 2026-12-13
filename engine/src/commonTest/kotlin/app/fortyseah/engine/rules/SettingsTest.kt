@@ -44,8 +44,12 @@ class SettingsTest {
         assertTrue(v.onahBeinonisDay30 && v.onahBeinonisDay31 && !v.onahBeinonisOnDate)
         assertEquals(OnahBeinonisSpan.ONAH, v.onahBeinonisSpan)
         assertEquals(KavuaActivation.AUTOMATIC_SIMPLE, v.kavuaActivation)
-        assertEquals(BedikahOnOnah.REMINDER_ONLY, v.bedikahOnOnah)
-        assertEquals(MikvahNightOnFast.FLAG, Presets.standardAshkenazi.separation.mikvahNightOnFast)
+        // Changed on purpose on 13 December 2026 (spec): the cautious bedikah after an onah, and mikvah night moves
+        // off Yom Kippur and Tisha B'Av. A shailah answered niddah while permitted waits the full five days.
+        assertEquals(BedikahOnOnah.REQUIRED, v.bedikahOnOnah)
+        val sep = Presets.standardAshkenazi.separation
+        assertEquals(MikvahNightOnFast.NEXT_NIGHT, sep.mikvahNightOnFast)
+        assertEquals(sep.minimumDaysBeforeHefsek, sep.minimumDaysAfterShailah)
     }
 
     @Test

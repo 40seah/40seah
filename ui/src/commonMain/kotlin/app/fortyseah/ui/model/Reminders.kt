@@ -1,5 +1,6 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
@@ -12,6 +13,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.RestWindow
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.notif_bedikah_lead
 import app.fortyseah.ui.res.notif_bedikos
 import app.fortyseah.ui.res.notif_hefsek
 import app.fortyseah.ui.res.notif_lead
@@ -20,6 +22,7 @@ import app.fortyseah.ui.res.notif_mikvah_lead
 import app.fortyseah.ui.res.notif_onah
 import app.fortyseah.ui.res.shabbos_lead
 import app.fortyseah.ui.res.shabbos_status
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -35,20 +38,21 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /**
- * The kinds of reminder, each with its own switch and, except the bedikos (at clock times), how long before.
+ * The kinds of reminder, each with its own switch and how long before: for the bedikos, how long before sunset the
+ * afternoon one goes (the others go at clock times).
  * [key] and [leadKey] are their names in the stored settings; [defaultLead] is how long before, until changed.
  * [title] names the switch and [leadTitle] the lead times under it.
  */
 enum class ReminderKind(
     val key: String,
-    val leadKey: String?,
-    val defaultLead: Duration?,
+    val leadKey: String,
+    val defaultLead: Duration,
     val title: StringResource,
-    val leadTitle: StringResource?,
+    val leadTitle: StringResource,
 ) {
     HEFSEK("hefsek", "hefsek-lead", 1.hours, Res.string.notif_hefsek, Res.string.notif_lead),
     ONAH("onah", "onah-lead", 1.hours, Res.string.notif_onah, Res.string.notif_lead),
-    BEDIKAH("bedikos", null, null, Res.string.notif_bedikos, null),
+    BEDIKAH("bedikos", "bedikah-lead", 30.minutes, Res.string.notif_bedikos, Res.string.notif_bedikah_lead),
 
     /** "Afternoon of day 7": this long before nightfall. */
     MIKVAH("mikvah", "mikvah-lead", 3.hours, Res.string.notif_mikvah, Res.string.notif_mikvah_lead),
@@ -81,9 +85,14 @@ sealed interface ReminderText {
         val start: Instant,
     ) : ReminderText
 
-    /** A bedikah on [day] of the seven days. */
+    /**
+     * The bedikah [slot] on [day] of the seven days; the afternoon one goes before [sunset], which it names. The
+     * one after an onah has no day.
+     */
     data class Bedikah(
-        val day: Int,
+        val slot: BedikahSlot,
+        val day: Int? = null,
+        val sunset: Instant? = null,
     ) : ReminderText
 
     data class Mikvah(
@@ -95,6 +104,8 @@ sealed interface ReminderText {
         val state: RestState,
         /** A hefsek is due before candle lighting. */
         val hefsekDue: Boolean,
+        /** Mikvah night falls inside it, then: she prepares before candle lighting. */
+        val mikvahNight: Instant? = null,
     ) : ReminderText
 }
 
@@ -107,6 +118,9 @@ data class Reminder(
 ) {
     /** Stable for the same reminder from one rebuild to the next, so a rebuild replaces rather than adds. */
     val key: String get() = "${kind.name}-${at.epochSeconds}"
+
+    /** The bedikah this reminds of, which its Done button checks off; null for the other kinds. */
+    val bedikahSlot: BedikahSlot? get() = (text as? ReminderText.Bedikah)?.slot
 }
 
 /** The per-phone notification settings: never backed up or synced. */
@@ -115,7 +129,10 @@ data class NotificationPrefs(
     val off: Set<ReminderKind> = emptySet(),
     /** How long before, for each kind that has a lead time. */
     val leads: Map<ReminderKind, Duration> = DEFAULT_LEADS,
-    /** Clock times of the bedikos, morning and afternoon; as many are used as the custom's bedikos a day. */
+    /**
+     * Clock times of the day's bedikos, as many as the custom has a day. The last ([sunsetSlot]) goes before sunset
+     * instead, by the bedikah lead, so its clock time is not used.
+     */
     val bedikahTimes: List<LocalTime> = DEFAULT_BEDIKAH_TIMES,
     /** Neutral wording on the unlocked phone too, with the user's own text. */
     val discreet: Boolean = false,
@@ -123,7 +140,7 @@ data class NotificationPrefs(
 ) {
     fun on(kind: ReminderKind): Boolean = kind !in off
 
-    fun lead(kind: ReminderKind): Duration = leads[kind] ?: kind.defaultLead ?: Duration.ZERO
+    fun lead(kind: ReminderKind): Duration = leads[kind] ?: kind.defaultLead
 
     fun turned(
         kind: ReminderKind,
@@ -135,12 +152,29 @@ data class NotificationPrefs(
         lead: Duration,
     ): NotificationPrefs = copy(leads = leads + (kind to lead))
 
+    /**
+     * When bedikah [number] (from 1) of [perDay] on [date] is due: the last one before that day's [sunset], the rest
+     * at their clock times.
+     */
+    fun bedikahAt(
+        date: LocalDate,
+        number: Int,
+        perDay: Int,
+        sunset: Instant,
+        tz: TimeZone,
+    ): Instant =
+        if (number == sunsetSlot(perDay)) {
+            sunset - lead(ReminderKind.BEDIKAH)
+        } else {
+            LocalDateTime(date, bedikahTimes.getOrElse(number - 1) { DEFAULT_BEDIKAH_TIMES[number - 1] }).toInstant(tz)
+        }
+
     companion object {
-        val DEFAULT_BEDIKAH_TIMES: List<LocalTime> =
-            listOf(LocalTime(9, 0), LocalTime(16, 0), LocalTime(12, 30), LocalTime(19, 0))
+        /** Morning, midday and afternoon: enough for four a day, as the last of the day goes before sunset. */
+        val DEFAULT_BEDIKAH_TIMES: List<LocalTime> = listOf(LocalTime(9, 0), LocalTime(12, 30), LocalTime(16, 0))
 
         val DEFAULT_LEADS: Map<ReminderKind, Duration> =
-            ReminderKind.entries.mapNotNull { kind -> kind.defaultLead?.let { kind to it } }.toMap()
+            ReminderKind.entries.associateWith { it.defaultLead }
     }
 }
 
@@ -155,6 +189,7 @@ object Reminders {
     /** iPhones keep at most 64 pending notifications; the same rolling limit is used on both phones. */
     const val MAX_REMINDERS: Int = 48
 
+    /** [checkedOff] holds the day's bedikos already checked off or asked about, which need no reminder. */
     fun schedule(
         entries: List<Entry>,
         settings: HalachicSettings,
@@ -163,6 +198,7 @@ object Reminders {
         now: Instant,
         days: Int = DAYS,
         clock: HalachicClock = HalachicClock(settings.time),
+        checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
     ): List<Reminder> {
         val tz = place.timeZone
         val today = now.toLocalDateTime(tz).date
@@ -201,20 +237,28 @@ object Reminders {
                 .forEach { out += before(ReminderKind.ONAH, it.start, ReminderText.OnahStart(it.slot.onah, it.start)) }
         }
 
-        val perDay = settings.separation.bedikosPerDay
-        if (prefs.on(ReminderKind.BEDIKAH) && perDay > 0) {
+        if (prefs.on(ReminderKind.BEDIKAH)) {
             timeline.cycles.forEach { cycle ->
                 val hefsekAt = cycle.hefsekAt ?: return@forEach
                 val end = cycle.mikvahNight ?: return@forEach
+                if (cycle.endedBySighting) return@forEach
                 cycle.sevenDays.forEachIndexed { index, date ->
-                    prefs.bedikahTimes.take(perDay).forEach { time ->
-                        val at = LocalDateTime(date, time).toInstant(tz)
-                        if (at > hefsekAt && at < end && !cycle.endedBySighting) {
-                            out += Reminder(ReminderKind.BEDIKAH, at, ReminderText.Bedikah(index + 1))
+                    val sunset = clock.boundaries(date, place).sunset
+                    val perDay = settings.separation.bedikosPerDay
+                    daySlots(perDay).forEach { slot ->
+                        val at = prefs.bedikahAt(date, slot.number, perDay, sunset, tz)
+                        if (at > hefsekAt && at < end && (date to slot) !in checkedOff) {
+                            val before = sunset.takeIf { slot.number == sunsetSlot(perDay) }
+                            out += Reminder(ReminderKind.BEDIKAH, at, ReminderText.Bedikah(slot, index + 1, before))
                         }
                     }
                 }
             }
+            // The bedikah after an onah that calls for one, as the onah ends.
+            timeline.onahs
+                .filter { it.bedikah != null && it.bedikahAt == null }
+                .filter { kindAt(timeline, it.end) == PeriodKind.PERMITTED }
+                .forEach { out += Reminder(ReminderKind.BEDIKAH, it.end, ReminderText.Bedikah(BedikahSlot.AfterOnah)) }
         }
 
         if (prefs.on(ReminderKind.REST_STATUS)) {
@@ -227,6 +271,10 @@ object Reminders {
                             yomTov = window.days.any { it.yomTov != null },
                             state = restState(timeline, window),
                             hefsekDue = hefsekDue(timeline, window, tz),
+                            mikvahNight =
+                                timeline.cycles
+                                    .filter { !it.endedBySighting && it.mikvahAt == null }
+                                    .firstNotNullOfOrNull { c -> c.mikvahNight?.takeIf { it in window } },
                         ),
                     )
             }
@@ -249,7 +297,7 @@ object Reminders {
                 timeline.periods
                     .filter { it.kind != PeriodKind.PERMITTED }
                     .map { it.start to (it.end ?: window.end) } +
-                    timeline.onahs.map { it.start to it.end }
+                    timeline.onahs.map { it.start to (it.heldUntil ?: window.end) }
             ).mapNotNull { (s, e) ->
                 val from = maxOf(s, window.start)
                 val to = minOf(e, window.end)

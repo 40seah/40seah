@@ -1,0 +1,105 @@
+package app.fortyseah.ui.today
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.JustSaved
+import app.fortyseah.ui.entry.SheetPage
+import app.fortyseah.ui.model.BedikahDay
+import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.bedikah_ask
+import app.fortyseah.ui.res.bedikah_week
+import app.fortyseah.ui.res.bedikah_week_day
+import app.fortyseah.ui.res.entry_today
+import app.fortyseah.ui.res.saved_line
+import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.slotName
+import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.text.typeName
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.color
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * One bedikah as a chip: open, checked off (filled, with its time), or held by a shailah about it. Today and the week
+ * sheet both use it, so a tick looks the same wherever it is.
+ */
+@Composable
+fun BedikahChip(
+    tick: BedikahTick,
+    perDay: Int,
+    onClick: () -> Unit,
+) {
+    val p = LocalPalette.current
+    val name = slotName(tick.slot, perDay)
+    Chip(
+        text = tickValue(tick)?.let { stringResource(Res.string.saved_line, name, it) } ?: name,
+        onClick = onClick,
+        filled = tick.state == TickState.DONE,
+        tint = color(p.shailah),
+        onTint = color(p.onShailah),
+        icon =
+            when (tick.state) {
+                TickState.OPEN -> LineIcon.OPEN
+                TickState.DONE -> LineIcon.CHECK
+                TickState.QUESTION -> LineIcon.QUESTION
+            },
+    )
+}
+
+/** Where a tick stands, beside its name: the time it was checked off, "Shailah" while one holds it, else null. */
+@Composable
+fun tickValue(tick: BedikahTick): String? {
+    val entry = tick.entry ?: return null
+    return when (tick.state) {
+        TickState.OPEN -> null
+        TickState.DONE -> timeText(entry.at, entry.place.timeZone)
+        TickState.QUESTION -> typeName(EntryType.SHAILAH)
+    }
+}
+
+/**
+ * The week sheet (spec, "Check-off screens"): each day of the seven days so far with its bedikos, to fill in a
+ * missed one or fix one, and a way to ask about one that is not clear.
+ */
+@Composable
+fun BedikahWeekScreen(
+    days: List<BedikahDay>,
+    perDay: Int,
+    onTick: (LocalDate, BedikahTick) -> Unit,
+    onAsk: () -> Unit,
+    onClose: () -> Unit,
+    justSaved: JustSaved?,
+    onUndo: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.fillMaxSize()) {
+        SheetPage(stringResource(Res.string.bedikah_week), onClose) {
+            Section(null) {
+                days.asReversed().forEach { day ->
+                    // The days run up to today, which comes first.
+                    val date = if (day.isToday) stringResource(Res.string.entry_today) else shortDateText(day.date)
+                    ChipsBlock(
+                        stringResource(Res.string.bedikah_week_day, day.number.toString(), date),
+                        choices = false,
+                    ) {
+                        day.ticks.forEach { tick -> BedikahChip(tick, perDay) { onTick(day.date, tick) } }
+                    }
+                }
+            }
+            RowsCard { ListRow(stringResource(Res.string.bedikah_ask), onClick = onAsk) }
+        }
+        if (justSaved != null) UndoBar(justSaved, onUndo)
+    }
+}

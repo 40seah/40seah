@@ -79,7 +79,7 @@ internal class TimelineCalculator(
         to: LocalDate,
     ): Timeline {
         require(from <= to) { "from must not be after to" }
-        bedikahs += entries.filter { !it.deleted && it.type == EntryType.BEDIKAH }.map { it.at }.sorted()
+        bedikahs += entries.filter { it.isBedikah }.map { it.at }.sorted()
         val items =
             entries
                 .asSequence()
@@ -251,7 +251,12 @@ internal class TimelineCalculator(
             } else {
                 item.slot.dayDate
             }
-        val minimum = if (isRestart) sep.minimumDaysAfterRestart else sep.minimumDaysBeforeHefsek
+        val minimum =
+            when {
+                isRestart -> sep.minimumDaysAfterRestart
+                e.type == EntryType.SHAILAH -> sep.minimumDaysAfterShailah
+                else -> sep.minimumDaysBeforeHefsek
+            }
         val earliest = countFrom.plusDays(minimum - 1)
         cycle =
             Cycle(
@@ -326,7 +331,6 @@ internal class TimelineCalculator(
         if (!moved) {
             when {
                 holiday.isYomKippur -> flags += Flag(FlagKind.MIKVAH_NIGHT_YOM_KIPPUR, mikvahNight, e.id)
-                holiday.yomTov != null -> flags += Flag(FlagKind.MIKVAH_NIGHT_YOM_TOV, mikvahNight, e.id)
                 holiday.isTishaBav -> flags += Flag(FlagKind.MIKVAH_NIGHT_TISHA_BAV, mikvahNight, e.id)
             }
         }
@@ -336,10 +340,27 @@ internal class TimelineCalculator(
                 hefsekAt = e.at,
                 sevenDays = sevenDays,
                 mikvahNight = mikvahNight,
+                preparation = preparation(night.date.plusDays(1), e.place),
             )
         state = PeriodKind.SEVEN_DAYS
         begin(PeriodKind.SEVEN_DAYS, e.at, Reason.FromEntry(e.id, e.type))
         pendingBeforeMikvah = mikvahNight
+    }
+
+    /**
+     * Mikvah night begins the Hebrew day [day]. When that day is Shabbos or Yom Tov, tevilah stays in its time (YD
+     * 197:2) and she prepares on the last weekday before the run of days it is in, since nothing can be prepared
+     * in between. Not for Yom Kippur, which is flagged or moved instead.
+     */
+    private fun preparation(
+        day: LocalDate,
+        place: Place,
+    ): MikvahPreparation? {
+        val holy = clock.calendarDay(day, place)
+        if (!holy.isRestDay || holy.isYomKippur) return null
+        var eve = day.plusDays(-1)
+        while (clock.calendarDay(eve, place).isRestDay) eve = eve.plusDays(-1)
+        return MikvahPreparation(eve, yomTov = holy.yomTov != null)
     }
 
     private fun mikvah(item: Item) {
@@ -441,7 +462,9 @@ internal class TimelineCalculator(
     ): Map<OnahSlot, MutableList<Reason>> {
         val found = LinkedHashMap<OnahSlot, MutableList<Reason>>()
         val last = OnahSlot(to.plusDays(2), Onah.DAY)
-        val first = OnahSlot(from.plusDays(-2), Onah.NIGHT)
+        // An onah since the last period that still awaits its required bedikah keeps her separated into the range.
+        val held = cycles.lastOrNull()?.startSlot?.takeIf { ves.bedikahOnOnah == BedikahOnOnah.REQUIRED }
+        val first = listOfNotNull(OnahSlot(from.plusDays(-2), Onah.NIGHT), held).min()
 
         fun open(slot: OnahSlot) = !isPaused(slot) && !isSkipped(slot) && slot in first..last
 
@@ -1100,13 +1123,17 @@ internal class TimelineCalculator(
             .sortedBy { it.key }
             .mapNotNull { (slot, reasons) ->
                 val window = clock.onahWindow(slot.dayDate, slot.onah, place)
-                if (window.end <= rangeStart || window.start >= rangeEnd) return@mapNotNull null
+                if (window.start >= rangeEnd) return@mapNotNull null
+                // Only an onah while she is permitted calls for one, and once a period begins, whether or not it
+                // counts for vestos, it no longer matters.
+                val before = cycles.lastOrNull { it.start < window.start }
+                val permitted = before == null || before.mikvahAt?.let { it < window.end } == true
+                val needsBedikah =
+                    permitted && reasons.any { it.needsBedikah() } && cycles.none { it.start >= window.start }
+                // An onah before the range still belongs to it while its bedikah is awaited, as she is separated.
+                if (window.end <= rangeStart && !needsBedikah) return@mapNotNull null
                 // An or zarua that is also a veses of its own lists the veses first.
                 val ordered = reasons.sortedBy { if (it is Reason.OrZarua) 1 else 0 }
-                val needsBedikah =
-                    ves.bedikahOnOnah == BedikahOnOnah.REQUIRED &&
-                        reasons.any { it.needsBedikah() } &&
-                        sources.none { it.at >= window.start }
                 VesesOnah(
                     slot = slot,
                     hebrewDate = clock.hebrewDate(slot.dayDate),
@@ -1114,10 +1141,10 @@ internal class TimelineCalculator(
                     end = window.end,
                     reasons = ordered,
                     isApproximate = window.isApproximate,
-                    bedikahRequired = needsBedikah,
+                    bedikah = ves.bedikahOnOnah.takeIf { needsBedikah },
                     bedikahAt = bedikahs.firstOrNull { it >= window.start }?.takeIf { needsBedikah },
                 )
-            }
+            }.filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
 
     /**
      * Flags an onah on mikvah night, and returns the or zarua onahs that give way to it under

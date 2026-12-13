@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.entry.ShailahPill
@@ -44,13 +45,16 @@ import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
 import app.fortyseah.ui.extras.holdOrTap
 import app.fortyseah.ui.model.Action
+import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
+import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answered_line
+import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
@@ -60,6 +64,7 @@ import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
+import app.fortyseah.ui.res.status_pending
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
@@ -99,6 +104,8 @@ fun TodayScreen(
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
+    onTick: (BedikahTick) -> Unit = {},
+    onWeek: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
@@ -193,6 +200,15 @@ fun TodayScreen(
                         state.view.lines.forEachIndexed { i, line ->
                             StatusLineText(statusText(line, tz), first = i == 0, line.day(tz), onShowDay)
                         }
+                        if (state.ticks.isNotEmpty()) {
+                            ChipsBlock(null, choices = false, centered = true) {
+                                state.ticks.forEach { BedikahChip(it, state.bedikosPerDay) { onTick(it) } }
+                            }
+                            // The week sheet is for the seven days' bedikos, not the one after an onah.
+                            if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
+                                QuietButton(stringResource(Res.string.bedikah_week), onWeek)
+                            }
+                        }
                     }
                 }
             }
@@ -246,8 +262,8 @@ private fun StatusLineText(
 /**
  * The answer to the question the screen is opened for, large, in the color of the status. Permitted has a check
  * mark and, when an onah is due a day or more from now, how many days are left; separated is the word alone, and
- * the glow behind the button tells why. Permitted and separated differ in shape as well as color, for anyone who
- * cannot tell crimson from green. Empty, with its height kept, until there is a place to work it out for.
+ * the glow behind the button tells why. While a shailah asked when permitted waits, it says so, in neutral slate.
+ * Permitted and separated differ in shape as well as color, for anyone who cannot tell crimson from green. Empty, with its height kept, until there is a place to work it out for.
  */
 @Composable
 private fun StatusWord(view: TodayView?) {
@@ -276,7 +292,8 @@ private fun StatusWord(view: TodayView?) {
                 when (tone) {
                     null -> ""
                     Tone.PERMITTED -> stringResource(Res.string.status_permitted)
-                    else -> stringResource(Res.string.status_separated)
+                    Tone.PENDING -> stringResource(Res.string.status_pending)
+                    Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.ONAH -> stringResource(Res.string.status_separated)
                 },
                 style = MaterialTheme.typography.displaySmall,
                 color = ink,

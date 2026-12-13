@@ -12,6 +12,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.sunsetSlot
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.LineField
@@ -54,15 +55,33 @@ fun NotificationChoices(
     Note(stringResource(Res.string.notif_locked))
     // The status before Shabbos and Yom Tov has a card of its own.
     (ReminderKind.entries - ReminderKind.REST_STATUS).forEach { kind ->
-        ReminderSwitch(kind, prefs, model::setNotificationPrefs) {
-            val perDay = remember(model.revision) { model.halachic().separation.bedikosPerDay }
-            ChipsBlock(stringResource(Res.string.notif_bedikah_times), choices = false) {
-                prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
-                    TimeChip(time) { picked ->
-                        model.setNotificationPrefs(
-                            prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }),
-                        )
-                    }
+        if (kind == ReminderKind.BEDIKAH) {
+            BedikahSwitch(model, prefs)
+        } else {
+            ReminderSwitch(kind, prefs, model::setNotificationPrefs)
+        }
+    }
+}
+
+/**
+ * The bedikos' reminders: the clock time of each but the last, and how long before sunset the last goes. With one
+ * a day there is no lead.
+ */
+@Composable
+private fun BedikahSwitch(
+    model: AppModel,
+    prefs: NotificationPrefs,
+) {
+    val perDay = remember(model.revision) { model.bedikosPerDay() }
+    val sunset = sunsetSlot(perDay)
+    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, leads = sunset != null) {
+        ChipsBlock(stringResource(Res.string.notif_bedikah_times), choices = false) {
+            prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
+                if (index + 1 == sunset) return@forEachIndexed
+                TimeChip(time) { picked ->
+                    model.setNotificationPrefs(
+                        prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }),
+                    )
                 }
             }
         }
@@ -70,22 +89,20 @@ fun NotificationChoices(
 }
 
 /**
- * One kind of reminder: its switch and, while on, how long before; [atTimes] stands in for that for the bedikos,
- * which go at clock times.
+ * One kind of reminder: its switch and, while on, [atTimes] if any and how long before, unless [leads] is off.
  */
 @Composable
 private fun ReminderSwitch(
     kind: ReminderKind,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
+    leads: Boolean = true,
     atTimes: @Composable () -> Unit = {},
 ) {
-    val leadTitle = kind.leadTitle
     SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }) {
-        if (leadTitle == null) {
-            atTimes()
-        } else {
-            ChipsBlock(stringResource(leadTitle)) {
+        atTimes()
+        if (leads) {
+            ChipsBlock(stringResource(kind.leadTitle)) {
                 LEADS.forEach { (lead, name) ->
                     Chip(stringResource(name), { set(prefs.withLead(kind, lead)) }, selected = lead == prefs.lead(kind))
                 }

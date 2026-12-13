@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
 import app.fortyseah.data.LocalStore
@@ -29,6 +30,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
@@ -41,6 +43,8 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
+import app.fortyseah.ui.model.BedikahDay
+import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
@@ -53,13 +57,20 @@ import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.StatusLine
+import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.ZmanRow
+import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.dayCounts
+import app.fortyseah.ui.model.daySlots
 import app.fortyseah.ui.model.gridRange
+import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.hebrewMonthAt
 import app.fortyseah.ui.model.hebrewMonthsBetween
+import app.fortyseah.ui.model.on
 import app.fortyseah.ui.model.onahsOn
+import app.fortyseah.ui.model.preparationOn
+import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
@@ -68,6 +79,7 @@ import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
+import app.fortyseah.ui.res.settings_bedikos
 import app.fortyseah.ui.res.settings_calendar
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
@@ -233,6 +245,7 @@ enum class CardKind(
     PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
     CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
+    BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
     NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
@@ -286,6 +299,10 @@ data class TodayState(
     val weekday: DayOfWeek,
     val hebrewDate: HebrewDate,
     val place: Place,
+    /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
+    val ticks: List<BedikahTick> = emptyList(),
+    /** Bedikos a day, which names the ticks. */
+    val bedikosPerDay: Int = 0,
 )
 
 /** The entry being made: everything filled in from the button press, editable until it saves. */
@@ -308,6 +325,8 @@ data class EntryDraft(
     /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
     val kind: ShailahKind? = null,
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
+    val slot: BedikahSlot? = null,
     /**
      * Shailah is offered on the type row. Not during the niddah days before a hefsek, when a question changes
      * nothing, unless the entry already is one.
@@ -320,6 +339,10 @@ data class EntryDraft(
 
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
+
+    /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
+    val aboutBedikah: Boolean
+        get() = type == EntryType.BEDIKAH || (type == EntryType.SHAILAH && kind == ShailahKind.BEDIKAH)
 
     /** The entry's place, else [fallback]. */
     fun placeOr(fallback: Place?): Place? = place ?: fallback
@@ -342,6 +365,13 @@ data class DayState(
     val isToday: Boolean,
     val action: Action,
     val place: Place,
+    /** The day's bedikos, on a day of the seven days; none on other days. */
+    val bedikos: List<BedikahTick> = emptyList(),
+    val bedikosPerDay: Int = 0,
+    /** Mikvah night is on Shabbos or Yom Tov, and this is the day to prepare for it. */
+    val preparation: StatusLine.PrepareMikvah? = null,
+    /** This is mikvah night and a shailah of its cycle is still open: it holds only if the answer is OK. */
+    val mikvahHeld: Boolean = false,
 )
 
 /**
@@ -380,6 +410,8 @@ data class JustSaved(
     val deleted: Boolean = false,
     /** A shailah's answer was saved: Undo puts back the one before. */
     val answered: PreviousAnswer? = null,
+    /** A bedikah was checked off from a tick, where no screen closes after the save. */
+    val checkedOff: Boolean = false,
 )
 
 /**
@@ -432,6 +464,10 @@ class AppModel(
 
     /** The open-shailos list is on screen. */
     var shailahList: Boolean by mutableStateOf(false)
+        private set
+
+    /** The week sheet of bedikos is open over Today. */
+    var bedikahWeek: Boolean by mutableStateOf(false)
         private set
 
     var justSaved: JustSaved? by mutableStateOf(null)
@@ -516,7 +552,8 @@ class AppModel(
      */
     val hasOverlay: Boolean
         get() =
-            draft != null || answering != null || shailahList || cards.isNotEmpty() || zmanimPlace != null ||
+            draft != null || answering != null || shailahList || bedikahWeek || cards.isNotEmpty() ||
+                zmanimPlace != null ||
                 fromToday ||
                 (setup != null && setup != firstStep())
 
@@ -525,6 +562,7 @@ class AppModel(
         when {
             draft != null || answering != null -> cancel()
             shailahList -> shailahList = false
+            bedikahWeek -> bedikahWeek = false
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
             fromToday -> backToToday()
@@ -702,6 +740,7 @@ class AppModel(
             place,
             now,
             clock = halachicClock(settings),
+            checkedOff = handledBedikos(store.entries.active()),
         )
     }
 
@@ -805,7 +844,7 @@ class AppModel(
             .active()
             .filter { it.type == EntryType.SIGHTING }
             .sortedByDescending { it.at }
-            .map { it.at.toLocalDateTime(it.place.timeZone).date }
+            .map { it.date }
             .distinct()
 
     /** The number of sightings stored, for the Ready summary. */
@@ -850,7 +889,118 @@ class AppModel(
                 .lastOrNull { it.end <= now }
                 ?.end
         val moment = clock.classify(now, place)
-        return TodayState(todayView(status, place, now, lastOnahEnd), today.dayOfWeek, moment.hebrewDate, place)
+        val perDay = settings.separation.bedikosPerDay
+        val ticks = ticksAt(status, today, perDay, place.timeZone, daily = bedikahTicksShown())
+        val view = todayView(status, place, now, lastOnahEnd)
+        return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks, perDay)
+    }
+
+    /**
+     * The bedikos to check off at a moment of [status] on [date]: the one after an onah while it is needed, else
+     * the day's own in the seven days ([daily]).
+     */
+    private fun ticksAt(
+        status: Status,
+        date: LocalDate,
+        perDay: Int,
+        tz: TimeZone,
+        daily: Boolean = true,
+    ): List<BedikahTick> {
+        val stored = store.entries.active()
+        val afterOnah = status.bedikahNeeded
+        val slots =
+            when {
+                afterOnah != null -> listOf(BedikahSlot.AfterOnah)
+                daily && sevenDaysOn(date, listOfNotNull(status.cycle), tz) != null -> daySlots(perDay)
+                else -> return emptyList()
+            }
+        val since = if (afterOnah != null) stored.filter { it.at >= afterOnah.start } else stored.on(date)
+        return bedikahTicks(slots, since)
+    }
+
+    /** How many bedikos a day the halachic settings ask for. */
+    fun bedikosPerDay(): Int = halachic().separation.bedikosPerDay
+
+    /** Whether the day's bedikah ticks show on Today during the seven days (the Bedikos card's switch). */
+    fun bedikahTicksShown(): Boolean = !flag(BEDIKAH_TICKS_HIDDEN_KEY)
+
+    fun setBedikahTicksShown(on: Boolean) = setFlag(BEDIKAH_TICKS_HIDDEN_KEY, !on)
+
+    /** The seven days so far, each with its bedikos, for the week sheet; empty outside the seven days. */
+    fun bedikahDays(now: Instant = clock.now()): List<BedikahDay> {
+        val place = place() ?: return emptyList()
+        val settings = halachic()
+        val status = Engine.status(store.entries.forEngine(), settings, place, now, halachicClock(settings))
+        val today = now.toLocalDateTime(place.timeZone).date
+        val cycle = sevenDaysOn(today, listOfNotNull(status.cycle), place.timeZone) ?: return emptyList()
+        val stored = store.entries.active()
+        val slots = daySlots(settings.separation.bedikosPerDay)
+        return cycle.sevenDays
+            .withIndex()
+            .filter { it.value <= today }
+            .map { (i, date) -> BedikahDay(date, i + 1, bedikahTicks(slots, stored.on(date)), date == today) }
+    }
+
+    fun openBedikahWeek() {
+        bedikahWeek = true
+    }
+
+    fun closeBedikahWeek() {
+        bedikahWeek = false
+    }
+
+    /**
+     * A bedikah tick of [date] (today when null) was tapped. An open one is checked off at once, with Undo. A
+     * checked one opens its entry, to fix its time or delete it; one held by a shailah opens the shailah.
+     */
+    fun tapBedikah(
+        tick: BedikahTick,
+        date: LocalDate? = null,
+    ) {
+        val entry = tick.entry
+        when (tick.state) {
+            TickState.DONE -> entry?.let { openEntry(it.id) }
+            TickState.QUESTION -> entry?.let { openAnswer(it.id) }
+            TickState.OPEN -> checkOff(tick.slot, date)
+        }
+    }
+
+    /**
+     * Saves the bedikah [slot] as done, with Undo: now, or at its usual time on a day before ([date]). The
+     * reminder's Done button does the same.
+     */
+    fun checkOff(
+        slot: BedikahSlot,
+        date: LocalDate? = null,
+    ) {
+        val place = place() ?: return
+        val now = clock.now()
+        val tz = place.timeZone
+        val day = date ?: now.toLocalDateTime(tz).date
+        // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing.
+        val settings = halachic()
+        val status = Engine.status(store.entries.forEngine(), settings, place, now, halachicClock(settings))
+        val open =
+            when (slot) {
+                BedikahSlot.AfterOnah -> status.bedikahNeeded != null
+                is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active())
+            }
+        if (!open) return
+        val at =
+            if (day == now.toLocalDateTime(tz).date || slot !is BedikahSlot.OfDay) {
+                now
+            } else {
+                val perDay = settings.separation.bedikosPerDay
+                notificationPrefs().bedikahAt(day, slot.number, perDay, sunset(day, place), tz)
+            }
+        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
+        justSaved = JustSaved(saved, now, checkedOff = true)
+        revision++
+    }
+
+    /** "Not sure about one?" on the week sheet: a new shailah about a bedikah, on the entry screen. */
+    fun askAboutBedikah() {
+        draft = newDraft(EntryType.SHAILAH).copy(kind = ShailahKind.BEDIKAH)
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
@@ -1039,22 +1189,33 @@ class AppModel(
         // The status in the middle of the day, or now for today.
         val at = if (date == today) now else zmanim.midday
         val view = todayView(Engine.status(entries, settings, place, at, halachicClock), place, at)
-        val dates = stored.associate { it.id to it.at.toLocalDateTime(it.place.timeZone).date }
+        val dates = stored.associate { it.id to it.date }
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
         val timeline = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), halachicClock)
+        val perDay = settings.separation.bedikosPerDay
+        val cycles = timeline.cycles
+        val sevenDays = sevenDaysOn(date, cycles, tz)
+        val onDate = stored.on(date)
         return DayState(
             date = date,
             hebrewDate = halachicClock.hebrewDate(date),
             status = view.lines.firstOrNull(),
             onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
-            entries = stored.filter { dates[it.id] == date }.sortedBy { it.at },
+            entries = onDate.sortedBy { it.at },
             zmanim = zmanim,
-            counts = dayCounts(date, timeline.cycles),
+            counts = dayCounts(date, cycles),
             isFuture = date > today,
             isToday = date == today,
             action = view.action,
             place = place,
+            bedikos = if (sevenDays != null) bedikahTicks(daySlots(perDay), onDate) else emptyList(),
+            bedikosPerDay = perDay,
+            preparation = cycles.firstNotNullOfOrNull { it.preparationOn(date) },
+            mikvahHeld =
+                cycles.any { c ->
+                    c.pendingShailahIds.isNotEmpty() && c.mikvahNight?.toLocalDateTime(tz)?.date == date
+                },
         )
     }
 
@@ -1137,7 +1298,6 @@ class AppModel(
      * opens its card, or the open-shailos list when there are several.
      */
     fun press(action: Action) {
-        val at = clock.now()
         if (action == Action.SHAILAH) {
             val open = openShailahs()
             when (open.size) {
@@ -1146,15 +1306,12 @@ class AppModel(
                 else -> return openShailahList()
             }
         }
-        draft =
-            EntryDraft(
-                action.type,
-                at,
-                place(),
-                AutoSave(autoSaveDuration()),
-                shailahOffered = action != Action.HEFSEK,
-            )
+        draft = newDraft(action.type)
     }
+
+    /** A new entry of [type] made now, from a press: it counts down to save. */
+    private fun newDraft(type: EntryType): EntryDraft =
+        EntryDraft(type, clock.now(), place(), AutoSave(autoSaveDuration()), shailahOffered = type != EntryType.HEFSEK)
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
     fun autoSaveDuration(): Duration? = AutoSave.durationFor(storedAutoSaveSeconds(), platform::accessibilityTimeout)
@@ -1269,6 +1426,7 @@ class AppModel(
                 place = place,
                 note = d.note,
                 kind = d.kind,
+                slot = d.slot,
             )
             store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
             val shailah = store.entries.get(d.editing)?.takeIf { it.type == EntryType.SHAILAH }
@@ -1280,10 +1438,29 @@ class AppModel(
             revision++
             return
         }
-        val saved = store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome)
+        val slot = d.slot ?: likelySlot(d, place)
+        val saved =
+            store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         draft = null
         justSaved = JustSaved(saved, clock.now())
         revision++
+    }
+
+    /**
+     * The bedikah a new [d] most likely fills when none was picked: the one after an onah while it is needed, else
+     * the first of its day still open. Null for other entries.
+     */
+    private fun likelySlot(
+        d: EntryDraft,
+        place: Place,
+    ): BedikahSlot? {
+        if (!d.aboutBedikah) return null
+        val settings = halachic()
+        val status = Engine.status(store.entries.forEngine(), settings, place, d.at, halachicClock(settings))
+        val tz = place.timeZone
+        return ticksAt(status, d.at.toLocalDateTime(tz).date, settings.separation.bedikosPerDay, tz)
+            .firstOrNull { it.state == TickState.OPEN }
+            ?.slot
     }
 
     /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
@@ -1314,6 +1491,7 @@ class AppModel(
                 note = e.note.orEmpty(),
                 kind = e.shailahKind,
                 outcome = e.shailahOutcome,
+                slot = e.bedikahSlot,
             )
     }
 
@@ -1519,6 +1697,7 @@ class AppModel(
         const val HEBREW_CALENDAR_KEY = "calendar-hebrew"
         const val OTHER_DATES_KEY = "calendar-other-dates"
         const val CALENDAR_STRIP_HINTED_KEY = "calendar-strip-hinted"
+        const val BEDIKAH_TICKS_HIDDEN_KEY = "bedikah-ticks-hidden"
 
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"

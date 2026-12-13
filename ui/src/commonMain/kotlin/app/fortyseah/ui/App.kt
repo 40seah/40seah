@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
@@ -37,6 +38,7 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.extras.LocalReduceMotion
+import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -48,6 +50,7 @@ import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.UndoBar
 import app.fortyseah.ui.zmanim.ZmanimScreen
@@ -133,6 +136,8 @@ private fun Screens(
                 sunset = model::sunset,
                 actions = remember(model) { ModelEntryActions(model) },
                 preview = model::previewDraft,
+                bedikosPerDay = remember(model.revision) { model.bedikosPerDay() },
+                shailahOpen = remember(model.revision) { model.openShailahs().isNotEmpty() },
             )
         }
 
@@ -154,6 +159,18 @@ private fun Screens(
                 onOpen = { model.openAnswer(it, fromList = true) },
                 onAnswer = model::answerNow,
                 onClose = model::closeShailahList,
+                justSaved = model.justSaved,
+                onUndo = model::undo,
+            )
+        }
+
+        model.bedikahWeek -> {
+            BedikahWeekScreen(
+                days = remember(model.revision, now) { model.bedikahDays(now) },
+                perDay = remember(model.revision) { model.bedikosPerDay() },
+                onTick = { date, tick -> model.tapBedikah(tick, date) },
+                onAsk = model::askAboutBedikah,
+                onClose = model::closeBedikahWeek,
                 justSaved = model.justSaved,
                 onUndo = model::undo,
             )
@@ -184,6 +201,8 @@ private fun Screens(
                             modifier = modifier,
                             openShailahs = remember(model.revision) { model.openShailahs().size },
                             onOpenShailahs = model::openShailahList,
+                            onTick = { model.tapBedikah(it) },
+                            onWeek = model::openBedikahWeek,
                         )
                     }
 
@@ -233,13 +252,18 @@ private fun Screens(
                                         model.calendarDay = null
                                         model.openAnswer(it)
                                     },
+                                    onTick = { tick ->
+                                        // An entry behind the tick opens over the calendar, as from the list above.
+                                        if (tick.state != TickState.OPEN) model.calendarDay = null
+                                        model.tapBedikah(tick, shown)
+                                    },
                                 )
                             }
                         }
-                        // After a delete from the day card, Undo shows over the calendar.
-                        model.justSaved?.takeIf { it.deleted }?.let { deleted ->
+                        // After a delete or a check-off from the day card, Undo shows over the calendar.
+                        model.justSaved?.takeIf { it.deleted || it.checkedOff }?.let { saved ->
                             Box(modifier) {
-                                UndoBar(deleted, model::undo)
+                                UndoBar(saved, model::undo)
                             }
                         }
                     }
@@ -318,6 +342,8 @@ private class ModelEntryActions(
     ) = model.edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
 
     override fun pickKind(kind: ShailahKind) = model.edit { it.copy(kind = kind) }
+
+    override fun pickSlot(slot: BedikahSlot) = model.edit { it.copy(slot = slot) }
 
     override fun pickAnswer(outcome: ShailahOutcome) = model.edit { it.copy(outcome = outcome) }
 
