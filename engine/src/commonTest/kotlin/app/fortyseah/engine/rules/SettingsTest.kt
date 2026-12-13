@@ -30,6 +30,14 @@ class SettingsTest {
     }
 
     @Test
+    fun everyTopicOfTheCustomCardHasRulesAndKeysKeepTheirPart() {
+        RuleGroup.entries.forEach { group -> assertTrue(SettingsCodec.rules.any { it.group == group }, "$group") }
+        SettingsCodec.rules.filter { it.group !in setOf(RuleGroup.TIMES, RuleGroup.SEPARATION) }.forEach {
+            assertTrue(it.key.startsWith("vestos."), it.key)
+        }
+    }
+
+    @Test
     fun theStandardDefaultsAreUnchangedByThisRelease() {
         // Rules added with the onah research keep the behaviour of the spec of 11 December 2026.
         val v = Presets.standardAshkenazi.vestos

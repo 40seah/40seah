@@ -25,6 +25,7 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
@@ -191,6 +192,9 @@ enum class PlaceListResult {
 enum class CardKind {
     LANGUAGE,
     CUSTOM,
+
+    /** One topic of the Custom card: its rules, each opening its own card. */
+    RULE_GROUP,
     RULE,
     HOME,
     PLACE_LOOKUP,
@@ -212,10 +216,11 @@ enum class CardKind {
     ZMANIM_CITY,
 }
 
-/** An open card; [rule] names the rule for [CardKind.RULE]. */
+/** An open card; [rule] names the rule for [CardKind.RULE], [group] the topic for [CardKind.RULE_GROUP]. */
 data class Card(
     val kind: CardKind,
     val rule: String? = null,
+    val group: RuleGroup? = null,
 )
 
 /** The Veses kavua card's content. */

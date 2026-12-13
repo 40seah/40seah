@@ -13,6 +13,7 @@ import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -91,6 +92,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
+        themed("settings-rule-group-$suffix", rtl) {
+            SettingCard(Card(CardKind.RULE_GROUP, group = RuleGroup.ONAH_BEINONIS), model, platform)
+        }
         themed("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
         themed("setup-places-$suffix", rtl) { FirstRun(SetupStep.PLACES, model, platform) }

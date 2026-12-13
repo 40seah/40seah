@@ -27,11 +27,16 @@ sealed interface RuleKind {
     data object Twilight : RuleKind
 }
 
-/** The three groups of rules on the Custom card. */
+/** The topics of the Custom card, each its own page of rules, in the order the card lists them. */
 enum class RuleGroup {
     TIMES,
     SEPARATION,
-    VESTOS,
+    ONAH_BEINONIS,
+    HAFLAGAH,
+    YOM_HACHODESH,
+    OR_ZARUA,
+    KAVUA,
+    OTHER_VESTOS,
 }
 
 /**
@@ -64,8 +69,9 @@ class Rule internal constructor(
  * ignored; with Custom every stored value applies and a missing key keeps the Standard Ashkenazi value.
  *
  * To add a rule: add its field (with its default) to the rules class, then one line to [rules] below, in the
- * order the Custom card lists it. Choice options come from the enum's values; number ranges from the rules
- * class's own constants. Then add the `rule_` and `option_` strings in English, Hebrew and Yiddish.
+ * order the Custom card lists it, built from the section of its topic (its page on the Custom card). Choice
+ * options come from the enum's values; number ranges from the rules class's own constants. Then add the `rule_`
+ * and `option_` strings in English, Hebrew and Yiddish. A new topic needs a `group_` string.
  */
 object SettingsCodec {
     const val PRESET = "preset"
@@ -77,6 +83,9 @@ object SettingsCodec {
         private val get: (HalachicSettings) -> T,
         private val put: (HalachicSettings, T) -> HalachicSettings,
     ) {
+        /** The same part of the settings, listed under another topic of the Custom card. */
+        fun under(group: RuleGroup) = Section(prefix, group, get, put)
+
         fun <V> rule(
             name: String,
             kind: RuleKind,
@@ -156,7 +165,13 @@ object SettingsCodec {
         Section("separation", RuleGroup.SEPARATION, { it.separation }, { s, v: SeparationRules ->
             s.copy(separation = v)
         })
-    private val ves = Section("vestos", RuleGroup.VESTOS, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
+    private val ves =
+        Section("vestos", RuleGroup.OTHER_VESTOS, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
+    private val beinonis = ves.under(RuleGroup.ONAH_BEINONIS)
+    private val haflagah = ves.under(RuleGroup.HAFLAGAH)
+    private val hachodesh = ves.under(RuleGroup.YOM_HACHODESH)
+    private val orZarua = ves.under(RuleGroup.OR_ZARUA)
+    private val kavua = ves.under(RuleGroup.KAVUA)
 
     /** Every rule, in the order the Custom card lists them. */
     val rules: List<Rule> =
@@ -196,58 +211,74 @@ object SettingsCodec {
             sep.toggle("shailah-niddah-sets-vestos", {
                 it.shailahNiddahSetsVestos
             }, { r, v -> r.copy(shailahNiddahSetsVestos = v) }),
-            ves.toggle("onah-beinonis", { it.onahBeinonis }, { r, v -> r.copy(onahBeinonis = v) }),
-            ves.toggle("onah-beinonis-day-30", { it.onahBeinonisDay30 }, { r, v -> r.copy(onahBeinonisDay30 = v) }),
-            ves.toggle("onah-beinonis-day-31", { it.onahBeinonisDay31 }, { r, v -> r.copy(onahBeinonisDay31 = v) }),
-            ves.toggle("onah-beinonis-on-date", { it.onahBeinonisOnDate }, { r, v -> r.copy(onahBeinonisOnDate = v) }),
-            ves.choice<OnahBeinonisSpan>("onah-beinonis-span", {
+            beinonis.toggle("onah-beinonis", { it.onahBeinonis }, { r, v -> r.copy(onahBeinonis = v) }),
+            beinonis.toggle(
+                "onah-beinonis-day-30",
+                { it.onahBeinonisDay30 },
+                { r, v -> r.copy(onahBeinonisDay30 = v) },
+            ),
+            beinonis.toggle(
+                "onah-beinonis-day-31",
+                { it.onahBeinonisDay31 },
+                { r, v -> r.copy(onahBeinonisDay31 = v) },
+            ),
+            beinonis.toggle(
+                "onah-beinonis-on-date",
+                { it.onahBeinonisOnDate },
+                { r, v -> r.copy(onahBeinonisOnDate = v) },
+            ),
+            beinonis.choice<OnahBeinonisSpan>("onah-beinonis-span", {
                 it.onahBeinonisSpan
             }, { r, v -> r.copy(onahBeinonisSpan = v) }),
-            ves.choice<OnahBeinonisSpan>("onah-beinonis-day-31-span", {
+            beinonis.choice<OnahBeinonisSpan>("onah-beinonis-day-31-span", {
                 it.onahBeinonisDay31Span
             }, { r, v -> r.copy(onahBeinonisDay31Span = v) }),
-            ves.choice<LongCycles>("onah-beinonis-long-cycles", {
+            beinonis.choice<LongCycles>("onah-beinonis-long-cycles", {
                 it.onahBeinonisLongCycles
             }, { r, v -> r.copy(onahBeinonisLongCycles = v) }),
-            ves.toggle("haflagah", { it.haflagah }, { r, v -> r.copy(haflagah = v) }),
-            ves.choice<HaflagahCount>("haflagah-count", { it.haflagahCount }, { r, v -> r.copy(haflagahCount = v) }),
-            ves.choice<HaflagahKept>("haflagah-kept", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
-            ves.toggle("yom-hachodesh", { it.yomHachodesh }, { r, v -> r.copy(yomHachodesh = v) }),
-            ves.choice<OnahBeinonisSpan>("yom-hachodesh-span", {
+            haflagah.toggle("haflagah", { it.haflagah }, { r, v -> r.copy(haflagah = v) }),
+            haflagah.choice<HaflagahCount>(
+                "haflagah-count",
+                { it.haflagahCount },
+                { r, v -> r.copy(haflagahCount = v) },
+            ),
+            haflagah.choice<HaflagahKept>("haflagah-kept", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            hachodesh.toggle("yom-hachodesh", { it.yomHachodesh }, { r, v -> r.copy(yomHachodesh = v) }),
+            hachodesh.choice<OnahBeinonisSpan>("yom-hachodesh-span", {
                 it.yomHachodeshSpan
             }, { r, v -> r.copy(yomHachodeshSpan = v) }),
-            ves.choice<MissingMonthDay>("yom-hachodesh-missing-day", {
+            hachodesh.choice<MissingMonthDay>("yom-hachodesh-missing-day", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
-            ves.choice<HachodeshDuringFlow>("yom-hachodesh-during-flow", {
+            hachodesh.choice<HachodeshDuringFlow>("yom-hachodesh-during-flow", {
                 it.yomHachodeshDuringFlow
             }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
-            ves.toggle("or-zarua", { it.orZarua }, { r, v -> r.copy(orZarua = v) }),
-            ves.choice<OrZaruaFor>("or-zarua-for", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
-            ves.toggle("or-zarua-before-beinonis", {
+            orZarua.toggle("or-zarua", { it.orZarua }, { r, v -> r.copy(orZarua = v) }),
+            orZarua.choice<OrZaruaFor>("or-zarua-for", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
+            orZarua.toggle("or-zarua-before-beinonis", {
                 it.orZaruaBeforeBeinonis
             }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }),
-            ves.toggle("or-zarua-on-day-31", { it.orZaruaOnDay31 }, { r, v -> r.copy(orZaruaOnDay31 = v) }),
-            ves.toggle("or-zarua-waived-on-mikvah-night", {
+            orZarua.toggle("or-zarua-on-day-31", { it.orZaruaOnDay31 }, { r, v -> r.copy(orZaruaOnDay31 = v) }),
+            orZarua.toggle("or-zarua-waived-on-mikvah-night", {
                 it.orZaruaWaivedOnMikvahNight
             }, { r, v -> r.copy(orZaruaWaivedOnMikvahNight = v) }),
-            ves.toggle("veses-kavua", { it.vesesKavua }, { r, v -> r.copy(vesesKavua = v) }),
-            ves.choice<KavuaActivation>("kavua-activation", {
+            kavua.toggle("veses-kavua", { it.vesesKavua }, { r, v -> r.copy(vesesKavua = v) }),
+            kavua.choice<KavuaActivation>("kavua-activation", {
                 it.kavuaActivation
             }, { r, v -> r.copy(kavuaActivation = v) }),
-            ves.toggle("suggest-kavua", { it.suggestKavua }, { r, v -> r.copy(suggestKavua = v) }),
-            ves.number("kavua-matches", VestosRules.KAVUA_MATCHES, {
+            kavua.toggle("suggest-kavua", { it.suggestKavua }, { r, v -> r.copy(suggestKavua = v) }),
+            kavua.number("kavua-matches", VestosRules.KAVUA_MATCHES, {
                 it.kavuaMatches
             }, { r, v -> r.copy(kavuaMatches = v) }),
-            ves.number("kavua-uproot-misses", VestosRules.KAVUA_UPROOT_MISSES, {
+            kavua.number("kavua-uproot-misses", VestosRules.KAVUA_UPROOT_MISSES, {
                 it.kavuaUprootMisses
             }, { r, v -> r.copy(kavuaUprootMisses = v) }),
-            ves.toggle("kavua-same-onah", { it.kavuaSameOnah }, { r, v -> r.copy(kavuaSameOnah = v) }),
-            ves.toggle("kavua-first-sighting-same-onah", {
+            kavua.toggle("kavua-same-onah", { it.kavuaSameOnah }, { r, v -> r.copy(kavuaSameOnah = v) }),
+            kavua.toggle("kavua-first-sighting-same-onah", {
                 it.kavuaFirstSightingSameOnah
             }, { r, v -> r.copy(kavuaFirstSightingSameOnah = v) }),
-            ves.toggle("dilug-crosses-month", { it.dilugCrossesMonth }, { r, v -> r.copy(dilugCrossesMonth = v) }),
-            ves.toggle("onah-beinonis-with-kavua", {
+            kavua.toggle("dilug-crosses-month", { it.dilugCrossesMonth }, { r, v -> r.copy(dilugCrossesMonth = v) }),
+            kavua.toggle("onah-beinonis-with-kavua", {
                 it.onahBeinonisWithKavua
             }, { r, v -> r.copy(onahBeinonisWithKavua = v) }),
             ves.choice<BeinHashmashosSighting>("bein-hashmashos-sighting", {
@@ -266,7 +297,7 @@ object SettingsCodec {
                 { r, v -> r.copy(pregnancyStops = v) },
             ),
             ves.choice<AfterBirth>("after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
-            ves.toggle("no-kavua-within-24-months-of-birth", {
+            kavua.toggle("no-kavua-within-24-months-of-birth", {
                 it.noKavuaWithin24MonthsOfBirth
             }, { r, v -> r.copy(noKavuaWithin24MonthsOfBirth = v) }),
             ves.choice<OnahRestriction>("onah-restriction", {
