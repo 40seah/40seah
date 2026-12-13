@@ -70,3 +70,11 @@ compose.resources {
 tasks.withType<Test>().configureEach {
     systemProperty("fortyseah.screenshots", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
 }
+
+// UnusedImportsTest reads every module's sources, so a change to any of them must rerun the tests.
+tasks.named<Test>("jvmTest") {
+    inputs
+        .files(fileTree(rootDir) { include("**/*.kt", "**/*.kts").exclude("**/build/**", ".*/**") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("allSources")
+}

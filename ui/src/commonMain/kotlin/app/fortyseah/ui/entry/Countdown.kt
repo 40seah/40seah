@@ -88,7 +88,7 @@ internal fun CountdownArea(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(Sizes.SubmitButton)
+                .height(Sizes.Button)
                 .clip(PillShape)
                 .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),

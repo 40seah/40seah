@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.ShailahKind
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.calendar.DayCardContent
@@ -15,7 +14,6 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals

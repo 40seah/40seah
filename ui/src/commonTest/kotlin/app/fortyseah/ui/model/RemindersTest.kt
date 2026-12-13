@@ -1,6 +1,5 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets

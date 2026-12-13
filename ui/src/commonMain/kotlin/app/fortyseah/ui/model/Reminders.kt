@@ -11,7 +11,6 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.RestWindow
 import app.fortyseah.engine.time.plusDays
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone

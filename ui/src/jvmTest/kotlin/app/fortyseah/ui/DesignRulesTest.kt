@@ -47,16 +47,13 @@ class DesignRulesTest {
             ).joinToString("|"),
         )
 
-    /** Comments and string literals, which may mention sizes freely. */
-    private val noise = Regex("""//[^\n]*|/\*[\s\S]*?\*/|"(\\.|[^"\\\n])*"""")
-
     /** Each checked file with how many of its lines set their own values. */
     private fun counts(): Map<String, Int> =
-        root
-            .walkTopDown()
-            .filter { it.isFile && it.extension == "kt" }
+        SourceScan
+            .kotlinFiles(root)
             .associate { file ->
-                val code = noise.replace(file.readText()) { m -> "\n".repeat(m.value.count { it == '\n' }) }
+                // Comments and string literals may mention sizes freely.
+                val code = SourceScan.code(file.readText(), strings = true)
                 file.relativeTo(root).invariantSeparatorsPath to code.lines().count { ownValue.containsMatchIn(it) }
             }.filterKeys { it !in definitions && it !in drawings }
 

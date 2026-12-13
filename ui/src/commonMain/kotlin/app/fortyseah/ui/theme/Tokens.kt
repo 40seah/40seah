@@ -59,14 +59,8 @@ object Sizes {
     /** A line icon on its own as a button, such as Back. */
     val ToolbarIcon = 24.dp
 
-    /** The height of a card's main button. */
-    val Button = 52.dp
-
-    /** The height of the entry screen's Submit, which fills with the countdown. */
-    val SubmitButton = 60.dp
-
-    /** The small round button on the day card. */
-    val SmallRoundButton = 72.dp
+    /** The height of a page's main button: a card's, and the entry screen's Submit. */
+    val Button = 56.dp
 
     /** A small colored dot, such as the one on an entry type's chip. */
     val Dot = 10.dp

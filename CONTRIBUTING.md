@@ -3,6 +3,12 @@
 Thank you for helping. 40seah is a free community app, and it handles some of the most private data a couple has,
 so the bar for privacy and correctness is high.
 
+> **Hard rule: no boilerplate, always DRY.** No pull request merges with a repeated block, a pasted-and-edited
+> copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
+> finding of this kind is fixed in the same pull request, never kept "on purpose" or left for later. Look for a
+> shared helper before writing code, and when code you touch could share one with existing code, extract it and
+> move both onto it. `UnusedImportsTest` and `DesignRulesTest` check part of this; reviewers check the rest.
+
 ## Before you start
 
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before

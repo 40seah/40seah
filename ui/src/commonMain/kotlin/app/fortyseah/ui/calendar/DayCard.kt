@@ -87,6 +87,7 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
+import app.fortyseah.ui.today.RoundButtonSize
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
@@ -195,7 +196,7 @@ internal fun DayCardContent(
                         },
                     ring = null,
                     onClick = { onPress(day.action) },
-                    diameter = Sizes.SmallRoundButton,
+                    diameter = RoundButtonSize.Small,
                 )
             }
         }

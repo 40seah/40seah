@@ -5,7 +5,6 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Veses kavua as suggestions the user accepts or ignores, every kind, and the per-kavua onah beinonis switch. */

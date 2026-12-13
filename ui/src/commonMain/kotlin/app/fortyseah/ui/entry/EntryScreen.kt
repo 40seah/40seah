@@ -1,54 +1,21 @@
 package app.fortyseah.ui.entry
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -60,14 +27,12 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.EntryChoices
-import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
-import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time
@@ -89,13 +54,9 @@ import app.fortyseah.ui.res.entry_time_note
 import app.fortyseah.ui.res.entry_title
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_type
-import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_needs_place
 import app.fortyseah.ui.res.hint_needs_time
-import app.fortyseah.ui.res.hint_paused
-import app.fortyseah.ui.res.ok
 import app.fortyseah.ui.res.submit
-import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.settings.ChoiceDialog
 import app.fortyseah.ui.settings.DateDialog
@@ -108,14 +69,12 @@ import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.PillShape
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -178,11 +137,21 @@ fun EntryScreen(
     preview: (EntryDraft) -> TodayView? = { null },
 ) {
     val p = LocalPalette.current
-    var pickingDate by remember { mutableStateOf(false) }
-    var pickingClock by remember { mutableStateOf(false) }
-    var pickingPlace by remember { mutableStateOf(false) }
-    var pickingAnswer by remember { mutableStateOf(false) }
-    var writingNote by remember { mutableStateOf(false) }
+    // The one picker open over the screen; opening one pauses the countdown.
+    var picking by remember { mutableStateOf<Picker?>(null) }
+    val open = { picker: Picker ->
+        actions.pause()
+        picking = picker
+    }
+
+    /** Closes the picker and uses what it gave, unless it was cancelled. */
+    fun <T> done(
+        value: T?,
+        use: (T) -> Unit,
+    ) {
+        picking = null
+        if (value != null) use(value)
+    }
 
     CountdownTicker(draft.autoSave.running && draft.complete, actions::tick)
 
@@ -207,15 +176,11 @@ fun EntryScreen(
                 horizontalArrangement = Arrangement.spacedBy(Space.Small),
                 verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
-                draft.mainTypes.forEach { type ->
-                    TypeChip(typeName(type), type, type == draft.type) { actions.pickType(type) }
-                }
-                if (draft.showMore) {
-                    EntryChoices.more.forEach { type ->
-                        TypeChip(typeName(type), type, type == draft.type) { actions.pickType(type) }
-                    }
-                } else {
-                    TypeChip(stringResource(Res.string.type_more), null, false) { actions.showMore() }
+                val types = if (draft.showMore) draft.mainTypes + EntryChoices.more else draft.mainTypes
+                types.forEach { type -> TypeChip(type, type == draft.type) { actions.pickType(type) } }
+                if (!draft.showMore) {
+                    // More… opens more types rather than being one of them: a quiet gray button.
+                    Chip(stringResource(Res.string.type_more), actions::showMore, tint = color(p.textMuted), dot = true)
                 }
             }
             // What a shailah is about: a second, smaller row inside the Type block, which grows by it.
@@ -228,7 +193,6 @@ fun EntryScreen(
                     ShailahKind.entries.forEach { kind ->
                         ShailahPill(
                             kindName(kind),
-                            filled = kind == draft.kind,
                             onClick = { actions.pickKind(kind) },
                             selected = kind == draft.kind,
                         )
@@ -249,45 +213,36 @@ fun EntryScreen(
                 } else {
                     shortDateText(date)
                 }
-            FormRow(
+            ListRow(
                 stringResource(if (mikvah) Res.string.entry_night_of else Res.string.entry_day),
-                dayValue,
-            ) {
-                actions.pause()
-                pickingDate = true
-            }
+                value = dayValue,
+                onClick = { open(Picker.DATE) },
+            )
             if (!mikvah) {
-                val timeValue =
-                    if (draft.timeChosen) {
-                        timeText(
-                            draft.at,
-                            tz,
-                        )
-                    } else {
-                        stringResource(Res.string.entry_choose_time)
-                    }
-                FormRow(stringResource(Res.string.entry_time), timeValue) {
-                    actions.pause()
-                    pickingClock = true
-                }
+                ListRow(
+                    stringResource(Res.string.entry_time),
+                    value =
+                        if (draft.timeChosen) timeText(draft.at, tz) else stringResource(Res.string.entry_choose_time),
+                    onClick = { open(Picker.CLOCK) },
+                )
             }
-            FormRow(stringResource(Res.string.entry_location), placeLabel(draft.place, currentPlace)) {
-                actions.pause()
-                pickingPlace = true
-            }
+            ListRow(
+                stringResource(Res.string.entry_location),
+                value = placeLabel(draft.place, currentPlace),
+                onClick = { open(Picker.PLACE) },
+            )
             if (draft.type == EntryType.SHAILAH) {
-                FormRow(stringResource(Res.string.entry_answer), answerName(draft.outcome)) {
-                    actions.pause()
-                    pickingAnswer = true
-                }
+                ListRow(
+                    stringResource(Res.string.entry_answer),
+                    value = answerName(draft.outcome),
+                    onClick = { open(Picker.ANSWER) },
+                )
             }
-            FormRow(
+            ListRow(
                 stringResource(Res.string.entry_note),
-                draft.note.trim().ifEmpty { stringResource(Res.string.entry_note_add) },
-            ) {
-                actions.pause()
-                writingNote = true
-            }
+                value = draft.note.trim().ifEmpty { stringResource(Res.string.entry_note_add) },
+                onClick = { open(Picker.NOTE) },
+            )
         }
 
         // The countdown redraws this screen ten times a second; sunset changes only with the day or place.
@@ -348,75 +303,62 @@ fun EntryScreen(
     }
 
     val dialogZone = (draft.place ?: currentPlace)?.timeZone ?: TimeZone.currentSystemDefault()
-    if (pickingDate) {
-        DateDialog(draft.at.toLocalDateTime(dialogZone).date) {
-            pickingDate = false
-            if (it != null) actions.pickDate(it)
+    when (picking) {
+        Picker.DATE -> {
+            DateDialog(draft.at.toLocalDateTime(dialogZone).date) { done(it, actions::pickDate) }
         }
-    }
-    if (pickingClock) {
-        TimeDialog(draft.at.toLocalDateTime(dialogZone).time) {
-            pickingClock = false
-            if (it != null) actions.pickClock(it)
+
+        Picker.CLOCK -> {
+            TimeDialog(draft.at.toLocalDateTime(dialogZone).time) { done(it, actions::pickClock) }
         }
-    }
-    if (pickingAnswer) {
-        ChoiceDialog(
-            title = stringResource(Res.string.entry_answer),
-            choices = ShailahOutcome.entries.map { it to answerName(it) },
-            selected = draft.outcome,
-        ) {
-            pickingAnswer = false
-            if (it != null) actions.pickAnswer(it)
+
+        Picker.ANSWER -> {
+            ChoiceDialog(
+                title = stringResource(Res.string.entry_answer),
+                choices = ShailahOutcome.entries.map { it to answerName(it) },
+                selected = draft.outcome,
+            ) { done(it, actions::pickAnswer) }
         }
-    }
-    if (writingNote) {
-        TextDialog(stringResource(Res.string.entry_note), draft.note) {
-            writingNote = false
-            if (it != null) actions.setNote(it)
+
+        Picker.NOTE -> {
+            TextDialog(stringResource(Res.string.entry_note), draft.note) { done(it, actions::setNote) }
         }
-    }
-    if (pickingPlace) {
-        ChoiceDialog(
-            title = stringResource(Res.string.entry_location),
-            choices =
-                (listOfNotNull(currentPlace) + recentPlaces.filter { it != currentPlace })
-                    .map { it to placeLabel(it, currentPlace) },
-            selected = draft.place,
-        ) {
-            pickingPlace = false
-            if (it != null) actions.pickPlace(it)
+
+        Picker.PLACE -> {
+            ChoiceDialog(
+                title = stringResource(Res.string.entry_location),
+                choices =
+                    (listOfNotNull(currentPlace) + recentPlaces.filter { it != currentPlace })
+                        .map { it to placeLabel(it, currentPlace) },
+                selected = draft.place,
+            ) { done(it, actions::pickPlace) }
         }
+
+        null -> {}
     }
 }
 
-/** An entry type's chip, with its color's dot; More… ([type] null) is a quiet gray button. */
+/** An entry type's chip, in its color, with a dot. */
 @Composable
 private fun TypeChip(
-    label: String,
-    type: EntryType?,
+    type: EntryType,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
     Chip(
-        label,
+        typeName(type),
         onClick,
-        selected = selected.takeIf { type != null },
-        tint = color(type?.let { p.fill(it) } ?: p.textMuted),
+        selected = selected,
+        tint = color(p.fill(type)),
         // Text on a selected chip is the fill's own, so dark brown on amber, which white would not pass.
-        onTint = color(type?.let { p.onFill(it) } ?: p.background),
+        onTint = color(p.onFill(type)),
         dot = true,
     )
 }
 
-/** A row of the entry's card: what it is, and the value chosen, which opens its picker. */
-@Composable
-private fun FormRow(
-    label: String,
-    value: String,
-    onClick: () -> Unit,
-) = ListRow(label, value = value, onClick = onClick)
+/** The pickers the entry's rows open. */
+private enum class Picker { DATE, CLOCK, PLACE, ANSWER, NOTE }
 
 @Composable
 private fun placeLabel(

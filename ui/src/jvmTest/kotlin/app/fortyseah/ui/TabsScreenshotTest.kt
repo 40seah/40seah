@@ -1,16 +1,7 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.use
-import app.fortyseah.data.LocalStore
-import app.fortyseah.data.openDriver
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
@@ -21,13 +12,8 @@ import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
-import org.jetbrains.skia.EncodedImageFormat
-import java.io.File
 import java.util.Locale
-import kotlin.test.AfterTest
 import kotlin.test.Test
-import kotlin.test.assertTrue
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
