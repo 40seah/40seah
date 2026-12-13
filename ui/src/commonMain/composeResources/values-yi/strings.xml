@@ -412,6 +412,8 @@
     <string name="calendar_civil">לועזישע חדשים</string>
     <string name="calendar_hebrew">יידישע חדשים</string>
     <string name="calendar_other_dates">ווייזן אויך די דאטע אינעם אנדערן קאלענדאר</string>
+    <string name="calendar_options">קאלענדאר־אפציעס</string>
+    <string name="calendar_dates_shown">געוויזענע דאטעס</string>
     <string-array name="parshiyos">
         <item>בראשית</item>
         <item>נח</item>
