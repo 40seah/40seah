@@ -13,6 +13,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 - When you add a helper others should use, add it to the table in CONTRIBUTING.md.
 - Do not add layers, parameters or abstractions for callers that do not exist.
 
+## One design
+
+- Build screens from the shared pieces: `Space`, `Corner` and `Sizes` (`theme/Tokens.kt`), `Section` and
+  `ListRow` (`parts/Lists.kt`), `LineIcon`, and the theme's typography and palette. Never write a number of dp or
+  sp, a divider or a card of your own; add a missing value or piece to the shared files instead.
+  `DesignRulesTest` checks this.
+
 ## Workflow
 
 - Branch from `develop` and open pull requests against `develop`. Never push or merge to `main`.

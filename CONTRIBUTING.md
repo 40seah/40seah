@@ -49,6 +49,21 @@ build cache. A module whose inputs did not change is not compiled, linted or tes
 what the change touches. Each run lists its slowest tasks and tests in the job summary; if a test shows up there
 for no good reason, make it faster or move it to the nightly run.
 
+## One design
+
+Every screen is built from the same pieces, so screens cannot drift apart.
+
+- **Distances, corners and fixed sizes** come from `Space`, `Corner` and `Sizes` in `ui/.../theme/Tokens.kt`;
+  text sizes from `MaterialTheme.typography`; colors from `LocalPalette`. A screen never writes a number of dp or
+  sp. A new value goes in `Tokens.kt`, once, with a line on what it is for.
+- **Lists** are `Section`s of `ListRow`s (or rows built on `RowFrame`) from `ui/.../parts/Lists.kt`: a heading over
+  a rounded card, a hairline between rows, an icon tile, the value and a chevron at the end. A screen never draws
+  its own divider or card.
+- **Icons** are `LineIcon`s, drawn on one grid with one stroke (`ui/.../theme/LineIcon.kt`).
+- `DesignRulesTest` fails on a number of dp, sp or em, a divider or a corner of a screen's own. Drawings, whose
+  numbers are their geometry, are listed there; screens not moved yet are listed with their count, which only
+  goes down.
+
 ## Shared helpers before boilerplate
 
 Keep the code DRY: one piece of knowledge lives in one place.
@@ -69,7 +84,10 @@ Helpers to reach for first:
 
 | For | Use | Where |
 | --- | --- | --- |
-| Setting cards: page, rows, choices, toggles, steppers, buttons | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
+| Distances, corners and sizes | `Space`, `Corner`, `Sizes` | `ui/.../theme/Tokens.kt` |
+| Lists: a titled card of rows, a row, a tab's page title | `Section`, `SectionTitle`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
+| Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
+| Setting cards: page, rows, choices, toggles, steppers, buttons (`SettingRow` and `SectionLabel` are being replaced by `ListRow` and `Section`) | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
 | Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
 | A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage`, `SheetHeader` | `ui/.../entry/Sheet.kt` |
 | An auto-save countdown: its ticks, its hint and the save button it fills | `CountdownTicker`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |
