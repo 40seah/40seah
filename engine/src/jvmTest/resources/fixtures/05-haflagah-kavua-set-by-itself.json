@@ -1,0 +1,20 @@
+{
+  "name": "Standard Ashkenazi sets a fixed haflagah by itself and keeps no onah beinonis while it holds",
+  "notes": "Four sightings by day, 28 days apart: three equal intervals in the same onah. Unchanged from the spec of 11 December 2026. Synthetic; checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-04-19", "2027-04-25"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-30T10:00" },
+    { "type": "sighting", "at": "2027-02-26T10:00" },
+    { "type": "sighting", "at": "2027-03-25T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-04-20": ["or-zarua"],
+      "day of 2027-04-21": ["kavua-haflagah28"]
+    },
+    "kavuahs": ["haflagah:28:0:day:days:1"],
+    "kavuaSuggestions": []
+  }
+}

@@ -1,5 +1,7 @@
 package app.fortyseah.data
 
+import app.fortyseah.engine.rules.KavuaChoice
+import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
@@ -52,5 +54,17 @@ class SettingsRepositoryTest {
         assertEquals(Presets.standardAshkenazi, settings.halachic())
         settings.remove(SettingsCodec.PRESET)
         assertEquals(SettingsCodec.names.size + 1L, store.changeLog.size())
+    }
+
+    @Test
+    fun kavuaDecisionsAreSharedRowsThatRoundTrip() {
+        val accepted = KavuaDecision("haflagah:28:0:day:days:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
+        val ignored = KavuaDecision("sirug:10:2:night:days:b", KavuaChoice.IGNORED)
+        settings.decideKavua(accepted.key, accepted)
+        settings.decideKavua(ignored.key, ignored)
+        assertEquals(setOf(accepted, ignored), settings.kavuaDecisions().toSet())
+        assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
+        settings.decideKavua(ignored.key, null)
+        assertEquals(listOf(accepted), settings.kavuaDecisions())
     }
 }

@@ -59,16 +59,21 @@ import app.fortyseah.ui.res.weekdays_short
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
+import app.fortyseah.ui.res.why_haflagah_onahs
+import app.fortyseah.ui.res.why_kavua
 import app.fortyseah.ui.res.why_kavua_date
 import app.fortyseah.ui.res.why_kavua_interval
 import app.fortyseah.ui.res.why_onah_beinonis
+import app.fortyseah.ui.res.why_onah_beinonis_date
 import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
+import app.fortyseah.ui.res.why_yom_hachodesh_carried
 import app.fortyseah.ui.res.why_yom_hachodesh_moved
 import app.fortyseah.ui.res.zman_nightfall
 import app.fortyseah.ui.res.zman_sunrise
 import app.fortyseah.ui.res.zman_sunset
 import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
@@ -297,18 +302,34 @@ private fun date(d: LocalDate?): String = d?.let { shortDateText(it) } ?: string
 private fun whyText(line: WhyLine): String =
     when (line) {
         is WhyLine.OnahBeinonis -> {
-            stringResource(Res.string.why_onah_beinonis, line.day.toString(), date(line.from))
+            if (line.onDate) {
+                stringResource(Res.string.why_onah_beinonis_date, date(line.from))
+            } else {
+                stringResource(Res.string.why_onah_beinonis, line.day.toString(), date(line.from))
+            }
         }
 
         is WhyLine.Haflagah -> {
-            stringResource(Res.string.why_haflagah, line.days.toString(), date(line.from))
+            stringResource(
+                if (line.inOnahs) Res.string.why_haflagah_onahs else Res.string.why_haflagah,
+                line.days.toString(),
+                date(line.from),
+            )
         }
 
         is WhyLine.YomHachodesh -> {
             stringResource(
-                if (line.moved) Res.string.why_yom_hachodesh_moved else Res.string.why_yom_hachodesh,
+                when {
+                    line.carried -> Res.string.why_yom_hachodesh_carried
+                    line.moved -> Res.string.why_yom_hachodesh_moved
+                    else -> Res.string.why_yom_hachodesh
+                },
                 date(line.from),
             )
+        }
+
+        is WhyLine.Kavua -> {
+            stringResource(Res.string.why_kavua, kavuaText(line.pattern))
         }
 
         is WhyLine.KavuaInterval -> {

@@ -32,7 +32,6 @@ sealed interface NextEntry {
 
 /** Where things stand at one instant: the Today screen and the status ring. */
 data class Status(
-    val at: Instant,
     val kind: PeriodKind,
     val period: Period,
     /** The cycle in progress, or the last one when permitted. */
@@ -48,4 +47,11 @@ data class Status(
     val next: NextEntry,
     /** Vestos are paused (pregnancy, birth, miscarriage). */
     val vestosPaused: Boolean,
+    /**
+     * With [BedikahOnOnah.REQUIRED]: the latest onah that has ended, needs a bedikah and has none recorded. Until
+     * one is, the status is to ask.
+     */
+    val bedikahNeeded: VesesOnah? = null,
+    /** Patterns that look like a veses kavua, waiting for the user's answer. */
+    val kavuaSuggestions: List<KavuaPattern> = emptyList(),
 )

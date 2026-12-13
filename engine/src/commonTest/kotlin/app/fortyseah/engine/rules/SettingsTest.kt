@@ -8,43 +8,36 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class SettingsTest {
-    /** A value other than the Standard Ashkenazi one for every key; a new setting must add one here. */
-    private val changed =
-        mapOf(
-            "time.nightfall" to "minutes:50",
-            "time.havdalah" to "degrees:8.5",
-            "time.candle-lighting-minutes" to "40",
-            "time.night-begins" to "nightfall",
-            "time.yom-tov-days" to "two-days-diaspora",
-            "time.use-elevation" to "true",
-            "separation.minimum-days" to "4",
-            "separation.minimum-days-after-restart" to "2",
-            "separation.hefsek-deadline" to "sunset",
-            "separation.bedikos-per-day" to "1",
-            "separation.missing-entries-after-days" to "0",
-            "separation.shailah-niddah-sets-vestos" to "true",
-            "vestos.onah-beinonis" to "false",
-            "vestos.onah-beinonis-day-31" to "false",
-            "vestos.onah-beinonis-span" to "full-day",
-            "vestos.haflagah" to "false",
-            "vestos.haflagah-kept" to "last-interval",
-            "vestos.yom-hachodesh" to "false",
-            "vestos.yom-hachodesh-missing-day" to "skip",
-            "vestos.or-zarua" to "false",
-            "vestos.or-zarua-on-day-31" to "true",
-            "vestos.veses-kavua" to "false",
-            "vestos.kavua-matches" to "4",
-            "vestos.kavua-uproot-misses" to "2",
-            "vestos.kavua-same-onah" to "false",
-            "vestos.onah-beinonis-with-kavua" to "true",
-            "vestos.bein-hashmashos-sighting" to "as-classified",
-            "vestos.sighting-in-seven-days-sets-vestos" to "false",
-            "vestos.onah-restriction" to "relations-and-affection",
-        )
+    /** A value other than the Standard Ashkenazi one for every rule, taken from the rule's own kind. */
+    private val changed: Map<String, String> =
+        SettingsCodec.rules.associate { rule ->
+            val current = rule.value(Presets.standardAshkenazi)
+            val candidates =
+                when (val kind = rule.kind) {
+                    RuleKind.Toggle -> listOf("true", "false")
+                    is RuleKind.Choice -> kind.options
+                    is RuleKind.Number -> kind.range.map { "$it" }
+                    RuleKind.Twilight -> listOf("minutes:50", "degrees:8.5")
+                }
+            rule.key to candidates.first { it != current }
+        }
 
     @Test
-    fun everySettingHasAKeyAndATestValue() {
+    fun everyRuleHasItsOwnKeyAndEveryChoiceAtLeastTwoOptions() {
+        assertEquals(SettingsCodec.names.size, SettingsCodec.names.toSet().size)
         assertEquals(SettingsCodec.names.drop(1).toSet(), changed.keys)
+        SettingsCodec.rules.forEach { (it.kind as? RuleKind.Choice)?.let { c -> assertTrue(c.options.size >= 2) } }
+    }
+
+    @Test
+    fun theStandardDefaultsAreUnchangedByThisRelease() {
+        // Rules added with the onah research keep the behaviour of the spec of 11 December 2026.
+        val v = Presets.standardAshkenazi.vestos
+        assertTrue(v.onahBeinonisDay30 && v.onahBeinonisDay31 && !v.onahBeinonisOnDate)
+        assertEquals(OnahBeinonisSpan.ONAH, v.onahBeinonisSpan)
+        assertEquals(KavuaActivation.AUTOMATIC_SIMPLE, v.kavuaActivation)
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, v.bedikahOnOnah)
+        assertEquals(MikvahNightOnFast.FLAG, Presets.standardAshkenazi.separation.mikvahNightOnFast)
     }
 
     @Test

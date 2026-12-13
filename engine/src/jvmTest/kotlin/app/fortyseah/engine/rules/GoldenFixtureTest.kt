@@ -5,6 +5,7 @@ import app.fortyseah.engine.place.Place
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -53,10 +54,23 @@ class GoldenFixtureTest {
                     at = LocalDateTime.parse(o.str("at")).toInstant(place.timeZone),
                     place = place,
                     outcome = o["outcome"]?.jsonPrimitive?.content?.let { ShailahOutcome.valueOf(it.uppercase()) },
+                    countsForVestos = o["countsForVestos"]?.jsonPrimitive?.boolean ?: true,
+                    countsForKavua = o["countsForKavua"]?.jsonPrimitive?.boolean ?: true,
                 )
             }
+        val decisions =
+            json["kavuaDecisions"]
+                ?.jsonArray
+                ?.map { d ->
+                    val o = d.jsonObject
+                    KavuaDecision(
+                        o.str("key"),
+                        KavuaChoice.valueOf(o.str("choice").uppercase()),
+                        o["cancelsOnahBeinonis"]?.jsonPrimitive?.boolean,
+                    )
+                }.orEmpty()
         val range = json.getValue("range").jsonArray.map { LocalDate.parse(it.jsonPrimitive.content) }
-        val t = Engine.computeTimeline(entries, settings, place, range[0], range[1])
+        val t = Engine.computeTimeline(entries, settings.copy(kavuaDecisions = decisions), place, range[0], range[1])
         val expect = json.getValue("expect").jsonObject
 
         expect["cycles"]?.jsonArray?.let { cycles ->
@@ -101,6 +115,24 @@ class GoldenFixtureTest {
             assertEquals(flags.list().map { it.uppercase().replace('-', '_') }, t.flags.map { it.kind.name }, "flags")
         }
         expect["pendingShailahs"]?.let { assertEquals(it.list(), t.pendingShailahIds, "pending shailahs") }
+        expect["kavuaSuggestions"]?.let {
+            assertEquals(
+                it.list(),
+                t.kavuaSuggestions.map { k ->
+                    k.key
+                },
+                "suggestions",
+            )
+        }
+        expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.key }, "kavuahs") }
+        expect["mikvahNight"]?.let {
+            val night =
+                t.cycles
+                    .last()
+                    .mikvahNight
+                    ?.let { n -> n.toLocalDateTime(place.timeZone).date.toString() }
+            assertEquals(it.jsonPrimitive.content, night, "mikvah night")
+        }
     }
 
     private fun JsonObject.num(key: String) = getValue(key).jsonPrimitive.double

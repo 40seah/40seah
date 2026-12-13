@@ -1,6 +1,6 @@
 # 0011. The halachic engine: one pure function, every rule a setting, working defaults
 
-- Status: Accepted
+- Status: Accepted (parts extended by ADR 0017)
 - Date: 2026-12-12
 
 ## Context

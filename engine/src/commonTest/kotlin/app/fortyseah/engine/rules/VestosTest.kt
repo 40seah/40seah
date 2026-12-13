@@ -17,24 +17,6 @@ class VestosTest {
     private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn
 
-    private fun custom(change: (VestosRules) -> VestosRules) =
-        Presets.custom().let { it.copy(vestos = change(it.vestos)) }
-
-    /** The civil date of the same Hebrew day of the month, [months] months after [date]. */
-    private fun monthsLater(
-        date: LocalDate,
-        months: Int,
-    ): LocalDate {
-        val day = clock.hebrewDate(date).day
-        var d = date
-        repeat(months) {
-            d = d.plus(DatePeriod(days = 29))
-            if (clock.hebrewDate(d).day != day) d = d.plus(DatePeriod(days = 1))
-            check(clock.hebrewDate(d).day == day)
-        }
-        return d
-    }
-
     @Test
     fun oneSightingGivesDay30WithOrZaruaDay31AndYomHachodeshMergedIntoOneOnah() {
         val h = History()
@@ -51,25 +33,25 @@ class VestosTest {
     fun eachBeinonisRuleIsASetting() {
         val h = History()
         h.sighting("2027-01-03T10:00")
-        val noDay31 = h.timeline("2027-01-04", "2027-02-28", custom { it.copy(onahBeinonisDay31 = false) })
+        val noDay31 = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(onahBeinonisDay31 = false) })
         assertNull(noDay31.onah("day of 2027-02-02"))
-        val noOrZarua = h.timeline("2027-01-04", "2027-02-28", custom { it.copy(orZarua = false) })
+        val noOrZarua = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZarua = false) })
         assertNull(noOrZarua.onah("night of 2027-01-31"))
-        val orZarua31 = h.timeline("2027-01-04", "2027-02-28", custom { it.copy(orZaruaOnDay31 = true) })
+        val orZarua31 = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZaruaOnDay31 = true) })
         assertEquals(listOf("or-zarua"), orZarua31.onah("night of 2027-02-01")!!.kinds())
         assertNull(h.timeline("2027-01-04", "2027-02-28").onah("night of 2027-02-01"))
         val fullDay =
             h.timeline(
                 "2027-01-04",
                 "2027-02-28",
-                custom { it.copy(onahBeinonisSpan = OnahBeinonisSpan.FULL_DAY) },
+                customVestos { it.copy(onahBeinonisSpan = OnahBeinonisSpan.FULL_DAY) },
             )
         assertEquals(listOf("beinonis30", "or-zarua"), fullDay.onah("night of 2027-01-31")!!.kinds())
         val none =
             h.timeline(
                 "2027-01-04",
                 "2027-02-28",
-                custom { it.copy(onahBeinonis = false, yomHachodesh = false) },
+                customVestos { it.copy(onahBeinonis = false, yomHachodesh = false) },
             )
         assertTrue(none.onahs.isEmpty())
     }
@@ -102,7 +84,12 @@ class VestosTest {
         assertEquals(listOf("haflagah26"), t.onah("day of 2027-03-23")!!.kinds())
         assertTrue(t.onah("day of 2027-03-27")!!.kinds().containsAll(listOf("haflagah30", "beinonis30")))
 
-        val last = h.timeline("2027-03-01", "2027-04-30", custom { it.copy(haflagahKept = HaflagahKept.LAST_INTERVAL) })
+        val last =
+            h.timeline(
+                "2027-03-01",
+                "2027-04-30",
+                customVestos { it.copy(haflagahKept = HaflagahKept.LAST_INTERVAL) },
+            )
         assertTrue(last.onah("day of 2027-03-27")!!.kinds().none { it == "haflagah30" })
     }
 
@@ -116,7 +103,12 @@ class VestosTest {
         assertTrue("kavua-haflagah28" in fixed.kinds())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.OnahBeinonis })
 
-        val keepBeinonis = h.timeline("2027-03-26", "2027-05-31", custom { it.copy(onahBeinonisWithKavua = true) })
+        val keepBeinonis =
+            h.timeline(
+                "2027-03-26",
+                "2027-05-31",
+                customVestos { it.copy(onahBeinonisWithKavua = true) },
+            )
         assertNotNull(keepBeinonis.onah("day of 2027-04-23"))
     }
 
@@ -160,7 +152,7 @@ class VestosTest {
             h.timeline(
                 date.toString(),
                 target.toString(),
-                custom {
+                customVestos {
                     it.copy(yomHachodeshMissingDay = MissingMonthDay.SKIP)
                 },
             )
@@ -180,7 +172,7 @@ class VestosTest {
             h.timeline(
                 "2027-01-30",
                 "2027-02-03",
-                custom {
+                customVestos {
                     it.copy(beinHashmashosSighting = BeinHashmashosSighting.AS_CLASSIFIED)
                 },
             )

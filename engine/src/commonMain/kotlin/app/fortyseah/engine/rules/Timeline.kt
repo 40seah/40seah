@@ -79,26 +79,36 @@ sealed interface Reason {
     /** Before any entry. */
     data object NoEntries : Reason
 
-    /** Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. */
+    /**
+     * Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. With [onDate] it is the same Hebrew
+     * date next month (the Shach), and [day] is that date's count, 29 to 31.
+     */
     data class OnahBeinonis(
         val sightingId: String,
         val from: OnahSlot,
         val day: Int,
+        val onDate: Boolean = false,
     ) : Reason
 
-    /** Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. */
+    /**
+     * Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. With
+     * [inOnahs] the interval is a count of onahs from the night after the hefsek.
+     */
     data class Haflagah(
         val sightingId: String,
         val from: OnahSlot,
         val intervalDays: Int,
+        val inOnahs: Boolean = false,
     ) : Reason
 
     /** Yom hachodesh: the same Hebrew date as a sighting, one month later. */
     data class YomHachodesh(
         val sightingId: String,
         val from: OnahSlot,
-        /** True when that date does not exist this month and the following day is kept instead. */
+        /** True when that date does not exist this month and a neighbouring day is kept instead. */
         val movedFromMissingDay: Boolean = false,
+        /** Kept again a month later, because the first date fell during a later flow and was never tested. */
+        val carried: Boolean = false,
     ) : Reason
 
     /** A fixed interval, set by [sightingIds] (the periods that matched). */
@@ -106,12 +116,19 @@ sealed interface Reason {
         val intervalDays: Int,
         val from: OnahSlot,
         val sightingIds: List<String>,
+        /** The interval is a count of onahs from the night after the hefsek. */
+        val inOnahs: Boolean = false,
     ) : Reason
 
     /** A fixed day of the Hebrew month, set by [sightingIds]. */
     data class KavuaHachodesh(
         val dayOfMonth: Int,
         val sightingIds: List<String>,
+    ) : Reason
+
+    /** Any other veses kavua: a day of the week, sirug, or dilug. */
+    data class Kavua(
+        val pattern: KavuaPattern,
     ) : Reason
 
     /** The onah before the veses that [of] explains. */
@@ -129,9 +146,15 @@ data class VesesOnah(
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
-) {
-    val isOrZaruaOnly: Boolean get() = reasons.all { it is Reason.OrZarua }
-}
+    /**
+     * With [BedikahOnOnah.REQUIRED], an onah of onah beinonis or of a veses kavua needs a bedikah, and the status
+     * stays "ask" until one is recorded. False when a period began on or after it, since then it no longer
+     * matters.
+     */
+    val bedikahRequired: Boolean = false,
+    /** The first bedikah recorded from the onah's start, if any. */
+    val bedikahAt: Instant? = null,
+)
 
 /** One period of separation, from its first sighting to the mikvah. */
 data class Cycle(
@@ -206,6 +229,15 @@ enum class FlagKind {
 
     /** A time used a fallback because the sun does not reach the needed position there. */
     APPROXIMATE_TIME,
+
+    /** Mikvah night fell on Yom Kippur or Tisha B'Av and was moved to the next night. */
+    MIKVAH_NIGHT_MOVED,
+
+    /**
+     * A sighting fell outside a veses kavua that cancels onah beinonis: the user is offered to keep onah beinonis
+     * again for it.
+     */
+    KAVUA_OFF_PATTERN,
 }
 
 data class Flag(
@@ -218,7 +250,10 @@ data class Flag(
 data class Timeline(
     /** Status periods overlapping the range, in order, with no gaps or overlaps. */
     val periods: List<Period>,
-    /** Onahs on which a period is expected, overlapping the range, in order and never overlapping. */
+    /**
+     * Onahs on which a period is expected, overlapping the range, in order. Each is a different onah; with the
+     * stricter onah edges in [app.fortyseah.engine.time.TimeRules] their times can overlap.
+     */
     val onahs: List<VesesOnah>,
     /** Cycles overlapping the range, in order. */
     val cycles: List<Cycle>,
@@ -228,6 +263,10 @@ data class Timeline(
     val vestosPausedFrom: Instant?,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
+    /** Patterns that look like a veses kavua and have no decision yet, oldest first, whatever the range. */
+    val kavuaSuggestions: List<KavuaPattern> = emptyList(),
+    /** Every veses kavua that was set, in effect or uprooted, oldest first, whatever the range. */
+    val kavuahs: List<Kavua> = emptyList(),
 ) {
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
 }

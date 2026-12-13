@@ -286,6 +286,11 @@ private class ModelEntryActions(
     override fun pickPlace(place: Place) = model.edit { it.copy(place = place) }
 
     override fun delete() = model.deleteEditing()
+
+    override fun setCounts(
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ) = model.edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
 }
 
 @Composable

@@ -1,0 +1,14 @@
+{
+  "name": "A sighting a rav said does not count for vestos sets none",
+  "notes": "The second sighting is marked as not counting (for example, from a medical cause). It begins niddah but sets no veses, and no haflagah is counted to it. Synthetic; checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-02-15", "2027-03-15"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-02-01T10:00", "countsForVestos": false }
+  ],
+  "expect": {
+    "onahs": {},
+    "onahsComplete": true
+  }
+}

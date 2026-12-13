@@ -49,6 +49,26 @@ build cache. A module whose inputs did not change is not compiled, linted or tes
 what the change touches. Each run lists its slowest tasks and tests in the job summary; if a test shows up there
 for no good reason, make it faster or move it to the nightly run.
 
+## Keep it DRY: use the helpers
+
+Add a thing in one place and let the rest follow from it. Before you copy a block, look for the helper that
+already does it, and if there is none, write one and use it in both places.
+
+- **A new halachic rule** is one field with its default in `HalachicSettings` (in `TimeRules`,
+  `SeparationRules` or `VestosRules`) and one line in `SettingsCodec.rules`. That line gives it its stored key,
+  its Custom card, its editor (toggle, number, choice or twilight) and its place in the list. Choice options come
+  from the enum, so there is no second list to keep in step. The card's text is found by name: add
+  `rule_<key>` and one `option_<value>` per option, with dots and dashes as underscores, to the English, Hebrew and
+  Yiddish `strings.xml`. `SettingsTest` and `RuleTextTest` fail if any of these is missing.
+- **Engine tests** build histories with `History` and the helpers next to it in
+  `engine/src/commonTest/.../rules/History.kt`: `sighting`, `sightings`, `hefsek`, `mikvah`, `cycle`, `decide`,
+  `customVestos`, `customSeparation`, `customTime`, `monthsLater`, `hebrewDay`, and `Reason.code()` for short
+  expectations. Add new helpers there rather than in one test file.
+- **Golden fixtures** use the JSON format in `engine/src/jvmTest/resources/fixtures/README.md`; one fixture per
+  rule a rav should be able to check by reading it.
+- **On-screen text** is always a string resource, never a literal in code, and is added to all three languages in
+  the same change.
+
 ## Privacy and security rules
 
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.

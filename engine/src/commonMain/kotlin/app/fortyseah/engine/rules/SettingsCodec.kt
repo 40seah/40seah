@@ -1,9 +1,60 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.DayOnahEnd
+import app.fortyseah.engine.time.DayOnahStart
 import app.fortyseah.engine.time.NightBegins
+import app.fortyseah.engine.time.NightOnahEnd
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.YomTovDays
+
+/** How a rule's card edits its value. */
+sealed interface RuleKind {
+    /** On or off: "true" or "false". */
+    data object Toggle : RuleKind
+
+    /** A whole number in [range]. */
+    data class Number(
+        val range: IntRange,
+    ) : RuleKind
+
+    /** One of [options], each a stored value such as "sunset". */
+    data class Choice(
+        val options: List<String>,
+    ) : RuleKind
+
+    /** Minutes after sunset or degrees below the horizon: "minutes:72" or "degrees:8.5". */
+    data object Twilight : RuleKind
+}
+
+/** The three groups of rules on the Custom card. */
+enum class RuleGroup {
+    TIMES,
+    SEPARATION,
+    VESTOS,
+}
+
+/**
+ * One halachic rule: its stored key, where the Custom card lists it, how it is edited, and how its value is read
+ * from and written into [HalachicSettings]. This is the only list of rules: the stored form, the cards, and the
+ * names of their texts (`rule_<key>` and `option_<value>` in the string resources) all come from it.
+ */
+class Rule internal constructor(
+    val key: String,
+    val group: RuleGroup,
+    val kind: RuleKind,
+    private val read: (HalachicSettings) -> String,
+    private val write: (HalachicSettings, String) -> HalachicSettings,
+) {
+    /** The stored value in [settings]. */
+    fun value(settings: HalachicSettings): String = read(settings)
+
+    /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
+    fun with(
+        settings: HalachicSettings,
+        value: String,
+    ): HalachicSettings = write(settings, value)
+}
 
 /**
  * The stored form of [HalachicSettings]: one string key and value per setting, so each setting is one row of the
@@ -11,37 +62,71 @@ import app.fortyseah.engine.time.YomTovDays
  *
  * Decoding starts from the preset named by [PRESET]. A named preset is fixed, so stored values for its rules are
  * ignored; with Custom every stored value applies and a missing key keeps the Standard Ashkenazi value.
+ *
+ * To add a rule: add its field (with its default) to the rules class, then one line to [rules] below, in the
+ * order the Custom card lists it. Choice options come from the enum's values; number ranges from the rules
+ * class's own constants. Then add the `rule_` and `option_` strings in English, Hebrew and Yiddish.
  */
 object SettingsCodec {
     const val PRESET = "preset"
 
-    private class Key(
-        val name: String,
-        val read: (HalachicSettings) -> String,
-        val write: (HalachicSettings, String) -> HalachicSettings,
-    )
+    /** Builds the rules of one part of [HalachicSettings], typed to that part. */
+    private class Section<T>(
+        private val prefix: String,
+        private val group: RuleGroup,
+        private val get: (HalachicSettings) -> T,
+        private val put: (HalachicSettings, T) -> HalachicSettings,
+    ) {
+        fun <V> rule(
+            name: String,
+            kind: RuleKind,
+            encode: (V) -> String,
+            decode: (String) -> V,
+            read: (T) -> V,
+            write: (T, V) -> T,
+        ) = Rule(
+            "$prefix.$name",
+            group,
+            kind,
+            { encode(read(get(it))) },
+            { s, v -> put(s, write(get(s), decode(v))) },
+        )
 
-    private fun time(
-        name: String,
-        read: (TimeRules) -> String,
-        write: (TimeRules, String) -> TimeRules,
-    ) = Key("time.$name", { read(it.time) }, { s, v -> s.copy(time = write(s.time, v)) })
+        fun toggle(
+            name: String,
+            read: (T) -> Boolean,
+            write: (T, Boolean) -> T,
+        ) = rule(name, RuleKind.Toggle, { "$it" }, ::bool, read, write)
 
-    private fun sep(
-        name: String,
-        read: (SeparationRules) -> String,
-        write: (SeparationRules, String) -> SeparationRules,
-    ) = Key("separation.$name", { read(it.separation) }, { s, v -> s.copy(separation = write(s.separation, v)) })
+        fun number(
+            name: String,
+            range: IntRange,
+            read: (T) -> Int,
+            write: (T, Int) -> T,
+        ) = rule(name, RuleKind.Number(range), { "$it" }, { it.toInt() }, read, write)
 
-    private fun ves(
-        name: String,
-        read: (VestosRules) -> String,
-        write: (VestosRules, String) -> VestosRules,
-    ) = Key("vestos.$name", { read(it.vestos) }, { s, v -> s.copy(vestos = write(s.vestos, v)) })
+        inline fun <reified E : Enum<E>> choice(
+            name: String,
+            noinline read: (T) -> E,
+            noinline write: (T, E) -> T,
+        ) = rule(
+            name,
+            RuleKind.Choice(enumValues<E>().map { optionKey(it) }),
+            { optionKey(it) },
+            { enumValueOf<E>(it.uppercase().replace('-', '_')) },
+            read,
+            write,
+        )
 
-    private inline fun <reified E : Enum<E>> enumOf(value: String): E = enumValueOf(value.uppercase().replace('-', '_'))
+        fun twilight(
+            name: String,
+            read: (T) -> TwilightRule,
+            write: (T, TwilightRule) -> T,
+        ) = rule(name, RuleKind.Twilight, ::encodeTwilight, ::decodeTwilight, read, write)
+    }
 
-    private fun Enum<*>.key(): String = name.lowercase().replace('_', '-')
+    /** The stored form of an enum value: its name in lower case with dashes, such as "sunset-or-candle-lighting". */
+    fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
 
     private fun bool(value: String): Boolean =
         when (value) {
@@ -50,13 +135,14 @@ object SettingsCodec {
             else -> throw IllegalArgumentException("Not true or false: $value")
         }
 
-    private fun twilight(rule: TwilightRule): String =
+    /** "minutes:72" or "degrees:8.5". */
+    fun encodeTwilight(rule: TwilightRule): String =
         when (rule) {
             is TwilightRule.DegreesBelowHorizon -> "degrees:${rule.degrees}"
             is TwilightRule.MinutesAfterSunset -> "minutes:${rule.minutes}"
         }
 
-    private fun twilight(value: String): TwilightRule {
+    fun decodeTwilight(value: String): TwilightRule {
         val (kind, amount) = value.split(':', limit = 2).also { require(it.size == 2) { "Bad twilight: $value" } }
         return when (kind) {
             "degrees" -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
@@ -65,80 +151,137 @@ object SettingsCodec {
         }
     }
 
-    private val keys: List<Key> =
+    private val time = Section("time", RuleGroup.TIMES, { it.time }, { s, v: TimeRules -> s.copy(time = v) })
+    private val sep =
+        Section("separation", RuleGroup.SEPARATION, { it.separation }, { s, v: SeparationRules ->
+            s.copy(separation = v)
+        })
+    private val ves = Section("vestos", RuleGroup.VESTOS, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
+
+    /** Every rule, in the order the Custom card lists them. */
+    val rules: List<Rule> =
         listOf(
-            time("nightfall", { twilight(it.nightfall) }, { r, v -> r.copy(nightfall = twilight(v)) }),
-            time("havdalah", { twilight(it.havdalah) }, { r, v -> r.copy(havdalah = twilight(v)) }),
-            time("candle-lighting-minutes", {
-                "${it.candleLightingMinutes}"
-            }, { r, v -> r.copy(candleLightingMinutes = v.toInt()) }),
-            time("night-begins", { it.nightBegins.key() }, { r, v -> r.copy(nightBegins = enumOf<NightBegins>(v)) }),
-            time("yom-tov-days", { it.yomTovDays.key() }, { r, v -> r.copy(yomTovDays = enumOf<YomTovDays>(v)) }),
-            time("use-elevation", { "${it.useElevation}" }, { r, v -> r.copy(useElevation = bool(v)) }),
-            sep(
-                "minimum-days",
-                { "${it.minimumDaysBeforeHefsek}" },
-                { r, v -> r.copy(minimumDaysBeforeHefsek = v.toInt()) },
-            ),
-            sep("minimum-days-after-restart", {
-                "${it.minimumDaysAfterRestart}"
-            }, { r, v -> r.copy(minimumDaysAfterRestart = v.toInt()) }),
-            sep(
+            time.twilight("nightfall", { it.nightfall }, { r, v -> r.copy(nightfall = v) }),
+            time.twilight("havdalah", { it.havdalah }, { r, v -> r.copy(havdalah = v) }),
+            time.number("candle-lighting-minutes", TimeRules.CANDLE_LIGHTING_MINUTES, {
+                it.candleLightingMinutes
+            }, { r, v -> r.copy(candleLightingMinutes = v) }),
+            time.choice<NightBegins>("night-begins", { it.nightBegins }, { r, v -> r.copy(nightBegins = v) }),
+            time.choice<DayOnahStart>("day-onah-starts", { it.dayOnahStarts }, { r, v -> r.copy(dayOnahStarts = v) }),
+            time.choice<DayOnahEnd>("day-onah-ends", { it.dayOnahEnds }, { r, v -> r.copy(dayOnahEnds = v) }),
+            time.choice<NightOnahEnd>("night-onah-ends", { it.nightOnahEnds }, { r, v -> r.copy(nightOnahEnds = v) }),
+            time.toggle("twelve-hour-onah", { it.twelveHourOnah }, { r, v -> r.copy(twelveHourOnah = v) }),
+            time.choice<YomTovDays>("yom-tov-days", { it.yomTovDays }, { r, v -> r.copy(yomTovDays = v) }),
+            time.toggle("use-elevation", { it.useElevation }, { r, v -> r.copy(useElevation = v) }),
+            sep.number("minimum-days", SeparationRules.MINIMUM_DAYS, {
+                it.minimumDaysBeforeHefsek
+            }, { r, v -> r.copy(minimumDaysBeforeHefsek = v) }),
+            sep.number("minimum-days-after-restart", SeparationRules.MINIMUM_DAYS, {
+                it.minimumDaysAfterRestart
+            }, { r, v -> r.copy(minimumDaysAfterRestart = v) }),
+            sep.choice<HefsekDeadline>(
                 "hefsek-deadline",
-                { it.hefsekDeadline.key() },
-                { r, v -> r.copy(hefsekDeadline = enumOf<HefsekDeadline>(v)) },
+                { it.hefsekDeadline },
+                { r, v -> r.copy(hefsekDeadline = v) },
             ),
-            sep("bedikos-per-day", { "${it.bedikosPerDay}" }, { r, v -> r.copy(bedikosPerDay = v.toInt()) }),
-            sep("missing-entries-after-days", {
-                "${it.missingEntriesAfterDays}"
-            }, { r, v -> r.copy(missingEntriesAfterDays = v.toInt()) }),
-            sep("shailah-niddah-sets-vestos", {
-                "${it.shailahNiddahSetsVestos}"
-            }, { r, v -> r.copy(shailahNiddahSetsVestos = bool(v)) }),
-            ves("onah-beinonis", { "${it.onahBeinonis}" }, { r, v -> r.copy(onahBeinonis = bool(v)) }),
-            ves("onah-beinonis-day-31", { "${it.onahBeinonisDay31}" }, { r, v -> r.copy(onahBeinonisDay31 = bool(v)) }),
-            ves("onah-beinonis-span", {
-                it.onahBeinonisSpan.key()
-            }, { r, v -> r.copy(onahBeinonisSpan = enumOf<OnahBeinonisSpan>(v)) }),
-            ves("haflagah", { "${it.haflagah}" }, { r, v -> r.copy(haflagah = bool(v)) }),
-            ves("haflagah-kept", { it.haflagahKept.key() }, { r, v -> r.copy(haflagahKept = enumOf<HaflagahKept>(v)) }),
-            ves("yom-hachodesh", { "${it.yomHachodesh}" }, { r, v -> r.copy(yomHachodesh = bool(v)) }),
-            ves("yom-hachodesh-missing-day", { it.yomHachodeshMissingDay.key() }, { r, v ->
-                r.copy(yomHachodeshMissingDay = enumOf<MissingMonthDay>(v))
-            }),
-            ves("or-zarua", { "${it.orZarua}" }, { r, v -> r.copy(orZarua = bool(v)) }),
-            ves("or-zarua-on-day-31", { "${it.orZaruaOnDay31}" }, { r, v -> r.copy(orZaruaOnDay31 = bool(v)) }),
-            ves("veses-kavua", { "${it.vesesKavua}" }, { r, v -> r.copy(vesesKavua = bool(v)) }),
-            ves("kavua-matches", { "${it.kavuaMatches}" }, { r, v -> r.copy(kavuaMatches = v.toInt()) }),
-            ves(
-                "kavua-uproot-misses",
-                { "${it.kavuaUprootMisses}" },
-                { r, v -> r.copy(kavuaUprootMisses = v.toInt()) },
+            sep.number("bedikos-per-day", SeparationRules.BEDIKOS_PER_DAY, {
+                it.bedikosPerDay
+            }, { r, v -> r.copy(bedikosPerDay = v) }),
+            sep.choice<MikvahNightOnFast>("mikvah-night-on-fast", {
+                it.mikvahNightOnFast
+            }, { r, v -> r.copy(mikvahNightOnFast = v) }),
+            sep.number("missing-entries-after-days", SeparationRules.MISSING_ENTRIES_DAYS, {
+                it.missingEntriesAfterDays
+            }, { r, v -> r.copy(missingEntriesAfterDays = v) }),
+            sep.toggle("shailah-niddah-sets-vestos", {
+                it.shailahNiddahSetsVestos
+            }, { r, v -> r.copy(shailahNiddahSetsVestos = v) }),
+            ves.toggle("onah-beinonis", { it.onahBeinonis }, { r, v -> r.copy(onahBeinonis = v) }),
+            ves.toggle("onah-beinonis-day-30", { it.onahBeinonisDay30 }, { r, v -> r.copy(onahBeinonisDay30 = v) }),
+            ves.toggle("onah-beinonis-day-31", { it.onahBeinonisDay31 }, { r, v -> r.copy(onahBeinonisDay31 = v) }),
+            ves.toggle("onah-beinonis-on-date", { it.onahBeinonisOnDate }, { r, v -> r.copy(onahBeinonisOnDate = v) }),
+            ves.choice<OnahBeinonisSpan>("onah-beinonis-span", {
+                it.onahBeinonisSpan
+            }, { r, v -> r.copy(onahBeinonisSpan = v) }),
+            ves.choice<OnahBeinonisSpan>("onah-beinonis-day-31-span", {
+                it.onahBeinonisDay31Span
+            }, { r, v -> r.copy(onahBeinonisDay31Span = v) }),
+            ves.choice<LongCycles>("onah-beinonis-long-cycles", {
+                it.onahBeinonisLongCycles
+            }, { r, v -> r.copy(onahBeinonisLongCycles = v) }),
+            ves.toggle("haflagah", { it.haflagah }, { r, v -> r.copy(haflagah = v) }),
+            ves.choice<HaflagahCount>("haflagah-count", { it.haflagahCount }, { r, v -> r.copy(haflagahCount = v) }),
+            ves.choice<HaflagahKept>("haflagah-kept", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            ves.toggle("yom-hachodesh", { it.yomHachodesh }, { r, v -> r.copy(yomHachodesh = v) }),
+            ves.choice<OnahBeinonisSpan>("yom-hachodesh-span", {
+                it.yomHachodeshSpan
+            }, { r, v -> r.copy(yomHachodeshSpan = v) }),
+            ves.choice<MissingMonthDay>("yom-hachodesh-missing-day", {
+                it.yomHachodeshMissingDay
+            }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
+            ves.choice<HachodeshDuringFlow>("yom-hachodesh-during-flow", {
+                it.yomHachodeshDuringFlow
+            }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
+            ves.toggle("or-zarua", { it.orZarua }, { r, v -> r.copy(orZarua = v) }),
+            ves.choice<OrZaruaFor>("or-zarua-for", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
+            ves.toggle("or-zarua-before-beinonis", {
+                it.orZaruaBeforeBeinonis
+            }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }),
+            ves.toggle("or-zarua-on-day-31", { it.orZaruaOnDay31 }, { r, v -> r.copy(orZaruaOnDay31 = v) }),
+            ves.toggle("or-zarua-waived-on-mikvah-night", {
+                it.orZaruaWaivedOnMikvahNight
+            }, { r, v -> r.copy(orZaruaWaivedOnMikvahNight = v) }),
+            ves.toggle("veses-kavua", { it.vesesKavua }, { r, v -> r.copy(vesesKavua = v) }),
+            ves.choice<KavuaActivation>("kavua-activation", {
+                it.kavuaActivation
+            }, { r, v -> r.copy(kavuaActivation = v) }),
+            ves.toggle("suggest-kavua", { it.suggestKavua }, { r, v -> r.copy(suggestKavua = v) }),
+            ves.number("kavua-matches", VestosRules.KAVUA_MATCHES, {
+                it.kavuaMatches
+            }, { r, v -> r.copy(kavuaMatches = v) }),
+            ves.number("kavua-uproot-misses", VestosRules.KAVUA_UPROOT_MISSES, {
+                it.kavuaUprootMisses
+            }, { r, v -> r.copy(kavuaUprootMisses = v) }),
+            ves.toggle("kavua-same-onah", { it.kavuaSameOnah }, { r, v -> r.copy(kavuaSameOnah = v) }),
+            ves.toggle("kavua-first-sighting-same-onah", {
+                it.kavuaFirstSightingSameOnah
+            }, { r, v -> r.copy(kavuaFirstSightingSameOnah = v) }),
+            ves.toggle("dilug-crosses-month", { it.dilugCrossesMonth }, { r, v -> r.copy(dilugCrossesMonth = v) }),
+            ves.toggle("onah-beinonis-with-kavua", {
+                it.onahBeinonisWithKavua
+            }, { r, v -> r.copy(onahBeinonisWithKavua = v) }),
+            ves.choice<BeinHashmashosSighting>("bein-hashmashos-sighting", {
+                it.beinHashmashosSighting
+            }, { r, v -> r.copy(beinHashmashosSighting = v) }),
+            ves.toggle("sighting-in-seven-days-sets-vestos", {
+                it.sightingInSevenDaysSetsVestos
+            }, { r, v -> r.copy(sightingInSevenDaysSetsVestos = v) }),
+            ves.number("skip-days-after-sighting", VestosRules.SKIP_DAYS, {
+                it.skipDaysAfterSighting
+            }, { r, v -> r.copy(skipDaysAfterSighting = v) }),
+            ves.choice<BedikahOnOnah>("bedikah-on-onah", { it.bedikahOnOnah }, { r, v -> r.copy(bedikahOnOnah = v) }),
+            ves.choice<PregnancyStops>(
+                "pregnancy-stops",
+                { it.pregnancyStops },
+                { r, v -> r.copy(pregnancyStops = v) },
             ),
-            ves("kavua-same-onah", { "${it.kavuaSameOnah}" }, { r, v -> r.copy(kavuaSameOnah = bool(v)) }),
-            ves(
-                "onah-beinonis-with-kavua",
-                { "${it.onahBeinonisWithKavua}" },
-                { r, v -> r.copy(onahBeinonisWithKavua = bool(v)) },
-            ),
-            ves("bein-hashmashos-sighting", { it.beinHashmashosSighting.key() }, { r, v ->
-                r.copy(beinHashmashosSighting = enumOf<BeinHashmashosSighting>(v))
-            }),
-            ves("sighting-in-seven-days-sets-vestos", { "${it.sightingInSevenDaysSetsVestos}" }, { r, v ->
-                r.copy(sightingInSevenDaysSetsVestos = bool(v))
-            }),
-            ves(
-                "onah-restriction",
-                { it.onahRestriction.key() },
-                { r, v -> r.copy(onahRestriction = enumOf<OnahRestriction>(v)) },
-            ),
+            ves.choice<AfterBirth>("after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
+            ves.toggle("no-kavua-within-24-months-of-birth", {
+                it.noKavuaWithin24MonthsOfBirth
+            }, { r, v -> r.copy(noKavuaWithin24MonthsOfBirth = v) }),
+            ves.choice<OnahRestriction>("onah-restriction", {
+                it.onahRestriction
+            }, { r, v -> r.copy(onahRestriction = v) }),
         )
 
+    /** The rule stored under [key]. */
+    fun rule(key: String): Rule = rules.first { it.key == key }
+
     /** Every setting key, preset first. */
-    val names: List<String> = listOf(PRESET) + keys.map { it.name }
+    val names: List<String> = listOf(PRESET) + rules.map { it.key }
 
     fun encode(settings: HalachicSettings): Map<String, String> =
-        linkedMapOf(PRESET to settings.preset.key) + keys.associate { it.name to it.read(settings) }
+        linkedMapOf(PRESET to settings.preset.key) + rules.associate { it.key to it.value(settings) }
 
     /**
      * Settings from stored values. Unknown keys are ignored, so an older app reads a newer phone's settings. A
@@ -148,6 +291,6 @@ object SettingsCodec {
         val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.STANDARD_ASHKENAZI
         val base = Presets.of(preset)
         if (preset != PresetId.CUSTOM) return base
-        return keys.fold(base) { settings, key -> values[key.name]?.let { key.write(settings, it) } ?: settings }
+        return rules.fold(base) { settings, rule -> values[rule.key]?.let { rule.with(settings, it) } ?: settings }
     }
 }

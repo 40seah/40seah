@@ -29,6 +29,31 @@ enum class NightBegins {
     NIGHTFALL,
 }
 
+/** Where the day onah's separation begins. */
+enum class DayOnahStart {
+    SUNRISE,
+
+    /** Dawn (alos, 16.1 degrees), as a stringency at the edge. */
+    DAWN,
+}
+
+/** Where the day onah's separation ends. */
+enum class DayOnahEnd {
+    /** When the night begins, per [NightBegins]. */
+    NIGHT_START,
+
+    /** Nightfall, so the day onah runs on through bein hashmashos. */
+    NIGHTFALL,
+}
+
+/** Where the night onah's separation ends. */
+enum class NightOnahEnd {
+    SUNRISE,
+
+    /** Dawn (alos), as a stringency at the edge. */
+    DAWN,
+}
+
 /** Whether Yom Tov is kept for one day (Israel) or two. */
 enum class YomTovDays {
     /** Israel when the place's time zone is Israel's, two days anywhere else. */
@@ -58,8 +83,28 @@ data class TimeRules(
      * print sea-level times.
      */
     val useElevation: Boolean = false,
+    /**
+     * Where the day onah's separation begins: sunrise, or dawn. Only the onah's times change; which onah a
+     * sighting belongs to is still decided by sunrise and [nightBegins].
+     */
+    val dayOnahStarts: DayOnahStart = DayOnahStart.SUNRISE,
+    /** Where the day onah's separation ends: when the night begins, or nightfall. */
+    val dayOnahEnds: DayOnahEnd = DayOnahEnd.NIGHT_START,
+    /** Where the night onah's separation ends: sunrise, or dawn. */
+    val nightOnahEnds: NightOnahEnd = NightOnahEnd.SUNRISE,
+    /**
+     * The Aviasaf: an onah shorter than twelve hours is widened to twelve, half the shortfall at each end, so in
+     * the long and short seasons it takes in part of the neighbouring onah.
+     */
+    val twelveHourOnah: Boolean = false,
 ) {
     init {
-        require(candleLightingMinutes in 0..90) { "Candle lighting must be 0 to 90 minutes before sunset" }
+        require(
+            candleLightingMinutes in CANDLE_LIGHTING_MINUTES,
+        ) { "Candle lighting must be 0 to 90 minutes before sunset" }
+    }
+
+    companion object {
+        val CANDLE_LIGHTING_MINUTES = 0..90
     }
 }
