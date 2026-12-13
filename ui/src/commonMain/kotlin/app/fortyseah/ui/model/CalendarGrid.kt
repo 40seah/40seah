@@ -158,12 +158,36 @@ fun hebrewMonthAt(
     hebrewDate: (LocalDate) -> HebrewDate,
 ): ClosedRange<LocalDate> {
     var days = hebrewMonthDays(today, hebrewDate)
-    repeat(kotlin.math.abs(offset)) {
-        val step = if (offset > 0) days.endInclusive.plusDays(1) else days.start.plusDays(-1)
-        days = hebrewMonthDays(step, hebrewDate)
-    }
+    repeat(kotlin.math.abs(offset)) { days = adjacentHebrewMonth(days, offset > 0, hebrewDate) }
     return days
 }
+
+/** How many Hebrew months [date] is from the one [today] falls in: the offset [hebrewMonthAt] takes. */
+fun hebrewMonthsBetween(
+    today: LocalDate,
+    date: LocalDate,
+    hebrewDate: (LocalDate) -> HebrewDate,
+): Int {
+    var days = hebrewMonthDays(today, hebrewDate)
+    var months = 0
+    while (date > days.endInclusive) {
+        days = adjacentHebrewMonth(days, forward = true, hebrewDate)
+        months++
+    }
+    while (date < days.start) {
+        days = adjacentHebrewMonth(days, forward = false, hebrewDate)
+        months--
+    }
+    return months
+}
+
+/** The Hebrew month after the one running over [days], or with [forward] false the one before it. */
+private fun adjacentHebrewMonth(
+    days: ClosedRange<LocalDate>,
+    forward: Boolean,
+    hebrewDate: (LocalDate) -> HebrewDate,
+): ClosedRange<LocalDate> =
+    hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1), hebrewDate)
 
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
 fun gridRange(days: ClosedRange<LocalDate>): ClosedRange<LocalDate> {

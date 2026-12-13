@@ -149,4 +149,17 @@ class TodayViewTest {
         assertEquals(0f, fractionRemaining(a, a + 10.days, a + 11.days))
         assertEquals(0f, fractionRemaining(a, a, a))
     }
+
+    @Test
+    fun linesThatNameADayAheadPointToIt() {
+        val tz = brooklyn.timeZone
+        val v = view(listOf(entry(EntryType.SIGHTING, sightingAt)), sightingAt + 2.days)
+        // "Separated, day 3" is about now; the earliest hefsek names its day.
+        assertNull(v.lines[0].day(tz))
+        assertEquals(LocalDate(2026, 12, 3), v.lines[1].day(tz))
+        assertEquals(LocalDate(2026, 12, 20), StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 20)).day(tz))
+        // 9 PM in Brooklyn on 3 December is 02:00 the next morning in UTC: the day is Brooklyn's.
+        assertEquals(LocalDate(2026, 12, 3), StatusLine.MikvahNight(Instant.parse("2026-12-04T02:00:00Z")).day(tz))
+        assertNull(StatusLine.MikvahTonight.day(tz))
+    }
 }
