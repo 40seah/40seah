@@ -669,12 +669,16 @@ class AppModel(
     }
 
     /**
-     * A tap on a calendar's icon in the calendar header ([hebrew] for the Hebrew one). The main calendar's icon
-     * does nothing; the other's goes off, then overlay, then main, and the old main stays on as the overlay.
+     * A tap on a calendar's icon in the calendar header ([hebrew] for the Hebrew one). The other calendar's icon
+     * goes off, then overlay, then main, and the old main stays on as the overlay; the main one's icon turns the
+     * overlay off, back to one calendar alone.
      */
     fun tapCalendar(hebrew: Boolean) {
-        if (hebrew == hebrewCalendar()) return
-        if (otherDates()) setHebrewCalendar(hebrew) else setOtherDates(true)
+        when {
+            hebrew == hebrewCalendar() -> setOtherDates(false)
+            otherDates() -> setHebrewCalendar(hebrew)
+            else -> setOtherDates(true)
+        }
     }
 
     /** Whether each calendar square also shows its date in the other calendar, small. */

@@ -183,7 +183,7 @@ class SettingsModelJvmTest {
     fun calendarIconsCycleOffOverlayMain() {
         val model = AppModel(store, platform, clock)
         assertFalse(model.hebrewCalendar())
-        model.tapCalendar(hebrew = false) // the main one: nothing
+        model.tapCalendar(hebrew = false) // the main one, with no overlay: stays alone
         assertFalse(model.otherDates())
         model.tapCalendar(hebrew = true) // off to overlay
         assertFalse(model.hebrewCalendar())
@@ -191,6 +191,9 @@ class SettingsModelJvmTest {
         model.tapCalendar(hebrew = true) // overlay to main; Gregorian stays as the overlay
         assertTrue(model.hebrewCalendar())
         assertTrue(model.otherDates())
+        model.tapCalendar(hebrew = true) // the main one again: the overlay goes off
+        assertTrue(model.hebrewCalendar())
+        assertFalse(model.otherDates())
     }
 
     @Test
