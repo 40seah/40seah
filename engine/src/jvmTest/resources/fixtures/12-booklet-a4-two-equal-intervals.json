@@ -1,0 +1,35 @@
+{
+  "name": "Booklet A4: two equal intervals are not yet a vest kavua",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix A. Periods on 1 Nissan, 20 Nissan and 9 Iyar: 1 Iyar before the third, then 20 Iyar (monthly), 28 Iyar (interval 20), 9 Sivan (monthly and day 30), 10 Sivan (day 31). Day 31 is from the note on p. 89. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
+  "range": ["2027-04-28", "2027-07-04"],
+  "entries": [
+    {"type": "sighting", "at": "2027-04-08T10:00"},
+    {"type": "hefsek", "at": "2027-04-12T13:00"},
+    {"type": "mikvah", "at": "2027-04-19T21:30"},
+    {"type": "sighting", "at": "2027-04-27T10:00"},
+    {"type": "hefsek", "at": "2027-05-01T13:00"},
+    {"type": "mikvah", "at": "2027-05-08T21:30"},
+    {"type": "sighting", "at": "2027-05-16T10:00"},
+    {"type": "hefsek", "at": "2027-05-20T13:00"},
+    {"type": "mikvah", "at": "2027-05-27T21:30"}
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-07": ["or-zarua"],
+      "day of 2027-05-08": ["hachodesh"],
+      "night of 2027-05-15": ["or-zarua"],
+      "day of 2027-05-16": ["haflagah20"],
+      "night of 2027-05-26": ["or-zarua"],
+      "day of 2027-05-27": ["hachodesh"],
+      "night of 2027-06-03": ["or-zarua"],
+      "day of 2027-06-04": ["haflagah20"],
+      "night of 2027-06-13": ["or-zarua", "or-zarua"],
+      "day of 2027-06-14": ["beinonis30", "hachodesh"],
+      "night of 2027-06-14": ["or-zarua"],
+      "day of 2027-06-15": ["beinonis31"]
+    },
+    "onahsComplete": true,
+    "kavuahs": []
+  }
+}

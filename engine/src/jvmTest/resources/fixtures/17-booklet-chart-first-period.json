@@ -1,0 +1,20 @@
+{
+  "name": "Booklet sample chart: the first period, by weekday",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), the sample chart, pp. 84 to 86. Wednesday 12 Nissan by day: Thursday 11 Iyar (day 30) and Friday 12 Iyar (monthly, also day 31). The year is chosen so the weekdays match the chart. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
+  "range": ["2029-03-29", "2029-05-14"],
+  "entries": [
+    {"type": "sighting", "at": "2029-03-28T10:00"},
+    {"type": "hefsek", "at": "2029-04-01T13:00"},
+    {"type": "mikvah", "at": "2029-04-08T21:30"}
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2029-04-25": ["or-zarua"],
+      "day of 2029-04-26": ["beinonis30"],
+      "night of 2029-04-26": ["or-zarua", "or-zarua"],
+      "day of 2029-04-27": ["beinonis31", "hachodesh"]
+    },
+    "onahsComplete": true
+  }
+}

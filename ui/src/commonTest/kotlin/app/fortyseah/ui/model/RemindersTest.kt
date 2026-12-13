@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class RemindersTest {
-    private val settings = Presets.standardAshkenazi
+    private val settings = Presets.chassidish
     private val clock = HalachicClock(settings.time)
     private val sighting = Entry("s", EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
     private val hefsek = Entry("h", EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)

@@ -1,6 +1,6 @@
 # 0026. Bedikah check-offs, the bedikah after an onah, and mikvah night on Shabbos, Yom Tov and fasts
 
-- Status: Accepted; the neutral pending shailah is superseded by [0027](0027-booklet-bedikah-and-shailah-rules.md)
+- Status: Accepted; the neutral pending shailah is superseded by [0027](0027-booklet-bedikah-and-shailah-rules.md), and the preset is Chassidish since [0028](0028-chassidish-preset.md)
 - Date: 2026-12-13
 
 ## Context

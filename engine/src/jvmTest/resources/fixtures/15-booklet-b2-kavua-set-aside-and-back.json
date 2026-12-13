@@ -1,0 +1,46 @@
+{
+  "name": "Booklet B2: a third miss sets the kavua aside when its day passes, and one period brings it back",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix B, example 2. The kavua of 20 from A5, then periods on 28 Sivan, 27 Tammuz (still flowing on 28 Tammuz), 29 Av and 18 Elul. Once 17 Av passes, 27 Av is kept as day 30, monthly and interval 30, and 28 Av as day 31 and the monthly date of 28 Sivan carried past the flow. 18 Elul is 20 days from 29 Av, and the kavua is back. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
+  "range": ["2027-08-15", "2027-10-16"],
+  "entries": [
+    {"type": "sighting", "at": "2027-04-08T10:00"},
+    {"type": "hefsek", "at": "2027-04-12T13:00"},
+    {"type": "mikvah", "at": "2027-04-19T21:30"},
+    {"type": "sighting", "at": "2027-04-27T10:00"},
+    {"type": "hefsek", "at": "2027-05-01T13:00"},
+    {"type": "mikvah", "at": "2027-05-08T21:30"},
+    {"type": "sighting", "at": "2027-05-16T10:00"},
+    {"type": "hefsek", "at": "2027-05-20T13:00"},
+    {"type": "mikvah", "at": "2027-05-27T21:30"},
+    {"type": "sighting", "at": "2027-06-04T10:00"},
+    {"type": "hefsek", "at": "2027-06-08T13:00"},
+    {"type": "mikvah", "at": "2027-06-15T21:30"},
+    {"type": "sighting", "at": "2027-07-03T10:00"},
+    {"type": "hefsek", "at": "2027-07-07T13:00"},
+    {"type": "mikvah", "at": "2027-07-14T21:30"},
+    {"type": "sighting", "at": "2027-08-01T10:00"},
+    {"type": "hefsek", "at": "2027-08-05T13:00"},
+    {"type": "mikvah", "at": "2027-08-12T21:30"},
+    {"type": "sighting", "at": "2027-09-01T10:00"},
+    {"type": "hefsek", "at": "2027-09-05T13:00"},
+    {"type": "mikvah", "at": "2027-09-12T21:30"},
+    {"type": "sighting", "at": "2027-09-20T10:00"},
+    {"type": "hefsek", "at": "2027-09-24T13:00"},
+    {"type": "mikvah", "at": "2027-10-01T21:30"}
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-08-19": ["or-zarua"],
+      "day of 2027-08-20": ["kavua-haflagah20"],
+      "night of 2027-08-29": ["or-zarua", "or-zarua", "or-zarua"],
+      "day of 2027-08-30": ["beinonis30", "haflagah30", "hachodesh"],
+      "night of 2027-08-30": ["or-zarua", "or-zarua"],
+      "day of 2027-08-31": ["beinonis31", "hachodesh-carried"],
+      "night of 2027-10-08": ["or-zarua"],
+      "day of 2027-10-09": ["kavua-haflagah20"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["haflagah:20:0:day:days:1"]
+  }
+}

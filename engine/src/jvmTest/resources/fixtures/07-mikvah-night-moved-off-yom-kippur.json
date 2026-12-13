@@ -1,8 +1,7 @@
 {
-  "name": "Mikvah night on Yom Kippur moves to the next night when set to",
-  "notes": "Day 7 is 10 October 2027, the eve of Yom Kippur 5788. The Standard Ashkenazi preset only flags it; this custom moves it. Synthetic; checked by hand.",
+  "name": "Mikvah night on Yom Kippur moves to the next night",
+  "notes": "Day 7 is 10 October 2027, the eve of Yom Kippur 5788. The Chassidish preset moves it to the next night (Code of Jewish Family Purity, p. 49). Synthetic; checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
-  "settings": { "preset": "custom", "separation.mikvah-night-on-fast": "next-night" },
   "range": ["2027-10-01", "2027-10-15"],
   "entries": [
     { "type": "sighting", "at": "2027-09-28T10:00" },

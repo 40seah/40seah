@@ -63,8 +63,8 @@ enum class YomTovDays {
 }
 
 /**
- * The time-related rules of a preset. Every value is a setting; the defaults are working values for the
- * Standard Ashkenazi preset, to be confirmed by a rav (see the spec's open questions).
+ * The time-related rules of a preset. Every value is a setting; the defaults are the Chassidish preset's, to be
+ * confirmed by a rav (see the spec's open questions).
  */
 data class TimeRules(
     /**

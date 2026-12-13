@@ -76,7 +76,7 @@ class History(
     /** A whole cycle: sighting, hefsek on the earliest day at 13:00, mikvah on the night after day 7. */
     fun cycle(
         sightingAt: String,
-        settings: HalachicSettings = Presets.standardAshkenazi,
+        settings: HalachicSettings = Presets.chassidish,
     ) {
         sighting(sightingAt)
         val timeline = timeline(settings, LocalDate.parse(sightingAt.take(10)), LocalDate.parse(sightingAt.take(10)))
@@ -87,7 +87,7 @@ class History(
     }
 
     fun timeline(
-        settings: HalachicSettings = Presets.standardAshkenazi,
+        settings: HalachicSettings = Presets.chassidish,
         from: LocalDate,
         to: LocalDate,
     ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), place, from, to)
@@ -95,12 +95,12 @@ class History(
     fun timeline(
         from: String,
         to: String,
-        settings: HalachicSettings = Presets.standardAshkenazi,
+        settings: HalachicSettings = Presets.chassidish,
     ): Timeline = timeline(settings, LocalDate.parse(from), LocalDate.parse(to))
 
     fun status(
         now: String,
-        settings: HalachicSettings = Presets.standardAshkenazi,
+        settings: HalachicSettings = Presets.chassidish,
     ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
 
     private fun withDecisions(settings: HalachicSettings) =
@@ -143,15 +143,15 @@ fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
     return d
 }
 
-/** Custom settings: Standard Ashkenazi with the vestos rules changed by [change]. */
+/** Custom settings: Chassidish with the vestos rules changed by [change]. */
 fun customVestos(change: (VestosRules) -> VestosRules): HalachicSettings =
     Presets.custom().let { it.copy(vestos = change(it.vestos)) }
 
-/** Custom settings: Standard Ashkenazi with the separation rules changed by [change]. */
+/** Custom settings: Chassidish with the separation rules changed by [change]. */
 fun customSeparation(change: (SeparationRules) -> SeparationRules): HalachicSettings =
     Presets.custom().let { it.copy(separation = change(it.separation)) }
 
-/** Custom settings: Standard Ashkenazi with the time rules changed by [change]. */
+/** Custom settings: Chassidish with the time rules changed by [change]. */
 fun customTime(change: (TimeRules) -> TimeRules): HalachicSettings =
     Presets.custom().let { it.copy(time = change(it.time)) }
 
@@ -209,3 +209,6 @@ fun Reason.code(): String =
     }
 
 fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }
+
+/** The reason codes on [slot], none when no onah is kept there. */
+fun Timeline.kinds(slot: String): List<String> = onah(slot)?.kinds().orEmpty()

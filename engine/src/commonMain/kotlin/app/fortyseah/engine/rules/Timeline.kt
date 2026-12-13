@@ -267,6 +267,12 @@ enum class FlagKind {
      * again for it.
      */
     KAVUA_OFF_PATTERN,
+
+    /**
+     * Equal intervals in mixed onahs: no vest kavua is set, but some of its stringencies may apply. Ask a rav (Code of
+     * Jewish Family Purity, pp. 67 to 68 and 80).
+     */
+    KAVUA_MIXED_ONAHS,
 }
 
 data class Flag(

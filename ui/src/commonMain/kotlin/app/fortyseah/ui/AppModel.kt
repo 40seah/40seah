@@ -268,10 +268,11 @@ data class Card(
     val group: RuleGroup? = null,
 )
 
-/** The Veses kavua card's content. */
+/** The Veses kavua card's content, as of [now]. */
 data class KavuaState(
     val suggestions: List<KavuaPattern> = emptyList(),
     val kavuahs: List<Kavua> = emptyList(),
+    val now: Instant = Instant.DISTANT_PAST,
 )
 
 /** The first-run steps, in order. */
@@ -641,7 +642,7 @@ class AppModel(
 
     private var kept: KeptClock? = null
 
-    /** Picks a preset. Custom starts from the values last saved for it, or Standard Ashkenazi's. */
+    /** Picks a preset. Custom starts from the values last saved for it, or Chassidish's. */
     fun choosePreset(id: PresetId) {
         if (id == PresetId.CUSTOM) {
             val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
@@ -683,7 +684,7 @@ class AppModel(
         val settings = halachic()
         val timeline =
             Engine.computeTimeline(store.entries.forEngine(), settings, place, today, today, halachicClock(settings))
-        return KavuaState(timeline.kavuaSuggestions, timeline.kavuahs)
+        return KavuaState(timeline.kavuaSuggestions, timeline.kavuahs, now)
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */

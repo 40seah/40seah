@@ -75,7 +75,7 @@ class Rule internal constructor(
  * settings table and one card in Settings. Keys never change meaning once released; a new rule adds a key.
  *
  * Decoding starts from the preset named by [PRESET]. A named preset is fixed, so stored values for its rules are
- * ignored; with Custom every stored value applies and a missing key keeps the Standard Ashkenazi value.
+ * ignored; with Custom every stored value applies and a missing key keeps the Chassidish value.
  *
  * To add a rule: add its field (with its default) to the rules class, then one line to [rules] below, in the
  * order the Custom card lists it, built from the section of its topic (its page on the Custom card). Choice
@@ -299,6 +299,15 @@ object SettingsCodec {
                 it.kavuaFirstSightingSameOnah
             }, { r, v -> r.copy(kavuaFirstSightingSameOnah = v) }),
             kavua.toggle("dilug-crosses-month", { it.dilugCrossesMonth }, { r, v -> r.copy(dilugCrossesMonth = v) }),
+            kavua.toggle("kavua-early-period-is-miss", {
+                it.kavuaEarlyPeriodIsMiss
+            }, { r, v -> r.copy(kavuaEarlyPeriodIsMiss = v) }),
+            kavua.toggle("kavua-returns-after-one", {
+                it.kavuaReturnsAfterOne
+            }, { r, v -> r.copy(kavuaReturnsAfterOne = v) }),
+            kavua.toggle("other-vestos-with-kavua", {
+                it.otherVestosWithKavua
+            }, { r, v -> r.copy(otherVestosWithKavua = v) }),
             kavua.toggle("onah-beinonis-with-kavua", {
                 it.onahBeinonisWithKavua
             }, { r, v -> r.copy(onahBeinonisWithKavua = v) }),
@@ -325,6 +334,9 @@ object SettingsCodec {
             kavua.toggle("no-kavua-within-24-months-of-birth", {
                 it.noKavuaWithin24MonthsOfBirth
             }, { r, v -> r.copy(noKavuaWithin24MonthsOfBirth = v) }),
+            ves.choice<SightingWhileStopped>("sighting-while-stopped", {
+                it.sightingWhileStopped
+            }, { r, v -> r.copy(sightingWhileStopped = v) }),
             ves.choice<OnahRestriction>("onah-restriction", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),
@@ -344,7 +356,7 @@ object SettingsCodec {
      * value that does not parse or is out of range throws [IllegalArgumentException].
      */
     fun decode(values: Map<String, String>): HalachicSettings {
-        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.STANDARD_ASHKENAZI
+        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.CHASSIDISH
         val base = Presets.of(preset)
         if (preset != PresetId.CUSTOM) return base
         return rules

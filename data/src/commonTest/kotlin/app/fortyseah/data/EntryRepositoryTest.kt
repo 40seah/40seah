@@ -198,7 +198,7 @@ class EntryRepositoryTest {
         val direct =
             Engine.status(
                 entries.active().map { it.toEngineEntry() },
-                Presets.standardAshkenazi,
+                Presets.chassidish,
                 brooklyn,
                 now,
             )

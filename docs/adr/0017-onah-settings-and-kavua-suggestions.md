@@ -1,6 +1,6 @@
 # 0017. More onah settings, suggested veses kavua, and sightings that do not count
 
-- Status: Accepted
+- Status: Accepted; the defaults are Chassidish since [0028](0028-chassidish-preset.md)
 - Date: 2026-12-13
 
 ## Context

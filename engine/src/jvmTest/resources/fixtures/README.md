@@ -29,7 +29,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 }
 ```
 
-- `settings` is optional; without it the Standard Ashkenazi preset applies. Keys are those of `SettingsCodec`, and
+- `settings` is optional; without it the Chassidish preset applies. Keys are those of `SettingsCodec`, and
   any value other than the preset's needs `"preset": "custom"`.
 - Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
   `birth`, `miscarriage`, `shailah` (with `outcome` `pending`, `continue` or `niddah`). An entry's `id` defaults to

@@ -84,6 +84,12 @@ data class Kavua(
     val cancelsOnahBeinonis: Boolean,
     /** The sighting that completed the pattern. */
     val setAt: Instant,
-    /** It passed enough times with no sighting and no longer applies. */
-    val uprooted: Boolean,
-)
+    /**
+     * When it was set aside, having passed enough times with no sighting; null while in effect. It can be later than
+     * the last entry: the onah that would be its last miss, if no period is entered.
+     */
+    val uprootedFrom: Instant?,
+) {
+    /** Whether it no longer applies at [now]. */
+    fun uprootedBy(now: Instant): Boolean = uprootedFrom.let { it != null && it <= now }
+}

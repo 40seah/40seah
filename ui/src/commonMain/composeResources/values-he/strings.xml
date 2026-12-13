@@ -251,7 +251,7 @@
     <string name="lang_he">עברית</string>
     <string name="lang_yi">ייִדיש</string>
     <string name="settings_custom">מנהג</string>
-    <string name="preset_standard">אשכנזי רגיל</string>
+    <string name="preset_chassidish">חסידי</string>
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
     <string name="custom_locked">כדי לשנות כלל יש לבחור במותאם אישית. כדאי לשאול את הרב לפני כל שינוי.</string>
     <string name="group_times">זמנים</string>
@@ -544,6 +544,12 @@
     <string name="rule_vestos_pregnancy_stops">הווסתות נפסקים בהריון</string>
     <string name="rule_vestos_after_birth">וסתות אחרי לידה</string>
     <string name="rule_vestos_no_kavua_within_24_months_of_birth">אין וסת קבוע בתוך 24 חודש מלידה</string>
+    <string name="rule_vestos_sighting_while_stopped">ראייה בזמן שהווסתות נפסקים</string>
+    <string name="option_no_vestos">אינה קובעת וסתות</string>
+    <string name="option_irregular_vestos">וסתות שאינם קבועים בלבד, ולעולם לא לוסת קבוע</string>
+    <string name="rule_vestos_kavua_early_period_is_miss">ראייה לפני יום ההפלגה הקבועה נחשבת לפעם אחת של עקירה</string>
+    <string name="rule_vestos_kavua_returns_after_one">וסת קבוע חוזר אחרי ראייה אחת בו</string>
+    <string name="rule_vestos_other_vestos_with_kavua">ראייה בוסת קבוע קובעת גם וסתות אחרים</string>
     <string name="option_sunrise">הנץ החמה</string>
     <string name="option_dawn">עלות השחר</string>
     <string name="option_night_start">כשהלילה מתחיל</string>

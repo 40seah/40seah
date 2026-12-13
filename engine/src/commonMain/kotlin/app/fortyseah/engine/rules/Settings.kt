@@ -7,10 +7,11 @@ import app.fortyseah.engine.time.TimeRules
  * can change, value by value, with their rav. The engine reads nothing else, so changing a rule never needs a code
  * change: see [SettingsCodec] for the stored form, one key per setting.
  *
- * Defaults are working values for Standard Ashkenazi, to be confirmed by a rav (spec, "Open questions for a rav").
+ * Defaults are the Chassidish preset's: our reading of the Code of Jewish Family Purity, to be confirmed by a rav (ADR
+ * 0028 has the page for each value).
  */
 data class HalachicSettings(
-    val preset: PresetId = PresetId.STANDARD_ASHKENAZI,
+    val preset: PresetId = PresetId.CHASSIDISH,
     val time: TimeRules = TimeRules(),
     val separation: SeparationRules = SeparationRules(),
     val vestos: VestosRules = VestosRules(),
@@ -28,34 +29,41 @@ data class HalachicSettings(
 enum class PresetId(
     val key: String,
 ) {
-    STANDARD_ASHKENAZI("standard-ashkenazi"),
+    CHASSIDISH("chassidish"),
     CUSTOM("custom"),
     ;
 
     companion object {
+        /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
+        private const val STANDARD_ASHKENAZI = "standard-ashkenazi"
+
         fun of(key: String): PresetId =
-            entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown preset: $key")
+            if (key == STANDARD_ASHKENAZI) {
+                CHASSIDISH
+            } else {
+                entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown preset: $key")
+            }
     }
 }
 
 /** The presets' values. */
 object Presets {
-    /** Standard Ashkenazi: the class defaults, gathered here so the preset reads as one list. */
-    val standardAshkenazi: HalachicSettings =
+    /** Chassidish: the class defaults, gathered here so the preset reads as one list. Its source is ADR 0028. */
+    val chassidish: HalachicSettings =
         HalachicSettings(
-            preset = PresetId.STANDARD_ASHKENAZI,
+            preset = PresetId.CHASSIDISH,
             time = TimeRules(),
             separation = SeparationRules(),
             vestos = VestosRules(),
         )
 
     /** Custom starts as a copy of [base] with every value open. */
-    fun custom(base: HalachicSettings = standardAshkenazi): HalachicSettings = base.copy(preset = PresetId.CUSTOM)
+    fun custom(base: HalachicSettings = chassidish): HalachicSettings = base.copy(preset = PresetId.CUSTOM)
 
-    /** The fixed values of a named preset; Custom has none of its own and starts from Standard Ashkenazi. */
+    /** The fixed values of a named preset; Custom has none of its own and starts from Chassidish. */
     fun of(id: PresetId): HalachicSettings =
         when (id) {
-            PresetId.STANDARD_ASHKENAZI -> standardAshkenazi
+            PresetId.CHASSIDISH -> chassidish
             PresetId.CUSTOM -> custom()
         }
 }
@@ -291,6 +299,14 @@ enum class BeinHashmashosSighting {
     BOTH_ONAHS,
 }
 
+/** What a sighting sets while vestos are stopped for a pregnancy or after a birth. */
+enum class SightingWhileStopped {
+    NO_VESTOS,
+
+    /** The vestos of an irregular period, which never count toward a vest kavua. */
+    IRREGULAR_VESTOS,
+}
+
 /** What is not permitted during an onah. The engine only reports it; the day card's wording follows it. */
 enum class OnahRestriction {
     RELATIONS,
@@ -318,14 +334,15 @@ data class VestosRules(
     val yomHachodesh: Boolean = true,
     val yomHachodeshSpan: OnahBeinonisSpan = OnahBeinonisSpan.ONAH,
     val yomHachodeshMissingDay: MissingMonthDay = MissingMonthDay.FIRST_OF_FOLLOWING_MONTH,
-    val yomHachodeshDuringFlow: HachodeshDuringFlow = HachodeshDuringFlow.NOT_CARRIED,
+    /** Code of Jewish Family Purity, pp. 85 and 91. */
+    val yomHachodeshDuringFlow: HachodeshDuringFlow = HachodeshDuringFlow.CARRIED,
     /** The onah before each veses is kept too. */
     val orZarua: Boolean = true,
     val orZaruaFor: OrZaruaFor = OrZaruaFor.EVERY_VESES,
     /** Whether onah beinonis on day 30 (and the date of the month) gets an or zarua. */
     val orZaruaBeforeBeinonis: Boolean = true,
-    /** Whether day 31, itself a stringency, gets an or zarua as well. */
-    val orZaruaOnDay31: Boolean = false,
+    /** Whether day 31, itself a stringency, gets an or zarua as well (Code of Jewish Family Purity, p. 79). */
+    val orZaruaOnDay31: Boolean = true,
     /** An or zarua onah that falls on mikvah night gives way, with a bedikah first, and is not flagged. */
     val orZaruaWaivedOnMikvahNight: Boolean = false,
     /** Veses kavua: fixed patterns. Off turns off every kind, suggestions too. */
@@ -365,11 +382,30 @@ data class VestosRules(
     val bedikahOnIrregular: BedikahOnOnah = BedikahOnOnah.REMINDER_ONLY,
     /** After day 31 of onah beinonis too. The booklet asks for it after day 30 alone (pp. 68 to 69). */
     val bedikahOnDay31: Boolean = false,
-    val pregnancyStops: PregnancyStops = PregnancyStops.WHEN_ENTERED,
-    val afterBirth: AfterBirth = AfterBirth.RESUME_WITH_FIRST_PERIOD,
-    /** No veses kavua is set from periods within 24 months after a birth (Chabad). */
-    val noKavuaWithin24MonthsOfBirth: Boolean = false,
-    val onahRestriction: OnahRestriction = OnahRestriction.RELATIONS,
+    /** This and the next three: Code of Jewish Family Purity, p. 75. */
+    val pregnancyStops: PregnancyStops = PregnancyStops.AT_THREE_MONTHS,
+    val afterBirth: AfterBirth = AfterBirth.EXEMPT_24_MONTHS,
+    /** No veses kavua is set from periods within 24 months after a birth. */
+    val noKavuaWithin24MonthsOfBirth: Boolean = true,
+    /** What a sighting sets while vestos are stopped for a pregnancy or after a birth. */
+    val sightingWhileStopped: SightingWhileStopped = SightingWhileStopped.IRREGULAR_VESTOS,
+    /** Code of Jewish Family Purity, p. 63. */
+    val onahRestriction: OnahRestriction = OnahRestriction.RELATIONS_AND_AFFECTION,
+    /**
+     * A period that comes before a fixed interval's day counts as a miss. Off, it leaves the count as it is, since
+     * the kavua's day was never reached (Code of Jewish Family Purity, p. 82).
+     */
+    val kavuaEarlyPeriodIsMiss: Boolean = false,
+    /**
+     * A fixed interval or day of the month set aside by its misses is back in effect after one period on it, unless
+     * another kavua was set in between (pp. 74 to 75 and 81).
+     */
+    val kavuaReturnsAfterOne: Boolean = true,
+    /**
+     * A period on a vest kavua, or the one that sets it, also sets yom hachodesh and haflagah. Off, it sets only the
+     * kavua and ends those still due from earlier periods (pp. 72, 74 and 81).
+     */
+    val otherVestosWithKavua: Boolean = false,
 ) {
     init {
         require(kavuaMatches in KAVUA_MATCHES) { "Matches for a veses kavua must be 2 to 5" }

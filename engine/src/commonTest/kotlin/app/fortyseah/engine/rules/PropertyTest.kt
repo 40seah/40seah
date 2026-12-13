@@ -47,6 +47,10 @@ class PropertyTest {
 
     private fun Int.pad() = toString().padStart(2, '0')
 
+    /** Day 31 of onah beinonis, or its or zarua. */
+    private val Reason.isDay31: Boolean
+        get() = (this is Reason.OnahBeinonis && day == 31) || (this is Reason.OrZarua && of.isDay31)
+
     // Fewer generated histories where the loops are slow (see `thorough`).
     private val manySeeds = if (thorough) 20 else 2
     private val seeds = if (thorough) 10 else 2
@@ -110,7 +114,7 @@ class PropertyTest {
                 on.onahs.mapNotNull { onah ->
                     onah
                         .copy(
-                            reasons = onah.reasons.filterNot { it is Reason.OnahBeinonis && it.day == 31 },
+                            reasons = onah.reasons.filterNot { it.isDay31 },
                             bedikah = null,
                             bedikahAt = null,
                         ).takeIf { it.reasons.isNotEmpty() }

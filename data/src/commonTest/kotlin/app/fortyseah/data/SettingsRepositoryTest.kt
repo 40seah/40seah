@@ -18,8 +18,15 @@ class SettingsRepositoryTest {
     private val settings = store.settings
 
     @Test
-    fun startsAtStandardAshkenazi() {
-        assertEquals(Presets.standardAshkenazi, settings.halachic())
+    fun startsAtChassidish() {
+        assertEquals(Presets.chassidish, settings.halachic())
+    }
+
+    @Test
+    fun aStoredStandardAshkenaziLoadsAsChassidish() {
+        // The preset Chassidish replaced (ADR 0028): kept on a phone, with no migration.
+        settings.put(SettingsCodec.PRESET, JsonPrimitive("standard-ashkenazi"))
+        assertEquals(Presets.chassidish, settings.halachic())
     }
 
     @Test
@@ -54,7 +61,7 @@ class SettingsRepositoryTest {
         settings.saveHalachic(Presets.custom())
         settings.remove(SettingsCodec.PRESET)
         assertNull(settings[SettingsCodec.PRESET])
-        assertEquals(Presets.standardAshkenazi, settings.halachic())
+        assertEquals(Presets.chassidish, settings.halachic())
         settings.remove(SettingsCodec.PRESET)
         assertEquals(SettingsCodec.names.size + 1L, store.changeLog.size())
     }

@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class TodayViewTest {
-    private val settings = Presets.standardAshkenazi
+    private val settings = Presets.chassidish
 
     // Sunday 2026-11-29, 10 AM in Brooklyn (day onah).
     private val sightingAt = Instant.parse("2026-11-29T15:00:00Z")

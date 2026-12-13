@@ -22,10 +22,14 @@ class VestosTest {
         val h = History()
         h.sighting("2027-01-03T10:00") // day onah, 24 Teves; 24 Shevat is 1 February
         val t = h.timeline("2027-01-04", "2027-02-28")
-        assertEquals(listOf("night of 2027-01-31", "day of 2027-02-01", "day of 2027-02-02"), t.slots())
+        assertEquals(
+            listOf("night of 2027-01-31", "day of 2027-02-01", "night of 2027-02-01", "day of 2027-02-02"),
+            t.slots(),
+        )
         assertEquals(listOf("or-zarua", "or-zarua"), t.onahs[0].kinds())
         assertEquals(listOf("beinonis30", "hachodesh"), t.onahs[1].kinds())
-        assertEquals(listOf("beinonis31"), t.onahs[2].kinds())
+        assertEquals(listOf("or-zarua"), t.onahs[2].kinds())
+        assertEquals(listOf("beinonis31"), t.onahs[3].kinds())
         assertEquals(clock.onahWindow(LocalDate(2027, 2, 1), t.onahs[1].slot.onah, brooklyn).start, t.onahs[1].start)
     }
 
@@ -37,9 +41,9 @@ class VestosTest {
         assertNull(noDay31.onah("day of 2027-02-02"))
         val noOrZarua = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZarua = false) })
         assertNull(noOrZarua.onah("night of 2027-01-31"))
-        val orZarua31 = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZaruaOnDay31 = true) })
-        assertEquals(listOf("or-zarua"), orZarua31.onah("night of 2027-02-01")!!.kinds())
-        assertNull(h.timeline("2027-01-04", "2027-02-28").onah("night of 2027-02-01"))
+        val noOrZarua31 = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZaruaOnDay31 = false) })
+        assertNull(noOrZarua31.onah("night of 2027-02-01"))
+        assertEquals(listOf("or-zarua"), h.timeline("2027-01-04", "2027-02-28").onah("night of 2027-02-01")!!.kinds())
         val fullDay =
             h.timeline(
                 "2027-01-04",
@@ -61,7 +65,10 @@ class VestosTest {
         val h = History()
         h.sighting("2027-01-03T21:00") // night of 25 Teves (day date 4 January)
         val t = h.timeline("2027-01-04", "2027-02-28")
-        assertEquals(listOf("day of 2027-02-01", "night of 2027-02-01", "night of 2027-02-02"), t.slots())
+        assertEquals(
+            listOf("day of 2027-02-01", "night of 2027-02-01", "day of 2027-02-02", "night of 2027-02-02"),
+            t.slots(),
+        )
     }
 
     @Test
@@ -178,27 +185,32 @@ class VestosTest {
 
     @Test
     fun pregnancyPausesVestosUntilAPeriodAfterTheBirth() {
+        // Vestos stopped from the pregnancy entry, and back with the first period after the birth.
+        val rules =
+            customVestos {
+                it.copy(pregnancyStops = PregnancyStops.WHEN_ENTERED, afterBirth = AfterBirth.RESUME_WITH_FIRST_PERIOD)
+            }
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.add(EntryType.PREGNANCY, "2027-01-20T10:00")
-        val paused = h.timeline("2027-01-20", "2027-03-31")
+        val paused = h.timeline("2027-01-20", "2027-03-31", rules)
         assertTrue(paused.onahs.isEmpty())
         assertNotNull(paused.vestosPausedFrom)
-        assertTrue(h.status("2027-02-01T12:00").vestosPaused)
+        assertTrue(h.status("2027-02-01T12:00", rules).vestosPaused)
 
         h.add(EntryType.BIRTH, "2027-09-20T10:00")
-        assertTrue(h.timeline("2027-09-20", "2027-12-31").onahs.isEmpty())
+        assertTrue(h.timeline("2027-09-20", "2027-12-31", rules).onahs.isEmpty())
         assertEquals(
             PeriodKind.NIDDAH,
             h
-                .timeline("2027-09-20", "2027-09-21")
+                .timeline("2027-09-20", "2027-09-21", rules)
                 .periods
                 .last()
                 .kind,
         )
 
         h.sighting("2028-03-01T10:00")
-        val resumed = h.timeline("2028-03-02", "2028-04-30")
+        val resumed = h.timeline("2028-03-02", "2028-04-30", rules)
         assertNull(resumed.vestosPausedFrom)
         assertTrue(
             resumed.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "sighting-4" },

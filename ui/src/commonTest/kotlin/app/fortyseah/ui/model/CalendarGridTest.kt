@@ -24,7 +24,7 @@ import kotlin.time.Instant
 
 class CalendarGridTest {
     private val tz = brooklyn.timeZone
-    private val settings = Presets.standardAshkenazi
+    private val settings = Presets.chassidish
     private val zmanim = KosherZmanim(settings.time)
 
     private fun entry(

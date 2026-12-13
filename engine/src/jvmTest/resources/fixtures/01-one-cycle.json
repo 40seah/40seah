@@ -14,6 +14,7 @@
     "onahs": {
       "night of 2027-01-31": ["or-zarua", "or-zarua"],
       "day of 2027-02-01": ["beinonis30", "hachodesh"],
+      "night of 2027-02-01": ["or-zarua"],
       "day of 2027-02-02": ["beinonis31"]
     },
     "onahsComplete": true,

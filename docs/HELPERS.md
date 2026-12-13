@@ -399,7 +399,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `History`: builds entries one line each.
 - `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
-- `customVestos`, `customSeparation`, `customTime`: Standard Ashkenazi with one topic changed.
+- `customVestos`, `customSeparation`, `customTime`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 
 ### `engine/src/jvmTest/kotlin/app/fortyseah/engine/CpuTime.kt`
