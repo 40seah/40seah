@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -194,12 +195,15 @@ fun ListRow(
     val valueText: (@Composable () -> Unit)? =
         value?.let {
             {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = if (strong) FontWeight.SemiBold else null,
-                    color = color(if (strong) p.text else p.textMuted),
-                )
+                // With large text the value grows more slowly than the title, so the title stays the first thing read.
+                CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (strong) FontWeight.SemiBold else null,
+                        color = color(if (strong) p.text else p.textMuted),
+                    )
+                }
             }
         }
     RowFrame(modifier.then(tap), icon, title, detail, trailing = valueText) {
@@ -258,6 +262,11 @@ fun RowFrame(
         end()
     }
 }
+
+/** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */
+private const val VALUE_GROWTH = 1f / 3
+
+private const val VALUE_MAX_SCALE = 1.3f
 
 /** The gap between the parts of a row. */
 private val RowGap = Space.Medium
