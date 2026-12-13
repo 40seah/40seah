@@ -32,9 +32,8 @@ fun RecentlyDeleted(model: AppModel) {
                 icon = null,
                 title = typeName(e.type),
                 detail = dateTimeText(e.at, e.place.timeZone),
-            ) {
-                QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) })
-            }
+                trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) }) },
+            )
         }
     }
 }

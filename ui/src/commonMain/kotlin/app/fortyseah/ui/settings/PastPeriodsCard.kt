@@ -87,13 +87,13 @@ fun PastPeriodsCard(
                     // The date and Remove on one line, Day and Night under them: the Night label is long in every
                     // language, so all four never fit on one line of a phone.
                     Column {
-                        RowFrame(Modifier, icon = null, title = shortDateText(period.date), detail = null) {
+                        RowFrame(Modifier, icon = null, title = shortDateText(period.date), detail = null, trailing = {
                             QuietButton(
                                 stringResource(Res.string.past_remove),
                                 { periods = periods - period },
                                 tint = color(p.textMuted),
                             )
-                        }
+                        })
                         ChipsBlock(null) {
                             val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
                             onahs.forEach { (onah, name) ->

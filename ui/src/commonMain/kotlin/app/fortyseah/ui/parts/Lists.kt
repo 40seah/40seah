@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutIdParentData
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -200,14 +202,16 @@ fun ListRow(
                 )
             }
         }
-    RowFrame(modifier.then(tap), icon, title, detail, value = valueText) {
+    RowFrame(modifier.then(tap), icon, title, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
 
 /**
  * The frame every row shares: its height, padding, icon tile and text. [modifier] carries what tapping it does,
- * as a button, switch or radio button; [value] is placed by [TextAndValue]; [end] fills the space after the text.
+ * as a button, switch or radio button. [trailing], a value or buttons, sits at the end when it and the title each
+ * fit on one line, and under the text otherwise, so it never squeezes the title into broken words. [end] is always
+ * at the end, after everything: a chevron, a switch.
  */
 @Composable
 fun RowFrame(
@@ -216,31 +220,28 @@ fun RowFrame(
     title: String,
     detail: String?,
     enabled: Boolean = true,
-    value: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
+    val ink = color(if (enabled) p.text else p.textDisabled)
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.Row)
             .padding(horizontal = Space.Large, vertical = Space.Small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+        horizontalArrangement = Arrangement.spacedBy(RowGap),
     ) {
         if (icon != null) {
             Box(
                 Modifier.size(Sizes.IconTile).clip(RoundedCornerShape(Corner.Small)).background(color(p.background)),
                 contentAlignment = Alignment.Center,
-            ) { LineIconView(icon, color(if (enabled) p.text else p.textDisabled)) }
+            ) { LineIconView(icon, ink) }
         }
         Layout(
             {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color(if (enabled) p.text else p.textDisabled),
-                )
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
                 if (detail != null) {
                     Text(
                         detail,
@@ -249,57 +250,120 @@ fun RowFrame(
                         modifier = Modifier.layoutId(DETAIL),
                     )
                 }
-                if (value != null) Box(Modifier.layoutId(VALUE)) { value() }
+                if (trailing != null) Box(Modifier.layoutId(TRAILING)) { trailing() }
             },
             Modifier.weight(1f),
-            TextAndValue,
+            TextAndTrailing,
         )
         end()
     }
 }
 
+/** The gap between the parts of a row. */
+private val RowGap = Space.Medium
+
 private const val DETAIL = "detail"
-private const val VALUE = "value"
+private const val TRAILING = "trailing"
 
 /**
- * The title, the detail line under it, and the value: at the end, centred on the text, when the title and the value
- * each fit on one line beside each other; otherwise under the text, so neither is squeezed into broken words.
+ * The title, the detail line under it, and the trailing part: at the end, centred on the text, when the title and
+ * the trailing part each fit on one line beside each other; otherwise under the text.
  */
-private val TextAndValue =
-    MeasurePolicy { measurables, constraints ->
-        val title = measurables.first()
-        val detail = measurables.firstOrNull { it.layoutId == DETAIL }
-        val value = measurables.firstOrNull { it.layoutId == VALUE }
-        val width = constraints.maxWidth
-        val gap = Space.Medium.roundToPx()
-        val valueWidth = value?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
-        val beside =
-            value != null && title.maxIntrinsicWidth(Constraints.Infinity) + gap + valueWidth <= width
-        val textWidth = if (beside) width - gap - valueWidth else width
-        val texts = listOfNotNull(title, detail).map { it.measure(Constraints(maxWidth = textWidth)) }
-        val placedValue = value?.measure(Constraints(maxWidth = if (beside) valueWidth else width))
-        val textHeight = texts.sumOf { it.height }
-        val height =
-            when {
-                placedValue == null -> textHeight
-                beside -> maxOf(textHeight, placedValue.height)
-                else -> textHeight + placedValue.height
+private object TextAndTrailing : MeasurePolicy {
+    /** The children by role, and whether the trailing part goes beside the text at [width]. */
+    private class Parts<T : IntrinsicMeasurable>(
+        children: List<T>,
+        density: Density,
+        width: Int,
+    ) {
+        val title = children.first()
+        val detail = children.firstOrNull { it.id == DETAIL }
+        val trailing = children.firstOrNull { it.id == TRAILING }
+        val gap = with(density) { RowGap.roundToPx() }
+        val trailingWidth = trailing?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        val beside = trailing != null && title.maxIntrinsicWidth(Constraints.Infinity) + gap + trailingWidth <= width
+
+        // An unbounded width, as when a parent asks for a height at any width, stays unbounded.
+        val textWidth = if (beside && width != Constraints.Infinity) width - gap - trailingWidth else width
+        val texts = listOfNotNull(title, detail)
+
+        private val IntrinsicMeasurable.id get() = (parentData as? LayoutIdParentData)?.layoutId
+
+        /** The width the trailing part gets. */
+        val endWidth = if (beside) trailingWidth else width
+
+        /** The row's height from the text's height and the trailing part's, if any. */
+        fun height(
+            text: Int,
+            end: Int?,
+        ) = when {
+            end == null -> text
+            beside -> maxOf(text, end)
+            else -> text + end
+        }
+
+        /** The height at the width, from each child's height at the width it gets. */
+        fun height(childHeight: (IntrinsicMeasurable, Int) -> Int) =
+            height(texts.sumOf { childHeight(it, textWidth) }, trailing?.let { childHeight(it, endWidth) })
+    }
+
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val width =
+            if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                maxIntrinsicWidth(
+                    measurables,
+                    Constraints.Infinity,
+                )
             }
-        layout(width, height.coerceAtLeast(constraints.minHeight)) {
-            var y = if (beside) (height - textHeight) / 2 else 0
+        val parts = Parts(measurables, this, width)
+        val texts = parts.texts.map { it.measure(Constraints(maxWidth = parts.textWidth)) }
+        val end = parts.trailing?.measure(Constraints(maxWidth = parts.endWidth))
+        val textHeight = texts.sumOf { it.height }
+        val height = parts.height(textHeight, end?.height).coerceIn(constraints.minHeight, constraints.maxHeight)
+        return layout(width, height) {
+            var y = if (parts.beside) (height - textHeight) / 2 else 0
             texts.forEach {
                 it.placeRelative(0, y)
                 y += it.height
             }
-            if (placedValue != null) {
-                if (beside) {
-                    placedValue.placeRelative(width - valueWidth, (height - placedValue.height) / 2)
-                } else {
-                    placedValue.placeRelative(0, y)
-                }
+            when {
+                end == null -> Unit
+                parts.beside -> end.placeRelative(width - end.width, (height - end.height) / 2)
+                else -> end.placeRelative(0, y)
             }
         }
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ) = measurables.maxOfOrNull { it.minIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int {
+        val parts = Parts(measurables, this, Constraints.Infinity)
+        val line =
+            parts.title.maxIntrinsicWidth(height) + (parts.trailing?.let { parts.gap + parts.trailingWidth } ?: 0)
+        return maxOf(line, parts.detail?.maxIntrinsicWidth(height) ?: 0)
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ) = Parts(measurables, this, width).height { child, w -> child.minIntrinsicHeight(w) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ) = Parts(measurables, this, width).height { child, w -> child.maxIntrinsicHeight(w) }
+}
 
 /** The title at the top of a tab's page, inset a little so it lines up with the page's margin over its cards. */
 @Composable
