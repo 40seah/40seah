@@ -190,6 +190,8 @@ private fun Screens(
                                 otherDates = remember(model.revision) { model.otherDates() },
                                 hebrewMonth = { model.hebrewMonth(it, now) },
                                 onTapCalendar = model::tapCalendar,
+                                hintStrip = remember(model.revision) { !model.calendarStripHinted() },
+                                onStripHinted = model::setCalendarStripHinted,
                             )
                         }
                         val shown = day

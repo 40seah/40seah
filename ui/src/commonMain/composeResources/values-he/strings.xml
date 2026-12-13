@@ -413,6 +413,8 @@
     <string name="calendar_civil">חודשים לועזיים</string>
     <string name="calendar_hebrew">חודשים עבריים</string>
     <string name="calendar_other_dates">להציג גם את התאריך בלוח השני</string>
+    <string name="calendar_options">אפשרויות לוח השנה</string>
+    <string name="calendar_dates_shown">תאריכים מוצגים</string>
     <string-array name="parshiyos">
         <item>בראשית</item>
         <item>נח</item>

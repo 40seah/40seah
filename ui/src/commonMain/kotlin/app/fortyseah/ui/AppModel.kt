@@ -842,6 +842,11 @@ class AppModel(
         }
     }
 
+    /** Whether the calendar's sheet has dipped once to show the quick settings strip behind it. */
+    fun calendarStripHinted(): Boolean = flag(CALENDAR_STRIP_HINTED_KEY)
+
+    fun setCalendarStripHinted() = setFlag(CALENDAR_STRIP_HINTED_KEY, true)
+
     /** Whether each calendar square also shows its date in the other calendar, small. */
     fun otherDates(): Boolean = flag(OTHER_DATES_KEY)
 
@@ -1210,6 +1215,7 @@ class AppModel(
         const val APP_LOCK_KEY = "app-lock"
         const val HEBREW_CALENDAR_KEY = "calendar-hebrew"
         const val OTHER_DATES_KEY = "calendar-other-dates"
+        const val CALENDAR_STRIP_HINTED_KEY = "calendar-strip-hinted"
 
         /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
         const val PROJECTED_HEFSEK = "projected-hefsek"

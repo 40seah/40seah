@@ -206,6 +206,14 @@ class SettingsModelJvmTest {
     }
 
     @Test
+    fun theCalendarStripIsHintedOnce() {
+        val model = AppModel(store, platform, clock)
+        assertFalse(model.calendarStripHinted())
+        model.setCalendarStripHinted()
+        assertTrue(AppModel(store, platform, clock).calendarStripHinted())
+    }
+
+    @Test
     fun pastPeriodsNeedAPlace() {
         val model = AppModel(store, platform, clock)
         assertFalse(model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY)), false))

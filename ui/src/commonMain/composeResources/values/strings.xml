@@ -424,6 +424,8 @@
     <string name="calendar_civil">Gregorian months</string>
     <string name="calendar_hebrew">Hebrew months</string>
     <string name="calendar_other_dates">Show the other calendar’s dates too</string>
+    <string name="calendar_options">Calendar options</string>
+    <string name="calendar_dates_shown">Dates shown</string>
     <string-array name="parshiyos">
         <item>Bereishis</item>
         <item>Noach</item>
