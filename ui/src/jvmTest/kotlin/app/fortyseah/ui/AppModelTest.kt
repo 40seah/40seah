@@ -260,6 +260,24 @@ class AppModelTest {
     }
 
     @Test
+    fun aTickAfterSunsetIsMarkedEverywhere() {
+        store.addSampleSeparation()
+        // Sunday 6 December in Brooklyn: the afternoon bedikah at 3 PM, before sunset, has no hint.
+        val day = LocalDate(2026, 12, 6)
+        now = Instant.parse("2026-12-06T20:00:00Z")
+        model.tapBedikah(assertNotNull(model.today(now)).ticks[1])
+        // The morning one ticked at 6 PM, after sunset: saved as she ticked it, with the quiet hint (decided Dec 13).
+        now = Instant.parse("2026-12-06T23:00:00Z")
+        model.tapBedikah(assertNotNull(model.today(now)).ticks[0])
+        val marks = listOf(true, false)
+        assertEquals(marks, assertNotNull(model.today(now)).ticks.map { it.afterSunset })
+        val week = model.bedikahDays(now).last()
+        assertEquals(marks, week.ticks.map { it.afterSunset })
+        assertEquals(marks, assertNotNull(model.day(day, now)).bedikos.map { it.afterSunset })
+        assertTrue(assertNotNull(model.today(now)).ticks.all { it.state == TickState.DONE })
+    }
+
+    @Test
     fun theHefsekDayHasNoTicksAndABedikahFromTheEntryScreenFindsItsPlace() {
         store.addSampleSeparation()
         // The afternoon of the hefsek, Dec 3, is not one of the seven days.

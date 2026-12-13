@@ -15,6 +15,7 @@ import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.bedikah_after_sunset
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.entry_today
@@ -56,14 +57,26 @@ fun BedikahChip(
     )
 }
 
-/** Where a tick stands, beside its name: the time it was checked off, "Shailah" while one holds it, else null. */
+/**
+ * Where a tick stands, beside its name: the time it was checked off (with "after sunset" when the one before sunset
+ * was checked off after it), "Shailah" while one holds it, else null.
+ */
 @Composable
 fun tickValue(tick: BedikahTick): String? {
     val entry = tick.entry ?: return null
     return when (tick.state) {
-        TickState.OPEN -> null
-        TickState.DONE -> timeText(entry.at, entry.place.timeZone)
-        TickState.QUESTION -> typeName(EntryType.SHAILAH)
+        TickState.OPEN -> {
+            null
+        }
+
+        TickState.DONE -> {
+            val time = timeText(entry.at, entry.place.timeZone)
+            if (tick.afterSunset) stringResource(Res.string.bedikah_after_sunset, time) else time
+        }
+
+        TickState.QUESTION -> {
+            typeName(EntryType.SHAILAH)
+        }
     }
 }
 

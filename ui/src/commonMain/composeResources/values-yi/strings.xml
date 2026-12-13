@@ -627,4 +627,5 @@
     <string name="status_prepare_after_shabbos">טבילה נאכט איז מוצאי שבת: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_after_yomtov">טבילה נאכט איז מוצאי יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
     <string name="status_bedikah_missing">קיין בדיקה פארשריבן טאג %1$s פון 7 · פרעגט א רב</string>
+    <string name="bedikah_after_sunset">%1$s · נאך שקיעה</string>
 </resources>

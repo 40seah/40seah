@@ -890,7 +890,7 @@ class AppModel(
                 ?.end
         val moment = clock.classify(now, place)
         val perDay = settings.separation.bedikosPerDay
-        val ticks = ticksAt(status, today, perDay, place.timeZone, daily = bedikahTicksShown())
+        val ticks = ticksAt(status, today, perDay, place, daily = bedikahTicksShown())
         val view = todayView(status, place, now, lastOnahEnd)
         return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks, perDay)
     }
@@ -903,20 +903,27 @@ class AppModel(
         status: Status,
         date: LocalDate,
         perDay: Int,
-        tz: TimeZone,
+        place: Place,
         daily: Boolean = true,
     ): List<BedikahTick> {
         val stored = store.entries.active()
         val afterOnah = status.bedikahNeeded
-        val slots =
-            when {
-                afterOnah != null -> listOf(BedikahSlot.AfterOnah)
-                daily && sevenDaysOn(date, listOfNotNull(status.cycle), tz) != null -> daySlots(perDay)
-                else -> return emptyList()
-            }
-        val since = if (afterOnah != null) stored.filter { it.at >= afterOnah.start } else stored.on(date)
-        return bedikahTicks(slots, since)
+        if (afterOnah != null) {
+            return bedikahTicks(listOf(BedikahSlot.AfterOnah), stored.filter { it.at >= afterOnah.start })
+        }
+        if (!daily || sevenDaysOn(date, listOfNotNull(status.cycle), place.timeZone) == null) return emptyList()
+        return dayTicks(date, perDay, stored)
     }
+
+    /**
+     * The bedikos of the seven days' civil [date] from [stored], each marked when checked off after sunset where it
+     * was saved.
+     */
+    private fun dayTicks(
+        date: LocalDate,
+        perDay: Int,
+        stored: List<StoredEntry>,
+    ): List<BedikahTick> = bedikahTicks(daySlots(perDay), stored.on(date)) { sunset(it.date, it.place) }
 
     /** How many bedikos a day the halachic settings ask for. */
     fun bedikosPerDay(): Int = halachic().separation.bedikosPerDay
@@ -934,11 +941,11 @@ class AppModel(
         val today = now.toLocalDateTime(place.timeZone).date
         val cycle = sevenDaysOn(today, listOfNotNull(status.cycle), place.timeZone) ?: return emptyList()
         val stored = store.entries.active()
-        val slots = daySlots(settings.separation.bedikosPerDay)
+        val perDay = settings.separation.bedikosPerDay
         return cycle.sevenDays
             .withIndex()
             .filter { it.value <= today }
-            .map { (i, date) -> BedikahDay(date, i + 1, bedikahTicks(slots, stored.on(date)), date == today) }
+            .map { (i, date) -> BedikahDay(date, i + 1, dayTicks(date, perDay, stored), date == today) }
     }
 
     fun openBedikahWeek() {
@@ -1229,7 +1236,7 @@ class AppModel(
             isToday = date == today,
             action = view.action,
             place = place,
-            bedikos = if (sevenDays != null) bedikahTicks(daySlots(perDay), onDate) else emptyList(),
+            bedikos = if (sevenDays != null) dayTicks(date, perDay, onDate) else emptyList(),
             bedikosPerDay = perDay,
             preparation = cycles.firstNotNullOfOrNull { it.preparationOn(date) },
             mikvahHeld =
@@ -1314,7 +1321,7 @@ class AppModel(
         place: Place,
     ): Instant = minOf(halachicClock().boundaries(date, place).nightfall + PastPeriods.MARGIN, clock.now())
 
-    /** Sunset on [date] at [place], for the helper line under the entry form. */
+    /** Sunset on [date] at [place]: the helper line under the entry form, and the hint on a late afternoon tick. */
     fun sunset(
         date: LocalDate,
         place: Place,
@@ -1487,8 +1494,7 @@ class AppModel(
         if (!d.aboutBedikah) return null
         val settings = halachic()
         val status = Engine.status(store.entries.forEngine(), settings, place, d.at, halachicClock(settings))
-        val tz = place.timeZone
-        return ticksAt(status, d.at.toLocalDateTime(tz).date, settings.separation.bedikosPerDay, tz)
+        return ticksAt(status, d.at.toLocalDateTime(place.timeZone).date, settings.separation.bedikosPerDay, place)
             .firstOrNull { it.state == TickState.OPEN }
             ?.slot
     }

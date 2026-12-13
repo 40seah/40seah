@@ -235,7 +235,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `daySlots`: a day's bedikos, as many as the custom has a day.
 - `sunsetSlot`: which of them goes before sunset, the last (the afternoon one with two a day).
 - `sevenDaysOn`: the cycle whose seven days hold a date. Use it wherever a date must be one of the seven days.
-- `bedikahTicks`: the ticks of some slots, from the entries that fill them.
+- `bedikahTicks`: the ticks of some slots, from the entries that fill them; given each entry's sunset, it marks one
+  checked off after it.
 - `handledBedikos`: the bedikos checked off or asked about, which need no reminder.
 - `on`: the entries of one date.
 

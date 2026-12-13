@@ -9,6 +9,7 @@ import app.fortyseah.engine.rules.isBedikah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** Where one bedikah stands: still to do, checked off, or held by a shailah about it until the rav answers. */
 enum class TickState {
@@ -26,6 +27,8 @@ data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,
     val entry: StoredEntry? = null,
+    /** Checked off after that day's sunset: a quiet hint, so she can fix the time if it was earlier. */
+    val afterSunset: Boolean = false,
 )
 
 /** One day of the seven days on the week sheet: its [number], 1 to 7, and its bedikos. */
@@ -59,15 +62,19 @@ fun sevenDaysOn(
 /**
  * Where each of [slots] stands from [entries], which are already narrowed to the day (or, after an onah, to the
  * time since it began). A bedikah checks its slot off; a shailah about a bedikah holds it as a question until
- * answered, and OK then checks it off. A Niddah answer counted as a sighting, so its slot stays open.
+ * answered, and OK then checks it off. A Niddah answer counted as a sighting, so its slot stays open. With
+ * [sunsetOf], the sunset of an entry's own day and place, a bedikah checked off after it is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,
     entries: List<StoredEntry>,
+    sunsetOf: ((StoredEntry) -> Instant)? = null,
 ): List<BedikahTick> =
     slots.map { slot ->
         val mine = entries.filter { it.bedikahSlot == slot }
-        mine.firstOrNull { it.checksOff }?.let { BedikahTick(slot, TickState.DONE, it) }
+        mine.firstOrNull { it.checksOff }?.let {
+            BedikahTick(slot, TickState.DONE, it, afterSunset = sunsetOf?.let { s -> it.at >= s(it) } == true)
+        }
             ?: mine.firstOrNull { it.asksAboutBedikah }?.let {
                 BedikahTick(slot, TickState.QUESTION, it)
             }

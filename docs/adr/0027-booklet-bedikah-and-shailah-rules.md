@@ -29,10 +29,13 @@ its default.
   Today says "No bedikah recorded on day N of 7 · ask a rav" (`warnMissingBedikah`, on; never with no bedikos a day).
   A bedikah counts for the Hebrew day it was done on, and a shailah still pending about one counts as asked. Preparing
   for mikvah night comes before it on Today.
+- **A tick after sunset** saves as she ticked it, with a quiet hint beside its time, "after sunset" (at the place
+  where it was saved), so she can open it and fix the time if the bedikah was earlier (decided by the owner on
+  13 December 2026, over asking each time or saying nothing).
 
 ## Consequences
 
 - These change Standard Ashkenazi defaults: no bedikah after day 31, a reminder after an irregular vest, separated
   while a shailah waits, and the warning. `SettingsTest.theStandardDefaultsAreUnchangedByThisRelease` holds them.
-- A bedikah checked off on Today after sunset counts for the next Hebrew day, so the warning can name a day whose
-  tick shows done. Whether to ask about the time when an afternoon bedikah is ticked late is open with the owner.
+- A bedikah saved once the Hebrew day has turned (at sunset or nightfall, by the time settings) counts for the next
+  day, so the warning can name a day whose tick shows done; the "after sunset" hint on that tick says why.
