@@ -38,6 +38,9 @@ import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.TwilightValue
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.PageTitle
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
@@ -109,7 +112,9 @@ import app.fortyseah.ui.res.twilight_minutes
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -122,98 +127,145 @@ fun SettingsScreen(
     platform: Platform,
     modifier: Modifier = Modifier,
 ) {
-    val p = LocalPalette.current
     val revision = model.revision
     val settings = remember(revision) { model.halachic() }
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Text(
-            stringResource(Res.string.tab_settings),
-            style = MaterialTheme.typography.titleLarge,
-            color = color(p.text),
-            modifier = Modifier.padding(vertical = 16.dp).semantics { heading() },
-        )
-        SectionLabel(stringResource(Res.string.section_general))
-        if (platform.canChooseLanguage) {
-            SettingRow(stringResource(Res.string.settings_language), languageName(platform.language)) {
-                model.open(Card(CardKind.LANGUAGE))
+    Column(
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+    ) {
+        PageTitle(stringResource(Res.string.tab_settings))
+        val open = { kind: CardKind -> { model.open(Card(kind)) } }
+        Section(stringResource(Res.string.section_general)) {
+            if (platform.canChooseLanguage) {
+                ListRow(
+                    stringResource(Res.string.settings_language),
+                    icon = LineIcon.GLOBE,
+                    value = languageName(platform.language),
+                    onClick = open(CardKind.LANGUAGE),
+                )
             }
+            val hebrew = remember(revision) { model.hebrewCalendar() }
+            ListRow(
+                stringResource(Res.string.settings_calendar),
+                icon = LineIcon.CALENDAR,
+                value = stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil),
+                onClick = open(CardKind.CALENDAR),
+            )
+            ListRow(
+                stringResource(Res.string.settings_auto_save),
+                icon = LineIcon.TIMER,
+                value = autoSaveText(model.autoSaveSeconds()),
+                onClick = open(CardKind.AUTO_SAVE),
+            )
         }
-        SettingRow(
-            stringResource(Res.string.settings_calendar),
-            stringResource(
-                if (remember(
-                        revision,
-                    ) { model.hebrewCalendar() }
-                ) {
-                    Res.string.calendar_hebrew
-                } else {
-                    Res.string.calendar_civil
-                },
-            ),
-        ) { model.open(Card(CardKind.CALENDAR)) }
-        SettingRow(stringResource(Res.string.settings_auto_save), autoSaveText(model.autoSaveSeconds())) {
-            model.open(Card(CardKind.AUTO_SAVE))
+        Section(stringResource(Res.string.section_halacha)) {
+            ListRow(
+                stringResource(Res.string.settings_custom),
+                icon = LineIcon.BOOK,
+                value = presetName(settings.preset),
+                onClick = open(CardKind.CUSTOM),
+            )
+            val review = remember(revision) { model.kavuahs().suggestions.size }
+            ListRow(
+                stringResource(Res.string.settings_kavua),
+                icon = LineIcon.REPEAT,
+                value =
+                    if (review >
+                        0
+                    ) {
+                        stringResource(Res.string.settings_kavua_to_review, review.toString())
+                    } else {
+                        null
+                    },
+                onClick = open(CardKind.KAVUA),
+            )
+            ListRow(
+                stringResource(Res.string.settings_past_periods),
+                icon = LineIcon.HISTORY,
+                value = stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
+                onClick = open(CardKind.PAST_PERIODS),
+            )
         }
-
-        SectionLabel(stringResource(Res.string.section_halacha))
-        SettingRow(stringResource(Res.string.settings_custom), presetName(settings.preset)) {
-            model.open(Card(CardKind.CUSTOM))
+        Section(stringResource(Res.string.section_places)) {
+            ListRow(
+                stringResource(Res.string.settings_home),
+                icon = LineIcon.HOME,
+                value =
+                    remember(revision) { model.homePlace() }?.let { placeName(it) }
+                        ?: stringResource(Res.string.home_none),
+                onClick = open(CardKind.HOME),
+            )
+            ListRow(
+                stringResource(Res.string.settings_place_lookup),
+                icon = LineIcon.PIN,
+                value = lookupName(model.placeLookup(), platform),
+                onClick = open(CardKind.PLACE_LOOKUP),
+            )
         }
-        val review = remember(revision) { model.kavuahs().suggestions.size }
-        SettingRow(
-            stringResource(Res.string.settings_kavua),
-            if (review > 0) stringResource(Res.string.settings_kavua_to_review, review.toString()) else null,
-        ) { model.open(Card(CardKind.KAVUA)) }
-        SettingRow(
-            stringResource(Res.string.settings_past_periods),
-            stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
-        ) { model.open(Card(CardKind.PAST_PERIODS)) }
-
-        SectionLabel(stringResource(Res.string.section_places))
-        SettingRow(
-            stringResource(Res.string.settings_home),
-            remember(revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
-        ) { model.open(Card(CardKind.HOME)) }
-        SettingRow(stringResource(Res.string.settings_place_lookup), lookupName(model.placeLookup(), platform)) {
-            model.open(Card(CardKind.PLACE_LOOKUP))
+        Section(stringResource(Res.string.section_reminders)) {
+            val prefs = remember(revision) { model.notificationPrefs() }
+            ListRow(
+                stringResource(Res.string.settings_notifications),
+                icon = LineIcon.BELL,
+                onClick = open(CardKind.NOTIFICATIONS),
+            )
+            ListRow(
+                stringResource(Res.string.settings_shabbos),
+                icon = LineIcon.SUNSET,
+                value = onOff(prefs.restStatus),
+                onClick = open(CardKind.SHABBOS),
+            )
+            ListRow(
+                stringResource(Res.string.settings_discreet),
+                icon = LineIcon.EYE_OFF,
+                value = onOff(prefs.discreet),
+                onClick = open(CardKind.DISCREET),
+            )
         }
-
-        SectionLabel(stringResource(Res.string.section_reminders))
-        val prefs = remember(revision) { model.notificationPrefs() }
-        SettingRow(stringResource(Res.string.settings_notifications), null) {
-            model.open(Card(CardKind.NOTIFICATIONS))
+        Section(stringResource(Res.string.section_privacy)) {
+            ListRow(
+                stringResource(Res.string.settings_app_lock),
+                icon = LineIcon.LOCK,
+                value = onOff(remember(revision) { model.appLock() }),
+                onClick = open(CardKind.APP_LOCK),
+            )
+            if (platform.backupName != null) {
+                // While backup is on, the row says when it last ran; otherwise On or Off.
+                val record = remember(revision) { platform.backupRecord() }
+                ListRow(
+                    stringResource(Res.string.settings_backup),
+                    icon = LineIcon.CLOUD,
+                    value = onOff(record != null),
+                    detail =
+                        record?.last?.let {
+                            stringResource(Res.string.backup_last, shortDateText(it, TimeZone.currentSystemDefault()))
+                        },
+                    onClick = open(CardKind.BACKUP),
+                )
+            }
+            if (model.canExport()) {
+                ListRow(
+                    stringResource(Res.string.settings_export),
+                    icon = LineIcon.EXPORT,
+                    onClick = open(CardKind.EXPORT),
+                )
+            }
+            ListRow(
+                stringResource(Res.string.settings_deleted),
+                icon = LineIcon.TRASH,
+                onClick = open(CardKind.DELETED),
+            )
         }
-        SettingRow(stringResource(Res.string.settings_shabbos), onOff(prefs.restStatus)) {
-            model.open(Card(CardKind.SHABBOS))
+        Section(null, Modifier.padding(top = Space.Section)) {
+            ListRow(
+                stringResource(Res.string.settings_about),
+                icon = LineIcon.INFO,
+                value = platform.appVersion,
+                onClick = open(CardKind.ABOUT),
+            )
         }
-        SettingRow(stringResource(Res.string.settings_discreet), onOff(prefs.discreet)) {
-            model.open(Card(CardKind.DISCREET))
-        }
-
-        SectionLabel(stringResource(Res.string.section_privacy))
-        SettingRow(stringResource(Res.string.settings_app_lock), onOff(remember(revision) { model.appLock() })) {
-            model.open(Card(CardKind.APP_LOCK))
-        }
-        if (platform.backupName != null) {
-            // While backup is on and has run, the row says when; otherwise On or Off.
-            val record = remember(revision) { platform.backupRecord() }
-            val last = record?.last
-            val value =
-                if (last != null) {
-                    stringResource(Res.string.backup_last, shortDateText(last, TimeZone.currentSystemDefault()))
-                } else {
-                    onOff(record != null)
-                }
-            SettingRow(stringResource(Res.string.settings_backup), value) { model.open(Card(CardKind.BACKUP)) }
-        }
-        if (model.canExport()) {
-            SettingRow(stringResource(Res.string.settings_export), "") { model.open(Card(CardKind.EXPORT)) }
-        }
-        SettingRow(stringResource(Res.string.settings_deleted), "") { model.open(Card(CardKind.DELETED)) }
-
-        Spacer(Modifier.height(20.dp))
-        SettingRow(stringResource(Res.string.settings_about), platform.appVersion) { model.open(Card(CardKind.ABOUT)) }
-        Spacer(Modifier.height(24.dp))
     }
 }
 
