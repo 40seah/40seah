@@ -9,11 +9,22 @@ import kotlin.test.assertTrue
 class StringsTest {
     private val resources = File("src/commonMain/composeResources")
 
+    /** Every resource file of [language], strings.xml and any others beside it. */
+    private fun files(language: String): List<File> =
+        File(resources, language).listFiles { f -> f.extension == "xml" }!!.sortedBy { it.name }
+
     private fun keys(language: String): Set<String> =
         Regex("""<(?:string|plurals|string-array) name="([^"]+)"""")
-            .findAll(File(resources, "$language/strings.xml").readText())
+            .findAll(files(language).joinToString("\n") { it.readText() })
             .map { it.groupValues[1] }
             .toSet()
+
+    @Test
+    fun theSameFilesInEveryLanguage() {
+        val english = files("values").map { it.name }
+        assertEquals(english, files("values-he").map { it.name })
+        assertEquals(english, files("values-yi").map { it.name })
+    }
 
     @Test
     fun theSameKeysInEveryLanguage() {
@@ -26,8 +37,8 @@ class StringsTest {
     fun theSevenDaysAreNeverCalledClean() {
         listOf("values", "values-he", "values-yi").forEach { language ->
             val text =
-                File(resources, "$language/strings.xml")
-                    .readLines()
+                files(language)
+                    .flatMap { it.readLines() }
                     .filterNot { it.trimStart().startsWith("<!--") || it.contains("Wording rule") }
                     .joinToString("\n")
             assertTrue(Regex("""(?i)\bclean\b""").find(text) == null, "$language uses \"clean\"")

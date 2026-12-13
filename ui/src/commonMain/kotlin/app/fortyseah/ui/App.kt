@@ -42,6 +42,7 @@ import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahScreen
+import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -70,7 +71,10 @@ fun App(
     dark: Boolean? = null,
 ) {
     val direction = if (isRtl()) LayoutDirection.Rtl else LayoutDirection.Ltr
-    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides direction,
+        LocalReduceMotion provides model.platform.reduceMotion,
+    ) {
         FortySeahTheme(dark ?: isSystemInDarkTheme()) { Screens(model, model.platform) }
     }
 }

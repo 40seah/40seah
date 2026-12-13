@@ -80,6 +80,8 @@ Helpers to reach for first:
 | A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
 | An on/off setting kept per phone | `flag`, `setFlag` | `ui/.../AppModel.kt` |
 | The entry type a button action records | `Action.type` | `ui/.../model/TodayView.kt` |
+| Whether animations are off on the phone | `LocalReduceMotion` (from `Platform.reduceMotion`) | `ui/.../extras/SecretCountdown.kt` |
+| A long hold and a tap on the same spot, apart from any button on it | `Modifier.holdOrTap` | `ui/.../extras/SecretCountdown.kt` |
 | Where the phone supplies nothing (desktop, iOS for now, tests) | `NoPlatform` | `ui/.../AppModel.kt` |
 | Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock`; in the model, `halachicClock()` | `engine/.../time/HalachicClock.kt` |
 | Midday, and half an hour into the night or ahead of a deadline | `DayBoundaries.midday`, `PastPeriods.MARGIN` | `engine/.../time/HalachicClock.kt`, `ui/.../model/PastPeriods.kt` |

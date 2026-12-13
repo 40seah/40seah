@@ -154,6 +154,12 @@ interface Platform {
         onOpened(null)
     }
 
+    /** The app's version as the store lists it, or "" where there is none. */
+    val appVersion: String get() = ""
+
+    /** Whether the user turned animations off on the phone. */
+    val reduceMotion: Boolean get() = false
+
     /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
     val canLock: Boolean get() = false
 
@@ -198,6 +204,7 @@ enum class CardKind {
     BACKUP,
     EXPORT,
     DELETED,
+    ABOUT,
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY,

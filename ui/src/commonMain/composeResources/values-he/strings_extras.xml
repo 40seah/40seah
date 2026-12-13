@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="settings_about">אודות</string>
+    <string name="about_version">גרסה</string>
+    <string name="about_license">חינמי וקוד פתוח ברישיון GPL-3.0.</string>
+    <string name="pool_count">%1$s מתוך 40 סאה</string>
+    <string name="pool_full">40 סאה, שיעור מי המקווה: בערך 330 עד 575 ליטר מי גשמים, לפי השיעורים המקובלים.</string>
+    <string name="celebration">קיום מצוות עונה! 🎉</string>
+</resources>
