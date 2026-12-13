@@ -34,6 +34,7 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.TwilightValue
@@ -82,6 +83,7 @@ import app.fortyseah.ui.res.places_try_again
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.preset_standard
 import app.fortyseah.ui.res.rule_invalid
+import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
@@ -195,6 +197,7 @@ fun SettingsScreen(
         if (model.canExport()) {
             SettingRow(stringResource(Res.string.settings_export), "") { model.open(Card(CardKind.EXPORT)) }
         }
+        SettingRow(stringResource(Res.string.settings_about), platform.appVersion) { model.open(Card(CardKind.ABOUT)) }
     }
 }
 
@@ -270,6 +273,10 @@ fun SettingCard(
 
         CardKind.EXPORT -> {
             CardPage(stringResource(Res.string.settings_export), back) { ExportChoices(model, platform) }
+        }
+
+        CardKind.ABOUT -> {
+            CardPage(stringResource(Res.string.settings_about), back) { AboutChoices(platform) }
         }
 
         CardKind.ZMANIM_CITY -> {

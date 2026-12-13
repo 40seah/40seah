@@ -16,6 +16,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -26,6 +31,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
+import app.fortyseah.ui.extras.Celebration
+import app.fortyseah.ui.extras.SecretCountdown
+import app.fortyseah.ui.extras.celebrationAllowed
+import app.fortyseah.ui.extras.holdOrTap
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.res.Res
@@ -44,6 +53,7 @@ import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.text.weekdayText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -61,7 +71,24 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
 ) {
     val p = LocalPalette.current
-    Box(modifier.fillMaxSize()) {
+    // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
+    val allowed = celebrationAllowed(state?.view)
+    val countdown = remember { SecretCountdown() }
+    var celebrating by remember { mutableStateOf(false) }
+    LaunchedEffect(allowed, countdown.left) {
+        if (!allowed) countdown.reset()
+        if (countdown.left != null) {
+            delay(SecretCountdown.IDLE_MILLIS)
+            countdown.reset()
+        }
+    }
+    Box(
+        modifier.fillMaxSize().holdOrTap(
+            SecretCountdown.HOLD_MILLIS,
+            onHold = { if (allowed) countdown.arm() },
+            onTap = { if (allowed && countdown.tap()) celebrating = true },
+        ),
+    ) {
         Column(Modifier.fillMaxSize()) {
             Text(
                 state?.let {
@@ -122,6 +149,15 @@ fun TodayScreen(
         if (justSaved != null) {
             UndoBar(justSaved, onUndo, Modifier.align(Alignment.BottomCenter).padding(20.dp))
         }
+        countdown.left?.let {
+            Text(
+                it.toString(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = color(p.textMuted),
+                modifier = Modifier.align(Alignment.TopEnd).padding(28.dp),
+            )
+        }
+        if (celebrating) Celebration(onFinished = { celebrating = false })
     }
 }
 

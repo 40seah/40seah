@@ -14,6 +14,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.LocaleList
+import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResult
@@ -94,6 +95,16 @@ class AndroidPlatform(
     }
 
     override val canRequestLocation: Boolean get() = true
+
+    override val appVersion: String
+        get() =
+            activity.packageManager
+                .getPackageInfo(activity.packageName, 0)
+                .versionName
+                .orEmpty()
+
+    override val reduceMotion: Boolean
+        get() = Settings.Global.getFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
     override fun requestLocation() {
         if (hasPermission()) refreshLocation() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
