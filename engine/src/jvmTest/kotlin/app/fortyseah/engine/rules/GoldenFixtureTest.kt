@@ -52,7 +52,7 @@ class GoldenFixtureTest {
                     type = EntryType.valueOf(o.str("type").uppercase()),
                     at = LocalDateTime.parse(o.str("at")).toInstant(place.timeZone),
                     place = place,
-                    outcome = o["outcome"]?.jsonPrimitive?.content?.let { ShailahOutcome.valueOf(it.uppercase()) },
+                    outcome = ShailahOutcome.valueOf((o["outcome"]?.jsonPrimitive?.content ?: "pending").uppercase()),
                 )
             }
         val range = json.getValue("range").jsonArray.map { LocalDate.parse(it.jsonPrimitive.content) }

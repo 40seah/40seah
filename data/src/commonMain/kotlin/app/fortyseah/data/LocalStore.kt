@@ -46,10 +46,10 @@ class LocalStore(
     }
 
     /** The schema version recorded in meta. */
-    val schemaVersion: Int get() = checkNotNull(meta(SCHEMA_VERSION_KEY)).toInt()
+    internal val schemaVersion: Int get() = checkNotNull(meta(SCHEMA_VERSION_KEY)).toInt()
 
     /** The sync format version recorded in meta. */
-    val syncFormatVersion: Int get() = checkNotNull(meta(SYNC_FORMAT_VERSION_KEY)).toInt()
+    internal val syncFormatVersion: Int get() = checkNotNull(meta(SYNC_FORMAT_VERSION_KEY)).toInt()
 
     internal fun newId(): String = Uuid.random().toString()
 

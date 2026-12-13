@@ -2,7 +2,6 @@ package app.fortyseah.location
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
@@ -36,30 +35,14 @@ class HttpsDownloader : Downloader {
                     }
                     if (code != HttpsURLConnection.HTTP_OK) throw DownloadRefused(code)
                     if (connection.contentLengthLong > maxBytes) throw IOException("Download is larger than expected")
-                    return@withContext readAtMost(connection, maxBytes)
+                    return@withContext connection.inputStream.use { it.readAtMost(maxBytes) }
+                        ?: throw IOException("Download is larger than expected")
                 } finally {
                     connection.disconnect()
                 }
             }
             throw IOException("Too many redirects")
         }
-
-    private fun readAtMost(
-        connection: HttpsURLConnection,
-        maxBytes: Long,
-    ): ByteArray {
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(64 * 1024)
-        connection.inputStream.use { input ->
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                if (out.size() + n > maxBytes) throw IOException("Download is larger than expected")
-                out.write(buffer, 0, n)
-            }
-        }
-        return out.toByteArray()
-    }
 
     private companion object {
         const val MAX_REDIRECTS = 5

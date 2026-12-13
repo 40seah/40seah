@@ -32,43 +32,23 @@ fun FortySeahTheme(
 ) {
     val p = if (dark) Palette.DARK else Palette.LIGHT
     val scheme =
-        if (dark) {
-            darkColorScheme(
-                primary = color(p.mikvah),
-                onPrimary = color(p.onMikvah),
-                background = color(p.background),
-                onBackground = color(p.text),
-                surface = color(p.background),
-                onSurface = color(p.text),
-                surfaceVariant = color(p.surfaceMuted),
-                onSurfaceVariant = color(p.textMuted),
-                surfaceContainer = color(p.surface),
-                surfaceContainerHigh = color(p.surface),
-                surfaceContainerHighest = color(p.surfaceMuted),
-                outline = color(p.border),
-                outlineVariant = color(p.border),
-                secondaryContainer = color(p.surfaceMuted),
-                onSecondaryContainer = color(p.text),
-            )
-        } else {
-            lightColorScheme(
-                primary = color(p.mikvah),
-                onPrimary = color(p.onMikvah),
-                background = color(p.background),
-                onBackground = color(p.text),
-                surface = color(p.background),
-                onSurface = color(p.text),
-                surfaceVariant = color(p.surfaceMuted),
-                onSurfaceVariant = color(p.textMuted),
-                surfaceContainer = color(p.surface),
-                surfaceContainerHigh = color(p.surface),
-                surfaceContainerHighest = color(p.surfaceMuted),
-                outline = color(p.border),
-                outlineVariant = color(p.border),
-                secondaryContainer = color(p.surfaceMuted),
-                onSecondaryContainer = color(p.text),
-            )
-        }
+        (if (dark) darkColorScheme() else lightColorScheme()).copy(
+            primary = color(p.mikvah),
+            onPrimary = color(p.onMikvah),
+            background = color(p.background),
+            onBackground = color(p.text),
+            surface = color(p.background),
+            onSurface = color(p.text),
+            surfaceVariant = color(p.surfaceMuted),
+            onSurfaceVariant = color(p.textMuted),
+            surfaceContainer = color(p.surface),
+            surfaceContainerHigh = color(p.surface),
+            surfaceContainerHighest = color(p.surfaceMuted),
+            outline = color(p.border),
+            outlineVariant = color(p.border),
+            secondaryContainer = color(p.surfaceMuted),
+            onSecondaryContainer = color(p.text),
+        )
     CompositionLocalProvider(LocalPalette provides p) {
         MaterialTheme(colorScheme = scheme, typography = typography, content = content)
     }

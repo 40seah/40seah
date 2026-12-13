@@ -115,16 +115,13 @@ suspend fun reminderChannelName(): String = getString(Res.string.notify_channel)
 suspend fun clockTime(
     instant: Instant,
     tz: TimeZone,
-): String {
-    val t = instant.toLocalDateTime(tz)
-    val minutes = t.minute.toString().padStart(2, '0')
-    return if (getString(Res.string.clock_24h) == "true") {
-        "${t.hour}:$minutes"
-    } else {
-        val hour = (t.hour + 11) % 12 + 1
-        "$hour:$minutes ${getString(if (t.hour < 12) Res.string.am else Res.string.pm)}"
-    }
-}
+): String =
+    clockText(
+        instant.toLocalDateTime(tz).time,
+        is24Hour = getString(Res.string.clock_24h) == "true",
+        am = getString(Res.string.am),
+        pm = getString(Res.string.pm),
+    )
 
 /** "Friday 4:12 PM". */
 private suspend fun dayAndTime(

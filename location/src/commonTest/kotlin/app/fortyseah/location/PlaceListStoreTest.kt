@@ -96,7 +96,7 @@ class PlaceListStoreTest {
             val downloader = FakeDownloader(list)
             assertNull(store(files, downloader).load())
 
-            val first = store(files, downloader).loadOrDownload()
+            val first = store(files, downloader).run { load() ?: download() }
             assertEquals(
                 "Brooklyn, NY",
                 first
@@ -107,7 +107,7 @@ class PlaceListStoreTest {
             assertEquals(1, downloader.count)
 
             downloader.online = false
-            val later = store(files, downloader).loadOrDownload()
+            val later = store(files, downloader).run { load() ?: download() }
             assertEquals(
                 "Jerusalem, Israel",
                 later
@@ -148,7 +148,7 @@ class PlaceListStoreTest {
             assertNull(store(files, downloader).load())
             assertFalse(PlaceListStore.FILE_NAME in files.files)
             // The next start downloads a good copy again.
-            assertNotNull(store(files, downloader).loadOrDownload())
+            assertNotNull(store(files, downloader).run { load() ?: download() })
             assertEquals(2, downloader.count)
         }
 

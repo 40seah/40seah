@@ -70,14 +70,25 @@ Helpers to reach for first:
 | For | Use | Where |
 | --- | --- | --- |
 | Setting cards: page, rows, choices, toggles, steppers, buttons | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
+| Picking a date or a time of day | `DateDialog`, `TimeDialog` | `ui/.../settings/Pickers.kt` |
+| The top of a full-screen sheet: close button and title | `SheetHeader` | `ui/.../entry/EntryScreen.kt` |
 | Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText` | `ui/.../text/Texts.kt` |
-| Notification wording outside a screen | `reminderText`, `clockTime` | `ui/.../text/ReminderTexts.kt` |
+| Notification wording outside a screen | `reminderText`, `clockTime` (both clock forms come from `clockText`) | `ui/.../text/ReminderTexts.kt` |
 | Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
 | A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
-| Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock` | `engine/.../time/HalachicClock.kt` |
+| An on/off setting kept per phone | `flag`, `setFlag` | `ui/.../AppModel.kt` |
+| The entry type a button action records | `Action.type` | `ui/.../model/TodayView.kt` |
+| Where the phone supplies nothing (desktop, iOS for now, tests) | `NoPlatform` | `ui/.../AppModel.kt` |
+| Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock`; in the model, `halachicClock()` | `engine/.../time/HalachicClock.kt` |
+| Midday, and half an hour into the night or ahead of a deadline | `DayBoundaries.midday`, `PastPeriods.MARGIN` | `engine/.../time/HalachicClock.kt`, `ui/.../model/PastPeriods.kt` |
+| A date some days later or earlier | `plusDays` | `engine/.../time/Dates.kt` |
 | Start of a civil day | `atStartOfDayIn` from kotlinx-datetime | |
+| The stored halachic rule values | `SettingsRepository.halachic`, `storedRules` | `data/.../SettingsRepository.kt` |
+| Code for both the desktop JVM and Android (javax, java.*) | the `javaMain` source set | `data/src/javaMain` |
+| Reading a stream with a size limit (Android) | `readAtMost` | `location/src/androidMain/.../Streams.kt` |
 | Engine tests: places and histories | `TestPlaces`, `History` | `engine/src/commonTest` |
 | Storage tests: an empty database and a clock moved by hand | `freshStore`, `TestClock` | `data/src/commonTest/.../Fixtures.kt` |
+| Screen tests: a place, a clock moved by hand, an in-memory database, drawing off screen | `brooklyn`, `TestClock`, `testStore`, `ScreenshotTests` | `ui/src/commonTest/.../TestSupport.kt`, `ui/src/jvmTest/.../TestSupport.jvm.kt` |
 | Speed tests | `fastestCpuTime`, `scaledBudget` | `engine/src/jvmTest/.../CpuTime.kt` |
 
 ## Privacy and security rules

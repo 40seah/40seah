@@ -123,11 +123,13 @@ fun PastPeriodsCard(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OnahChip(stringResource(Res.string.past_day), period.onah == Onah.DAY) {
-                        periods = periods.map { if (it == period) it.copy(onah = Onah.DAY) else it }
-                    }
-                    OnahChip(stringResource(Res.string.past_night), period.onah == Onah.NIGHT) {
-                        periods = periods.map { if (it == period) it.copy(onah = Onah.NIGHT) else it }
+                    val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
+                    onahs.forEach { (onah, name) ->
+                        FilterChip(
+                            selected = period.onah == onah,
+                            onClick = { periods = periods.map { if (it == period) it.copy(onah = onah) else it } },
+                            label = { Text(stringResource(name)) },
+                        )
                     }
                 }
             }
@@ -147,53 +149,14 @@ fun PastPeriodsCard(
     }
 
     if (picking && today != null) {
-        PastDateDialog(
-            today = today,
-            onPick = {
-                if (it !in saved) periods = PastPeriods.add(periods, PastPeriod(it, Onah.DAY))
+        DateDialog(
+            initial = null,
+            latest = today,
+            confirm = stringResource(Res.string.past_add),
+            onDone = {
+                if (it != null && it !in saved) periods = PastPeriods.add(periods, PastPeriod(it, Onah.DAY))
                 picking = false
             },
-            onDismiss = { picking = false },
         )
     }
-}
-
-@Composable
-private fun OnahChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
-}
-
-/** A date picker that offers only today and earlier days. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PastDateDialog(
-    today: LocalDate,
-    onPick: (LocalDate) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val last = today.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
-    val state =
-        rememberDatePickerState(
-            selectableDates =
-                object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= last
-
-                    override fun isSelectableYear(year: Int): Boolean = year <= today.year
-                },
-        )
-    val ok = stringResource(Res.string.past_add)
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let {
-                    onPick(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date)
-                }
-            }) { Text(ok) }
-        },
-    ) { DatePicker(state) }
 }

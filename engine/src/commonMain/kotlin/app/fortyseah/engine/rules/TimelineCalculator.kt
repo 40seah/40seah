@@ -147,7 +147,7 @@ internal class TimelineCalculator(
 
     private fun shailah(item: Item) {
         val e = item.entry
-        when (e.shailahOutcome) {
+        when (e.outcome) {
             ShailahOutcome.PENDING -> {
                 flags += Flag(FlagKind.SHAILAH_PENDING, e.at, e.id)
                 pendingShailahs += e

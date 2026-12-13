@@ -185,14 +185,8 @@ class PlaceIndex internal constructor(
         val place =
             Place(lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE, timeZones[tz[i]], elevationOf(i), label(i))
         val a = admin1[i]
-        val detail =
-            if (a ==
-                PlaceFile.NONE
-            ) {
-                countryNames[country[i]]
-            } else {
-                "${admin1Names[a]}, ${countryNames[country[i]]}"
-            }
+        val countryName = countryNames[country[i]]
+        val detail = if (a == PlaceFile.NONE) countryName else "${admin1Names[a]}, $countryName"
         return PlaceMatch(place, detail)
     }
 
@@ -223,13 +217,8 @@ class PlaceIndex internal constructor(
         var hi = column.size
         while (lo < hi) {
             val mid = (lo + hi) ushr 1
-            if (PlaceFile.compareBytes(column.blob, column.start(mid), column.end(mid), prefix, 0, prefix.size) <
-                0
-            ) {
-                lo = mid + 1
-            } else {
-                hi = mid
-            }
+            val order = PlaceFile.compareBytes(column.blob, column.start(mid), column.end(mid), prefix, 0, prefix.size)
+            if (order < 0) lo = mid + 1 else hi = mid
         }
         return lo
     }

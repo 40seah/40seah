@@ -29,7 +29,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         intent.getStringExtra(ReminderScheduler.EXTRA_PUBLIC).orEmpty(),
                     )
                 }
-                ReminderScheduler.rebuild(context, app.backgroundModel())
+                ReminderScheduler.rebuild(context, app.model)
             } finally {
                 done.finish()
             }

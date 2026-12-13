@@ -17,12 +17,6 @@ enum class SettingScope(
 
     /** Notifications, discreet wording, Shabbos mode, app lock, role: never leave the phone. */
     DEVICE("device"),
-    ;
-
-    companion object {
-        fun of(key: String): SettingScope =
-            entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown scope: $key")
-    }
 }
 
 /**
@@ -78,10 +72,11 @@ class SettingsRepository internal constructor(
     }
 
     /** The halachic settings the engine uses: the stored preset and, for Custom, every stored rule value. */
-    fun halachic(): HalachicSettings =
-        SettingsCodec.decode(
-            SettingsCodec.names.mapNotNull { key -> get(key)?.jsonPrimitive?.contentOrNull?.let { key to it } }.toMap(),
-        )
+    fun halachic(): HalachicSettings = SettingsCodec.decode(storedRules())
+
+    /** The stored rule values by key, Custom's included while another preset is chosen. */
+    fun storedRules(): Map<String, String> =
+        SettingsCodec.names.mapNotNull { key -> get(key)?.jsonPrimitive?.contentOrNull?.let { key to it } }.toMap()
 
     /** Saves [settings] as one row per rule, writing only the rows whose value changed. */
     fun saveHalachic(settings: HalachicSettings) {
@@ -145,12 +140,6 @@ class SettingsRepository internal constructor(
     companion object {
         /** Halachic rule keys are shared; every other key stays on the phone unless saved with another scope. */
         fun scopeOf(key: String): SettingScope =
-            if (key in
-                SettingsCodec.names
-            ) {
-                SettingScope.SHARED
-            } else {
-                SettingScope.DEVICE
-            }
+            if (key in SettingsCodec.names) SettingScope.SHARED else SettingScope.DEVICE
     }
 }

@@ -18,6 +18,7 @@ import kotlin.coroutines.resume
  * Opt-in place lookup through Android's Geocoder, which sends the typed text or the coordinates to Google.
  * Used only when the user picks "Use Google" on the place lookup card. Google gives no time zone, so the time
  * zone and elevation come from [offline], the city list; a result with no time zone there is left out.
+ * Make one only where `Geocoder.isPresent()`.
  */
 class GoogleLocationService(
     context: Context,
@@ -29,7 +30,7 @@ class GoogleLocationService(
         latitude: Double,
         longitude: Double,
     ): Place? {
-        val address = addresses { max -> fromLocation(latitude, longitude, max) }.firstOrNull() ?: return null
+        val address = fromLocation(latitude, longitude, MAX_RESULTS).firstOrNull() ?: return null
         val base = offline.placeAt(latitude, longitude) ?: return null
         return base.copy(label = labelOf(address) ?: base.label)
     }
@@ -39,7 +40,7 @@ class GoogleLocationService(
         limit: Int,
     ): List<PlaceMatch> {
         if (query.isBlank() || limit <= 0) return emptyList()
-        return addresses { max -> fromName(query.trim(), max) }
+        return fromName(query.trim(), MAX_RESULTS)
             .take(limit)
             .mapNotNull { address ->
                 if (!address.hasLatitude() || !address.hasLongitude()) return@mapNotNull null
@@ -52,9 +53,6 @@ class GoogleLocationService(
         latitude: Double,
         longitude: Double,
     ): String? = offline.timeZoneAt(latitude, longitude)
-
-    private suspend fun addresses(lookup: suspend (Int) -> List<Address>): List<Address> =
-        if (Geocoder.isPresent()) lookup(MAX_RESULTS) else emptyList()
 
     // The blocking calls are deprecated from Android 13, where the listener versions are used instead.
     @Suppress("DEPRECATION")

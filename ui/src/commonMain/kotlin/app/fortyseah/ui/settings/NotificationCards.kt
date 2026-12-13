@@ -47,6 +47,7 @@ import app.fortyseah.ui.res.shabbos_explain
 import app.fortyseah.ui.res.shabbos_lead
 import app.fortyseah.ui.res.shabbos_status
 import app.fortyseah.ui.res.submit
+import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalTime
@@ -179,31 +180,18 @@ private fun leadText(lead: Duration): String =
     )
 
 /** A bedikah time; tapping it opens a time picker. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeChip(
     time: LocalTime,
     onPick: (LocalTime) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    FilterChip(
-        selected = false,
-        onClick = { open = true },
-        label = { Text("${time.hour}:${time.minute.toString().padStart(2, '0')}") },
-    )
+    FilterChip(selected = false, onClick = { open = true }, label = { Text(timeText(time)) })
     if (open) {
-        val state = rememberTimePickerState(time.hour, time.minute)
-        AlertDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    onPick(LocalTime(state.hour, state.minute))
-                    open = false
-                }) { Text(stringResource(Res.string.submit)) }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(Res.string.cancel)) } },
-            text = { TimePicker(state) },
-        )
+        TimeDialog(time) { picked ->
+            if (picked != null) onPick(picked)
+            open = false
+        }
     }
 }
 

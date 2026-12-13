@@ -35,24 +35,11 @@ import kotlin.time.Instant
  * exists and every layout measures.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-class TabsScreenshotTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
-    private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }
-    private val savedLocale = Locale.getDefault()
-    private val file = File.createTempFile("fortyseah-shots", ".db").also { it.delete() }
+class TabsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
-    private val clock =
-        object : Clock {
-            override fun now(): Instant = now
-        }
-    private val store = LocalStore(openDriver(file.absolutePath), clock)
-    private val platform = object : Platform {}
-
-    @AfterTest
-    fun cleanUp() {
-        Locale.setDefault(savedLocale)
-        file.delete()
-    }
+    private val clock = TestClock(now)
+    private val store = testStore(clock)
+    private val platform = NoPlatform
 
     private fun model(): AppModel {
         store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
@@ -64,22 +51,13 @@ class TabsScreenshotTest {
         }
     }
 
-    private fun render(
+    private fun themed(
         name: String,
         rtl: Boolean = false,
         dark: Boolean = false,
         content: @Composable () -> Unit,
     ) {
-        val image =
-            ImageComposeScene(390 * SCALE, 844 * SCALE, Density(SCALE.toFloat())) {
-                val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                    FortySeahTheme(dark) { content() }
-                }
-            }.use { it.render() }
-        val bytes = image.encodeToData(EncodedImageFormat.PNG)!!.bytes
-        File(out, "$name.png").writeBytes(bytes)
-        assertTrue(bytes.isNotEmpty())
+        render(name, rtl = rtl) { FortySeahTheme(dark) { content() } }
     }
 
     private fun shots(
@@ -88,23 +66,23 @@ class TabsScreenshotTest {
     ) {
         val model = model()
         val today = LocalDate(2026, 12, 11)
-        render("calendar-$suffix", rtl) {
+        themed("calendar-$suffix", rtl) {
             CalendarScreen(today, null, 0, { model.month(it, now) }, {})
         }
-        render("zmanim-$suffix", rtl) {
+        themed("zmanim-$suffix", rtl) {
             ZmanimScreen(model.zmanim(today, brooklyn, false), now, true, false, false, {}, {}, {}, {}, {})
         }
-        render("zmanim-full-$suffix", rtl, dark = true) {
+        themed("zmanim-full-$suffix", rtl, dark = true) {
             ZmanimScreen(model.zmanim(today, brooklyn, true), now, true, true, false, {}, {}, {}, {}, {})
         }
-        render("settings-$suffix", rtl) { SettingsScreen(model, platform) }
+        themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
-        render("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
-        render("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }
-        render("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
-        render("setup-places-$suffix", rtl) { FirstRun(SetupStep.PLACES, model, platform) }
-        render("setup-ready-$suffix", rtl, dark = true) { FirstRun(SetupStep.READY, model, platform) }
+        themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
+        themed("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }
+        themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
+        themed("setup-places-$suffix", rtl) { FirstRun(SetupStep.PLACES, model, platform) }
+        themed("setup-ready-$suffix", rtl, dark = true) { FirstRun(SetupStep.READY, model, platform) }
     }
 
     @Test
@@ -117,9 +95,5 @@ class TabsScreenshotTest {
     fun hebrewScreens() {
         Locale.setDefault(Locale.forLanguageTag("he"))
         shots("he", rtl = true)
-    }
-
-    private companion object {
-        const val SCALE = 2
     }
 }

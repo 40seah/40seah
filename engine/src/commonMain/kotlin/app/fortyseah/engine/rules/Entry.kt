@@ -46,9 +46,6 @@ data class Entry(
     val at: Instant,
     val place: Place,
     val deleted: Boolean = false,
-    /** Only for [EntryType.SHAILAH]; null there means pending. */
-    val outcome: ShailahOutcome? = null,
-) {
-    /** The shailah's answer, pending until one is saved. */
-    val shailahOutcome: ShailahOutcome get() = outcome ?: ShailahOutcome.PENDING
-}
+    /** Only read for [EntryType.SHAILAH]: the rav's answer, pending until one is saved. */
+    val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+)

@@ -29,6 +29,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.DayCounts
@@ -55,13 +56,10 @@ import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
@@ -160,6 +158,9 @@ interface Platform {
         onResult(false)
     }
 }
+
+/** Stands in where the phone supplies nothing: every member keeps its default. */
+object NoPlatform : Platform
 
 /** How restoring an export file ended. */
 enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
@@ -281,9 +282,22 @@ data class JustSaved(
  */
 class AppModel(
     private val store: LocalStore,
-    private val platform: Platform,
+    platform: Platform = NoPlatform,
     private val clock: Clock = Clock.System,
 ) {
+    /**
+     * What the phone supplies. On Android it belongs to the activity on screen, which sets it when it is created
+     * and puts [NoPlatform] back when it is destroyed, while the model lives as long as the app does. Setup that
+     * the user has not moved through yet starts at the new platform's first step, which may be the language.
+     */
+    var platform: Platform = platform
+        set(value) {
+            field = value
+            if (setup != null && !setupMoved) setup = firstStep()
+        }
+
+    private var setupMoved = false
+
     private var current: Place? by mutableStateOf(null)
 
     /**
@@ -333,7 +347,7 @@ class AppModel(
         locked = appLock()
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
-                setup = SetupStep.entries.first { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
+                setup = firstStep()
             } else {
                 store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
             }
@@ -352,7 +366,7 @@ class AppModel(
             draft != null || answering != null -> cancel()
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
-            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
+            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { moveTo(it) } }
         }
     }
 
@@ -379,12 +393,17 @@ class AppModel(
             // Reminders are on by default; Start is when the phone asks to allow them.
             platform.requestNotifications()
         }
-        setup = next
+        moveTo(next)
     }
 
     /** Opens a first-run step from the Ready summary. */
     fun goToStep(step: SetupStep) {
-        if (setup != null) setup = step
+        if (setup != null) moveTo(step)
+    }
+
+    private fun moveTo(step: SetupStep?) {
+        setup = step
+        setupMoved = true
     }
 
     // Settings
@@ -392,25 +411,19 @@ class AppModel(
     /** The halachic settings in use. */
     fun halachic(): HalachicSettings = store.settings.halachic()
 
+    /** A clock for the times and Hebrew dates of the settings in use. It caches, so one serves a whole calculation. */
+    private fun halachicClock(settings: HalachicSettings = halachic()) = HalachicClock(settings.time)
+
     /** Picks a preset. Custom starts from the values last saved for it, or Standard Ashkenazi's. */
     fun choosePreset(id: PresetId) {
         if (id == PresetId.CUSTOM) {
-            val stored = SettingsCodec.decode(storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
-            store.settings.saveHalachic(stored)
+            val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
+            store.settings.saveHalachic(SettingsCodec.decode(rules))
         } else {
             store.settings.put(SettingsCodec.PRESET, JsonPrimitive(id.key))
         }
         revision++
     }
-
-    private fun storedRules(): Map<String, String> =
-        SettingsCodec.names
-            .mapNotNull { key ->
-                store.settings[key]
-                    ?.jsonPrimitive
-                    ?.contentOrNull
-                    ?.let { key to it }
-            }.toMap()
 
     /** Sets one rule of Custom. False when the value is refused, for example out of range. */
     fun setRule(
@@ -423,10 +436,21 @@ class AppModel(
         return true
     }
 
+    /** A per-phone switch, off until it is turned on. */
+    private fun flag(key: String): Boolean = store.settings[key]?.jsonPrimitive?.booleanOrNull ?: false
+
+    private fun setFlag(
+        key: String,
+        on: Boolean,
+    ) {
+        store.settings.put(key, JsonPrimitive(on))
+        revision++
+    }
+
+    private fun storedAutoSaveSeconds(): Int? = store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
+
     /** The auto-save countdown in whole seconds, 0 for off. */
-    fun autoSaveSeconds(): Int =
-        store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
-            ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
+    fun autoSaveSeconds(): Int = storedAutoSaveSeconds() ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
 
     fun setAutoSaveSeconds(seconds: Int) {
         store.settings.put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
@@ -490,8 +514,7 @@ class AppModel(
     ): Boolean {
         val place = place() ?: return false
         if (periods.isEmpty()) return true
-        val settings = halachic()
-        val halachicClock = HalachicClock(settings.time)
+        val halachicClock = halachicClock()
         val now = clock.now()
         val saved = sightingDates().toSet()
         val times =
@@ -534,7 +557,7 @@ class AppModel(
         fun upTo(t: Instant) = store.entries.forEngine().filter { it.at <= t }
         val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes).next
         if (after !is NextEntry.Hefsek) return
-        val hefsek = after.earliestDeadline - 30.minutes
+        val hefsek = after.earliestDeadline - PastPeriods.MARGIN
         if (fitsOnly && hefsek >= limit) return
         val hefsekAt = minOf(hefsek, limit - 2.minutes)
         val mikvah =
@@ -546,7 +569,7 @@ class AppModel(
                     hefsekAt + 1.minutes,
                 ).next
         if (mikvah !is NextEntry.Mikvah) return
-        val mikvahAt = mikvah.night + 30.minutes
+        val mikvahAt = mikvah.night + PastPeriods.MARGIN
         if (fitsOnly && mikvahAt >= limit) return
         store.entries.add(EntryType.HEFSEK, hefsekAt, place)
         store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
@@ -576,12 +599,10 @@ class AppModel(
         full: Boolean,
     ): ZmanimDay {
         val settings = halachic()
-        val zmanim = KosherZmanim(settings.time)
-        val clock = HalachicClock(settings.time)
-        val israel = clock.inIsrael(place)
-        val today = zmanim.calendarDay(date, israel)
-        val tomorrow = zmanim.calendarDay(date.plus(DatePeriod(days = 1)), israel)
-        val rows = zmanimRows(zmanim.day(date, place), today, tomorrow, full)
+        val clock = halachicClock(settings)
+        val today = clock.calendarDay(date, place)
+        val tomorrow = clock.calendarDay(date.plusDays(1), place)
+        val rows = zmanimRows(KosherZmanim(settings.time).day(date, place), today, tomorrow, full)
         return ZmanimDay(date, today.hebrewDate, today, rows, place, settings.time.nightfall)
     }
 
@@ -598,27 +619,27 @@ class AppModel(
     fun today(now: Instant = clock.now()): TodayState? {
         val place = place() ?: return null
         val entries = store.entries.forEngine()
-        val settings = store.settings.halachic()
+        val settings = halachic()
         val status = Engine.status(entries, settings, place, now)
         val today = now.toLocalDateTime(place.timeZone).date
         val lastOnahEnd =
             Engine
-                .computeTimeline(entries, settings, place, today.minus(DatePeriod(days = LOOK_BACK_DAYS)), today)
+                .computeTimeline(entries, settings, place, today.plusDays(-LOOK_BACK_DAYS), today)
                 .onahs
                 .lastOrNull { it.end <= now }
                 ?.end
-        val moment = HalachicClock(settings.time).classify(now, place)
+        val moment = halachicClock(settings).classify(now, place)
         return TodayState(todayView(status, place, now, lastOnahEnd), today.dayOfWeek, moment.hebrewDate, place)
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
-    fun hebrewDate(date: LocalDate): HebrewDate = KosherZmanim(store.settings.halachic().time).hebrewDate(date)
+    fun hebrewDate(date: LocalDate): HebrewDate = halachicClock().hebrewDate(date)
 
     /** The month grid for [month], or null with no place to work out times for. */
     fun month(
         month: MonthKey,
         now: Instant = clock.now(),
-    ): MonthGrid? = grid(month.firstDay..month.lastDay, hebrew = false, now)
+    ): MonthGrid? = grid(month.days, hebrew = false, now)
 
     /** The Hebrew month [offset] months from this one, or null with no place to work out times for. */
     fun hebrewMonth(
@@ -626,9 +647,8 @@ class AppModel(
         now: Instant = clock.now(),
     ): MonthGrid? {
         val place = place() ?: return null
-        val zmanim = KosherZmanim(store.settings.halachic().time)
         val today = now.toLocalDateTime(place.timeZone).date
-        return grid(hebrewMonthAt(today, offset, zmanim::hebrewDate), hebrew = true, now)
+        return grid(hebrewMonthAt(today, offset, halachicClock()::hebrewDate), hebrew = true, now)
     }
 
     private fun grid(
@@ -637,7 +657,7 @@ class AppModel(
         now: Instant,
     ): MonthGrid? {
         val place = place() ?: return null
-        val settings = store.settings.halachic()
+        val settings = halachic()
         val range = gridRange(days)
         val entries = store.entries.forEngine()
         val timeline = Engine.computeTimeline(entries, settings, place, range.start, range.endInclusive)
@@ -645,28 +665,26 @@ class AppModel(
             projectedEntries(entries, settings, place, now)?.let {
                 Engine.computeTimeline(it, settings, place, range.start, range.endInclusive)
             }
-        val zmanim = KosherZmanim(settings.time)
-        val inIsrael = HalachicClock(settings.time).inIsrael(place)
+        val halachicClock = halachicClock(settings)
+        val parshas = KosherZmanim(settings.time)
+        val inIsrael = halachicClock.inIsrael(place)
         return spanGrid(
             days,
             hebrew,
             timeline,
             place.timeZone,
             now.toLocalDateTime(place.timeZone).date,
-            zmanim::hebrewDate,
-            { zmanim.parsha(it, inIsrael) },
+            halachicClock::hebrewDate,
+            { parshas.parsha(it, inIsrael) },
             now = now,
             projection = projection,
         )
     }
 
     /** Whether the calendar shows Hebrew months instead of civil ones. */
-    fun hebrewCalendar(): Boolean = store.settings[HEBREW_CALENDAR_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+    fun hebrewCalendar(): Boolean = flag(HEBREW_CALENDAR_KEY)
 
-    fun setHebrewCalendar(on: Boolean) {
-        store.settings.put(HEBREW_CALENDAR_KEY, JsonPrimitive(on))
-        revision++
-    }
+    fun setHebrewCalendar(on: Boolean) = setFlag(HEBREW_CALENDAR_KEY, on)
 
     /**
      * A tap on a calendar's icon in the calendar header ([hebrew] for the Hebrew one). The other calendar's icon
@@ -682,12 +700,9 @@ class AppModel(
     }
 
     /** Whether each calendar square also shows its date in the other calendar, small. */
-    fun otherDates(): Boolean = store.settings[OTHER_DATES_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+    fun otherDates(): Boolean = flag(OTHER_DATES_KEY)
 
-    fun setOtherDates(on: Boolean) {
-        store.settings.put(OTHER_DATES_KEY, JsonPrimitive(on))
-        revision++
-    }
+    fun setOtherDates(on: Boolean) = setFlag(OTHER_DATES_KEY, on)
 
     /**
      * The entries as if the next step happens on time, for drawing the days ahead: while a hefsek is due, one is
@@ -703,10 +718,10 @@ class AppModel(
     ): List<Entry>? {
         val next = Engine.status(entries, settings, place, now).next as? NextEntry.Hefsek ?: return null
         val today = now.toLocalDateTime(place.timeZone).date
-        val margin = 30.minutes
+        val margin = PastPeriods.MARGIN
         val deadline =
             listOfNotNull(next.deadlineToday, next.earliestDeadline).firstOrNull { it - margin > now }
-                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plus(DatePeriod(days = 1)))
+                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plusDays(1))
         return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, deadline - margin, place)
     }
 
@@ -717,37 +732,30 @@ class AppModel(
     ): DayState? {
         val place = place() ?: return null
         val tz = place.timeZone
-        val settings = store.settings.halachic()
+        val settings = halachic()
+        val halachicClock = halachicClock(settings)
         val stored = store.entries.active()
         val entries = stored.map { it.toEngineEntry() }
         val today = now.toLocalDateTime(tz).date
-        val zmanim = HalachicClock(settings.time).boundaries(date, place)
+        val zmanim = halachicClock.boundaries(date, place)
         // The status in the middle of the day, or now for today.
-        val at = if (date == today) now else zmanim.sunrise + (zmanim.sunset - zmanim.sunrise) / 2
-        val status = Engine.status(entries, settings, place, at)
-        val view = todayView(status, place, at)
-        val first = stored.minOfOrNull { it.at.toLocalDateTime(it.place.timeZone).date } ?: date
-        val history = Engine.computeTimeline(entries, settings, place, minOf(first, date), date)
+        val at = if (date == today) now else zmanim.midday
+        val view = todayView(Engine.status(entries, settings, place, at), place, at)
         val dates = stored.associate { it.id to it.at.toLocalDateTime(it.place.timeZone).date }
-        val around =
-            Engine.computeTimeline(
-                entries,
-                settings,
-                place,
-                date.minus(DatePeriod(days = 1)),
-                date.plus(DatePeriod(days = 1)),
-            )
+        // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
+        val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
+        val timeline = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1))
         return DayState(
             date = date,
-            hebrewDate = KosherZmanim(settings.time).hebrewDate(date),
+            hebrewDate = halachicClock.hebrewDate(date),
             status = view.lines.firstOrNull(),
-            onahs = onahsOn(date, around.onahs, tz) { dates[it] },
+            onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
             entries = stored.filter { dates[it.id] == date }.sortedBy { it.at },
             zmanim = zmanim,
-            counts = dayCounts(date, history.cycles),
+            counts = dayCounts(date, timeline.cycles),
             isFuture = date > today,
             isToday = date == today,
-            action = if (date == today) today(now)?.view?.action ?: view.action else view.action,
+            action = view.action,
             place = place,
         )
     }
@@ -767,8 +775,7 @@ class AppModel(
             return
         }
         val noon = LocalDateTime(date, LocalTime(12, 0)).toInstant(place.timeZone)
-        val type = if (action == Action.SHAILAH) EntryType.SHAILAH else EntryChoices.preselected(action)
-        draft = EntryDraft(type, noon, place, AutoSave(null), timeChosen = false)
+        draft = EntryDraft(action.type, noon, place, AutoSave(null), timeChosen = false)
     }
 
     /** The entry's type changed. A mikvah from a past day needs no time: it is that night's mikvah. */
@@ -816,16 +823,13 @@ class AppModel(
     fun mikvahTime(
         date: LocalDate,
         place: Place,
-    ): Instant {
-        val night = HalachicClock(store.settings.halachic().time).boundaries(date, place).nightfall + 30.minutes
-        return minOf(night, clock.now())
-    }
+    ): Instant = minOf(halachicClock().boundaries(date, place).nightfall + PastPeriods.MARGIN, clock.now())
 
     /** Sunset on [date] at [place], for the helper line under the entry form. */
     fun sunset(
         date: LocalDate,
         place: Place,
-    ): Instant = HalachicClock(store.settings.halachic().time).boundaries(date, place).sunset
+    ): Instant = halachicClock().boundaries(date, place).sunset
 
     /** Places of earlier entries, newest first. */
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
@@ -839,7 +843,7 @@ class AppModel(
             val pendingId =
                 place?.let {
                     Engine
-                        .status(entries, store.settings.halachic(), it, at)
+                        .status(entries, halachic(), it, at)
                         .let { s -> (s.next as? NextEntry.Shailah)?.entryId }
                 }
             val pending = pendingId?.let { store.entries.get(it) }
@@ -848,14 +852,11 @@ class AppModel(
                 return
             }
         }
-        draft = EntryDraft(EntryChoices.preselected(action), at, place(), AutoSave(autoSaveDuration()))
+        draft = EntryDraft(action.type, at, place(), AutoSave(autoSaveDuration()))
     }
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
-    fun autoSaveDuration(): Duration? {
-        val seconds = store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
-        return AutoSave.durationFor(seconds, platform::accessibilityTimeout)
-    }
+    fun autoSaveDuration(): Duration? = AutoSave.durationFor(storedAutoSaveSeconds(), platform::accessibilityTimeout)
 
     /** How long the Undo bar stays: about 10 seconds, scaled the same way. */
     fun undoDuration(): Duration = platform.accessibilityTimeout(UNDO_SECONDS.inWholeMilliseconds).milliseconds
@@ -933,12 +934,9 @@ class AppModel(
     }
 
     /** Whether the app asks for the fingerprint, face or screen lock when it opens. Per phone. */
-    fun appLock(): Boolean = store.settings[APP_LOCK_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+    fun appLock(): Boolean = flag(APP_LOCK_KEY)
 
-    fun setAppLock(on: Boolean) {
-        store.settings.put(APP_LOCK_KEY, JsonPrimitive(on))
-        revision++
-    }
+    fun setAppLock(on: Boolean) = setFlag(APP_LOCK_KEY, on)
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
@@ -1009,10 +1007,6 @@ class AppModel(
         revision++
     }
 
-    fun dismissUndo() {
-        justSaved = null
-    }
-
     /** How much longer Undo is offered. */
     fun undoLeft(): Duration {
         val s = justSaved ?: return Duration.ZERO
@@ -1032,7 +1026,7 @@ class AppModel(
         val status =
             Engine.previewShailah(
                 store.entries.forEngine(),
-                store.settings.halachic(),
+                halachic(),
                 place,
                 now,
                 shailah.id,
@@ -1044,7 +1038,7 @@ class AppModel(
     /** Saves the rav's answer; [ShailahOutcome.PENDING] keeps it waiting. */
     fun answer(outcome: ShailahOutcome) {
         val shailah = answering ?: return
-        store.entries.answerShailah(shailah.id, outcome.takeUnless { it == ShailahOutcome.PENDING })
+        store.entries.answerShailah(shailah.id, outcome)
         answering = null
         revision++
     }

@@ -52,14 +52,7 @@ import kotlin.time.Instant
  * one machine's fonts to the next.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-class ScreenshotTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
-    private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }
-    private val savedLocale = Locale.getDefault()
-
-    @AfterTest
-    fun restoreLocale() = Locale.setDefault(savedLocale)
-
+class ScreenshotTest : ScreenshotTests() {
     private val night = Instant.parse("2026-12-17T22:11:00Z")
     private val states: Map<String, TodayView> =
         mapOf(
@@ -109,22 +102,6 @@ class ScreenshotTest {
                     listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending),
                 ),
         )
-
-    private fun render(
-        name: String,
-        width: Int = 390,
-        height: Int = 844,
-        rtl: Boolean = false,
-        content: @Composable () -> Unit,
-    ): Bitmap {
-        val image: Image =
-            ImageComposeScene(width * SCALE, height * SCALE, Density(SCALE.toFloat())) {
-                val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(LocalLayoutDirection provides direction) { content() }
-            }.use { it.render() }
-        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
-        return Bitmap.makeFromImage(image)
-    }
 
     private fun today(view: TodayView) =
         TodayState(view, DayOfWeek.FRIDAY, HebrewDate(5787, HebrewMonth.TEVES, 1, isLeapYear = false), brooklyn)
@@ -204,7 +181,7 @@ class ScreenshotTest {
         val p = Palette.LIGHT
         for (rtl in listOf(false, true)) {
             val bitmap =
-                render("ring-seven-days-${if (rtl) "rtl" else "ltr"}", 280, 280, rtl) {
+                ringImage("ring-seven-days-${if (rtl) "rtl" else "ltr"}", 280, 280, rtl) {
                     FortySeahTheme(false) {
                         RoundButton(Action.MIKVAH, "Mikvah", "Record Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                     }
@@ -224,6 +201,14 @@ class ScreenshotTest {
         }
     }
 
+    private fun ringImage(
+        name: String,
+        width: Int,
+        height: Int,
+        rtl: Boolean,
+        content: @Composable () -> Unit,
+    ): Bitmap = Bitmap.makeFromImage(render(name, width, height, rtl, content))
+
     private fun assertClose(
         expected: Int,
         argb: Int,
@@ -235,8 +220,6 @@ class ScreenshotTest {
     }
 
     private companion object {
-        const val SCALE = 2
-
         // 140 dp from the center to the edge, less 4 dp inset and half the 8 dp stroke.
         const val RING_RADIUS_DP = 132.0
         const val TOLERANCE = 12

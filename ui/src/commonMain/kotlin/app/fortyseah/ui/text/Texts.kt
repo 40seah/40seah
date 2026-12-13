@@ -57,6 +57,7 @@ import app.fortyseah.ui.res.weekdays
 import app.fortyseah.ui.res.weekdays_short
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
@@ -74,19 +75,31 @@ fun isRtl(locale: Locale = Locale.current): Boolean = locale.language in RTL_LAN
 
 /** A clock time in the language's usual form: "4:29 PM" in English, "16:29" in Hebrew. */
 @Composable
+fun timeText(time: LocalTime): String =
+    clockText(
+        time,
+        is24Hour = stringResource(Res.string.clock_24h) == "true",
+        am = stringResource(Res.string.am),
+        pm = stringResource(Res.string.pm),
+    )
+
+/** The clock time of [instant] in [tz]. */
+@Composable
 fun timeText(
     instant: Instant,
     tz: TimeZone,
+): String = timeText(instant.toLocalDateTime(tz).time)
+
+/** [time] as "16:29", or as "4:29 PM" with the language's own [am] and [pm]. The one place a clock time is built. */
+internal fun clockText(
+    time: LocalTime,
+    is24Hour: Boolean,
+    am: String,
+    pm: String,
 ): String {
-    val t = instant.toLocalDateTime(tz)
-    val minutes = t.minute.toString().padStart(2, '0')
-    return if (stringResource(Res.string.clock_24h) == "true") {
-        "${t.hour}:$minutes"
-    } else {
-        val hour = (t.hour + 11) % 12 + 1
-        val half = if (t.hour < 12) stringResource(Res.string.am) else stringResource(Res.string.pm)
-        "$hour:$minutes $half"
-    }
+    val minutes = time.minute.toString().padStart(2, '0')
+    if (is24Hour) return "${time.hour}:$minutes"
+    return "${(time.hour + 11) % 12 + 1}:$minutes ${if (time.hour < 12) am else pm}"
 }
 
 /** The weekday's full name: "Friday". */

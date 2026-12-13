@@ -4,6 +4,7 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -96,7 +97,7 @@ fun onahsOn(
     entryDate: (String) -> LocalDate?,
 ): List<OnahDetail> =
     onahs
-        .filter { it.start < date.plus(DatePeriod(days = 1)).atStartOfDayIn(tz) && it.end > date.atStartOfDayIn(tz) }
+        .filter { it.start < date.plusDays(1).atStartOfDayIn(tz) && it.end > date.atStartOfDayIn(tz) }
         .map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
 
 /**

@@ -24,27 +24,16 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class AppModelTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
-    private val file = File.createTempFile("fortyseah-test", ".db").also { it.delete() }
-    private val store = LocalStore(openDriver(file.absolutePath), clockAt(Instant.parse("2026-11-29T15:00:00Z")))
-    private var now = Instant.parse("2026-11-29T15:00:00Z")
-    private val clock = clockAt(null)
+    // The store's own clock stays put; the model's is moved with `now`.
+    private val store = testStore(TestClock(Instant.parse("2026-11-29T15:00:00Z")))
+    private val clock = TestClock(Instant.parse("2026-11-29T15:00:00Z"))
+    private var now: Instant by clock::time
     private val platform =
         object : Platform {
             // Doubles every timeout, like a user who asked for more time to act.
             override fun accessibilityTimeout(millis: Long): Long = millis * 2
         }
     private val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
-
-    private fun clockAt(fixed: Instant?) =
-        object : Clock {
-            override fun now(): Instant = fixed ?: now
-        }
-
-    @AfterTest
-    fun cleanUp() {
-        file.delete()
-    }
 
     @Test
     fun thePressTimeIsTheEntryTimeAndTheCountdownSavesIt() {
@@ -153,7 +142,9 @@ class AppModelTest {
                 .active()
                 .single()
                 .id
-        model.dismissUndo()
+        // The Undo bar's time runs out.
+        now += 1.minutes
+        model.expireUndo()
 
         // Opened again: no countdown, and Save overwrites the same row.
         model.openEntry(id)

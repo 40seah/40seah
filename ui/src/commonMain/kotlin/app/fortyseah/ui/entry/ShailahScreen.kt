@@ -75,30 +75,11 @@ fun ShailahScreen(
     Column(
         modifier
             .fillMaxSize()
-            .background(
-                color(p.background),
-            ).safeDrawingPadding()
+            .background(color(p.background))
+            .safeDrawingPadding()
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
     ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            val cancel = stringResource(Res.string.cancel)
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(color(p.surfaceMuted))
-                    .clickable(role = Role.Button, onClick = onCancel)
-                    .semantics { contentDescription = cancel },
-                contentAlignment = Alignment.Center,
-            ) { Text("✕", color = color(p.text)) }
-            Text(
-                stringResource(Res.string.shailah_title),
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(44.dp))
-        }
+        SheetHeader(stringResource(Res.string.shailah_title), onCancel)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

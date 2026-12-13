@@ -32,6 +32,7 @@ import app.fortyseah.location.HttpsDownloader
 import app.fortyseah.location.PlaceListRejected
 import app.fortyseah.location.PlaceListStore
 import app.fortyseah.location.PlaceLists
+import app.fortyseah.location.readAtMost
 import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
 import kotlinx.coroutines.CancellationException
@@ -42,7 +43,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.io.InputStream
 
 /**
  * Android's part of the shared screens: the accessibility timeout, the phone's position at city accuracy (coarse
@@ -191,7 +191,7 @@ class AndroidPlatform(
                         try {
                             activity.contentResolver.openInputStream(uri)?.use { input ->
                                 // An export is far smaller than this; anything bigger is not one.
-                                input.readNBytesCompat(MAX_IMPORT)
+                                input.readAtMost(MAX_IMPORT)
                             }
                         } catch (e: IOException) {
                             null
@@ -327,22 +327,10 @@ class AndroidPlatform(
         if (Geocoder.isPresent()) GoogleLocationService(activity, offline) else null
 
     private companion object {
-        const val MAX_IMPORT = 50 * 1024 * 1024
+        const val MAX_IMPORT = 50L * 1024 * 1024
 
         /** The city list, loaded once per process: it is about 11 MB to read and check. */
         @Volatile
         var names: LocationService? = null
-    }
-}
-
-/** Reads at most [limit] bytes; null when the stream is longer. */
-private fun InputStream.readNBytesCompat(limit: Int): ByteArray? {
-    val out = java.io.ByteArrayOutputStream()
-    val buffer = ByteArray(64 * 1024)
-    while (true) {
-        val n = read(buffer)
-        if (n < 0) return out.toByteArray()
-        if (out.size() + n > limit) return null
-        out.write(buffer, 0, n)
     }
 }

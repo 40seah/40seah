@@ -11,10 +11,9 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.time.HalachicClock
-import kotlinx.datetime.DatePeriod
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -28,9 +27,6 @@ import kotlin.time.Instant
  * of its arguments, so a history and its expected result make a test.
  */
 object Engine {
-    /** Version of the engine's calculation rules, raised when a change can alter a past result. */
-    const val RULES_VERSION: Int = 2
-
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
 
@@ -59,8 +55,8 @@ object Engine {
                 entries,
                 settings,
                 place,
-                today.minus(DatePeriod(days = 1)),
-                today.plus(DatePeriod(days = LOOK_AHEAD_DAYS)),
+                today.plusDays(-1),
+                today.plusDays(LOOK_AHEAD_DAYS),
             )
         val period = timeline.periods.last { it.start <= now }
         val cycle = timeline.cycles.lastOrNull { it.start <= now }

@@ -19,7 +19,7 @@ class History(
     fun add(
         type: EntryType,
         localDateTime: String,
-        outcome: ShailahOutcome? = null,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
     ): Entry {
         val entry =
             Entry("${type.name.lowercase()}-${entries.size + 1}", type, at(localDateTime), place, outcome = outcome)
@@ -35,10 +35,10 @@ class History(
 
     fun shailah(
         t: String,
-        outcome: ShailahOutcome? = null,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
     ) = add(EntryType.SHAILAH, t, outcome)
 
-    /** A whole cycle: sighting, hefsek on the earliest day at 15:00 (or [hefsekDate]), mikvah on the night after day 7. */
+    /** A whole cycle: sighting, hefsek on the earliest day at 13:00, mikvah on the night after day 7. */
     fun cycle(
         sightingAt: String,
         settings: HalachicSettings = Presets.standardAshkenazi,

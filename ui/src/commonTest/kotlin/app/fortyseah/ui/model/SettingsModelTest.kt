@@ -8,6 +8,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.ui.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
@@ -68,7 +69,6 @@ class RuleCardsTest {
 }
 
 class ZmanimListTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York")
     private val zmanim = KosherZmanim(Presets.standardAshkenazi.time)
 
     private fun rows(
@@ -124,8 +124,6 @@ class ZmanimListTest {
 }
 
 class PastPeriodsTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York")
-
     @Test
     fun newestFirstNoDuplicatesAtMostSix() {
         var list = emptyList<PastPeriod>()

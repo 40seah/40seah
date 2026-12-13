@@ -60,28 +60,23 @@ class EntryRepository internal constructor(
                     note != null -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, note)
                     else -> old.payload
                 }.let {
-                    if ((type ?: old.type) ==
-                        EntryType.SHAILAH
-                    ) {
-                        it
-                    } else {
-                        StoredEntry.payloadWith(it, StoredEntry.OUTCOME, null)
-                    }
+                    val staysShailah = (type ?: old.type) == EntryType.SHAILAH
+                    if (staysShailah) it else StoredEntry.payloadWith(it, StoredEntry.OUTCOME, null)
                 }
             old.copy(type = type ?: old.type, at = at ?: old.at, place = place ?: old.place, payload = payload)
         }
 
     /**
-     * Saves the rav's answer on a shailah, or clears it back to pending with null. The answer can be changed
-     * or undone later the same way.
+     * Saves the rav's answer on a shailah; [ShailahOutcome.PENDING] clears it. The answer can be changed or
+     * undone later the same way.
      */
     fun answerShailah(
         id: String,
-        outcome: ShailahOutcome?,
+        outcome: ShailahOutcome,
     ): StoredEntry =
         change(id) { old ->
             require(old.type == EntryType.SHAILAH) { "Entry $id is not a shailah" }
-            val key = outcome?.takeUnless { it == ShailahOutcome.PENDING }?.key
+            val key = outcome.takeUnless { it == ShailahOutcome.PENDING }?.key
             old.copy(payload = StoredEntry.payloadWith(old.payload, StoredEntry.OUTCOME, key))
         }
 

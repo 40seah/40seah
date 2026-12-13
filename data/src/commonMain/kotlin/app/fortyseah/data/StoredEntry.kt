@@ -43,12 +43,12 @@ data class StoredEntry(
     /** A note the user typed, if any. */
     val note: String? get() = payload[NOTE]?.jsonPrimitive?.contentOrNull
 
-    /** A shailah's answer; null for other types and for a shailah still pending. */
-    val shailahOutcome: ShailahOutcome?
+    /** A shailah's answer. Pending is stored as no answer at all, so it is also what other types have. */
+    val shailahOutcome: ShailahOutcome
         get() =
             payload[OUTCOME]?.jsonPrimitive?.contentOrNull?.let { key ->
                 ShailahOutcome.entries.first { it.key == key }
-            }
+            } ?: ShailahOutcome.PENDING
 
     /** The entry as the engine sees it. */
     fun toEngineEntry(): Entry =

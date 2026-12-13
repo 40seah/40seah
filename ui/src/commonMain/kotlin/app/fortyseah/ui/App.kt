@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryActions
@@ -53,10 +54,8 @@ import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.UndoBar
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -68,12 +67,11 @@ import kotlin.time.Duration
 @Composable
 fun App(
     model: AppModel,
-    platform: Platform,
     dark: Boolean? = null,
 ) {
     val direction = if (isRtl()) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
-        FortySeahTheme(dark ?: isSystemInDarkTheme()) { Screens(model, platform) }
+        FortySeahTheme(dark ?: isSystemInDarkTheme()) { Screens(model, model.platform) }
     }
 }
 
@@ -165,21 +163,11 @@ private fun Screens(
 
                     Tab.Calendar -> {
                         val today =
-                            remember(
-                                now,
-                                model.revision,
-                                model.currentPlace,
-                            ) { model.place()?.let { now.toLocalDateTime(it.timeZone).date } }
+                            remember(now, model.revision, model.currentPlace) {
+                                model.place()?.let { now.toLocalDateTime(it.timeZone).date }
+                            }
                         if (today == null) {
-                            TodayScreen(
-                                null,
-                                model::press,
-                                platform.canRequestLocation,
-                                platform::requestLocation,
-                                null,
-                                {},
-                                modifier,
-                            )
+                            NoPlaceYet(model, platform, modifier)
                         } else {
                             CalendarScreen(
                                 today = today,
@@ -201,7 +189,7 @@ private fun Screens(
                             if (state != null) {
                                 DayCard(
                                     day = state,
-                                    onMove = { day = shown.plus(DatePeriod(days = it)) },
+                                    onMove = { day = shown.plusDays(it) },
                                     onPress = { model.pressOn(shown, it) },
                                     onClose = { day = null },
                                     onOpenEntry = {
@@ -222,18 +210,10 @@ private fun Screens(
                     Tab.Zmanim -> {
                         val place = model.zmanimPlace ?: remember(model.revision, model.currentPlace) { model.place() }
                         if (place == null) {
-                            TodayScreen(
-                                null,
-                                model::press,
-                                platform.canRequestLocation,
-                                platform::requestLocation,
-                                null,
-                                {},
-                                modifier,
-                            )
+                            NoPlaceYet(model, platform, modifier)
                         } else {
                             val today = now.toLocalDateTime(place.timeZone).date
-                            val date = today.plus(DatePeriod(days = zmanimOffset))
+                            val date = today.plusDays(zmanimOffset)
                             val zmanim =
                                 remember(date, place, zmanimFull, model.revision) {
                                     model.zmanim(date, place, zmanimFull)
@@ -262,6 +242,14 @@ private fun Screens(
         }
     }
 }
+
+/** A tab with no place yet to work out times for: the Today screen's request for a location, and its button. */
+@Composable
+private fun NoPlaceYet(
+    model: AppModel,
+    platform: Platform,
+    modifier: Modifier,
+) = TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, null, {}, modifier)
 
 /** Connects the entry screen to the model. */
 private class ModelEntryActions(

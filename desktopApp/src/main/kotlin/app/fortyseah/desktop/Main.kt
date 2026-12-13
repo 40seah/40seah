@@ -9,7 +9,6 @@ import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Platform
 import java.io.File
 
 /**
@@ -19,15 +18,14 @@ import java.io.File
  */
 fun main() {
     val store = LocalStore(openDriver(File(System.getProperty("user.home"), ".fortyseah-desktop.db").absolutePath))
-    val platform = object : Platform {}
-    val model = AppModel(store, platform).apply { currentPlace = placeFromEnvironment() }
+    val model = AppModel(store).apply { currentPlace = placeFromEnvironment() }
     application {
         Window(
             onCloseRequest = ::exitApplication,
             title = "40seah",
             state = rememberWindowState(width = 400.dp, height = 800.dp),
         ) {
-            App(model, platform)
+            App(model)
         }
     }
 }

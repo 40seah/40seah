@@ -83,17 +83,10 @@ class KosherJavaOracleTest {
                         theirs.isJewishLeapYear,
                     )
                 if (ours.hebrewDate != expected) failures += "$date: ${ours.hebrewDate} vs $expected"
-                if (ours.isRestDay !=
-                    theirs.isAssurBemelacha
-                ) {
-                    failures += "$date israel=$inIsrael: rest day ${ours.isRestDay}"
-                }
-                if (ours.yomTov !=
-                    theirs.yomTovOrNull()
-                ) {
-                    failures +=
-                        "$date israel=$inIsrael: ${ours.yomTov} vs ${theirs.yomTovOrNull()}"
-                }
+                val where = "$date israel=$inIsrael"
+                if (ours.isRestDay != theirs.isAssurBemelacha) failures += "$where: rest day ${ours.isRestDay}"
+                val theirYomTov = theirs.yomTovOrNull()
+                if (ours.yomTov != theirYomTov) failures += "$where: ${ours.yomTov} vs $theirYomTov"
                 if (ours.isTishaBav != theirs.isTishaBav) failures += "$date: Tisha B'Av ${ours.isTishaBav}"
             }
             date = date.plus(DatePeriod(days = 1))

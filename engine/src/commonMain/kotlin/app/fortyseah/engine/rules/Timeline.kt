@@ -2,10 +2,8 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Onah
-import kotlinx.datetime.DatePeriod
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlin.time.Instant
 
 /**
@@ -20,13 +18,13 @@ data class OnahSlot(
     val index: Long get() = dayDate.toEpochDays() * 2 + if (onah == Onah.NIGHT) 0 else 1
 
     /** The civil date on which this onah begins: the evening before [dayDate] for a night onah. */
-    val startDate: LocalDate get() = if (onah == Onah.NIGHT) dayDate.minus(DatePeriod(days = 1)) else dayDate
+    val startDate: LocalDate get() = if (onah == Onah.NIGHT) dayDate.plusDays(-1) else dayDate
 
     /** The slot [count] onahs later (or earlier, when negative). */
     fun plusOnahs(count: Int): OnahSlot = ofIndex(index + count)
 
     /** The same onah [days] Hebrew days later. */
-    fun plusDays(days: Int): OnahSlot = OnahSlot(dayDate.plus(DatePeriod(days = days)), onah)
+    fun plusDays(days: Int): OnahSlot = OnahSlot(dayDate.plusDays(days), onah)
 
     override fun compareTo(other: OnahSlot): Int = index.compareTo(other.index)
 

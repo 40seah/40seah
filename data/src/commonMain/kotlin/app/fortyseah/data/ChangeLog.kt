@@ -14,14 +14,7 @@ class ChangeLog internal constructor(
     /** Every record, oldest first. */
     fun all(): List<ChangeRecord> = queries.all().executeAsList().map { it.toRecord() }
 
-    /** Records after position [seq] here, for sending only what is new. Positions are local to this phone. */
-    fun since(seq: Long): List<Pair<Long, ChangeRecord>> =
-        queries.since(seq).executeAsList().map {
-            it.seq to
-                it.toRecord()
-        }
-
-    fun size(): Long = queries.count().executeAsOne()
+    internal fun size(): Long = queries.count().executeAsOne()
 
     /**
      * Replays records from a backup or another phone, in one transaction. Each record is kept in this log, and

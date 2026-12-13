@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 /** A shailah during the seven days, and its three states: pending, OK, niddah. */
 class ShailahTest {
-    private fun sevenDaysWithShailah(outcome: ShailahOutcome?): History =
+    private fun sevenDaysWithShailah(outcome: ShailahOutcome = ShailahOutcome.PENDING): History =
         History().apply {
             sighting("2027-01-03T10:00")
             hefsek("2027-01-07T15:00")
@@ -17,7 +17,7 @@ class ShailahTest {
 
     @Test
     fun aPendingShailahKeepsCountingAndTheButtonOpensIt() {
-        val h = sevenDaysWithShailah(null)
+        val h = sevenDaysWithShailah()
         val t = h.timeline("2027-01-01", "2027-01-31")
         assertEquals(listOf("shailah-3"), t.pendingShailahIds)
         assertEquals(listOf("shailah-3"), t.cycles.single().pendingShailahIds)
@@ -42,7 +42,7 @@ class ShailahTest {
 
     @Test
     fun aPreviewShowsWhereEachAnswerLeads() {
-        val h = sevenDaysWithShailah(null)
+        val h = sevenDaysWithShailah()
         val now = h.at("2027-01-10T12:00")
         val ok =
             app.fortyseah.engine.Engine.previewShailah(
@@ -78,7 +78,7 @@ class ShailahTest {
 
     @Test
     fun aMikvahWhileAShailahIsPendingIsFlagged() {
-        val h = sevenDaysWithShailah(null)
+        val h = sevenDaysWithShailah()
         h.mikvah("2027-01-14T20:00")
         assertTrue(FlagKind.MIKVAH_WITH_SHAILAH_PENDING in h.timeline("2027-01-01", "2027-01-31").flags.map { it.kind })
     }

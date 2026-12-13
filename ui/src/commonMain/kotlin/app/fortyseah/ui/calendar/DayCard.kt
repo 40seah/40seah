@@ -76,7 +76,6 @@ import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.RoundButton
-import app.fortyseah.ui.today.actionLabel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
@@ -153,7 +152,7 @@ fun DayCard(
                     }
                 }
                 if (!day.isFuture) {
-                    val label = actionLabel(day.action)
+                    val label = typeName(day.action.type)
                     RoundButton(
                         action = day.action,
                         label = label,
@@ -243,12 +242,9 @@ private fun OnahRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(
-                    if (onah.onah ==
-                        Onah.NIGHT
-                    ) {
-                        Res.string.status_night_onah
-                    } else {
-                        Res.string.status_day_onah
+                    when (onah.onah) {
+                        Onah.NIGHT -> Res.string.status_night_onah
+                        Onah.DAY -> Res.string.status_day_onah
                     },
                 ),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),

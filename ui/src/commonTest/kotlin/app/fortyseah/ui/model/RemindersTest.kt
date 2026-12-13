@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.ui.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
@@ -14,7 +15,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class RemindersTest {
-    private val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
     private val settings = Presets.standardAshkenazi
     private val clock = HalachicClock(settings.time)
     private val sighting = Entry("s", EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)

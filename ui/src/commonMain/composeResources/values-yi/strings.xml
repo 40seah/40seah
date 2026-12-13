@@ -56,8 +56,6 @@
     <string name="entry_type">סארט</string>
     <string name="entry_time">צייט</string>
     <string name="entry_location">ארט</string>
-    <string name="entry_today_at">היינט · %1$s</string>
-    <string name="entry_date_at">%1$s · %2$s</string>
     <string name="entry_current_location">איצטיגער ארט</string>
     <string name="entry_choose_place">אויסקלייבן אן ארט</string>
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
@@ -264,7 +262,6 @@
     <string name="past_save">אפהיטן</string>
     <string name="past_needs_place">באשטימט ערשט א היים ארט, כדי די דאטעס זאלן האבן צייטן.</string>
     <string name="past_count">%1$s אפגעהיטן</string>
-    <string name="past_saved">אפגעהיטן</string>
     <string name="settings_auto_save">אויטאמאטיש אפהיטן</string>
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
@@ -276,7 +273,6 @@
     <string name="setup_start">אנהייבן</string>
     <string name="setup_ready">גרייט</string>
     <string name="setup_places_title">ערטער</string>
-    <string name="setup_google_instead">ניצן %1$s זוכן אנשטאט</string>
 
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
@@ -352,7 +348,6 @@
     <string name="notif_mikvah_lead">וויפל פאר צאת הכוכבים</string>
     <string name="notif_bedikah_times">צייטן</string>
     <string name="notif_allow">ערלויבן מעלדונגען</string>
-    <string name="notif_blocked">די מעלדונגען פון דער אפליקאציע זענען אויס אין די טעלעפאן איינשטעלונגען.</string>
     <string name="notif_locked">ווען דער טעלעפאן איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
     <string name="lead_15m">15 מינוט</string>
     <string name="lead_30m">30 מינוט</string>
