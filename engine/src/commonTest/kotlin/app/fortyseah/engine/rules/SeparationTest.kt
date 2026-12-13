@@ -5,6 +5,7 @@ import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -212,12 +213,13 @@ class SeparationTest {
     }
 
     @Test
-    fun mikvahNightOnYomKippurIsFlagged() {
+    fun mikvahNightOnYomKippurCanBeFlaggedInstead() {
         // Yom Kippur 5788 begins the evening of Sunday 10 October 2027. Day 7 must be that Sunday: hefsek on 3 Oct.
         val h = History()
         h.sighting("2027-09-29T10:00")
         h.hefsek("2027-10-03T15:00")
-        val t = h.timeline("2027-09-25", "2027-10-15")
+        val flag = customSeparation { it.copy(mikvahNightOnFast = MikvahNightOnFast.FLAG) }
+        val t = h.timeline("2027-09-25", "2027-10-15", flag)
         assertEquals(
             LocalDate(2027, 10, 10),
             t.cycles
@@ -229,7 +231,7 @@ class SeparationTest {
     }
 
     @Test
-    fun mikvahNightOnYomTovIsFlagged() {
+    fun mikvahNightOnYomTovStaysWithADayToPrepare() {
         // First night of Succos 5788: the evening of Friday 15 October 2027.
         val h = History()
         h.sighting("2027-10-04T10:00")
@@ -242,7 +244,106 @@ class SeparationTest {
                 .sevenDays
                 .last(),
         )
-        assertTrue(FlagKind.MIKVAH_NIGHT_YOM_TOV in t.flagKinds())
+        // Tevilah in its time is done on Yom Tov (YD 197:2): no flag, and she prepares on Friday, its eve.
+        assertTrue(t.flagKinds().none { it.name.startsWith("MIKVAH_NIGHT") })
+        assertEquals(MikvahPreparation(LocalDate(2027, 10, 15), yomTov = true), t.cycles.single().preparation)
+    }
+
+    @Test
+    fun mikvahNightOnTheSecondDayOfYomTovIsPreparedForBeforeTheFirst() {
+        // Shavuos 5787 outside Israel: Friday 11 and Shabbos 12 June 2027. Day 7 is the first day, so mikvah night
+        // is the second, and she prepares on Thursday.
+        val h = History()
+        h.sighting("2027-05-31T10:00")
+        h.hefsek("2027-06-04T15:00")
+        val cycle = h.timeline("2027-05-25", "2027-06-20").cycles.single()
+        assertEquals(LocalDate(2027, 6, 11), cycle.sevenDays.last())
+        assertEquals(MikvahPreparation(LocalDate(2027, 6, 10), yomTov = true), cycle.preparation)
+    }
+
+    @Test
+    fun mikvahNightAfterShabbosIsPreparedForOnFriday() {
+        // A hefsek on Shabbos 9 January 2027 puts day 7 on Shabbos 16 January and mikvah night on Motzei Shabbos.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-09T15:00")
+        val cycle = h.timeline("2027-01-01", "2027-01-20").cycles.single()
+        assertEquals(LocalDate(2027, 1, 16), cycle.sevenDays.last())
+        // She prepares on Friday in daylight (Code of Jewish Family Purity, p. 41).
+        assertEquals(MikvahPreparation(LocalDate(2027, 1, 15), yomTov = false, after = true), cycle.preparation)
+    }
+
+    @Test
+    fun mikvahNightAfterShabbosCanMoveToTheNextNight() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-09T15:00")
+        val next = customSeparation { it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT) }
+        val t = h.timeline("2027-01-01", "2027-01-20", next)
+        val cycle = t.cycles.single()
+        assertEquals(clock.boundaries(LocalDate(2027, 1, 17), brooklyn).nightfall, cycle.mikvahNight)
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in t.flagKinds())
+        assertNull(cycle.preparation)
+    }
+
+    @Test
+    fun aMissingBedikahOnDayOneOrSevenIsWarnedOf() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        // Day 1 is Friday 8 January: nothing to say on the day, then, the day after, a question for a rav.
+        assertNull(h.status("2027-01-08T12:00").missingBedikahDay)
+        assertEquals(1, h.status("2027-01-09T12:00").missingBedikahDay)
+        assertNull(h.status("2027-01-10T12:00").missingBedikahDay, "only the day after")
+        val quiet = customSeparation { it.copy(warnMissingBedikah = false) }
+        assertNull(h.status("2027-01-09T12:00", quiet).missingBedikahDay)
+        assertNull(h.status("2027-01-09T12:00", customSeparation { it.copy(bedikosPerDay = 0) }).missingBedikahDay)
+        // A shailah about the day's bedikah is already a question for a rav.
+        h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
+        assertNull(h.status("2027-01-09T12:00").missingBedikahDay)
+        // Day 7 is Thursday 14 January. A bedikah after sunset counts for the next day.
+        h.add(EntryType.BEDIKAH, "2027-01-14T20:00")
+        assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
+        h.add(EntryType.BEDIKAH, "2027-01-14T15:00")
+        assertNull(h.status("2027-01-15T12:00").missingBedikahDay)
+    }
+
+    @Test
+    fun aMikvahNightAfterShabbosStaysWhenTheNextNightIsYomKippur() {
+        // The seven days end on Shabbos 9 October 2027; Yom Kippur begins the next evening, Sunday 10 October.
+        val h = History()
+        h.sighting("2027-09-27T10:00")
+        h.hefsek("2027-10-02T15:00")
+        val next = customSeparation { it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT) }
+        val cycle = h.timeline("2027-09-25", "2027-10-15", next).cycles.single()
+        assertEquals(LocalDate(2027, 10, 9), cycle.sevenDays.last())
+        assertEquals(clock.boundaries(LocalDate(2027, 10, 9), brooklyn).nightfall, cycle.mikvahNight)
+        assertEquals(MikvahPreparation(LocalDate(2027, 10, 8), yomTov = false, after = true), cycle.preparation)
+    }
+
+    @Test
+    fun aShailahWhilePermittedKeepsHerSeparatedUntilAnswered() {
+        val h = History()
+        h.cycle("2027-01-03T10:00")
+        h.shailah("2027-01-20T12:00")
+        val shailah = assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00").next)
+        assertTrue(shailah.separates, "separated by default (Code of Jewish Family Purity, p. 24)")
+        val neutral = customSeparation { it.copy(separatedWhileShailahPending = false) }
+        assertFalse(assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00", neutral).next).separates)
+    }
+
+    @Test
+    fun aWeekdayMikvahNightNeedsNoPreparationDay() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        assertNull(
+            h
+                .timeline("2027-01-01", "2027-01-20")
+                .cycles
+                .single()
+                .preparation,
+        )
     }
 
     @Test

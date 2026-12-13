@@ -21,7 +21,7 @@ object NotificationPrefsCodec {
         buildJsonObject {
             ReminderKind.entries.forEach { kind ->
                 put(kind.key, JsonPrimitive(p.on(kind)))
-                kind.leadKey?.let { put(it, JsonPrimitive(p.lead(kind).inWholeMinutes)) }
+                put(kind.leadKey, JsonPrimitive(p.lead(kind).inWholeMinutes))
             }
             put(BEDIKAH_TIMES, JsonArray(p.bedikahTimes.map { JsonPrimitive(it.toString()) }))
             put(DISCREET, JsonPrimitive(p.discreet))
@@ -47,7 +47,7 @@ object NotificationPrefsCodec {
                 ?: d.bedikahTimes
         return NotificationPrefs(
             off = ReminderKind.entries.filter { bool(it.key) == false }.toSet(),
-            leads = d.leads + ReminderKind.entries.mapNotNull { k -> k.leadKey?.let(::minutes)?.let { k to it } },
+            leads = d.leads + ReminderKind.entries.mapNotNull { k -> minutes(k.leadKey)?.let { k to it } },
             bedikahTimes = times,
             discreet = bool(DISCREET) ?: d.discreet,
             discreetText = (o[DISCREET_TEXT] as? JsonPrimitive)?.contentOrNull ?: d.discreetText,

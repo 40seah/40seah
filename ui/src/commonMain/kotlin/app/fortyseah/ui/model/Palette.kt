@@ -35,11 +35,14 @@ data class Palette(
     val onahRing: Int,
     val permittedRing: Int,
     val permittedTrack: Int,
+    /** A shailah waiting while permitted: a neutral slate, neither status's color. */
+    val pendingRing: Int,
     /** The status word on the Today screen, one color per tone, each readable on the page. */
     val niddahText: Int,
     val sevenDaysText: Int,
     val onahText: Int,
     val permittedText: Int,
+    val pendingText: Int,
     /**
      * Calendar tints: light shades of the entry color that began each stretch, and violet-gray for an onah. Each
      * stands off the page by at least [TINT_CONTRAST].
@@ -83,6 +86,7 @@ data class Palette(
             Tone.SEVEN_DAYS -> ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
             Tone.ONAH -> ToneColors(onahRing, onahRing, onahText, glow = onahTint)
             Tone.PERMITTED -> ToneColors(permittedRing, permittedTrack, permittedText, glow = null)
+            Tone.PENDING, Tone.SHAILAH_HELD -> ToneColors(pendingRing, pendingRing, pendingText, glow = null)
         }
 
     companion object {
@@ -113,10 +117,12 @@ data class Palette(
                 onahRing = 0x9A94B0,
                 permittedRing = 0x3E8E6A,
                 permittedTrack = 0xCFE5DA,
+                pendingRing = 0xA3ABB6,
                 niddahText = 0xA8323F,
                 sevenDaysText = 0x8F5E0A,
                 onahText = 0x5F5880,
                 permittedText = 0x2C7353,
+                pendingText = 0x5B6675,
                 niddahTint = 0xEBC4C9,
                 sevenDaysTint = 0xF0D699,
                 onahTint = 0xDAD5E8,
@@ -149,10 +155,12 @@ data class Palette(
                 onahRing = 0x8C86A3,
                 permittedRing = 0x4FA07B,
                 permittedTrack = 0x223A30,
+                pendingRing = 0x6B7582,
                 niddahText = 0xE6808C,
                 sevenDaysText = 0xE2B354,
                 onahText = 0xB4AECB,
                 permittedText = 0x6CC79A,
+                pendingText = 0xA9B2BE,
                 niddahTint = 0x4A2A31,
                 sevenDaysTint = 0x40341E,
                 onahTint = 0x302D3B,

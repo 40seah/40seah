@@ -9,15 +9,18 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.os.Build
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.text.reminderChannelName
+import app.fortyseah.ui.text.reminderDoneLabel
 import app.fortyseah.ui.text.reminderText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
@@ -31,6 +34,13 @@ import kotlin.time.Clock
 object ReminderScheduler {
     const val ACTION_SHOW = "app.fortyseah.action.SHOW_REMINDER"
     const val ACTION_REBUILD = "app.fortyseah.action.REBUILD_REMINDERS"
+
+    /** The Done button on a bedikah reminder: checks it off without opening the app. */
+    const val ACTION_DONE = "app.fortyseah.action.BEDIKAH_DONE"
+
+    /** The bedikah a reminder is about, by its stored name, and its day; none for the other kinds. */
+    const val EXTRA_SLOT = "slot"
+    const val EXTRA_DAY = "day"
     const val EXTRA_TEXT = "text"
     const val EXTRA_PUBLIC = "public"
     const val EXTRA_ID = "id"
@@ -77,6 +87,10 @@ object ReminderScheduler {
                         .putExtra(EXTRA_TEXT, text.text)
                         .putExtra(EXTRA_PUBLIC, text.public)
                         .putExtra(EXTRA_ID, code)
+                reminder.bedikahSlot?.let { slot ->
+                    val day = reminder.at.toLocalDateTime(tz).date
+                    intent.putExtra(EXTRA_SLOT, slot.key).putExtra(EXTRA_DAY, day.toString())
+                }
                 val operation =
                     PendingIntent.getBroadcast(
                         context,
@@ -106,13 +120,17 @@ object ReminderScheduler {
         }
     }
 
-    /** Posts one reminder: private, with a public version that says only "Reminder", "Shabbos" or "Yom Tov". */
+    /**
+     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbos" or "Yom Tov". A
+     * bedikah reminder (its [alarm] names the bedikah) has a Done button, on the private version only.
+     */
     suspend fun show(
         context: Context,
-        id: Int,
-        text: String,
-        public: String,
+        alarm: Intent,
     ) {
+        val id = alarm.getIntExtra(EXTRA_ID, 0)
+        val text = alarm.getStringExtra(EXTRA_TEXT).orEmpty()
+        val public = alarm.getStringExtra(EXTRA_PUBLIC).orEmpty()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -158,8 +176,25 @@ object ReminderScheduler {
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
+                .apply { if (alarm.getStringExtra(EXTRA_SLOT) != null) addAction(doneAction(context, alarm)) }
                 .build()
         manager.notify(id, notification)
+    }
+
+    /** Done on a bedikah reminder: the [alarm]'s bedikah, day and notification, back to [ReminderReceiver]. */
+    private suspend fun doneAction(
+        context: Context,
+        alarm: Intent,
+    ): Notification.Action {
+        val done =
+            PendingIntent.getBroadcast(
+                context,
+                alarm.getIntExtra(EXTRA_ID, 0),
+                Intent(alarm).setAction(ACTION_DONE),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        val icon = Icon.createWithResource(context, R.drawable.ic_stat_reminder)
+        return Notification.Action.Builder(icon, reminderDoneLabel(), done).build()
     }
 
     private fun pending(

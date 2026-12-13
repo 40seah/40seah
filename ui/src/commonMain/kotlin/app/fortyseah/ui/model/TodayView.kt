@@ -1,8 +1,10 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Reason
@@ -34,6 +36,19 @@ enum class Tone {
     SEVEN_DAYS,
     ONAH,
     PERMITTED,
+
+    /**
+     * A shailah asked while permitted waits for its answer and, with
+     * [app.fortyseah.engine.rules.SeparationRules.separatedWhileShailahPending] off, the app makes no ruling: neither
+     * permitted nor separated.
+     */
+    PENDING,
+
+    /**
+     * A shailah asked while permitted waits for its answer and keeps her separated meanwhile (the booklet, p. 24):
+     * the quiet ring of [PENDING] with the word Separated.
+     */
+    SHAILAH_HELD,
 }
 
 /** The status ring around the round button: where things stand now. */
@@ -45,7 +60,7 @@ sealed interface Ring {
         val filled: Int,
     ) : Ring
 
-    /** One solid ring: an onah is in effect. */
+    /** One solid ring: an onah is in effect, or a shailah waits for its answer. */
     data class Solid(
         val tone: Tone,
     ) : Ring
@@ -141,8 +156,18 @@ sealed interface StatusLine {
     /** Pregnancy, birth or miscarriage: predictions are paused; ask a rav. */
     data object PredictionsPaused : StatusLine
 
-    /** An onah that needs a bedikah ended with none recorded: ask before being together. */
+    /** An onah that needs a bedikah ended with none recorded: separated until one is. */
     data object BedikahNeeded : StatusLine
+
+    /** Mikvah night is on Shabbos or Yom Tov, or after one: today is the day to prepare for it. */
+    data class PrepareMikvah(
+        val preparation: MikvahPreparation,
+    ) : StatusLine
+
+    /** Day [day] of the seven days, 1 or 7, had no bedikah recorded: ask a rav, on the day after it. */
+    data class BedikahMissing(
+        val day: Int,
+    ) : StatusLine
 
     /** A pattern looks like a veses kavua and waits for her answer, in Settings. */
     data object KavuaSuggested : StatusLine
@@ -168,7 +193,8 @@ fun StatusLine.day(tz: TimeZone): LocalDate? =
 
         is StatusLine.Separated, StatusLine.HefsekToday, is StatusLine.DayOfSeven, StatusLine.MikvahTonight,
         StatusLine.BeforeMikvah, is StatusLine.OnahNow, is StatusLine.OnahTimes, StatusLine.ShailahPending,
-        StatusLine.PredictionsPaused, StatusLine.BedikahNeeded, StatusLine.KavuaSuggested,
+        StatusLine.PredictionsPaused, StatusLine.BedikahNeeded, StatusLine.KavuaSuggested, is StatusLine.PrepareMikvah,
+        is StatusLine.BedikahMissing,
         -> null
     }
 
@@ -183,6 +209,12 @@ data class TodayView(
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */
     val tone: Tone get() = ring.tone
+
+    /**
+     * The one line for a day card: the first line, or for a shailah asked while permitted, which has no line on
+     * Today because the status word says it, that it is pending.
+     */
+    val dayLine: StatusLine? get() = lines.firstOrNull() ?: StatusLine.ShailahPending.takeIf { tone == Tone.PENDING }
 }
 
 /**
@@ -239,6 +271,7 @@ fun todayView(
         PeriodKind.PERMITTED -> {
             val onah = status.onah
             val next = status.nextOnah
+            val shailah = status.next as? NextEntry.Shailah
             when {
                 onah != null -> {
                     ring = Ring.Solid(Tone.ONAH)
@@ -246,9 +279,14 @@ fun todayView(
                     lines += StatusLine.OnahTimes(onah.start, onah.end, mainReason(onah))
                 }
 
-                status.bedikahNeeded != null -> {
+                status.bedikahNeeded?.bedikah == BedikahOnOnah.REQUIRED -> {
                     ring = Ring.Solid(Tone.ONAH)
                     lines += StatusLine.BedikahNeeded
+                }
+
+                shailah != null -> {
+                    // Separated until the rav answers, or, by the settings, no ruling while the answer is awaited.
+                    ring = Ring.Solid(if (shailah.separates) Tone.SHAILAH_HELD else Tone.PENDING)
                 }
 
                 status.vestosPaused || next == null -> {
@@ -272,18 +310,33 @@ fun todayView(
         }
     }
 
-    if (status.kind == PeriodKind.PERMITTED && status.kavuaSuggestions.isNotEmpty()) {
-        // Her answer is needed before the onahs can be right; it goes second, in place of any detail line.
-        while (lines.size > 1) lines.removeAt(lines.lastIndex)
-        lines += StatusLine.KavuaSuggested
+    /** Keeps the first line and shows [line] second, in place of any detail line. */
+    fun second(line: StatusLine) {
+        if (lines.size > 1) lines.subList(1, lines.size).clear()
+        lines += line
     }
-    if (action == Action.SHAILAH) {
-        // The pending shailah matters more than the detail line; keep the first line and show it second.
-        while (lines.size > 1) lines.removeAt(lines.lastIndex)
-        lines += StatusLine.ShailahPending
+    if (status.kind == PeriodKind.PERMITTED && status.kavuaSuggestions.isNotEmpty()) {
+        // Her answer is needed before the onahs can be right.
+        second(StatusLine.KavuaSuggested)
+    }
+    // The pending shailah matters more than the detail line, unless the neutral status word already says it; then,
+    // before candle lighting, preparing for mikvah night; then, the day after it, a day of the seven with no bedikah.
+    val preparation = cycle?.preparationOn(today)
+    val missing = status.missingBedikahDay
+    when {
+        action == Action.SHAILAH -> if (ring.tone != Tone.PENDING) second(StatusLine.ShailahPending)
+        preparation != null -> second(preparation)
+        missing != null -> second(StatusLine.BedikahMissing(missing))
     }
     return TodayView(action, ring, lines.take(MAX_LINES), permittedDays)
 }
+
+/**
+ * The line to prepare on [date] for a mikvah night on Shabbos or Yom Tov or after one, unless a sighting ended the
+ * cycle.
+ */
+fun Cycle.preparationOn(date: LocalDate): StatusLine.PrepareMikvah? =
+    preparation?.takeIf { it.date == date && !endedBySighting }?.let(StatusLine::PrepareMikvah)
 
 /** "Mikvah tonight" with its time on the day of mikvah [night]; before that, [otherwise] and when the night is. */
 private fun mikvahLines(

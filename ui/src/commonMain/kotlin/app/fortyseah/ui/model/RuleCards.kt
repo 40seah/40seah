@@ -60,7 +60,7 @@ object RuleCards {
 
     /**
      * [settings] with [key] set to [value], or null when the value is out of range or clashes with another rule
-     * (for example missing-entries days below the minimum days plus seven). Only Custom can change.
+     * (for example missing-entries days below the longest minimum days plus seven). Only Custom can change.
      */
     fun change(
         settings: HalachicSettings,

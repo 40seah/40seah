@@ -54,8 +54,17 @@ class Rule internal constructor(
     /** The stored value in [settings]. */
     fun value(settings: HalachicSettings): String = read(settings)
 
-    /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
+    /**
+     * [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit,
+     * alone or with the other rules.
+     */
     fun with(
+        settings: HalachicSettings,
+        value: String,
+    ): HalachicSettings = write(settings, value).also { it.separation.requireConsistent() }
+
+    /** The same, unchecked against the other rules, while decoding sets them one at a time. */
+    internal fun withAlone(
         settings: HalachicSettings,
         value: String,
     ): HalachicSettings = write(settings, value)
@@ -194,6 +203,9 @@ object SettingsCodec {
             sep.number("minimum-days-after-restart", SeparationRules.MINIMUM_DAYS, {
                 it.minimumDaysAfterRestart
             }, { r, v -> r.copy(minimumDaysAfterRestart = v) }),
+            sep.number("minimum-days-after-shailah", SeparationRules.MINIMUM_DAYS, {
+                it.minimumDaysAfterShailah
+            }, { r, v -> r.copy(minimumDaysAfterShailah = v) }),
             sep.choice<HefsekDeadline>(
                 "hefsek-deadline",
                 { it.hefsekDeadline },
@@ -205,6 +217,15 @@ object SettingsCodec {
             sep.choice<MikvahNightOnFast>("mikvah-night-on-fast", {
                 it.mikvahNightOnFast
             }, { r, v -> r.copy(mikvahNightOnFast = v) }),
+            sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
+                it.mikvahNightAfterRestDay
+            }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
+            sep.toggle("separated-while-shailah-pending", {
+                it.separatedWhileShailahPending
+            }, { r, v -> r.copy(separatedWhileShailahPending = v) }),
+            sep.toggle("warn-missing-bedikah", {
+                it.warnMissingBedikah
+            }, { r, v -> r.copy(warnMissingBedikah = v) }),
             sep.number("missing-entries-after-days", SeparationRules.MISSING_ENTRIES_DAYS, {
                 it.missingEntriesAfterDays
             }, { r, v -> r.copy(missingEntriesAfterDays = v) }),
@@ -291,6 +312,10 @@ object SettingsCodec {
                 it.skipDaysAfterSighting
             }, { r, v -> r.copy(skipDaysAfterSighting = v) }),
             ves.choice<BedikahOnOnah>("bedikah-on-onah", { it.bedikahOnOnah }, { r, v -> r.copy(bedikahOnOnah = v) }),
+            ves.choice<BedikahOnOnah>("bedikah-on-irregular", {
+                it.bedikahOnIrregular
+            }, { r, v -> r.copy(bedikahOnIrregular = v) }),
+            ves.toggle("bedikah-on-day-31", { it.bedikahOnDay31 }, { r, v -> r.copy(bedikahOnDay31 = v) }),
             ves.choice<PregnancyStops>(
                 "pregnancy-stops",
                 { it.pregnancyStops },
@@ -322,6 +347,8 @@ object SettingsCodec {
         val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.STANDARD_ASHKENAZI
         val base = Presets.of(preset)
         if (preset != PresetId.CUSTOM) return base
-        return rules.fold(base) { settings, rule -> values[rule.key]?.let { rule.with(settings, it) } ?: settings }
+        return rules
+            .fold(base) { settings, rule -> values[rule.key]?.let { rule.withAlone(settings, it) } ?: settings }
+            .also { it.separation.requireConsistent() }
     }
 }

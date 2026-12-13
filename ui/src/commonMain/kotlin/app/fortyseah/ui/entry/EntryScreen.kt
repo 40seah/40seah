@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
@@ -17,6 +18,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.daySlots
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Hint
@@ -37,6 +39,7 @@ import app.fortyseah.ui.res.entry_day
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_edit_title
 import app.fortyseah.ui.res.entry_location
+import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_note
 import app.fortyseah.ui.res.entry_note_add
@@ -47,6 +50,7 @@ import app.fortyseah.ui.res.entry_time_note
 import app.fortyseah.ui.res.entry_title
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_type
+import app.fortyseah.ui.res.entry_which_bedikah
 import app.fortyseah.ui.res.hint_needs_place
 import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.submit
@@ -59,6 +63,7 @@ import app.fortyseah.ui.settings.ToggleRow
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
@@ -99,6 +104,9 @@ interface EntryActions : CountdownActions {
     /** For a shailah: what it is about. */
     fun pickKind(kind: ShailahKind) {}
 
+    /** For a bedikah, or a shailah about one: which one it is. */
+    fun pickSlot(slot: BedikahSlot) {}
+
     /** For a shailah: its answer, when it is already known. "Ask rav" saves it pending. */
     fun pickAnswer(outcome: ShailahOutcome) {}
 
@@ -119,6 +127,8 @@ fun EntryScreen(
     actions: EntryActions,
     modifier: Modifier = Modifier,
     preview: (EntryDraft) -> TodayView? = { null },
+    bedikosPerDay: Int = 0,
+    shailahOpen: Boolean = false,
 ) {
     val p = LocalPalette.current
     val tz = draft.zone(currentPlace) ?: TimeZone.currentSystemDefault()
@@ -165,6 +175,14 @@ fun EntryScreen(
                             onClick = { actions.pickKind(kind) },
                             selected = kind == draft.kind,
                         )
+                    }
+                }
+            }
+            // Which bedikah: so a check-off filled in later, or a shailah about one, lands in its place.
+            if (draft.aboutBedikah) {
+                ChipsBlock(stringResource(Res.string.entry_which_bedikah)) {
+                    (daySlots(bedikosPerDay) + BedikahSlot.AfterOnah).forEach { slot ->
+                        Chip(slotName(slot, bedikosPerDay), { actions.pickSlot(slot) }, selected = slot == draft.slot)
                     }
                 }
             }
@@ -229,6 +247,9 @@ fun EntryScreen(
             }
         val helper =
             buildList {
+                if (draft.type == EntryType.MIKVAH && shailahOpen) {
+                    add(stringResource(Res.string.entry_mikvah_shailah_open))
+                }
                 addAll(effect)
                 if (effect.isEmpty() &&
                     draft.timeChosen &&

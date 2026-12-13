@@ -66,8 +66,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/LineIcon.kt`
 
 - `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
-  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and
-  `CLOSE`. Add an icon here, never a `Canvas` of your own.
+  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`,
+  `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`. Add an icon here, never a `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/FitText.kt`
@@ -108,9 +108,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Chip.kt`
 
 - `Chip`: the one chip. It can be one of a few choices, or a small button. It can be outlined or filled, with an
-  optional dot and its own tint.
+  optional dot or `LineIcon` and its own tint.
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title.
-  With `choices` they are one set of choices for screen readers.
+  With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Notes.kt`
 
@@ -180,6 +180,7 @@ hand.
   - `answerName`: a shailah's answer as a choice.
   - `answerState`: a shailah's state in a line.
   - `onahName`: "Night onah" or "Day onah".
+  - `slotName`: a bedikah's place in the day: "Morning", "Afternoon", "Bedikah 3" or "After onah".
   - `kavuaText`: a kavua pattern in words.
   - `statusText`: one status line.
 - `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
@@ -191,6 +192,7 @@ These are for a notification's wording, outside any screen.
 - `NotificationText`: a notification's locked and unlocked faces.
 - `reminderText`: a reminder's words.
 - `reminderChannelName`: the channel's name.
+- `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
@@ -211,6 +213,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
 - `EntryDraft`, `placeOr`, `zone`: an entry being made, and its place or time zone, else the current one.
 - `flag`, `setFlag`: an on/off setting kept per phone.
+- `bedikosPerDay`: how many bedikos a day the halachic settings ask for.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
 
@@ -223,6 +226,19 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
   and its switch and lead titles.
 - `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
+- `bedikahAt`: when a day's bedikah is due; the last one goes before sunset by the bedikah lead.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
+
+- `BedikahTick`, `TickState`, `BedikahDay`: a bedikah to check off, whether it is done or asked about, and a day
+  of them.
+- `daySlots`: a day's bedikos, as many as the custom has a day.
+- `sunsetSlot`: which of them goes before sunset, the last (the afternoon one with two a day).
+- `sevenDaysOn`: the cycle whose seven days hold a date. Use it wherever a date must be one of the seven days.
+- `bedikahTicks`: the ticks of some slots, from the entries that fill them; given each entry's sunset, it marks one
+  checked off after it.
+- `handledBedikos`: the bedikos checked off or asked about, which need no reminder.
+- `on`: the entries of one date.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarGrid.kt` _(selected)_
 
@@ -246,7 +262,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 
 - `Action`, `type`: the button's actions, each with the entry type it records.
-- `Ring`, `tone`: the status a ring shows.
+- `preparationOn`: the line to prepare on a day for a mikvah night on Shabbos or Yom Tov, or the night after one.
+- `Ring`, `tone`: the status a ring shows. `Tone.PENDING` is the neutral tone of a shailah asked while permitted.
 - `day`: the day a status line names, for opening it in the calendar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PastPeriods.kt` _(selected)_
@@ -268,11 +285,17 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/ShailahScreen.kt` _(selected)_
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
-- `ShailahPill`: a slate `Chip` for a shailah.
+- `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
 
 - `UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
+
+- `BedikahChip`: one bedikah tick, on Today and in the week of bedikos.
+- `tickValue`: where a tick stands, beside its name, on a chip or a day card's row.
+- `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
 
@@ -312,6 +335,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   thousands left out), from the numerals library KosherKotlin uses. On screen, use `hebrewNumber`, which follows
   the language.
 
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
+
+- `isBedikah`: a bedikah, or a shailah about one answered OK; both check a bedikah off, in the engine and on screen.
+- `asksAboutBedikah`: a shailah about a bedikah with a given answer; pending, it holds that bedikah's tick and
+  counts as asked for the missing-bedikah warning.
+
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache.
@@ -324,6 +353,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
 - `active`, `forEngine`: the entries, read once until the next write.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/StoredEntry.kt` _(selected)_
+
+- `date`: the civil date of an entry, where it was made.
+- `BedikahSlot`, `bedikahSlot`: which bedikah of the day an entry checks off, kept in its payload.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 

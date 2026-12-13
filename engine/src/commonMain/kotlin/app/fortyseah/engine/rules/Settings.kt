@@ -73,7 +73,19 @@ enum class MikvahNightOnFast {
     /** Flagged as a question for a rav; the date is not changed. */
     FLAG,
 
-    /** Moved to the next night, with a note on the day. */
+    /** Moved to the next night, with a note on the day (the default, decided 13 December 2026). */
+    NEXT_NIGHT,
+}
+
+/**
+ * What happens when mikvah night is the night after Shabbos or Yom Tov (Code of Jewish Family Purity, pp. 41 to
+ * 42).
+ */
+enum class MikvahNightAfterRestDay {
+    /** It stays, and she prepares on the eve of Shabbos or Yom Tov, in daylight. */
+    PREPARE_BEFORE,
+
+    /** Some communities move it to the next night, with a note on the day. */
     NEXT_NIGHT,
 }
 
@@ -86,6 +98,11 @@ data class SeparationRules(
     val minimumDaysBeforeHefsek: Int = 5,
     /** The same minimum after a sighting during the seven days or before the mikvah; 1 means the same day. */
     val minimumDaysAfterRestart: Int = 1,
+    /**
+     * The same minimum after a shailah asked while permitted, such as a stain, is answered niddah. The full minimum
+     * until a rav says otherwise (spec, open questions).
+     */
+    val minimumDaysAfterShailah: Int = 5,
     val hefsekDeadline: HefsekDeadline = HefsekDeadline.SUNSET_OR_CANDLE_LIGHTING,
     /** Bedikos a day during the seven days, for reminders only: they never change a calculation. */
     val bedikosPerDay: Int = 2,
@@ -97,15 +114,35 @@ data class SeparationRules(
     val missingEntriesAfterDays: Int = 14,
     /** A shailah answered "niddah" starts vestos of its own, like a sighting. */
     val shailahNiddahSetsVestos: Boolean = false,
-    val mikvahNightOnFast: MikvahNightOnFast = MikvahNightOnFast.FLAG,
+    val mikvahNightOnFast: MikvahNightOnFast = MikvahNightOnFast.NEXT_NIGHT,
+    val mikvahNightAfterRestDay: MikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
+    /**
+     * A shailah asked while permitted, such as a stain, keeps her separated until the rav answers (Code of Jewish
+     * Family Purity, p. 24). Off, the app makes no ruling while it waits.
+     */
+    val separatedWhileShailahPending: Boolean = true,
+    /**
+     * Today warns, the day after it, when day 1 or day 7 of the seven days had no bedikah recorded, a question for a
+     * rav (Code of Jewish Family Purity, pp. 32 to 33). Never with no bedikos a day.
+     */
+    val warnMissingBedikah: Boolean = true,
 ) {
     init {
         require(minimumDaysBeforeHefsek in MINIMUM_DAYS) { "Minimum days before the hefsek must be 1 to 12" }
         require(minimumDaysAfterRestart in MINIMUM_DAYS) { "Minimum days after a restart must be 1 to 12" }
+        require(minimumDaysAfterShailah in MINIMUM_DAYS) { "Minimum days after a shailah must be 1 to 12" }
         require(bedikosPerDay in BEDIKOS_PER_DAY) { "Bedikos a day must be 0 to 4" }
         require(missingEntriesAfterDays in MISSING_ENTRIES_DAYS) { "Missing-entries days must be 0 to 60" }
-        require(missingEntriesAfterDays == 0 || missingEntriesAfterDays >= minimumDaysBeforeHefsek + 7) {
-            "Missing-entries days must be 0 or at least the minimum days plus seven"
+    }
+
+    /**
+     * Checks the rules that depend on each other. Not in `init`: decoding sets the rules one at a time, so they
+     * only fit together once all are set. [SettingsCodec] calls it after decoding and after each change.
+     */
+    fun requireConsistent() {
+        val longestWait = maxOf(minimumDaysBeforeHefsek, minimumDaysAfterRestart, minimumDaysAfterShailah)
+        require(missingEntriesAfterDays == 0 || missingEntriesAfterDays >= longestWait + 7) {
+            "Missing-entries days must be 0 or at least the longest minimum days plus seven"
         }
     }
 
@@ -185,14 +222,17 @@ enum class KavuaActivation {
     CONFIRM_ALL,
 }
 
-/** What a bedikah on the day of a veses does. */
+/** What a bedikah after the onah of a vest does, from the least to the most. */
 enum class BedikahOnOnah {
-    /** A reminder only; it never changes the status. */
+    /** None is asked for. */
+    NONE,
+
+    /** A reminder only, for the day after the onah; it never changes the status. */
     REMINDER_ONLY,
 
     /**
-     * Required after onah beinonis and a veses kavua: until one is recorded, the status says to ask (SA 184:9 with
-     * the Rema).
+     * Needed: until one is recorded, she stays separated (SA 184:9 with the Rema). The default after onah beinonis
+     * and a vest kavua, decided 13 December 2026, since in doubt the stricter rule applies.
      */
     REQUIRED,
 }
@@ -316,7 +356,15 @@ data class VestosRules(
     val sightingInSevenDaysSetsVestos: Boolean = true,
     /** No veses onah within this many days after a period began, when she is niddah anyway. 0 is off. */
     val skipDaysAfterSighting: Int = 0,
-    val bedikahOnOnah: BedikahOnOnah = BedikahOnOnah.REMINDER_ONLY,
+    /** After onah beinonis (day 30) and a vest kavua. */
+    val bedikahOnOnah: BedikahOnOnah = BedikahOnOnah.REQUIRED,
+    /**
+     * After the onah of an irregular vest (haflagah, yom hachodesh): a simpler check, and with nothing felt the
+     * vest lapses (Code of Jewish Family Purity, pp. 68 to 69), so a reminder.
+     */
+    val bedikahOnIrregular: BedikahOnOnah = BedikahOnOnah.REMINDER_ONLY,
+    /** After day 31 of onah beinonis too. The booklet asks for it after day 30 alone (pp. 68 to 69). */
+    val bedikahOnDay31: Boolean = false,
     val pregnancyStops: PregnancyStops = PregnancyStops.WHEN_ENTERED,
     val afterBirth: AfterBirth = AfterBirth.RESUME_WITH_FIRST_PERIOD,
     /** No veses kavua is set from periods within 24 months after a birth (Chabad). */

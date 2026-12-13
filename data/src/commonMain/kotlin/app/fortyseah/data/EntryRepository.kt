@@ -32,6 +32,7 @@ class EntryRepository internal constructor(
         id: String = store.newId(),
         kind: ShailahKind? = null,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
+        slot: BedikahSlot? = null,
     ): StoredEntry =
         store.write { version, now ->
             require(queries.byId(id).executeAsOneOrNull() == null) { "An entry with id $id already exists" }
@@ -48,12 +49,13 @@ class EntryRepository internal constructor(
                     payload =
                         JsonObject(emptyMap())
                             .let { StoredEntry.payloadWith(it, StoredEntry.NOTE, typed(note)) }
+                            .let { StoredEntry.payloadWith(it, StoredEntry.SLOT, slot?.key) }
                             .let { if (type == EntryType.SHAILAH) withShailah(it, kind, outcome) else it },
                 )
             save(entry)
         }
 
-    /** Changes the time, place, type or note of an entry; the row is overwritten in place. */
+    /** Changes the time, place, type, note or bedikah slot of an entry; the row is overwritten in place. */
     fun edit(
         id: String,
         type: EntryType? = null,
@@ -62,13 +64,15 @@ class EntryRepository internal constructor(
         note: String? = null,
         clearNote: Boolean = false,
         kind: ShailahKind? = null,
+        slot: BedikahSlot? = null,
     ): StoredEntry =
         change(id) { old ->
+            val slotted = slot?.let { StoredEntry.payloadWith(old.payload, StoredEntry.SLOT, it.key) } ?: old.payload
             val payload =
                 when {
-                    clearNote -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, null)
-                    note != null -> StoredEntry.payloadWith(old.payload, StoredEntry.NOTE, typed(note))
-                    else -> old.payload
+                    clearNote -> StoredEntry.payloadWith(slotted, StoredEntry.NOTE, null)
+                    note != null -> StoredEntry.payloadWith(slotted, StoredEntry.NOTE, typed(note))
+                    else -> slotted
                 }.let {
                     val staysShailah = (type ?: old.type) == EntryType.SHAILAH
                     when {

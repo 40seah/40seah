@@ -8,7 +8,10 @@ import app.fortyseah.ui.model.RestState
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.am
 import app.fortyseah.ui.res.notify_bedikah
+import app.fortyseah.ui.res.notify_bedikah_after_onah
+import app.fortyseah.ui.res.notify_bedikah_sunset
 import app.fortyseah.ui.res.notify_channel
+import app.fortyseah.ui.res.notify_done
 import app.fortyseah.ui.res.notify_hefsek
 import app.fortyseah.ui.res.notify_hefsek_before_candles
 import app.fortyseah.ui.res.notify_mikvah
@@ -16,6 +19,7 @@ import app.fortyseah.ui.res.notify_onah_day
 import app.fortyseah.ui.res.notify_onah_night
 import app.fortyseah.ui.res.notify_permitted_shabbos
 import app.fortyseah.ui.res.notify_permitted_yomtov
+import app.fortyseah.ui.res.notify_prepare_mikvah
 import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.res.notify_separated_part
 import app.fortyseah.ui.res.notify_separated_shabbos
@@ -74,7 +78,24 @@ suspend fun reminderText(
             }
 
             is ReminderText.Bedikah -> {
-                getString(Res.string.notify_bedikah, text.day.toString())
+                val day = text.day?.toString()
+                when {
+                    day == null -> {
+                        getString(Res.string.notify_bedikah_after_onah)
+                    }
+
+                    text.sunset != null -> {
+                        getString(
+                            Res.string.notify_bedikah_sunset,
+                            day,
+                            clockTime(text.sunset, tz, uses24HourClock),
+                        )
+                    }
+
+                    else -> {
+                        getString(Res.string.notify_bedikah, day)
+                    }
+                }
             }
 
             is ReminderText.Mikvah -> {
@@ -102,7 +123,16 @@ suspend fun reminderText(
                             )
                         }
                     }
-                if (text.hefsekDue) "$status\n${getString(Res.string.notify_hefsek_before_candles)}" else status
+                listOfNotNull(
+                    status,
+                    if (text.hefsekDue) getString(Res.string.notify_hefsek_before_candles) else null,
+                    text.mikvahNight?.let {
+                        getString(
+                            Res.string.notify_prepare_mikvah,
+                            dayAndTime(it, tz, uses24HourClock),
+                        )
+                    },
+                ).joinToString("\n")
             }
         }
     return NotificationText(words, public)
@@ -110,6 +140,9 @@ suspend fun reminderText(
 
 /** The name of the phone's notification channel: "Reminders", which says nothing about the app. */
 suspend fun reminderChannelName(): String = getString(Res.string.notify_channel)
+
+/** The Done button on a bedikah reminder. */
+suspend fun reminderDoneLabel(): String = getString(Res.string.notify_done)
 
 /** "4:12 PM", or "16:12" on the 24 hour clock. */
 private suspend fun clockTime(

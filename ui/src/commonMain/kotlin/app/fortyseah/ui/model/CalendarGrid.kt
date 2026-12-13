@@ -193,7 +193,7 @@ fun spanGrid(
                 date = date,
                 inMonth = date in days,
                 shades = dayShades(date, timeline, tz, now, projection),
-                pending = pendingSpans(date, timeline, tz),
+                pending = pendingSpans(date, timeline, tz, now),
                 isToday = date == today,
                 hebrewDay = hebrewDate(date).day,
                 parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
@@ -259,21 +259,29 @@ fun dayShades(
         } else {
             spans(timeline, null, now) + spans(projection ?: timeline, now, null)
         }
+    // An onah that needs a bedikah after it stays tinted until one is recorded: she is still separated.
     val onahs =
         timeline.onahs
-            .mapNotNull { clip(it.start, it.end, start, end) }
-            .flatMap { span -> subtract(span, separation.map { it.start..it.end }) }
+            .mapNotNull { onah ->
+                val until = onah.heldUntil ?: now?.let { maxOf(onah.end, it) } ?: onah.end
+                clip(onah.start, until, start, end)
+            }.flatMap { span -> subtract(span, separation.map { it.start..it.end }) }
             .map { Shade(it.start, it.endInclusive, Tint.ONAH) }
     return mergeTouching(separation + onahs).sortedBy { it.start }
 }
 
+/**
+ * Where a shailah waits on [date]: up to mikvah night in the seven days, or up to [now] when asked while permitted,
+ * until it is answered.
+ */
 private fun pendingSpans(
     date: LocalDate,
     timeline: Timeline,
     tz: TimeZone,
+    now: Instant?,
 ): List<ClosedFloatingPointRange<Float>> {
     val (start, end) = date.civilDays(tz)
-    return timeline.pendingShailahs.mapNotNull { p -> p.until?.let { clip(p.at, it, start, end) } }
+    return timeline.pendingShailahs.mapNotNull { p -> (p.until ?: now)?.let { clip(p.at, it, start, end) } }
 }
 
 /** The part of [from]..[to] inside the day [dayStart]..[dayEnd], as fractions of the day; null if none. */

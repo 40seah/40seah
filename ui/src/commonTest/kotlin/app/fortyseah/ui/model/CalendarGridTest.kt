@@ -7,16 +7,19 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.Parsha
 import app.fortyseah.engine.time.hebrewMonthDays
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class CalendarGridTest {
@@ -97,6 +100,42 @@ class CalendarGridTest {
         // Onah beinonis: day 30 from the sighting is Monday 2026-12-28, day onah.
         val onahDay = g.weeks.flatten().first { it.date == LocalDate(2026, 12, 28) }
         assertTrue(onahDay.shades.any { it.tint == Tint.ONAH })
+    }
+
+    @Test
+    fun anOnahStaysTintedUntilItsBedikah() {
+        // Onah beinonis, around day 30 from the sighting: the day after its last onah stays tinted until a bedikah.
+        val range = gridRange(YearMonth(2026, 12).days)
+        val now = Instant.parse("2027-01-02T17:00:00Z")
+
+        fun timeline(list: List<Entry>) =
+            Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
+
+        fun tints(
+            list: List<Entry>,
+            date: LocalDate,
+        ) = dayShades(date, timeline(list), tz, now).map { it.tint }.toSet()
+        val last = timeline(entries).onahs.last { it.bedikah != null }
+        val ended = last.end.toLocalDateTime(tz)
+        val after = ended.date.plusDays(1)
+        assertEquals(setOf(Tint.ONAH), tints(entries, after), "no bedikah yet: up to now")
+        val checked = entries + entry(EntryType.BEDIKAH, (last.end + 1.hours).toString())
+        assertEquals(emptySet(), tints(checked, after), "the bedikah ends it")
+    }
+
+    @Test
+    fun aShailahAskedWhilePermittedIsHatchedUpToNow() {
+        val list = entries + entry(EntryType.SHAILAH, "2026-12-15T15:00:00Z")
+        val month = YearMonth(2026, 12)
+        val range = gridRange(month.days)
+        val timeline = Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
+        val now = Instant.parse("2026-12-16T17:00:00Z")
+        val grid = spanGrid(month.days, false, timeline, tz, LocalDate(2026, 12, 16), zmanim::hebrewDate, { null }, now)
+        val cells = grid.weeks.flatten().associateBy { it.date }
+        assertTrue(cells.getValue(LocalDate(2026, 12, 15)).pending.isNotEmpty())
+        val today = cells.getValue(LocalDate(2026, 12, 16)).pending
+        assertTrue(today.single().endInclusive < 1f, "up to now")
+        assertTrue(cells.getValue(LocalDate(2026, 12, 17)).pending.isEmpty())
     }
 
     @Test

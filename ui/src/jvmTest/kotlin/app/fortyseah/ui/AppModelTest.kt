@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -8,8 +9,10 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.TickState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -200,6 +203,107 @@ class AppModelTest {
         model.press(Action.SIGHTING)
         model.submit()
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
+    }
+
+    @Test
+    fun bedikosAreCheckedOffFromTodayAndTheWeek() {
+        store.addSampleSeparation()
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        val ticks = assertNotNull(model.today(now)).ticks
+        assertEquals(listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(2)), ticks.map { it.slot })
+        assertTrue(ticks.all { it.state == TickState.OPEN })
+
+        // A tap on today's morning tick checks it off at once, with Undo.
+        model.tapBedikah(ticks.first())
+        val saved = assertNotNull(model.justSaved).entry
+        assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
+        assertEquals(now, saved.at)
+
+        fun todayTicks() = assertNotNull(model.today(now)).ticks
+        assertEquals(TickState.DONE, todayTicks().first().state)
+
+        // A missed afternoon bedikah of the first day, filled in from the week, goes before that day's sunset.
+        val week = model.bedikahDays(now)
+        assertEquals(listOf(1, 2, 3), week.map { it.number })
+        model.tapBedikah(week.first().ticks[1], week.first().date)
+        val missed = assertNotNull(model.justSaved).entry
+        assertTrue(missed.at in Instant.parse("2026-12-04T20:00:00Z")..Instant.parse("2026-12-04T22:00:00Z"))
+        val firstDay = model.bedikahDays(now).first()
+        assertEquals(TickState.DONE, firstDay.ticks[1].state)
+
+        // A shailah about the first day's bedikah opens with that day's open one picked, at its usual time, and
+        // waits for Save rather than counting down.
+        model.askAboutBedikah(model.bedikahDays(now).first())
+        val ask = assertNotNull(model.draft)
+        assertEquals(ShailahKind.BEDIKAH, ask.kind)
+        assertEquals(BedikahSlot.OfDay(1), ask.slot)
+        assertEquals(LocalDate(2026, 12, 4), ask.at.toLocalDateTime(brooklyn.timeZone).date)
+        assertNull(ask.autoSave.total)
+        model.cancel()
+        // With none of the day's bedikos open, it is that day's with the time still to choose.
+        model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 4))
+        model.askAboutBedikah(model.bedikahDays(now).first())
+        val none = assertNotNull(model.draft)
+        assertNull(none.slot)
+        assertFalse(none.timeChosen)
+        assertEquals(LocalDate(2026, 12, 4), none.at.toLocalDateTime(brooklyn.timeZone).date)
+        model.cancel()
+
+        // Once is enough: Done on a reminder for a bedikah already checked off saves nothing.
+        val count = store.entries.active().size
+        model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 6))
+        assertEquals(count, store.entries.active().size)
+
+        // Switched off, Today shows no ticks; the week stays.
+        model.setBedikahTicksShown(false)
+        assertTrue(todayTicks().isEmpty())
+    }
+
+    @Test
+    fun aTickAfterSunsetIsMarkedEverywhere() {
+        store.addSampleSeparation()
+        // Sunday 6 December in Brooklyn: the afternoon bedikah at 3 PM, before sunset, has no hint.
+        val day = LocalDate(2026, 12, 6)
+        now = Instant.parse("2026-12-06T20:00:00Z")
+        model.tapBedikah(assertNotNull(model.today(now)).ticks[1])
+        // The morning one ticked at 6 PM, after sunset: saved as she ticked it, with the quiet hint (decided Dec 13).
+        now = Instant.parse("2026-12-06T23:00:00Z")
+        model.tapBedikah(assertNotNull(model.today(now)).ticks[0])
+        val marks = listOf(true, false)
+        assertEquals(marks, assertNotNull(model.today(now)).ticks.map { it.afterSunset })
+        val week = model.bedikahDays(now).last()
+        assertEquals(marks, week.ticks.map { it.afterSunset })
+        assertEquals(marks, assertNotNull(model.day(day, now)).bedikos.map { it.afterSunset })
+        assertTrue(assertNotNull(model.today(now)).ticks.all { it.state == TickState.DONE })
+    }
+
+    @Test
+    fun theHefsekDayHasNoTicksAndABedikahFromTheEntryScreenFindsItsPlace() {
+        store.addSampleSeparation()
+        // The afternoon of the hefsek, Dec 3, is not one of the seven days.
+        now = Instant.parse("2026-12-03T21:00:00Z")
+        assertTrue(assertNotNull(model.today(now)).ticks.isEmpty())
+        assertTrue(model.bedikahDays(now).isEmpty())
+
+        // On day 1, a bedikah saved from the entry screen with no slot picked fills the morning.
+        now = Instant.parse("2026-12-04T15:00:00Z")
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.submit()
+        val saved = store.entries.active().single { it.type == EntryType.BEDIKAH }
+        assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
+    }
+
+    @Test
+    fun aShailahAboutABedikahHoldsItsTickUntilAnswered() {
+        store.addSampleSeparation()
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        val shailah =
+            store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.BEDIKAH, slot = BedikahSlot.OfDay(1))
+        val tick = assertNotNull(model.today(now)).ticks.first()
+        assertEquals(TickState.QUESTION, tick.state)
+        store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
+        assertEquals(TickState.DONE, assertNotNull(model.today(now)).ticks.first().state)
     }
 
     /** A sighting and a hefsek, so the seven days are running from Dec 4. */

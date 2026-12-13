@@ -26,9 +26,19 @@ class PropertyTest {
             val hefsek = date.plusDays(random.nextInt(4, 8))
             h.hefsek("${hefsek}T13:${random.nextInt(0, 60).pad()}")
             when (random.nextInt(10)) {
-                0 -> h.sighting("${hefsek.plusDays(3)}T09:00")
-                1 -> h.shailah("${hefsek.plusDays(2)}T08:00", ShailahOutcome.entries.random(random))
-                else -> h.mikvah("${hefsek.plusDays(7)}T21:30")
+                0 -> {
+                    h.sighting("${hefsek.plusDays(3)}T09:00")
+                }
+
+                1 -> {
+                    h.shailah("${hefsek.plusDays(2)}T08:00", ShailahOutcome.entries.random(random))
+                }
+
+                else -> {
+                    h.mikvah("${hefsek.plusDays(7)}T21:30")
+                    // Sometimes a bedikah after the onah of the month, so that onahs held until one are tested too.
+                    if (random.nextBoolean()) h.add(EntryType.BEDIKAH, "${date.plusDays(random.nextInt(29, 32))}T19:00")
+                }
             }
             date = date.plusDays(random.nextInt(21, 41))
         }
@@ -95,13 +105,17 @@ class PropertyTest {
                     customVestos { it.copy(onahBeinonisDay31 = false) },
                 )
             assertEquals(on.periods, off.periods)
+            // Whether a bedikah is called for after an onah follows its reasons, so it is left out here.
             val expected =
                 on.onahs.mapNotNull { onah ->
                     onah
-                        .copy(reasons = onah.reasons.filterNot { it is Reason.OnahBeinonis && it.day == 31 })
-                        .takeIf { it.reasons.isNotEmpty() }
+                        .copy(
+                            reasons = onah.reasons.filterNot { it is Reason.OnahBeinonis && it.day == 31 },
+                            bedikah = null,
+                            bedikahAt = null,
+                        ).takeIf { it.reasons.isNotEmpty() }
                 }
-            assertEquals(expected, off.onahs, "seed $seed")
+            assertEquals(expected, off.onahs.map { it.copy(bedikah = null, bedikahAt = null) }, "seed $seed")
         }
     }
 

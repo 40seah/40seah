@@ -31,7 +31,9 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
+import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.OnahDetail
+import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.model.keyRows
 import app.fortyseah.ui.parts.ListRow
@@ -39,12 +41,15 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.bedikah_not_checked
+import app.fortyseah.ui.res.day_bedikos
 import app.fortyseah.ui.res.day_counts
 import app.fortyseah.ui.res.day_entries
 import app.fortyseah.ui.res.day_intervals
 import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
+import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.shailah_pill
@@ -70,6 +75,7 @@ import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.shortWeekdayText
+import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
@@ -80,6 +86,7 @@ import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.RoundButton
+import app.fortyseah.ui.today.tickValue
 import app.fortyseah.ui.zmanim.ZmanRows
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -101,11 +108,12 @@ fun DayCard(
     onClose: () -> Unit,
     onOpenEntry: (String) -> Unit = {},
     onOpenShailah: (String) -> Unit = {},
+    onTick: (BedikahTick) -> Unit = {},
 ) {
     val p = LocalPalette.current
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = color(p.background)) {
-        DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah)
+        DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick)
     }
 }
 
@@ -117,6 +125,7 @@ internal fun DayCardContent(
     onPress: (Action) -> Unit,
     onOpenEntry: (String) -> Unit,
     onOpenShailah: (String) -> Unit,
+    onTick: (BedikahTick) -> Unit = {},
 ) {
     val p = LocalPalette.current
     val rtl = layoutIsRtl()
@@ -192,6 +201,8 @@ internal fun DayCardContent(
             }
         }
         if (day.onahs.isNotEmpty()) RowsCard { day.onahs.forEach { OnahRow(it, tz) } }
+        day.preparation?.let { Note(statusText(it, tz)) }
+        if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
 
         Column {
             if (day.entries.isNotEmpty()) {
@@ -202,6 +213,18 @@ internal fun DayCardContent(
                             typeName(e.type),
                             value = timeText(e.at, e.place.timeZone),
                             onClick = { onOpenEntry(e.id) },
+                        )
+                    }
+                }
+            }
+            if (day.bedikos.isNotEmpty()) {
+                Section(stringResource(Res.string.day_bedikos)) {
+                    day.bedikos.forEach { tick ->
+                        ListRow(
+                            slotName(tick.slot, day.bedikosPerDay),
+                            value = tickValue(tick) ?: stringResource(Res.string.bedikah_not_checked),
+                            // A day ahead cannot be checked off yet.
+                            onClick = { onTick(tick) }.takeUnless { day.isFuture && tick.state == TickState.OPEN },
                         )
                     }
                 }

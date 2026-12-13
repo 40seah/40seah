@@ -44,8 +44,19 @@ class SettingsTest {
         assertTrue(v.onahBeinonisDay30 && v.onahBeinonisDay31 && !v.onahBeinonisOnDate)
         assertEquals(OnahBeinonisSpan.ONAH, v.onahBeinonisSpan)
         assertEquals(KavuaActivation.AUTOMATIC_SIMPLE, v.kavuaActivation)
-        assertEquals(BedikahOnOnah.REMINDER_ONLY, v.bedikahOnOnah)
-        assertEquals(MikvahNightOnFast.FLAG, Presets.standardAshkenazi.separation.mikvahNightOnFast)
+        // Changed on purpose on 13 December 2026 (spec): the cautious bedikah after an onah, and mikvah night moves
+        // off Yom Kippur and Tisha B'Av. A shailah answered niddah while permitted waits the full five days.
+        assertEquals(BedikahOnOnah.REQUIRED, v.bedikahOnOnah)
+        val sep = Presets.standardAshkenazi.separation
+        assertEquals(MikvahNightOnFast.NEXT_NIGHT, sep.mikvahNightOnFast)
+        assertEquals(sep.minimumDaysBeforeHefsek, sep.minimumDaysAfterShailah)
+        // Changed on purpose on 13 December 2026 to follow the Code of Jewish Family Purity: no bedikah after day 31,
+        // a reminder after an irregular vest, prepare before a mikvah night after Shabbos or Yom Tov, separated while
+        // a shailah waits, and a warning for day 1 or day 7 with no bedikah.
+        assertFalse(v.bedikahOnDay31)
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, v.bedikahOnIrregular)
+        assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, sep.mikvahNightAfterRestDay)
+        assertTrue(sep.separatedWhileShailahPending && sep.warnMissingBedikah)
     }
 
     @Test
@@ -93,5 +104,19 @@ class SettingsTest {
             SettingsCodec.decode(mapOf("preset" to "custom", "separation.minimum-days" to "40"))
         }
         assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(mapOf("preset" to "nusach-x")) }
+    }
+
+    @Test
+    fun theMissingEntriesDaysAllowForTheLongestWaitBeforeTheHefsek() {
+        // 14 days is enough after a 5-day wait (5 + 7), but not after a 10-day wait.
+        val custom = Presets.custom()
+        for (key in listOf("separation.minimum-days-after-shailah", "separation.minimum-days-after-restart")) {
+            assertFailsWith<IllegalArgumentException> { SettingsCodec.rule(key).with(custom, "10") }
+            val stored = mapOf("preset" to "custom", key to "10", "separation.missing-entries-after-days" to "17")
+            // Decoding sets one rule at a time; they only have to fit together at the end.
+            assertEquals(17, SettingsCodec.decode(stored).separation.missingEntriesAfterDays)
+            val tooShort = stored - "separation.missing-entries-after-days"
+            assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(tooShort) }
+        }
     }
 }

@@ -28,6 +28,7 @@ class History(
         localDateTime: String,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
+        aboutBedikah: Boolean = false,
     ): Entry {
         val entry =
             Entry(
@@ -37,6 +38,7 @@ class History(
                 place,
                 outcome = outcome,
                 countsForVestos = countsForVestos,
+                aboutBedikah = aboutBedikah,
             )
         entries += entry
         return entry

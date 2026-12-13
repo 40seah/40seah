@@ -10,9 +10,11 @@ import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 /** The onah settings from the rabbinic review research: each changes one thing, and only when set. */
@@ -148,17 +150,89 @@ class OnahRulesTest {
     }
 
     @Test
-    fun aRequiredBedikahKeepsTheStatusAtAskUntilRecorded() {
-        val required = customVestos { it.copy(bedikahOnOnah = BedikahOnOnah.REQUIRED) }
+    fun aBedikahIsNeededAfterTheOnahUntilRecorded() {
+        val reminder = customVestos { it.copy(bedikahOnOnah = BedikahOnOnah.REMINDER_ONLY) }
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-07T15:00")
         h.mikvah("2027-01-14T21:00")
-        assertNull(h.status("2027-02-01T20:00").bedikahNeeded, "only a reminder by default")
-        val missing = h.status("2027-02-01T20:00", required).bedikahNeeded
+        val missing = h.status("2027-02-01T20:00").bedikahNeeded
         assertEquals("day of 2027-02-01", missing?.slot.toString())
+        assertEquals(BedikahOnOnah.REQUIRED, missing?.bedikah, "needed by default")
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, h.status("2027-02-01T20:00", reminder).bedikahNeeded?.bedikah)
         h.add(EntryType.BEDIKAH, "2027-02-01T21:30")
-        assertNull(h.status("2027-02-02T08:00", required).bedikahNeeded)
+        assertNull(h.status("2027-02-02T08:00").bedikahNeeded)
+    }
+
+    @Test
+    fun day31AsksForNoBedikahUnlessSet() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        // Day 31 is 2 February: after day 30 alone (Code of Jewish Family Purity, pp. 68 to 69).
+        val day31 = h.timeline("2027-01-30", "2027-02-04").onah("day of 2027-02-02")
+        assertNull(day31?.bedikah)
+        val set = customVestos { it.copy(bedikahOnDay31 = true) }
+        val asked = h.timeline("2027-01-30", "2027-02-04", set).onah("day of 2027-02-02")
+        assertEquals(BedikahOnOnah.REQUIRED, asked?.bedikah)
+    }
+
+    @Test
+    fun anIrregularVestAsksForABedikahReminderForADay() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        // Yom hachodesh, the same Hebrew date a month later, alone: onah beinonis is off.
+        val alone = customVestos { it.copy(onahBeinonis = false) }
+        val onah = h.timeline("2027-01-25", "2027-02-10", alone).onahs.single { "hachodesh" in it.kinds() }
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
+        assertTrue(onah.awaitsBedikah(onah.end))
+        // With nothing felt the vest lapses: the reminder is gone a day later.
+        assertFalse(onah.awaitsBedikah(onah.end + 1.days))
+        val none = customVestos { it.copy(onahBeinonis = false, bedikahOnIrregular = BedikahOnOnah.NONE) }
+        val off = h.timeline("2027-01-25", "2027-02-10", none).onahs
+        assertNull(off.single { "hachodesh" in it.kinds() }.bedikah)
+    }
+
+    @Test
+    fun aShailahAboutTheBedikahAnsweredOkIsTheBedikah() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        h.add(EntryType.SHAILAH, "2027-02-01T21:30", ShailahOutcome.CONTINUE, aboutBedikah = true)
+        assertNull(h.status("2027-02-02T08:00").bedikahNeeded)
+    }
+
+    @Test
+    fun anOnahAwaitingItsBedikahReachesIntoALaterRange() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        // A range that starts after the onah of 1 February still has it, since she is separated until the bedikah.
+        val held = h.timeline("2027-02-10", "2027-02-20").onahs.first()
+        assertEquals("day of 2027-02-01", held.slot.toString())
+        assertNull(held.heldUntil)
+        h.add(EntryType.BEDIKAH, "2027-02-01T21:30")
+        assertTrue(h.timeline("2027-02-10", "2027-02-20").onahs.none { it.slot.toString() == "day of 2027-02-01" })
+        val done = h.timeline("2027-01-30", "2027-02-02").onahs.single { it.slot.toString() == "day of 2027-02-01" }
+        assertTrue(done.heldUntil!! > done.end, "held until the bedikah, after the onah ends")
+    }
+
+    @Test
+    fun anOnahWhileSeparatedNeedsNoBedikahAfterIt() {
+        // Onah beinonis on 1 February falls in the seven days of a later period.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        h.sighting("2027-01-27T10:00")
+        h.hefsek("2027-01-31T15:00")
+        val onah = h.timeline("2027-01-30", "2027-02-03").onahs.first { it.slot.toString() == "day of 2027-02-01" }
+        assertNull(onah.bedikah)
     }
 
     @Test
@@ -167,16 +241,10 @@ class OnahRulesTest {
         val h = History()
         h.sighting("2027-09-28T10:00")
         h.hefsek("2027-10-03T15:00")
-        val flagged = h.timeline("2027-10-01", "2027-10-15")
+        val flag = customSeparation { it.copy(mikvahNightOnFast = MikvahNightOnFast.FLAG) }
+        val flagged = h.timeline("2027-10-01", "2027-10-15", flag)
         assertTrue(FlagKind.MIKVAH_NIGHT_YOM_KIPPUR in flagged.flags.map { it.kind })
-        val moved =
-            h.timeline(
-                "2027-10-01",
-                "2027-10-15",
-                customSeparation {
-                    it.copy(mikvahNightOnFast = MikvahNightOnFast.NEXT_NIGHT)
-                },
-            )
+        val moved = h.timeline("2027-10-01", "2027-10-15")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flags.map { it.kind })
         val night = moved.cycles.last().mikvahNight!!
         val expected = HalachicClock().boundaries(LocalDate(2027, 10, 11), brooklyn).nightfall
