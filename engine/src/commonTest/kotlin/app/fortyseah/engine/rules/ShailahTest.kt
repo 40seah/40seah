@@ -47,7 +47,7 @@ class ShailahTest {
         val ok =
             app.fortyseah.engine.Engine.previewShailah(
                 h.entries,
-                Presets.standardAshkenazi,
+                Presets.chassidish,
                 h.place,
                 now,
                 "shailah-3",
@@ -64,7 +64,7 @@ class ShailahTest {
         val niddah =
             app.fortyseah.engine.Engine.previewShailah(
                 h.entries,
-                Presets.standardAshkenazi,
+                Presets.chassidish,
                 h.place,
                 now,
                 "shailah-3",
@@ -148,7 +148,7 @@ class ShailahTest {
     fun theWaitBeforeTheHefsekAfterAPermittedShailahIsASetting() {
         val h = History().apply { shailah("2027-01-03T10:00", ShailahOutcome.NIDDAH) }
         val cycle = { s: HalachicSettings -> h.timeline("2027-01-01", "2027-01-05", s).cycles.single() }
-        assertEquals(LocalDate(2027, 1, 7), cycle(Presets.standardAshkenazi).earliestHefsekDate)
+        assertEquals(LocalDate(2027, 1, 7), cycle(Presets.chassidish).earliestHefsekDate)
         val sameDay = customSeparation { it.copy(minimumDaysAfterShailah = 1) }
         assertEquals(LocalDate(2027, 1, 3), cycle(sameDay).earliestHefsekDate)
     }

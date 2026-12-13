@@ -45,7 +45,7 @@ class RuleCardsTest {
 
     @Test
     fun namedPresetAndBadValuesAreRefused() {
-        assertNull(RuleCards.change(Presets.standardAshkenazi, "separation.minimum-days", "4"))
+        assertNull(RuleCards.change(Presets.chassidish, "separation.minimum-days", "4"))
         val custom = Presets.custom()
         assertNull(RuleCards.change(custom, "separation.minimum-days", "13"))
         assertNull(RuleCards.change(custom, "separation.missing-entries-after-days", "5"))
@@ -69,7 +69,7 @@ class RuleCardsTest {
 }
 
 class ZmanimListTest {
-    private val zmanim = KosherZmanim(Presets.standardAshkenazi.time)
+    private val zmanim = KosherZmanim(Presets.chassidish.time)
 
     private fun rows(
         date: LocalDate,
@@ -137,7 +137,7 @@ class PastPeriodsTest {
 
     @Test
     fun savedTimesFallInTheirOnah() {
-        val rules = Presets.standardAshkenazi.time
+        val rules = Presets.chassidish.time
         val clock = HalachicClock(rules)
         val date = LocalDate(2026, 11, 2)
         val day = clock.boundaries(date, brooklyn)

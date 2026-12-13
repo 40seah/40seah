@@ -30,7 +30,7 @@ class HiddenExtrasTest {
     ): Boolean {
         val at = Instant.parse(now)
         return celebrationAllowed(
-            todayView(Engine.status(entries.toList(), Presets.standardAshkenazi, brooklyn, at), brooklyn, at),
+            todayView(Engine.status(entries.toList(), Presets.chassidish, brooklyn, at), brooklyn, at),
         )
     }
 

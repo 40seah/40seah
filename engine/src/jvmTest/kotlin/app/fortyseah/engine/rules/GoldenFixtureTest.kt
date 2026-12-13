@@ -44,7 +44,7 @@ class GoldenFixtureTest {
         val place = Place(p.num("lat"), p.num("lng"), p.str("tz"), label = p["label"]?.jsonPrimitive?.content)
         val settings =
             json["settings"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }?.let { SettingsCodec.decode(it) }
-                ?: Presets.standardAshkenazi
+                ?: Presets.chassidish
         val entries =
             json.getValue("entries").jsonArray.mapIndexed { i, e ->
                 val o = e.jsonObject

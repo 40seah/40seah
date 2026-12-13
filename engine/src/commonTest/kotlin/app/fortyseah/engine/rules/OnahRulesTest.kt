@@ -24,8 +24,6 @@ class OnahRulesTest {
     /** One sighting by day on 3 January 2027 (24 Teves); 24 Shevat is 1 February, day 30. */
     private fun one() = History().apply { sighting("2027-01-03T10:00") }
 
-    private fun Timeline.kinds(slot: String) = onah(slot)?.kinds().orEmpty()
-
     @Test
     fun onahBeinonisDaysAreEachASetting() {
         val no30 = one().timeline("2027-01-04", "2027-02-28", customVestos { it.copy(onahBeinonisDay30 = false) })
@@ -93,15 +91,15 @@ class OnahRulesTest {
         h.sighting("2027-01-03T10:00")
         h.sighting("2027-01-28T10:00")
         h.hefsek("2027-02-02T15:00")
-        val carried =
+        val notCarried =
             h.timeline(
                 "2027-02-01",
                 "2027-03-31",
-                customVestos { it.copy(yomHachodeshDuringFlow = HachodeshDuringFlow.CARRIED) },
+                customVestos { it.copy(yomHachodeshDuringFlow = HachodeshDuringFlow.NOT_CARRIED) },
             )
         val again = monthsLater(LocalDate(2027, 2, 1), 1)
-        assertTrue("hachodesh-carried" in carried.kinds("day of $again"))
-        assertTrue("hachodesh-carried" !in h.timeline("2027-02-01", "2027-03-31").kinds("day of $again"))
+        assertTrue("hachodesh-carried" in h.timeline("2027-02-01", "2027-03-31").kinds("day of $again"))
+        assertTrue("hachodesh-carried" !in notCarried.kinds("day of $again"))
     }
 
     @Test
@@ -135,7 +133,7 @@ class OnahRulesTest {
         val beinonis = { s: HalachicSettings ->
             h.timeline("2027-05-01", "2027-05-31", s).onahs.filter { o -> o.kinds().any { it.startsWith("beinonis") } }
         }
-        assertTrue(beinonis(Presets.standardAshkenazi).isNotEmpty())
+        assertTrue(beinonis(Presets.chassidish).isNotEmpty())
         assertTrue(beinonis(rule).isEmpty(), "intervals of 36, 37 and 35 days")
         assertTrue(beinonis(customVestos { it.copy(onahBeinonisLongCycles = LongCycles.TWO_DAYS_AWAY) }).isEmpty())
     }
@@ -272,16 +270,14 @@ class OnahRulesTest {
         val h = History()
         h.cycle("2027-01-03T10:00")
         h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
-        val now = h.timeline("2027-02-01", "2027-02-28")
-        assertTrue(now.onahs.none { it.slot.dayDate > LocalDate(2027, 2, 10) })
-        val later =
+        val now =
             h.timeline(
                 "2027-02-01",
                 "2027-02-28",
-                customVestos {
-                    it.copy(pregnancyStops = PregnancyStops.AT_THREE_MONTHS)
-                },
+                customVestos { it.copy(pregnancyStops = PregnancyStops.WHEN_ENTERED) },
             )
+        assertTrue(now.onahs.none { it.slot.dayDate > LocalDate(2027, 2, 10) })
+        val later = h.timeline("2027-02-01", "2027-02-28")
         assertTrue(later.onahs.isNotEmpty(), "within three months of the mikvah, vestos are still kept")
     }
 
@@ -290,14 +286,68 @@ class OnahRulesTest {
         val h = History()
         h.add(EntryType.BIRTH, "2027-01-03T10:00")
         h.sighting("2027-06-01T10:00")
-        assertTrue(h.timeline("2027-06-02", "2027-07-31").onahs.isNotEmpty())
+        val resumed =
+            h.timeline(
+                "2027-06-02",
+                "2027-07-31",
+                customVestos { it.copy(afterBirth = AfterBirth.RESUME_WITH_FIRST_PERIOD) },
+            )
+        assertTrue(resumed.onahs.isNotEmpty())
         val nursing =
             h.timeline(
                 "2027-06-02",
                 "2027-07-31",
-                customVestos { it.copy(afterBirth = AfterBirth.EXEMPT_24_MONTHS) },
+                customVestos { it.copy(sightingWhileStopped = SightingWhileStopped.NO_VESTOS) },
             )
         assertTrue(nursing.onahs.isEmpty())
+    }
+
+    @Test
+    fun aSightingWhileVestosAreStoppedSetsIrregularVestosOnly() {
+        // Code of Jewish Family Purity, p. 75: niddah as usual, and "only an irregular period" for what follows.
+        val h = History()
+        h.add(EntryType.BIRTH, "2027-01-03T10:00")
+        h.sightings("10:00", "2027-06-01", "2027-06-20", "2027-07-09", "2027-07-28") // 20 days apart, nursing
+        val t = h.timeline("2027-07-28", "2027-08-31")
+        assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
+        assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
+        assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
+        assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
+        assertTrue(t.flags.none { it.kind == FlagKind.KAVUA_MIXED_ONAHS })
+        // Today shows them as any vest, not as paused.
+        val now = h.status("2027-08-01T12:00")
+        assertFalse(now.vestosPaused)
+        assertNotNull(now.nextOnah)
+    }
+
+    @Test
+    fun aKavuaOfADateIsKeptAgainWhenThe24MonthsEnd() {
+        // A kavua on the 1st of the month (1 Sivan, 1 Tammuz and 1 Av 5787), then a pregnancy and a birth. Vestos
+        // stop from the pregnancy entry here, so no date passes before it (pp. 75 to 76).
+        val rules = customVestos { it.copy(pregnancyStops = PregnancyStops.WHEN_ENTERED) }
+        val h = History()
+        h.sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04")
+        h.add(EntryType.PREGNANCY, "2027-08-20T12:00")
+        h.add(EntryType.BIRTH, "2028-05-01T10:00")
+        // The 24 months end on 1 May 2030 (28 Nissan 5790): 1 Nissan is not kept, 1 Iyar is, with no period yet.
+        val t = h.timeline("2030-04-01", "2030-05-10", rules)
+        assertEquals(listOf("kavua-hachodesh1"), t.kinds("day of 2030-05-04"))
+        assertTrue(t.kinds("day of 2030-04-04").isEmpty())
+        assertEquals(listOf("day of 2030-05-04"), t.vestSlots())
+    }
+
+    @Test
+    fun aKavuaOfAnIntervalIsKeptAgainOnceAPeriodComesAfterThe24Months() {
+        val rules = customVestos { it.copy(pregnancyStops = PregnancyStops.WHEN_ENTERED) }
+        val h = History()
+        h.sightings("10:00", "2027-01-03", "2027-01-22", "2027-02-10", "2027-03-01") // a kavua of 20 days
+        h.add(EntryType.PREGNANCY, "2027-03-10T12:00")
+        h.add(EntryType.BIRTH, "2027-11-01T10:00")
+        assertTrue(h.timeline("2029-10-01", "2029-12-31", rules).onahs.isEmpty(), "nothing until a period comes")
+        h.sighting("2029-12-02T10:00")
+        val t = h.timeline("2029-12-03", "2030-01-31", rules)
+        assertTrue("kavua-haflagah20" in t.kinds("day of 2029-12-21"))
+        assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.OnahBeinonis }, "the kavua is in effect")
     }
 
     @Test

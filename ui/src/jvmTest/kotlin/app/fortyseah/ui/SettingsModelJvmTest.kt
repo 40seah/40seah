@@ -98,7 +98,7 @@ class SettingsModelJvmTest {
         assertTrue(model.setRule("separation.hefsek-deadline", "sunset"))
         assertFalse(model.setRule("separation.minimum-days", "20"))
         assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
-        model.choosePreset(PresetId.STANDARD_ASHKENAZI)
+        model.choosePreset(PresetId.CHASSIDISH)
         assertEquals(HefsekDeadline.SUNSET_OR_CANDLE_LIGHTING, model.halachic().separation.hefsekDeadline)
         model.choosePreset(PresetId.CUSTOM)
         assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)

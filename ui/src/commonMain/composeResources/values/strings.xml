@@ -261,7 +261,7 @@
     <string name="lang_he">עברית</string>
     <string name="lang_yi">ייִדיש</string>
     <string name="settings_custom">Custom</string>
-    <string name="preset_standard">Standard Ashkenazi</string>
+    <string name="preset_chassidish">Chassidish</string>
     <string name="preset_custom">Custom: your own values</string>
     <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
     <string name="group_times">Times</string>
@@ -554,6 +554,12 @@
     <string name="rule_vestos_pregnancy_stops">Vestos stop in pregnancy</string>
     <string name="rule_vestos_after_birth">Vestos after a birth</string>
     <string name="rule_vestos_no_kavua_within_24_months_of_birth">No vest kavua within 24 months of a birth</string>
+    <string name="rule_vestos_sighting_while_stopped">A sighting while vestos are stopped</string>
+    <string name="option_no_vestos">Sets no vestos</string>
+    <string name="option_irregular_vestos">Irregular vestos only, never toward a vest kavua</string>
+    <string name="rule_vestos_kavua_early_period_is_miss">A period before a fixed interval is a miss</string>
+    <string name="rule_vestos_kavua_returns_after_one">A vest kavua returns after one period on it</string>
+    <string name="rule_vestos_other_vestos_with_kavua">A period on a vest kavua sets other vestos too</string>
     <string name="option_sunrise">Sunrise</string>
     <string name="option_dawn">Dawn (alos)</string>
     <string name="option_night_start">When the night begins</string>

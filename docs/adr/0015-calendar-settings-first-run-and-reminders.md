@@ -1,6 +1,6 @@
 # 0015. Calendar, settings cards, first run and the rolling reminder schedule
 
-- Status: Accepted
+- Status: Accepted; the preset is Chassidish since [0028](0028-chassidish-preset.md)
 - Date: 2026-12-12
 
 ## Context

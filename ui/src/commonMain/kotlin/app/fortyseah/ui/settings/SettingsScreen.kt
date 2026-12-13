@@ -79,8 +79,8 @@ import app.fortyseah.ui.res.places_ready
 import app.fortyseah.ui.res.places_rejected
 import app.fortyseah.ui.res.places_size
 import app.fortyseah.ui.res.places_try_again
+import app.fortyseah.ui.res.preset_chassidish
 import app.fortyseah.ui.res.preset_custom
-import app.fortyseah.ui.res.preset_standard
 import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
@@ -346,7 +346,7 @@ private fun calendarName(hebrew: Boolean): String =
 
 @Composable
 fun presetName(preset: PresetId): String =
-    stringResource(if (preset == PresetId.CUSTOM) Res.string.preset_custom else Res.string.preset_standard)
+    stringResource(if (preset == PresetId.CUSTOM) Res.string.preset_custom else Res.string.preset_chassidish)
 
 @Composable
 private fun lookupName(
@@ -482,15 +482,16 @@ private fun KavuaChoices(model: AppModel) {
     }
     state.kavuahs.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
+        val uprooted = kavua.uprootedBy(state.now)
         val labels =
             listOfNotNull(
                 stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic },
-                stringResource(Res.string.kavua_uprooted).takeIf { kavua.uprooted },
+                stringResource(Res.string.kavua_uprooted).takeIf { uprooted },
             )
         // One card for each veses kavua in effect: what it is, its onah beinonis switch, and Stop.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
             ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
-            if (!kavua.uprooted) {
+            if (!uprooted) {
                 ToggleRow(
                     stringResource(Res.string.kavua_cancels_beinonis),
                     kavua.cancelsOnahBeinonis,

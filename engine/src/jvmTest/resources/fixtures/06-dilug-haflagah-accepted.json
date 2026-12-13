@@ -1,8 +1,8 @@
 {
   "name": "A dilug of the interval is only a suggestion until accepted",
-  "notes": "Intervals of 26, 27 and 28 days by day. With every kavua confirmed by the user and this one accepted, the next onah is at 29 days; the ordinary haflagah of 28 stays. Synthetic; checked by hand.",
+  "notes": "Intervals of 26, 27 and 28 days by day. With every kavua confirmed by the user and this one accepted, the next onah is at 29 days; with other vestos kept beside a kavua, the ordinary haflagah of 28 stays. Synthetic; checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
-  "settings": { "preset": "custom", "vestos.kavua-activation": "confirm-all", "vestos.onah-beinonis": "false", "vestos.yom-hachodesh": "false", "vestos.or-zarua": "false" },
+  "settings": { "preset": "custom", "vestos.kavua-activation": "confirm-all", "vestos.onah-beinonis": "false", "vestos.yom-hachodesh": "false", "vestos.or-zarua": "false", "vestos.other-vestos-with-kavua": "true" },
   "kavuaDecisions": [{ "key": "dilug-haflagah:26:1:day:days:1", "choice": "accepted" }],
   "range": ["2027-04-10", "2027-04-25"],
   "entries": [

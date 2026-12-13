@@ -1,5 +1,5 @@
 {
-  "name": "Standard Ashkenazi sets a fixed haflagah by itself and keeps no onah beinonis while it holds",
+  "name": "Chassidish sets a fixed haflagah by itself and keeps no onah beinonis while it holds",
   "notes": "Four sightings by day, 28 days apart: three equal intervals in the same onah. Unchanged from the spec of 11 December 2026. Synthetic; checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2027-04-19", "2027-04-25"],

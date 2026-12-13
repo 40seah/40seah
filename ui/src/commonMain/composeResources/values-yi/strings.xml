@@ -249,7 +249,7 @@
     <string name="lang_he">עברית</string>
     <string name="lang_yi">ייִדיש</string>
     <string name="settings_custom">מנהג</string>
-    <string name="preset_standard">אשכנזיש געווענליך</string>
+    <string name="preset_chassidish">חסידיש</string>
     <string name="preset_custom">אייגענע: אייערע ווערטן</string>
     <string name="custom_locked">קלייבט אייגענע כדי צו טוישן א כלל. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="group_times">זמנים</string>
@@ -542,6 +542,12 @@
     <string name="rule_vestos_pregnancy_stops">די וסתות הערן אויף ביי א הריון</string>
     <string name="rule_vestos_after_birth">וסתות נאך א לידה</string>
     <string name="rule_vestos_no_kavua_within_24_months_of_birth">קיין וסת קבוע אין די 24 חדשים נאך א לידה</string>
+    <string name="rule_vestos_sighting_while_stopped">א ראיה בשעת די וסתות זענען אפגעשטעלט</string>
+    <string name="option_no_vestos">גיט נישט קיין וסתות</string>
+    <string name="option_irregular_vestos">נאר וסתות שאינם קבועים, קיינמאל נישט צו א וסת קבוע</string>
+    <string name="rule_vestos_kavua_early_period_is_miss">א ראיה פארן טאג פון א קבועה הפלגה רעכנט זיך ווי איין מאל עקירה</string>
+    <string name="rule_vestos_kavua_returns_after_one">א וסת קבוע קומט צוריק נאך איין ראיה אויף אים</string>
+    <string name="rule_vestos_other_vestos_with_kavua">א ראיה אויף א וסת קבוע גיט אויך אנדערע וסתות</string>
     <string name="option_sunrise">הנץ החמה</string>
     <string name="option_dawn">עלות השחר</string>
     <string name="option_night_start">ווען די נאכט הייבט זיך אן</string>
