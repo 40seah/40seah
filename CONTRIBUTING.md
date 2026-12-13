@@ -49,25 +49,38 @@ build cache. A module whose inputs did not change is not compiled, linted or tes
 what the change touches. Each run lists its slowest tasks and tests in the job summary; if a test shows up there
 for no good reason, make it faster or move it to the nightly run.
 
-## Keep it DRY: use the helpers
+## Shared helpers before boilerplate
 
-Add a thing in one place and let the rest follow from it. Before you copy a block, look for the helper that
-already does it, and if there is none, write one and use it in both places.
+Keep the code DRY: one piece of knowledge lives in one place.
 
-- **A new halachic rule** is one field with its default in `HalachicSettings` (in `TimeRules`,
-  `SeparationRules` or `VestosRules`) and one line in `SettingsCodec.rules`. That line gives it its stored key,
-  its Custom card, its editor (toggle, number, choice or twilight) and its place in the list. Choice options come
-  from the enum, so there is no second list to keep in step. The card's text is found by name: add
-  `rule_<key>` and one `option_<value>` per option, with dots and dashes as underscores, to the English, Hebrew and
-  Yiddish `strings.xml`. `SettingsTest` and `RuleTextTest` fail if any of these is missing.
-- **Engine tests** build histories with `History` and the helpers next to it in
-  `engine/src/commonTest/.../rules/History.kt`: `sighting`, `sightings`, `hefsek`, `mikvah`, `cycle`, `decide`,
-  `customVestos`, `customSeparation`, `customTime`, `monthsLater`, `hebrewDay`, and `Reason.code()` for short
-  expectations. Add new helpers there rather than in one test file.
-- **Golden fixtures** use the JSON format in `engine/src/jvmTest/resources/fixtures/README.md`; one fixture per
-  rule a rav should be able to check by reading it.
-- **On-screen text** is always a string resource, never a literal in code, and is added to all three languages in
-  the same change.
+- **Look before you write.** Before adding a dialog, a formatter, a settings accessor, a conversion or a test
+  fixture, search for one that already does it (the list below is the starting point) and use it.
+- **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
+  a helper and call it from both places, in the same pull request. Do not leave the copy for later.
+- **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
+  `data` before `ui`), and give it a name that says what it is for.
+- **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
+  `when` blocks or tables, carry the data on one definition instead.
+- **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
+  separate; do not add a parameter or a layer for a caller that does not exist yet.
+- **Keep the list below current.** A pull request that adds a helper others should use adds a line here.
+
+Helpers to reach for first:
+
+| For | Use | Where |
+| --- | --- | --- |
+| Setting cards: page, rows, choices, toggles, steppers, buttons | `CardPage`, `SettingRow`, `ChoiceRow`, `ToggleRow`, `Stepper`, `MainButton`, `QuietButton`, `Note`, `SectionLabel` | `ui/.../settings/CardParts.kt` |
+| Times, dates, Hebrew dates and entry names as text | `timeText`, `shortDateText`, `hebrewDateText`, `weekdayText`, `typeName`, `statusText` | `ui/.../text/Texts.kt` |
+| Notification wording outside a screen | `reminderText`, `clockTime` | `ui/.../text/ReminderTexts.kt` |
+| Colors | `LocalPalette`, `color(rgb)` | `ui/.../theme/Theme.kt`, `ui/.../model/Palette.kt` |
+| A place's display name | `placeName` | `ui/.../place/PlaceSearch.kt` |
+| Day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov | `HalachicClock` | `engine/.../time/HalachicClock.kt` |
+| Start of a civil day | `atStartOfDayIn` from kotlinx-datetime | |
+| A new halachic rule: its stored key, Custom card, editor and order | one field with its default in the rules class, plus one line in `SettingsCodec.rules`; then `rule_<key>` and `option_<value>` strings in all three languages | `engine/.../rules/SettingsCodec.kt` |
+| A rule's title and option labels on screen | `ruleTitle`, `optionLabel`, `ruleValueText` | `ui/.../settings/RuleText.kt` |
+| Engine tests: places and histories | `TestPlaces`, `History` (`sighting`, `sightings`, `hefsek`, `mikvah`, `cycle`, `decide`), `customVestos`, `customSeparation`, `customTime`, `monthsLater`, `hebrewDay`, `Reason.code()` | `engine/src/commonTest`, `.../rules/History.kt` |
+| Storage tests: an empty database and a clock moved by hand | `freshStore`, `TestClock` | `data/src/commonTest/.../Fixtures.kt` |
+| Speed tests | `fastestCpuTime`, `scaledBudget` | `engine/src/jvmTest/.../CpuTime.kt` |
 
 ## Privacy and security rules
 

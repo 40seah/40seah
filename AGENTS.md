@@ -1,19 +1,30 @@
-# Notes for coding agents
+# Instructions for coding agents
 
-Read `CONTRIBUTING.md` first; everything there applies. The points below are the ones most often missed.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
+
+## Keep it DRY
+
+- Before writing a dialog, formatter, settings accessor, conversion or test fixture, search the codebase for an
+  existing helper and use it. Start with the table in CONTRIBUTING.md, "Shared helpers before boilerplate".
+- If you are about to write the same few lines a second time, extract a helper and use it in both places in the
+  same change. Never paste a block and edit it.
+- When a new rule, setting or type would need edits to several parallel lists or `when` blocks, put the data on
+  one definition instead.
+- When you add a helper others should use, add it to the table in CONTRIBUTING.md.
+- Do not add layers, parameters or abstractions for callers that do not exist.
+
+## Workflow
 
 - Branch from `develop` and open pull requests against `develop`. Never push or merge to `main`.
-- Push a finished piece of work in one push: each push starts a CI run and cancels the one before it.
-- Run `./gradlew quick` (ktlint and the JVM tests) before pushing, and `./gradlew ktlintFormat` to fix style.
-- Keep it DRY. Use the helpers listed under "Keep it DRY" in `CONTRIBUTING.md` instead of writing boilerplate:
-  a new halachic rule is one field plus one line in `SettingsCodec.rules` plus its strings; engine tests use the
-  helpers in `History.kt`. If you find yourself copying a block, make a helper.
-- Every halachic rule is a setting with a default. Do not change a Standard Ashkenazi default without saying so
-  in the pull request; `SettingsTest.theStandardDefaultsAreUnchangedByThisRelease` will fail if you do.
-- Halachic changes need a source and test cases. Fixtures are synthetic and say so; never commit a real history.
-- All on-screen text goes in `ui/src/commonMain/composeResources/values*/strings.xml`, in English, Hebrew and
-  Yiddish. Never call the seven days "clean". Notifications reveal nothing before the phone is unlocked.
-- Nothing personal leaves the phone: no accounts, analytics, crash reporting or third-party SDKs that send data.
-- Other apps (for example Luach) may be read as a reference for behaviour, but their code is never copied: every
-  contribution must be ours to license under the contributor agreement.
-- Record decisions that affect the architecture, privacy or rules as a new file in `docs/adr/`.
+- Run `./gradlew quick` before pushing, and push finished work in one push: every push starts a CI run.
+- All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
+- Never call the seven days "clean". Nothing visible on a locked phone may say what the app is for.
+- Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
+
+## Halachic rules
+
+- Every halachic rule is a setting with a default. Do not change a Standard Ashkenazi default without saying so in
+  the pull request; `SettingsTest.theStandardDefaultsAreUnchangedByThisRelease` fails if you do.
+- A rule change needs a source and test cases. Fixtures are synthetic and say so; never commit a real history.
+- Other apps (for example Luach) may be read for behaviour, but their code is never copied: every contribution must
+  be ours to license under the contributor agreement.
