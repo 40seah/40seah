@@ -3,8 +3,12 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.TestPlaces
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
@@ -16,18 +20,47 @@ class History(
 
     fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).toInstant(place.timeZone)
 
+    /** The user's answers to suggested kavua patterns, passed to every calculation. */
+    val kavuaDecisions = mutableListOf<KavuaDecision>()
+
     fun add(
         type: EntryType,
         localDateTime: String,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
+        countsForVestos: Boolean = true,
     ): Entry {
         val entry =
-            Entry("${type.name.lowercase()}-${entries.size + 1}", type, at(localDateTime), place, outcome = outcome)
+            Entry(
+                "${type.name.lowercase()}-${entries.size + 1}",
+                type,
+                at(localDateTime),
+                place,
+                outcome = outcome,
+                countsForVestos = countsForVestos,
+            )
         entries += entry
         return entry
     }
 
-    fun sighting(t: String) = add(EntryType.SIGHTING, t)
+    fun sighting(
+        t: String,
+        countsForVestos: Boolean = true,
+    ) = add(EntryType.SIGHTING, t, countsForVestos = countsForVestos)
+
+    /** Sightings at the same local time on each of [dates] ("2027-01-03"). */
+    fun sightings(
+        time: String,
+        vararg dates: String,
+    ) = dates.forEach { sighting("${it}T$time") }
+
+    /** Answers a suggested pattern, as the user does with her rav. */
+    fun decide(
+        pattern: KavuaPattern,
+        choice: KavuaChoice,
+        cancelsOnahBeinonis: Boolean? = null,
+    ) {
+        kavuaDecisions += KavuaDecision(pattern.key, choice, cancelsOnahBeinonis)
+    }
 
     fun hefsek(t: String) = add(EntryType.HEFSEK, t)
 
@@ -55,7 +88,7 @@ class History(
         settings: HalachicSettings = Presets.standardAshkenazi,
         from: LocalDate,
         to: LocalDate,
-    ): Timeline = Engine.computeTimeline(entries, settings, place, from, to)
+    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), place, from, to)
 
     fun timeline(
         from: String,
@@ -66,8 +99,53 @@ class History(
     fun status(
         now: String,
         settings: HalachicSettings = Presets.standardAshkenazi,
-    ): Status = Engine.status(entries, settings, place, at(now))
+    ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
+
+    private fun withDecisions(settings: HalachicSettings) =
+        settings.copy(
+            kavuaDecisions =
+                settings.kavuaDecisions + kavuaDecisions,
+        )
 }
+
+private val testClock = HalachicClock()
+
+/** The civil date of the same Hebrew day of the month, [months] months after [date]. */
+fun monthsLater(
+    date: LocalDate,
+    months: Int,
+): LocalDate {
+    val day = testClock.hebrewDate(date).day
+    var d = date
+    repeat(months) {
+        d = d.plusDays(29)
+        if (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
+        check(testClock.hebrewDate(d).day == day)
+    }
+    return d
+}
+
+/** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
+fun hebrewDay(
+    day: Int,
+    from: LocalDate,
+): LocalDate {
+    var d = from
+    while (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
+    return d
+}
+
+/** Custom settings: Standard Ashkenazi with the vestos rules changed by [change]. */
+fun customVestos(change: (VestosRules) -> VestosRules): HalachicSettings =
+    Presets.custom().let { it.copy(vestos = change(it.vestos)) }
+
+/** Custom settings: Standard Ashkenazi with the separation rules changed by [change]. */
+fun customSeparation(change: (SeparationRules) -> SeparationRules): HalachicSettings =
+    Presets.custom().let { it.copy(separation = change(it.separation)) }
+
+/** Custom settings: Standard Ashkenazi with the time rules changed by [change]. */
+fun customTime(change: (TimeRules) -> TimeRules): HalachicSettings =
+    Presets.custom().let { it.copy(time = change(it.time)) }
 
 /** Onah slots as readable strings, such as "night of 2027-01-31" or "day of 2027-02-01". */
 fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }
@@ -77,15 +155,49 @@ fun Timeline.onah(slot: String): VesesOnah? = onahs.firstOrNull { it.slot.toStri
 /** A short code for a reason, as the golden fixtures write it: "beinonis30", "haflagah26", "or-zarua" and so on. */
 fun Reason.code(): String =
     when (this) {
-        is Reason.OnahBeinonis -> "beinonis$day"
-        is Reason.Haflagah -> "haflagah$intervalDays"
-        is Reason.YomHachodesh -> if (movedFromMissingDay) "hachodesh-moved" else "hachodesh"
-        is Reason.KavuaHaflagah -> "kavua-haflagah$intervalDays"
-        is Reason.KavuaHachodesh -> "kavua-hachodesh$dayOfMonth"
-        is Reason.OrZarua -> "or-zarua"
-        is Reason.FromEntry -> type.name.lowercase()
-        is Reason.SevenDaysEnded -> "seven-days-ended"
-        Reason.NoEntries -> "no-entries"
+        is Reason.OnahBeinonis -> {
+            if (onDate) "beinonis-date" else "beinonis$day"
+        }
+
+        is Reason.Haflagah -> {
+            "haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+        }
+
+        is Reason.YomHachodesh -> {
+            when {
+                carried -> "hachodesh-carried"
+                movedFromMissingDay -> "hachodesh-moved"
+                else -> "hachodesh"
+            }
+        }
+
+        is Reason.KavuaHaflagah -> {
+            "kavua-haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+        }
+
+        is Reason.Kavua -> {
+            "kavua-${pattern.kind.key}"
+        }
+
+        is Reason.KavuaHachodesh -> {
+            "kavua-hachodesh$dayOfMonth"
+        }
+
+        is Reason.OrZarua -> {
+            "or-zarua"
+        }
+
+        is Reason.FromEntry -> {
+            type.name.lowercase()
+        }
+
+        is Reason.SevenDaysEnded -> {
+            "seven-days-ended"
+        }
+
+        Reason.NoEntries -> {
+            "no-entries"
+        }
     }
 
 fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }

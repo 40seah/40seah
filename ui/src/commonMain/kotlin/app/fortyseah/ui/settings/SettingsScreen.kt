@@ -25,7 +25,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RuleGroup
+import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -33,8 +36,6 @@ import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.RuleCards
-import app.fortyseah.ui.model.RuleGroup
-import app.fortyseah.ui.model.RuleKind
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.place.placeName
@@ -52,6 +53,16 @@ import app.fortyseah.ui.res.group_vestos
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
 import app.fortyseah.ui.res.home_remove
+import app.fortyseah.ui.res.kavua_accept
+import app.fortyseah.ui.res.kavua_automatic
+import app.fortyseah.ui.res.kavua_cancels_beinonis
+import app.fortyseah.ui.res.kavua_explain
+import app.fortyseah.ui.res.kavua_ignore
+import app.fortyseah.ui.res.kavua_in_effect
+import app.fortyseah.ui.res.kavua_none
+import app.fortyseah.ui.res.kavua_stop
+import app.fortyseah.ui.res.kavua_suggested
+import app.fortyseah.ui.res.kavua_uprooted
 import app.fortyseah.ui.res.lang_en
 import app.fortyseah.ui.res.lang_he
 import app.fortyseah.ui.res.lang_yi
@@ -80,6 +91,8 @@ import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_home
+import app.fortyseah.ui.res.settings_kavua
+import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
@@ -91,6 +104,7 @@ import app.fortyseah.ui.res.twilight_minutes
 import app.fortyseah.ui.res.value_off
 import app.fortyseah.ui.res.value_on
 import app.fortyseah.ui.res.zmanim_other_city
+import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
@@ -132,6 +146,11 @@ fun SettingsScreen(
             stringResource(Res.string.settings_past_periods),
             stringResource(Res.string.past_count, remember(revision) { model.sightingCount() }.toString()),
         ) { model.open(Card(CardKind.PAST_PERIODS)) }
+        val review = remember(revision) { model.kavuahs().suggestions.size }
+        SettingRow(
+            stringResource(Res.string.settings_kavua),
+            if (review > 0) stringResource(Res.string.settings_kavua_to_review, review.toString()) else null,
+        ) { model.open(Card(CardKind.KAVUA)) }
         SettingRow(
             stringResource(Res.string.settings_calendar),
             stringResource(
@@ -219,6 +238,10 @@ fun SettingCard(
 
         CardKind.AUTO_SAVE -> {
             CardPage(stringResource(Res.string.settings_auto_save), back) { AutoSaveChoices(model) }
+        }
+
+        CardKind.KAVUA -> {
+            CardPage(stringResource(Res.string.settings_kavua), back) { KavuaChoices(model) }
         }
 
         CardKind.NOTIFICATIONS -> {
@@ -395,6 +418,46 @@ private fun RuleEditor(
         }
     }
     if (refused) Note(stringResource(Res.string.rule_invalid))
+}
+
+/**
+ * The Veses kavua card: patterns to accept or ignore (never kept without a decision unless the rules say a simple
+ * one sets by itself), then each veses kavua with its own onah beinonis switch.
+ */
+@Composable
+private fun KavuaChoices(model: AppModel) {
+    val state = remember(model.revision) { model.kavuahs() }
+    val defaultCancels = remember(model.revision) { !model.halachic().vestos.onahBeinonisWithKavua }
+    Note(stringResource(Res.string.kavua_explain))
+    if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
+    if (state.suggestions.isNotEmpty()) SectionLabel(stringResource(Res.string.kavua_suggested))
+    state.suggestions.forEach { pattern ->
+        Text(kavuaText(pattern), style = MaterialTheme.typography.bodyLarge, color = color(LocalPalette.current.text))
+        Row {
+            QuietButton(stringResource(Res.string.kavua_accept), { model.decideKavua(pattern, KavuaChoice.ACCEPTED) })
+            QuietButton(stringResource(Res.string.kavua_ignore), { model.decideKavua(pattern, KavuaChoice.IGNORED) })
+        }
+    }
+    if (state.kavuahs.isNotEmpty()) SectionLabel(stringResource(Res.string.kavua_in_effect))
+    state.kavuahs.forEach { kavua ->
+        val pattern = kavua.pattern
+        val labels =
+            listOfNotNull(
+                stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic },
+                stringResource(Res.string.kavua_uprooted).takeIf { kavua.uprooted },
+            )
+        Text(kavuaText(pattern), style = MaterialTheme.typography.bodyLarge, color = color(LocalPalette.current.text))
+        if (labels.isNotEmpty()) Note(labels.joinToString(" · "))
+        if (!kavua.uprooted) {
+            ToggleRow(
+                stringResource(Res.string.kavua_cancels_beinonis),
+                kavua.cancelsOnahBeinonis,
+                { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it.takeIf { c -> c != defaultCancels }) },
+            )
+        }
+        QuietButton(stringResource(Res.string.kavua_stop), { model.decideKavua(pattern, KavuaChoice.IGNORED) })
+    }
+    Spacer(Modifier.height(24.dp))
 }
 
 /** The home location card: the place now set, and search to change it. */

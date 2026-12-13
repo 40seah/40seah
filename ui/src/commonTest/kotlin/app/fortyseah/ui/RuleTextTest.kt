@@ -1,7 +1,7 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.ui.model.RuleCards
-import app.fortyseah.ui.model.RuleKind
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.ruleTitle
 import kotlin.test.Test

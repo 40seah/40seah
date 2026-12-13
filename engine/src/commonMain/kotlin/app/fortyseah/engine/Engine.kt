@@ -30,6 +30,9 @@ object Engine {
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
 
+    /** How far back [status] looks for an onah still waiting for its bedikah. */
+    const val LOOK_BACK_DAYS: Int = 35
+
     /**
      * Periods, onahs, cycles and flags for the civil dates [from] to [to] (inclusive) at [place], where the
      * user is now. Projected onahs take their times from [place]; entries use their own.
@@ -55,7 +58,7 @@ object Engine {
                 entries,
                 settings,
                 place,
-                today.plusDays(-1),
+                today.plusDays(-LOOK_BACK_DAYS),
                 today.plusDays(LOOK_AHEAD_DAYS),
             )
         val period = timeline.periods.last { it.start <= now }
@@ -87,12 +90,11 @@ object Engine {
                 }
 
                 period.kind == PeriodKind.NIDDAH -> {
-                    val calculator = TimelineCalculator(settings, place)
                     NextEntry.Hefsek(
                         earliestDate = cycle.earliestHefsekDate,
                         earliestDeadline = cycle.earliestHefsekDeadline,
                         deadlineToday =
-                            if (today >= cycle.earliestHefsekDate) calculator.hefsekDeadline(today, place) else null,
+                            if (today >= cycle.earliestHefsekDate) hefsekDeadline(settings, place, today) else null,
                     )
                 }
 
@@ -101,7 +103,6 @@ object Engine {
                 }
             }
         return Status(
-            at = now,
             kind = period.kind,
             period = period,
             cycle = cycle,
@@ -111,6 +112,11 @@ object Engine {
             nextOnah = timeline.onahs.firstOrNull { it.start > now },
             next = next,
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
+            bedikahNeeded =
+                timeline.onahs
+                    .lastOrNull { it.bedikahRequired && it.end <= now && it.bedikahAt == null }
+                    ?.takeIf { period.kind == PeriodKind.PERMITTED && it.start >= period.start },
+            kavuaSuggestions = timeline.kavuaSuggestions,
         )
     }
 

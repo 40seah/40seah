@@ -19,6 +19,10 @@ import app.fortyseah.engine.place.PlaceMatch
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.Kavua
+import app.fortyseah.engine.rules.KavuaChoice
+import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
@@ -185,6 +189,7 @@ enum class CardKind {
     PAST_PERIODS,
     CALENDAR,
     AUTO_SAVE,
+    KAVUA,
 
     NOTIFICATIONS,
     SHABBOS,
@@ -202,6 +207,12 @@ enum class CardKind {
 data class Card(
     val kind: CardKind,
     val rule: String? = null,
+)
+
+/** The Veses kavua card's content. */
+data class KavuaState(
+    val suggestions: List<KavuaPattern> = emptyList(),
+    val kavuahs: List<Kavua> = emptyList(),
 )
 
 /** The first-run steps, in order. */
@@ -243,6 +254,9 @@ data class EntryDraft(
     val timeChosen: Boolean = true,
     /** The id of the saved entry being changed; null for a new entry. */
     val editing: String? = null,
+    /** For a saved sighting: whether it counts for vestos and toward a veses kavua (off only on the rav's word). */
+    val countsForVestos: Boolean = true,
+    val countsForKavua: Boolean = true,
 ) {
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
@@ -379,7 +393,10 @@ class AppModel(
     }
 
     private fun steps(): List<SetupStep> =
-        SetupStep.entries.filter { it != SetupStep.LANGUAGE || platform.canChooseLanguage }
+        SetupStep.entries.filter {
+            it != SetupStep.LANGUAGE ||
+                platform.canChooseLanguage
+        }
 
     private fun firstStep(): SetupStep = steps().first()
 
@@ -448,6 +465,24 @@ class AppModel(
     }
 
     private fun storedAutoSaveSeconds(): Int? = store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
+
+    /** Patterns waiting for a decision, and the veses kavua in effect or uprooted, for the Veses kavua card. */
+    fun kavuahs(now: Instant = clock.now()): KavuaState {
+        val place = place() ?: return KavuaState()
+        val today = now.toLocalDateTime(place.timeZone).date
+        val timeline = Engine.computeTimeline(store.entries.forEngine(), halachic(), place, today, today)
+        return KavuaState(timeline.kavuaSuggestions, timeline.kavuahs)
+    }
+
+    /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
+    fun decideKavua(
+        pattern: KavuaPattern,
+        choice: KavuaChoice?,
+        cancelsOnahBeinonis: Boolean? = null,
+    ) {
+        store.settings.decideKavua(pattern.key, choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) })
+        revision++
+    }
 
     /** The auto-save countdown in whole seconds, 0 for off. */
     fun autoSaveSeconds(): Int = storedAutoSaveSeconds() ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
@@ -964,6 +999,7 @@ class AppModel(
         val place = d.place ?: return
         if (d.editing != null) {
             store.entries.edit(d.editing, type = d.type, at = d.at, place = place)
+            store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
             draft = null
             justSaved = null
             revision++
@@ -986,7 +1022,16 @@ class AppModel(
     /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
     fun openEntry(id: String) {
         val e = store.entries.get(id)?.takeUnless { it.deleted } ?: return
-        draft = EntryDraft(e.type, e.at, e.place, AutoSave(null), editing = e.id)
+        draft =
+            EntryDraft(
+                e.type,
+                e.at,
+                e.place,
+                AutoSave(null),
+                editing = e.id,
+                countsForVestos = e.countsForVestos,
+                countsForKavua = e.countsForKavua,
+            )
     }
 
     /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */

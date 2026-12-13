@@ -4,7 +4,6 @@ import app.fortyseah.engine.place.Place
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
@@ -46,10 +45,10 @@ class KosherJavaOracleTest {
         ORACLE_CITIES.forEachIndexed { index, place ->
             if (!full && place.label !in daily) return@forEachIndexed
             // Every 17th day over 80 years, offset per city so the cities cover different days of the year.
-            var date = LocalDate(1990, 1, 1).plus(DatePeriod(days = index))
+            var date = LocalDate(1990, 1, 1).plusDays(index)
             while (date < LocalDate(2070, 1, 1)) {
                 compared += compareDay(place, date, failures)
-                date = date.plus(DatePeriod(days = 17))
+                date = date.plusDays(17)
             }
         }
         // Every day of one year in a few places, to cover each DST change and solstice exactly.
@@ -57,7 +56,7 @@ class KosherJavaOracleTest {
             var date = LocalDate(2026, 1, 1)
             while (date < LocalDate(2027, 1, 1)) {
                 compared += compareDay(place, date, failures)
-                date = date.plus(DatePeriod(days = 1))
+                date = date.plusDays(1)
             }
         }
         assertTrue(compared > (if (full) 750_000 else 50_000), "compared only $compared times")
@@ -89,7 +88,7 @@ class KosherJavaOracleTest {
                 if (ours.yomTov != theirYomTov) failures += "$where: ${ours.yomTov} vs $theirYomTov"
                 if (ours.isTishaBav != theirs.isTishaBav) failures += "$date: Tisha B'Av ${ours.isTishaBav}"
             }
-            date = date.plus(DatePeriod(days = 1))
+            date = date.plusDays(1)
         }
         if (failures.isNotEmpty()) {
             fail(

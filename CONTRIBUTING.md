@@ -86,7 +86,9 @@ Helpers to reach for first:
 | The stored halachic rule values | `SettingsRepository.halachic`, `storedRules` | `data/.../SettingsRepository.kt` |
 | Code for both the desktop JVM and Android (javax, java.*) | the `javaMain` source set | `data/src/javaMain` |
 | Reading a stream with a size limit (Android) | `readAtMost` | `location/src/androidMain/.../Streams.kt` |
-| Engine tests: places and histories | `TestPlaces`, `History` | `engine/src/commonTest` |
+| A new halachic rule: its stored key, Custom card, editor and order | one field with its default in the rules class, plus one line in `SettingsCodec.rules`; then `rule_<key>` and `option_<value>` strings in all three languages | `engine/.../rules/SettingsCodec.kt` |
+| A rule's title and option labels on screen | `ruleTitle`, `optionLabel`, `ruleValueText` | `ui/.../settings/RuleText.kt` |
+| Engine tests: places and histories | `TestPlaces`, `History` (`sighting`, `sightings`, `hefsek`, `mikvah`, `cycle`, `decide`), `customVestos`, `customSeparation`, `customTime`, `monthsLater`, `hebrewDay`, `Reason.code()` | `engine/src/commonTest`, `.../rules/History.kt` |
 | Storage tests: an empty database and a clock moved by hand | `freshStore`, `TestClock` | `data/src/commonTest/.../Fixtures.kt` |
 | Screen tests: a place, a clock moved by hand, an in-memory database, drawing off screen | `brooklyn`, `TestClock`, `testStore`, `ScreenshotTests` | `ui/src/commonTest/.../TestSupport.kt`, `ui/src/jvmTest/.../TestSupport.jvm.kt` |
 | Speed tests | `fastestCpuTime`, `scaledBudget` | `engine/src/jvmTest/.../CpuTime.kt` |

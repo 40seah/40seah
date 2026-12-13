@@ -2,9 +2,13 @@ package app.fortyseah.data
 
 import app.fortyseah.data.db.Settings
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.KavuaChoice
+import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.SettingsCodec
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -71,8 +75,11 @@ class SettingsRepository internal constructor(
         }
     }
 
-    /** The halachic settings the engine uses: the stored preset and, for Custom, every stored rule value. */
-    fun halachic(): HalachicSettings = SettingsCodec.decode(storedRules())
+    /**
+     * The halachic settings the engine uses: the stored preset and, for Custom, every stored rule value, with the
+     * user's kavua decisions.
+     */
+    fun halachic(): HalachicSettings = SettingsCodec.decode(storedRules()).copy(kavuaDecisions = kavuaDecisions())
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */
     fun storedRules(): Map<String, String> =
@@ -85,6 +92,36 @@ class SettingsRepository internal constructor(
                 put(key, JsonPrimitive(value), SettingScope.SHARED)
             }
         }
+    }
+
+    /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */
+    fun kavuaDecisions(): List<KavuaDecision> =
+        queries
+            .everything()
+            .executeAsList()
+            .filter { it.deleted == 0L && it.key.startsWith(KAVUA_PREFIX) }
+            .mapNotNull { row ->
+                val value = recordJson.parseToJsonElement(row.value_) as? JsonObject ?: return@mapNotNull null
+                val choice = value[CHOICE]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                KavuaDecision(
+                    row.key.removePrefix(KAVUA_PREFIX),
+                    KavuaChoice.entries.firstOrNull { it.name.lowercase() == choice } ?: return@mapNotNull null,
+                    value[CANCELS_ONAH_BEINONIS]?.jsonPrimitive?.booleanOrNull,
+                )
+            }
+
+    /** Saves the user's answer to a pattern; null clears it, so the pattern is offered again. */
+    fun decideKavua(
+        key: String,
+        decision: KavuaDecision?,
+    ) {
+        if (decision == null) return remove(KAVUA_PREFIX + key)
+        val value =
+            buildMap {
+                put(CHOICE, JsonPrimitive(decision.choice.name.lowercase()))
+                decision.cancelsOnahBeinonis?.let { put(CANCELS_ONAH_BEINONIS, JsonPrimitive(it)) }
+            }
+        put(KAVUA_PREFIX + key, JsonObject(value), SettingScope.SHARED)
     }
 
     private fun save(record: SettingRecord) {
@@ -138,8 +175,15 @@ class SettingsRepository internal constructor(
             }
 
     companion object {
-        /** Halachic rule keys are shared; every other key stays on the phone unless saved with another scope. */
-        fun scopeOf(key: String): SettingScope =
-            if (key in SettingsCodec.names) SettingScope.SHARED else SettingScope.DEVICE
+        /** Each kavua decision is stored under this prefix and the pattern's key. */
+        const val KAVUA_PREFIX = "kavua."
+        private const val CHOICE = "choice"
+        private const val CANCELS_ONAH_BEINONIS = "cancels-onah-beinonis"
+
+        /** Halachic rule keys and kavua decisions are shared; every other key stays on the phone. */
+        fun scopeOf(key: String): SettingScope {
+            val shared = key in SettingsCodec.names || key.startsWith(KAVUA_PREFIX)
+            return if (shared) SettingScope.SHARED else SettingScope.DEVICE
+        }
     }
 }

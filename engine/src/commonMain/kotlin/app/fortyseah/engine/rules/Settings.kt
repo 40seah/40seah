@@ -14,6 +14,11 @@ data class HalachicSettings(
     val time: TimeRules = TimeRules(),
     val separation: SeparationRules = SeparationRules(),
     val vestos: VestosRules = VestosRules(),
+    /**
+     * The user's answers to suggested kavua patterns. They are hers, not the preset's: stored beside the rules
+     * (not by [SettingsCodec]) and kept whatever the preset, so the engine gets every input in one value.
+     */
+    val kavuaDecisions: List<KavuaDecision> = emptyList(),
 ) {
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
@@ -63,6 +68,15 @@ enum class HefsekDeadline {
     SUNSET_OR_CANDLE_LIGHTING,
 }
 
+/** What happens when mikvah night falls on Yom Kippur or Tisha B'Av. */
+enum class MikvahNightOnFast {
+    /** Flagged as a question for a rav; the date is not changed. */
+    FLAG,
+
+    /** Moved to the next night, with a note on the day. */
+    NEXT_NIGHT,
+}
+
 /** Rules for the niddah days, the hefsek, the seven days and the mikvah. */
 data class SeparationRules(
     /**
@@ -83,24 +97,122 @@ data class SeparationRules(
     val missingEntriesAfterDays: Int = 14,
     /** A shailah answered "niddah" starts vestos of its own, like a sighting. */
     val shailahNiddahSetsVestos: Boolean = false,
+    val mikvahNightOnFast: MikvahNightOnFast = MikvahNightOnFast.FLAG,
 ) {
     init {
-        require(minimumDaysBeforeHefsek in 1..12) { "Minimum days before the hefsek must be 1 to 12" }
-        require(minimumDaysAfterRestart in 1..12) { "Minimum days after a restart must be 1 to 12" }
-        require(bedikosPerDay in 0..4) { "Bedikos a day must be 0 to 4" }
+        require(minimumDaysBeforeHefsek in MINIMUM_DAYS) { "Minimum days before the hefsek must be 1 to 12" }
+        require(minimumDaysAfterRestart in MINIMUM_DAYS) { "Minimum days after a restart must be 1 to 12" }
+        require(bedikosPerDay in BEDIKOS_PER_DAY) { "Bedikos a day must be 0 to 4" }
+        require(missingEntriesAfterDays in MISSING_ENTRIES_DAYS) { "Missing-entries days must be 0 to 60" }
         require(missingEntriesAfterDays == 0 || missingEntriesAfterDays >= minimumDaysBeforeHefsek + 7) {
             "Missing-entries days must be 0 or at least the minimum days plus seven"
         }
     }
+
+    /** The allowed values, checked here and offered by the settings cards. */
+    companion object {
+        val MINIMUM_DAYS = 1..12
+        val BEDIKOS_PER_DAY = 0..4
+        val MISSING_ENTRIES_DAYS = 0..60
+    }
 }
 
-/** How much of the onah beinonis day is kept. */
+/** How much of a veses day is kept: used for onah beinonis (day 30, day 31) and yom hachodesh. */
 enum class OnahBeinonisSpan {
-    /** The onah of the sighting (night or day) on day 30. */
+    /** The onah of the sighting (night or day) on that day. */
     ONAH,
 
-    /** Both onahs of day 30, a full 24 hours. */
+    /** Both onahs of that day, a full 24 hours from sunset to sunset. */
     FULL_DAY,
+}
+
+/** When a woman whose cycles are always long stops keeping onah beinonis. */
+enum class LongCycles {
+    /** She always keeps it (the plain reading of the Shach). */
+    NEVER,
+
+    /**
+     * After three periods in a row that began after day 31 she is exempt, until three in a row begin on day 31
+     * or earlier (Yoatzot Halacha).
+     */
+    AFTER_THREE_LONG,
+
+    /**
+     * When her last three periods all began two or more days away from day 30, on the same side (Darchei Tahara
+     * 7:19, after Taharas Yisrael). One day away is not enough.
+     */
+    TWO_DAYS_AWAY,
+}
+
+/** How a haflagah interval is counted. */
+enum class HaflagahCount {
+    /** Days from the day one period began to the day the next began, both counted (general practice). */
+    DAYS_ONSET_TO_ONSET,
+
+    /**
+     * Onahs from the night after the hefsek through the onah the next period began, both counted, and the same
+     * number again from the night after the new hefsek (Chabad, after Shulchan Aruch Harav). Needs the hefsek.
+     */
+    ONAHS_HEFSEK_TO_ONSET,
+}
+
+/** Yom hachodesh whose date fell while she was already niddah from a later period, before its hefsek. */
+enum class HachodeshDuringFlow {
+    /** Uprooted: only the newest date is kept. */
+    NOT_CARRIED,
+
+    /** Never tested, so it is kept once more on the same date the next month. */
+    CARRIED,
+}
+
+/** Which vestos get an or zarua onah before them. */
+enum class OrZaruaFor {
+    EVERY_VESES,
+
+    /** Only a veses kavua. */
+    KAVUA_ONLY,
+}
+
+/** Whether a veses kavua is set by itself or only when the user accepts it. */
+enum class KavuaActivation {
+    /**
+     * A fixed interval or a fixed day of the month is set by itself when the pattern repeats; every other kind is
+     * offered as a suggestion.
+     */
+    AUTOMATIC_SIMPLE,
+
+    /** Every pattern, the simple ones too, is only a suggestion until the user accepts it with her rav. */
+    CONFIRM_ALL,
+}
+
+/** What a bedikah on the day of a veses does. */
+enum class BedikahOnOnah {
+    /** A reminder only; it never changes the status. */
+    REMINDER_ONLY,
+
+    /**
+     * Required after onah beinonis and a veses kavua: until one is recorded, the status says to ask (SA 184:9 with
+     * the Rema).
+     */
+    REQUIRED,
+}
+
+/** When vestos stop for a pregnancy. */
+enum class PregnancyStops {
+    /** From the pregnancy entry. */
+    WHEN_ENTERED,
+
+    /** From three months (90 days after the last mikvah), or the entry if later. */
+    AT_THREE_MONTHS,
+}
+
+/** Vestos after a birth. */
+enum class AfterBirth {
+    /** They resume with the first period after the birth. */
+    RESUME_WITH_FIRST_PERIOD,
+
+    /** Nursing: none for 24 months after the birth, then from the first period after that. */
+    EXEMPT_24_MONTHS,
 }
 
 /** Which haflagah intervals stay in effect for a veses that is not fixed. */
@@ -122,6 +234,12 @@ enum class MissingMonthDay {
 
     /** The 1st of the following month (the day after the 29th), which is Rosh Chodesh. */
     FIRST_OF_FOLLOWING_MONTH,
+
+    /** The 29th, the last day of that month. */
+    LAST_OF_MONTH,
+
+    /** Both the 29th and the 1st. */
+    BOTH,
 }
 
 /** How a sighting between sunset and nightfall is counted for vestos. */
@@ -141,36 +259,80 @@ enum class OnahRestriction {
 
 /** Rules for vestos: the onahs on which a period is expected. */
 data class VestosRules(
-    /** Onah beinonis on day 30, counting the day of the sighting as day 1. */
+    /** Onah beinonis, counting the day of the sighting as day 1. Off turns off every day below. */
     val onahBeinonis: Boolean = true,
-    /** Also day 31, as a stringency. */
+    /** Day 30 (the plain Shulchan Aruch). */
+    val onahBeinonisDay30: Boolean = true,
+    /** Also day 31 (the Chavas Daas), as a stringency. */
     val onahBeinonisDay31: Boolean = true,
+    /** The same Hebrew date next month (the Shach), whether that is day 30 or 31. */
+    val onahBeinonisOnDate: Boolean = false,
+    /** How much of day 30 (and of the date of the month) is kept. */
     val onahBeinonisSpan: OnahBeinonisSpan = OnahBeinonisSpan.ONAH,
+    /** How much of day 31 is kept. */
+    val onahBeinonisDay31Span: OnahBeinonisSpan = OnahBeinonisSpan.ONAH,
+    val onahBeinonisLongCycles: LongCycles = LongCycles.NEVER,
     val haflagah: Boolean = true,
+    val haflagahCount: HaflagahCount = HaflagahCount.DAYS_ONSET_TO_ONSET,
     val haflagahKept: HaflagahKept = HaflagahKept.UNTIL_PASSED,
     val yomHachodesh: Boolean = true,
+    val yomHachodeshSpan: OnahBeinonisSpan = OnahBeinonisSpan.ONAH,
     val yomHachodeshMissingDay: MissingMonthDay = MissingMonthDay.FIRST_OF_FOLLOWING_MONTH,
+    val yomHachodeshDuringFlow: HachodeshDuringFlow = HachodeshDuringFlow.NOT_CARRIED,
     /** The onah before each veses is kept too. */
     val orZarua: Boolean = true,
+    val orZaruaFor: OrZaruaFor = OrZaruaFor.EVERY_VESES,
+    /** Whether onah beinonis on day 30 (and the date of the month) gets an or zarua. */
+    val orZaruaBeforeBeinonis: Boolean = true,
     /** Whether day 31, itself a stringency, gets an or zarua as well. */
     val orZaruaOnDay31: Boolean = false,
-    /** Veses kavua from simple patterns: the same interval, or the same day of the Hebrew month. */
+    /** An or zarua onah that falls on mikvah night gives way, with a bedikah first, and is not flagged. */
+    val orZaruaWaivedOnMikvahNight: Boolean = false,
+    /** Veses kavua: fixed patterns. Off turns off every kind, suggestions too. */
     val vesesKavua: Boolean = true,
+    val kavuaActivation: KavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE,
+    /** Offer patterns that look like a veses kavua for the user to accept or ignore. */
+    val suggestKavua: Boolean = true,
     /** Matching times that fix a veses: three intervals in a row, or three months in a row. */
     val kavuaMatches: Int = 3,
     /** Times a fixed veses passes with no sighting before it is uprooted. */
     val kavuaUprootMisses: Int = 3,
     /** A fixed veses must also fall in the same onah (night or day) each time. */
     val kavuaSameOnah: Boolean = true,
-    /** Keep onah beinonis while a veses kavua is in effect. */
+    /**
+     * For a fixed interval, the first of the sightings (the one the first interval is counted from) must be in the
+     * same onah too. Off follows the Noda BiYehuda and Chazon Ish as cited by Luach.
+     */
+    val kavuaFirstSightingSameOnah: Boolean = false,
+    /** A stepping date (dilug yom hachodesh) carries on past the end of the month into the next. */
+    val dilugCrossesMonth: Boolean = true,
+    /**
+     * Keep onah beinonis while a veses kavua is in effect. This is the starting value of each kavua's own switch;
+     * the user can change it kavua by kavua.
+     */
     val onahBeinonisWithKavua: Boolean = false,
     val beinHashmashosSighting: BeinHashmashosSighting = BeinHashmashosSighting.BOTH_ONAHS,
     /** A sighting during the seven days (or before the mikvah) starts vestos of its own. */
     val sightingInSevenDaysSetsVestos: Boolean = true,
+    /** No veses onah within this many days after a period began, when she is niddah anyway. 0 is off. */
+    val skipDaysAfterSighting: Int = 0,
+    val bedikahOnOnah: BedikahOnOnah = BedikahOnOnah.REMINDER_ONLY,
+    val pregnancyStops: PregnancyStops = PregnancyStops.WHEN_ENTERED,
+    val afterBirth: AfterBirth = AfterBirth.RESUME_WITH_FIRST_PERIOD,
+    /** No veses kavua is set from periods within 24 months after a birth (Chabad). */
+    val noKavuaWithin24MonthsOfBirth: Boolean = false,
     val onahRestriction: OnahRestriction = OnahRestriction.RELATIONS,
 ) {
     init {
-        require(kavuaMatches in 2..5) { "Matches for a veses kavua must be 2 to 5" }
-        require(kavuaUprootMisses in 1..5) { "Misses to uproot a veses kavua must be 1 to 5" }
+        require(kavuaMatches in KAVUA_MATCHES) { "Matches for a veses kavua must be 2 to 5" }
+        require(kavuaUprootMisses in KAVUA_UPROOT_MISSES) { "Misses to uproot a veses kavua must be 1 to 5" }
+        require(skipDaysAfterSighting in SKIP_DAYS) { "Days with no onah after a sighting must be 0 to 10" }
+    }
+
+    /** The allowed values, checked here and offered by the settings cards. */
+    companion object {
+        val KAVUA_MATCHES = 2..5
+        val KAVUA_UPROOT_MISSES = 1..5
+        val SKIP_DAYS = 0..10
     }
 }

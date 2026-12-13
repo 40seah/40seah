@@ -1,6 +1,5 @@
 package app.fortyseah.engine.time
 
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
@@ -22,11 +21,11 @@ class CachedZmanimTest {
                     cached.calendarDay(date, inIsrael),
                     "$date in Israel: $inIsrael",
                 )
-                date = date.plus(DatePeriod(days = 1))
+                date = date.plusDays(1)
             }
             // Out of order, as the engine asks.
             for (offset in listOf(4000, 17, 2500, 3, 1200)) {
-                val d = LocalDate(2019, 9, 1).plus(DatePeriod(days = offset))
+                val d = LocalDate(2019, 9, 1).plusDays(offset)
                 assertEquals(library.hebrewDate(d), cached.hebrewDate(d), "$d")
             }
         }

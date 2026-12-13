@@ -114,7 +114,7 @@ class ShailahTest {
     @Test
     fun whetherANiddahAnswerSetsVestosIsASetting() {
         val h = sevenDaysWithShailah(ShailahOutcome.NIDDAH)
-        val custom = Presets.custom().let { it.copy(separation = it.separation.copy(shailahNiddahSetsVestos = true)) }
+        val custom = customSeparation { it.copy(shailahNiddahSetsVestos = true) }
         val t = h.timeline("2027-01-01", "2027-03-01", custom)
         assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "shailah-3" })
     }

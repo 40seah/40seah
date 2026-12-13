@@ -48,4 +48,11 @@ data class Entry(
     val deleted: Boolean = false,
     /** Only read for [EntryType.SHAILAH]: the rav's answer, pending until one is saved. */
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    /**
+     * False for a sighting a rav said does not count for vestos, such as one from a medical cause. It still begins
+     * a period of niddah; it only sets no veses and is left out of every pattern.
+     */
+    val countsForVestos: Boolean = true,
+    /** False for a sighting that sets its own vestos but is left out when looking for a veses kavua. */
+    val countsForKavua: Boolean = true,
 )

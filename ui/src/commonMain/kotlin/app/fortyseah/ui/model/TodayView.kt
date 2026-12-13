@@ -131,6 +131,12 @@ sealed interface StatusLine {
 
     /** Pregnancy, birth or miscarriage: predictions are paused; ask a rav. */
     data object PredictionsPaused : StatusLine
+
+    /** An onah that needs a bedikah ended with none recorded: ask before being together. */
+    data object BedikahNeeded : StatusLine
+
+    /** A pattern looks like a veses kavua and waits for her answer, in Settings. */
+    data object KavuaSuggested : StatusLine
 }
 
 /** Everything the Today screen shows below the date line. */
@@ -201,6 +207,11 @@ fun todayView(
                     lines += StatusLine.OnahTimes(onah.start, onah.end, mainReason(onah))
                 }
 
+                status.bedikahNeeded != null -> {
+                    ring = Ring.Solid(Tone.ONAH)
+                    lines += StatusLine.BedikahNeeded
+                }
+
                 status.vestosPaused || next == null -> {
                     ring = Ring.Countdown(1f)
                     lines += StatusLine.Permitted
@@ -224,6 +235,11 @@ fun todayView(
         }
     }
 
+    if (status.kind == PeriodKind.PERMITTED && status.kavuaSuggestions.isNotEmpty()) {
+        // Her answer is needed before the onahs can be right; it takes the place of the detail line.
+        while (lines.size > 1) lines.removeAt(lines.lastIndex)
+        lines += StatusLine.KavuaSuggested
+    }
     if (action == Action.SHAILAH) {
         // The pending shailah matters more than the detail line; keep the first line and show it second.
         while (lines.size > 1) lines.removeAt(lines.lastIndex)
@@ -273,7 +289,7 @@ private fun kindOf(reason: Reason): OnahReason =
 
         is Reason.YomHachodesh -> OnahReason.YOM_HACHODESH
 
-        is Reason.KavuaHaflagah, is Reason.KavuaHachodesh -> OnahReason.VESES_KAVUA
+        is Reason.KavuaHaflagah, is Reason.KavuaHachodesh, is Reason.Kavua -> OnahReason.VESES_KAVUA
 
         is Reason.OrZarua -> OnahReason.OR_ZARUA
 

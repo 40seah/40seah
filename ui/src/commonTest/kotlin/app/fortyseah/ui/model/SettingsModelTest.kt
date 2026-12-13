@@ -3,6 +3,7 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.HefsekDeadline
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim

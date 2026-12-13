@@ -69,6 +69,9 @@ import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.clock_24h
 import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time
+import app.fortyseah.ui.res.entry_counts_explain
+import app.fortyseah.ui.res.entry_counts_for_kavua
+import app.fortyseah.ui.res.entry_counts_for_vestos
 import app.fortyseah.ui.res.entry_current_location
 import app.fortyseah.ui.res.entry_day
 import app.fortyseah.ui.res.entry_delete
@@ -92,6 +95,7 @@ import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.settings.DateDialog
 import app.fortyseah.ui.settings.TimeDialog
+import app.fortyseah.ui.settings.ToggleRow
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
@@ -133,6 +137,12 @@ interface EntryActions {
 
     /** Deletes the saved entry being changed. */
     fun delete()
+
+    /** For a saved sighting: whether it counts for vestos and toward a veses kavua. Saved with the entry. */
+    fun setCounts(
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ) {}
 }
 
 /**
@@ -282,6 +292,26 @@ fun EntryScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (draft.editing != null && draft.type == EntryType.SIGHTING) {
+                    Column {
+                        ToggleRow(
+                            stringResource(Res.string.entry_counts_for_vestos),
+                            draft.countsForVestos,
+                            { actions.setCounts(it, it) },
+                        )
+                        ToggleRow(
+                            stringResource(Res.string.entry_counts_for_kavua),
+                            draft.countsForKavua,
+                            { actions.setCounts(draft.countsForVestos, it) },
+                            enabled = draft.countsForVestos,
+                        )
+                        Text(
+                            stringResource(Res.string.entry_counts_explain),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
+                            color = color(p.textMuted),
+                        )
+                    }
+                }
             }
             SubmitArea(draft, actions)
         }

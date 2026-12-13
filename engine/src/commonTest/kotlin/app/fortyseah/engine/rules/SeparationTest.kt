@@ -122,7 +122,7 @@ class SeparationTest {
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-06T15:00")
-        val four = Presets.custom().let { it.copy(separation = it.separation.copy(minimumDaysBeforeHefsek = 4)) }
+        val four = customSeparation { it.copy(minimumDaysBeforeHefsek = 4) }
         val t = h.timeline("2027-01-01", "2027-01-20", four)
         assertTrue(t.flags.isEmpty())
         assertEquals(
