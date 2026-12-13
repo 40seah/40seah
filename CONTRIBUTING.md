@@ -87,12 +87,13 @@ Helpers to reach for first:
 | Distances, corners and sizes; a pill's round ends | `Space`, `Corner`, `Sizes`, `PillShape` | `ui/.../theme/Tokens.kt` |
 | Lists: a titled card of rows, a card of rows of your own (with hairlines between), a row, a tab's page title | `Section`, `SectionTitle`, `RowsCard`, `ListRow`, `RowFrame`, `PageTitle` | `ui/.../parts/Lists.kt` |
 | Icons | `LineIcon`, `LineIconView` | `ui/.../theme/LineIcon.kt` |
+| A chip: one of a few choices (in a `selectableGroup`, such as `ChipsBlock`) or a small button, outlined or filled, with an optional colored dot | `Chip` | `ui/.../parts/Chip.kt` |
 | Setting cards: page, Back, choices (in a `ChoiceSection`) and toggles (in a `Section`), a row of chips, steppers, buttons, notes | `CardPage`, `BackButton`, `ChoiceSection`, `ChoiceRow`, `ToggleRow`, `ChipsBlock`, `Stepper`, `MainButton`, `QuietButton`, `Note` | `ui/.../settings/CardParts.kt` |
 | Picking a date or a time of day; one of a short list; a line of text | `DateDialog`, `TimeDialog`, `ChoiceDialog`, `TextDialog` | `ui/.../settings/Pickers.kt` |
 | A full-screen sheet (entry, shailah card, lists): header with close button, scrolling body, pinned footer | `SheetPage`, `SheetHeader` | `ui/.../entry/Sheet.kt` |
 | An auto-save countdown: its ticks, its hint and the save button it fills | `CountdownTicker`, `CountdownArea`, `countdownHint` | `ui/.../entry/Countdown.kt` |
 | What a shailah's answer would change, as lines of text (runs the engine only for Niddah) | `answerEffect` | `ui/.../entry/ShailahScreen.kt` |
-| A slate pill for a shailah (Today's count, the day card's line, the kind chips) | `ShailahPill` | `ui/.../entry/ShailahScreen.kt` |
+| A slate `Chip` for a shailah (Today's count, the day card's line, the kind chips) | `ShailahPill` | `ui/.../entry/ShailahScreen.kt` |
 | "‹" and "›" beside a date | `ArrowButton` | `ui/.../settings/CardParts.kt` |
 | A sideways swipe to the next or previous day or item | `Modifier.swipeToMove` | `ui/.../theme/Gestures.kt` |
 | Screen tests: an entry screen that does nothing | `NoEntryActions` | `ui/src/jvmTest/.../TestSupport.jvm.kt` |

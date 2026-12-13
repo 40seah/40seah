@@ -62,6 +62,7 @@ import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
@@ -389,41 +390,24 @@ fun EntryScreen(
     }
 }
 
+/** An entry type's chip, with its color's dot; More… ([type] null) is a quiet gray button. */
 @Composable
 private fun TypeChip(
     label: String,
-    /** Null for More…, in the quiet gray. */
     type: EntryType?,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val tint = type?.let { p.fill(it) } ?: p.textMuted
-    val fill = if (selected) color(tint) else color(p.surface)
-    // Text on a selected chip is the fill's own, so dark brown on amber, which white would not pass.
-    val ink = if (selected && type != null) color(p.onFill(type)) else color(p.text)
-    Surface(
-        color = fill,
-        contentColor = ink,
-        shape = PillShape,
-        border = BorderStroke(Sizes.Outline, if (selected) color(tint) else color(p.border)),
-        modifier =
-            Modifier
-                .heightIn(min = Sizes.Touch)
-                .clip(PillShape)
-                // More… opens more types rather than being one of them.
-                .clickable(role = if (type == null) Role.Button else Role.RadioButton, onClick = onClick)
-                .then(if (type == null) Modifier else Modifier.semantics { this.selected = selected }),
-    ) {
-        Row(
-            Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Large),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.Small),
-        ) {
-            Box(Modifier.size(Sizes.Dot).clip(CircleShape).background(if (selected) ink else color(tint)))
-            Text(label, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+    Chip(
+        label,
+        onClick,
+        selected = selected.takeIf { type != null },
+        tint = color(type?.let { p.fill(it) } ?: p.textMuted),
+        // Text on a selected chip is the fill's own, so dark brown on amber, which white would not pass.
+        onTint = color(type?.let { p.onFill(it) } ?: p.background),
+        dot = true,
+    )
 }
 
 /** A row of the entry's card: what it is, and the value chosen, which opens its picker. */

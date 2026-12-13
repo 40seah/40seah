@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
@@ -27,6 +26,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
@@ -113,13 +113,9 @@ fun PastPeriodsCard(
                         ChipsBlock(null) {
                             val onahs = listOf(Onah.DAY to Res.string.past_day, Onah.NIGHT to Res.string.past_night)
                             onahs.forEach { (onah, name) ->
-                                FilterChip(
-                                    selected = period.onah == onah,
-                                    onClick = {
-                                        periods = periods.map { if (it == period) it.copy(onah = onah) else it }
-                                    },
-                                    label = { Text(stringResource(name)) },
-                                )
+                                Chip(stringResource(name), selected = period.onah == onah, onClick = {
+                                    periods = periods.map { if (it == period) it.copy(onah = onah) else it }
+                                })
                             }
                         }
                     }

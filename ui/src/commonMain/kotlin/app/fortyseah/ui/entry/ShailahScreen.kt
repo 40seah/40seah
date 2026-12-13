@@ -49,6 +49,7 @@ import app.fortyseah.ui.AnswerDraft
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.res.Res
@@ -257,24 +258,17 @@ fun ShailahPill(
     selected: Boolean? = null,
 ) {
     val p = LocalPalette.current
-    Surface(
-        color = color(if (filled) p.shailah else p.surface),
-        contentColor = color(if (filled) p.onShailah else p.shailah),
-        shape = PillShape,
-        border = if (filled) null else BorderStroke(Sizes.Outline, color(p.shailah)),
-        modifier =
-            modifier
-                .heightIn(min = Sizes.Touch)
-                .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier),
-        onClick = onClick,
-    ) {
-        Box(
-            Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Medium),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text, style = MaterialTheme.typography.labelMedium)
-        }
-    }
+    Chip(
+        text,
+        onClick,
+        modifier,
+        selected = selected,
+        filled = filled,
+        tint = color(p.shailah),
+        onTint = color(p.onShailah),
+        ink = color(p.shailah),
+        outline = color(p.shailah),
+    )
 }
 
 /**

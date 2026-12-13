@@ -215,7 +215,11 @@ fun ChipsBlock(
         if (title != null) {
             Text(title, style = MaterialTheme.typography.bodySmall, color = color(LocalPalette.current.textMuted))
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.Small)) { chips() }
+        FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(Space.Small),
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
+        ) { chips() }
     }
 }
 

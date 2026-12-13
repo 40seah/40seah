@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
@@ -156,7 +156,7 @@ private fun LeadChoices(
     onPick: (Duration) -> Unit,
 ) = ChipsBlock(title) {
     NotificationPrefs.LEAD_CHOICES.forEach { lead ->
-        FilterChip(selected = lead == current, onClick = { onPick(lead) }, label = { Text(leadText(lead)) })
+        Chip(leadText(lead), { onPick(lead) }, selected = lead == current)
     }
 }
 
@@ -179,7 +179,7 @@ private fun TimeChip(
     onPick: (LocalTime) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    FilterChip(selected = false, onClick = { open = true }, label = { Text(timeText(time)) })
+    Chip(timeText(time), { open = true })
     if (open) {
         TimeDialog(time) { picked ->
             if (picked != null) onPick(picked)
