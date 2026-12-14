@@ -81,14 +81,7 @@ enum class Caution(
         fun of(flags: List<Flag>): Caution? {
             val kinds = flags.map { it.kind }
             return entries.firstOrNull { c ->
-                if (c.together) {
-                    kinds.containsAll(c.flags.asList())
-                } else {
-                    c.flags.any {
-                        it in
-                            kinds
-                    }
-                }
+                if (c.together) c.flags.all(kinds::contains) else c.flags.any(kinds::contains)
             }
         }
     }

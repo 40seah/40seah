@@ -21,11 +21,11 @@ sealed interface WhyLine {
         val from: LocalDate?,
     ) : WhyLine
 
-    /** Haflagah: the same [days] (onahs when [inOnahs]) as the last interval, counted from the sighting on [from]. */
+    /** Haflagah: the same [interval] (onahs when [inOnahs]) as the last one, counted from the sighting on [from]. */
     data class Haflagah(
-        val days: Int,
+        val interval: Int,
         val from: LocalDate?,
-        val inOnahs: Boolean = false,
+        val inOnahs: Boolean,
     ) : WhyLine
 
     /** Yom hachodesh: the Hebrew date of the sighting on [from], a month later, or two when [carried]. */
@@ -40,11 +40,11 @@ sealed interface WhyLine {
         val pattern: KavuaPattern,
     ) : WhyLine
 
-    /** A fixed interval of [days] (onahs when [inOnahs]), set by [times] sightings. */
+    /** A fixed [interval] in days (onahs when [inOnahs]), set by [times] sightings. */
     data class KavuaInterval(
-        val days: Int,
+        val interval: Int,
         val times: Int,
-        val inOnahs: Boolean = false,
+        val inOnahs: Boolean,
     ) : WhyLine
 
     /** A fixed day [dayOfMonth] of the Hebrew month, set by [times] sightings. */
@@ -53,7 +53,7 @@ sealed interface WhyLine {
         val times: Int,
     ) : WhyLine
 
-    /** Or zarua: the onah before the veses that [of] explains. */
+    /** Or Zarua: the onah before the veses that [of] explains. */
     data class OrZarua(
         val of: WhyLine,
     ) : WhyLine
@@ -93,7 +93,7 @@ private fun whyLine(
         }
 
         is Reason.Haflagah -> {
-            WhyLine.Haflagah(reason.intervalDays, entryDate(reason.sightingId), reason.inOnahs)
+            WhyLine.Haflagah(reason.interval, entryDate(reason.sightingId), reason.inOnahs)
         }
 
         is Reason.YomHachodesh -> {
@@ -105,7 +105,7 @@ private fun whyLine(
         }
 
         is Reason.KavuaHaflagah -> {
-            WhyLine.KavuaInterval(reason.intervalDays, reason.sightingIds.size, reason.inOnahs)
+            WhyLine.KavuaInterval(reason.interval, reason.sightingIds.size, reason.inOnahs)
         }
 
         is Reason.KavuaHachodesh -> {

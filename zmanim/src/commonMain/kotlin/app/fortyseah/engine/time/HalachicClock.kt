@@ -83,8 +83,8 @@ class HalachicClock(
                 date.atTime(time).toInstant(tz)
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
-        // Where the sun never gets there, 72 minutes before sunrise; flagged on its own, as only some onahs use it.
-        val dawn = z.dawn ?: (sunrise - FALLBACK_NIGHTFALL_MINUTES.minutes)
+        // Where the sun never gets there; flagged on its own, as only some onahs use it.
+        val dawn = z.dawn ?: (sunrise - FALLBACK_DAWN_MINUTES.minutes)
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
 
         fun afterSunset(
@@ -256,6 +256,7 @@ class HalachicClock(
         val FALLBACK_SUNRISE = LocalTime(6, 0)
         val FALLBACK_SUNSET = LocalTime(18, 0)
         const val FALLBACK_NIGHTFALL_MINUTES = 72
+        const val FALLBACK_DAWN_MINUTES = 72
     }
 }
 

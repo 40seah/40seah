@@ -319,7 +319,7 @@ private fun whyText(line: WhyLine): String =
         is WhyLine.Haflagah -> {
             stringResource(
                 if (line.inOnahs) Res.string.why_haflagah_onahs else Res.string.why_haflagah,
-                line.days.toString(),
+                line.interval.toString(),
                 date(line.from),
             )
         }
@@ -342,7 +342,7 @@ private fun whyText(line: WhyLine): String =
         is WhyLine.KavuaInterval -> {
             stringResource(
                 if (line.inOnahs) Res.string.why_kavua_interval_onahs else Res.string.why_kavua_interval,
-                line.days.toString(),
+                line.interval.toString(),
                 line.times.toString(),
             )
         }

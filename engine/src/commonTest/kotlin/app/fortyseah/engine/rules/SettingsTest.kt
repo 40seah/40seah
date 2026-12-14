@@ -64,7 +64,7 @@ class SettingsTest {
                 "vestos.beinonis-bedikah-days" to "days-30-and-31",
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
                 "vestos.or-zarua-vestos" to "every-vest",
-                "vestos.day-29" to "never",
+                "vestos.or-zarua-before-beinonis" to "never",
                 "vestos.or-zarua-carried-over" to "kept",
                 "vestos.or-zarua-on-mikvah-night" to "ask-rav",
                 "vestos.haflagah-counted" to "days-onset-to-onset",

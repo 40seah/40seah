@@ -168,7 +168,7 @@ fun Reason.code(): String =
         }
 
         is Reason.Haflagah -> {
-            "haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+            "haflagah$interval" + if (inOnahs) "-onahs" else ""
         }
 
         is Reason.YomHachodesh -> {
@@ -180,7 +180,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+            "kavua-haflagah$interval" + if (inOnahs) "-onahs" else ""
         }
 
         is Reason.Kavua -> {
@@ -210,7 +210,7 @@ fun Reason.code(): String =
 
 fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }
 
-/** The onahs kept for a vest of their own, leaving out those kept only as an or zarua. */
+/** The onahs kept for a vest of their own, leaving out those kept only as an Or Zarua onah. */
 fun Timeline.vestSlots(): List<String> =
     onahs.filter { onah -> onah.reasons.any { it !is Reason.OrZarua } }.map { it.slot.toString() }
 

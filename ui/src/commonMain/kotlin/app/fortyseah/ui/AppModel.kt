@@ -602,8 +602,10 @@ class AppModel(
         selectTab(Tab.Today)
     }
 
+    /** Opens [card] on top; one already open, such as a rule from its own source, is gone back to instead. */
     fun open(card: Card) {
-        cards = cards + card
+        val open = cards.indexOf(card)
+        cards = if (open >= 0) cards.take(open + 1) else cards + card
     }
 
     fun closeCard() {

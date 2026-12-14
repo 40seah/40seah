@@ -200,14 +200,10 @@ enum class VestSpan {
     SIGHTING_ONAH,
 }
 
-/** Whether onah beinonis has an Or Zarua onah before it. */
+/** Whether the onah before onah beinonis is kept too: the day of day 29 when the night of day 30 is kept. */
 enum class OrZaruaBeforeBeinonis {
     NEVER,
-
-    /** The onah before the sighting's onah on that day: the day of day 29 after a night onset. */
     AFTER_NIGHT_ONSET,
-
-    /** The onah before the day kept: the day of day 29 after any onset. */
     ALWAYS,
 }
 
@@ -236,10 +232,9 @@ enum class BeinonisBedikah {
     EACH_ONAH,
 }
 
-/** For which vestos the onah before is kept too. */
+/** For which vestos, other than onah beinonis ([OrZaruaBeforeBeinonis]), the onah before is kept too. */
 enum class OrZaruaFor {
     EVERY_VEST,
-    KAVUA_AND_BEINONIS,
     KAVUA_ONLY,
     NONE,
 }

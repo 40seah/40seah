@@ -97,20 +97,30 @@ sealed interface Reason {
     /** Before any entry. */
     data object NoEntries : Reason
 
-    /** Onah beinonis: [day] counts from the sighting's day as day 1 (30 or 31, or the date next month). */
+    /** Onah beinonis: [day] counts from the sighting's day as day 1; [byDate] when kept as the date next month. */
     data class OnahBeinonis(
         val sightingId: String,
         val from: OnahSlot,
         val day: Int,
-    ) : Reason
+        val byDate: Boolean,
+    ) : Reason {
+        /** Day 31 by count, which needs less than day 30 or the date (Bneh Beisecha 18:6). */
+        val isDay31: Boolean get() = !byDate && day == DAY_31
 
-    /** Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. */
+        companion object {
+            /** Days 30 and 31, counting the day of the sighting (Bneh Beisecha 8:13). */
+            const val DAY_30 = 30
+            const val DAY_31 = 31
+        }
+    }
+
+    /** Haflagah: the same [interval] as between two earlier periods, counted from the latest sighting. */
     data class Haflagah(
         val sightingId: String,
         val from: OnahSlot,
-        val intervalDays: Int,
-        /** The interval is in onahs from the hefsek, not days ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]). */
-        val inOnahs: Boolean = false,
+        /** In days, or in onahs from the hefsek when [inOnahs] ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]). */
+        val interval: Int,
+        val inOnahs: Boolean,
     ) : Reason
 
     /** Yom hachodesh: the same Hebrew date as a sighting, one month later. */
@@ -125,10 +135,10 @@ sealed interface Reason {
 
     /** A fixed interval, set by [sightingIds] (the periods that matched). */
     data class KavuaHaflagah(
-        val intervalDays: Int,
+        val interval: Int,
         val from: OnahSlot,
         val sightingIds: List<String>,
-        val inOnahs: Boolean = false,
+        val inOnahs: Boolean,
     ) : Reason
 
     /** A fixed day of the Hebrew month, set by [sightingIds]. */

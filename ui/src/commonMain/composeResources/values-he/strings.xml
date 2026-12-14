@@ -129,7 +129,7 @@
     <string name="why_yom_hachodesh">יום החודש: התאריך העברי של הראייה ב־%1$s</string>
     <string name="why_yom_hachodesh_moved">יום החודש: הראייה ב־%1$s הייתה ביום ל׳, שאין בחודש הזה</string>
     <string name="why_kavua_interval">וסת קבוע: כל %1$s ימים, נקבע ב־%2$s ראיות</string>
-    <string name="why_haflagah_onahs">הפלגה: %1$s עונות מההפסק שלפני הראייה ב־%2$s</string>
+    <string name="why_haflagah_onahs">הפלגה: %1$s עונות מההפסק שאחרי הראייה ב־%2$s</string>
     <string name="why_kavua_interval_onahs">וסת קבוע: כל %1$s עונות, נקבע ב־%2$s ראיות</string>
     <string name="onah_help">מה אסור בעונה</string>
     <string name="why_kavua_date">וסת קבוע: יום %1$s בחודש העברי, נקבע ב־%2$s ראיות</string>
@@ -167,7 +167,6 @@
     <string name="custom_reset_text">כל כלל כאן, וגם צאת הכוכבים והדלקת הנרות, יחזור לערכים של %1$s. השינויים שלך יימחקו.</string>
     <string name="custom_reset_confirm">איפוס</string>
     <string name="group_times">זמנים</string>
-    <string name="group_separation">ימי נדה ושבעת הימים</string>
     <string name="group_yom_hachodesh">יום החודש</string>
     <string name="group_kavua">וסת קבוע</string>
     <string name="group_mikvah_night">ליל הטבילה</string>
@@ -265,10 +264,9 @@
     <string name="option_each_onah">פעם אחת בכל עונה</string>
     <string name="rule_vestos_or_zarua_vestos">וסתות שחוששים לעונת אור זרוע שלפניהם</string>
     <string name="option_every_vest">כל וסת</string>
-    <string name="option_kavua_and_beinonis">וסת קבוע ועונה בינונית</string>
     <string name="option_kavua_only">וסת קבוע בלבד</string>
     <string name="option_none">אף אחד</string>
-    <string name="rule_vestos_day_29">היום שלפני יום ל׳</string>
+    <string name="rule_vestos_or_zarua_before_beinonis">העונה שלפני העונה הבינונית</string>
     <string name="option_never">אינו נוהג</string>
     <string name="option_after_night_onset">נוהג אחרי ראייה בלילה</string>
     <string name="option_always">תמיד נוהג</string>
@@ -452,10 +450,12 @@
     <string name="status_kavua_suggested">דפוס שאולי הוא וסת קבוע · ראו בהגדרות</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">כל %1$s ימים</string>
+    <string name="kavua_haflagah_onahs">כל %1$s עונות</string>
     <string name="kavua_hachodesh">יום %1$s בכל חודש עברי</string>
     <string name="kavua_weekday">אותו יום בשבוע כל %1$s שבועות</string>
     <string name="kavua_sirug">יום %1$s בכל חודש עברי שני</string>
     <string name="kavua_dilug_haflagah">הפלגות מ־%1$s ימים, משתנות ב־%2$s בכל פעם</string>
+    <string name="kavua_dilug_haflagah_onahs">הפלגות מ־%1$s עונות, משתנות ב־%2$s בכל פעם</string>
     <string name="kavua_dilug_hachodesh">מיום %1$s בחודש, זז %2$s ימים בכל חודש</string>
     <string name="settings_kavua">וסת קבוע</string>
     <string name="settings_kavua_to_review">%1$s לבדיקה</string>

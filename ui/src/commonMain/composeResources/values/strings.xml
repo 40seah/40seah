@@ -67,7 +67,7 @@
     <string name="reason_haflagah">haflagah</string>
     <string name="reason_yom_hachodesh">yom hachodesh</string>
     <string name="reason_veses_kavua">vest kavua</string>
-    <string name="reason_or_zarua">or zarua</string>
+    <string name="reason_or_zarua">Or Zarua</string>
     <string name="location_needed">Times need your location.</string>
     <string name="location_allow">Use my location</string>
 
@@ -138,11 +138,11 @@
     <string name="why_yom_hachodesh">Yom hachodesh: the Hebrew date of the sighting on %1$s</string>
     <string name="why_yom_hachodesh_moved">Yom hachodesh: the sighting on %1$s was on the 30th, which this month lacks</string>
     <string name="why_kavua_interval">Vest kavua: every %1$s days, set by %2$s sightings</string>
-    <string name="why_haflagah_onahs">Haflagah: %1$s onahs from the hefsek before the sighting on %2$s</string>
+    <string name="why_haflagah_onahs">Haflagah: %1$s onahs from the hefsek after the sighting on %2$s</string>
     <string name="why_kavua_interval_onahs">Vest kavua: every %1$s onahs, set by %2$s sightings</string>
     <string name="onah_help">What an onah forbids</string>
     <string name="why_kavua_date">Vest kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
-    <string name="why_or_zarua">Or zarua, the onah before · %1$s</string>
+    <string name="why_or_zarua">Or Zarua, the onah before · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
     <string name="calendar_key_niddah">Niddah</string>
     <string name="calendar_key_seven_days">Seven days</string>
@@ -176,7 +176,6 @@
     <string name="custom_reset_text">Every rule here, nightfall and candle lighting too, goes back to the values of %1$s. Your changes are lost.</string>
     <string name="custom_reset_confirm">Reset</string>
     <string name="group_times">Times</string>
-    <string name="group_separation">Niddah days and the seven days</string>
     <string name="group_yom_hachodesh">Yom hachodesh</string>
     <string name="group_kavua">Vest kavua</string>
     <string name="group_mikvah_night">Mikvah night</string>
@@ -274,10 +273,9 @@
     <string name="option_each_onah">Once in each onah</string>
     <string name="rule_vestos_or_zarua_vestos">Vestos with an Or Zarua onah before them</string>
     <string name="option_every_vest">Every vest</string>
-    <string name="option_kavua_and_beinonis">A vest kavua and onah beinonis</string>
     <string name="option_kavua_only">A vest kavua only</string>
     <string name="option_none">None</string>
-    <string name="rule_vestos_day_29">The day before day 30</string>
+    <string name="rule_vestos_or_zarua_before_beinonis">The onah before onah beinonis</string>
     <string name="option_never">Not kept</string>
     <string name="option_after_night_onset">Kept after a night sighting</string>
     <string name="option_always">Always kept</string>
@@ -461,10 +459,12 @@
     <string name="status_kavua_suggested">A pattern may be a vest kavua · see Settings</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">every %1$s days</string>
+    <string name="kavua_haflagah_onahs">every %1$s onahs</string>
     <string name="kavua_hachodesh">day %1$s of each Hebrew month</string>
     <string name="kavua_weekday">the same weekday every %1$s weeks</string>
     <string name="kavua_sirug">day %1$s of every second Hebrew month</string>
     <string name="kavua_dilug_haflagah">intervals from %1$s days, changing by %2$s each time</string>
+    <string name="kavua_dilug_haflagah_onahs">intervals from %1$s onahs, changing by %2$s each time</string>
     <string name="kavua_dilug_hachodesh">from day %1$s of the month, moving %2$s days each month</string>
     <string name="settings_kavua">Vest kavua</string>
     <string name="settings_kavua_to_review">%1$s to review</string>

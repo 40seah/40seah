@@ -308,6 +308,7 @@ These are for a notification's wording, outside any screen.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
+- `textNamed`: a string by its name, for the names built from a key below and for `Source`'s.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
@@ -339,7 +340,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
 - `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the Custom rule that
-  can change it. A new source is one entry here and its three strings.
+  can change it. A new source is one entry here, naming its rule, and its three `source_<name>` strings.
+- `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -430,6 +432,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
 - `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
 - `languageName`: the language row's value.
+- `RuleRow`: a rule with its value, opening its card under Custom; Settings and a source's card show it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -609,7 +612,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
-- `vestSlots`: the onahs kept for a vest of their own, without those kept only as an or zarua.
+- `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 
 ### `testkit/src/jvmMain/kotlin/app/fortyseah/testing/CpuTime.kt`
 

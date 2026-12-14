@@ -7,7 +7,6 @@ import app.fortyseah.engine.time.validOrNull
  * the zmanim table (ADR 0040).
  */
 enum class RuleGroup {
-    SEPARATION,
     MIKVAH_NIGHT,
     ONAH,
     ONAH_BEINONIS,
@@ -75,10 +74,9 @@ object SettingsCodec {
     fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
 
     private val sep =
-        Section("separation", RuleGroup.SEPARATION, { it.separation }, { s, v: SeparationRules ->
+        Section("separation", RuleGroup.MIKVAH_NIGHT, { it.separation }, { s, v: SeparationRules ->
             s.copy(separation = v)
         })
-    private val mikvahNight = sep.under(RuleGroup.MIKVAH_NIGHT)
     private val ves =
         Section("vestos", RuleGroup.KAVUA, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
     private val onah = ves.under(RuleGroup.ONAH)
@@ -96,10 +94,10 @@ object SettingsCodec {
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
-            mikvahNight.choice<VestOnahOnMikvahNight>("vest-onah-on-mikvah-night", {
+            sep.choice<VestOnahOnMikvahNight>("vest-onah-on-mikvah-night", {
                 it.vestOnahOnMikvahNight
             }, { r, v -> r.copy(vestOnahOnMikvahNight = v) }),
-            mikvahNight.choice<AskOrWaive>("day-31-on-mikvah-night", {
+            sep.choice<AskOrWaive>("day-31-on-mikvah-night", {
                 it.day31OnMikvahNight
             }, { r, v -> r.copy(day31OnMikvahNight = v) }),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
@@ -126,7 +124,7 @@ object SettingsCodec {
                 it.beinonisBedikah
             }, { r, v -> r.copy(beinonisBedikah = v) }),
             orZarua.choice<OrZaruaFor>("or-zarua-vestos", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
-            orZarua.choice<OrZaruaBeforeBeinonis>("day-29", {
+            orZarua.choice<OrZaruaBeforeBeinonis>("or-zarua-before-beinonis", {
                 it.orZaruaBeforeBeinonis
             }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }),
             orZarua.choice<Kept>("or-zarua-carried-over", {

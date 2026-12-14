@@ -50,7 +50,7 @@ data class KavuaPattern(
     /** The sightings that set it, oldest first. The first one never changes, so [key] stays the same. */
     val sightingIds: List<String>,
     /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
-    val inOnahs: Boolean = false,
+    val inOnahs: Boolean,
 ) {
     /** Names this pattern in a stored [KavuaDecision]. Never changes meaning once released. */
     val key: String

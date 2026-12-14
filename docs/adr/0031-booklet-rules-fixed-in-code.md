@@ -27,7 +27,8 @@ setting back with it.
   Havdalah on the day a Shabbos or Yom Tov ends.
 - **Patterns are always suggested.** The switch to stop suggesting vest kavua patterns is gone: turning it off could
   hide a kavua she must keep, and ignoring a pattern already silences it for good.
-- **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`):
+- **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`).
+  [0041](0041-presets-as-layers-bneh-beisecha.md) makes each onah and vestos rule below a setting again:
   - Onahs run sunrise to sunset and sunset to sunrise, at sea level (pp. 25 and 63). The night begins at sunset.
   - Five days before the hefsek (p. 25), and after a niddah answer to a shailah; the hefsek the same day after a restart
     in the seven days (pp. 33 to 34). The hefsek is due by sunset, or candle lighting before Shabbos or Yom Tov (pp. 26
