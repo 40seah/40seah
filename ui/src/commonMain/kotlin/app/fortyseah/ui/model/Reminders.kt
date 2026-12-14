@@ -129,7 +129,7 @@ data class NotificationPrefs(
     /** How long before, for each kind that has a lead time. */
     val leads: Map<ReminderKind, Duration> = DEFAULT_LEADS,
     /** The clock time of the day's first bedikah. With two a day the second ([sunsetSlot]) goes before sunset. */
-    val bedikahTime: LocalTime = DEFAULT_BEDIKAH_TIME,
+    val bedikahTime: LocalTime = LocalTime(9, 0),
     /** Neutral wording on the unlocked phone too, with the user's own text. */
     val discreet: Boolean = false,
     val discreetText: String = "",
@@ -166,8 +166,6 @@ data class NotificationPrefs(
         }
 
     companion object {
-        val DEFAULT_BEDIKAH_TIME: LocalTime = LocalTime(9, 0)
-
         val DEFAULT_LEADS: Map<ReminderKind, Duration> =
             ReminderKind.entries.associateWith { it.defaultLead }
     }
@@ -289,21 +287,21 @@ object Reminders {
         timeline: Timeline,
         window: RestWindow,
     ): RestState {
+        // The part of [window] from [start] to [end], or to its close when [end] is open; null when none of it.
+        fun inWindow(
+            start: Instant,
+            end: Instant?,
+        ) = maxOf(start, window.start)..<minOf(end ?: window.end, window.end)
+
         val spans =
             (
-                timeline.periods
-                    .filter { it.kind != PeriodKind.PERMITTED }
-                    .map { it.start to (it.end ?: window.end) } +
-                    timeline.onahs.map { it.start to (it.heldUntil ?: window.end) } +
-                    timeline.pendingShailahs.filter { it.separates }.map { it.at to (it.until ?: window.end) }
-            ).mapNotNull { (s, e) ->
-                val from = maxOf(s, window.start)
-                val to = minOf(e, window.end)
-                if (from < to) from..<to else null
-            }.joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
+                timeline.periods.filter { it.kind != PeriodKind.PERMITTED }.map { inWindow(it.start, it.end) } +
+                    timeline.onahs.map { inWindow(it.start, it.heldUntil) } +
+                    timeline.pendingShailahs.filter { it.separates }.map { inWindow(it.at, it.until) }
+            ).filterNot { it.isEmpty() }
+                .joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
         if (spans.isEmpty()) return RestState.AllPermitted
-        val all = window.start..<window.end
-        return if (spans.singleOrNull() == all) RestState.AllSeparated else RestState.SeparatedPart(spans)
+        return if (spans.singleOrNull() == window.span) RestState.AllSeparated else RestState.SeparatedPart(spans)
     }
 
     /** A hefsek can be done on the eve of [window] and has not been: the status asks for it before candle lighting. */

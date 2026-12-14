@@ -230,7 +230,7 @@ fun kindName(kind: ShailahKind): String =
         },
     )
 
-/** A bedikah's name: "Morning" and "Afternoon" with two a day, "Bedikah 3" with another number, or "After onah". */
+/** A bedikah's name: "Morning" and "Afternoon" with two a day, "Bedikah 1" with one a day, or "After onah". */
 @Composable
 fun slotName(
     slot: BedikahSlot,

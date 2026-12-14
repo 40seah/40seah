@@ -19,11 +19,11 @@ that no custom needs more than two.
 - **`bedikosPerDay` is 0 to 2** (`SeparationRules.BEDIKOS_PER_DAY`). The Chassidish and Standard Ashkenazi default
   stays 2.
 - **One clock time.** The notification settings keep one time, the first bedikah's (`NotificationPrefs.bedikahTime`,
-  stored as `bedikah-time`). With two a day the second goes before sunset by the bedikah lead, as before. The old
+  stored as `bedikah-time`), labelled with that bedikah's name (Morning with two a day). With two a day the second goes before sunset by the bedikah lead, as before. The old
   list of times (`bedikah-times`) is no longer read; a phone that had one gets the default 9:00 again.
 - ADR 0026's slot keys `"3"` and `"4"` are no longer written.
 
 ## Consequences
 
-Two bedikah reminders can no longer fall at the same time. A Custom setting of 3 or 4 saved by a development build
+Two bedikah clock times can no longer match. A Custom setting of 3 or 4 saved by a development build
 is refused when read, like any value out of range; no released build ever wrote one.

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.NotificationPrefs
@@ -28,9 +29,9 @@ import app.fortyseah.ui.res.lead_2h
 import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notif_bedikah_time
 import app.fortyseah.ui.res.notif_locked
 import app.fortyseah.ui.res.shabbos_explain
+import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.Space
 import kotlinx.datetime.LocalTime
@@ -75,7 +76,7 @@ private fun BedikahSwitch(
     val perDay = remember(model.revision) { model.bedikosPerDay() }
     ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, leads = sunsetSlot(perDay) != null) {
         if (perDay > 0) {
-            ChipsBlock(stringResource(Res.string.notif_bedikah_time), choices = false) {
+            ChipsBlock(slotName(BedikahSlot.OfDay(1), perDay), choices = false) {
                 TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
             }
         }

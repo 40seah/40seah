@@ -32,11 +32,13 @@ object NotificationPrefsCodec {
         val d = NotificationPrefs()
         val o = json as? JsonObject ?: return d
 
-        fun bool(key: String) = (o[key] as? JsonPrimitive)?.booleanOrNull
+        fun value(key: String) = o[key] as? JsonPrimitive
 
-        fun text(key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
+        fun bool(key: String) = value(key)?.booleanOrNull
 
-        fun minutes(key: String) = (o[key] as? JsonPrimitive)?.longOrNull?.takeIf { it in 0..MAX_LEAD_MINUTES }?.minutes
+        fun text(key: String) = value(key)?.contentOrNull
+
+        fun minutes(key: String) = value(key)?.longOrNull?.takeIf { it in 0..MAX_LEAD_MINUTES }?.minutes
 
         return NotificationPrefs(
             off = ReminderKind.entries.filter { bool(it.key) == false }.toSet(),
