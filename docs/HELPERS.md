@@ -48,6 +48,7 @@ A value or piece that is missing is added here, once.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
+  - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     calendar's strip, handle, stacked sheets, day squares and key.
 
@@ -139,6 +140,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   own.
 - `Modifier.softShadow`: that shadow on its own, under a shape or cast upward, as the tab bar's is. Screens never
   cast a shadow of their own (`DesignRulesTest`).
+- `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
+- `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
+  a tint drawn in a `Canvas` such as a day's bands.
+- `Modifier.softTint`: the same tint filling a shape, for a tint that is a piece of its own, such as the calendar
+  key's swatch.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Swipe.kt`
 
@@ -334,6 +340,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `fill` and `onFill`: an entry type's color and the text on it.
   - `tone`: a status's ring, track, word and glow colors.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
+  - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 

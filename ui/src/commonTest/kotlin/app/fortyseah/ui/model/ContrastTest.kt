@@ -1,7 +1,9 @@
 package app.fortyseah.ui.model
 
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.parts.softTintColors
 import app.fortyseah.ui.theme.color
 import kotlin.math.abs
 import kotlin.test.Test
@@ -40,6 +42,15 @@ class ContrastTest {
             // The small second date and the parsha sit on the tints in the muted color.
             assertContrast("$theme muted text on $tint", p.textMuted, it, 4.5)
             assertContrast("$theme $tint against the page", it, p.background, Palette.TINT_CONTRAST)
+            // The lit top of a stretch of days sits on the month sheet, and the day numbers can reach it.
+            val top = softTintColors(color(it), p.sheen).first().toArgb()
+            if (p.sheen >
+                0f
+            ) {
+                assertContrast("$theme lit top of $tint on the sheet", top, p.surface, Palette.TINT_CONTRAST)
+            }
+            assertContrast("$theme day number on the lit top of $tint", p.text, top, 4.5)
+            assertContrast("$theme muted text on the lit top of $tint", p.textMuted, top, 4.5)
         }
         // A control that is off still has to be found (WCAG 1.4.11 asks 3:1 of what is needed to see a control).
         assertContrast("$theme disabled text", p.textDisabled, p.background, 3.0)

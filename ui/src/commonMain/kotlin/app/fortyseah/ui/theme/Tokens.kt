@@ -129,4 +129,7 @@ object Sizes {
 
     /** How far below a raised surface the shadow falls. */
     val ShadowDrop = 8.dp
+
+    /** How far below a calendar tint its faint shadow falls. */
+    val TintDrop = 2.dp
 }

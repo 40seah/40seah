@@ -43,6 +43,7 @@ import app.fortyseah.ui.parts.PullDown
 import app.fortyseah.ui.parts.PullDownHandle
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.parts.raised
+import app.fortyseah.ui.parts.softTint
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_dates_shown
@@ -275,7 +276,7 @@ private fun MonthSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.Tight),
                 ) {
-                    Box(Modifier.size(Sizes.Swatch).background(color(tint.rgb(p)), RoundedCornerShape(Corner.Tiny)))
+                    Box(Modifier.size(Sizes.Swatch).softTint(color(tint.rgb(p)), RoundedCornerShape(Corner.Tiny)))
                     Text(stringResource(tint.keyName), style = type.labelMedium, color = color(p.textMuted))
                 }
             }
