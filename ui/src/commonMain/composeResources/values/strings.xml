@@ -259,10 +259,14 @@
     <string name="lang_en">English</string>
     <string name="lang_he">עברית</string>
     <string name="lang_yi">ייִדיש</string>
+    <string name="settings_minhag">Minhag</string>
     <string name="settings_custom">Custom</string>
     <string name="preset_chassidish">Chassidish</string>
     <string name="preset_custom">Custom: your own values</string>
     <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
+    <string name="custom_base">Start from</string>
+    <string name="custom_base_note">Choosing one sets every rule below to its values. Ask your rav before changing a rule.</string>
+    <string name="custom_based_on">Based on %1$s</string>
     <string name="group_times">Times</string>
     <string name="group_separation">Niddah days and the seven days</string>
     <string name="group_kavua">Vest kavua</string>

@@ -21,7 +21,7 @@ class RuleCardsTest {
     @Test
     fun everyRuleHasOneCard() {
         val keys = RuleCards.all.map { it.key }
-        assertEquals(SettingsCodec.names - SettingsCodec.PRESET, keys)
+        assertEquals(SettingsCodec.names - SettingsCodec.PRESET - SettingsCodec.BASE, keys)
         assertEquals(keys.size, keys.toSet().size)
     }
 

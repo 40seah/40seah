@@ -57,15 +57,18 @@ class Rule internal constructor(
  * settings table and one card in Settings. Keys never change meaning once released; a new rule adds a key.
  *
  * Decoding starts from the preset named by [PRESET]. A named preset is fixed, so stored values for its rules are
- * ignored; with Custom every stored value applies and a missing key keeps the Chassidish value.
+ * ignored; with Custom every stored value applies and a missing key keeps the value of the preset named by [BASE].
  *
  * To add a rule: add its field (with its default) to the rules class, then one line to [rules] below, in the
- * order the Custom card lists it, built from the section of its topic (its page on the Custom card). Choice
+ * order the Custom page lists it, built from the section of its topic (its heading on the Custom page). Choice
  * options come from the enum's values; number ranges from the rules class's own constants. Then add the `rule_`
  * and `option_` strings in English, Hebrew and Yiddish. A new topic needs a `group_` string.
  */
 object SettingsCodec {
     const val PRESET = "preset"
+
+    /** The named preset Custom was started from. */
+    const val BASE = "custom-base"
 
     /** Builds the rules of one part of [HalachicSettings], typed to that part. */
     private class Section<T>(
@@ -181,11 +184,12 @@ object SettingsCodec {
     /** The rule stored under [key]. */
     fun rule(key: String): Rule = rules.first { it.key == key }
 
-    /** Every setting key, preset first. */
-    val names: List<String> = listOf(PRESET) + rules.map { it.key }
+    /** Every setting key, preset and base first. */
+    val names: List<String> = listOf(PRESET, BASE) + rules.map { it.key }
 
     fun encode(settings: HalachicSettings): Map<String, String> =
-        linkedMapOf(PRESET to settings.preset.key) + rules.associate { it.key to it.value(settings) }
+        linkedMapOf(PRESET to settings.preset.key, BASE to settings.base.key) +
+            rules.associate { it.key to it.value(settings) }
 
     /**
      * Settings from stored values. Unknown keys are ignored, so an older app reads a newer phone's settings. A
@@ -193,8 +197,8 @@ object SettingsCodec {
      */
     fun decode(values: Map<String, String>): HalachicSettings {
         val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.CHASSIDISH
-        val base = Presets.of(preset)
-        if (preset != PresetId.CUSTOM) return base
+        if (preset != PresetId.CUSTOM) return Presets.of(preset)
+        val base = Presets.custom(values[BASE]?.let { PresetId.of(it) } ?: PresetId.CHASSIDISH)
         return rules.fold(base) { settings, rule -> values[rule.key]?.let { rule.with(settings, it) } ?: settings }
     }
 }

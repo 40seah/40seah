@@ -17,9 +17,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
@@ -49,6 +49,9 @@ import app.fortyseah.ui.res.bedikos_on_today
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
+import app.fortyseah.ui.res.custom_base
+import app.fortyseah.ui.res.custom_base_note
+import app.fortyseah.ui.res.custom_based_on
 import app.fortyseah.ui.res.custom_locked
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
@@ -88,6 +91,7 @@ import app.fortyseah.ui.res.section_help
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
+import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
@@ -129,7 +133,7 @@ fun SettingsScreen(
             Opens(CardKind.BEDIKOS, onOff(remember(revision) { model.bedikahTicksShown() }))
         }
         Section(stringResource(Res.string.section_halacha)) {
-            PresetRow(model, open(CardKind.CUSTOM))
+            PresetRow(model, open(CardKind.MINHAG))
             val review = remember(revision) { model.kavuahs().suggestions.size }
             Opens(
                 CardKind.KAVUA,
@@ -196,7 +200,7 @@ fun HomeRow(
 fun PresetRow(
     model: AppModel,
     onClick: (() -> Unit)?,
-) = CardRow(CardKind.CUSTOM, presetName(remember(model.revision) { model.halachic() }.preset), onClick = onClick)
+) = CardRow(CardKind.MINHAG, presetName(remember(model.revision) { model.halachic() }.preset), onClick = onClick)
 
 /** The Past periods row, with how many are saved; [onClick] opens it. */
 @Composable
@@ -213,10 +217,6 @@ fun PastPeriodsRow(
 @Composable
 fun cardTitle(card: Card): String =
     when (card.kind) {
-        CardKind.RULE_GROUP -> {
-            card.group?.let { stringResource(groupTitle(it)) }.orEmpty()
-        }
-
         CardKind.RULE -> {
             stringResource(ruleTitle(card.rule.orEmpty()))
         }
@@ -248,12 +248,12 @@ fun SettingCard(
                 LanguageChoices(platform)
             }
 
-            CardKind.CUSTOM -> {
-                CustomCard(model)
+            CardKind.MINHAG -> {
+                MinhagCard(model)
             }
 
-            CardKind.RULE_GROUP -> {
-                card.group?.let { RuleGroupCard(model, it) }
+            CardKind.CUSTOM -> {
+                CustomPage(model)
             }
 
             CardKind.RULE -> {
@@ -358,9 +358,15 @@ fun languageName(tag: String?): String =
 private fun calendarName(hebrew: Boolean): String =
     stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
 
+/** A preset's name. A new preset adds its line here; the lists of presets and bases need no change. */
 @Composable
 fun presetName(preset: PresetId): String =
-    stringResource(if (preset == PresetId.CUSTOM) Res.string.preset_custom else Res.string.preset_chassidish)
+    stringResource(
+        when (preset) {
+            PresetId.CHASSIDISH -> Res.string.preset_chassidish
+            PresetId.CUSTOM -> Res.string.preset_custom
+        },
+    )
 
 @Composable
 private fun lookupName(
@@ -382,38 +388,67 @@ fun LanguageChoices(platform: Platform) {
     Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }
 
-/** The Custom card: the preset, then one row per topic, each opening a page of its rules. */
+/**
+ * The Minhag card: every preset, then the values of the one in use. Picking Custom opens its own page; a named preset's
+ * values are shown but cannot be changed.
+ */
 @Composable
-private fun CustomCard(model: AppModel) {
+private fun MinhagCard(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
-    Choices(PresetId.entries, settings.preset, { presetName(it) }, onPick = model::choosePreset)
-    if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
-    Section(null) {
-        RuleGroup.entries.forEach { group ->
-            ListRow(
-                stringResource(groupTitle(group)),
-                onClick = { model.open(Card(CardKind.RULE_GROUP, group = group)) },
-            )
-        }
+    val custom = { model.open(Card(CardKind.CUSTOM)) }
+    Choices(
+        PresetId.entries,
+        settings.preset,
+        { presetName(it) },
+        note = { preset ->
+            stringResource(Res.string.custom_based_on, presetName(settings.base))
+                .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
+        },
+    ) { preset ->
+        model.choosePreset(preset)
+        if (preset == PresetId.CUSTOM) custom()
+    }
+    if (settings.isEditable) {
+        Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
+    } else {
+        Note(stringResource(Res.string.custom_locked))
+        RuleSections(model, settings)
     }
 }
 
-/** One topic's rules, each opening its own card; only Custom can change them, but every value can be seen. */
+/** Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card. */
 @Composable
-private fun RuleGroupCard(
-    model: AppModel,
-    group: RuleGroup,
-) {
+private fun CustomPage(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
-    if (!settings.isEditable) Note(stringResource(Res.string.custom_locked))
-    Section(null) {
-        RuleCards.all.filter { it.group == group }.forEach { rule ->
-            // Every value can be seen; only Custom opens a rule to change it.
-            ListRow(
-                stringResource(ruleTitle(rule.key)),
-                value = ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
-                onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
-            )
+    Choices(
+        PresetId.bases,
+        settings.base,
+        { presetName(it) },
+        title = stringResource(Res.string.custom_base),
+        onPick = model::startCustomFrom,
+    )
+    Note(stringResource(Res.string.custom_base_note))
+    RuleSections(model, settings)
+}
+
+/**
+ * Every rule, under its topic's heading, listed from the engine's rules so a new rule appears with no change
+ * here. Every value can be seen; only Custom opens a rule to change it.
+ */
+@Composable
+private fun RuleSections(
+    model: AppModel,
+    settings: HalachicSettings,
+) {
+    RuleCards.all.groupBy { it.group }.forEach { (group, rules) ->
+        Section(stringResource(groupTitle(group))) {
+            rules.forEach { rule ->
+                ListRow(
+                    stringResource(ruleTitle(rule.key)),
+                    value = ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
+                    onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
+                )
+            }
         }
     }
 }

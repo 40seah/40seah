@@ -28,7 +28,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.RuleGroup
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
@@ -90,6 +90,7 @@ import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_home
 import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_language
+import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
@@ -240,10 +241,10 @@ enum class CardKind(
     val icon: LineIcon? = null,
 ) {
     LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
-    CUSTOM(Res.string.settings_custom, LineIcon.BOOK),
+    MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
 
-    /** One topic of the Custom card: its rules, each opening its own card. */
-    RULE_GROUP(null),
+    /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
+    CUSTOM(Res.string.settings_custom),
     RULE(null),
     HOME(Res.string.settings_home, LineIcon.HOME),
     PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
@@ -270,14 +271,10 @@ enum class CardKind(
     ZMANIM_CITY(Res.string.zmanim_other_city),
 }
 
-/**
- * An open card; [rule] names the rule for [CardKind.RULE], [group] the topic for [CardKind.RULE_GROUP], [source] the
- * source for [CardKind.SOURCE].
- */
+/** An open card; [rule] names the rule for [CardKind.RULE], [source] the source for [CardKind.SOURCE]. */
 data class Card(
     val kind: CardKind,
     val rule: String? = null,
-    val group: RuleGroup? = null,
     val source: Source? = null,
 )
 
@@ -666,6 +663,12 @@ class AppModel(
         } else {
             store.settings.put(SettingsCodec.PRESET, JsonPrimitive(id.key))
         }
+        revision++
+    }
+
+    /** Starts Custom again from the values of the named preset [base]. */
+    fun startCustomFrom(base: PresetId) {
+        store.settings.saveHalachic(Presets.custom(base))
         revision++
     }
 

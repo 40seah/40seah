@@ -12,6 +12,8 @@ import app.fortyseah.engine.time.TimeRules
  */
 data class HalachicSettings(
     val preset: PresetId = PresetId.CHASSIDISH,
+    /** The named preset Custom was started from, shown on its page; a named preset is its own base. */
+    val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.CHASSIDISH else preset,
     val time: TimeRules = TimeRules(),
     val separation: SeparationRules = SeparationRules(),
     val vestos: VestosRules = VestosRules(),
@@ -21,11 +23,18 @@ data class HalachicSettings(
      */
     val kavuaDecisions: List<KavuaDecision> = emptyList(),
 ) {
+    init {
+        require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
+    }
+
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
 }
 
-/** The presets the user can choose. More (Sephardi, Chabad, Belz) are added as more values with their tests. */
+/**
+ * The presets the user can choose. More (Sephardi, Chabad, Belz) are added as more values with their tests; each new
+ * one is offered as a preset and as a base for Custom without any other change.
+ */
 enum class PresetId(
     val key: String,
 ) {
@@ -34,6 +43,9 @@ enum class PresetId(
     ;
 
     companion object {
+        /** The named presets, which Custom can start from. */
+        val bases: List<PresetId> get() = entries - CUSTOM
+
         /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"
 
@@ -57,10 +69,11 @@ object Presets {
             vestos = VestosRules(),
         )
 
-    /** Custom starts as a copy of [base] with every value open. */
-    fun custom(base: HalachicSettings = chassidish): HalachicSettings = base.copy(preset = PresetId.CUSTOM)
+    /** Custom starts as a copy of the named preset [base] with every value open. */
+    fun custom(base: PresetId = PresetId.CHASSIDISH): HalachicSettings =
+        of(base).copy(preset = PresetId.CUSTOM, base = base)
 
-    /** The fixed values of a named preset; Custom has none of its own and starts from Chassidish. */
+    /** The fixed values of a named preset; Custom has none of its own and starts from its base. */
     fun of(id: PresetId): HalachicSettings =
         when (id) {
             PresetId.CHASSIDISH -> chassidish

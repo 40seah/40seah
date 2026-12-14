@@ -4,7 +4,7 @@ import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.RuleGroup
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -78,13 +78,13 @@ class SettingsModelJvmTest {
     fun cardsOpenAndBackClosesThemInOrder() {
         val model = AppModel(store, platform, clock)
         repeat(4) { model.nextStep() }
-        val times = Card(CardKind.RULE_GROUP, group = RuleGroup.TIMES)
-        model.open(Card(CardKind.CUSTOM))
-        model.open(times)
+        val custom = Card(CardKind.CUSTOM)
+        model.open(Card(CardKind.MINHAG))
+        model.open(custom)
         model.open(Card(CardKind.RULE, "time.nightfall"))
         assertTrue(model.hasOverlay)
         model.back()
-        assertEquals(listOf(Card(CardKind.CUSTOM), times), model.cards)
+        assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
         model.back()
         model.back()
         assertFalse(model.hasOverlay)
@@ -102,6 +102,9 @@ class SettingsModelJvmTest {
         assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CUSTOM)
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
+        // Starting again from a base sets every rule to its values and keeps Custom.
+        model.startCustomFrom(PresetId.CHASSIDISH)
+        assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
     }
 
     @Test

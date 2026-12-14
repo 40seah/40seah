@@ -57,6 +57,12 @@ setting back with it.
 - **Help, Sources.** Settings gains a Help section whose Sources card lists rulings where the poskim differ, each
   opening a card with the ruling and its source (`Source` in `ui/settings/Sources.kt`). A rule with a source links
   to it from its own card. The missing 30th is the first.
+- **Minhag and Custom are separate pages.** The Minhag card lists every preset and shows the values of a named one,
+  which cannot be changed. Custom opens its own page: a "Start from" choice of the named presets (`PresetId.bases`),
+  then every rule under its topic's heading. Choosing a base sets every rule to that preset's values and is stored as
+  `custom-base`. Both lists come from `PresetId` and `SettingsCodec.rules`, so a new preset or rule appears on them
+  with no screen change; only its name is added to `presetName` and the strings. The topic drill-in pages are gone,
+  since five rules fit on one page.
 - **Pattern keys lose their unit.** A haflagah is always in days, so `haflagah:28:0:day:days:1` is now
   `haflagah:28:0:day:1`. A kavua decision saved by a development build under the old key is no longer matched; no
   released build ever wrote one.

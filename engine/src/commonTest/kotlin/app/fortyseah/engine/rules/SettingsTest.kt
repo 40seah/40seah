@@ -25,12 +25,12 @@ class SettingsTest {
     @Test
     fun everyRuleHasItsOwnKeyAndEveryChoiceAtLeastTwoOptions() {
         assertEquals(SettingsCodec.names.size, SettingsCodec.names.toSet().size)
-        assertEquals(SettingsCodec.names.drop(1).toSet(), changed.keys)
+        assertEquals(SettingsCodec.names.drop(2).toSet(), changed.keys)
         SettingsCodec.rules.forEach { (it.kind as? RuleKind.Choice)?.let { c -> assertTrue(c.options.size >= 2) } }
     }
 
     @Test
-    fun everyTopicOfTheCustomCardHasRulesAndKeysKeepTheirPart() {
+    fun everyTopicOfTheCustomPageHasRulesAndKeysKeepTheirPart() {
         RuleGroup.entries.forEach { group -> assertTrue(SettingsCodec.rules.any { it.group == group }, "$group") }
         SettingsCodec.rules.filter { it.group !in setOf(RuleGroup.TIMES, RuleGroup.SEPARATION) }.forEach {
             assertTrue(it.key.startsWith("vestos."), it.key)
@@ -44,6 +44,7 @@ class SettingsTest {
         val expected =
             mapOf(
                 "preset" to "chassidish",
+                "custom-base" to "chassidish",
                 "time.nightfall" to "minutes:72",
                 "time.candle-lighting-minutes" to "18",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
@@ -79,7 +80,29 @@ class SettingsTest {
             assertEquals(SettingsCodec.encode(Presets.custom()) - key, others, key)
         }
         val all = SettingsCodec.decode(changed + (SettingsCodec.PRESET to "custom"))
-        assertEquals(changed + (SettingsCodec.PRESET to "custom"), SettingsCodec.encode(all))
+        assertEquals(
+            changed + (SettingsCodec.PRESET to "custom") + (SettingsCodec.BASE to "chassidish"),
+            SettingsCodec.encode(all),
+        )
+    }
+
+    @Test
+    fun customStartsFromEveryNamedPresetAndKeepsItsBase() {
+        assertEquals(PresetId.entries - PresetId.CUSTOM, PresetId.bases)
+        PresetId.bases.forEach { base ->
+            val custom = Presets.custom(base)
+            assertEquals(base, custom.base)
+            assertEquals(
+                SettingsCodec.encode(Presets.of(base)) - SettingsCodec.PRESET,
+                SettingsCodec.encode(custom) - SettingsCodec.PRESET,
+            )
+            val stored = mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to base.key)
+            assertEquals(custom, SettingsCodec.decode(stored))
+        }
+        // Custom cannot start from itself.
+        assertFailsWith<IllegalArgumentException> {
+            SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to "custom"))
+        }
     }
 
     @Test
