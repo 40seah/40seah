@@ -38,12 +38,10 @@ data class DayZmanim(
     /** Chatzos: the sun's transit, midway between sunrise and sunset. */
     val midday: Instant?,
     val sunset: Instant?,
-    /** By [TimeRules.nightfall]. */
+    /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */
     val nightfall: Instant?,
     /** By [TimeRules.candleLightingMinutes] before sea-level sunset; given for every day. */
     val candleLighting: Instant?,
-    /** By [TimeRules.havdalah]; given for every day. */
-    val havdalah: Instant?,
 )
 
 /** Yom Tov days on which melacha is forbidden. */

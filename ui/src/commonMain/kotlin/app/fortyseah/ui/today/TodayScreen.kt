@@ -64,7 +64,6 @@ import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
-import app.fortyseah.ui.res.status_pending
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
@@ -202,7 +201,7 @@ fun TodayScreen(
                         }
                         if (state.ticks.isNotEmpty()) {
                             ChipsBlock(null, choices = false, centered = true) {
-                                state.ticks.forEach { BedikahChip(it, state.bedikosPerDay) { onTick(it) } }
+                                state.ticks.forEach { BedikahChip(it) { onTick(it) } }
                             }
                             // The week sheet is for the seven days' bedikos, not the one after an onah.
                             if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
@@ -296,10 +295,6 @@ private fun StatusWord(view: TodayView?) {
 
                     Tone.PERMITTED -> {
                         stringResource(Res.string.status_permitted)
-                    }
-
-                    Tone.PENDING -> {
-                        stringResource(Res.string.status_pending)
                     }
 
                     Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.ONAH, Tone.SHAILAH_HELD -> {

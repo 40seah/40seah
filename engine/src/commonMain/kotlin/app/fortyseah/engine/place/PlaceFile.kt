@@ -167,7 +167,8 @@ object PlaceFile {
         val n = r.count()
         val lat = r.coordinates(n, 90.0)
         val lng = r.coordinates(n, 180.0)
-        val elevation = ShortArray(n) { r.i16().toShort() }
+        // Each town's elevation stays in the file for zmanim opinions that will use it; nothing reads it yet.
+        repeat(n) { r.i16() }
         val tz = IntArray(n) { r.index(timeZones.size) }
         val country = IntArray(n) { r.index(countryCount) }
         val admin1 = IntArray(n) { r.optionalIndex(admin1Count) }
@@ -225,7 +226,6 @@ object PlaceFile {
             admin1Names = admin1Names,
             lat = lat,
             lng = lng,
-            elevation = elevation,
             tz = tz,
             country = country,
             admin1 = admin1,

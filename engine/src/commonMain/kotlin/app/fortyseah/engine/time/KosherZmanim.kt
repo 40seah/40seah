@@ -27,18 +27,16 @@ class KosherZmanim(
         place: Place,
     ): DayZmanim {
         val calendar = calendarFor(date, place)
-        val seaLevelSunset = calendar.seaLevelSunset
-        val sunrise = if (rules.useElevation) calendar.sunrise else calendar.seaLevelSunrise
-        val sunset = if (rules.useElevation) calendar.sunset else seaLevelSunset
+        val sunset = calendar.seaLevelSunset
         return DayZmanim(
             date = date,
             dawn = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + DAWN_DEGREES),
-            sunrise = sunrise,
+            sunrise = calendar.seaLevelSunrise,
             midday = calendar.sunTransit,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
-            candleLighting = seaLevelSunset?.minus(rules.candleLightingMinutes.minutes),
-            havdalah = twilight(calendar, sunset, rules.havdalah),
+            // KosherKotlin subtracts candleLightingOffset (set in calendarFor) from sea-level sunset.
+            candleLighting = calendar.candleLighting.momentOfOccurrence,
         )
     }
 
@@ -91,11 +89,10 @@ class KosherZmanim(
                 place.label ?: "",
                 place.latitude,
                 place.longitude,
-                place.elevationMeters,
+                0.0,
                 place.timeZone,
             )
         return ZmanimCalendar(location).apply {
-            isUseElevation = rules.useElevation
             candleLightingOffset = rules.candleLightingMinutes.toDouble()
             // Midday, so the date is the same in every time zone and on both sides of a DST change.
             localDateTime = LocalDateTime(date, LocalTime(12, 0))

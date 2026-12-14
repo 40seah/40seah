@@ -6,7 +6,6 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -20,7 +19,7 @@ enum class Onah {
 data class HalachicMoment(
     val instant: Instant,
     val place: Place,
-    /** The Hebrew date, which changes at night per [TimeRules.nightBegins]. */
+    /** The Hebrew date, which changes at sunset. */
     val hebrewDate: HebrewDate,
     /**
      * The civil date whose daytime belongs to [hebrewDate]. Each Hebrew day has exactly one such date, so the
@@ -38,7 +37,7 @@ data class HalachicMoment(
     val isApproximate: Boolean,
 )
 
-/** A stretch of Shabbos and Yom Tov days in a row, from candle lighting to havdalah. */
+/** A stretch of Shabbos and Yom Tov days in a row, from candle lighting to nightfall after the last. */
 data class RestWindow(
     val start: Instant,
     val end: Instant,
@@ -69,13 +68,8 @@ class HalachicClock(
     /** Uses KosherKotlin with the same [rules], cached. */
     constructor(rules: TimeRules = TimeRules()) : this(CachedZmanim(KosherZmanim(rules)), rules)
 
-    /** Whether [place] keeps one-day Yom Tov. */
-    fun inIsrael(place: Place): Boolean =
-        when (rules.yomTovDays) {
-            YomTovDays.ONE_DAY_ISRAEL -> true
-            YomTovDays.TWO_DAYS_DIASPORA -> false
-            YomTovDays.BY_PLACE -> place.tzId in Place.ISRAEL_TIME_ZONE_IDS
-        }
+    /** Whether [place] keeps one-day Yom Tov: when its time zone is Israel's. */
+    fun inIsrael(place: Place): Boolean = place.tzId in Place.ISRAEL_TIME_ZONE_IDS
 
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(
@@ -96,8 +90,6 @@ class HalachicClock(
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
-        // Dawn is used only by the stricter onah edges, so a missing dawn marks only those times approximate.
-        val dawn = z.dawn ?: (sunrise - FALLBACK_DAWN_MINUTES.minutes)
 
         fun afterSunset(
             value: Instant?,
@@ -116,28 +108,18 @@ class HalachicClock(
             }
         }
         val nightfall = afterSunset(z.nightfall, rules.nightfall)
-        val havdalah = maxOf(afterSunset(z.havdalah, rules.havdalah), nightfall)
         val candleLighting =
             z.candleLighting ?: run {
                 approximate = true
                 sunset - rules.candleLightingMinutes.minutes
-            }
-        val nightStart =
-            when (rules.nightBegins) {
-                NightBegins.SUNSET -> sunset
-                NightBegins.NIGHTFALL -> nightfall
             }
         return DayBoundaries(
             date,
             sunrise,
             sunset,
             nightfall,
-            nightStart,
             candleLighting,
-            havdalah,
             approximate,
-            dawn,
-            dawnIsApproximate = z.dawn == null,
         )
     }
 
@@ -155,20 +137,13 @@ class HalachicClock(
         val hebrewDayDate: LocalDate
         var approximate = today.isApproximate
         when {
-            instant < yesterday.nightStart -> {
-                // After midnight but before a late nightfall: still the previous day's daytime onah.
-                onah = Onah.DAY
-                hebrewDayDate = date.plusDays(-1)
-                approximate = approximate || yesterday.isApproximate
-            }
-
             instant < today.sunrise -> {
                 onah = Onah.NIGHT
                 hebrewDayDate = date
                 approximate = approximate || yesterday.isApproximate
             }
 
-            instant < today.nightStart -> {
+            instant < today.sunset -> {
                 onah = Onah.DAY
                 hebrewDayDate = date
             }
@@ -192,10 +167,8 @@ class HalachicClock(
     }
 
     /**
-     * When the separation for the [onah] of the Hebrew day whose daytime is the civil [dayDate] begins and ends at
-     * [place]. Plainly the night onah runs from the previous evening's night start to sunrise, and the day onah
-     * from sunrise to night start; [TimeRules.dayOnahStarts], [TimeRules.dayOnahEnds], [TimeRules.nightOnahEnds]
-     * and [TimeRules.twelveHourOnah] can widen it, so with those rules two onahs' windows may overlap.
+     * When the [onah] of the Hebrew day whose daytime is the civil [dayDate] begins and ends at [place]: the night
+     * from the previous sunset to sunrise, the day from sunrise to sunset (Code of Jewish Family Purity, p. 63).
      */
     fun onahWindow(
         dayDate: LocalDate,
@@ -203,33 +176,16 @@ class HalachicClock(
         place: Place,
     ): OnahWindow {
         val today = boundaries(dayDate, place)
-        val window =
-            when (onah) {
-                Onah.NIGHT -> {
-                    val eve = boundaries(dayDate.plusDays(-1), place)
-                    val dawn = rules.nightOnahEnds == NightOnahEnd.DAWN
-                    val end = if (dawn) today.dawn else today.sunrise
-                    val approximate = eve.isApproximate || today.isApproximate || (dawn && today.dawnIsApproximate)
-                    OnahWindow(eve.nightStart, end, approximate)
-                }
-
-                Onah.DAY -> {
-                    val dawn = rules.dayOnahStarts == DayOnahStart.DAWN
-                    val start = if (dawn) today.dawn else today.sunrise
-                    val end =
-                        if (rules.dayOnahEnds == DayOnahEnd.NIGHTFALL) {
-                            maxOf(today.nightfall, today.nightStart)
-                        } else {
-                            today.nightStart
-                        }
-                    OnahWindow(start, end, today.isApproximate || (dawn && today.dawnIsApproximate))
-                }
+        return when (onah) {
+            Onah.NIGHT -> {
+                val eve = boundaries(dayDate.plusDays(-1), place)
+                OnahWindow(eve.sunset, today.sunrise, eve.isApproximate || today.isApproximate)
             }
-        if (!rules.twelveHourOnah) return window
-        val short = TWELVE_HOURS - (window.end - window.start)
-        if (!short.isPositive()) return window
-        val start = window.start - short / 2
-        return window.copy(start = start, end = start + TWELVE_HOURS)
+
+            Onah.DAY -> {
+                OnahWindow(today.sunrise, today.sunset, today.isApproximate)
+            }
+        }
     }
 
     /** The Shabbos, Yom Tov and fast-day facts of the civil [date] at [place]. */
@@ -237,6 +193,19 @@ class HalachicClock(
         date: LocalDate,
         place: Place,
     ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+
+    /**
+     * The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov (Code
+     * of Jewish Family Purity, pp. 26 to 27).
+     */
+    fun hefsekDeadline(
+        date: LocalDate,
+        place: Place,
+    ): Instant {
+        val day = boundaries(date, place)
+        val beforeRest = calendarDay(date.plusDays(1), place).isRestDay && !calendarDay(date, place).isRestDay
+        return if (beforeRest) day.candleLighting else day.sunset
+    }
 
     /** The Hebrew date whose daytime falls on the civil [date]. */
     fun hebrewDate(date: LocalDate): HebrewDate = zmanim.hebrewDate(date)
@@ -294,7 +263,7 @@ class HalachicClock(
         val lastDay = boundaries(days.last().date, place)
         return RestWindow(
             start = eve.candleLighting,
-            end = lastDay.havdalah,
+            end = lastDay.nightfall,
             days = days.toList(),
             isApproximate = eve.isApproximate || lastDay.isApproximate,
         )
@@ -305,8 +274,6 @@ class HalachicClock(
         val FALLBACK_SUNRISE = LocalTime(6, 0)
         val FALLBACK_SUNSET = LocalTime(18, 0)
         const val FALLBACK_NIGHTFALL_MINUTES = 72
-        const val FALLBACK_DAWN_MINUTES = 72
-        val TWELVE_HOURS = 12.hours
     }
 }
 
@@ -323,15 +290,9 @@ data class DayBoundaries(
     val sunrise: Instant,
     val sunset: Instant,
     val nightfall: Instant,
-    /** When the night onah and the next Hebrew date begin, per [TimeRules.nightBegins]. */
-    val nightStart: Instant,
     val candleLighting: Instant,
-    val havdalah: Instant,
     /** True when any time above is a fallback. */
     val isApproximate: Boolean,
-    /** Dawn (alos), 16.1 degrees; 72 minutes before sunrise where the sun does not get that low. */
-    val dawn: Instant = sunrise,
-    val dawnIsApproximate: Boolean = false,
 ) {
     /** Halfway between sunrise and sunset. */
     val midday: Instant get() = sunrise + (sunset - sunrise) / 2

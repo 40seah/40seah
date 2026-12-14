@@ -17,7 +17,7 @@ import kotlin.coroutines.resume
 /**
  * Opt-in place lookup through Android's Geocoder, which sends the typed text or the coordinates to Google.
  * Used only when the user picks "Use Google" on the place lookup card. Google gives no time zone, so the time
- * zone and elevation come from [offline], the city list; a result with no time zone there is left out.
+ * zone comes from [offline], the city list; a result with no time zone there is left out.
  * Make one only where `Geocoder.isPresent()`.
  */
 class GoogleLocationService(

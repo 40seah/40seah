@@ -41,6 +41,6 @@
       "day of 2027-10-17": ["kavua-haflagah30", "hachodesh"]
     },
     "onahsComplete": true,
-    "kavuahs": ["haflagah:20:0:day:days:1", "haflagah:30:0:day:days:10"]
+    "kavuahs": ["haflagah:20:0:day:1", "haflagah:30:0:day:10"]
   }
 }

@@ -41,11 +41,14 @@ data class BedikahDay(
     val isToday: Boolean,
 )
 
-/** The day's bedikos in the seven days, numbered from 1; none with zero a day. */
-fun daySlots(perDay: Int): List<BedikahSlot.OfDay> = (1..perDay).map { BedikahSlot.OfDay(it) }
+/** The number of the day's bedikah that goes before sunset: the second, the afternoon one. */
+const val SUNSET_SLOT = 2
 
-/** The number of the day's bedikah that goes before sunset: the second, the afternoon one; none with fewer. */
-fun sunsetSlot(perDay: Int): Int? = perDay.takeIf { it >= 2 }
+/**
+ * The day's bedikos in the seven days: morning and before sunset (Shulchan Aruch, Yoreh De'ah 196:4; Code of Jewish
+ * Family Purity, p. 31). A personal record: only a missing one on day 1 or 7 changes what Today says.
+ */
+val DAY_SLOTS: List<BedikahSlot.OfDay> = listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(SUNSET_SLOT))
 
 /**
  * The cycle among [cycles] whose seven days hold [date], unless a sighting ended them before it or the mikvah ended

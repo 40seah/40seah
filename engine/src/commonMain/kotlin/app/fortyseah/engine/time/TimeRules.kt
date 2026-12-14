@@ -23,80 +23,19 @@ sealed interface TwilightRule {
     }
 }
 
-/** When the night onah, and with it the next Hebrew date, begins. */
-enum class NightBegins {
-    SUNSET,
-    NIGHTFALL,
-}
-
-/** Where the day onah's separation begins. */
-enum class DayOnahStart {
-    SUNRISE,
-
-    /** Dawn (alos, 16.1 degrees), as a stringency at the edge. */
-    DAWN,
-}
-
-/** Where the day onah's separation ends. */
-enum class DayOnahEnd {
-    /** When the night begins, per [NightBegins]. */
-    NIGHT_START,
-
-    /** Nightfall, so the day onah runs on through bein hashmashos. */
-    NIGHTFALL,
-}
-
-/** Where the night onah's separation ends. */
-enum class NightOnahEnd {
-    SUNRISE,
-
-    /** Dawn (alos), as a stringency at the edge. */
-    DAWN,
-}
-
-/** Whether Yom Tov is kept for one day (Israel) or two. */
-enum class YomTovDays {
-    /** Israel when the place's time zone is Israel's, two days anywhere else. */
-    BY_PLACE,
-    ONE_DAY_ISRAEL,
-    TWO_DAYS_DIASPORA,
-}
-
 /**
- * The time-related rules of a preset. Every value is a setting; the defaults are the Chassidish preset's, to be
- * confirmed by a rav (see the spec's open questions).
+ * The time-related rules of a preset: the local times. The onahs themselves run from sunrise to sunset and from
+ * sunset to sunrise, with the night belonging to the next day (Code of Jewish Family Purity, pp. 25 and 63), at
+ * sea level as printed calendars give them.
  */
 data class TimeRules(
     /**
-     * Nightfall (tzais): end of bein hashmashos and the earliest time for mikvah night. Rabbeinu Tam's 72
-     * minutes by default, like every other nightfall-based time; Custom takes minutes or degrees.
+     * Nightfall (tzais): end of bein hashmashos, the earliest time for mikvah night, and the end of Shabbos and Yom
+     * Tov. Rabbeinu Tam's 72 minutes by default; Custom takes minutes or degrees.
      */
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(72),
-    /** End of Shabbos and Yom Tov. Never earlier than nightfall, so nothing is scheduled too early. */
-    val havdalah: TwilightRule = TwilightRule.MinutesAfterSunset(72),
     /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = 18,
-    val nightBegins: NightBegins = NightBegins.SUNSET,
-    val yomTovDays: YomTovDays = YomTovDays.BY_PLACE,
-    /**
-     * Use the place's elevation for sunrise and sunset. Off by default, as in KosherJava: most calendars
-     * print sea-level times.
-     */
-    val useElevation: Boolean = false,
-    /**
-     * Where the day onah's separation begins: sunrise, or dawn. Only the onah's times change; which onah a
-     * sighting belongs to is still decided by sunrise and [nightBegins].
-     */
-    val dayOnahStarts: DayOnahStart = DayOnahStart.SUNRISE,
-    /** Where the day onah's separation ends: when the night begins, or nightfall. */
-    val dayOnahEnds: DayOnahEnd = DayOnahEnd.NIGHT_START,
-    /** Where the night onah's separation ends: sunrise, or dawn. */
-    val nightOnahEnds: NightOnahEnd = NightOnahEnd.SUNRISE,
-    /**
-     * The Aviasaf: an onah shorter than twelve hours is widened to twelve, half the shortfall at each end, so in
-     * the long and short seasons it takes in part of the neighbouring onah.
-     */
-    val twelveHourOnah: Boolean = false,
 ) {
     init {
         require(

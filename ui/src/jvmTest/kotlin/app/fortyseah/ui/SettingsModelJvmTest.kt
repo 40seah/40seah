@@ -2,9 +2,9 @@ package app.fortyseah.ui
 
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.HefsekDeadline
+import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.RuleGroup
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -78,13 +78,13 @@ class SettingsModelJvmTest {
     fun cardsOpenAndBackClosesThemInOrder() {
         val model = AppModel(store, platform, clock)
         repeat(4) { model.nextStep() }
-        val times = Card(CardKind.RULE_GROUP, group = RuleGroup.TIMES)
-        model.open(Card(CardKind.CUSTOM))
-        model.open(times)
+        val custom = Card(CardKind.CUSTOM)
+        model.open(Card(CardKind.MINHAG))
+        model.open(custom)
         model.open(Card(CardKind.RULE, "time.nightfall"))
         assertTrue(model.hasOverlay)
         model.back()
-        assertEquals(listOf(Card(CardKind.CUSTOM), times), model.cards)
+        assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
         model.back()
         model.back()
         assertFalse(model.hasOverlay)
@@ -93,15 +93,27 @@ class SettingsModelJvmTest {
     @Test
     fun rulesChangeOnlyOnCustomAndCustomKeepsItsValues() {
         val model = AppModel(store, platform, clock)
-        assertFalse(model.setRule("separation.hefsek-deadline", "sunset"))
+        assertFalse(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.choosePreset(PresetId.CUSTOM)
-        assertTrue(model.setRule("separation.hefsek-deadline", "sunset"))
-        assertFalse(model.setRule("separation.minimum-days", "20"))
-        assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
+        assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        assertFalse(model.setRule("time.candle-lighting-minutes", "91"))
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CHASSIDISH)
-        assertEquals(HefsekDeadline.SUNSET_OR_CANDLE_LIGHTING, model.halachic().separation.hefsekDeadline)
+        assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CUSTOM)
-        assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
+        // Choosing the base already chosen keeps her changes.
+        model.startCustomFrom(PresetId.CHASSIDISH)
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
+    }
+
+    @Test
+    fun resetSetsCustomBackToItsBase() {
+        val model = AppModel(store, platform, clock)
+        model.choosePreset(PresetId.CUSTOM)
+        assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        model.resetCustom()
+        assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
     }
 
     @Test

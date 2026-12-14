@@ -1,61 +1,18 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.HefsekDeadline
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.engine.rules.RuleKind
-import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class RuleCardsTest {
-    @Test
-    fun everyRuleHasOneCard() {
-        val keys = RuleCards.all.map { it.key }
-        assertEquals(SettingsCodec.names - SettingsCodec.PRESET, keys)
-        assertEquals(keys.size, keys.toSet().size)
-    }
-
-    @Test
-    fun everyChoiceAndNumberIsAcceptedOnCustom() {
-        val custom = Presets.custom()
-        RuleCards.all.forEach { card ->
-            val values =
-                when (val kind = card.kind) {
-                    RuleKind.Toggle -> listOf("true", "false")
-                    is RuleKind.Choice -> kind.options
-                    is RuleKind.Number -> listOf(kind.range.first)
-                    RuleKind.Twilight -> listOf("minutes:50", "degrees:8.5")
-                }.map { it.toString() }
-            values.forEach { value ->
-                val changed = assertNotNull(RuleCards.change(custom, card.key, value), "${card.key} = $value")
-                assertEquals(value, RuleCards.value(changed, card.key))
-            }
-        }
-    }
-
-    @Test
-    fun namedPresetAndBadValuesAreRefused() {
-        assertNull(RuleCards.change(Presets.chassidish, "separation.minimum-days", "4"))
-        val custom = Presets.custom()
-        assertNull(RuleCards.change(custom, "separation.minimum-days", "13"))
-        assertNull(RuleCards.change(custom, "separation.missing-entries-after-days", "5"))
-        assertNull(RuleCards.change(custom, "time.nightfall", "minutes:abc"))
-        val changed = assertNotNull(RuleCards.change(custom, "separation.hefsek-deadline", "sunset"))
-        assertEquals(HefsekDeadline.SUNSET, changed.separation.hefsekDeadline)
-        val degrees = assertNotNull(RuleCards.change(custom, "time.nightfall", "degrees:8.5"))
-        assertEquals(TwilightRule.DegreesBelowHorizon(8.5), degrees.time.nightfall)
-    }
-
+class TwilightValueTest {
     @Test
     fun twilightSteps() {
         val minutes = TwilightValue.parse("minutes:72")
@@ -92,7 +49,7 @@ class ZmanimListTest {
             rows(LocalDate(2026, 12, 11)),
         )
         assertEquals(
-            listOf(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL, Zman.HAVDALAH),
+            listOf(Zman.SUNRISE, Zman.SUNSET, Zman.HAVDALAH),
             rows(LocalDate(2026, 12, 12)),
         )
         assertEquals(Zman.entries.toList() - Zman.CANDLE_LIGHTING - Zman.HAVDALAH, rows(LocalDate(2026, 12, 9), true))

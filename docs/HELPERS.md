@@ -140,6 +140,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `TimeDialog`: picks a time of day, on the language's clock.
 - `ChoiceDialog`: picks one of a short list.
 - `TextDialog`: a line of text to type.
+- `ConfirmDialog`: asks before a step that cannot be undone, such as resetting Custom.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Sheet.kt`
 
@@ -180,7 +181,7 @@ hand.
   - `answerName`: a shailah's answer as a choice.
   - `answerState`: a shailah's state in a line.
   - `onahName`: "Night onah" or "Day onah".
-  - `slotName`: a bedikah's place in the day: "Morning", "Afternoon", "Bedikah 3" or "After onah".
+  - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
   - `kavuaText`: a kavua pattern in words.
   - `statusText`: one status line.
 - `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
@@ -197,9 +198,11 @@ These are for a notification's wording, outside any screen.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
 - `ruleTitle`: a rule's title.
-- `groupTitle`: a topic's title.
+- `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
-- `ruleValueText`: a rule's value as the Custom card lists it.
+- `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
+  and as shown.
+- `ruleValueText`: a rule's value as the Custom page lists it.
 - `onOff`: "On" or "Off" under a switch's row.
 
 ## Shared definitions
@@ -214,12 +217,16 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
 - `flag`, `setFlag`: an on/off setting kept per phone.
-- `bedikosPerDay`: how many bedikos a day the halachic settings ask for.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
+
+- `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the Custom rule that
+  can change it. A new source is one entry here and its three strings.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -236,8 +243,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `BedikahTick`, `TickState`, `BedikahDay`: a bedikah to check off, whether it is done or asked about, and a day
   of them.
-- `daySlots`: a day's bedikos, as many as the custom has a day.
-- `sunsetSlot`: which of them goes before sunset: the second, the afternoon one.
+- `DAY_SLOTS`: a day's two bedikos, morning and afternoon.
+- `SUNSET_SLOT`: which of them goes before sunset: the second, the afternoon one.
 - `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
   a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
   still check off now (Today, the week sheet, a new entry).
@@ -274,7 +281,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Action`, `type`: the button's actions, each with the entry type it records.
 - `preparationOn`: the line to prepare on a day for a mikvah night on Shabbos or Yom Tov, or the night after one.
-- `Ring`, `tone`: the status a ring shows. `Tone.PENDING` is the neutral tone of a shailah asked while permitted.
+- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
+  separated until it is answered.
 - `day`: the day a status line names, for opening it in the calendar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/EntryChoices.kt` _(selected)_
@@ -290,9 +298,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's or topic's.
+- `cardTitle`: a card's title on screen, including a rule's or source's.
 - `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
-- `languageName`, `presetName`: their values.
+- `languageName`: the language row's value.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -338,7 +346,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
-- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
+- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov, and the hefsek deadline.
 - `DayBoundaries`: a day's times, with `midday`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt` _(selected)_
@@ -413,6 +421,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   tests.
 - `TestClock`: a clock the test moves by hand.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
+- `sampleValues`: values a rule of a given kind accepts, for tests that try every rule.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 
@@ -420,7 +429,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `History`: builds entries one line each.
 - `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
-- `customVestos`, `customSeparation`, `customTime`: Chassidish with one topic changed.
+- `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an or zarua.
 

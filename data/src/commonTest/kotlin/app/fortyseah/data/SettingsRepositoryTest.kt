@@ -1,6 +1,7 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
@@ -31,7 +32,12 @@ class SettingsRepositoryTest {
 
     @Test
     fun customRoundTripsOneRowPerRule() {
-        val custom = Presets.custom().let { it.copy(vestos = it.vestos.copy(orZarua = false)) }
+        val custom =
+            Presets.custom().let {
+                it.copy(
+                    vestos = it.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL),
+                )
+            }
         settings.saveHalachic(custom)
         assertEquals(custom, settings.halachic())
         assertEquals(PresetId.CUSTOM.key, settings[SettingsCodec.PRESET]?.let { (it as JsonPrimitive).content })
@@ -43,7 +49,7 @@ class SettingsRepositoryTest {
         val custom = Presets.custom()
         settings.saveHalachic(custom)
         val before = store.changeLog.size()
-        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(haflagah = false)))
+        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL)))
         assertEquals(before + 1, store.changeLog.size())
     }
 
@@ -68,8 +74,8 @@ class SettingsRepositoryTest {
 
     @Test
     fun kavuaDecisionsAreSharedRowsThatRoundTrip() {
-        val accepted = KavuaDecision("haflagah:28:0:day:days:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
-        val ignored = KavuaDecision("sirug:10:2:night:days:b", KavuaChoice.IGNORED)
+        val accepted = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
+        val ignored = KavuaDecision("sirug:10:2:night:b", KavuaChoice.IGNORED)
         settings.decideKavua(accepted.key, accepted)
         settings.decideKavua(ignored.key, ignored)
         assertEquals(setOf(accepted, ignored), settings.kavuaDecisions().toSet())
@@ -86,16 +92,16 @@ class SettingsRepositoryTest {
                 .executeAsOne()
                 .value_
 
-        // The text these values have always had, so rows and backups written by an earlier version read back.
+        // The text these values are stored as. An earlier version's elevation is ignored (see below).
         settings.putPlace("home-place", brooklyn)
         assertEquals(
-            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","elevation":0.0,"label":"Brooklyn, NY"}""",
+            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","label":"Brooklyn, NY"}""",
             stored("home-place"),
         )
         assertEquals(brooklyn, settings.place("home-place"))
-        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok", 58.5)
+        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok")
         settings.putPlace("last-place", unnamed)
-        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok","elevation":58.5}""", stored("last-place"))
+        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok"}""", stored("last-place"))
         assertEquals(unnamed, settings.place("last-place"))
 
         settings.decideKavua("a", KavuaDecision("a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false))
@@ -111,8 +117,8 @@ class SettingsRepositoryTest {
             json: String,
         ) = settings.put(key, recordJson.parseToJsonElement(json))
 
-        // No elevation: sea level.
-        put("home-place", """{"lat":40.0,"lng":-74.0,"tz":"America/New_York"}""")
+        // An elevation, from an earlier version, is ignored.
+        put("home-place", """{"lat":40.0,"lng":-74.0,"tz":"America/New_York","elevation":58.5}""")
         assertEquals(Place(40.0, -74.0, "America/New_York"), settings.place("home-place"))
         put("home-place", """{"lat":95.0,"lng":-74.0,"tz":"America/New_York"}""")
         assertNull(settings.place("home-place"))

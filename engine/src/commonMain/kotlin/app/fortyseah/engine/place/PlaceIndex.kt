@@ -25,7 +25,6 @@ class PlaceIndex internal constructor(
     private val admin1Names: List<String>,
     private val lat: IntArray,
     private val lng: IntArray,
-    private val elevation: ShortArray,
     private val tz: IntArray,
     private val country: IntArray,
     private val admin1: IntArray,
@@ -73,7 +72,7 @@ class PlaceIndex internal constructor(
     }
 
     /**
-     * The given coordinates named after the nearest town, with that town's time zone and elevation. The label
+     * The given coordinates named after the nearest town, with that town's time zone. The label
      * is left out when the nearest town is farther than [labelWithinKm].
      */
     fun placeAt(
@@ -84,7 +83,7 @@ class PlaceIndex internal constructor(
         val i = nearest(latitude, longitude)
         if (i < 0 || !knownZone[tz[i]]) return null
         val far = distanceKm(latitude, longitude, lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE) > labelWithinKm
-        return Place(latitude, longitude, timeZones[tz[i]], elevationOf(i), if (far) null else label(i))
+        return Place(latitude, longitude, timeZones[tz[i]], if (far) null else label(i))
     }
 
     /**
@@ -178,19 +177,17 @@ class PlaceIndex internal constructor(
         val town = nearest(la, lo)
         if (town < 0 || !knownZone[tz[town]]) return null
         val label = labelFor(zipNames[i], zipCountry[i], zipAdmin1[i])
-        return PlaceMatch(Place(la, lo, timeZones[tz[town]], elevationOf(town), label), "ZIP ${zipCodes[i]}")
+        return PlaceMatch(Place(la, lo, timeZones[tz[town]], label), "ZIP ${zipCodes[i]}")
     }
 
     private fun match(i: Int): PlaceMatch {
         val place =
-            Place(lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE, timeZones[tz[i]], elevationOf(i), label(i))
+            Place(lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE, timeZones[tz[i]], label(i))
         val a = admin1[i]
         val countryName = countryNames[country[i]]
         val detail = if (a == PlaceFile.NONE) countryName else "${admin1Names[a]}, $countryName"
         return PlaceMatch(place, detail)
     }
-
-    private fun elevationOf(i: Int): Double = max(0, elevation[i].toInt()).toDouble()
 
     private fun label(i: Int): String = labelFor(names[i], country[i], admin1[i])
 

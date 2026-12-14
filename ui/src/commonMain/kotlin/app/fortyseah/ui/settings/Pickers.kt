@@ -88,14 +88,9 @@ fun TimeDialog(
     onDone: (LocalTime?) -> Unit,
 ) {
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = LocalUses24HourClock.current)
-    AlertDialog(
-        onDismissRequest = { onDone(null) },
-        confirmButton = {
-            QuietButton(stringResource(Res.string.ok), { onDone(LocalTime(state.hour, state.minute)) })
-        },
-        dismissButton = { CancelButton { onDone(null) } },
-        text = { TimePicker(state) },
-    )
+    OkCancelDialog(null, stringResource(Res.string.ok), { onDone(LocalTime(state.hour, state.minute)) }, {
+        onDone(null)
+    }) { TimePicker(state) }
 }
 
 /** A short list of choices in a dialog, the current one in bold; [onDone] gets null when it is dismissed. */
@@ -141,12 +136,35 @@ fun TextDialog(
     onDone: (String?) -> Unit,
 ) {
     var text by remember { mutableStateOf(initial) }
+    OkCancelDialog(title, stringResource(Res.string.ok), { onDone(text) }, { onDone(null) }) {
+        LineField(text, label = null, oneLine = false) { text = it }
+    }
+}
+
+/** Asks before a step that cannot be undone; [onDone] gets true when [confirm] is pressed. */
+@Composable
+fun ConfirmDialog(
+    title: String,
+    text: String,
+    confirm: String,
+    onDone: (Boolean) -> Unit,
+) = OkCancelDialog(title, confirm, { onDone(true) }, { onDone(false) }) { Text(text) }
+
+/** The dialog the others are built on: an optional [title], [content], Cancel and the [confirm] button. */
+@Composable
+private fun OkCancelDialog(
+    title: String?,
+    confirm: String,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    content: @Composable () -> Unit,
+) {
     AlertDialog(
-        onDismissRequest = { onDone(null) },
-        confirmButton = { QuietButton(stringResource(Res.string.ok), { onDone(text) }) },
-        dismissButton = { CancelButton { onDone(null) } },
-        title = { Text(title) },
-        text = { LineField(text, label = null, oneLine = false) { text = it } },
+        onDismissRequest = onCancel,
+        confirmButton = { QuietButton(confirm, onConfirm) },
+        dismissButton = { CancelButton(onCancel) },
+        title = title?.let { { Text(it) } },
+        text = content,
     )
 }
 

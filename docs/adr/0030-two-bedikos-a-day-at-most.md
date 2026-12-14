@@ -1,6 +1,6 @@
 # 0030. Two bedikos a day at most
 
-- Status: Accepted
+- Status: Accepted; the setting is gone and the number is always two since [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-13
 
 ## Context

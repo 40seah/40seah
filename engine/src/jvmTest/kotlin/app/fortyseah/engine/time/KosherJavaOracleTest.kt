@@ -32,9 +32,8 @@ class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"
 
     private val rules =
-        TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5), havdalah = TwilightRule.MinutesAfterSunset(72))
+        TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
     private val seaLevel = KosherZmanim(rules)
-    private val elevated = KosherZmanim(rules.copy(useElevation = true))
 
     @Test
     fun zmanimMatchKosherJavaInFiftyCities() {
@@ -59,7 +58,7 @@ class KosherJavaOracleTest {
                 date = date.plusDays(1)
             }
         }
-        assertTrue(compared > (if (full) 750_000 else 50_000), "compared only $compared times")
+        assertTrue(compared > (if (full) 500_000 else 50_000), "compared only $compared times")
         if (failures.isNotEmpty()) {
             fail("${failures.size} differences from KosherJava, first 20:\n" + failures.take(20).joinToString("\n"))
         }
@@ -106,11 +105,10 @@ class KosherJavaOracleTest {
         failures: MutableList<String>,
     ): Int {
         val ours = seaLevel.day(date, place)
-        val oursElevated = elevated.day(date, place)
         val zone = TimeZone.getTimeZone(place.tzId)
         val theirs =
             ComplexZmanimCalendar(
-                GeoLocation(place.label, place.latitude, place.longitude, place.elevationMeters, zone),
+                GeoLocation(place.label, place.latitude, place.longitude, 0.0, zone),
             ).apply {
                 calendar =
                     GregorianCalendar(zone).apply {
@@ -122,13 +120,10 @@ class KosherJavaOracleTest {
             listOf(
                 Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
                 Triple("sea-level sunrise", ours.sunrise, theirs.seaLevelSunrise),
-                Triple("sunrise with elevation", oursElevated.sunrise, theirs.sunrise),
                 Triple("midday", ours.midday, theirs.sunTransit),
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
-                Triple("sunset with elevation", oursElevated.sunset, theirs.sunset),
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
-                Triple("72 minutes", ours.havdalah, theirs.tzais72),
             )
         for ((name, our, their) in pairs) {
             val expected: Instant? = their?.toKotlinInstant()

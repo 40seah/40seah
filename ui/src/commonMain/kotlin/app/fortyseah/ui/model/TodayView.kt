@@ -38,15 +38,8 @@ enum class Tone {
     PERMITTED,
 
     /**
-     * A shailah asked while permitted waits for its answer and, with
-     * [app.fortyseah.engine.rules.SeparationRules.separatedWhileShailahPending] off, the app makes no ruling: neither
-     * permitted nor separated.
-     */
-    PENDING,
-
-    /**
      * A shailah asked while permitted waits for its answer and keeps her separated meanwhile (the booklet, p. 24):
-     * the quiet ring of [PENDING] with the word Separated.
+     * a quiet ring with the word Separated.
      */
     SHAILAH_HELD,
 }
@@ -209,12 +202,6 @@ data class TodayView(
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */
     val tone: Tone get() = ring.tone
-
-    /**
-     * The one line for a day card: the first line, or for a shailah asked while permitted, which has no line on
-     * Today because the status word says it, that it is pending.
-     */
-    val dayLine: StatusLine? get() = lines.firstOrNull() ?: StatusLine.ShailahPending.takeIf { tone == Tone.PENDING }
 }
 
 /**
@@ -285,8 +272,8 @@ fun todayView(
                 }
 
                 shailah != null -> {
-                    // Separated until the rav answers, or, by the settings, no ruling while the answer is awaited.
-                    ring = Ring.Solid(if (shailah.separates) Tone.SHAILAH_HELD else Tone.PENDING)
+                    // Separated until the rav answers.
+                    ring = Ring.Solid(Tone.SHAILAH_HELD)
                 }
 
                 status.vestosPaused || next == null -> {
@@ -319,12 +306,12 @@ fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah matters more than the detail line, unless the neutral status word already says it; then,
-    // before candle lighting, preparing for mikvah night; then, the day after it, a day of the seven with no bedikah.
+    // The pending shailah matters more than the detail line; then, before candle lighting, preparing for mikvah night;
+    // then, the day after it, a day of the seven with no bedikah.
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikahDay
     when {
-        action == Action.SHAILAH -> if (ring.tone != Tone.PENDING) second(StatusLine.ShailahPending)
+        action == Action.SHAILAH -> second(StatusLine.ShailahPending)
         preparation != null -> second(preparation)
         missing != null -> second(StatusLine.BedikahMissing(missing))
     }

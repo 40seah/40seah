@@ -3,7 +3,6 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
@@ -74,15 +73,11 @@ class History(
     ) = add(EntryType.SHAILAH, t, outcome)
 
     /** A whole cycle: sighting, hefsek on the earliest day at 13:00, mikvah on the night after day 7. */
-    fun cycle(
-        sightingAt: String,
-        settings: HalachicSettings = Presets.chassidish,
-    ) {
+    fun cycle(sightingAt: String) {
         sighting(sightingAt)
-        val timeline = timeline(settings, LocalDate.parse(sightingAt.take(10)), LocalDate.parse(sightingAt.take(10)))
-        val c = timeline.cycles.last()
+        val c = timeline(sightingAt.take(10), sightingAt.take(10)).cycles.last()
         hefsek("${c.earliestHefsekDate}T13:00")
-        val after = timeline(settings, c.earliestHefsekDate, c.earliestHefsekDate).cycles.last()
+        val after = timeline("${c.earliestHefsekDate}", "${c.earliestHefsekDate}").cycles.last()
         mikvah("${after.sevenDays.last()}T21:30")
     }
 
@@ -98,10 +93,7 @@ class History(
         settings: HalachicSettings = Presets.chassidish,
     ): Timeline = timeline(settings, LocalDate.parse(from), LocalDate.parse(to))
 
-    fun status(
-        now: String,
-        settings: HalachicSettings = Presets.chassidish,
-    ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
+    fun status(now: String): Status = Engine.status(entries, withDecisions(Presets.chassidish), place, at(now))
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(
@@ -151,10 +143,6 @@ fun customVestos(change: (VestosRules) -> VestosRules): HalachicSettings =
 fun customSeparation(change: (SeparationRules) -> SeparationRules): HalachicSettings =
     Presets.custom().let { it.copy(separation = change(it.separation)) }
 
-/** Custom settings: Chassidish with the time rules changed by [change]. */
-fun customTime(change: (TimeRules) -> TimeRules): HalachicSettings =
-    Presets.custom().let { it.copy(time = change(it.time)) }
-
 /** Onah slots as readable strings, such as "night of 2027-01-31" or "day of 2027-02-01". */
 fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }
 
@@ -164,11 +152,11 @@ fun Timeline.onah(slot: String): VesesOnah? = onahs.firstOrNull { it.slot.toStri
 fun Reason.code(): String =
     when (this) {
         is Reason.OnahBeinonis -> {
-            if (onDate) "beinonis-date" else "beinonis$day"
+            "beinonis$day"
         }
 
         is Reason.Haflagah -> {
-            "haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+            "haflagah$intervalDays"
         }
 
         is Reason.YomHachodesh -> {
@@ -180,7 +168,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+            "kavua-haflagah$intervalDays"
         }
 
         is Reason.Kavua -> {

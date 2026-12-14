@@ -112,14 +112,6 @@ class ShailahTest {
     }
 
     @Test
-    fun whetherANiddahAnswerSetsVestosIsASetting() {
-        val h = sevenDaysWithShailah(ShailahOutcome.NIDDAH)
-        val custom = customSeparation { it.copy(shailahNiddahSetsVestos = true) }
-        val t = h.timeline("2027-01-01", "2027-03-01", custom)
-        assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "shailah-3" })
-    }
-
-    @Test
     fun aShailahWhilePermittedRuledNiddahStartsAPeriod() {
         val h = History()
         h.shailah("2027-01-03T10:00", ShailahOutcome.NIDDAH)
@@ -145,11 +137,15 @@ class ShailahTest {
     }
 
     @Test
-    fun theWaitBeforeTheHefsekAfterAPermittedShailahIsASetting() {
+    fun aNiddahAnswerWaitsTheFullMinimumBeforeTheHefsek() {
         val h = History().apply { shailah("2027-01-03T10:00", ShailahOutcome.NIDDAH) }
-        val cycle = { s: HalachicSettings -> h.timeline("2027-01-01", "2027-01-05", s).cycles.single() }
-        assertEquals(LocalDate(2027, 1, 7), cycle(Presets.chassidish).earliestHefsekDate)
-        val sameDay = customSeparation { it.copy(minimumDaysAfterShailah = 1) }
-        assertEquals(LocalDate(2027, 1, 3), cycle(sameDay).earliestHefsekDate)
+        assertEquals(
+            LocalDate(2027, 1, 7),
+            h
+                .timeline("2027-01-01", "2027-01-05")
+                .cycles
+                .single()
+                .earliestHefsekDate,
+        )
     }
 }

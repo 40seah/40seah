@@ -8,7 +8,6 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,16 +96,6 @@ class RemindersTest {
         assertEquals(9, bedikos.size)
         val sunset = clock.boundaries(LocalDate(2026, 12, 6), brooklyn).sunset
         assertEquals(ReminderText.Bedikah(BedikahSlot.OfDay(2), 3, sunset), bedikos.first().text)
-    }
-
-    @Test
-    fun withOneADayItGoesAtItsClockTime() {
-        val one = settings.copy(separation = settings.separation.copy(bedikosPerDay = 1))
-        val now = Instant.parse("2026-12-06T02:00:00Z")
-        val list = Reminders.schedule(listOf(sighting, hefsek), one, NotificationPrefs(), brooklyn, now)
-        val sunday = list.bedikos().single { date(it.at) == LocalDate(2026, 12, 6) }
-        assertEquals(LocalDateTime(2026, 12, 6, 9, 0), sunday.at.toLocalDateTime(brooklyn.timeZone))
-        assertEquals(ReminderText.Bedikah(BedikahSlot.OfDay(1), 3), sunday.text)
     }
 
     @Test

@@ -14,8 +14,8 @@ import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.OnahReason
+import app.fortyseah.ui.model.SUNSET_SLOT
 import app.fortyseah.ui.model.StatusLine
-import app.fortyseah.ui.model.sunsetSlot
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.adar_one
 import app.fortyseah.ui.res.am
@@ -32,7 +32,6 @@ import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
-import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
@@ -52,7 +51,6 @@ import app.fortyseah.ui.res.shailah_pending
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
-import app.fortyseah.ui.res.slot_number
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_needed
@@ -230,16 +228,12 @@ fun kindName(kind: ShailahKind): String =
         },
     )
 
-/** A bedikah's name: "Morning" and "Afternoon" with two a day, "Bedikah 1" with one a day, or "After onah". */
+/** A bedikah's name: "Morning", "Afternoon" or "After onah". */
 @Composable
-fun slotName(
-    slot: BedikahSlot,
-    perDay: Int,
-): String =
+fun slotName(slot: BedikahSlot): String =
     when {
         slot !is BedikahSlot.OfDay -> stringResource(Res.string.slot_after_onah)
-        perDay != 2 -> stringResource(Res.string.slot_number, slot.number.toString())
-        slot.number == sunsetSlot(perDay) -> stringResource(Res.string.slot_afternoon)
+        slot.number == SUNSET_SLOT -> stringResource(Res.string.slot_afternoon)
         else -> stringResource(Res.string.slot_morning)
     }
 
@@ -385,10 +379,7 @@ fun kavuaText(pattern: KavuaPattern): String {
     val what =
         when (pattern.kind) {
             KavuaKind.HAFLAGAH -> {
-                stringResource(
-                    if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
-                    pattern.value.toString(),
-                )
+                stringResource(Res.string.kavua_haflagah, pattern.value.toString())
             }
 
             KavuaKind.YOM_HACHODESH -> {

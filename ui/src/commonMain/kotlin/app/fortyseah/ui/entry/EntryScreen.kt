@@ -16,9 +16,9 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.daySlots
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Hint
@@ -129,7 +129,6 @@ fun EntryScreen(
     actions: EntryActions,
     modifier: Modifier = Modifier,
     preview: (EntryDraft) -> TodayView? = { null },
-    bedikosPerDay: Int = 0,
     shailahOpen: Boolean = false,
 ) {
     val p = LocalPalette.current
@@ -185,8 +184,8 @@ fun EntryScreen(
             // Which bedikah: so a check-off filled in later, or a shailah about one, lands in its place.
             if (draft.aboutBedikah) {
                 ChipsBlock(stringResource(Res.string.entry_which_bedikah)) {
-                    (daySlots(bedikosPerDay) + BedikahSlot.AfterOnah).forEach { slot ->
-                        Chip(slotName(slot, bedikosPerDay), { actions.pickSlot(slot) }, selected = slot == draft.slot)
+                    (DAY_SLOTS + BedikahSlot.AfterOnah).forEach { slot ->
+                        Chip(slotName(slot), { actions.pickSlot(slot) }, selected = slot == draft.slot)
                     }
                 }
             }

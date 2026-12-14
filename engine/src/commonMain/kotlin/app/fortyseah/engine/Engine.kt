@@ -88,7 +88,7 @@ object Engine {
         val next =
             when {
                 pending != null -> {
-                    NextEntry.Shailah(pending.entryId, cycle?.takeIf { inCycle }?.mikvahNight, pending.separates)
+                    NextEntry.Shailah(pending.entryId, cycle?.takeIf { inCycle }?.mikvahNight)
                 }
 
                 !inCycle -> {
@@ -100,7 +100,7 @@ object Engine {
                         earliestDate = cycle.earliestHefsekDate,
                         earliestDeadline = cycle.earliestHefsekDeadline,
                         deadlineToday =
-                            if (today >= cycle.earliestHefsekDate) hefsekDeadline(settings, place, today) else null,
+                            if (today >= cycle.earliestHefsekDate) clock.hefsekDeadline(today, place) else null,
                     )
                 }
 
@@ -123,7 +123,7 @@ object Engine {
                     .lastOrNull { it.awaitsBedikah(now) }
                     ?.takeIf { period.kind == PeriodKind.PERMITTED && it.start >= period.start },
             missingBedikahDay =
-                cycle?.takeIf { inCycle }?.let { missingBedikahDay(it, entries, settings, dayDate, clock) },
+                cycle?.takeIf { inCycle }?.let { missingBedikahDay(it, entries, dayDate, clock) },
             kavuaSuggestions = timeline.kavuaSuggestions,
         )
     }
@@ -131,18 +131,15 @@ object Engine {
     /**
      * Day 1 or day 7 of [cycle]'s seven days, on the Hebrew day [today] right after it, when it had no bedikah (Code
      * of Jewish Family Purity, pp. 32 to 33). A bedikah counts for the Hebrew day it was done on; one held by a
-     * shailah still waiting for its answer counts too, as it is already a question for a rav. None when the settings
-     * turn the warning off or ask for no bedikos a day.
+     * shailah still waiting for its answer counts too, as it is already a question for a rav.
      */
     private fun missingBedikahDay(
         cycle: Cycle,
         entries: List<Entry>,
-        settings: HalachicSettings,
         today: LocalDate,
         clock: HalachicClock,
     ): Int? {
-        val sep = settings.separation
-        if (!sep.warnMissingBedikah || sep.bedikosPerDay == 0 || cycle.sevenDays.isEmpty()) return null
+        if (cycle.sevenDays.isEmpty()) return null
         val days = cycle.sevenDays
         val n = listOf(1, days.size).firstOrNull { days[it - 1].plusDays(1) == today } ?: return null
         val bedikahDays =
@@ -151,14 +148,6 @@ object Engine {
                 .map { clock.classify(it.at, it.place).dayDate }
         return n.takeIf { days[it - 1] !in bedikahDays }
     }
-
-    /** The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov. */
-    fun hefsekDeadline(
-        settings: HalachicSettings,
-        place: Place,
-        date: LocalDate,
-        clock: HalachicClock = HalachicClock(settings.time),
-    ): Instant = TimelineCalculator(settings, place, clock).hefsekDeadline(date, place)
 
     /**
      * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as

@@ -13,7 +13,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   "name": "Short description",
   "notes": "Anything a reader should know, such as who checked the expected results.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
-  "settings": { "preset": "custom", "vestos.onah-beinonis-day-31": "false" },
+  "settings": { "preset": "custom", "vestos.kavua-activation": "confirm-all" },
   "range": ["2027-01-01", "2027-03-31"],
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },
@@ -34,17 +34,16 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 - Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
   `birth`, `miscarriage`, `shailah` (with `outcome` `pending`, `continue` or `niddah`). An entry's `id` defaults to
   its position, counting from 1.
-- An entry can carry `"countsForVestos": false` (a sighting a rav said sets no veses) or `"countsForKavua": false`.
+- An entry can carry `"countsForVestos": false` (a sighting a rav said sets no vestos) or `"countsForKavua": false`.
 - `kavuaDecisions` (optional) lists the user's answers to suggested patterns: `{ "key": "<pattern key>", "choice":
-  "accepted" or "ignored", "cancelsOnahBeinonis": true or false }`. A key is `kind:value:step:onah:days-or-onahs:<id
-  of the first sighting>`, such as `haflagah:28:0:day:days:1`.
+  "accepted" or "ignored", "cancelsOnahBeinonis": true or false }`. A key is `kind:value:step:onah:<id of the first
+  sighting>`, such as `haflagah:28:0:day:1`.
 - `range` is the civil dates (inclusive) whose results are checked.
 - Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields
   given checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
   `beinonis30`, `beinonis31`, `haflagah<days>`, `hachodesh`, `hachodesh-moved`, `kavua-haflagah<days>`,
   `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds (`weekday`, `sirug`, `dilug-haflagah`,
-  `dilug-hachodesh`), `beinonis-date`, `hachodesh-carried`, `haflagah<n>-onahs` and `or-zarua` (one per veses it
-  precedes). With `onahsComplete`, no other onah
+  `dilug-hachodesh`), `hachodesh-carried` and `or-zarua` (one per vest it precedes). With `onahsComplete`, no other onah
   may appear in the range. `flags` lists every flag in the range, in time order.
   `kavuahs` and `kavuaSuggestions` list pattern keys; `mikvahNight` is the civil date of the last cycle's mikvah
   night.

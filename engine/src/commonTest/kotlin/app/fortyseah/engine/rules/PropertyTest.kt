@@ -47,11 +47,6 @@ class PropertyTest {
 
     private fun Int.pad() = toString().padStart(2, '0')
 
-    /** Day 31 of onah beinonis, or its or zarua. */
-    private val Reason.isDay31OrItsOrZarua: Boolean
-        get() =
-            (this is Reason.OnahBeinonis && day == 31 && !onDate) || (this is Reason.OrZarua && of.isDay31OrItsOrZarua)
-
     // Fewer generated histories where the loops are slow (see `thorough`).
     private val manySeeds = if (thorough) 20 else 2
     private val seeds = if (thorough) 10 else 2
@@ -99,62 +94,16 @@ class PropertyTest {
     }
 
     @Test
-    fun turningOffDay31RemovesOnlyDay31() {
-        for (seed in 1..seeds) {
-            val h = randomHistory(seed)
-            val on = h.timeline(from, to)
-            val off =
-                h.timeline(
-                    from,
-                    to,
-                    customVestos { it.copy(onahBeinonisDay31 = false) },
-                )
-            assertEquals(on.periods, off.periods)
-            // Whether a bedikah is called for after an onah follows its reasons, so it is left out here.
-            val expected =
-                on.onahs.mapNotNull { onah ->
-                    onah
-                        .copy(
-                            reasons = onah.reasons.filterNot { it.isDay31OrItsOrZarua },
-                            bedikah = null,
-                            bedikahAt = null,
-                        ).takeIf { it.reasons.isNotEmpty() }
-                }
-            assertEquals(expected, off.onahs.map { it.copy(bedikah = null, bedikahAt = null) }, "seed $seed")
-        }
-    }
-
-    @Test
-    fun turningOffOrZaruaRemovesOnlyOrZarua() {
-        for (seed in 1..seeds) {
-            val h = randomHistory(seed)
-            val on = h.timeline(from, to)
-            val off = h.timeline(from, to, customVestos { it.copy(orZarua = false) })
-            val expected =
-                on.onahs.mapNotNull { onah ->
-                    onah
-                        .copy(
-                            reasons = onah.reasons.filterNot { it is Reason.OrZarua },
-                        ).takeIf { it.reasons.isNotEmpty() }
-                }
-            assertEquals(expected, off.onahs, "seed $seed")
-        }
-    }
-
-    @Test
     fun vestosSettingsNeverChangeThePeriods() {
         val h = randomHistory(11)
         val base = h.timeline(from, to).periods
         val custom = Presets.custom()
-        val variants =
-            listOf(
-                custom.vestos.copy(onahBeinonis = false),
-                custom.vestos.copy(haflagah = false),
-                custom.vestos.copy(yomHachodesh = false),
-                custom.vestos.copy(vesesKavua = false),
-                custom.vestos.copy(onahBeinonisSpan = OnahBeinonisSpan.FULL_DAY),
+        val vestos =
+            custom.vestos.copy(
+                yomHachodeshMissingDay = MissingMonthDay.SKIP,
+                kavuaActivation = KavuaActivation.CONFIRM_ALL,
             )
-        for (v in variants) assertEquals(base, h.timeline(from, to, custom.copy(vestos = v)).periods)
+        assertEquals(base, h.timeline(from, to, custom.copy(vestos = vestos)).periods)
     }
 
     @Test

@@ -1,6 +1,6 @@
 # 0012. Storage: four tables, a hybrid logical clock and a change log
 
-- Status: Accepted
+- Status: Accepted; `elevation_m` is removed by [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-12
 
 ## Context

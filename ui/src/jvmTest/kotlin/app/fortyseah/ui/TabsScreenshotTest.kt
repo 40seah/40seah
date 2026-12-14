@@ -3,13 +3,13 @@ package app.fortyseah.ui
 import androidx.compose.ui.ExperimentalComposeUiApi
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
+import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
@@ -65,13 +65,14 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = 1.5f) { SettingsScreen(model, platform) }
+        themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
-        themed("settings-rule-group-$suffix", rtl) {
-            SettingCard(Card(CardKind.RULE_GROUP, group = RuleGroup.ONAH_BEINONIS), model, platform)
-        }
         themed("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }
+        themed("settings-source-$suffix", rtl) {
+            SettingCard(Card(CardKind.SOURCE, source = Source.MISSING_30TH), model, platform)
+        }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }

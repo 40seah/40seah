@@ -14,7 +14,7 @@
       "night of 2027-04-20": ["or-zarua"],
       "day of 2027-04-21": ["kavua-haflagah28"]
     },
-    "kavuahs": ["haflagah:28:0:day:days:1"],
+    "kavuahs": ["haflagah:28:0:day:1"],
     "kavuaSuggestions": []
   }
 }

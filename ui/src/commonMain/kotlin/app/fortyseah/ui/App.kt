@@ -137,7 +137,6 @@ private fun Screens(
                 entryDay = model::entryDay,
                 actions = remember(model) { ModelEntryActions(model) },
                 preview = model::previewDraft,
-                bedikosPerDay = remember(model.revision) { model.bedikosPerDay() },
                 shailahOpen = remember(model.revision) { model.openShailahs().isNotEmpty() },
             )
         }
@@ -168,7 +167,6 @@ private fun Screens(
         model.bedikahWeek -> {
             BedikahWeekScreen(
                 days = remember(model.revision, now) { model.bedikahDays(now) },
-                perDay = remember(model.revision) { model.bedikosPerDay() },
                 onTick = { date, tick -> model.tapBedikah(tick, date) },
                 onAsk = model::askAboutBedikah,
                 onClose = model::closeBedikahWeek,

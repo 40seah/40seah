@@ -10,7 +10,7 @@ enum class KavuaKind(
     val byInterval: Boolean = false,
     /**
      * A fixed interval or day of the month: set by itself under [KavuaActivation.AUTOMATIC_SIMPLE], and brought back
-     * after one period on it ([VestosRules.kavuaReturnsAfterOne]).
+     * after one period on it (Code of Jewish Family Purity, p. 81).
      */
     val simple: Boolean = false,
 ) {
@@ -42,14 +42,12 @@ data class KavuaPattern(
     val kind: KavuaKind,
     val onah: Onah,
     /**
-     * The interval of the first match ([KavuaKind.HAFLAGAH], [KavuaKind.DILUG_HAFLAGAH]: days, or onahs when
-     * [inOnahs]); the weeks apart ([KavuaKind.DAY_OF_WEEK]); or the day of the month of the first match.
+     * The interval of the first match in days ([KavuaKind.HAFLAGAH], [KavuaKind.DILUG_HAFLAGAH]); the weeks apart
+     * ([KavuaKind.DAY_OF_WEEK]); or the day of the month of the first match.
      */
     val value: Int,
     /** For dilug, the step each time; for sirug, the months apart; otherwise 0. */
     val step: Int,
-    /** Intervals counted in onahs from the hefsek ([HaflagahCount.ONAHS_HEFSEK_TO_ONSET]). */
-    val inOnahs: Boolean,
     /** The sightings that set it, oldest first. The first one never changes, so [key] stays the same. */
     val sightingIds: List<String>,
 ) {
@@ -61,7 +59,6 @@ data class KavuaPattern(
                 "$value",
                 "$step",
                 onah.name.lowercase(),
-                if (inOnahs) "onahs" else "days",
                 sightingIds.first(),
             ).joinToString(":")
 }
@@ -74,7 +71,7 @@ enum class KavuaChoice {
 
 /**
  * The user's decision on one pattern, stored with the settings so it backs up and syncs. [cancelsOnahBeinonis]
- * null takes the starting value from [VestosRules.onahBeinonisWithKavua].
+ * null means yes: with a vest kavua, onah beinonis is not kept (Code of Jewish Family Purity, p. 79).
  */
 data class KavuaDecision(
     val key: String,

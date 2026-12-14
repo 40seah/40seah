@@ -8,12 +8,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.model.sunsetSlot
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.LineField
@@ -73,34 +72,26 @@ private fun BedikahSwitch(
     model: AppModel,
     prefs: NotificationPrefs,
 ) {
-    val perDay = remember(model.revision) { model.bedikosPerDay() }
-    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, leads = sunsetSlot(perDay) != null) {
-        if (perDay > 0) {
-            ChipsBlock(slotName(BedikahSlot.OfDay(1), perDay), choices = false) {
-                TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
-            }
+    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs) {
+        ChipsBlock(slotName(DAY_SLOTS.first()), choices = false) {
+            TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
         }
     }
 }
 
-/**
- * One kind of reminder: its switch and, while on, [atTimes] if any and how long before, unless [leads] is off.
- */
+/** One kind of reminder: its switch and, while on, [atTimes] if any and how long before. */
 @Composable
 private fun ReminderSwitch(
     kind: ReminderKind,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
-    leads: Boolean = true,
     atTimes: @Composable () -> Unit = {},
 ) {
     SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }) {
         atTimes()
-        if (leads) {
-            ChipsBlock(stringResource(kind.leadTitle)) {
-                LEADS.forEach { (lead, name) ->
-                    Chip(stringResource(name), { set(prefs.withLead(kind, lead)) }, selected = lead == prefs.lead(kind))
-                }
+        ChipsBlock(stringResource(kind.leadTitle)) {
+            LEADS.forEach { (lead, name) ->
+                Chip(stringResource(name), { set(prefs.withLead(kind, lead)) }, selected = lead == prefs.lead(kind))
             }
         }
     }

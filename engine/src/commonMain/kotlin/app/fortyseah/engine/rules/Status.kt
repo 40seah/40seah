@@ -24,13 +24,12 @@ sealed interface NextEntry {
     ) : NextEntry
 
     /**
-     * A shailah is waiting for the rav's answer; the button opens it. Mikvah night holds only if it is OK. With
-     * [separates], she is separated meanwhile even when permitted.
+     * A shailah is waiting for the rav's answer; the button opens it. Mikvah night holds only if it is OK. She is
+     * separated meanwhile, even when permitted (Code of Jewish Family Purity, p. 24).
      */
     data class Shailah(
         val entryId: String,
         val mikvahNight: Instant?,
-        val separates: Boolean,
     ) : NextEntry
 }
 

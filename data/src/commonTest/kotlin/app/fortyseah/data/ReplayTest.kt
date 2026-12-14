@@ -1,6 +1,7 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
@@ -37,7 +38,12 @@ class ReplayTest {
         e.answerShailah(shailah.id, ShailahOutcome.NIDDAH)
         e.answerShailah(shailah.id, ShailahOutcome.CONTINUE)
         store.settings.saveHalachic(
-            Presets.custom().copy(separation = Presets.custom().separation.copy(minimumDaysBeforeHefsek = 4)),
+            Presets.custom().copy(
+                separation =
+                    Presets.custom().separation.copy(
+                        mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT,
+                    ),
+            ),
         )
         store.settings.put("notifications.enabled", JsonPrimitive(false))
         store.settings.put("discreet-wording", JsonPrimitive(true))
@@ -59,10 +65,10 @@ class ReplayTest {
         assertEquals(source.entries.forEngine(), target.entries.forEngine())
         assertEquals(source.settings.halachic(), target.settings.halachic())
         assertEquals(
-            4,
+            MikvahNightAfterRestDay.NEXT_NIGHT,
             target.settings
                 .halachic()
-                .separation.minimumDaysBeforeHefsek,
+                .separation.mikvahNightAfterRestDay,
         )
         assertEquals(source.changeLog.all(), target.changeLog.all())
     }

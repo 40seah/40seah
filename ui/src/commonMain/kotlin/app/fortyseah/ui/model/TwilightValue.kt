@@ -1,7 +1,5 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.TwilightRule
 import kotlin.math.roundToInt
@@ -39,41 +37,6 @@ data class TwilightValue(
         fun tenths(amount: Double): String {
             val t = (amount * 10).roundToInt()
             return if (t % 10 == 0) "${t / 10}" else "${t / 10}.${kotlin.math.abs(t % 10)}"
-        }
-    }
-}
-
-/**
- * Every halachic rule, one card each, in the order the Custom card lists them. The rules, their kinds and ranges
- * all come from [SettingsCodec.rules]; this only reads and changes values.
- */
-object RuleCards {
-    val all: List<Rule> get() = SettingsCodec.rules
-
-    fun of(key: String): Rule = SettingsCodec.rule(key)
-
-    /** The stored value of [key] in [settings]. */
-    fun value(
-        settings: HalachicSettings,
-        key: String,
-    ): String = of(key).value(settings)
-
-    /**
-     * [settings] with [key] set to [value], or null when the value is out of range or clashes with another rule
-     * (for example missing-entries days below the longest minimum days plus seven). Only Custom can change.
-     */
-    fun change(
-        settings: HalachicSettings,
-        key: String,
-        value: String,
-    ): HalachicSettings? {
-        if (!settings.isEditable) return null
-        return try {
-            of(key).with(settings, value)
-        } catch (_: IllegalArgumentException) {
-            null
-        } catch (_: IndexOutOfBoundsException) {
-            null
         }
     }
 }
