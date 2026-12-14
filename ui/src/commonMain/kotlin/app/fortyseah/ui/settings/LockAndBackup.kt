@@ -81,7 +81,7 @@ fun BackupChoices(
         record != null,
         {
             platform.setBackupOn(it)
-            model.placesChanged()
+            model.platformChanged()
         },
         note = record?.let { backupLastText(it, short = false) },
     )

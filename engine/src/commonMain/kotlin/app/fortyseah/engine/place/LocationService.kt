@@ -6,7 +6,7 @@ import kotlinx.datetime.TimeZone
 interface LocationService {
     /**
      * Coordinates to a place: the same coordinates with a label and time zone, or null when this
-     * service cannot name them (no city list yet, no network for an online service).
+     * service cannot name them (far from any listed town, or no network for an online service).
      */
     suspend fun placeAt(
         latitude: Double,
@@ -41,10 +41,10 @@ data class PlaceMatch(
 suspend fun currentPlace(
     latitude: Double,
     longitude: Double,
-    service: LocationService?,
+    service: LocationService,
 ): Place =
-    service?.placeAt(latitude, longitude)
-        ?: Place(latitude, longitude, service?.timeZoneAt(latitude, longitude) ?: phoneTimeZoneId())
+    service.placeAt(latitude, longitude)
+        ?: Place(latitude, longitude, service.timeZoneAt(latitude, longitude) ?: phoneTimeZoneId())
 
 /**
  * Within [SAME_PLACE_KM] of a labelled [known] place, keep it rather than look the fix up again: zmanim move by

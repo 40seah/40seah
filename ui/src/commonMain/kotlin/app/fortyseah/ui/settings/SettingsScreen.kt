@@ -2,15 +2,10 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.place.PlaceLookup
@@ -23,7 +18,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
-import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
@@ -31,7 +25,6 @@ import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
@@ -78,14 +71,6 @@ import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
 import app.fortyseah.ui.res.past_count
-import app.fortyseah.ui.res.places_download
-import app.fortyseah.ui.res.places_downloading
-import app.fortyseah.ui.res.places_failed
-import app.fortyseah.ui.res.places_no_connection
-import app.fortyseah.ui.res.places_ready
-import app.fortyseah.ui.res.places_rejected
-import app.fortyseah.ui.res.places_size
-import app.fortyseah.ui.res.places_try_again
 import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
@@ -99,8 +84,6 @@ import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.twilight_degrees
 import app.fortyseah.ui.res.twilight_minutes
 import app.fortyseah.ui.text.kavuaText
-import app.fortyseah.ui.theme.Space
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -330,7 +313,6 @@ fun SettingCard(
             CardKind.ZMANIM_CITY -> {
                 PlaceSearch(
                     search = model::search,
-                    canSearch = model::canSearch,
                     currentPlace = null,
                     canRequestLocation = false,
                     onRequestLocation = {},
@@ -581,7 +563,6 @@ fun HomeChoices(
     }
     PlaceSearch(
         search = model::search,
-        canSearch = model::canSearch,
         currentPlace = model.currentPlace,
         canRequestLocation = platform.canRequestLocation,
         onRequestLocation = platform::requestLocation,
@@ -592,19 +573,13 @@ fun HomeChoices(
     )
 }
 
-/** The place lookup card: Local, with its one download, or the phone's own lookup. */
+/** The place lookup card: the city list in the app, or the phone's own lookup. */
 @Composable
 fun PlaceLookupChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    val scope = rememberCoroutineScope()
     val lookup = remember(model.revision) { model.placeLookup() }
-    var hasList by remember { mutableStateOf<Boolean?>(null) }
-    var downloading by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<PlaceListResult?>(null) }
-    LaunchedEffect(Unit) { hasList = platform.hasPlaceList() }
-
     Choices(
         listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { platform.phoneLookupName != null }),
         lookup,
@@ -619,52 +594,6 @@ fun PlaceLookupChoices(
         },
         onPick = model::setPlaceLookup,
     )
-    Spacer(Modifier.height(Space.Large))
-    when {
-        hasList == true -> {
-            Note(stringResource(Res.string.places_ready))
-        }
-
-        hasList == false -> {
-            Note(stringResource(Res.string.places_size))
-            result?.let { failed ->
-                Note(
-                    stringResource(
-                        when (failed) {
-                            PlaceListResult.NO_CONNECTION -> Res.string.places_no_connection
-                            PlaceListResult.REJECTED -> Res.string.places_rejected
-                            else -> Res.string.places_failed
-                        },
-                    ),
-                )
-            }
-            OutlineButton(
-                stringResource(
-                    when {
-                        downloading -> Res.string.places_downloading
-                        result != null -> Res.string.places_try_again
-                        else -> Res.string.places_download
-                    },
-                ),
-                enabled = !downloading,
-                onClick = {
-                    downloading = true
-                    scope.launch {
-                        val done = platform.downloadPlaceList()
-                        downloading = false
-                        if (done == PlaceListResult.DONE) {
-                            hasList = true
-                            result = null
-                            model.placesChanged()
-                        } else {
-                            result = done
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
 }
 
 /** The auto-save card: the countdown before a new entry saves itself, or off. */

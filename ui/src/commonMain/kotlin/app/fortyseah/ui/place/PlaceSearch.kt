@@ -20,16 +20,14 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.place_current
 import app.fortyseah.ui.res.place_search_hint
 import app.fortyseah.ui.res.place_search_none
-import app.fortyseah.ui.res.place_search_unavailable
 import app.fortyseah.ui.res.place_use_current
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-/** Goes through the user's chosen lookup; with neither a city list nor a phone lookup, says where to get the list. */
+/** Searches as the user types, through [search]. */
 @Composable
 fun PlaceSearch(
     search: suspend (String) -> List<PlaceMatch>,
-    canSearch: suspend () -> Boolean,
     currentPlace: Place?,
     canRequestLocation: Boolean,
     onRequestLocation: () -> Unit,
@@ -38,9 +36,7 @@ fun PlaceSearch(
 ) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<PlaceMatch>?>(null) }
-    var available by remember { mutableStateOf(true) }
     var asked by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { available = canSearch() }
     LaunchedEffect(query) {
         if (query.isBlank()) {
             results = null
@@ -75,24 +71,20 @@ fun PlaceSearch(
                 )
             }
         }
-        if (available) {
-            LineField(query, stringResource(Res.string.place_search_hint), action = ImeAction.Search) { query = it }
-            val found = results
-            if (found != null && found.isEmpty()) Note(stringResource(Res.string.place_search_none))
-            if (!found.isNullOrEmpty()) {
-                RowsCard {
-                    found.forEach {
-                        ListRow(
-                            placeName(it.place),
-                            detail = it.detail,
-                            opens = false,
-                            onClick = { onPick(it.place) },
-                        )
-                    }
+        LineField(query, stringResource(Res.string.place_search_hint), action = ImeAction.Search) { query = it }
+        val found = results
+        if (found != null && found.isEmpty()) Note(stringResource(Res.string.place_search_none))
+        if (!found.isNullOrEmpty()) {
+            RowsCard {
+                found.forEach {
+                    ListRow(
+                        placeName(it.place),
+                        detail = it.detail,
+                        opens = false,
+                        onClick = { onPick(it.place) },
+                    )
                 }
             }
-        } else {
-            Note(stringResource(Res.string.place_search_unavailable))
         }
     }
 }

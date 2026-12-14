@@ -68,7 +68,7 @@ fun QuietButton(
     TextButton(onClick = onClick, modifier = modifier.heightIn(min = Sizes.Touch)) { Text(label, color = tint) }
 }
 
-/** An outlined button for an action that stands on its own line, such as Download. */
+/** An outlined button for an action that stands on its own line, such as Unlock. */
 @Composable
 fun OutlineButton(
     label: String,

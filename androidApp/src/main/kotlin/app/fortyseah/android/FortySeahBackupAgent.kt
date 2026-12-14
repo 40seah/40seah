@@ -18,7 +18,7 @@ import kotlin.time.Instant
 
 /**
  * Opt-in Auto Backup of the change log alone, only when end-to-end encrypted (or a device-to-device transfer).
- * Per-phone settings, the city list and alarms stay on the phone; a new phone replays the log.
+ * Per-phone settings and alarms stay on the phone; a new phone replays the log.
  */
 class FortySeahBackupAgent : BackupAgent() {
     /** The last-backup time before this run, put back if the run turns out to be over quota. */

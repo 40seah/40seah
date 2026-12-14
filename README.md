@@ -15,12 +15,11 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 | --- | --- |
 | `engine` | Pure Kotlin halachic engine and zmanim. No platform code, so it is tested on any machine. |
 | `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
-| `location` | Place lookup: downloads and checks the offline city list, and the opt-in Google lookup on Android. |
 | `ui` | Shared screens in Compose Multiplatform, used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
-| `tools/placelist` | Builds the offline city list from GeoNames data (not shipped). |
+| `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
 
 Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
@@ -62,7 +61,7 @@ All work branches off `develop`, and pull requests target `develop`. `main` rece
 
 ## Data
 
-The offline city list is built from [GeoNames](https://www.geonames.org/) data under
+The city list in the app is built from [GeoNames](https://www.geonames.org/) data under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`tools/placelist`](tools/placelist/README.md).
 
 ## License

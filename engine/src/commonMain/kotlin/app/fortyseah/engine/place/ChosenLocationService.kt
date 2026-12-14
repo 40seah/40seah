@@ -24,25 +24,25 @@ enum class PlaceLookup(
  */
 class ChosenLocationService(
     private val choice: PlaceLookup,
-    private val offline: LocationService?,
+    private val offline: LocationService,
     private val phone: LocationService?,
 ) : LocationService {
-    private val first: LocationService? get() = if (choice == PlaceLookup.PHONE && phone != null) phone else offline
-    private val second: LocationService? get() = if (first === phone) offline else null
+    private val first: LocationService get() = if (choice == PlaceLookup.PHONE && phone != null) phone else offline
+    private val second: LocationService? get() = offline.takeIf { first !== it }
 
     override suspend fun placeAt(
         latitude: Double,
         longitude: Double,
-    ): Place? = first?.placeAt(latitude, longitude) ?: second?.placeAt(latitude, longitude)
+    ): Place? = first.placeAt(latitude, longitude) ?: second?.placeAt(latitude, longitude)
 
     override suspend fun search(
         query: String,
         limit: Int,
     ): List<PlaceMatch> =
-        first?.search(query, limit)?.takeIf { it.isNotEmpty() } ?: second?.search(query, limit).orEmpty()
+        first.search(query, limit).takeIf { it.isNotEmpty() } ?: second?.search(query, limit).orEmpty()
 
     override suspend fun timeZoneAt(
         latitude: Double,
         longitude: Double,
-    ): String? = offline?.timeZoneAt(latitude, longitude) ?: phone?.timeZoneAt(latitude, longitude)
+    ): String? = offline.timeZoneAt(latitude, longitude) ?: phone?.timeZoneAt(latitude, longitude)
 }

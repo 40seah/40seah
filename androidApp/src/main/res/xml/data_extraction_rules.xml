@@ -2,7 +2,7 @@
 <!--
   Android 12 and later. A backup carries only files/backup/records.json, which the backup agent writes when the
   user has turned backup on (Settings › Backup). Cloud backup is refused on phones without end-to-end encryption.
-  The database, the city list and every preference stay on the phone.
+  The database and every preference stay on the phone.
 -->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">

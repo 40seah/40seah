@@ -25,37 +25,24 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
-import app.fortyseah.engine.place.ChosenLocationService
 import app.fortyseah.engine.place.LocationService
-import app.fortyseah.engine.place.OfflineLocationService
 import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.currentPlace
 import app.fortyseah.engine.place.stillAt
-import app.fortyseah.location.DirectoryFileStore
-import app.fortyseah.location.DownloadRefused
-import app.fortyseah.location.GoogleLocationService
-import app.fortyseah.location.HttpsDownloader
-import app.fortyseah.location.PlaceListRejected
-import app.fortyseah.location.PlaceListStore
-import app.fortyseah.location.PlaceLists
-import app.fortyseah.location.readAtMost
-import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
-import kotlinx.coroutines.CancellationException
+import app.fortyseah.ui.place.BundledPlaces
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 
 /**
- * Nothing leaves the phone unless the user downloads the city list or picks Google lookup. Location is coarse and
- * only while the app is open.
+ * Nothing leaves the phone unless the user picks Google lookup. Location is coarse and only while the app is open.
  */
 class AndroidPlatform(
     private val activity: ComponentActivity,
@@ -65,10 +52,11 @@ class AndroidPlatform(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-    private val placeList =
-        PlaceListStore(PlaceLists.CURRENT, DirectoryFileStore.forPlaceList(activity), HttpsDownloader()) {
-            MessageDigest.getInstance("SHA-256").digest(it)
-        }
+
+    init {
+        // The city list that was downloaded before it shipped in the app (ADR 0033).
+        scope.launch(Dispatchers.IO) { File(activity.noBackupFilesDir, "places").deleteRecursively() }
+    }
 
     private val permission: ActivityResultLauncher<String> =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -120,31 +108,11 @@ class AndroidPlatform(
         if (hasPermission()) refreshLocation() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
-    override suspend fun locationService(lookup: PlaceLookup): LocationService? {
-        val offline = offline() ?: return null
-        return ChosenLocationService(lookup, offline, if (lookup == PlaceLookup.PHONE) google(offline) else null)
-    }
+    override fun phoneLookup(offline: LocationService): LocationService? =
+        phoneLookupName?.let { GoogleLocationService(activity, offline) }
 
     /** Google gives no time zone, so its lookup works only on top of the city list. */
     override val phoneLookupName: String? get() = if (Geocoder.isPresent()) "Google" else null
-
-    override suspend fun hasPlaceList(): Boolean = offline() != null
-
-    override suspend fun downloadPlaceList(): PlaceListResult =
-        try {
-            names = OfflineLocationService(placeList.download())
-            PlaceListResult.DONE
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: PlaceListRejected) {
-            PlaceListResult.REJECTED
-        } catch (_: DownloadRefused) {
-            PlaceListResult.FAILED
-        } catch (_: IOException) {
-            PlaceListResult.NO_CONNECTION
-        } catch (_: RuntimeException) {
-            PlaceListResult.FAILED
-        }
 
     /** Android 13 and later keep a language per app; earlier versions follow the phone. */
     @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
@@ -333,23 +301,12 @@ class AndroidPlatform(
         // Most opens are where the app was last opened: keep that place, and leave the 11 MB city list unread.
         if (stillAt(known(), fix.latitude, fix.longitude)) return
         scope.launch {
-            onPlace(currentPlace(fix.latitude, fix.longitude, offline()))
+            onPlace(currentPlace(fix.latitude, fix.longitude, BundledPlaces.service()))
         }
     }
 
-    /** The offline city list, if it is on the phone. This never downloads anything itself. */
-    private suspend fun offline(): LocationService? =
-        names ?: placeList.load()?.let { OfflineLocationService(it) }?.also { names = it }
-
-    private fun google(offline: LocationService): LocationService? =
-        phoneLookupName?.let { GoogleLocationService(activity, offline) }
-
     private companion object {
         const val MAX_IMPORT = 50L * 1024 * 1024
-
-        /** The city list, loaded once per process: it is about 11 MB to read and check. */
-        @Volatile
-        var names: LocationService? = null
     }
 }
 

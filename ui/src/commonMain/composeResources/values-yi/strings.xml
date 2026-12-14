@@ -237,7 +237,6 @@
     <string name="place_current">איצטיקער ארט</string>
     <string name="place_search_hint">שטאט אדער ZIP קאוד</string>
     <string name="place_search_none">קיין ערטער נישט געפונען</string>
-    <string name="place_search_unavailable">כדי צו זוכן, לאדט אראפ די ליסטע פון ערטער אין איינשטעלונגען › זוכן ערטער.</string>
     <string name="place_use_current">ניצן דעם איצטיקן ארט</string>
 
     <!-- Settings -->
@@ -283,16 +282,8 @@
     <string name="home_remove">אראפנעמען</string>
     <string name="settings_place_lookup">זוכן ערטער</string>
     <string name="lookup_offline">לאקאל</string>
-    <string name="lookup_offline_note">וועט אראפלאדן שטעט אן אינטערנעט</string>
+    <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>
     <string name="lookup_phone_note">דארף אן אינטערנעט פארבינדונג</string>
-    <string name="places_ready">די ליסטע פון ערטער איז אויפן טעלעפאן.</string>
-    <string name="places_download">אראפלאדן ערטער אן אינטערנעט</string>
-    <string name="places_downloading">לאדט אראפ…</string>
-    <string name="places_size">בערך 11 MB, איין מאל, פונעם פראיעקט’ס GitHub בלאט. גארנישט ווערט געשיקט.</string>
-    <string name="places_no_connection">קיין פארבינדונג; פארבינדט און פרובירט נאכאמאל</string>
-    <string name="places_rejected">די טעקע איז נישט דורכגעגאנגען די קאנטראל און איז אויסגעמעקט</string>
-    <string name="places_failed">דאס אראפלאדן האט נישט געענדיגט</string>
-    <string name="places_try_again">פרובירט נאכאמאל</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטעס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
     <string name="past_add">צולייגן א דאטע</string>

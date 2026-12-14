@@ -1,4 +1,4 @@
-package app.fortyseah.location
+package app.fortyseah.android
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream

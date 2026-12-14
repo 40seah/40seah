@@ -1,4 +1,4 @@
-package app.fortyseah.location
+package app.fortyseah.android
 
 import android.content.Context
 import android.location.Address

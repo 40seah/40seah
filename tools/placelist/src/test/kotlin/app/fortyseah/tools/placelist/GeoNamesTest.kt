@@ -16,6 +16,16 @@ class GeoNamesTest {
             "2\tSea Spot\tSea Spot\t\t31.2\t35.4\tP\tPPL\tIL\t\t00\t\t\t\t1000\t\t-9999\tAsia/Jerusalem\t2023-01-01",
         )
 
+    // A neighborhood from a whole-country file, which also repeats a place from cities1000.txt.
+    private val country =
+        listOf(
+            "6945291\tOld City\tOld City\tAl-Balda al-Qadima,Ir HaAtika,העיר העתיקה\t31.77667\t35.23417\tP\tPPLX\tPS" +
+                "\t\tWE\t\t\t\t36000\t\t743\tAsia/Hebron\t2023-01-01",
+            cities[1],
+            "284375\tBattir\tBattir\tBeitar Illit,Betar Illit,ביתר עילית\t31.7\t35.11667\tP\tSTLMT\tPS\t\tWE" +
+                "\t\t\t\t56746\t\t675\tAsia/Jerusalem\t2023-11-13",
+        )
+
     @Test
     fun readsCitiesWithHebrewNamesLargestFirst() {
         val records = GeoNames.cities(cities.asSequence())
@@ -72,13 +82,30 @@ class GeoNamesTest {
                 .place.label,
         )
         assertEquals(
-            "Jerusalem, Israel",
+            "Jerusalem",
             index
                 .search("ירושלים")
                 .single()
                 .place.label,
         )
-        // Only Hebrew alternate names are kept, so the list stays small.
-        assertEquals(emptyList(), index.search("yerushalayim"))
+        // Latin alternate names only in Israel and the West Bank, and for neighborhoods, so the list stays small.
+        assertEquals(
+            "Jerusalem",
+            index
+                .search("yerushalayim")
+                .single()
+                .place.label,
+        )
+        assertEquals(emptyList(), index.search("bruklin"))
+    }
+
+    @Test
+    fun countryFilesAddNeighborhoodsOnIsraelsClockAndNamesFixed() {
+        val records = GeoNames.cities((cities + country).asSequence())
+        assertEquals(1, records.count { it.name == "Jerusalem" })
+        val oldCity = records.single { it.name == "Old City" }
+        assertEquals("Asia/Jerusalem", oldCity.tzId)
+        assertEquals(listOf("Al-Balda al-Qadima", "Ir HaAtika", "העיר העתיקה"), oldCity.otherNames)
+        assertEquals("Beitar Illit", records.single { it.population == 56746L }.name)
     }
 }

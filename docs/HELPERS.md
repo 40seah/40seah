@@ -103,7 +103,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `MainButtonOrSkip`: the same, with a quiet Skip under it.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
-- `OutlineButton`: an outlined action on its own line, such as Download.
+- `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `ArrowButton`: ‹ or › beside a date.
 - `StepButton`: − or + beside a number.
 
@@ -226,6 +226,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
+- `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
@@ -335,6 +336,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `PlaceSearch`: picks a place, from the current location or by search.
 - `placeName`: a place's display name.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
+
+- `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/extras/SecretCountdown.kt` _(selected)_
 
 - `LocalReduceMotion`: whether animations are off on the phone.
@@ -407,7 +412,7 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 
 - `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
 
-### `location/src/androidMain/kotlin/app/fortyseah/location/Streams.kt`
+### `androidApp/src/main/kotlin/app/fortyseah/android/Streams.kt`
 
 - `readAtMost`: reads a stream with a size limit.
 

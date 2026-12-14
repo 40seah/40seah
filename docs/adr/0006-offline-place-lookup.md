@@ -1,6 +1,6 @@
 # 0006. Offline place lookup by default
 
-- Status: Accepted
+- Status: Accepted; the list ships in the app since [0033](0033-city-list-ships-in-the-app.md)
 - Date: 2026-12-11
 
 ## Context

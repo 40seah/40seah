@@ -56,7 +56,7 @@ class ChosenLocationServiceTest {
 
     @Test
     fun currentPlaceFallsBackToThePhonesTimeZone() {
-        val place = runNow { currentPlace(40.65, -73.95, null) }
+        val place = runNow { currentPlace(40.65, -73.95, FakePhone(online = false)) }
         assertEquals(phoneTimeZoneId(), place.tzId)
         assertEquals(null, place.label)
         assertEquals(40.65, place.latitude)
