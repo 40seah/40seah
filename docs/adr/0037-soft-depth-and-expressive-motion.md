@@ -29,10 +29,12 @@ Liquid glass (row D) was not chosen, so there is no blur and no new dependency.
     ends, the morph runs back the way it came.
   - Its shadow is its own color, or black on the dark page, where color would glow (`Palette.shadowUnder`).
   - It gives a little under a finger and springs back, on top of the theme's ripple. The tap area does not shrink.
-- **Calendar tints.** Each stretch of tinted days is lit from above: a little lighter at its top, with a bright top
-  edge and a faint shadow under it (`drawSoftTint`, `Sizes.TintDrop`). The colors and where they start and stop do
-  not change. The effect is strong on the light page and faint on the dark one (`Palette.sheen`), so the tints still
-  read. The key's swatches use the same drawing, so they match the days.
+- **Calendar tints.** On the light page each stretch of tinted days is lit from above: lighter at its top, its
+  own tint at its foot, with a faint unblurred shade under it (`drawSoftTint`, `Sizes.TintDrop`). Where tints start
+  and stop does not change. The lit top stays at least `TINT_CONTRAST` off the month sheet, and the day numbers and
+  muted dates still read on it (`ContrastTest`). The mockup's bright top edge was left out: it blurred that edge
+  into the sheet. On the dark page the tints stay flat, since a lighter top would dim the muted dates. The key's
+  swatches use the same drawing. The round button keeps its own lighting, a highlight and a shade inside its face.
 - **Not taken from the mockups.** The halo's slow breathing, the newest ring segment's pulse and the shape's slow
   spin run without end. They keep the screen redrawing, which costs battery, and keep screenshot tests from
   settling. The owner saw them rendered on the design canvas and left them out.
