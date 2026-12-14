@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Screens never write a number of dp, sp or em, a divider or a corner of their own; those come from the shared
- * pieces (ADR 0023).
+ * pieces (ADR 0023). Nor do they build a tap, control, sheet, bar or motion of their own (ADR 0036).
  */
 class DesignRulesTest {
     private val root = File("src/commonMain/kotlin/app/fortyseah/ui")
@@ -20,7 +20,7 @@ class DesignRulesTest {
         setOf(
             "extras/Celebration.kt", // the confetti
             "extras/MikvahPool.kt", // the pool
-            "today/RoundButton.kt", // the button and its ring
+            "parts/RoundButton.kt", // the button and its ring
         )
 
     private val ownValue =
@@ -33,27 +33,50 @@ class DesignRulesTest {
             ).joinToString("|"),
         )
 
-    /** Each checked file with how many of its lines set their own values. */
-    private fun counts(): Map<String, Int> =
+    /** Taps, controls, sheets, bars and motion that only the shared pieces in parts/ and theme/ may build. */
+    private val ownPiece =
+        Regex(
+            listOf(
+                """\.(clickable|combinedClickable|toggleable|selectable)\(""",
+                """\b(IconButton|Switch|RadioButton|Checkbox|AlertDialog|ModalBottomSheet|NavigationBar|Snackbar)\(""",
+                """\b(Surface|TextButton|Button|OutlinedButton)\(""",
+                """\b(tween|spring|keyframes)\(""",
+            ).joinToString("|"),
+        )
+
+    /** Each checked file outside [skip] with its lines that match [rule]; comments and strings are left out. */
+    private fun hits(
+        rule: Regex,
+        skip: (String) -> Boolean,
+    ): List<String> =
         SourceScan
             .kotlinFiles(root)
-            .associate { file ->
-                // Comments and string literals may mention sizes freely.
-                val code = SourceScan.code(file.readText(), strings = true)
-                file.relativeTo(root).invariantSeparatorsPath to code.lines().count { ownValue.containsMatchIn(it) }
-            }.filterKeys { it !in definitions && it !in drawings }
+            .map { it.relativeTo(root).invariantSeparatorsPath to it }
+            .filterNot { (path, _) -> skip(path) || path in drawings }
+            .mapNotNull { (path, file) ->
+                val count = SourceScan.code(file.readText(), strings = true).lines().count { rule.containsMatchIn(it) }
+                "$path: $count lines".takeIf { count > 0 }
+            }.toList()
 
     @Test
     fun screensUseTheSharedValues() {
         assertTrue(root.isDirectory, "run from the ui module: ${root.absolutePath}")
-        val wrong =
-            counts()
-                .filter { (_, count) -> count > 0 }
-                .map { (path, count) -> "$path: $count lines set their own values" }
+        val wrong = hits(ownValue) { it in definitions }
         assertTrue(
             wrong.isEmpty(),
             "Use Space, Corner and Sizes from theme/Tokens.kt and the pieces in parts/ instead of your own numbers " +
                 "or dividers (CONTRIBUTING.md, \"One design\"):\n" +
+                wrong.joinToString("\n"),
+        )
+    }
+
+    @Test
+    fun screensUseTheSharedPieces() {
+        val wrong = hits(ownPiece) { it.startsWith("parts/") || it.startsWith("theme/") }
+        assertTrue(
+            wrong.isEmpty(),
+            "Use press, the buttons, rows, sheets and bars in parts/ and the theme's motion instead of building " +
+                "your own (docs/HELPERS.md, ADR 0036):\n" +
                 wrong.joinToString("\n"),
         )
     }

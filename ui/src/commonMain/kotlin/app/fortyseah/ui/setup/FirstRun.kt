@@ -6,6 +6,7 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
+import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.MainButtonOrSkip
 import app.fortyseah.ui.parts.Section
@@ -14,7 +15,6 @@ import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_places_title
 import app.fortyseah.ui.res.setup_ready
 import app.fortyseah.ui.res.setup_start
-import app.fortyseah.ui.settings.CardPage
 import app.fortyseah.ui.settings.HomeChoices
 import app.fortyseah.ui.settings.HomeRow
 import app.fortyseah.ui.settings.LanguageChoices

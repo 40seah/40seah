@@ -24,7 +24,8 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 ## Design pieces
 
 Screens are built only from these. A screen never writes its own number of dp or sp, its own divider or its own
-card (`DesignRulesTest`). A value or piece that is missing is added here, once.
+card, and never builds its own tap, button, switch, dialog, sheet, bar or animation (`DesignRulesTest`, ADR 0036).
+A value or piece that is missing is added here, once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Tokens.kt`
 
@@ -106,6 +107,30 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `ArrowButton`: ‹ or › beside a date.
 - `StepButton`: − or + beside a number.
+- `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
+- `LinkLine`: a short line of text with a chevron that opens something, such as "2 open shailos" or the next onah on
+  Today. `strong` puts it in full ink.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
+
+- `Modifier.press`: the one tap, with the app's single touch feedback, for anything that is not already a shared
+  button, chip or row (a day square, a calendar icon, the round button). Never call `clickable` in a screen.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
+
+- `RoundButton`: the round main button on Today, its fill the next action, with an optional ring.
+- `StatusRing`: the ring around it, in segments for the status.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Bars.kt`
+
+- `TabBar`: the tabs along the foot of the app.
+- `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
+
+- `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
+  calendar; next the zmanim page).
+- `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Chip.kt`
 
@@ -124,10 +149,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LineField`: text to type. It can be one line, a secret line (a passphrase) or a growing note, with an optional
   label, hint and keyboard action.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/CardParts.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/CardParts.kt`
 
 - `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom.
-- `BackButton`: the Back arrow.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
@@ -136,7 +160,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `ToggleRow`: a row with a switch.
 - `Stepper`: a number with − and + beside it.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Pickers.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
 - `DateDialog`: picks a date.
 - `TimeDialog`: picks a time of day, on the language's clock.
@@ -144,10 +168,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `TextDialog`: a line of text to type.
 - `ConfirmDialog`: asks before a step that cannot be undone, such as resetting Custom.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Sheet.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
 - `SheetPage`: a full-screen sheet (the entry screen, the shailah card, the lists), with a header and close button,
   a scrolling body and a pinned footer.
+- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
@@ -318,10 +343,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
-
-- `UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
 

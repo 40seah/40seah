@@ -15,6 +15,7 @@ import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
+import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain

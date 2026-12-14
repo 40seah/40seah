@@ -1,6 +1,5 @@
-package app.fortyseah.ui.settings
+package app.fortyseah.ui.parts
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,8 +24,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import app.fortyseah.ui.parts.LineField
-import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.ok
@@ -117,7 +114,7 @@ fun <T> ChoiceDialog(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clickable(role = Role.RadioButton) { onDone(value) }
+                                .press({ onDone(value) }, Role.RadioButton)
                                 .semantics { this.selected = value == selected }
                                 .heightIn(min = Sizes.Touch)
                                 .wrapContentHeight(),

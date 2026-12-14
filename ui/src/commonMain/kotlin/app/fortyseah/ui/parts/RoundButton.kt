@@ -1,7 +1,6 @@
-package app.fortyseah.ui.today
+package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -25,7 +24,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -93,7 +91,7 @@ fun RoundButton(
                             radius = size.width * 0.58f,
                         ),
                     )
-                }.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+                }.press(onClick, interactionSource = interaction)
                 .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {

@@ -1,6 +1,5 @@
 package app.fortyseah.ui.calendar
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,9 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,11 +31,14 @@ import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.model.keyRows
+import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.pagePadding
+import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_not_checked
 import app.fortyseah.ui.res.day_bedikos
@@ -81,7 +80,6 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
-import app.fortyseah.ui.today.RoundButton
 import app.fortyseah.ui.today.tickValue
 import app.fortyseah.ui.zmanim.ZmanRows
 import kotlinx.datetime.LocalDate
@@ -94,7 +92,6 @@ import kotlin.time.Instant
  * Opens at half height; pulling up shows the day's entries, times and counts. Swipe sideways for another day, down
  * to close.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayCard(
     day: DayState,
@@ -105,10 +102,7 @@ fun DayCard(
     onOpenShailah: (String) -> Unit = {},
     onTick: (BedikahTick) -> Unit = {},
 ) {
-    val p = LocalPalette.current
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = color(p.background)) {
-        DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick)
-    }
+    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick) }
 }
 
 /** What the day card shows, apart from the sheet it opens in. */
@@ -253,7 +247,7 @@ private fun OnahRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.Row)
-            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.why)) { open = !open }
+            .press({ open = !open }, label = stringResource(Res.string.why))
             .padding(horizontal = Space.Large, vertical = Space.Medium),
         verticalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {

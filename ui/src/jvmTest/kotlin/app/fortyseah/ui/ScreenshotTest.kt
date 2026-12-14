@@ -14,8 +14,8 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
+import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.today.RoundButton
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DayOfWeek

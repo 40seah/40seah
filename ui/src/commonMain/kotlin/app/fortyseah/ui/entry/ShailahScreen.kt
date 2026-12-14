@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -37,12 +36,16 @@ import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.parts.ArrowButton
+import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.SheetPage
+import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
@@ -61,7 +64,6 @@ import app.fortyseah.ui.res.shailah_time_kind
 import app.fortyseah.ui.res.shailah_title
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
-import app.fortyseah.ui.settings.Choices
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
@@ -73,7 +75,6 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
-import app.fortyseah.ui.today.UndoBar
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
@@ -279,7 +280,7 @@ fun ShailahListScreen(
     // Niddah is confirmed in a sheet rather than a ConfirmDialog: it lists what the answer will change, which needs the
     // room, and it rises from the shailah card the way the card's own sheets do.
     confirming?.let { shailah ->
-        ModalBottomSheet(onDismissRequest = { confirming = null }, containerColor = color(p.surface)) {
+        BottomSheet({ confirming = null }) {
             Column(
                 Modifier.fillMaxWidth().pagePadding(),
                 verticalArrangement = Arrangement.spacedBy(Space.Small),

@@ -1,4 +1,4 @@
-package app.fortyseah.ui.settings
+package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -28,17 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import app.fortyseah.ui.parts.RowFrame
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.StepButton
-import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
 import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
@@ -64,7 +56,7 @@ fun CardPage(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                BackButton(onBack)
+                IconAction(LineIcon.BACK, stringResource(Res.string.back), onBack)
             } else {
                 Spacer(Modifier.width(Space.Large))
             }
@@ -84,15 +76,6 @@ fun CardPage(
         if (bottom != null) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottom() }
         }
-    }
-}
-
-/** Back: an arrow pointing against the reading direction. */
-@Composable
-fun BackButton(onBack: () -> Unit) {
-    val label = stringResource(Res.string.back)
-    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = label }) {
-        LineIconView(LineIcon.BACK, color(LocalPalette.current.text), size = Sizes.ToolbarIcon)
     }
 }
 

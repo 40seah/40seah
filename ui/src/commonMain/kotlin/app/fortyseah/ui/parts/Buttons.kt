@@ -1,29 +1,43 @@
 package app.fortyseah.ui.parts
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.decrease
 import app.fortyseah.ui.res.increase
 import app.fortyseah.ui.res.setup_skip
+import app.fortyseah.ui.theme.Corner
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
@@ -122,4 +136,56 @@ private fun SignButton(
         shape = CircleShape,
         modifier = modifier.semantics { contentDescription = description },
     ) { Text(sign, style = style, color = color(if (enabled) p.text else p.textDisabled)) }
+}
+
+/** An action shown as an icon alone, such as Back or Close, named aloud by [description]; [filled] sets it on a disc. */
+@Composable
+fun IconAction(
+    icon: LineIcon,
+    description: String,
+    onClick: () -> Unit,
+    filled: Boolean = false,
+) {
+    val p = LocalPalette.current
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(Sizes.Touch).semantics { contentDescription = description },
+        colors =
+            IconButtonDefaults.iconButtonColors(
+                containerColor = if (filled) color(p.surfaceMuted) else Color.Transparent,
+                contentColor = color(p.text),
+            ),
+    ) { LineIconView(icon, LocalContentColor.current, size = Sizes.ToolbarIcon) }
+}
+
+/**
+ * A line of text that opens something else, with a chevron to show it can: on Today, a day ahead, the week's
+ * bedikos, the open shailos. [strong] is the first line's full ink; [label] names the action aloud.
+ */
+@Composable
+fun LinkLine(
+    text: String,
+    onClick: () -> Unit,
+    strong: Boolean = false,
+    label: String? = null,
+) {
+    val p = LocalPalette.current
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(Corner.Small))
+            .press(onClick, label = label)
+            .heightIn(min = Sizes.Touch)
+            .padding(horizontal = Space.Small),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.Tight),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.run { if (strong) bodyMedium else bodySmall },
+            color = color(if (strong) p.text else p.textMuted),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, false),
+        )
+        LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
+    }
 }

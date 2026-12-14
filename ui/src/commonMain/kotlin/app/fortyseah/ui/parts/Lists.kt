@@ -2,7 +2,6 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,6 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -184,7 +182,7 @@ fun ListRow(
     strong: Boolean = false,
 ) {
     val p = LocalPalette.current
-    val tap = onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
+    val tap = onClick?.let { Modifier.press(it) } ?: Modifier
     val valueText: (@Composable () -> Unit)? =
         value?.let {
             {
