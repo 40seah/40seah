@@ -4,13 +4,12 @@ import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import app.fortyseah.data.BedikahSlot
+import app.fortyseah.ui.text.checkOffReminder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.LocalDate
 
 /**
  * Shows a reminder when its alarm goes off, checks a bedikah off from its Done button, and rebuilds the schedule
@@ -31,10 +30,13 @@ class ReminderReceiver : BroadcastReceiver() {
                     }
 
                     ReminderScheduler.ACTION_DONE -> {
-                        val slot = intent.getStringExtra(ReminderScheduler.EXTRA_SLOT)?.let(BedikahSlot::of)
-                        val day = intent.getStringExtra(ReminderScheduler.EXTRA_DAY)?.let(LocalDate::parse)
+                        val done = intent.getBundleExtra(ReminderScheduler.EXTRA_DONE)
                         // The model is main-thread only, as in the rebuild.
-                        slot?.let { withContext(Dispatchers.Main) { app.model.checkOff(it, day) } }
+                        done?.let {
+                            withContext(
+                                Dispatchers.Main,
+                            ) { app.model.checkOffReminder(it.keySet().associateWith(it::getString)) }
+                        }
                         val id = intent.getIntExtra(ReminderScheduler.EXTRA_ID, 0)
                         context.getSystemService(NotificationManager::class.java).cancel(id)
                     }

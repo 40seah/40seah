@@ -1,9 +1,11 @@
 package app.fortyseah.ui.text
 
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.res.am
 import app.fortyseah.design.res.pm
 import app.fortyseah.design.res.weekdays
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.ReminderText
@@ -29,6 +31,7 @@ import app.fortyseah.ui.res.notify_separated_yomtov
 import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.yomtov
 import app.fortyseah.zmanim.ui.res.shabbos
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
@@ -42,7 +45,13 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 data class NotificationText(
     val text: String,
     val public: String,
-)
+) {
+    /** The first line, the notification's title. */
+    val title: String get() = text.substringBefore('\n')
+
+    /** The rest, on one line under the title. */
+    val body: String get() = text.substringAfter('\n', "").replace('\n', ' ')
+}
 
 /**
  * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with discreet wording on, the unlocked text
@@ -141,6 +150,45 @@ suspend fun reminderText(
         }
     return NotificationText(words, public)
 }
+
+/** A reminder in words for the phone's scheduler; [done] is what its Done button hands to [checkOffReminder]. */
+data class ScheduledReminder(
+    val reminder: Reminder,
+    val text: NotificationText,
+    val done: Map<String, String>?,
+)
+
+/** The rolling schedule in the user's language. Main thread only: the model's zmanim cache is not thread-safe. */
+suspend fun scheduledReminders(
+    model: AppModel,
+    uses24HourClock: Boolean,
+): List<ScheduledReminder> {
+    val prefs = model.notificationPrefs()
+    val tz = model.place()?.timeZone ?: TimeZone.currentSystemDefault()
+    return model.reminders().map { reminder ->
+        val done =
+            reminder.bedikahSlot?.let {
+                mapOf(
+                    DONE_SLOT to it.key,
+                    DONE_DAY to
+                        reminder.at
+                            .toLocalDateTime(tz)
+                            .date
+                            .toString(),
+                )
+            }
+        ScheduledReminder(reminder, reminderText(reminder, prefs, tz, uses24HourClock), done)
+    }
+}
+
+/** Done on a bedikah reminder: checks off the bedikah its [done] names, as the phone kept it. */
+fun AppModel.checkOffReminder(done: Map<*, *>) {
+    val slot = (done[DONE_SLOT] as? String)?.let(BedikahSlot::of) ?: return
+    checkOff(slot, (done[DONE_DAY] as? String)?.let(LocalDate::parse))
+}
+
+private const val DONE_SLOT = "slot"
+private const val DONE_DAY = "day"
 
 /** The name of the phone's notification channel: "Reminders", which says nothing about the app. */
 suspend fun reminderChannelName(): String = getString(Res.string.notify_channel)

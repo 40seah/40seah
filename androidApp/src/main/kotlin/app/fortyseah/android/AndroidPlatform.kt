@@ -27,16 +27,15 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
+import app.fortyseah.data.ExportFile
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.place.currentPlace
-import app.fortyseah.engine.place.stillAt
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
-import app.fortyseah.ui.place.BundledPlaces
+import app.fortyseah.ui.place.LocationFixes
+import app.fortyseah.ui.text.appLanguageOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -49,12 +48,14 @@ import java.io.IOException
  */
 class AndroidPlatform(
     private val activity: ComponentActivity,
-    private val known: () -> Place?,
-    private val onPlace: (Place) -> Unit,
+    known: () -> Place?,
+    onPlace: (Place) -> Unit,
 ) : Platform {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+    private val app get() = activity.application as FortySeahApplication
+    private val fixes = LocationFixes(scope, known, onPlace)
 
     init {
         // The city list that was downloaded before it shipped in the app (ADR 0033).
@@ -79,7 +80,7 @@ class AndroidPlatform(
 
     private val notifications: ActivityResultLauncher<String> =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) (activity.application as FortySeahApplication).rebuildReminders()
+            if (granted) app.rebuildReminders()
         }
 
     override val notificationsAllowed: Boolean
@@ -126,11 +127,7 @@ class AndroidPlatform(
             if (!canChooseLanguage) return null
             val locales = activity.localeManager().applicationLocales
             if (locales.isEmpty) return null
-            return when (locales[0].language) {
-                "iw", "he" -> "he"
-                "ji", "yi" -> "yi"
-                else -> "en"
-            }
+            return appLanguageOf(locales[0].language)
         }
 
     override fun chooseLanguage(tag: String?) {
@@ -158,9 +155,8 @@ class AndroidPlatform(
         activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             val done = opening ?: return@registerForActivityResult
             opening = null
-            // An export is far smaller than the limit; anything bigger is not one.
             finishPick(uri, done, null) {
-                activity.contentResolver.openInputStream(it)?.use { input -> input.readAtMost(MAX_IMPORT) }
+                activity.contentResolver.openInputStream(it)?.use { input -> input.readAtMost(ExportFile.MAX_BYTES) }
             }
         }
 
@@ -273,8 +269,11 @@ class AndroidPlatform(
         )
     }
 
-    /** Called when the app comes to the front: updates the place if location was already allowed. */
-    fun onStart() = refreshLocation()
+    /** Updates the place if location was already allowed. */
+    override fun onReturn() = refreshLocation()
+
+    // Entries or settings may have changed: the reminders follow.
+    override fun onLeave() = app.rebuildReminders()
 
     fun close() = scope.cancel()
 
@@ -287,13 +286,15 @@ class AndroidPlatform(
     private fun refreshLocation() {
         if (!hasPermission()) return
         val provider = bestProvider() ?: return
-        locations.getLastKnownLocation(provider)?.let { publish(it) }
+        locations.getLastKnownLocation(provider)?.let(::publish)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             locations.getCurrentLocation(provider, CancellationSignal(), activity.mainExecutor) { fix ->
-                fix?.let { publish(it) }
+                fix?.let(::publish)
             }
         }
     }
+
+    private fun publish(fix: Location) = fixes.publish(fix.latitude, fix.longitude)
 
     /** City accuracy is enough: zmanim move about a minute for every 15 to 20 km east or west. */
     private fun bestProvider(): String? {
@@ -306,23 +307,6 @@ class AndroidPlatform(
             }
         val enabled = locations.getProviders(true)
         return preferred.firstOrNull { it in enabled }
-    }
-
-    /** The lookup of the latest fix: a newer fix cancels it, so an older place never lands last. */
-    private var lookup: Job? = null
-
-    private fun publish(fix: Location) {
-        lookup?.cancel()
-        // Most opens are where the app was last opened: keep that place, and leave the 11 MB city list unread.
-        if (stillAt(known(), fix.latitude, fix.longitude)) return
-        lookup =
-            scope.launch {
-                onPlace(currentPlace(fix.latitude, fix.longitude, BundledPlaces.service()))
-            }
-    }
-
-    private companion object {
-        const val MAX_IMPORT = 50L * 1024 * 1024
     }
 }
 

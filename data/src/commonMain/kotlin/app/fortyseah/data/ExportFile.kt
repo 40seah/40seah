@@ -57,6 +57,12 @@ object ExportFile {
 
     const val MIN_PASSPHRASE: Int = 8
 
+    /** An export is far smaller than this; a bigger file is not one, so it is not read. */
+    const val MAX_BYTES: Long = 50L * 1024 * 1024
+
+    /** Each phone's [ExportCipher.deriveKey] refuses an empty passphrase, as Android's own PBKDF2 does. */
+    internal fun requirePassphrase(passphrase: String) = require(passphrase.isNotEmpty()) { "Empty passphrase" }
+
     private val MAGIC = "40seahX\n".encodeToByteArray()
     private const val KDF_PBKDF2_SHA256: Byte = 1
     private const val SALT = 16

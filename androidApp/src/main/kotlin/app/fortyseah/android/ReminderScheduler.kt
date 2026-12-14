@@ -12,16 +12,16 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.content.edit
+import androidx.core.os.bundleOf
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.text.NotificationText
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
-import app.fortyseah.ui.text.reminderText
+import app.fortyseah.ui.text.scheduledReminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -35,9 +35,8 @@ object ReminderScheduler {
     /** The Done button on a bedikah reminder: checks it off without opening the app. */
     const val ACTION_DONE = "app.fortyseah.action.BEDIKAH_DONE"
 
-    /** The bedikah a reminder is about, by its stored name, and its day; none for the other kinds. */
-    const val EXTRA_SLOT = "slot"
-    const val EXTRA_DAY = "day"
+    /** What a bedikah reminder's Done hands back to `checkOffReminder`; none for the other kinds. */
+    const val EXTRA_DONE = "done"
     const val EXTRA_TEXT = "text"
     const val EXTRA_PUBLIC = "public"
     const val EXTRA_ID = "id"
@@ -55,14 +54,7 @@ object ReminderScheduler {
         model: AppModel,
     ) = lock.withLock {
         // The model is main-thread only (its zmanim cache is not thread-safe); with the cache warm this is quick.
-        val (reminders, words, tz) =
-            withContext(Dispatchers.Main) {
-                Triple(
-                    model.reminders(),
-                    model.notificationPrefs(),
-                    model.place()?.timeZone ?: TimeZone.currentSystemDefault(),
-                )
-            }
+        val scheduled = withContext(Dispatchers.Main) { scheduledReminders(model, context.phoneUses24HourClock()) }
         withContext(Dispatchers.IO) {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -71,20 +63,15 @@ object ReminderScheduler {
             }
 
             val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
-            val uses24HourClock = context.phoneUses24HourClock()
             val codes = mutableSetOf<String>()
-            reminders.forEach { reminder ->
-                val text = reminderText(reminder, words, tz, uses24HourClock)
+            scheduled.forEach { (reminder, text, done) ->
                 val code = reminder.key.hashCode()
                 val intent =
                     receiver(context, ACTION_SHOW)
                         .putExtra(EXTRA_TEXT, text.text)
                         .putExtra(EXTRA_PUBLIC, text.public)
                         .putExtra(EXTRA_ID, code)
-                reminder.bedikahSlot?.let { slot ->
-                    val day = reminder.at.toLocalDateTime(tz).date
-                    intent.putExtra(EXTRA_SLOT, slot.key).putExtra(EXTRA_DAY, day.toString())
-                }
+                done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
                 val operation = broadcast(context, code, intent)
                 val at = reminder.at.toEpochMilliseconds()
                 if (reminder.exact && exactAllowed) {
@@ -111,8 +98,8 @@ object ReminderScheduler {
         alarm: Intent,
     ) {
         val id = alarm.getIntExtra(EXTRA_ID, 0)
-        val text = alarm.getStringExtra(EXTRA_TEXT).orEmpty()
-        val public = alarm.getStringExtra(EXTRA_PUBLIC).orEmpty()
+        val words =
+            NotificationText(alarm.getStringExtra(EXTRA_TEXT).orEmpty(), alarm.getStringExtra(EXTRA_PUBLIC).orEmpty())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -139,26 +126,25 @@ object ReminderScheduler {
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-        val lines = text.lines()
         val publicVersion =
             Notification
                 .Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_reminder)
-                .setContentTitle(public)
+                .setContentTitle(words.public)
                 .build()
         val notification =
             Notification
                 .Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_reminder)
-                .setContentTitle(lines.first())
-                .apply { if (lines.size > 1) setContentText(lines.drop(1).joinToString(" ")) }
-                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentTitle(words.title)
+                .apply { if (words.body.isNotEmpty()) setContentText(words.body) }
+                .setStyle(Notification.BigTextStyle().bigText(words.text))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setPublicVersion(publicVersion)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
-                .apply { if (alarm.getStringExtra(EXTRA_SLOT) != null) addAction(doneAction(context, alarm)) }
+                .apply { if (alarm.hasExtra(EXTRA_DONE)) addAction(doneAction(context, alarm)) }
                 .build()
         manager.notify(id, notification)
     }

@@ -141,6 +141,12 @@ interface Platform {
      */
     fun accessibilityTimeout(millis: Long): Long = millis
 
+    /** The app came to the front, before the model catches up: the phone refreshes what it supplies. */
+    fun onReturn() {}
+
+    /** The app left the screen, after an entry counting down was saved: the phone sets its reminders again. */
+    fun onLeave() {}
+
     /** Asks for the current location, with the phone's permission prompt if needed. The answer comes later. */
     fun requestLocation() {}
 
@@ -1471,6 +1477,7 @@ class AppModel(
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
+        platform.onReturn()
         inFront = true
         expireUndo()
         val left = leftAt
@@ -1487,6 +1494,7 @@ class AppModel(
         leftAt = clock.now()
         answer.leaveApp()
         entry.leaveApp()
+        platform.onLeave()
     }
 
     private fun save() {

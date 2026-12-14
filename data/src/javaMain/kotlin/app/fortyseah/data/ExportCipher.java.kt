@@ -27,7 +27,7 @@ internal object JcaExportCipher : ExportCipher {
         iterations: Int,
         size: Int,
     ): ByteArray {
-        require(passphrase.isNotEmpty()) { "Android's PBKDF2 refuses an empty passphrase" }
+        ExportFile.requirePassphrase(passphrase)
         // Half of a surrogate pair is where providers differ (Android's throws). Encoding and decoding first turns
         // one into the '?' this app has always derived the key from.
         val bytes = Normalizer.normalize(passphrase, Normalizer.Form.NFC).encodeToByteArray()
