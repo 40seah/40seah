@@ -387,7 +387,9 @@
     <string name="backup_on">Back up with %1$s</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_not_yet">Not backed up yet. The first backup runs overnight while the phone is charging on Wi-Fi.</string>
-    <string name="backup_overdue">Nothing has been backed up for over a week. Check that backup is on in the phone’s settings, under Google › Backup.</string>
+    <string name="backup_overdue">Nothing has been backed up for over a week. Open the phone’s backup and check that it is on.</string>
+    <string name="backup_open">Open the phone’s backup</string>
+    <string name="backup_phone_choices">To back up now, or over mobile data. In the phone’s settings, it is under Google › Backup.</string>
     <string name="settings_export">Export</string>
     <string name="export_explain">Saves everything you entered, and your custom, as a file locked with a passphrase you choose. Use it to move to a new phone or to keep your own copy. Without the passphrase, no one can open the file, not even you.</string>
     <string name="export_passphrase">Passphrase</string>

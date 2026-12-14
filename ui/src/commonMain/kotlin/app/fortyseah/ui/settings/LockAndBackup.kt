@@ -12,6 +12,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
+import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.rememberFlag
@@ -23,7 +24,9 @@ import app.fortyseah.ui.res.backup_explain
 import app.fortyseah.ui.res.backup_last
 import app.fortyseah.ui.res.backup_not_yet
 import app.fortyseah.ui.res.backup_on
+import app.fortyseah.ui.res.backup_open
 import app.fortyseah.ui.res.backup_overdue
+import app.fortyseah.ui.res.backup_phone_choices
 import app.fortyseah.ui.res.lock_unlock
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.shortDateText
@@ -84,7 +87,13 @@ fun BackupChoices(
             model.platformChanged()
         },
         note = record?.let { backupLastText(it, short = false) },
-    )
+    ) {
+        ListRow(
+            stringResource(Res.string.backup_open),
+            detail = stringResource(Res.string.backup_phone_choices),
+            onClick = platform::openBackupSettings,
+        )
+    }
     if (record?.overdue(model.now()) == true) Note(stringResource(Res.string.backup_overdue))
 }
 
