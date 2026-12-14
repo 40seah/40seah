@@ -10,6 +10,7 @@ import app.fortyseah.testing.freshStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 /**
  * Every released schema, frozen as it shipped, must migrate to the current one with its data intact. When a
@@ -21,8 +22,8 @@ class MigrationTest {
 
     @Test
     fun theCurrentSchemaIsTheLastReleasedOneOrOneAfterIt() {
-        assertEquals(1, LocalStore.SCHEMA_VERSION)
-        assertEquals(LocalStore.SCHEMA_VERSION, released.keys.max())
+        assertEquals(2, LocalStore.SCHEMA_VERSION)
+        assertTrue(LocalStore.SCHEMA_VERSION - released.keys.max() in 0..1)
     }
 
     @Test

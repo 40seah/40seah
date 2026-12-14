@@ -1,0 +1,35 @@
+-- Version 2: entries keep no elevation; zmanim are at sea level (ADR 0031). Android's SQLite before 3.35 cannot
+-- drop a column, so the table is copied aside and made again with the same CREATE statement as Entries.sq.
+CREATE TABLE entries_v1 AS SELECT * FROM entries;
+DROP INDEX entries_by_time;
+DROP TABLE entries;
+
+CREATE TABLE entries (
+    id TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    effective_epoch INTEGER NOT NULL,
+    lat REAL NOT NULL,
+    lng REAL NOT NULL,
+    place_label TEXT,
+    tz_id TEXT NOT NULL,
+    created_epoch INTEGER NOT NULL,
+    updated_epoch INTEGER NOT NULL,
+    hlc TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    author_role TEXT NOT NULL,
+    payload TEXT NOT NULL DEFAULT '{}',
+    deleted INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT INTO entries(
+    id, type, effective_epoch, lat, lng, place_label, tz_id,
+    created_epoch, updated_epoch, hlc, device_id, author_role, payload, deleted
+)
+SELECT
+    id, type, effective_epoch, lat, lng, place_label, tz_id,
+    created_epoch, updated_epoch, hlc, device_id, author_role, payload, deleted
+FROM entries_v1;
+
+DROP TABLE entries_v1;
+
+CREATE INDEX entries_by_time ON entries(deleted, effective_epoch);

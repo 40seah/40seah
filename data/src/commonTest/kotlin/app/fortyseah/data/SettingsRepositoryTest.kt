@@ -92,16 +92,16 @@ class SettingsRepositoryTest {
                 .executeAsOne()
                 .value_
 
-        // The text these values have always had, so rows and backups written by an earlier version read back.
+        // The text these values are stored as. An earlier version's elevation still reads back (see below).
         settings.putPlace("home-place", brooklyn)
         assertEquals(
-            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","elevation":0.0,"label":"Brooklyn, NY"}""",
+            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","label":"Brooklyn, NY"}""",
             stored("home-place"),
         )
         assertEquals(brooklyn, settings.place("home-place"))
-        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok", 58.5)
+        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok")
         settings.putPlace("last-place", unnamed)
-        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok","elevation":58.5}""", stored("last-place"))
+        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok"}""", stored("last-place"))
         assertEquals(unnamed, settings.place("last-place"))
 
         settings.decideKavua("a", KavuaDecision("a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false))
@@ -117,8 +117,8 @@ class SettingsRepositoryTest {
             json: String,
         ) = settings.put(key, recordJson.parseToJsonElement(json))
 
-        // No elevation: sea level.
-        put("home-place", """{"lat":40.0,"lng":-74.0,"tz":"America/New_York"}""")
+        // An elevation, from an earlier version, is ignored.
+        put("home-place", """{"lat":40.0,"lng":-74.0,"tz":"America/New_York","elevation":58.5}""")
         assertEquals(Place(40.0, -74.0, "America/New_York"), settings.place("home-place"))
         put("home-place", """{"lat":95.0,"lng":-74.0,"tz":"America/New_York"}""")
         assertNull(settings.place("home-place"))

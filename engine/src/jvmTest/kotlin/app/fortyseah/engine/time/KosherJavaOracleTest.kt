@@ -108,7 +108,7 @@ class KosherJavaOracleTest {
         val zone = TimeZone.getTimeZone(place.tzId)
         val theirs =
             ComplexZmanimCalendar(
-                GeoLocation(place.label, place.latitude, place.longitude, place.elevationMeters, zone),
+                GeoLocation(place.label, place.latitude, place.longitude, 0.0, zone),
             ).apply {
                 calendar =
                     GregorianCalendar(zone).apply {

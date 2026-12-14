@@ -66,4 +66,7 @@ setting back with it.
 Stored values for removed rules are ignored when read, like any unknown key, so no migration is needed. The engine,
 Custom card and strings are smaller, and `TimelineCalculator` no longer branches on rules no preset sets. A future
 preset that disagrees with the booklet on any fixed rule must first make it a setting again, with its source.
-`Place.elevationMeters` is still stored but no longer used for zmanim.
+Zmanim are at sea level, so elevation is gone from `Place`, the entries table (schema 2, migration `1.sqm`), the
+sync record, saved places and the engine. Only the city list keeps each town's elevation, for zmanim opinions that
+may use it later; the reader skips it for now. `elevation_m` was an optional record field, so the sync format stays
+at version 1 and older backups still read.

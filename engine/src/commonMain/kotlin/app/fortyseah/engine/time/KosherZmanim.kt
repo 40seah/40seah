@@ -88,7 +88,7 @@ class KosherZmanim(
                 place.label ?: "",
                 place.latitude,
                 place.longitude,
-                place.elevationMeters,
+                0.0,
                 place.timeZone,
             )
         return ZmanimCalendar(location).apply {

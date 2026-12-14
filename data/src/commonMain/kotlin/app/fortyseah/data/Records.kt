@@ -8,8 +8,8 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * The sync format: a whole row as it travels in a change record, in backups and between phones. Field names
- * are the column names. Changing what a field means, or removing one, raises [LocalStore.SYNC_FORMAT_VERSION];
- * adding an optional field does not.
+ * are the column names. Changing what a field means, or removing a required one, raises
+ * [LocalStore.SYNC_FORMAT_VERSION]; adding or removing an optional field (one with a default) does not.
  */
 @Serializable
 data class EntryRecord(
@@ -18,7 +18,6 @@ data class EntryRecord(
     @SerialName("effective_epoch") val effectiveEpoch: Long,
     val lat: Double,
     val lng: Double,
-    @SerialName("elevation_m") val elevationM: Double = 0.0,
     @SerialName("place_label") val placeLabel: String? = null,
     @SerialName("tz_id") val tzId: String,
     @SerialName("created_epoch") val createdEpoch: Long,

@@ -122,15 +122,14 @@ class SettingsRepository internal constructor(
     }
 
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */
-    fun place(key: String): Place? =
-        get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.elevation, it.label) }
+    fun place(key: String): Place? = get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
 
     /** Saves [place] under [key]. */
     fun putPlace(
         key: String,
         place: Place,
     ) {
-        val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.elevationMeters, place.label)
+        val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.label)
         put(key, recordJson.encodeToJsonElement(stored))
     }
 
@@ -209,7 +208,6 @@ private class StoredPlace(
     val lat: Double,
     val lng: Double,
     val tz: String,
-    val elevation: Double = 0.0,
     val label: String? = null,
 )
 

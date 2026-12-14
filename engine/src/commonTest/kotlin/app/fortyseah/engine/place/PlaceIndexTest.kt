@@ -98,7 +98,6 @@ class PlaceIndexTest {
         assertEquals(40.6350, place.latitude)
         assertEquals(-73.9900, place.longitude)
         assertEquals("America/New_York", place.tzId)
-        assertEquals(20.0, place.elevationMeters)
     }
 
     @Test
@@ -106,11 +105,6 @@ class PlaceIndexTest {
         val atSea = assertNotNull(index.placeAt(36.0, -60.0))
         assertNull(atSea.label)
         assertNotNull(atSea.tzId)
-    }
-
-    @Test
-    fun belowSeaLevelBecomesSeaLevel() {
-        assertEquals(0.0, index.placeAt(31.2, 35.4)!!.elevationMeters)
     }
 
     @Test

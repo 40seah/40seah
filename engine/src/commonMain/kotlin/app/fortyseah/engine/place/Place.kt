@@ -14,15 +14,11 @@ data class Place(
     val latitude: Double,
     val longitude: Double,
     val tzId: String,
-    val elevationMeters: Double = 0.0,
     val label: String? = null,
 ) {
     init {
         require(latitude in -90.0..90.0) { "Latitude must be between -90 and 90, was $latitude" }
         require(longitude in -180.0..180.0) { "Longitude must be between -180 and 180, was $longitude" }
-        require(elevationMeters.isFinite() && elevationMeters >= 0.0) {
-            "Elevation must be a finite number of meters at or above sea level, was $elevationMeters"
-        }
         require(isValidTimeZoneId(tzId)) { "Not a known IANA time zone ID: $tzId" }
     }
 

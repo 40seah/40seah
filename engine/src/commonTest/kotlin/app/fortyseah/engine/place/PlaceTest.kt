@@ -27,7 +27,6 @@ class PlaceTest {
     fun refusesOutOfRangeCoordinates() {
         assertFailsWith<IllegalArgumentException> { Place(91.0, 0.0, "Europe/London") }
         assertFailsWith<IllegalArgumentException> { Place(0.0, 181.0, "Europe/London") }
-        assertFailsWith<IllegalArgumentException> { Place(0.0, 0.0, "Europe/London", elevationMeters = -1.0) }
         assertFailsWith<IllegalArgumentException> { Place(0.0, 0.0, "+02:00") }
     }
 }

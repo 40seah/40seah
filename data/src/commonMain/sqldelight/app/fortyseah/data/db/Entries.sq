@@ -7,7 +7,6 @@ CREATE TABLE entries (
     effective_epoch INTEGER NOT NULL,
     lat REAL NOT NULL,
     lng REAL NOT NULL,
-    elevation_m REAL NOT NULL DEFAULT 0,
     place_label TEXT,
     tz_id TEXT NOT NULL,
     created_epoch INTEGER NOT NULL,
@@ -23,7 +22,7 @@ CREATE INDEX entries_by_time ON entries(deleted, effective_epoch);
 
 upsert:
 INSERT OR REPLACE INTO entries(
-    id, type, effective_epoch, lat, lng, elevation_m, place_label, tz_id,
+    id, type, effective_epoch, lat, lng, place_label, tz_id,
     created_epoch, updated_epoch, hlc, device_id, author_role, payload, deleted
 ) VALUES ?;
 

@@ -6,11 +6,11 @@ import kotlinx.datetime.TimeZone
  * Looks up places. The one interface every place lookup goes through, so the screens never know whether the
  * answer came from the offline city list or from Google or Apple.
  *
- * Coordinates stay the source of truth: a lookup only adds a label, a time zone and an elevation to them.
+ * Coordinates stay the source of truth: a lookup only adds a label and a time zone to them.
  */
 interface LocationService {
     /**
-     * Coordinates to a place: the same coordinates with a label, time zone and elevation, or null when this
+     * Coordinates to a place: the same coordinates with a label and time zone, or null when this
      * service cannot name them (no city list yet, no network for an online service).
      */
     suspend fun placeAt(
@@ -43,7 +43,7 @@ data class PlaceMatch(
 )
 
 /**
- * The place for the phone's current position. Uses [service] for the label, time zone and elevation, and falls
+ * The place for the phone's current position. Uses [service] for the label and time zone, and falls
  * back to the coordinates with the phone's own time zone, which the spec allows for current-location entries.
  * The label is then left empty, to be filled in when a lookup succeeds.
  */
