@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew. Needs a review by a native speaker before release. -->
+<resources>
+    <!-- Zmanim -->
+    <string name="zman_dawn">עלות השחר</string>
+    <string name="zman_sunrise">הנץ החמה</string>
+    <string name="zman_midday">חצות היום</string>
+    <string name="zman_candle_lighting">הדלקת נרות</string>
+    <string name="zman_sunset">שקיעה</string>
+    <string name="zman_nightfall">צאת הכוכבים</string>
+    <string name="zman_havdalah">הבדלה</string>
+    <string name="zman_none">—</string>
+    <string name="zmanim_all">כל הזמנים</string>
+    <string name="zmanim_fewer">פחות זמנים</string>
+    <string name="zmanim_other_city">עיר אחרת</string>
+    <string name="zmanim_back_here">המיקום שלי</string>
+    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s דקות אחרי השקיעה</string>
+    <string name="zmanim_rule_degrees">צאת הכוכבים: השמש %1$s° מתחת לאופק</string>
+    <string name="zmanim_options">אפשרויות זמנים</string>
+    <string name="date_year">%1$s %2$s</string>
+    <string name="shabbos">שבת</string>
+    <string name="yomtov_rosh_hashana">ראש השנה</string>
+    <string name="yomtov_yom_kippur">יום כיפור</string>
+    <string name="yomtov_succos">סוכות</string>
+    <string name="yomtov_shemini_atzeres">שמיני עצרת</string>
+    <string name="yomtov_simchas_torah">שמחת תורה</string>
+    <string name="yomtov_pesach">פסח</string>
+    <string name="yomtov_shavuos">שבועות</string>
+
+    <!-- Place search -->
+    <string name="place_current">מיקום נוכחי</string>
+    <string name="place_search_hint">עיר או מיקוד</string>
+    <string name="place_search_none">לא נמצאו מקומות</string>
+    <string name="place_use_current">שימוש במיקום הנוכחי</string>
+</resources>

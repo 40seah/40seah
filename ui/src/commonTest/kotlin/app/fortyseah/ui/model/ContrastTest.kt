@@ -41,13 +41,13 @@ class ContrastTest {
             assertContrast("$theme day number on $tint", p.text, it, 4.5)
             // The small second date and the parsha sit on the tints in the muted color.
             assertContrast("$theme muted text on $tint", p.textMuted, it, 4.5)
-            assertContrast("$theme $tint against the page", it, p.background, Palette.TINT_CONTRAST)
+            assertContrast("$theme $tint against the page", it, p.background, StatusColors.TINT_CONTRAST)
             // The lit top of a stretch of days sits on the month sheet, and the day numbers can reach it.
             val top = softTintColors(color(it), p.sheen).first().toArgb()
             if (p.sheen >
                 0f
             ) {
-                assertContrast("$theme lit top of $tint on the sheet", top, p.surface, Palette.TINT_CONTRAST)
+                assertContrast("$theme lit top of $tint on the sheet", top, p.surface, StatusColors.TINT_CONTRAST)
             }
             assertContrast("$theme day number on the lit top of $tint", p.text, top, 4.5)
             assertContrast("$theme muted text on the lit top of $tint", p.textMuted, top, 4.5)
@@ -79,7 +79,7 @@ class ContrastTest {
     @Test
     fun theThreeMainColorsDifferInLightness() {
         listOf(Palette.LIGHT, Palette.DARK).forEach { p ->
-            val l = listOf(p.sighting, p.hefsek, p.mikvah).map(::luminance)
+            val l = listOf(p.status.sighting, p.status.hefsek, p.status.mikvah).map(::luminance)
             assertTrue(l.zipWithNext().all { (a, b) -> abs(a - b) > 0.02 }, "lightness $l")
         }
     }

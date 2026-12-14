@@ -31,6 +31,7 @@ import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.model.keyRows
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
@@ -256,7 +257,11 @@ private fun OnahRow(
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 modifier = Modifier.weight(1f),
             )
-            Text(stringResource(Res.string.why), style = MaterialTheme.typography.labelLarge, color = color(p.mikvah))
+            Text(
+                stringResource(Res.string.why),
+                style = MaterialTheme.typography.labelLarge,
+                color = color(p.status.mikvah),
+            )
         }
         Text(
             stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz)),

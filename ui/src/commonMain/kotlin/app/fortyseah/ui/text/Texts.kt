@@ -1,8 +1,6 @@
 package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.text.intl.Locale
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
@@ -10,22 +8,13 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.OnahReason
 import app.fortyseah.ui.model.SUNSET_SLOT
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.adar_one
-import app.fortyseah.ui.res.am
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
-import app.fortyseah.ui.res.date_short
-import app.fortyseah.ui.res.date_time
-import app.fortyseah.ui.res.day_title
-import app.fortyseah.ui.res.hebrew_date
-import app.fortyseah.ui.res.hebrew_months
-import app.fortyseah.ui.res.hebrew_numerals
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_hachodesh
@@ -33,13 +22,8 @@ import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
-import app.fortyseah.ui.res.month_year
-import app.fortyseah.ui.res.months_full
-import app.fortyseah.ui.res.months_short
-import app.fortyseah.ui.res.months_span
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
-import app.fortyseah.ui.res.pm
 import app.fortyseah.ui.res.reason_haflagah
 import app.fortyseah.ui.res.reason_onah_beinonis
 import app.fortyseah.ui.res.reason_or_zarua
@@ -52,7 +36,6 @@ import app.fortyseah.ui.res.shailah_pending
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
-import app.fortyseah.ui.res.span_two
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_needed
@@ -87,185 +70,9 @@ import app.fortyseah.ui.res.type_miscarriage
 import app.fortyseah.ui.res.type_pregnancy
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
-import app.fortyseah.ui.res.weekdays
-import app.fortyseah.ui.res.weekdays_short
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
-import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format.Padding
-import kotlinx.datetime.format.char
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
-
-/** Languages written right to left, by both their current and their old ISO codes (Android reports the old). */
-private val RTL_LANGUAGES = setOf("he", "iw", "yi", "ji")
-
-/** Whether the language in use is written right to left. */
-fun isRtl(locale: Locale): Boolean = locale.language in RTL_LANGUAGES
-
-/** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */
-val LocalUses24HourClock = staticCompositionLocalOf { false }
-
-/** A clock time on the clock the phone is set to: "4:29 PM" or "16:29". */
-@Composable
-fun timeText(time: LocalTime): String =
-    clockText(
-        time,
-        is24Hour = LocalUses24HourClock.current,
-        am = stringResource(Res.string.am),
-        pm = stringResource(Res.string.pm),
-    )
-
-/** The clock time of [instant] in [tz]. */
-@Composable
-fun timeText(
-    instant: Instant,
-    tz: TimeZone,
-): String = timeText(instant.toLocalDateTime(tz).time)
-
-/** [time] as "16:29", or as "4:29 PM" with the language's own [am] and [pm]. The one place a clock time is built. */
-internal fun clockText(
-    time: LocalTime,
-    is24Hour: Boolean,
-    am: String,
-    pm: String,
-): String =
-    if (is24Hour) {
-        twentyFourHour.format(time)
-    } else {
-        LocalTime
-            .Format {
-                amPmHour(Padding.NONE)
-                char(':')
-                minute()
-                char(' ')
-                amPmMarker(am, pm)
-            }.format(time)
-    }
-
-private val twentyFourHour =
-    LocalTime.Format {
-        hour(Padding.NONE)
-        char(':')
-        minute()
-    }
-
-@Composable
-fun weekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays)[day.isoDayNumber - 1]
-
-@Composable
-fun shortWeekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays_short)[day.isoDayNumber - 1]
-
-/** A short civil date: "Thu, Dec 17". */
-@Composable
-fun shortDateText(date: LocalDate): String {
-    val weekday = shortWeekdayText(date.dayOfWeek)
-    val month = stringArrayResource(Res.array.months_short)[date.month.ordinal]
-    return stringResource(Res.string.date_short, weekday, month, date.day.toString())
-}
-
-/** A short civil date of [instant] in [tz]. */
-@Composable
-fun shortDateText(
-    instant: Instant,
-    tz: TimeZone,
-): String = shortDateText(instant.toLocalDateTime(tz).date)
-
-/** A short civil date and a time of [instant] in [tz]: "Sat, Dec 12, 3:10 AM". */
-@Composable
-fun dateTimeText(
-    instant: Instant,
-    tz: TimeZone,
-): String = stringResource(Res.string.date_time, shortDateText(instant, tz), timeText(instant, tz))
-
-/** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
-@Composable
-fun hebrewDateText(date: HebrewLocalDate): String =
-    stringResource(Res.string.hebrew_date, hebrewNumber(date.dayOfMonth), hebrewMonthName(date))
-
-/** A Hebrew month's name: "Tevet", with Adar of a leap year as Adar I. */
-@Composable
-fun hebrewMonthName(date: HebrewLocalDate): String =
-    if (date.month == HebrewMonth.ADAR && date.isJewishLeapYear) {
-        stringResource(Res.string.adar_one)
-    } else {
-        stringArrayResource(Res.array.hebrew_months)[date.month.value - 1]
-    }
-
-/** "December 2026". */
-@Composable
-fun civilMonthYear(date: LocalDate): String = monthYear(civilMonthName(date), date.year.toString())
-
-/** "Tevet 5787". */
-@Composable
-fun hebrewMonthYear(date: HebrewLocalDate): String = monthYear(hebrewMonthName(date), hebrewNumber(date.year.toInt()))
-
-/** The civil months a stretch of days spans: "November – December 2026", or one month. */
-@Composable
-fun civilSpan(
-    first: LocalDate,
-    last: LocalDate,
-): String = monthsSpan(civilMonthName(first), civilMonthName(last), first.year.toString(), last.year.toString())
-
-/** The Hebrew months a stretch of days spans: "Kislev – Tevet 5787", or one month. */
-@Composable
-fun hebrewSpan(
-    first: HebrewLocalDate,
-    last: HebrewLocalDate,
-): String =
-    monthsSpan(
-        hebrewMonthName(first),
-        hebrewMonthName(last),
-        hebrewNumber(first.year.toInt()),
-        hebrewNumber(last.year.toInt()),
-    )
-
-@Composable
-private fun civilMonthName(date: LocalDate): String = stringArrayResource(Res.array.months_full)[date.month.ordinal]
-
-@Composable
-private fun monthYear(
-    month: String,
-    year: String,
-): String = stringResource(Res.string.month_year, month, year)
-
-/** One month, two in a year, or "Elul 5786 – Tishrei 5787" across a new year, in either calendar. */
-@Composable
-private fun monthsSpan(
-    first: String,
-    last: String,
-    firstYear: String,
-    lastYear: String,
-): String =
-    when {
-        firstYear != lastYear -> {
-            stringResource(
-                Res.string.span_two,
-                monthYear(first, firstYear),
-                monthYear(last, lastYear),
-            )
-        }
-
-        first == last -> {
-            monthYear(last, lastYear)
-        }
-
-        else -> {
-            stringResource(Res.string.months_span, first, last, lastYear)
-        }
-    }
-
-/** A day or year of a Hebrew date: in Hebrew letters where the language writes them so, else in digits. */
-@Composable
-fun hebrewNumber(number: Int): String =
-    if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(number) else number.toString()
 
 @Composable
 fun typeName(type: EntryType): String = stringResource(typeNameResource(type))
@@ -481,10 +288,3 @@ fun kavuaText(pattern: KavuaPattern): String {
 @Composable
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
-
-/** The day card's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
-@Composable
-fun dayTitleText(
-    date: LocalDate,
-    hebrewDate: HebrewLocalDate,
-): String = stringResource(Res.string.day_title, shortDateText(date), hebrewDateText(hebrewDate))

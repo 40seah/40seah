@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
+<resources>
+    <!-- Zmanim -->
+    <string name="zman_dawn">עלות השחר</string>
+    <string name="zman_sunrise">הנץ החמה</string>
+    <string name="zman_midday">חצות</string>
+    <string name="zman_candle_lighting">ליכט צינדן</string>
+    <string name="zman_sunset">שקיעה</string>
+    <string name="zman_nightfall">צאת הכוכבים</string>
+    <string name="zman_havdalah">הבדלה</string>
+    <string name="zman_none">—</string>
+    <string name="zmanim_all">אלע זמנים</string>
+    <string name="zmanim_fewer">ווייניקער זמנים</string>
+    <string name="zmanim_other_city">אן אנדער שטאט</string>
+    <string name="zmanim_back_here">מיין ארט</string>
+    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s מינוט נאך שקיעה</string>
+    <string name="zmanim_rule_degrees">צאת הכוכבים: די זון %1$s° אונטערן האריזאנט</string>
+    <string name="zmanim_options">זמנים־אפציעס</string>
+    <string name="date_year">%1$s %2$s</string>
+    <string name="shabbos">שבת</string>
+    <string name="yomtov_rosh_hashana">ראש השנה</string>
+    <string name="yomtov_yom_kippur">יום כיפור</string>
+    <string name="yomtov_succos">סוכות</string>
+    <string name="yomtov_shemini_atzeres">שמיני עצרת</string>
+    <string name="yomtov_simchas_torah">שמחת תורה</string>
+    <string name="yomtov_pesach">פסח</string>
+    <string name="yomtov_shavuos">שבועות</string>
+
+    <!-- Place search -->
+    <string name="place_current">איצטיקער ארט</string>
+    <string name="place_search_hint">שטאט אדער ZIP קאוד</string>
+    <string name="place_search_none">קיין ערטער נישט געפונען</string>
+    <string name="place_use_current">ניצן דעם איצטיקן ארט</string>
+</resources>

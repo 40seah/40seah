@@ -15,6 +15,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.theme.Sizes
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
@@ -143,8 +144,8 @@ class ScreenshotTest : ScreenshotTests() {
             val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock
             val last = 360.0 - first
             val at = { deg: Double -> bitmap.around(RING_RADIUS, if (rtl) -deg else deg) }
-            assertClose(p.sevenDaysRing, at(first), "first segment, rtl=$rtl")
-            assertClose(p.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
+            assertClose(p.status.sevenDaysRing, at(first), "first segment, rtl=$rtl")
+            assertClose(p.status.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
         }
     }
 

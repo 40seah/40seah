@@ -11,7 +11,7 @@ ktlint-cli = "1.8.0"
 licensee = "1.14.1"
 # Zmanim and the Hebrew calendar (Kotlin Multiplatform port of KosherJava, LGPL-2.1).
 kosherkotlin = "4.0.1"
-# Numbers in Hebrew letters (MIT). KosherKotlin brings it in for its own dates; the engine calls it directly.
+# Numbers in Hebrew letters (MIT). KosherKotlin brings it in for its own dates; the zmanim module calls it directly.
 hebrewnumerals = "0.2.6"
 kotlinx-datetime = "0.8.0"
 # Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0010).
@@ -28,7 +28,7 @@ compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.re
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
-# On-screen text in English, Hebrew and Yiddish, kept in resource files (ui/src/commonMain/composeResources).
+# On-screen text in English, Hebrew and Yiddish, kept in resource files (src/commonMain/composeResources).
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.bandEnds
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.drawSoftTint
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
@@ -93,7 +94,7 @@ internal fun DaySquare(
                     var i = -size.height
                     while (i < size.width) {
                         drawLine(
-                            color(p.shailah).copy(alpha = 0.28f),
+                            color(p.status.shailah).copy(alpha = 0.28f),
                             Offset(i, size.height),
                             Offset(i + size.height, 0f),
                             strokeWidth = Sizes.Line.toPx(),

@@ -2,6 +2,8 @@ package app.fortyseah.ui
 
 import java.io.File
 
+internal fun <T> Iterable<T>.repeated(): Set<T> = groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+
 /** Reading the project's own Kotlin sources, for the tests that check how the code is written. */
 internal object SourceScan {
     /** The project's root, from a module's tests. */
@@ -9,6 +11,19 @@ internal object SourceScan {
         File("..").canonicalFile.also {
             check(File(it, "settings.gradle.kts").isFile) { "run from a module: $it" }
         }
+
+    /** [file]'s path under [from], with forward slashes on every system. */
+    fun path(
+        file: File,
+        from: File = root,
+    ): String = file.relativeTo(from).invariantSeparatorsPath
+
+    /** The modules that hold screens, shared pieces and on-screen text, found by their composeResources folder. */
+    val screenModules: List<File> =
+        root.listFiles { f -> File(f, "src/commonMain/composeResources").isDirectory }!!.sortedBy { it.name }
+
+    /** Each of those modules' package folder; a file's path under it (`parts/Lists.kt`) is the same in every one. */
+    val screenFolders: List<File> = screenModules.map { File(it, "src/commonMain/kotlin/app/fortyseah/ui") }
 
     /** String literals (raw ones first), then comments; one pass, so a "//" inside a string is no comment. */
     private val stringOrComment =

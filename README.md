@@ -13,9 +13,12 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 
 | Module | What it is |
 | --- | --- |
-| `engine` | Pure Kotlin halachic engine and zmanim. No platform code, so it is tested on any machine. |
+| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the offline city list. Shared with a zmanim app to come, so no niddah rule or text goes in it (ADR 0039). |
+| `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
 | `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
-| `ui` | Shared screens in Compose Multiplatform, used by every app below. |
+| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `zmanim`. |
+| `zmanim-ui` | The zmanim page, place search and the city list file. Shared like `zmanim`. |
+| `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |

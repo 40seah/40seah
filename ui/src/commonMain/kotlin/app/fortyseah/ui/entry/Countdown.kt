@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.fill
+import app.fortyseah.ui.model.onFill
 import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.press

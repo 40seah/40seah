@@ -19,6 +19,8 @@ import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.fill
+import app.fortyseah.ui.model.onFill
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ChoiceDialog
@@ -34,7 +36,6 @@ import app.fortyseah.ui.parts.TimeDialog
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time

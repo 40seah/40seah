@@ -43,6 +43,8 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
+import app.fortyseah.ui.model.fill
+import app.fortyseah.ui.model.onFill
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.res.Res

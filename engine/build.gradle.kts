@@ -4,36 +4,18 @@ plugins {
 }
 
 kotlin {
-    jvm()
-
     android {
         namespace = "app.fortyseah.engine"
     }
 
-    iosArm64()
-    iosSimulatorArm64()
-
     sourceSets {
         commonMain.dependencies {
-            // Dates and instants are part of the engine's public API.
-            api(libs.kotlinx.datetime)
-            api(libs.kosherkotlin)
-            implementation(libs.hebrewnumerals)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
+            // Places, dates and zmanim are part of the engine's public API.
+            api(project(":zmanim"))
         }
         jvmTest.dependencies {
-            // Reference implementation for the KosherKotlin comparison suite; never shipped.
-            implementation(libs.kosherjava)
             // Parses the golden fixtures in jvmTest/resources/fixtures; never shipped.
             implementation(libs.kotlinx.serialization.json)
         }
     }
-}
-
-// The KosherJava comparison runs in full when FORTYSEAH_ORACLE=full (CI nightly and on zmanim changes), and as a
-// sample otherwise. The value is a test input, so the build cache keeps the two results apart.
-tasks.withType<Test>().configureEach {
-    systemProperty("fortyseah.oracle", providers.environmentVariable("FORTYSEAH_ORACLE").getOrElse("sample"))
 }

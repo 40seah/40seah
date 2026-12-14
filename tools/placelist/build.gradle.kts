@@ -10,8 +10,8 @@ kotlin {
 }
 
 dependencies {
-    // The file format and search keys come from the engine, so the app reads exactly what this writes.
-    implementation(project(":engine"))
+    // The file format and search keys come from the shared module, so the app reads exactly what this writes.
+    implementation(project(":zmanim"))
     testImplementation(libs.kotlin.test)
 }
 

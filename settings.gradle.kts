@@ -51,9 +51,12 @@ dependencyResolutionManagement {
     }
 }
 
+include(":zmanim")
 include(":engine")
 include(":data")
 include(":testkit")
+include(":design")
+include(":zmanim-ui")
 include(":ui")
 include(":androidApp")
 include(":desktopApp")

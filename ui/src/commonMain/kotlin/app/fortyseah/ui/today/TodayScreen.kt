@@ -39,6 +39,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
+import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.QuietButton
@@ -47,7 +48,6 @@ import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
-import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.shailos_open
@@ -55,6 +55,7 @@ import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
+import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
@@ -119,7 +120,7 @@ fun TodayScreen(
             ) {
                 Text(
                     state?.let {
-                        stringResource(Res.string.date_line, weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
+                        dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
                     } ?: "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = color(p.textMuted),

@@ -23,7 +23,7 @@ so the bar for privacy and correctness is high.
 - **Halachic rules** change only with a source and with test cases. A rule where the poskim or communities
   differ is a setting with a default, and one the Code of Jewish Family Purity settles is fixed in code with its page
   (ADR 0031); a change to either needs review by the project's rav.
-- **Speed tests** measure CPU time with `fastestCpuTime` (in `engine/src/jvmTest`), never wall-clock time or a
+- **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which
   scales them by how much slower the machine runs a fixed reference workload than the machine the budgets were
@@ -36,8 +36,8 @@ so the bar for privacy and correctness is high.
 1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
    except releases.
 2. Turn on the pre-push hook once per clone: `git config core.hooksPath .githooks`. Before each push it runs
-   `./gradlew quick`: ktlint and every test that runs on the JVM (the engine, storage, place lookup and shared
-   screens). With a warm Gradle daemon that takes seconds, and only for the modules you changed.
+   `./gradlew quick`: ktlint and every test that runs on the JVM (zmanim and place lookup, the engine, storage and
+   the screens). With a warm Gradle daemon that takes seconds, and only for the modules you changed.
    `./gradlew ktlintFormat` fixes most style problems. `./gradlew check` adds Android lint and the license
    check.
 3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
@@ -49,7 +49,7 @@ so the bar for privacy and correctness is high.
 | Check | Before a push (`quick`) | CI, every push | CI, merges to develop and nightly |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (engine, data, ui, city list tool) | yes | yes | yes |
+| JVM tests (zmanim, engine, data, design, zmanim-ui, ui, city list tool) | yes | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | full nightly |
 | Database migration check | yes | yes | yes |
 | Android lint, license check | | yes | yes |
@@ -66,13 +66,13 @@ for no good reason, make it faster or move it to the nightly run.
 
 Every screen is built from the same pieces, so screens cannot drift apart.
 
-- **Distances, corners and fixed sizes** come from `Space`, `Corner` and `Sizes` in `ui/.../theme/Tokens.kt`;
+- **Distances, corners and fixed sizes** come from `Space`, `Corner` and `Sizes` in `design/.../theme/Tokens.kt`;
   text sizes from `MaterialTheme.typography`; colors from `LocalPalette`. A screen never writes a number of dp or
   sp. A new value goes in `Tokens.kt`, once, with a line on what it is for.
-- **Lists** are `Section`s of `ListRow`s (or rows built on `RowFrame`) from `ui/.../parts/Lists.kt`: a heading over
+- **Lists** are `Section`s of `ListRow`s (or rows built on `RowFrame`) from `design/.../parts/Lists.kt`: a heading over
   a rounded card, a hairline between rows, an icon tile, the value and a chevron at the end. A screen never draws
   its own divider or card.
-- **Icons** are `LineIcon`s, drawn on one grid with one stroke (`ui/.../theme/LineIcon.kt`).
+- **Icons** are `LineIcon`s, drawn on one grid with one stroke (`design/.../theme/LineIcon.kt`).
 - `DesignRulesTest` fails on a number of dp, sp or em, a divider or a corner of a screen's own. Drawings, whose
   numbers are their geometry, are listed there; screens not moved yet are listed with their count, which only
   goes down.
@@ -87,7 +87,8 @@ Keep the code DRY: one piece of knowledge lives in one place.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
-  `data` before `ui`), and give it a name that says what it is for.
+  `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in `zmanim`,
+  `design` or `zmanim-ui`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay

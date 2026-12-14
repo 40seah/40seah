@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Every on-screen text, in English. Hebrew is in values-he and Yiddish in values-yi, both right to left.
-  The build copies them to values-iw and values-ji too, because Android names those languages by their old codes.
+  40seah's own on-screen text, in English; design and zmanim-ui hold the shared text. Hebrew is in values-he and
+  Yiddish in values-yi, both right to left; the build adds a copy under Android's old codes, values-iw and values-ji.
   Wording rule: never call the seven days "clean", in any language (in Hebrew: שבעת הימים, not שבעה נקיים).
 -->
 <resources>
     <!-- Tabs -->
-    <string name="tab_today">Today</string>
     <string name="tab_calendar">Calendar</string>
     <string name="tab_zmanim">Zmanim</string>
     <string name="tab_settings">Settings</string>
@@ -69,8 +68,6 @@
 
     <!-- Entry screen -->
     <string name="entry_title">New entry</string>
-    <string name="cancel">Cancel</string>
-    <string name="ok">OK</string>
     <string name="entry_type">Type</string>
     <string name="entry_time">Time</string>
     <string name="entry_location">Location</string>
@@ -118,79 +115,15 @@
     <string name="entry_note">Note</string>
     <string name="entry_note_add">Add</string>
 
-    <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
-    <string name="hebrew_numerals">false</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
-    <string name="date_line">%1$s · %2$s</string>
-    <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %2$s %3$s</string>
-    <string name="date_year">%1$s, %2$s</string>
-    <string name="date_time">%1$s, %2$s</string>
-    <string name="adar_one">Adar I</string>
-    <string-array name="hebrew_months">
-        <item>Nisan</item>
-        <item>Iyar</item>
-        <item>Sivan</item>
-        <item>Tammuz</item>
-        <item>Av</item>
-        <item>Elul</item>
-        <item>Tishrei</item>
-        <item>Cheshvan</item>
-        <item>Kislev</item>
-        <item>Tevet</item>
-        <item>Shevat</item>
-        <item>Adar</item>
-        <item>Adar II</item>
-    </string-array>
-    <string-array name="weekdays">
-        <item>Monday</item>
-        <item>Tuesday</item>
-        <item>Wednesday</item>
-        <item>Thursday</item>
-        <item>Friday</item>
-        <item>Shabbos</item>
-        <item>Sunday</item>
-    </string-array>
-    <string-array name="weekdays_short">
-        <item>Mon</item>
-        <item>Tue</item>
-        <item>Wed</item>
-        <item>Thu</item>
-        <item>Fri</item>
-        <item>Shabbos</item>
-        <item>Sun</item>
-    </string-array>
-    <string-array name="months_short">
-        <item>Jan</item>
-        <item>Feb</item>
-        <item>Mar</item>
-        <item>Apr</item>
-        <item>May</item>
-        <item>Jun</item>
-        <item>Jul</item>
-        <item>Aug</item>
-        <item>Sep</item>
-        <item>Oct</item>
-        <item>Nov</item>
-        <item>Dec</item>
-    </string-array>
-
     <!-- Entry from a past day -->
     <string name="entry_choose_time">Choose</string>
     <string name="hint_needs_time">Choose the time to save</string>
 
     <!-- Calendar and day card -->
-    <string name="month_year">%1$s %2$s</string>
-    <string name="months_span">%1$s – %2$s %3$s</string>
-    <string name="day_title">%1$s · %2$s</string>
     <string name="day_previous">Previous day</string>
     <string name="day_next">Next day</string>
     <string name="day_entries">Entries</string>
     <string name="day_times">Times</string>
-    <string name="zman_sunrise">Sunrise</string>
-    <string name="zman_sunset">Sunset</string>
-    <string name="zman_nightfall">Nightfall</string>
     <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
     <string name="day_counts">Day %1$s since the sighting on %2$s</string>
     <string name="day_intervals">Recent intervals: %1$s days</string>
@@ -203,20 +136,6 @@
     <string name="why_kavua_date">Vest kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
     <string name="why_or_zarua">Or zarua, the onah before · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
-    <string-array name="months_full">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
-    </string-array>
     <string name="calendar_key_niddah">Niddah</string>
     <string name="calendar_key_seven_days">Seven days</string>
     <string name="calendar_key_onah">Onah</string>
@@ -230,35 +149,7 @@
         <item>Sun</item>
     </string-array>
 
-    <!-- Zmanim tab -->
-    <string name="zman_dawn">Dawn</string>
-    <string name="zman_midday">Midday</string>
-    <string name="zman_candle_lighting">Candle lighting</string>
-    <string name="zman_havdalah">Havdalah</string>
-    <string name="zman_none">—</string>
-    <string name="zmanim_all">All times</string>
-    <string name="zmanim_fewer">Fewer times</string>
-    <string name="zmanim_other_city">Another city</string>
-    <string name="zmanim_back_here">My location</string>
-    <string name="zmanim_rule_minutes">Nightfall: %1$s minutes after sunset</string>
-    <string name="zmanim_rule_degrees">Nightfall: the sun %1$s° below the horizon</string>
-    <string name="shabbos">Shabbos</string>
-    <string name="yomtov_rosh_hashana">Rosh Hashana</string>
-    <string name="yomtov_yom_kippur">Yom Kippur</string>
-    <string name="yomtov_succos">Succos</string>
-    <string name="yomtov_shemini_atzeres">Shemini Atzeres</string>
-    <string name="yomtov_simchas_torah">Simchas Torah</string>
-    <string name="yomtov_pesach">Pesach</string>
-    <string name="yomtov_shavuos">Shavuos</string>
-
-    <!-- Place search -->
-    <string name="place_current">Current location</string>
-    <string name="place_search_hint">City or ZIP code</string>
-    <string name="place_search_none">No places found</string>
-    <string name="place_use_current">Use current location</string>
-
     <!-- Settings -->
-    <string name="back">Back</string>
     <string name="settings_language">Language</string>
     <string name="language_system">The phone’s language</string>
     <string name="lang_en">English</string>
@@ -288,8 +179,6 @@
     <string name="rule_invalid">That value does not fit with the other rules.</string>
     <string name="value_on">On</string>
     <string name="value_off">Off</string>
-    <string name="increase">Increase</string>
-    <string name="decrease">Decrease</string>
     <string name="twilight_minutes">Minutes after sunset</string>
     <string name="twilight_degrees">Degrees below the horizon</string>
     <string name="twilight_minutes_value">%1$s minutes</string>
@@ -322,7 +211,6 @@
 
     <!-- First run -->
     <string name="setup_continue">Continue</string>
-    <string name="setup_skip">Skip</string>
     <string name="setup_start">Start</string>
     <string name="setup_ready">Ready</string>
     <string name="setup_places_title">Places</string>
@@ -428,15 +316,12 @@
     <string name="calendar_state_main">main</string>
     <string name="calendar_state_overlay">overlay</string>
     <string name="calendar_state_off">off</string>
-    <string name="span_two">%1$s – %2$s</string>
     <string name="settings_calendar">Calendar</string>
     <string name="calendar_civil">Gregorian months</string>
     <string name="calendar_hebrew">Hebrew months</string>
     <string name="calendar_other_dates">Show the other calendar’s dates too</string>
     <string name="calendar_options">Calendar options</string>
     <string name="calendar_dates_shown">Dates shown</string>
-    <string name="go_to_date">Go to date</string>
-    <string name="zmanim_options">Zmanim options</string>
     <string-array name="parshiyos">
         <item>Bereishis</item>
         <item>Noach</item>

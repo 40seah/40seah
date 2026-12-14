@@ -29,14 +29,14 @@ import kotlin.time.Instant
  */
 enum class Tint(
     val keyName: StringResource,
-    private val inPalette: (Palette) -> Int,
+    private val inColors: (StatusColors) -> Int,
 ) {
-    NIDDAH(Res.string.calendar_key_niddah, Palette::niddahTint),
-    SEVEN_DAYS(Res.string.calendar_key_seven_days, Palette::sevenDaysTint),
-    ONAH(Res.string.calendar_key_onah, Palette::onahTint),
+    NIDDAH(Res.string.calendar_key_niddah, StatusColors::niddahTint),
+    SEVEN_DAYS(Res.string.calendar_key_seven_days, StatusColors::sevenDaysTint),
+    ONAH(Res.string.calendar_key_onah, StatusColors::onahTint),
     ;
 
-    fun rgb(p: Palette): Int = inPalette(p)
+    fun rgb(p: Palette): Int = inColors(p.status)
 }
 
 /**

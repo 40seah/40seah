@@ -36,13 +36,12 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.slot
-import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.Counting
@@ -67,7 +66,7 @@ import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.ZmanRow
+import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.dayCounts
 import app.fortyseah.ui.model.gridRange
@@ -101,9 +100,9 @@ import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
-import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -132,6 +131,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** What each phone supplies to the shared screens. */
 interface Platform {
@@ -278,7 +278,7 @@ enum class CardKind(
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
-    ZMANIM_CITY(Res.string.zmanim_other_city),
+    ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
 }
 
 /** An open card; [rule] names the rule for [CardKind.RULE], [source] the source for [CardKind.SOURCE]. */
@@ -302,15 +302,6 @@ enum class SetupStep {
     PAST_PERIODS,
     READY,
 }
-
-data class ZmanimDay(
-    val date: LocalDate,
-    val hebrewDate: HebrewLocalDate,
-    val calendarDay: CalendarDay,
-    val rows: List<ZmanRow>,
-    val place: Place,
-    val nightfall: TwilightRule,
-)
 
 /** The Today screen's content for one moment. */
 data class TodayState(

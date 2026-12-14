@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The text of the zmanim page and place search, in English. Hebrew is in values-he and Yiddish in values-yi, both
+  right to left; the build adds a copy under Android's old codes for them, values-iw and values-ji.
+-->
+<resources>
+    <!-- Zmanim -->
+    <string name="zman_dawn">Dawn</string>
+    <string name="zman_sunrise">Sunrise</string>
+    <string name="zman_midday">Midday</string>
+    <string name="zman_candle_lighting">Candle lighting</string>
+    <string name="zman_sunset">Sunset</string>
+    <string name="zman_nightfall">Nightfall</string>
+    <string name="zman_havdalah">Havdalah</string>
+    <string name="zman_none">—</string>
+    <string name="zmanim_all">All times</string>
+    <string name="zmanim_fewer">Fewer times</string>
+    <string name="zmanim_other_city">Another city</string>
+    <string name="zmanim_back_here">My location</string>
+    <string name="zmanim_rule_minutes">Nightfall: %1$s minutes after sunset</string>
+    <string name="zmanim_rule_degrees">Nightfall: the sun %1$s° below the horizon</string>
+    <string name="zmanim_options">Zmanim options</string>
+    <string name="date_year">%1$s, %2$s</string>
+    <string name="shabbos">Shabbos</string>
+    <string name="yomtov_rosh_hashana">Rosh Hashana</string>
+    <string name="yomtov_yom_kippur">Yom Kippur</string>
+    <string name="yomtov_succos">Succos</string>
+    <string name="yomtov_shemini_atzeres">Shemini Atzeres</string>
+    <string name="yomtov_simchas_torah">Simchas Torah</string>
+    <string name="yomtov_pesach">Pesach</string>
+    <string name="yomtov_shavuos">Shavuos</string>
+
+    <!-- Place search -->
+    <string name="place_current">Current location</string>
+    <string name="place_search_hint">City or ZIP code</string>
+    <string name="place_search_none">No places found</string>
+    <string name="place_use_current">Use current location</string>
+</resources>

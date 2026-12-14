@@ -58,7 +58,7 @@ class UnusedImportsTest {
                                 in delegates -> Regex("""\bby\b""") in code
                                 else -> Regex("""\b${Regex.escape(name)}\b""") in code
                             }
-                        if (used) null else "${file.relativeTo(root).invariantSeparatorsPath}: $name"
+                        if (used) null else "${SourceScan.path(file)}: $name"
                     }
                 }.toList()
         assertTrue(unused.isEmpty(), "Remove the unused imports:\n" + unused.joinToString("\n"))

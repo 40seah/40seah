@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
 <resources>
-    <string name="tab_today">היינט</string>
     <string name="tab_calendar">קאלענדאר</string>
     <string name="tab_zmanim">זמנים</string>
     <string name="tab_settings">איינשטעלונגען</string>
@@ -61,8 +60,6 @@
     <string name="location_allow">ניצן מיין ארט</string>
 
     <string name="entry_title">נייע רעקארד</string>
-    <string name="cancel">אנולירן</string>
-    <string name="ok">גוט</string>
     <string name="entry_type">סארט</string>
     <string name="entry_time">צייט</string>
     <string name="entry_location">ארט</string>
@@ -109,76 +106,13 @@
     <string name="entry_note">באמערקונג</string>
     <string name="entry_note_add">צולייגן</string>
 
-    <string name="hebrew_numerals">true</string>
-    <string name="am">פארמיטאג</string>
-    <string name="pm">נאכמיטאג</string>
-    <string name="date_line">%1$s · %2$s</string>
-    <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %3$s %2$s</string>
-    <string name="date_year">%1$s %2$s</string>
-    <string name="date_time">%1$s, %2$s</string>
-    <string name="adar_one">אדר א׳</string>
-    <string-array name="hebrew_months">
-        <item>ניסן</item>
-        <item>אייר</item>
-        <item>סיון</item>
-        <item>תמוז</item>
-        <item>אב</item>
-        <item>אלול</item>
-        <item>תשרי</item>
-        <item>חשון</item>
-        <item>כסלו</item>
-        <item>טבת</item>
-        <item>שבט</item>
-        <item>אדר</item>
-        <item>אדר ב׳</item>
-    </string-array>
-    <string-array name="weekdays">
-        <item>מאנטאג</item>
-        <item>דינסטאג</item>
-        <item>מיטוואך</item>
-        <item>דאנערשטאג</item>
-        <item>פרייטאג</item>
-        <item>שבת קודש</item>
-        <item>זונטאג</item>
-    </string-array>
-    <string-array name="weekdays_short">
-        <item>מאנטאג</item>
-        <item>דינסטאג</item>
-        <item>מיטוואך</item>
-        <item>דאנערשטאג</item>
-        <item>פרייטאג</item>
-        <item>שבת</item>
-        <item>זונטאג</item>
-    </string-array>
-    <string-array name="months_short">
-        <item>יאנואר</item>
-        <item>פעברואר</item>
-        <item>מערץ</item>
-        <item>אפריל</item>
-        <item>מיי</item>
-        <item>יוני</item>
-        <item>יולי</item>
-        <item>אויגוסט</item>
-        <item>סעפטעמבער</item>
-        <item>אקטאבער</item>
-        <item>נאוועמבער</item>
-        <item>דעצעמבער</item>
-    </string-array>
-
     <string name="entry_choose_time">אויסקלייבן</string>
     <string name="hint_needs_time">קלייבט אויס די צייט צו אפהיטן</string>
 
-    <string name="month_year">%1$s %2$s</string>
-    <string name="months_span">%1$s – %2$s %3$s</string>
-    <string name="day_title">%1$s · %2$s</string>
     <string name="day_previous">פריערדיגער טאג</string>
     <string name="day_next">קומענדיגער טאג</string>
     <string name="day_entries">רעקארדס</string>
     <string name="day_times">זמנים</string>
-    <string name="zman_sunrise">הנץ החמה</string>
-    <string name="zman_sunset">שקיעה</string>
-    <string name="zman_nightfall">צאת הכוכבים</string>
     <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
     <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
     <string name="day_intervals">לעצטע הפלגות: %1$s טעג</string>
@@ -191,20 +125,6 @@
     <string name="why_kavua_date">וסת קבוע: טאג %1$s אין העברעישן חודש, באשטימט דורך %2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
-    <string-array name="months_full">
-        <item>יאנואר</item>
-        <item>פעברואר</item>
-        <item>מערץ</item>
-        <item>אפריל</item>
-        <item>מיי</item>
-        <item>יוני</item>
-        <item>יולי</item>
-        <item>אויגוסט</item>
-        <item>סעפטעמבער</item>
-        <item>אקטאבער</item>
-        <item>נאוועמבער</item>
-        <item>דעצעמבער</item>
-    </string-array>
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">די זיבן טעג</string>
     <string name="calendar_key_onah">עונה</string>
@@ -218,35 +138,7 @@
         <item>א</item>
     </string-array>
 
-    <!-- Zmanim tab -->
-    <string name="zman_dawn">עלות השחר</string>
-    <string name="zman_midday">חצות</string>
-    <string name="zman_candle_lighting">ליכט צינדן</string>
-    <string name="zman_havdalah">הבדלה</string>
-    <string name="zman_none">—</string>
-    <string name="zmanim_all">אלע זמנים</string>
-    <string name="zmanim_fewer">ווייניקער זמנים</string>
-    <string name="zmanim_other_city">אן אנדער שטאט</string>
-    <string name="zmanim_back_here">מיין ארט</string>
-    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s מינוט נאך שקיעה</string>
-    <string name="zmanim_rule_degrees">צאת הכוכבים: די זון %1$s° אונטערן האריזאנט</string>
-    <string name="shabbos">שבת</string>
-    <string name="yomtov_rosh_hashana">ראש השנה</string>
-    <string name="yomtov_yom_kippur">יום כיפור</string>
-    <string name="yomtov_succos">סוכות</string>
-    <string name="yomtov_shemini_atzeres">שמיני עצרת</string>
-    <string name="yomtov_simchas_torah">שמחת תורה</string>
-    <string name="yomtov_pesach">פסח</string>
-    <string name="yomtov_shavuos">שבועות</string>
-
-    <!-- Place search -->
-    <string name="place_current">איצטיקער ארט</string>
-    <string name="place_search_hint">שטאט אדער ZIP קאוד</string>
-    <string name="place_search_none">קיין ערטער נישט געפונען</string>
-    <string name="place_use_current">ניצן דעם איצטיקן ארט</string>
-
     <!-- Settings -->
-    <string name="back">צוריק</string>
     <string name="settings_language">שפראך</string>
     <string name="language_system">דעם טעלעפאן’ס שפראך</string>
     <string name="lang_en">English</string>
@@ -276,8 +168,6 @@
     <string name="rule_invalid">די ווערט פאסט נישט מיט די אנדערע כללים.</string>
     <string name="value_on">אן</string>
     <string name="value_off">אויס</string>
-    <string name="increase">מער</string>
-    <string name="decrease">ווייניקער</string>
     <string name="twilight_minutes">מינוט נאך שקיעה</string>
     <string name="twilight_degrees">גראד אונטערן האריזאנט</string>
     <string name="twilight_minutes_value">%1$s מינוט</string>
@@ -310,7 +200,6 @@
 
     <!-- First run -->
     <string name="setup_continue">ווייטער</string>
-    <string name="setup_skip">איבערהיפּן</string>
     <string name="setup_start">אנהייבן</string>
     <string name="setup_ready">גרייט</string>
     <string name="setup_places_title">ערטער</string>
@@ -416,15 +305,12 @@
     <string name="calendar_state_main">הויפט</string>
     <string name="calendar_state_overlay">קליין געוויזן</string>
     <string name="calendar_state_off">אויס</string>
-    <string name="span_two">%1$s – %2$s</string>
     <string name="settings_calendar">קאלענדאר</string>
     <string name="calendar_civil">לועזישע חדשים</string>
     <string name="calendar_hebrew">יידישע חדשים</string>
     <string name="calendar_other_dates">ווייזן אויך די דאטע אינעם אנדערן קאלענדאר</string>
     <string name="calendar_options">קאלענדאר־אפציעס</string>
     <string name="calendar_dates_shown">געוויזענע דאטעס</string>
-    <string name="go_to_date">גיין צו א דאטום</string>
-    <string name="zmanim_options">זמנים־אפציעס</string>
     <string-array name="parshiyos">
         <item>בראשית</item>
         <item>נח</item>
