@@ -1,11 +1,15 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+
+/** The onah [HalachicMoment] falls in. */
+val HalachicMoment.slot: OnahSlot get() = OnahSlot(dayDate, onah)
 
 /**
  * One onah of one Hebrew day, named by [dayDate], the civil date of the Hebrew day's daytime. The night onah of

@@ -84,7 +84,7 @@ interface EntryActions : CountdownActions {
 
     fun showMore()
 
-    /** A new day for the entry; its time of day stays (a mikvah takes that night's time). */
+    /** A new day for the entry; its time of day stays (a hefsek or mikvah takes that day's usual time). */
     fun pickDate(date: LocalDate)
 
     /** A new time of day for the entry; its day stays. */
@@ -114,7 +114,7 @@ interface EntryActions : CountdownActions {
 }
 
 /**
- * The entry screen (spec, "Entry screen"): type, time and place are filled in from the button press. Submit
+ * The entry screen (spec, "Entry screen"): type, day, time and place are filled in from the button press. Submit
  * counts down and saves at zero; a tap anywhere else pauses it, after which only Submit saves.
  */
 @Composable
@@ -124,6 +124,8 @@ fun EntryScreen(
     currentPlace: Place?,
     recentPlaces: List<Place>,
     sunset: (LocalDate, Place) -> Instant,
+    /** The day an entry of a type at a moment is of, at a place: a mikvah entered the morning after is last night's. */
+    entryDay: (EntryType, Instant, Place?) -> LocalDate,
     actions: EntryActions,
     modifier: Modifier = Modifier,
     preview: (EntryDraft) -> TodayView? = { null },
@@ -132,6 +134,8 @@ fun EntryScreen(
 ) {
     val p = LocalPalette.current
     val tz = draft.zone(currentPlace) ?: TimeZone.currentSystemDefault()
+    // The countdown redraws this screen ten times a second; the day changes only with the entry.
+    val day = remember(draft.type, draft.at, draft.place) { entryDay(draft.type, draft.at, draft.place) }
     // The one picker open over the screen; opening one pauses the countdown.
     var picking by remember { mutableStateOf<Picker?>(null) }
     val open = { picker: Picker ->
@@ -190,21 +194,20 @@ fun EntryScreen(
 
         RowsCard {
             // The day and the time of day are chosen apart, so an entry from a calendar day opens
-            // on that day and a time is one tap. A mikvah has no time row: it is that night's mikvah.
+            // on that day and a time is one tap. A hefsek or mikvah has no time row: it is of the day, or night.
             val mikvah = draft.type == EntryType.MIKVAH
-            val date = draft.at.toLocalDateTime(tz).date
             val dayValue =
-                if (date == now.toLocalDateTime(tz).date) {
+                if (day == now.toLocalDateTime(tz).date) {
                     stringResource(Res.string.entry_today)
                 } else {
-                    shortDateText(date)
+                    shortDateText(day)
                 }
             ListRow(
                 stringResource(if (mikvah) Res.string.entry_night_of else Res.string.entry_day),
                 value = dayValue,
                 onClick = { open(Picker.DATE) },
             )
-            if (!mikvah) {
+            if (!draft.dayOnly) {
                 ListRow(
                     stringResource(Res.string.entry_time),
                     value =
@@ -231,12 +234,8 @@ fun EntryScreen(
             )
         }
 
-        // The countdown redraws this screen ten times a second; sunset changes only with the day or place.
-        val sunsetAt =
-            draft.place?.let { place ->
-                val date = draft.at.toLocalDateTime(place.timeZone).date
-                remember(date, place) { sunset(date, place) }
-            }
+        // Sunset changes only with the day or place.
+        val sunsetAt = draft.place?.let { place -> remember(day, place) { sunset(day, place) } }
         // A shailah saved with its answer: what that answer changes, from the engine.
         val effect =
             if (draft.type == EntryType.SHAILAH && draft.outcome != ShailahOutcome.PENDING) {
@@ -253,7 +252,8 @@ fun EntryScreen(
                 addAll(effect)
                 if (effect.isEmpty() &&
                     draft.timeChosen &&
-                    draft.autoSave.total != null
+                    draft.autoSave.total != null &&
+                    !draft.dayOnly
                 ) {
                     add(stringResource(Res.string.entry_time_note))
                 }
@@ -283,7 +283,10 @@ fun EntryScreen(
 
     when (picking) {
         Picker.DATE -> {
-            DateDialog(draft.at.toLocalDateTime(tz).date) { done(it, actions::pickDate) }
+            // No day later than the one an entry made now is of: none still ahead.
+            DateDialog(day, latest = entryDay(draft.type, now, draft.place)) {
+                done(it, actions::pickDate)
+            }
         }
 
         Picker.CLOCK -> {

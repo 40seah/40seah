@@ -26,12 +26,14 @@ import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
+import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
@@ -99,10 +101,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
@@ -309,13 +312,13 @@ data class TodayState(
 /** The entry being made: everything filled in from the button press, editable until it saves. */
 data class EntryDraft(
     val type: EntryType,
-    /** The effective time: the button press, unless the user changes it. Pausing never moves it. */
+    /** The effective time: the press, the time chosen, or a hefsek's or mikvah's usual time. Pausing never moves it. */
     val at: Instant,
     val place: Place?,
     val autoSave: AutoSave,
     val showMore: Boolean = type in EntryChoices.more,
-    /** False when opened from a past day: the time must be chosen before it can save. */
-    val timeChosen: Boolean = true,
+    /** The time she pressed, set or saved, kept while the type is a hefsek or mikvah so it comes back after. */
+    val ownTime: Instant? = null,
     /** The id of the saved entry being changed; null for a new entry. */
     val editing: String? = null,
     /** For a saved sighting: whether it counts for vestos and toward a veses kavua (off only on the rav's word). */
@@ -337,6 +340,12 @@ data class EntryDraft(
     /** The type chips on the first row, from the stage. */
     val mainTypes: List<EntryType>
         get() = EntryChoices.main.filter { it != EntryType.SHAILAH || shailahOffered || type == EntryType.SHAILAH }
+
+    /** A hefsek or mikvah: of a day or night, with no time of its own ([EntryChoices.dayOnly]). */
+    val dayOnly: Boolean get() = type in EntryChoices.dayOnly
+
+    /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
+    val timeChosen: Boolean get() = dayOnly || ownTime != null
 
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
@@ -815,7 +824,7 @@ class AppModel(
         fun upTo(t: Instant) = store.entries.forEngine().filter { it.at <= t }
         val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes, clock).next
         if (after !is NextEntry.Hefsek) return
-        val hefsek = after.earliestDeadline - PastPeriods.MARGIN
+        val hefsek = PastPeriods.beforeDeadline(after.earliestDeadline)
         if (fitsOnly && hefsek >= limit) return
         val hefsekAt = minOf(hefsek, limit - 2.minutes)
         val mikvah =
@@ -828,7 +837,7 @@ class AppModel(
                     clock,
                 ).next
         if (mikvah !is NextEntry.Mikvah) return
-        val mikvahAt = mikvah.night + PastPeriods.MARGIN
+        val mikvahAt = PastPeriods.intoNight(mikvah.night)
         if (fitsOnly && mikvahAt >= limit) return
         store.entries.add(EntryType.HEFSEK, hefsekAt, place)
         store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
@@ -938,7 +947,7 @@ class AppModel(
     fun bedikahDays(now: Instant = clock.now()): List<BedikahDay> {
         val place = place() ?: return emptyList()
         val settings = halachic()
-        val status = Engine.status(store.entries.forEngine(), settings, place, now, halachicClock(settings))
+        val status = statusAt(now, place, settings)
         val today = now.toLocalDateTime(place.timeZone).date
         val cycle = status.sevenDaysOn(today, place.timeZone) ?: return emptyList()
         val stored = store.entries.active()
@@ -987,7 +996,7 @@ class AppModel(
         val day = date ?: now.toLocalDateTime(tz).date
         // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing.
         val settings = halachic()
-        val status = Engine.status(store.entries.forEngine(), settings, place, now, halachicClock(settings))
+        val status = statusAt(now, place, settings)
         val open =
             when (slot) {
                 BedikahSlot.AfterOnah -> status.bedikahNeeded != null
@@ -1012,8 +1021,11 @@ class AppModel(
             if (day.isToday) {
                 newDraft(EntryType.SHAILAH)
             } else {
-                val at = slot?.let { bedikahTime(it, day.date, place, clock.now(), bedikosPerDay()) }
-                draftOn(day.date, EntryType.SHAILAH, place, at)
+                newDraft(
+                    EntryType.SHAILAH,
+                    day.date,
+                    slot?.let { bedikahTime(it, day.date, place, clock.now(), bedikosPerDay()) },
+                )
             }
         draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
     }
@@ -1194,11 +1206,13 @@ class AppModel(
     ): List<Entry>? {
         val next = Engine.status(entries, settings, place, now, clock).next as? NextEntry.Hefsek ?: return null
         val today = now.toLocalDateTime(place.timeZone).date
-        val margin = PastPeriods.MARGIN
         val deadline =
-            listOfNotNull(next.deadlineToday, next.earliestDeadline).firstOrNull { it - margin > now }
+            listOfNotNull(
+                next.deadlineToday,
+                next.earliestDeadline,
+            ).firstOrNull { PastPeriods.beforeDeadline(it) > now }
                 ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plusDays(1), clock)
-        return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, deadline - margin, place)
+        return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, PastPeriods.beforeDeadline(deadline), place)
     }
 
     /** The day card for [date], or null with no place. */
@@ -1249,7 +1263,7 @@ class AppModel(
 
     /**
      * The day card's button on [date]. Today behaves like the Today screen's button; on a past day the screen has
-     * no countdown and the time must be chosen.
+     * no countdown (see [newDraft]).
      */
     fun pressOn(
         date: LocalDate,
@@ -1261,66 +1275,154 @@ class AppModel(
             press(action)
             return
         }
-        draft = draftOn(date, action.type, place)
+        draft = newDraft(action.type, date)
     }
 
-    /** A new entry of [type] on an earlier [date]: no countdown, at [at], or at noon with its time still to choose. */
-    private fun draftOn(
-        date: LocalDate,
-        type: EntryType,
-        place: Place,
-        at: Instant? = null,
-    ): EntryDraft {
-        val noon = LocalDateTime(date, LocalTime(12, 0)).toInstant(place.timeZone)
-        return EntryDraft(type, at ?: noon, place, AutoSave(null), timeChosen = at != null)
-    }
-
-    /** The entry's type changed. A mikvah from a past day needs no time: it is that night's mikvah. */
+    /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
     fun pickType(type: EntryType) {
         edit { d ->
-            if (type == EntryType.MIKVAH && !d.timeChosen) {
-                val place = d.placeOr(place())
-                val date = place?.let { d.at.toLocalDateTime(it.timeZone).date }
-                val at = if (place != null && date != null) mikvahTime(date, place) else d.at
-                d.copy(type = type, at = at, timeChosen = place != null)
-            } else {
-                d.copy(type = type)
+            val place = d.placeOr(place())
+            when {
+                type == d.type -> d
+
+                place == null -> d.copy(type = type)
+
+                // From her own time, the day she means by the new type; else the day the screen shows.
+                else -> d.movedTo(type, d.ownTime?.let { meantDay(type, it, place) } ?: entryDay(d, place), place)
             }
         }
     }
 
     /**
-     * The entry's day changed; its time of day stays. A mikvah is that night's mikvah, so it takes the night's time
-     * and needs no time of its own.
+     * The entry's day changed. Its time of day stays, or it takes that day's [usualTime]; a time she set moves by
+     * the same number of days, so it comes back on the day she picked.
      */
     fun pickDate(date: LocalDate) {
         edit { d ->
-            val place = d.placeOr(place())
-            val tz = place?.timeZone ?: return@edit d
-            if (d.type == EntryType.MIKVAH) {
-                d.copy(at = mikvahTime(date, place), timeChosen = true)
-            } else {
-                d.copy(at = LocalDateTime(date, d.at.toLocalDateTime(tz).time).toInstant(tz))
-            }
-        }
-    }
-
-    /** The entry's time of day changed; its day stays. */
-    fun pickClock(time: LocalTime) {
-        edit { d ->
-            val tz = d.zone(place()) ?: return@edit d
-            d.copy(at = LocalDateTime(d.at.toLocalDateTime(tz).date, time).toInstant(tz), timeChosen = true)
+            val place = d.placeOr(place()) ?: return@edit d
+            val days = entryDay(d, place).daysUntil(date)
+            d.copy(ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, place.timeZone)).movedTo(d.type, date, place)
         }
     }
 
     /**
-     * When a mikvah on the night of [date] is saved: half an hour after nightfall, as for a past period's night,
-     * but never later than now, so tonight's mikvah entered right after is saved at the time it is entered.
+     * The entry's place changed. A time she set keeps its moment; a hefsek or mikvah, or a day still waiting for its
+     * time, stays on the day it showed, at that day's time there.
      */
-    fun mikvahTime(
+    fun pickPlace(to: Place) {
+        edit { d ->
+            // The day it showed; with no place yet, the day she means by it, as for a press.
+            val day = d.place?.let { entryDay(d, it) } ?: meantDay(d.type, d.ownTime ?: d.at, to)
+            when {
+                to == d.place -> d
+                d.dayOnly || !d.timeChosen -> d.copy(place = to).movedTo(d.type, day, to)
+                else -> d.copy(place = to)
+            }
+        }
+    }
+
+    /**
+     * This draft as [type] on [date]. A hefsek or mikvah takes its [usualTime], unless it is a saved one still on
+     * its own day, which keeps its time. Another type takes the time she pressed, set or saved (already on [date]);
+     * with none, noon, still to choose.
+     */
+    private fun EntryDraft.movedTo(
+        type: EntryType,
         date: LocalDate,
         place: Place,
-    ): Instant = minOf(halachicClock().boundaries(date, place).nightfall + PastPeriods.MARGIN, clock.now())
+    ): EntryDraft {
+        val kept = editing != null && type == this.type && entryDay(type, at, place) == date
+        val usual = if (kept) at else usualTime(type, date, place, except = editing)
+        return copy(type = type, at = usual ?: ownTime ?: date.atTime(12, 0).toInstant(place.timeZone))
+    }
+
+    /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
+    fun pickClock(time: LocalTime) {
+        edit { d ->
+            val tz = d.zone(place()) ?: return@edit d
+            val at =
+                d.at
+                    .toLocalDateTime(tz)
+                    .date
+                    .atTime(time)
+                    .toInstant(tz)
+            d.copy(at = at, ownTime = at)
+        }
+    }
+
+    /**
+     * The day she most likely means by an entry of [type] made at [at]. A mikvah is of the last night that began:
+     * entered the morning after, it is still last night's. A hefsek is of the day whose sunrise came last, so one
+     * entered that evening or after midnight is still that day's. Any other entry is of its civil date.
+     */
+    private fun meantDay(
+        type: EntryType,
+        at: Instant,
+        place: Place,
+    ): LocalDate {
+        if (type !in EntryChoices.dayOnly) return at.toLocalDateTime(place.timeZone).date
+        val slot = halachicClock().classify(at, place).slot
+        return if (type == EntryType.MIKVAH) slot.dayDate.plusDays(-1) else slot.startDate
+    }
+
+    /**
+     * The day an entry of [type] at [at] is of as the engine counts it, which the entry screen's Day row shows and
+     * the latest day it offers: [meantDay], except that a hefsek saved after its day's sunset is the next day's.
+     */
+    fun entryDay(
+        type: EntryType,
+        at: Instant,
+        place: Place?,
+    ): LocalDate {
+        val where = place ?: place() ?: return at.toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val day = meantDay(type, at, where)
+        return if (type == EntryType.HEFSEK && at >= sunset(day, where)) day.plusDays(1) else day
+    }
+
+    private fun entryDay(
+        d: EntryDraft,
+        place: Place,
+    ): LocalDate = entryDay(d.type, d.at, place)
+
+    /**
+     * When an entry of [type] on [date] is saved, for the types with no time of their own ([EntryChoices.dayOnly]).
+     * A mikvah is that night's: half an hour after nightfall, or now if sooner, but not before nightfall. A hefsek
+     * is before that day's deadline (sunset, or candle lighting before Shabbos or Yom Tov): now, while the deadline
+     * is still ahead; after it, half an hour before it, and after any entry saved before it but [except] the one
+     * being changed, so a sighting just before stays before the hefsek. Null for other types, which need a time.
+     */
+    internal fun usualTime(
+        type: EntryType,
+        date: LocalDate,
+        place: Place,
+        except: String? = null,
+    ): Instant? {
+        if (type !in EntryChoices.dayOnly) return null
+        val settings = halachic()
+        val halachicClock = halachicClock(settings)
+        val now = clock.now()
+        if (type == EntryType.MIKVAH) {
+            val nightfall = halachicClock.boundaries(date, place).nightfall
+            return now.coerceIn(nightfall, PastPeriods.intoNight(nightfall))
+        }
+        val deadline = Engine.hefsekDeadline(settings, place, date, halachicClock)
+        if (now < deadline) return now
+        val last =
+            store.entries
+                .active()
+                .filter { it.id != except && it.at < deadline }
+                .maxOfOrNull { it.at }
+        val before = PastPeriods.beforeDeadline(deadline)
+        // Just after the last entry, but never past the deadline itself.
+        return last?.let { (it + 1.minutes).coerceAtMost(deadline - 1.milliseconds).coerceAtLeast(before) } ?: before
+    }
+
+    /** The status at [at] at [place], from every entry. */
+    private fun statusAt(
+        at: Instant,
+        place: Place,
+        settings: HalachicSettings = halachic(),
+    ): Status = Engine.status(store.entries.forEngine(), settings, place, at, halachicClock(settings))
 
     /** Sunset on [date] at [place]: the helper line under the entry form, and the hint on a late afternoon tick. */
     fun sunset(
@@ -1332,8 +1434,9 @@ class AppModel(
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
     /**
-     * The round button was pressed: the press time is the entry's time. While a shailah is open, the button
-     * opens its card, or the open-shailos list when there are several.
+     * The round button was pressed: the press time is the entry's time, or for a hefsek or mikvah that day's
+     * [usualTime]. While a shailah is open, the button opens its card, or the open-shailos list when there are
+     * several.
      */
     fun press(action: Action) {
         if (action == Action.SHAILAH) {
@@ -1347,9 +1450,32 @@ class AppModel(
         draft = newDraft(action.type)
     }
 
-    /** A new entry of [type] made now, from a press: it counts down to save. */
-    private fun newDraft(type: EntryType): EntryDraft =
-        EntryDraft(type, clock.now(), place(), AutoSave(autoSaveDuration()), shailahOffered = type != EntryType.HEFSEK)
+    /**
+     * A new entry of [type]. Made now, from a press (no [date]), it counts down to save, at the press time. On an
+     * earlier [date] it waits for Save: at [at] when the app knows the time (a bedikah's usual time, which then
+     * counts as hers), else with its time still to choose. A hefsek or mikvah takes its [usualTime] either way.
+     */
+    private fun newDraft(
+        type: EntryType,
+        date: LocalDate? = null,
+        at: Instant? = null,
+    ): EntryDraft {
+        val place = place()
+        val now = clock.now()
+        val draft =
+            EntryDraft(
+                type,
+                at ?: now,
+                place,
+                AutoSave(if (date == null) autoSaveDuration() else null),
+                ownTime = at ?: now.takeIf { date == null },
+                shailahOffered = type != EntryType.HEFSEK,
+            )
+        if (place == null || at != null) return draft
+        // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
+        if (type == EntryType.MIKVAH && date == null && statusAt(now, place).kind == PeriodKind.SEVEN_DAYS) return draft
+        return draft.movedTo(type, date ?: meantDay(type, now, place), place)
+    }
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
     fun autoSaveDuration(): Duration? = AutoSave.durationFor(storedAutoSaveSeconds(), platform::accessibilityTimeout)
@@ -1494,7 +1620,7 @@ class AppModel(
     ): BedikahSlot? {
         if (!d.aboutBedikah) return null
         val settings = halachic()
-        val status = Engine.status(store.entries.forEngine(), settings, place, d.at, halachicClock(settings))
+        val status = statusAt(d.at, place, settings)
         return ticksAt(status, d.at.toLocalDateTime(place.timeZone).date, settings.separation.bedikosPerDay, place)
             .firstOrNull { it.state == TickState.OPEN }
             ?.slot
@@ -1522,6 +1648,7 @@ class AppModel(
                 e.at,
                 e.place,
                 AutoSave(null),
+                ownTime = e.at.takeUnless { e.type in EntryChoices.dayOnly },
                 editing = e.id,
                 countsForVestos = e.countsForVestos,
                 countsForKavua = e.countsForKavua,

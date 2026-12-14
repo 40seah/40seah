@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
@@ -20,6 +21,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -133,11 +136,198 @@ class AppModelTest {
         val draft = assertNotNull(model.draft)
         assertTrue(draft.timeChosen)
         // Half an hour after nightfall (72 minutes after sunset) that evening in Brooklyn.
-        assertEquals(model.mikvahTime(LocalDate(2026, 11, 24), brooklyn), draft.at)
+        assertEquals(model.usualTime(EntryType.MIKVAH, LocalDate(2026, 11, 24), brooklyn), draft.at)
         assertTrue(draft.at > Instant.parse("2026-11-24T23:00:00Z"))
         assertTrue(draft.at < Instant.parse("2026-11-25T00:00:00Z"))
-        // Tonight's mikvah is never saved later than now.
-        assertEquals(now, model.mikvahTime(LocalDate(2026, 11, 29), brooklyn))
+        // Tonight's mikvah, entered right after nightfall, is saved as entered.
+        now = model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 5.minutes
+        model.press(Action.MIKVAH)
+        assertEquals(now, model.draft?.at)
+    }
+
+    @Test
+    fun aHefsekFromAPastDayIsBeforeThatDaysDeadline() {
+        // From the calendar on Tuesday, Nov 24: half an hour before sunset (4:31 PM in Brooklyn), no time to pick.
+        model.pressOn(LocalDate(2026, 11, 24), Action.HEFSEK)
+        val tuesday = assertNotNull(model.draft)
+        assertTrue(tuesday.timeChosen)
+        assertEquals(model.sunset(LocalDate(2026, 11, 24), brooklyn) - 30.minutes, tuesday.at)
+        // Moved to Friday, Nov 27: half an hour before candle lighting.
+        model.pickDate(LocalDate(2026, 11, 27))
+        val friday = assertNotNull(model.draft).at
+        assertTrue(friday < model.sunset(LocalDate(2026, 11, 27), brooklyn) - 30.minutes - 15.minutes)
+        // A sighting changed to a hefsek takes the time too; a hefsek changed to a mikvah takes that night's.
+        model.cancel()
+        model.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
+        model.pickType(EntryType.HEFSEK)
+        assertEquals(tuesday.at, assertNotNull(model.draft).at)
+        model.pickType(EntryType.MIKVAH)
+        assertEquals(model.usualTime(EntryType.MIKVAH, LocalDate(2026, 11, 24), brooklyn), model.draft?.at)
+        // Back to a sighting: noon, with the time still to choose.
+        model.pickType(EntryType.SIGHTING)
+        assertFalse(assertNotNull(model.draft).timeChosen)
+        assertEquals(Instant.parse("2026-11-24T17:00:00Z"), model.draft?.at)
+    }
+
+    @Test
+    fun aHefsekEnteredAfterSunsetIsSavedBeforeIt() {
+        val today = LocalDate(2026, 11, 29)
+        val beforeSunset = model.sunset(today, brooklyn) - 30.minutes
+        // Pressed at 2 PM: the press time, well before sunset.
+        now = Instant.parse("2026-11-29T19:00:00Z")
+        model.press(Action.HEFSEK)
+        assertEquals(now, model.draft?.at)
+        model.cancel()
+        // Entered at 6:30 PM, after sunset: still today's hefsek, before sunset, with no time to fix.
+        now = Instant.parse("2026-11-29T23:30:00Z")
+        model.press(Action.HEFSEK)
+        assertEquals(beforeSunset, model.draft?.at)
+        // Changed to a sighting: the press time comes back.
+        model.pickType(EntryType.SIGHTING)
+        assertEquals(now, model.draft?.at)
+        // A time she picked for a sighting keeps its time of day on another day.
+        model.pickClock(LocalTime(15, 0))
+        model.pickDate(LocalDate(2026, 11, 26))
+        assertEquals(Instant.parse("2026-11-26T20:00:00Z"), model.draft?.at)
+        model.cancel()
+
+        // A hefsek saved after sunset is fixed by choosing its day again.
+        val late = store.entries.add(EntryType.HEFSEK, now, brooklyn)
+        model.openEntry(late.id)
+        model.pickDate(today)
+        assertEquals(beforeSunset, model.draft?.at)
+    }
+
+    @Test
+    fun aTimeSheSetComesBackAfterAHefsekOrMikvah() {
+        // Pressed at 4:25 PM; Hefsek tapped by mistake at 4:33, after sunset; back to Sighting: still 4:25.
+        val pressed = Instant.parse("2026-11-29T21:25:00Z")
+        now = pressed
+        model.press(Action.SIGHTING)
+        now += 8.minutes
+        model.pickType(EntryType.HEFSEK)
+        model.pickType(EntryType.MIKVAH)
+        model.pickType(EntryType.SIGHTING)
+        assertEquals(pressed, model.draft?.at)
+        model.cancel()
+        // A saved sighting keeps its time the same way.
+        val saved = store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-24T20:12:00Z"), brooklyn)
+        model.openEntry(saved.id)
+        model.pickType(EntryType.HEFSEK)
+        model.pickType(EntryType.SIGHTING)
+        assertEquals(saved.at, model.draft?.at)
+        model.cancel()
+        // Hefsek, then another day, then back to Sighting: the picked day, at the time she set.
+        model.openEntry(saved.id)
+        model.pickType(EntryType.HEFSEK)
+        model.pickDate(LocalDate(2026, 11, 23))
+        model.pickType(EntryType.SIGHTING)
+        assertEquals(Instant.parse("2026-11-23T20:12:00Z"), model.draft?.at)
+        model.cancel()
+        // The bedikah time a shailah about it opens at stays when its day changes, and tapping its own type again
+        // changes nothing.
+        store.addSampleSeparation()
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        model.askAboutBedikah(model.bedikahDays(now).first())
+        val asked = assertNotNull(model.draft)
+        model.pickType(EntryType.SHAILAH)
+        assertEquals(asked, model.draft)
+        model.pickDate(LocalDate(2026, 12, 5))
+        assertEquals(asked.at + 1.days, model.draft?.at)
+        assertTrue(assertNotNull(model.draft).timeChosen)
+    }
+
+    @Test
+    fun aMikvahEnteredTheMorningAfterIsLastNights() {
+        // Sunday night's mikvah, entered at 8 AM Monday: half an hour after Sunday's nightfall, 72 minutes after sunset.
+        now = Instant.parse("2026-11-30T13:00:00Z")
+        model.press(Action.MIKVAH)
+        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 30.minutes, model.draft?.at)
+        assertEquals(LocalDate(2026, 11, 29), model.entryDay(EntryType.MIKVAH, now, brooklyn))
+    }
+
+    @Test
+    fun aHefsekNeverGoesPastTheDeadline() {
+        // A sighting in sunset's last minute: the hefsek entered later still goes before sunset.
+        val sunset = model.sunset(LocalDate(2026, 11, 29), brooklyn)
+        store.entries.add(EntryType.SIGHTING, sunset - 20.seconds, brooklyn)
+        now = Instant.parse("2026-11-29T23:30:00Z")
+        model.press(Action.HEFSEK)
+        assertEquals(sunset - 1.milliseconds, model.draft?.at)
+    }
+
+    @Test
+    fun aHefsekGoesAfterASightingMinutesBefore() {
+        // A sighting at 4:05 PM, then the hefsek entered at 6:30 PM: after the sighting, still before sunset.
+        val sighting = store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T21:05:00Z"), brooklyn)
+        now = Instant.parse("2026-11-29T23:30:00Z")
+        model.press(Action.HEFSEK)
+        val at = assertNotNull(model.draft).at
+        assertEquals(sighting.at + 1.minutes, at)
+        assertTrue(at < model.sunset(LocalDate(2026, 11, 29), brooklyn))
+    }
+
+    @Test
+    fun aHefsekOrMikvahEnteredAfterMidnightIsTheEveningBefores() {
+        // 12:30 AM on Monday: Sunday's hefsek, before Sunday's sunset, and Sunday night's mikvah.
+        val sunday = LocalDate(2026, 11, 29)
+        now = Instant.parse("2026-11-30T05:30:00Z")
+        model.press(Action.HEFSEK)
+        assertEquals(model.sunset(sunday, brooklyn) - 30.minutes, model.draft?.at)
+        model.pickType(EntryType.MIKVAH)
+        assertEquals(model.usualTime(EntryType.MIKVAH, sunday, brooklyn), model.draft?.at)
+        assertTrue(assertNotNull(model.draft).at < now)
+    }
+
+    @Test
+    fun aHefsekStaysOnItsDayWhenThePlaceChanges() {
+        val day = LocalDate(2026, 11, 24)
+        model.pressOn(day, Action.HEFSEK)
+        model.pickPlace(jerusalem)
+        assertEquals(model.usualTime(EntryType.HEFSEK, day, jerusalem), model.draft?.at)
+        assertTrue(assertNotNull(model.draft).at < model.sunset(day, jerusalem))
+    }
+
+    @Test
+    fun withNoPlaceTheTypeStillChangesAndAPlaceFillsInTheTime() {
+        model.currentPlace = null
+        now = Instant.parse("2026-11-29T23:30:00Z")
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.HEFSEK)
+        assertEquals(EntryType.HEFSEK, model.draft?.type)
+        // The location arrives and she picks it: the draft takes it, and the hefsek its time there.
+        model.currentPlace = brooklyn
+        model.pickPlace(brooklyn)
+        assertEquals(brooklyn, model.draft?.place)
+        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) - 30.minutes, model.draft?.at)
+    }
+
+    @Test
+    fun editingASavedHefsekKeepsItsTimeUnlessItsDayIsPicked() {
+        // A hefsek at 2 PM, then a sighting at 3 PM the same day: opened, moved to a named place nearby and its
+        // day confirmed, it stays put.
+        val hefsek = store.entries.add(EntryType.HEFSEK, Instant.parse("2026-11-24T19:00:00Z"), brooklyn)
+        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-24T20:00:00Z"), brooklyn)
+        model.openEntry(hefsek.id)
+        model.pickPlace(brooklyn.copy(label = "Home"))
+        model.pickDate(LocalDate(2026, 11, 24))
+        assertEquals(hefsek.at, model.draft?.at)
+        model.cancel()
+        // One saved after sunset shows the next day, as it counts; picking its own day puts it before sunset.
+        val late = store.entries.add(EntryType.HEFSEK, Instant.parse("2026-11-26T23:30:00Z"), brooklyn)
+        assertEquals(LocalDate(2026, 11, 27), model.entryDay(EntryType.HEFSEK, late.at, brooklyn))
+        model.openEntry(late.id)
+        model.pickDate(LocalDate(2026, 11, 26))
+        assertTrue(assertNotNull(model.draft).at < model.sunset(LocalDate(2026, 11, 26), brooklyn))
+    }
+
+    @Test
+    fun aMikvahPressedInTheSevenDaysKeepsThePressTime() {
+        store.addSampleSeparation()
+        // Day 3 in the afternoon: not last night, which would make her permitted days early.
+        now = Instant.parse("2026-12-06T19:00:00Z")
+        model.press(Action.MIKVAH)
+        assertEquals(now, model.draft?.at)
     }
 
     @Test

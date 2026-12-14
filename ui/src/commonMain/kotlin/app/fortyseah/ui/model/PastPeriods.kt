@@ -17,8 +17,14 @@ data class PastPeriod(
 object PastPeriods {
     const val MAX = 6
 
-    /** Half an hour: how far inside the night, or ahead of a deadline, an estimated entry is placed. */
-    val MARGIN: Duration = 30.minutes
+    /** Half an hour: how far inside the night, or ahead of a deadline, an entry with no time of its own goes. */
+    private val MARGIN: Duration = 30.minutes
+
+    /** An entry with no time of its own before a [deadline], such as a hefsek: half an hour ahead of it. */
+    fun beforeDeadline(deadline: Instant): Instant = deadline - MARGIN
+
+    /** An entry with no time of its own at night, such as a mikvah: half an hour after [nightfall], well inside it. */
+    fun intoNight(nightfall: Instant): Instant = nightfall + MARGIN
 
     /** [list] with [period] added, newest first, without a second period on the same date. */
     fun add(
@@ -36,6 +42,6 @@ object PastPeriods {
     ): Instant =
         when (period.onah) {
             Onah.DAY -> day.midday
-            Onah.NIGHT -> day.nightfall + MARGIN
+            Onah.NIGHT -> intoNight(day.nightfall)
         }
 }

@@ -34,7 +34,7 @@ internal class TimelineCalculator(
         val entry: Entry,
         val moment: HalachicMoment,
     ) {
-        val slot = OnahSlot(moment.dayDate, moment.onah)
+        val slot = moment.slot
     }
 
     /** The onah of the last period entered: what comes after it is known only if nothing more is entered. */
