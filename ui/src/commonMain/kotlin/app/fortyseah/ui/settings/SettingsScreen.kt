@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +36,7 @@ import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
@@ -114,9 +112,7 @@ fun SettingsScreen(
     val revision = model.revision
     Column(
         modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+            .scrollingPage(),
     ) {
         PageTitle(stringResource(Res.string.tab_settings))
         val open = { kind: CardKind -> { model.open(Card(kind)) } }

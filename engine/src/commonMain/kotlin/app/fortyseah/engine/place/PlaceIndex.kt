@@ -20,7 +20,6 @@ class PlaceIndex internal constructor(
     private val timeZones: List<String>,
     private val countryCodes: List<String>,
     private val countryNames: List<String>,
-    private val admin1Country: IntArray,
     private val admin1Codes: List<String>,
     private val admin1Names: List<String>,
     private val lat: IntArray,

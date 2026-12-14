@@ -61,9 +61,7 @@ class GoogleLocationService(
         max: Int,
     ): List<Address> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            suspendCancellableCoroutine { continuation ->
-                geocoder.getFromLocationName(name, max, listener { continuation.resume(it) })
-            }
+            geocode { geocoder.getFromLocationName(name, max, it) }
         } else {
             blocking { geocoder.getFromLocationName(name, max) }
         }
@@ -75,18 +73,21 @@ class GoogleLocationService(
         max: Int,
     ): List<Address> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            suspendCancellableCoroutine { continuation ->
-                geocoder.getFromLocation(latitude, longitude, max, listener { continuation.resume(it) })
-            }
+            geocode { geocoder.getFromLocation(latitude, longitude, max, it) }
         } else {
             blocking { geocoder.getFromLocation(latitude, longitude, max) }
         }
 
-    private fun listener(done: (List<Address>) -> Unit) =
-        object : Geocoder.GeocodeListener {
-            override fun onGeocode(addresses: MutableList<Address>) = done(addresses)
+    /** Android 13 and later: [call] answers through a listener. */
+    private suspend fun geocode(call: (Geocoder.GeocodeListener) -> Unit): List<Address> =
+        suspendCancellableCoroutine { continuation ->
+            call(
+                object : Geocoder.GeocodeListener {
+                    override fun onGeocode(addresses: MutableList<Address>) = continuation.resume(addresses)
 
-            override fun onError(errorMessage: String?) = done(emptyList())
+                    override fun onError(errorMessage: String?) = continuation.resume(emptyList())
+                },
+            )
         }
 
     /** Android before 13 only has a blocking call, which also fails with no network. */

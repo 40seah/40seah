@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.LayoutDirection
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
@@ -50,6 +51,7 @@ import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Root of the shared screens, used by the Android, iOS and desktop apps. The language follows the phone's, and
@@ -60,7 +62,7 @@ fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
-    val direction = if (isRtl()) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val direction = if (isRtl(LocalLocale.current)) LayoutDirection.Rtl else LayoutDirection.Ltr
     // The phone's clock setting can change while another app is in front, so it is read again on the way back.
     val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
     CompositionLocalProvider(
@@ -329,4 +331,4 @@ private fun BottomBar(
     }
 }
 
-private const val MINUTE_MS = 60_000L
+private val MINUTE_MS = 1.minutes.inWholeMilliseconds

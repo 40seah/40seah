@@ -59,8 +59,6 @@ import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
-import app.fortyseah.ui.res.open_shailah
-import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
@@ -168,12 +166,6 @@ fun TodayScreen(
                     RoundButton(
                         action = action,
                         label = label,
-                        description =
-                            if (action == Action.SHAILAH) {
-                                stringResource(Res.string.open_shailah)
-                            } else {
-                                stringResource(Res.string.record_action, label)
-                            },
                         ring = state?.view?.ring ?: Ring.Countdown(1f),
                         onClick = { onPress(action) },
                         modifier = Modifier.statusGlow(tone),
@@ -268,10 +260,7 @@ private fun StatusLineText(
 private fun StatusWord(view: TodayView?) {
     val p = LocalPalette.current
     val tone = view?.tone
-    val ink by animateColorAsState(
-        color(p.tone(tone ?: Tone.PERMITTED).text),
-        if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS),
-    )
+    val ink = toneColor(color(p.tone(tone ?: Tone.PERMITTED).text))
     val permitted = tone == Tone.PERMITTED
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -325,10 +314,8 @@ private fun StatusWord(view: TodayView?) {
 @Composable
 private fun Modifier.statusGlow(tone: Tone?): Modifier {
     val p = LocalPalette.current
-    val glow by animateColorAsState(
-        tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent,
-        if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS),
-    )
+    val glow =
+        toneColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
     return drawBehind {
         drawCircle(
             Brush.radialGradient(
@@ -383,3 +370,8 @@ fun BoxScope.UndoBar(
         )
     }
 }
+
+/** Moves to [target] as the status changes; at once when motion is reduced. */
+@Composable
+private fun toneColor(target: Color): Color =
+    animateColorAsState(target, if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS)).value

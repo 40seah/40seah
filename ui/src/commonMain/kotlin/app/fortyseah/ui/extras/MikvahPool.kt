@@ -79,7 +79,7 @@ fun AboutChoices(platform: Platform) {
         )
         // openUri throws where nothing can open a link, such as a phone with no browser; then the tap does nothing.
         LINKS.forEach { (title, url) ->
-            ListRow(stringResource(title), onClick = { runCatching { browser.openUri(url) } })
+            ListRow(stringResource(title), onClick = { val _ = runCatching { browser.openUri(url) } })
         }
     }
     Note(stringResource(Res.string.about_license))

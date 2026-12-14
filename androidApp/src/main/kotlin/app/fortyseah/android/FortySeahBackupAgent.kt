@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import androidx.core.content.edit
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.openDriver
@@ -117,10 +118,12 @@ class FortySeahBackupAgent : BackupAgent() {
             context: Context,
             on: Boolean,
         ) {
-            val edit = prefs(context).edit().putBoolean(ON, on)
-            // Turned on again: the week is counted afresh, and a backup from before it was off is not shown.
-            if (on && !isOn(context)) edit.putLong(SINCE, System.currentTimeMillis()).remove(LAST)
-            edit.apply()
+            val again = on && !isOn(context)
+            prefs(context).edit {
+                putBoolean(ON, on)
+                // Turned on again: the week is counted afresh, and a backup from before it was off is not shown.
+                if (again) putLong(SINCE, System.currentTimeMillis()).remove(LAST)
+            }
             android.app.backup
                 .BackupManager(context)
                 .dataChanged()
@@ -138,7 +141,7 @@ class FortySeahBackupAgent : BackupAgent() {
             val since =
                 instantAt(prefs, SINCE)
                     ?: Instant.fromEpochMilliseconds(System.currentTimeMillis()).also {
-                        prefs.edit().putLong(SINCE, it.toEpochMilliseconds()).apply()
+                        prefs.edit { putLong(SINCE, it.toEpochMilliseconds()) }
                     }
             return BackupRecord(last = instantAt(prefs, LAST), since = since)
         }
@@ -153,7 +156,7 @@ class FortySeahBackupAgent : BackupAgent() {
         private fun ranBackup(context: Context): Long {
             val prefs = prefs(context)
             val before = prefs.getLong(LAST, 0L)
-            prefs.edit().putLong(LAST, System.currentTimeMillis()).commit()
+            prefs.edit(commit = true) { putLong(LAST, System.currentTimeMillis()) }
             return before
         }
 
@@ -161,9 +164,7 @@ class FortySeahBackupAgent : BackupAgent() {
             context: Context,
             before: Long,
         ) {
-            val edit = prefs(context).edit()
-            if (before > 0) edit.putLong(LAST, before) else edit.remove(LAST)
-            edit.commit()
+            prefs(context).edit(commit = true) { if (before > 0) putLong(LAST, before) else remove(LAST) }
         }
 
         /** The one file a backup carries, in the folder the backup rules include. */

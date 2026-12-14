@@ -13,6 +13,7 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateRange
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import org.jetbrains.compose.resources.StringResource
@@ -160,7 +161,7 @@ private fun adjacentHebrewMonth(
     hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1), hebrewDate)
 
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
-fun gridRange(days: ClosedRange<LocalDate>): ClosedRange<LocalDate> {
+fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
     // ISO numbers the days Monday 1 to Sunday 7.
     val back = days.start.dayOfWeek.isoDayNumber % 7
     val forward = (6 - days.endInclusive.dayOfWeek.isoDayNumber).mod(7)
@@ -184,11 +185,8 @@ fun spanGrid(
     now: Instant? = null,
     projection: Timeline? = null,
 ): MonthGrid {
-    val range = gridRange(days)
-    val cells = mutableListOf<DayCell>()
-    var date = range.start
-    while (date <= range.endInclusive) {
-        cells +=
+    val cells =
+        gridRange(days).map { date ->
             DayCell(
                 date = date,
                 inMonth = date in days,
@@ -198,8 +196,7 @@ fun spanGrid(
                 hebrewDay = hebrewDate(date).dayOfMonth,
                 parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
             )
-        date = date.plusDays(1)
-    }
+        }
     return MonthGrid(
         weeks = cells.chunked(7),
         hebrewFirst = hebrewDate(days.start),

@@ -94,6 +94,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
 - `PageTitle`: the title at the top of a tab's page.
+- `scrollingPage`, `pagePadding`: a full-width page that scrolls, and a page's margins (a row's at the sides, room
+  at the foot) on their own.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 

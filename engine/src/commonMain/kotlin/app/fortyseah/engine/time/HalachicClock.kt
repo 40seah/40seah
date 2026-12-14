@@ -223,11 +223,9 @@ class HalachicClock(
         require(from <= to) { "from must not be after to" }
         val inIsrael = inIsrael(place)
         // Widen by the longest run (three days) so a window that starts or ends outside the range is whole.
-        var date = from.plusDays(-MAX_REST_RUN)
-        val last = to.plusDays(MAX_REST_RUN)
         val windows = mutableListOf<RestWindow>()
         var run = mutableListOf<CalendarDay>()
-        while (date <= last) {
+        for (date in from.plusDays(-MAX_REST_RUN)..to.plusDays(MAX_REST_RUN)) {
             val day = zmanim.calendarDay(date, inIsrael)
             if (day.isRestDay) {
                 run += day
@@ -235,7 +233,6 @@ class HalachicClock(
                 windows += windowOf(run, place)
                 run = mutableListOf()
             }
-            date = date.plusDays(1)
         }
         if (run.isNotEmpty()) windows += windowOf(run, place)
         val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)

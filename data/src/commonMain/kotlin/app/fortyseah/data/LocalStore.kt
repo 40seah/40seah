@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -60,7 +61,7 @@ class LocalStore(
         try {
             db.transactionWithResult { body() }
         } finally {
-            version.addAndFetch(1)
+            version += 1
         }
 
     @OptIn(ExperimentalAtomicApi::class)

@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +22,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_next
@@ -76,9 +75,7 @@ fun ZmanimScreen(
     val next = if (isToday) nextZman(day.rows, now) else null
     Column(
         modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+            .scrollingPage(),
     ) {
         // Place
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

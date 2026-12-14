@@ -155,11 +155,10 @@ object PlaceFile {
             countryNames += r.str()
         }
         val admin1Count = r.u16()
-        val admin1Country = IntArray(admin1Count)
         val admin1Codes = ArrayList<String>(admin1Count)
         val admin1Names = ArrayList<String>(admin1Count)
-        for (i in 0 until admin1Count) {
-            admin1Country[i] = r.index(countryCount)
+        repeat(admin1Count) {
+            r.index(countryCount) // each division's country: checked, but search never needs it
             admin1Codes += r.str()
             admin1Names += r.str()
         }
@@ -221,7 +220,6 @@ object PlaceFile {
             timeZones = timeZones,
             countryCodes = countryCodes,
             countryNames = countryNames,
-            admin1Country = admin1Country,
             admin1Codes = admin1Codes,
             admin1Names = admin1Names,
             lat = lat,

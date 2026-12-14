@@ -124,9 +124,8 @@ class AndroidPlatform(
     }
 
     override suspend fun locationService(lookup: PlaceLookup): LocationService? {
-        val offline = offline()
-        val phone = if (lookup == PlaceLookup.PHONE && offline != null) google(offline) else null
-        return if (offline == null) null else ChosenLocationService(lookup, offline, phone)
+        val offline = offline() ?: return null
+        return ChosenLocationService(lookup, offline, if (lookup == PlaceLookup.PHONE) google(offline) else null)
     }
 
     /** Google gives no time zone, so its lookup works only on top of the city list. */

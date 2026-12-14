@@ -103,7 +103,7 @@ import kotlin.time.Instant
 private val RTL_LANGUAGES = setOf("he", "iw", "yi", "ji")
 
 /** Whether the language in use is written right to left. */
-fun isRtl(locale: Locale = Locale.current): Boolean = locale.language in RTL_LANGUAGES
+fun isRtl(locale: Locale): Boolean = locale.language in RTL_LANGUAGES
 
 /** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */
 val LocalUses24HourClock = staticCompositionLocalOf { false }

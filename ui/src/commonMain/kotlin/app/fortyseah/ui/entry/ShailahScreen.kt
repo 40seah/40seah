@@ -43,6 +43,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
@@ -290,7 +291,7 @@ fun ShailahListScreen(
     confirming?.let { shailah ->
         ModalBottomSheet(onDismissRequest = { confirming = null }, containerColor = color(p.surface)) {
             Column(
-                Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+                Modifier.fillMaxWidth().pagePadding(),
                 verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
                 Text(answerName(ShailahOutcome.NIDDAH), style = MaterialTheme.typography.titleSmall)

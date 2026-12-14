@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
+import androidx.core.content.edit
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
@@ -21,7 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * The phone's side of the rolling reminder schedule. Every rebuild cancels the alarms it set last time and sets
@@ -49,8 +50,7 @@ object ReminderScheduler {
     private const val PREFS = "alarms"
     private const val CODES = "codes"
     private const val REBUILD_CODE = 1
-    private const val WINDOW_MS = 10 * 60 * 1000L
-    private const val DAY_MS = 24 * 60 * 60 * 1000L
+    private val WINDOW_MS = 10.minutes.inWholeMilliseconds
 
     private val lock = Mutex()
 
@@ -71,8 +71,7 @@ object ReminderScheduler {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             prefs.getStringSet(CODES, emptySet()).orEmpty().forEach { code ->
-                pending(context, code.toInt(), Intent(context, ReminderReceiver::class.java).setAction(ACTION_SHOW))
-                    ?.let { alarms.cancel(it) }
+                existing(context, code.toInt(), receiver(context, ACTION_SHOW))?.let { alarms.cancel(it) }
             }
 
             val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
@@ -82,8 +81,7 @@ object ReminderScheduler {
                 val text = reminderText(reminder, words, tz, uses24HourClock)
                 val code = reminder.key.hashCode()
                 val intent =
-                    Intent(context, ReminderReceiver::class.java)
-                        .setAction(ACTION_SHOW)
+                    receiver(context, ACTION_SHOW)
                         .putExtra(EXTRA_TEXT, text.text)
                         .putExtra(EXTRA_PUBLIC, text.public)
                         .putExtra(EXTRA_ID, code)
@@ -91,13 +89,7 @@ object ReminderScheduler {
                     val day = reminder.at.toLocalDateTime(tz).date
                     intent.putExtra(EXTRA_SLOT, slot.key).putExtra(EXTRA_DAY, day.toString())
                 }
-                val operation =
-                    PendingIntent.getBroadcast(
-                        context,
-                        code,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                    )
+                val operation = broadcast(context, code, intent)
                 val at = reminder.at.toEpochMilliseconds()
                 if (reminder.exact && exactAllowed) {
                     alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
@@ -106,17 +98,11 @@ object ReminderScheduler {
                 }
                 codes += code.toString()
             }
-            prefs.edit().putStringSet(CODES, codes).apply()
+            prefs.edit { putStringSet(CODES, codes) }
 
             // Roll the schedule forward once a day.
-            val again =
-                PendingIntent.getBroadcast(
-                    context,
-                    REBUILD_CODE,
-                    Intent(context, ReminderReceiver::class.java).setAction(ACTION_REBUILD),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                )
-            alarms.set(AlarmManager.RTC, Clock.System.now().toEpochMilliseconds() + DAY_MS, again)
+            val again = broadcast(context, REBUILD_CODE, receiver(context, ACTION_REBUILD))
+            alarms.set(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_DAY, again)
         }
     }
 
@@ -186,18 +172,30 @@ object ReminderScheduler {
         context: Context,
         alarm: Intent,
     ): Notification.Action {
-        val done =
-            PendingIntent.getBroadcast(
-                context,
-                alarm.getIntExtra(EXTRA_ID, 0),
-                Intent(alarm).setAction(ACTION_DONE),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
+        val done = broadcast(context, alarm.getIntExtra(EXTRA_ID, 0), Intent(alarm).setAction(ACTION_DONE))
         val icon = Icon.createWithResource(context, R.drawable.ic_stat_reminder)
         return Notification.Action.Builder(icon, reminderDoneLabel(), done).build()
     }
 
-    private fun pending(
+    private fun receiver(
+        context: Context,
+        action: String,
+    ) = Intent(context, ReminderReceiver::class.java).setAction(action)
+
+    private fun broadcast(
+        context: Context,
+        code: Int,
+        intent: Intent,
+    ): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            code,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** The alarm set earlier with [code], if any. */
+    private fun existing(
         context: Context,
         code: Int,
         intent: Intent,

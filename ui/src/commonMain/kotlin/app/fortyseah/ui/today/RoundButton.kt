@@ -35,6 +35,9 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.open_shailah
+import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
@@ -42,6 +45,7 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The round entry button and its status ring. The fill is what comes next; the ring is where things stand now.
@@ -51,13 +55,20 @@ import app.fortyseah.ui.theme.layoutIsRtl
 fun RoundButton(
     action: Action,
     label: String,
-    description: String,
     ring: Ring?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     diameter: Dp = Sizes.RoundButton,
 ) {
     val p = LocalPalette.current
+    val description =
+        if (action ==
+            Action.SHAILAH
+        ) {
+            stringResource(Res.string.open_shailah)
+        } else {
+            stringResource(Res.string.record_action, label)
+        }
     val fill = color(p.fill(action))
     val rtl = layoutIsRtl()
     val interaction = remember { MutableInteractionSource() }

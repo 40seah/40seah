@@ -141,7 +141,7 @@ class ScreenshotTest : ScreenshotTests() {
             val size = Sizes.RoundButton.value.toInt()
             val image =
                 themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = size, height = size) {
-                    RoundButton(Action.MIKVAH, "Mikvah", "Record Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
+                    RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                 }
             val bitmap = Bitmap.makeFromImage(image)
             val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock

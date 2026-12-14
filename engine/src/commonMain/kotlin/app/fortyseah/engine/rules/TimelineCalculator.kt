@@ -185,9 +185,7 @@ internal class TimelineCalculator(
                 mikvah(item)
             }
 
-            EntryType.BEDIKAH -> {
-                Unit
-            }
+            EntryType.BEDIKAH -> {}
         }
     }
 
@@ -206,9 +204,7 @@ internal class TimelineCalculator(
                 }
             }
 
-            ShailahOutcome.CONTINUE -> {
-                Unit
-            }
+            ShailahOutcome.CONTINUE -> {}
 
             ShailahOutcome.NIDDAH -> {
                 // Niddah, but no vest: a shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7).
@@ -680,9 +676,7 @@ internal class TimelineCalculator(
             // The same veses already in effect (a broken run that started again) is not set twice.
             val twin = set.any { it.pattern.sameVesesAs(pattern) && it.inEffectAt(setSource.slot) }
             when {
-                twin -> {
-                    Unit
-                }
+                twin -> {}
 
                 kept(pattern, decision) -> {
                     set += k
@@ -763,9 +757,7 @@ internal class TimelineCalculator(
                             if (on && comesBack(s.slot)) hit(s.slot) else continue
                         }
 
-                        got == null -> {
-                            Unit
-                        }
+                        got == null -> {}
 
                         on -> {
                             hit(s.slot)
@@ -773,14 +765,12 @@ internal class TimelineCalculator(
                         }
 
                         // A period before the kavua's day never reached it (p. 82).
-                        got < expected -> {
-                            Unit
-                        }
+                        got < expected -> {}
 
                         else -> {
                             // Missed when its onah passed.
-                            val passed = prev?.slot?.plusDays(expected - 1)?.plusOnahs(1)
-                            if (miss(minOf(passed ?: s.slot, s.slot))) continue
+                            val passed = prev.slot.plusDays(expected - 1).plusOnahs(1)
+                            if (miss(minOf(passed, s.slot))) continue
                         }
                     }
                     if (expected > 0) k.nextInterval[s.slot] = expected
@@ -816,13 +806,9 @@ internal class TimelineCalculator(
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
                         // period that came early, when such a date is carried (p. 91).
-                        datesPaused(slot) -> {
-                            Unit
-                        }
+                        datesPaused(slot) -> {}
 
-                        duringLaterFlow(slot, after = k.setSlot) -> {
-                            Unit
-                        }
+                        duringLaterFlow(slot, after = k.setSlot) -> {}
 
                         // She keeps the onah of the miss that sets it aside.
                         else -> {

@@ -13,9 +13,7 @@ object GeoNames {
      * from the alternate names kept as extra search keys. Ordered by population, largest first.
      */
     fun cities(lines: Sequence<String>): List<CityRecord> =
-        lines
-            .filter { it.isNotBlank() && !it.startsWith("#") }
-            .map { it.split('\t') }
+        rows(lines)
             .filter { it.size >= 19 && it[6] == "P" && it[7] !in SKIPPED_CODES && it[17].isNotEmpty() }
             .map { f ->
                 CityRecord(
@@ -36,26 +34,24 @@ object GeoNames {
 
     /** Country names by ISO code, from `countryInfo.txt`. */
     fun countries(lines: Sequence<String>): Map<String, String> =
-        lines
-            .filter { it.isNotBlank() && !it.startsWith("#") }
-            .map { it.split('\t') }
+        rows(lines)
             .filter { it.size > 4 }
             .associate { it[0] to it[4] }
 
     /** First-level division names by (country, code), from `admin1CodesASCII.txt` ("US.NY", "New York", ...). */
     fun admin1(lines: Sequence<String>): Map<Pair<String, String>, String> =
-        lines
-            .filter { it.isNotBlank() }
-            .map { it.split('\t') }
+        rows(lines)
             .filter { it.size >= 2 && it[0].contains('.') }
             .associate { (it[0].substringBefore('.') to it[0].substringAfter('.')) to it[1] }
 
     /** Postal codes from a GeoNames postal code file such as `US.txt`, skipping rows without coordinates. */
     fun zips(lines: Sequence<String>): List<ZipRecord> =
-        lines
-            .filter { it.isNotBlank() }
-            .map { it.split('\t') }
+        rows(lines)
             .filter { it.size >= 11 && it[9].isNotEmpty() && it[10].isNotEmpty() }
             .map { f -> ZipRecord(f[1], f[2], f[0], f[4], f[9].toDouble(), f[10].toDouble()) }
             .toList()
+
+    /** The tab-separated fields of each line, skipping blank and `#` comment lines. */
+    private fun rows(lines: Sequence<String>) =
+        lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
 }

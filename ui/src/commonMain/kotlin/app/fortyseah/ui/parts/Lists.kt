@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -285,3 +287,10 @@ fun PageTitle(
         modifier = modifier.padding(horizontal = Space.Tight, vertical = Space.Large).semantics { heading() },
     )
 }
+
+/** A page's margins: a row's at the sides, and room at the foot. */
+fun Modifier.pagePadding(): Modifier = padding(start = Space.Large, end = Space.Large, bottom = Space.End)
+
+/** A full-width page that scrolls, with [pagePadding]. */
+@Composable
+fun Modifier.scrollingPage(): Modifier = fillMaxWidth().verticalScroll(rememberScrollState()).pagePadding()

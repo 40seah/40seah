@@ -12,12 +12,11 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Instant
 
-/** Who made a change. The husband view and its permissions read this after the MVP. */
+/** Who made a change. Only the wife until the husband view comes after the MVP. */
 enum class AuthorRole(
     val key: String,
 ) {
     WIFE("wife"),
-    HUSBAND("husband"),
     ;
 
     companion object {

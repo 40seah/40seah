@@ -474,7 +474,7 @@ private fun civilSpan(
 ): String {
     val months = stringArrayResource(Res.array.months_full)
     return when {
-        first.month == last.month && first.year == last.year -> {
+        first.yearMonth == last.yearMonth -> {
             civilMonthYear(first)
         }
 
