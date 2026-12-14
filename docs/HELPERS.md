@@ -582,8 +582,8 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
   that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`,
-  `SharedModulesTest`).
+  `StringsTest`, `SharedModulesTest`).
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
-  `composeResources` folder, and each one's package folder; a new module with text is covered without a change here.
+  `composeResources` folder, and each one's `app.fortyseah.ui` package folder, which the tests expect every one to have.
 - `repeated`: what occurs more than once in a list, such as a text key in two modules.

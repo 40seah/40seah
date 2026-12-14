@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import java.io.File
 
-/** What occurs more than once. */
 internal fun <T> Iterable<T>.repeated(): Set<T> = groupingBy { it }.eachCount().filterValues { it > 1 }.keys
 
 /** Reading the project's own Kotlin sources, for the tests that check how the code is written. */
@@ -19,7 +18,7 @@ internal object SourceScan {
         from: File = root,
     ): String = file.relativeTo(from).invariantSeparatorsPath
 
-    /** The modules that hold screens, shared pieces and on-screen text: each one with a composeResources folder. */
+    /** The modules that hold screens, shared pieces and on-screen text, found by their composeResources folder. */
     val screenModules: List<File> =
         root.listFiles { f -> File(f, "src/commonMain/composeResources").isDirectory }!!.sortedBy { it.name }
 

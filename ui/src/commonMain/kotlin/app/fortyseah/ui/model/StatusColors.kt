@@ -103,14 +103,8 @@ data class StatusColors(
     }
 }
 
-/** 40seah's colors that go with a palette. A third palette needs its own colors here, so it fails until it has them. */
-val Palette.status: StatusColors
-    get() =
-        when (this) {
-            Palette.LIGHT -> StatusColors.LIGHT
-            Palette.DARK -> StatusColors.DARK
-            else -> error("No status colors for this palette")
-        }
+/** 40seah's colors that go with a palette: the dark ones with the dark palette. */
+val Palette.status: StatusColors get() = if (this == Palette.DARK) StatusColors.DARK else StatusColors.LIGHT
 
 /** The fill for an entry type: the main types' own colors, a quiet gray for the rest (bedikah, birth…). */
 fun Palette.fill(type: EntryType): Int =

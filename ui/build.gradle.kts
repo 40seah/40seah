@@ -45,11 +45,16 @@ tasks.withType<Test>().configureEach {
     systemProperty("fortyseah.screenshots", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
 }
 
-// UnusedImportsTest and HelpersDocTest read every module's sources and the helper list, so a change to any of them
-// must rerun the tests.
+// The tests that read the project's own sources (SourceScan's users) see every module's code, text and the helper
+// list, so a change to any of them, comments included, must rerun them.
 tasks.named<Test>("jvmTest") {
     inputs
-        .files(fileTree(rootDir) { include("**/*.kt", "**/*.kts", "docs/HELPERS.md").exclude("**/build/**", ".*/**") })
+        .files(
+            fileTree(rootDir) {
+                include("**/*.kt", "**/*.kts", "**/composeResources/**/*.xml", "docs/HELPERS.md")
+                exclude("**/build/**", ".*/**")
+            },
+        )
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("allSources")
 }

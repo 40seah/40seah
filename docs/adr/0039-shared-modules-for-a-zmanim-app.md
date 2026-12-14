@@ -43,9 +43,10 @@ What had to change for the cut:
   generated `Res`; a file that shows another module's text imports that `Res` under an alias (`DesignRes`,
   `ZmanimRes`). Two texts that were the same in every language (`day_title`, `date_line`) are now one, shown
   through `dateLineText`.
-- **The root build file sets up every module once**: the desktop and iPhone targets, `kotlin.test` and `:testkit`
-  for tests, Android resources and the copy of Hebrew and Yiddish to Android's old language codes for every module
-  with text, and each module's JVM tests in `quick`. A module's own build file keeps only its name and dependencies.
+- **The root build file sets up every Kotlin Multiplatform module once**: the desktop and iPhone targets,
+  `kotlin.test` and `:testkit` for tests, a `quick` task that runs its JVM tests, and, for every module with text,
+  Android resources and the copy of Hebrew and Yiddish to Android's old language codes. A module's own build file
+  keeps its namespace, its dependencies and what is its own, such as the database or the iPhone framework.
 - **`ZmanimDay` moved** from `AppModel.kt` (package `app.fortyseah.ui`) to `model/ZmanimList.kt`
   (`app.fortyseah.ui.model`), beside the rows it holds, since the zmanim page shows it.
 - **Two 40seah pieces stay in `:ui`'s `parts`**: the round button with its status ring, and the tab and Undo bars,
@@ -59,10 +60,11 @@ What had to change for the cut:
 The build checks cover the shared modules: `DesignRulesTest`, `HelpersDocTest` and `StringsTest` read every
 module with text (`SourceScan.screenModules`, found by its `composeResources` folder), and `StringsTest` fails on a
 text written in two modules. `SharedModulesTest` fails when a word of 40seah's rules (niddah, hefsek, mikvah, vest
-and the like) appears in the shared modules' code or English text, and when two modules hold a source file of the
-same package and name. Pure tests moved with their code (`ClockTextTest` to `:design`, `TwilightValueTest` to
-`:zmanim-ui`); the screen tests, `FitTextTest` among them, stay in `:ui`, where their drawing support is, and
-`ZmanimListTest` stays too because it uses the Chassidish preset from the rules. CI's path rules name the new
+and the like) appears in the shared modules' code or English text, names such as `hefsekDeadline` included, and when
+two modules hold a source file of the same package and name. Pure tests moved with their code (`ClockTextTest` to
+`:design`; `TwilightValueTest` and `ZmanimListTest` to `:zmanim-ui`, the latter on the default `TimeRules`, which
+are the Chassidish preset's); the screen tests, `FitTextTest` among them, stay in `:ui`, where their drawing support
+is. CI's path rules name the new
 folders: a change under `zmanim/.../time` runs the full KosherJava comparison, and the iPhone simulator runs
 `:zmanim`'s tests.
 

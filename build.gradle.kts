@@ -25,23 +25,25 @@ allprojects {
 }
 
 // The check before every push (the .githooks pre-push hook runs it): style and the JVM tests. CI adds lint, the
-// license check, the app builds and the iOS tests.
-val quick =
-    tasks.register("quick") {
-        group = "verification"
-        description = "Style and JVM tests: the fast check before a push."
-        dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
-        dependsOn(":tools:placelist:test", ":data:verifyCommonMainFortyseahDatabaseMigration")
-    }
+// license check, the app builds and the iOS tests. `./gradlew quick` also runs each module's own `quick`.
+tasks.register("quick") {
+    group = "verification"
+    description = "Style and JVM tests: the fast check before a push."
+    dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
+    dependsOn(":tools:placelist:test", ":data:verifyCommonMainFortyseahDatabaseMigration")
+}
 
 val kotlinTest = libs.kotlin.test
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
     // shared fixtures in :testkit (ADR 0024), and its JVM tests run in `quick`.
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
-        val jvmTest = "$path:jvmTest"
         val usesTestkit = path != ":testkit"
-        quick.configure { dependsOn(jvmTest) }
+        tasks.register("quick") {
+            group = "verification"
+            description = "This module's JVM tests, for the project's quick check."
+            dependsOn("jvmTest")
+        }
         configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
             jvm()
             iosArm64()
@@ -53,31 +55,31 @@ subprojects {
                 }
             }
         }
-    }
 
-    // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. The text is
-    // written once, in values-he and values-yi, and each module with text gets a copy under each old code.
-    pluginManager.withPlugin("org.jetbrains.compose") {
-        val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
-        if (texts.asFile.isDirectory) {
-            val withAliases = layout.buildDirectory.dir("generated/composeResourcesWithAliases")
-            val aliasLanguages =
-                tasks.register<Sync>("aliasLanguageResources") {
-                    from(texts)
-                    from(texts.dir("values-he")) { into("values-iw") }
-                    from(texts.dir("values-yi")) { into("values-ji") }
-                    into(withAliases)
+        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. The text
+        // is written once, in values-he and values-yi, and each module with text gets a copy under each old code.
+        pluginManager.withPlugin("org.jetbrains.compose") {
+            val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
+            if (texts.asFile.isDirectory) {
+                val withAliases = layout.buildDirectory.dir("generated/composeResourcesWithAliases")
+                val aliasLanguages =
+                    tasks.register<Sync>("aliasLanguageResources") {
+                        from(texts)
+                        from(texts.dir("values-he")) { into("values-iw") }
+                        from(texts.dir("values-yi")) { into("values-ji") }
+                        into(withAliases)
+                    }
+                configure<org.jetbrains.compose.ComposeExtension> {
+                    extensions.configure<org.jetbrains.compose.resources.ResourcesExtension> {
+                        generateResClass = always
+                        customDirectory("commonMain", aliasLanguages.map { withAliases.get() })
+                    }
                 }
-            configure<org.jetbrains.compose.ComposeExtension> {
-                extensions.configure<org.jetbrains.compose.resources.ResourcesExtension> {
-                    generateResClass = always
-                    customDirectory("commonMain", aliasLanguages.map { withAliases.get() })
-                }
-            }
-            // Packs the module's text and files (composeResources) into the Android app.
-            configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
-                targets.withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>().configureEach {
-                    androidResources { enable = true }
+                // Packs the module's text and files (composeResources) into the Android app.
+                configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+                    targets
+                        .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
+                        .configureEach { androidResources { enable = true } }
                 }
             }
         }

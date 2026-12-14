@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class SharedModulesTest {
     private val shared = listOf("zmanim", "design", "zmanim-ui").map { File(SourceScan.root, it) }
 
-    /** Every module's source sets that ship, such as commonMain, jvmMain and Android's main. */
+    /** [module]'s source sets that ship, such as commonMain, jvmMain and Android's main. */
     private fun mainFolders(module: File): List<File> =
         File(module, "src").listFiles { f -> f.name.endsWith("Main") || f.name == "main" }.orEmpty().toList()
 
@@ -16,12 +16,21 @@ class SharedModulesTest {
      * Words of 40seah's own rules, in English; the other languages hold the same keys (StringsTest). The day's two
      * onahs stay, because the halachic clock in :zmanim gives their bounds.
      */
-    private val niddahWord =
-        Regex(
-            """\b(niddah|nidah|hefsek|mikvah|mikveh|bedikah|bedikos|shailah|shailos|vest|vestos|veses|kavua|""" +
-                """sighting|stain|tevilah)\b""",
-            RegexOption.IGNORE_CASE,
-        )
+    private val niddahWords =
+        (
+            "niddah nidah hefsek mikvah mikva mikveh bedikah bedikos shailah shailos vest vestos veses veset kavua " +
+                "sighting stain tevilah"
+        ).split(' ').toSet()
+
+    /** The words of a line, names split too: `hefsekDeadline` and `MIKVAH_NIGHT` hold "hefsek" and "mikvah". */
+    private val word = Regex("[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
+
+    /** The first of [niddahWords] in [line], plurals in "s" too. */
+    private fun niddahWord(line: String): String? =
+        word
+            .findAll(line)
+            .map { it.value.lowercase() }
+            .firstOrNull { it in niddahWords || it.removeSuffix("s") in niddahWords }
 
     @Test
     fun sharedModulesHoldNoNiddahRuleOrText() {
@@ -32,7 +41,7 @@ class SharedModulesTest {
                     .flatMap { it.walkTopDown().filter { f -> f.extension == "kt" || f.extension == "xml" } }
                     .flatMap { file ->
                         file.readLines().mapIndexedNotNull { i, line ->
-                            niddahWord.find(line)?.let { "${SourceScan.path(file)}:${i + 1}: ${it.value}" }
+                            niddahWord(line)?.let { "${SourceScan.path(file)}:${i + 1}: $it" }
                         }
                     }
             }
@@ -43,13 +52,13 @@ class SharedModulesTest {
     @Test
     fun noSourceFileIsInTwoModules() {
         val paths =
-            SourceScan.root
-                .listFiles()!!
-                .flatMap(::mainFolders)
-                .flatMap { folder ->
-                    val kotlin = File(folder, "kotlin")
-                    SourceScan.kotlinFiles(kotlin).map { SourceScan.path(it, kotlin) }.toList()
-                }
+            SourceScan.root.listFiles()!!.flatMap { module ->
+                mainFolders(module)
+                    .flatMap { folder ->
+                        val kotlin = File(folder, "kotlin")
+                        SourceScan.kotlinFiles(kotlin).map { SourceScan.path(it, kotlin) }.toList()
+                    }.distinct()
+            }
         val twice = paths.repeated()
         assertTrue(twice.isEmpty(), "Give these files a name of their own in each module: $twice")
     }
