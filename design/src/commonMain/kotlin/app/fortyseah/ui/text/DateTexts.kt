@@ -6,9 +6,9 @@ import androidx.compose.ui.text.intl.Locale
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.adar_one
 import app.fortyseah.design.res.am
+import app.fortyseah.design.res.date_line
 import app.fortyseah.design.res.date_short
 import app.fortyseah.design.res.date_time
-import app.fortyseah.design.res.day_title
 import app.fortyseah.design.res.hebrew_date
 import app.fortyseah.design.res.hebrew_months
 import app.fortyseah.design.res.hebrew_numerals
@@ -198,9 +198,16 @@ private fun monthsSpan(
 fun hebrewNumber(number: Int): String =
     if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(number) else number.toString()
 
+/** Two parts of a line about a date, joined: "Friday · 26 Kislev". */
+@Composable
+fun dateLineText(
+    first: String,
+    second: String,
+): String = stringResource(Res.string.date_line, first, second)
+
 /** The day card's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
 @Composable
 fun dayTitleText(
     date: LocalDate,
     hebrewDate: HebrewLocalDate,
-): String = stringResource(Res.string.day_title, shortDateText(date), hebrewDateText(hebrewDate))
+): String = dateLineText(shortDateText(date), hebrewDateText(hebrewDate))

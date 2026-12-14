@@ -19,14 +19,9 @@ kotlin {
         }
     }
 
-    jvm()
-
     android {
         namespace = "app.fortyseah.data"
     }
-
-    iosArm64()
-    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {
@@ -42,9 +37,6 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
         }
     }
 }

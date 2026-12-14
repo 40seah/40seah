@@ -18,7 +18,7 @@ class StringsTest {
 
     /** Each file's path without its language folder, the same in every language. */
     private fun names(language: String): List<String> =
-        files(language).map { it.relativeTo(SourceScan.root).invariantSeparatorsPath.replace("/$language/", "/") }
+        files(language).map { SourceScan.path(it).replace("/$language/", "/") }
 
     private fun keys(language: String): List<String> =
         Regex("""<(?:string|plurals|string-array) name="([^"]+)"""")
@@ -42,12 +42,7 @@ class StringsTest {
 
     @Test
     fun noTextIsWrittenInTwoModules() {
-        val twice =
-            keys("values")
-                .groupingBy { it }
-                .eachCount()
-                .filterValues { it > 1 }
-                .keys
+        val twice = keys("values").repeated()
         assertTrue(twice.isEmpty(), "Keep each text in one module, the lowest that shows it: $twice")
     }
 

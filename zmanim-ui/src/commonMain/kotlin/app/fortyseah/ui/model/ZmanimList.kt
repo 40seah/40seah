@@ -37,7 +37,7 @@ data class ZmanRow(
     val at: Instant?,
 )
 
-/** A day of the Zmanim tab: its dates, its rows, and the place and nightfall they are worked out for. */
+/** One day of the Zmanim tab, as the page shows it. */
 data class ZmanimDay(
     val date: LocalDate,
     val hebrewDate: HebrewLocalDate,

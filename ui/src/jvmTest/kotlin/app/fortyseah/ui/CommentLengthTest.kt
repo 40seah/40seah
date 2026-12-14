@@ -14,7 +14,7 @@ class CommentLengthTest {
                     SourceScan
                         .comments(file.readText())
                         .filter { it.lines > 2 }
-                        .map { "${file.relativeTo(SourceScan.root).invariantSeparatorsPath}:${it.line}" }
+                        .map { "${SourceScan.path(file)}:${it.line}" }
                 }.toList()
         assertTrue(long.isEmpty(), "Cut these comments to two lines:\n" + long.joinToString("\n"))
     }

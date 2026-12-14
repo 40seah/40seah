@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  40seah's own on-screen text, in English; the design and zmanim-ui modules hold the shared text. Hebrew is in
-  values-he and Yiddish in values-yi, both right to left.
-  The build copies them to values-iw and values-ji too, because Android names those languages by their old codes.
+  40seah's own on-screen text, in English; design and zmanim-ui hold the shared text. Hebrew is in values-he and
+  Yiddish in values-yi, both right to left; the build adds a copy under Android's old codes, values-iw and values-ji.
   Wording rule: never call the seven days "clean", in any language (in Hebrew: שבעת הימים, not שבעה נקיים).
 -->
 <resources>

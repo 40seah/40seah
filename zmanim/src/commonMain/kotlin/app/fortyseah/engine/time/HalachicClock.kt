@@ -23,8 +23,8 @@ data class HalachicMoment(
     /** The Hebrew date, which changes at sunset. */
     val hebrewDate: HebrewLocalDate,
     /**
-     * The civil date whose daytime belongs to [hebrewDate]. Each Hebrew day has exactly one such date, so the
-     * engine counts Hebrew days by counting these dates.
+     * The civil date whose daytime belongs to [hebrewDate]. Each Hebrew day has exactly one such date, so Hebrew
+     * days are counted by counting these dates.
      */
     val dayDate: LocalDate,
     /** Which onah; [HalachicClock.onahWindow] gives when it begins and ends. */

@@ -20,6 +20,7 @@
     <string name="zmanim_rule_minutes">Nightfall: %1$s minutes after sunset</string>
     <string name="zmanim_rule_degrees">Nightfall: the sun %1$s° below the horizon</string>
     <string name="zmanim_options">Zmanim options</string>
+    <string name="date_year">%1$s, %2$s</string>
     <string name="shabbos">Shabbos</string>
     <string name="yomtov_rosh_hashana">Rosh Hashana</string>
     <string name="yomtov_yom_kippur">Yom Kippur</string>

@@ -7,7 +7,6 @@ plugins {
 
 dependencies {
     implementation(project(":ui"))
-    implementation(libs.compose.ui)
 }
 
 compose.desktop {

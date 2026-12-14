@@ -55,7 +55,7 @@ class DesignRulesTest {
             assertTrue(root.isDirectory, "a module with screens is gone: ${root.absolutePath}")
             SourceScan
                 .kotlinFiles(root)
-                .map { it.relativeTo(root).invariantSeparatorsPath to it }
+                .map { SourceScan.path(it, root) to it }
                 .filterNot { (path, _) -> skip(path) }
                 .mapNotNull { (path, file) ->
                     val count =

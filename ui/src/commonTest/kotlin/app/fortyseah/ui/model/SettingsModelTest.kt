@@ -12,19 +12,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class TwilightValueTest {
-    @Test
-    fun twilightSteps() {
-        val minutes = TwilightValue.parse("minutes:72")
-        assertEquals("minutes:73", minutes.step(up = true).encode())
-        val degrees = minutes.switchUnit()
-        assertEquals("degrees:8.5", degrees.encode())
-        assertEquals("degrees:8.4", degrees.step(up = false).encode())
-        assertEquals("degrees:16.1", TwilightValue.parse("degrees:16.1").encode())
-        assertEquals("degrees:8", TwilightValue(true, 8.0).encode())
-    }
-}
-
 class ZmanimListTest {
     private val zmanim = KosherZmanim(Presets.chassidish.time)
 

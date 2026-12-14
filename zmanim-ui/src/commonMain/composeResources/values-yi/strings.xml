@@ -17,6 +17,7 @@
     <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s מינוט נאך שקיעה</string>
     <string name="zmanim_rule_degrees">צאת הכוכבים: די זון %1$s° אונטערן האריזאנט</string>
     <string name="zmanim_options">זמנים־אפציעס</string>
+    <string name="date_year">%1$s %2$s</string>
     <string name="shabbos">שבת</string>
     <string name="yomtov_rosh_hashana">ראש השנה</string>
     <string name="yomtov_yom_kippur">יום כיפור</string>

@@ -161,8 +161,8 @@ fun IconAction(
 }
 
 /**
- * A line of text that opens something else, with a chevron to show it can: on Today, a day ahead, the week's
- * bedikos, the open shailos. With no [onClick] it is the same line as plain text. [label] names the action aloud.
+ * A line of text that opens something else, with a chevron to show it can, such as a day ahead on Today. With no
+ * [onClick] it is the same line as plain text. [label] names the action aloud.
  */
 @Composable
 fun LinkLine(

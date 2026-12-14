@@ -17,12 +17,14 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   of its objects (such as each value of `Space`).
 - A heading marked _(selected)_ lists only the shared helpers of a larger file. Each name must still be declared in
   that file.
-- Every file in a `parts`, `theme` or `text` folder of the `design` and `ui` modules must have a full heading here.
+- Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `zmanim-ui`, `ui`) must have
+  a full heading here.
 
-The shared modules hold what 40seah and the zmanim app both use, with nothing about niddah in them (ADR 0039):
-`zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date and time text) and
-`zmanim-ui` (the zmanim page and place search). Their packages are still `app.fortyseah.engine` and
-`app.fortyseah.ui`, so a moved helper is imported as before. Put a new helper in the lowest module that can hold it.
+The shared modules hold what 40seah and the zmanim app both use, with no niddah rule or text in them (ADR 0039,
+`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date
+and time text) and `zmanim-ui` (the zmanim page and place search). Their packages are still `app.fortyseah.engine`
+and `app.fortyseah.ui`, so a moved helper is imported as before. Put a new helper in the lowest module that can
+hold it.
 
 ## Design pieces
 
@@ -251,6 +253,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `shortDateText`: "Thu, Dec 17".
   - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
+  - `dateLineText`: two parts of a line about a date, joined: "Friday · 26 Kislev".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
   - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
@@ -360,7 +363,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/model/ZmanimList.kt` _(selected)_
 
 - `Zman`, `title`: the times the app names, in the order they happen, each with its name.
-- `ZmanimDay`: a day of the Zmanim tab, with its rows.
+- `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
 - `zmanimRows`: the Zmanim tab's rows for a day.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
@@ -459,6 +462,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/TimeRules.kt` _(selected)_
 
 - `encodeTwilight`, `decodeTwilight`: a twilight's stored form, "minutes:72" or "degrees:8.5".
+- `storedTwilight`: that form from a unit and an amount as written, unchecked; the twilight editor's `encode` uses it.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 
@@ -577,6 +581,9 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
-  that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`).
-- `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text (`design`, `zmanim-ui`,
-  `ui`) and each one's package folder; a new module with screens is added here, and every such test covers it.
+  that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`,
+  `SharedModulesTest`).
+- `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
+- `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
+  `composeResources` folder, and each one's package folder; a new module with text is covered without a change here.
+- `repeated`: what occurs more than once in a list, such as a text key in two modules.

@@ -2,6 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.decodeTwilight
+import app.fortyseah.engine.time.storedTwilight
 import kotlin.math.roundToInt
 
 /** A twilight value split for its editor. */
@@ -9,8 +10,8 @@ data class TwilightValue(
     val degrees: Boolean,
     val amount: Double,
 ) {
-    /** The stored form: "minutes:72" or "degrees:8.5". */
-    fun encode(): String = if (degrees) "degrees:${tenths(amount)}" else "minutes:${amount.roundToInt()}"
+    /** The stored form, unchecked, so the settings can turn down a value out of range. */
+    fun encode(): String = storedTwilight(degrees, if (degrees) tenths(amount) else "${amount.roundToInt()}")
 
     /** One step up or down: a minute, or a tenth of a degree. */
     fun step(up: Boolean): TwilightValue {

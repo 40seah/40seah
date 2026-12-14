@@ -13,7 +13,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 
 | Module | What it is |
 | --- | --- |
-| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the offline city list. Shared with a zmanim app to come, so nothing in it is about niddah (ADR 0039). |
+| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the offline city list. Shared with a zmanim app to come, so no niddah rule or text goes in it (ADR 0039). |
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
 | `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
 | `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `zmanim`. |

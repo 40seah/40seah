@@ -2,6 +2,9 @@ package app.fortyseah.ui
 
 import java.io.File
 
+/** What occurs more than once. */
+internal fun <T> Iterable<T>.repeated(): Set<T> = groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+
 /** Reading the project's own Kotlin sources, for the tests that check how the code is written. */
 internal object SourceScan {
     /** The project's root, from a module's tests. */
@@ -10,8 +13,15 @@ internal object SourceScan {
             check(File(it, "settings.gradle.kts").isFile) { "run from a module: $it" }
         }
 
-    /** The modules that hold screens, shared pieces and on-screen text, lowest first. */
-    val screenModules: List<File> = listOf("design", "zmanim-ui", "ui").map { File(root, it) }
+    /** [file]'s path under [from], with forward slashes on every system. */
+    fun path(
+        file: File,
+        from: File = root,
+    ): String = file.relativeTo(from).invariantSeparatorsPath
+
+    /** The modules that hold screens, shared pieces and on-screen text: each one with a composeResources folder. */
+    val screenModules: List<File> =
+        root.listFiles { f -> File(f, "src/commonMain/composeResources").isDirectory }!!.sortedBy { it.name }
 
     /** Each of those modules' package folder; a file's path under it (`parts/Lists.kt`) is the same in every one. */
     val screenFolders: List<File> = screenModules.map { File(it, "src/commonMain/kotlin/app/fortyseah/ui") }

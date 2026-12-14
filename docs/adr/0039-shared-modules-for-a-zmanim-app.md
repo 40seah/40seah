@@ -31,33 +31,47 @@ What had to change for the cut:
 - **The hefsek deadline** was the one niddah rule in the shared clock. It is now an extension on `HalachicClock`
   in the engine's rules (`Timeline.kt`).
 - **The twilight's stored form** (`encodeTwilight`, `decodeTwilight`) moved from the rules' `SettingsCodec` down to
-  `TimeRules.kt`, because the twilight value in `:zmanim-ui` reads it.
+  `TimeRules.kt`, because the twilight value in `:zmanim-ui` reads it. The twilight editor's `encode` wrote the same
+  form by hand; both now build it with `storedTwilight`.
 - **The palette is two classes.** `Palette` in `:design` keeps the page, text and accent colors. 40seah's fills,
-  ring, status words and calendar tints are `StatusColors` in `:ui`, read as `LocalPalette.current.status`. The
-  mikvah's blue is the palette's accent, written once.
+  ring, status words and calendar tints are `StatusColors` in `:ui`, read as `LocalPalette.current.status`, with
+  `TINT_CONTRAST`. The mikvah's blue is the palette's accent, written once.
 - **`Texts.kt` is two files.** Date and time text is `DateTexts.kt` in `:design`; the names of entries, onahs and
   statuses stay in `Texts.kt` in `:ui`. Two files of one package in two modules cannot share a name, since each
   becomes a class named after its file.
 - **Text is split by module.** Each text is in the lowest module that shows it, once. Each module has its own
   generated `Res`; a file that shows another module's text imports that `Res` under an alias (`DesignRes`,
-  `ZmanimRes`). The step that copies Hebrew and Yiddish to Android's old language codes is now written once, in the
-  root build file, for every module with text.
+  `ZmanimRes`). Two texts that were the same in every language (`day_title`, `date_line`) are now one, shown
+  through `dateLineText`.
+- **The root build file sets up every module once**: the desktop and iPhone targets, `kotlin.test` and `:testkit`
+  for tests, Android resources and the copy of Hebrew and Yiddish to Android's old language codes for every module
+  with text, and each module's JVM tests in `quick`. A module's own build file keeps only its name and dependencies.
+- **`ZmanimDay` moved** from `AppModel.kt` (package `app.fortyseah.ui`) to `model/ZmanimList.kt`
+  (`app.fortyseah.ui.model`), beside the rows it holds, since the zmanim page shows it.
 - **Two 40seah pieces stay in `:ui`'s `parts`**: the round button with its status ring, and the tab and Undo bars,
   which are built on 40seah's own types.
 - **A few declarations became public** because their callers are now in another module: `SheetPage`, `clockText`,
   and the text-fitting rules that `FitTextTest` checks.
 - **Shared test helpers** (`thorough`, the CPU timer) moved to `:testkit`, which both `:zmanim` and `:engine` test
-  with.
+  with; their package is now `app.fortyseah.testing`, like the other fixtures there. The shared modules' tests reach
+  `:engine` and `:data` through `:testkit`, as `:engine`'s did; none of it ships.
 
-The build checks cover the shared modules: `DesignRulesTest`, `HelpersDocTest` and `StringsTest` read `design`,
-`zmanim-ui` and `ui` from one list (`SourceScan.screenModules`), and `StringsTest` fails on a text written in two
-modules. The screen tests stay in `:ui`, where their drawing support is. CI's path rules name the new folders: a
-change under `zmanim/.../time` runs the full KosherJava comparison, and the iPhone simulator runs `:zmanim`'s tests.
+The build checks cover the shared modules: `DesignRulesTest`, `HelpersDocTest` and `StringsTest` read every
+module with text (`SourceScan.screenModules`, found by its `composeResources` folder), and `StringsTest` fails on a
+text written in two modules. `SharedModulesTest` fails when a word of 40seah's rules (niddah, hefsek, mikvah, vest
+and the like) appears in the shared modules' code or English text, and when two modules hold a source file of the
+same package and name. Pure tests moved with their code (`ClockTextTest` to `:design`, `TwilightValueTest` to
+`:zmanim-ui`); the screen tests, `FitTextTest` among them, stay in `:ui`, where their drawing support is, and
+`ZmanimListTest` stays too because it uses the Chassidish preset from the rules. CI's path rules name the new
+folders: a change under `zmanim/.../time` runs the full KosherJava comparison, and the iPhone simulator runs
+`:zmanim`'s tests.
 
 ## Consequences
 
 Nothing changes on screen, and no stored data changes. A zmanim app can be added as its own app module on
 `:zmanim-ui` without touching 40seah's rules, entries or database. Shared code has one home, so a fix reaches both
-apps. `HalachicClock` still speaks of onahs (the day and the night as halacha counts them); that name stays until
-the packages are renamed. A new piece goes in the lowest module that can hold it, and one built on 40seah's types
-stays in `:ui`.
+apps. `HalachicClock` still speaks of onahs (the day and the night as halacha counts them), and `TimeRules` cites
+the Code of Jewish Family Purity for where they begin; `SharedModulesTest` allows "onah", and the names stay until
+the packages are renamed. `:design` also holds tokens, icons and colors that only 40seah uses, because the design
+system is one file of each kind; a zmanim app simply leaves them unused. A new piece goes in the lowest module that
+can hold it, and one built on 40seah's types stays in `:ui`.

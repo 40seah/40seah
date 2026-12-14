@@ -1,14 +1,9 @@
-// The fixtures every module's tests share (ADR 0024); nothing here ships. iosArm64 is there only so the other
-// modules' device test sources resolve.
+// The fixtures every module's tests share (ADR 0024); nothing here ships.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
-    jvm()
-    iosArm64()
-    iosSimulatorArm64()
-
     sourceSets {
         commonMain.dependencies {
             api(project(":data"))

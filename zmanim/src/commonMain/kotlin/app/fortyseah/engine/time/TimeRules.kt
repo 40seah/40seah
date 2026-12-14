@@ -21,18 +21,26 @@ sealed interface TwilightRule {
     }
 }
 
-/** The stored form of a twilight: "minutes:72" or "degrees:8.5". */
+private const val DEGREES = "degrees"
+private const val MINUTES = "minutes"
+
+/** The stored form of a twilight, "minutes:72" or "degrees:8.5", from its unit and its amount as written. */
+fun storedTwilight(
+    degrees: Boolean,
+    amount: String,
+): String = "${if (degrees) DEGREES else MINUTES}:$amount"
+
 fun encodeTwilight(rule: TwilightRule): String =
     when (rule) {
-        is TwilightRule.DegreesBelowHorizon -> "degrees:${rule.degrees}"
-        is TwilightRule.MinutesAfterSunset -> "minutes:${rule.minutes}"
+        is TwilightRule.DegreesBelowHorizon -> storedTwilight(true, "${rule.degrees}")
+        is TwilightRule.MinutesAfterSunset -> storedTwilight(false, "${rule.minutes}")
     }
 
 fun decodeTwilight(value: String): TwilightRule {
     val (kind, amount) = value.split(':', limit = 2).also { require(it.size == 2) { "Bad twilight: $value" } }
     return when (kind) {
-        "degrees" -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
-        "minutes" -> TwilightRule.MinutesAfterSunset(amount.toInt())
+        DEGREES -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
+        MINUTES -> TwilightRule.MinutesAfterSunset(amount.toInt())
         else -> throw IllegalArgumentException("Bad twilight: $value")
     }
 }
@@ -43,8 +51,8 @@ fun decodeTwilight(value: String): TwilightRule {
  */
 data class TimeRules(
     /**
-     * Nightfall (tzais): end of bein hashmashos, the earliest time for mikvah night, and the end of Shabbos and Yom
-     * Tov. Rabbeinu Tam's 72 minutes by default; Custom takes minutes or degrees.
+     * Nightfall (tzais): the end of bein hashmashos and of Shabbos and Yom Tov. Rabbeinu Tam's 72 minutes by
+     * default; it can be set in minutes or degrees.
      */
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(72),
     /** Minutes before sea-level sunset for candle lighting. */

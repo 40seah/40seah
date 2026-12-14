@@ -112,7 +112,7 @@ object Sizes {
     /** How far a day's tints stop short of its square's top and bottom, so the weeks read as rows. */
     val BandInset = 3.dp
 
-    /** The gap between the lines of the hatch over a pending shailah. */
+    /** The gap between the lines of the hatch over a day on the calendar. */
     val Hatch = 6.dp
 
     /** The least circle around a day number on the calendar. */

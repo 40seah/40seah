@@ -23,7 +23,7 @@ class CachedZmanimTest {
                 )
                 date = date.plusDays(1)
             }
-            // Out of order, as the engine asks.
+            // Out of order, as callers ask.
             for (offset in listOf(4000, 17, 2500, 3, 1200)) {
                 val d = LocalDate(2019, 9, 1).plusDays(offset)
                 assertEquals(library.hebrewDate(d), cached.hebrewDate(d), "$d")

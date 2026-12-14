@@ -7,26 +7,14 @@ plugins {
 }
 
 kotlin {
-    jvm()
-
     android {
         namespace = "app.fortyseah.zmanim.ui"
-        // Packs the on-screen text and the city list (composeResources) into the Android app.
-        androidResources {
-            enable = true
-        }
     }
-
-    iosArm64()
-    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {
             api(project(":design"))
             implementation(libs.kotlinx.coroutines.core)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
         }
     }
 }

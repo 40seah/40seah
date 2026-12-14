@@ -7,18 +7,9 @@ plugins {
 }
 
 kotlin {
-    jvm()
-
     android {
         namespace = "app.fortyseah.design"
-        // Packs the on-screen text (composeResources) into the Android app.
-        androidResources {
-            enable = true
-        }
     }
-
-    iosArm64()
-    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {

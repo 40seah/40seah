@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -6,19 +8,13 @@ plugins {
 }
 
 kotlin {
-    jvm()
-
     android {
         namespace = "app.fortyseah.ui"
-        // Packs the on-screen text (composeResources) into the Android app.
-        androidResources {
-            enable = true
-        }
     }
 
     // The iOS app links this module as one static framework named Shared.
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.binaries.framework {
+    targets.withType<KotlinNativeTarget>().configureEach {
+        binaries.framework {
             baseName = "Shared"
             isStatic = true
         }
@@ -31,9 +27,6 @@ kotlin {
             api(project(":zmanim-ui"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
             // Skia's native library for this machine, so screenshot tests can draw off screen.

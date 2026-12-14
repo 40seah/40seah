@@ -13,8 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import app.fortyseah.design.res.date_line
-import app.fortyseah.design.res.date_year
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.TwilightRule
@@ -38,6 +36,7 @@ import app.fortyseah.ui.parts.pageSides
 import app.fortyseah.ui.parts.rememberHomePager
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
@@ -45,6 +44,7 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.zmanim.ui.res.Res
+import app.fortyseah.zmanim.ui.res.date_year
 import app.fortyseah.zmanim.ui.res.shabbos
 import app.fortyseah.zmanim.ui.res.yomtov_pesach
 import app.fortyseah.zmanim.ui.res.yomtov_rosh_hashana
@@ -67,7 +67,6 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
-import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The Zmanim tab: a day's key times at [place], a page a day, opening on [shownDay] or today ([onDayShown] hears the
@@ -131,9 +130,9 @@ fun ZmanimScreen(
                     ) {
                         title
                     } else {
-                        stringResource(DesignRes.string.date_year, title, date.year.toString())
+                        stringResource(Res.string.date_year, title, date.year.toString())
                     },
-                    restDayName(zmanim.calendarDay)?.let { stringResource(DesignRes.string.date_line, hebrewDate, it) }
+                    restDayName(zmanim.calendarDay)?.let { dateLineText(hebrewDate, it) }
                         ?: hebrewDate,
                     pager.toToday(offset),
                 )

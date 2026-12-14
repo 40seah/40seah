@@ -124,9 +124,7 @@ class HelpersDocTest {
         val unlisted =
             sharedFolders
                 .flatMap { folder ->
-                    folder.walkTopDown().filter { it.extension == "kt" }.map {
-                        it.relativeTo(root).invariantSeparatorsPath
-                    }
+                    folder.walkTopDown().filter { it.extension == "kt" }.map(SourceScan::path)
                 }.filterNot { it in full }
         assertTrue(unlisted.isEmpty(), "Give these files a full heading in docs/HELPERS.md: $unlisted")
     }
