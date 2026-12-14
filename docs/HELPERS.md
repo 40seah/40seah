@@ -221,6 +221,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
+
+- `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the Custom rule that
+  can change it. A new source is one entry here and its three strings.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
@@ -420,7 +425,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `History`: builds entries one line each.
 - `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
-- `customVestos`, `customSeparation`, `customTime`: Chassidish with one topic changed.
+- `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an or zarua.
 

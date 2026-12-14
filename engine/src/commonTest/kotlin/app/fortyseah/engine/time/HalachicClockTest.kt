@@ -68,18 +68,6 @@ class HalachicClockTest {
     }
 
     @Test
-    fun nightCanBeginAtNightfallInstead() {
-        val rules = TimeRules(nightBegins = NightBegins.NIGHTFALL)
-        val laterClock = HalachicClock(rules)
-        val day = laterClock.boundaries(LocalDate(2026, 12, 10), brooklyn)
-        val inBetween = laterClock.classify(day.sunset + 10.minutes, brooklyn)
-        assertEquals(Onah.DAY, inBetween.onah)
-        assertTrue(inBetween.isBeinHashmashos)
-        assertEquals(KosherZmanim(rules).hebrewDate(LocalDate(2026, 12, 10)), inBetween.hebrewDate)
-        assertEquals(Onah.NIGHT, laterClock.classify(day.nightfall + 1.minutes, brooklyn).onah)
-    }
-
-    @Test
     fun onahsChainWithoutGapsAcrossAYearAndDaylightSaving() {
         // The whole year, or (see `thorough`) the weeks around every daylight saving change in these four places.
         val ranges =
@@ -234,14 +222,6 @@ class HalachicClockTest {
         assertEquals(day.sunset + 50.minutes, day.nightfall)
         val seaLevelSunset = KosherZmanim().day(LocalDate(2026, 12, 11), TestPlaces.jerusalem).sunset!!
         assertEquals(seaLevelSunset - 40.minutes, day.candleLighting)
-    }
-
-    @Test
-    fun elevationMovesSunsetLaterWhenTurnedOn() {
-        val date = LocalDate(2026, 12, 11)
-        val seaLevel = KosherZmanim().day(date, TestPlaces.jerusalem).sunset!!
-        val elevated = KosherZmanim(TimeRules(useElevation = true)).day(date, TestPlaces.jerusalem).sunset!!
-        assertTrue(elevated > seaLevel)
     }
 
     private fun Instant.toLocalDateTimeAt(place: Place) = toLocalDateTime(TimeZone.of(place.tzId))

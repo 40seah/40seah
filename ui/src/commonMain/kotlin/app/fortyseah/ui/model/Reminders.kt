@@ -297,7 +297,7 @@ object Reminders {
             (
                 timeline.periods.filter { it.kind != PeriodKind.PERMITTED }.map { inWindow(it.start, it.end) } +
                     timeline.onahs.map { inWindow(it.start, it.heldUntil) } +
-                    timeline.pendingShailahs.filter { it.separates }.map { inWindow(it.at, it.until) }
+                    timeline.pendingShailahs.map { inWindow(it.at, it.until) }
             ).filterNot { it.isEmpty() }
                 .joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
         if (spans.isEmpty()) return RestState.AllPermitted

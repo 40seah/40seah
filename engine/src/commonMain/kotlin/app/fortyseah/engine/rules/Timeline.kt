@@ -83,25 +83,21 @@ sealed interface Reason {
     data object NoEntries : Reason
 
     /**
-     * Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. With [onDate] it is the same Hebrew
-     * date next month (the Shach), and [day] is that date's count, 29 to 31.
+     * Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1.
      */
     data class OnahBeinonis(
         val sightingId: String,
         val from: OnahSlot,
         val day: Int,
-        val onDate: Boolean = false,
     ) : Reason
 
     /**
-     * Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. With
-     * [inOnahs] the interval is a count of onahs from the night after the hefsek.
+     * Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting.
      */
     data class Haflagah(
         val sightingId: String,
         val from: OnahSlot,
         val intervalDays: Int,
-        val inOnahs: Boolean = false,
     ) : Reason
 
     /** Yom hachodesh: the same Hebrew date as a sighting, one month later. */
@@ -119,8 +115,6 @@ sealed interface Reason {
         val intervalDays: Int,
         val from: OnahSlot,
         val sightingIds: List<String>,
-        /** The interval is a count of onahs from the night after the hefsek. */
-        val inOnahs: Boolean = false,
     ) : Reason
 
     /** A fixed day of the Hebrew month, set by [sightingIds]. */
@@ -241,9 +235,6 @@ enum class FlagKind {
     /** A mikvah with no period before it. It changes nothing. */
     MIKVAH_NOT_EXPECTED,
 
-    MIKVAH_NIGHT_YOM_KIPPUR,
-    MIKVAH_NIGHT_TISHA_BAV,
-
     /** An onah falls on mikvah night. */
     ONAH_ON_MIKVAH_NIGHT,
 
@@ -265,7 +256,7 @@ enum class FlagKind {
     /** A time used a fallback because the sun does not reach the needed position there. */
     APPROXIMATE_TIME,
 
-    /** Mikvah night fell on Yom Kippur or Tisha B'Av and was moved to the next night. */
+    /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
     /**
@@ -321,6 +312,4 @@ data class PendingShailah(
     val entryId: String,
     val at: Instant,
     val until: Instant?,
-    /** She is separated while it waits ([SeparationRules.separatedWhileShailahPending]). */
-    val separates: Boolean,
 )

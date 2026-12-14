@@ -5,7 +5,6 @@ import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -119,23 +118,6 @@ class SeparationTest {
     }
 
     @Test
-    fun theMinimumDaysAreASetting() {
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.hefsek("2027-01-06T15:00")
-        val four = customSeparation { it.copy(minimumDaysBeforeHefsek = 4) }
-        val t = h.timeline("2027-01-01", "2027-01-20", four)
-        assertTrue(t.flags.isEmpty())
-        assertEquals(
-            LocalDate(2027, 1, 7),
-            t.cycles
-                .single()
-                .sevenDays
-                .first(),
-        )
-    }
-
-    @Test
     fun aSightingInTheSevenDaysRestartsWithAHefsekTheSameDay() {
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -213,24 +195,6 @@ class SeparationTest {
     }
 
     @Test
-    fun mikvahNightOnYomKippurCanBeFlaggedInstead() {
-        // Yom Kippur 5788 begins the evening of Sunday 10 October 2027. Day 7 must be that Sunday: hefsek on 3 Oct.
-        val h = History()
-        h.sighting("2027-09-29T10:00")
-        h.hefsek("2027-10-03T15:00")
-        val flag = customSeparation { it.copy(mikvahNightOnFast = MikvahNightOnFast.FLAG) }
-        val t = h.timeline("2027-09-25", "2027-10-15", flag)
-        assertEquals(
-            LocalDate(2027, 10, 10),
-            t.cycles
-                .single()
-                .sevenDays
-                .last(),
-        )
-        assertTrue(FlagKind.MIKVAH_NIGHT_YOM_KIPPUR in t.flagKinds())
-    }
-
-    @Test
     fun mikvahNightOnYomTovStaysWithADayToPrepare() {
         // First night of Succos 5788: the evening of Friday 15 October 2027.
         val h = History()
@@ -295,8 +259,6 @@ class SeparationTest {
         assertNull(h.status("2027-01-08T12:00").missingBedikahDay)
         assertEquals(1, h.status("2027-01-09T12:00").missingBedikahDay)
         assertNull(h.status("2027-01-10T12:00").missingBedikahDay, "only the day after")
-        val quiet = customSeparation { it.copy(warnMissingBedikah = false) }
-        assertNull(h.status("2027-01-09T12:00", quiet).missingBedikahDay)
         assertNull(h.status("2027-01-09T12:00", customSeparation { it.copy(bedikosPerDay = 0) }).missingBedikahDay)
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
@@ -326,10 +288,8 @@ class SeparationTest {
         val h = History()
         h.cycle("2027-01-03T10:00")
         h.shailah("2027-01-20T12:00")
-        val shailah = assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00").next)
-        assertTrue(shailah.separates, "separated by default (Code of Jewish Family Purity, p. 24)")
-        val neutral = customSeparation { it.copy(separatedWhileShailahPending = false) }
-        assertFalse(assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00", neutral).next).separates)
+        // Separated until it is answered (Code of Jewish Family Purity, p. 24).
+        assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00").next)
     }
 
     @Test

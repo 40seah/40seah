@@ -1,6 +1,6 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.HefsekDeadline
+import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.engine.rules.SettingsCodec
@@ -45,13 +45,12 @@ class RuleCardsTest {
 
     @Test
     fun namedPresetAndBadValuesAreRefused() {
-        assertNull(RuleCards.change(Presets.chassidish, "separation.minimum-days", "4"))
+        assertNull(RuleCards.change(Presets.chassidish, "separation.bedikos-per-day", "1"))
         val custom = Presets.custom()
-        assertNull(RuleCards.change(custom, "separation.minimum-days", "13"))
-        assertNull(RuleCards.change(custom, "separation.missing-entries-after-days", "5"))
+        assertNull(RuleCards.change(custom, "separation.bedikos-per-day", "3"))
         assertNull(RuleCards.change(custom, "time.nightfall", "minutes:abc"))
-        val changed = assertNotNull(RuleCards.change(custom, "separation.hefsek-deadline", "sunset"))
-        assertEquals(HefsekDeadline.SUNSET, changed.separation.hefsekDeadline)
+        val changed = assertNotNull(RuleCards.change(custom, "separation.mikvah-night-after-rest-day", "next-night"))
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, changed.separation.mikvahNightAfterRestDay)
         val degrees = assertNotNull(RuleCards.change(custom, "time.nightfall", "degrees:8.5"))
         assertEquals(TwilightRule.DegreesBelowHorizon(8.5), degrees.time.nightfall)
     }

@@ -37,7 +37,7 @@ class ReplayTest {
         e.answerShailah(shailah.id, ShailahOutcome.NIDDAH)
         e.answerShailah(shailah.id, ShailahOutcome.CONTINUE)
         store.settings.saveHalachic(
-            Presets.custom().copy(separation = Presets.custom().separation.copy(minimumDaysBeforeHefsek = 4)),
+            Presets.custom().copy(separation = Presets.custom().separation.copy(bedikosPerDay = 1)),
         )
         store.settings.put("notifications.enabled", JsonPrimitive(false))
         store.settings.put("discreet-wording", JsonPrimitive(true))
@@ -59,10 +59,10 @@ class ReplayTest {
         assertEquals(source.entries.forEngine(), target.entries.forEngine())
         assertEquals(source.settings.halachic(), target.settings.halachic())
         assertEquals(
-            4,
+            1,
             target.settings
                 .halachic()
-                .separation.minimumDaysBeforeHefsek,
+                .separation.bedikosPerDay,
         )
         assertEquals(source.changeLog.all(), target.changeLog.all())
     }

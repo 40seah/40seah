@@ -3,7 +3,6 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
@@ -21,8 +20,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class TodayViewTest {
-    private val settings = Presets.chassidish
-
     // Sunday 2026-11-29, 10 AM in Brooklyn (day onah).
     private val sightingAt = Instant.parse("2026-11-29T15:00:00Z")
 
@@ -34,8 +31,7 @@ class TodayViewTest {
     private fun view(
         entries: List<Entry>,
         now: Instant,
-        settings: HalachicSettings = this.settings,
-    ) = todayView(Engine.status(entries, settings, brooklyn, now), brooklyn, now)
+    ) = todayView(Engine.status(entries, Presets.chassidish, brooklyn, now), brooklyn, now)
 
     // A hefsek on Thursday 2026-12-03 at 3 PM, and the bedikah of day 1, Friday, so no warning is due.
     private val hefsekAndDay1 =
@@ -154,18 +150,6 @@ class TodayViewTest {
         // The word says separated, so the line says why.
         assertEquals(Ring.Solid(Tone.SHAILAH_HELD), v.ring)
         assertEquals(listOf(StatusLine.ShailahPending), v.lines)
-        assertEquals(StatusLine.ShailahPending, v.dayLine)
-    }
-
-    @Test
-    fun aShailahAskedWhilePermittedCanBeNeutral() {
-        val neutral = settings.copy(separation = settings.separation.copy(separatedWhileShailahPending = false))
-        val v = view(shailahWhilePermitted, Instant.parse("2026-12-15T16:00:00Z"), neutral)
-        assertEquals(Action.SHAILAH, v.action)
-        assertEquals(Ring.Solid(Tone.PENDING), v.ring)
-        // The status word says it, so no line repeats it on Today; the day card, which has no word, keeps it.
-        assertEquals(emptyList(), v.lines)
-        assertEquals(StatusLine.ShailahPending, v.dayLine)
     }
 
     @Test

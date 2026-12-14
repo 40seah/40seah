@@ -3,7 +3,6 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
@@ -151,10 +150,6 @@ fun customVestos(change: (VestosRules) -> VestosRules): HalachicSettings =
 fun customSeparation(change: (SeparationRules) -> SeparationRules): HalachicSettings =
     Presets.custom().let { it.copy(separation = change(it.separation)) }
 
-/** Custom settings: Chassidish with the time rules changed by [change]. */
-fun customTime(change: (TimeRules) -> TimeRules): HalachicSettings =
-    Presets.custom().let { it.copy(time = change(it.time)) }
-
 /** Onah slots as readable strings, such as "night of 2027-01-31" or "day of 2027-02-01". */
 fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }
 
@@ -164,11 +159,11 @@ fun Timeline.onah(slot: String): VesesOnah? = onahs.firstOrNull { it.slot.toStri
 fun Reason.code(): String =
     when (this) {
         is Reason.OnahBeinonis -> {
-            if (onDate) "beinonis-date" else "beinonis$day"
+            "beinonis$day"
         }
 
         is Reason.Haflagah -> {
-            "haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+            "haflagah$intervalDays"
         }
 
         is Reason.YomHachodesh -> {
@@ -180,7 +175,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
+            "kavua-haflagah$intervalDays"
         }
 
         is Reason.Kavua -> {

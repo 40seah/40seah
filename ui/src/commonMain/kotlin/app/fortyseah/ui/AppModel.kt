@@ -94,7 +94,9 @@ import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_shabbos
+import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.zmanim_other_city
+import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -258,17 +260,25 @@ enum class CardKind(
     BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
+
+    /** Help: the sources of rulings, each opening its own card. */
+    SOURCES(Res.string.settings_sources, LineIcon.QUESTION),
+    SOURCE(null),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(Res.string.zmanim_other_city),
 }
 
-/** An open card; [rule] names the rule for [CardKind.RULE], [group] the topic for [CardKind.RULE_GROUP]. */
+/**
+ * An open card; [rule] names the rule for [CardKind.RULE], [group] the topic for [CardKind.RULE_GROUP], [source] the
+ * source for [CardKind.SOURCE].
+ */
 data class Card(
     val kind: CardKind,
     val rule: String? = null,
     val group: RuleGroup? = null,
+    val source: Source? = null,
 )
 
 /** The Vest kavua card's content, as of [now]. */
@@ -1242,7 +1252,7 @@ class AppModel(
         return DayState(
             date = date,
             hebrewDate = halachicClock.hebrewDate(date),
-            status = view.dayLine,
+            status = view.lines.firstOrNull(),
             onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
             entries = onDate.sortedBy { it.at },
             zmanim = zmanim,

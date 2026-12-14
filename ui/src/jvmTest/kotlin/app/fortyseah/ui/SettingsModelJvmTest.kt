@@ -2,7 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.HefsekDeadline
+import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.time.Onah
@@ -93,15 +93,15 @@ class SettingsModelJvmTest {
     @Test
     fun rulesChangeOnlyOnCustomAndCustomKeepsItsValues() {
         val model = AppModel(store, platform, clock)
-        assertFalse(model.setRule("separation.hefsek-deadline", "sunset"))
+        assertFalse(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.choosePreset(PresetId.CUSTOM)
-        assertTrue(model.setRule("separation.hefsek-deadline", "sunset"))
-        assertFalse(model.setRule("separation.minimum-days", "20"))
-        assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
+        assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        assertFalse(model.setRule("separation.bedikos-per-day", "20"))
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CHASSIDISH)
-        assertEquals(HefsekDeadline.SUNSET_OR_CANDLE_LIGHTING, model.halachic().separation.hefsekDeadline)
+        assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CUSTOM)
-        assertEquals(HefsekDeadline.SUNSET, model.halachic().separation.hefsekDeadline)
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
     }
 
     @Test

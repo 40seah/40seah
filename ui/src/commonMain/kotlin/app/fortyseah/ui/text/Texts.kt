@@ -32,7 +32,6 @@ import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
-import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
@@ -385,10 +384,7 @@ fun kavuaText(pattern: KavuaPattern): String {
     val what =
         when (pattern.kind) {
             KavuaKind.HAFLAGAH -> {
-                stringResource(
-                    if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
-                    pattern.value.toString(),
-                )
+                stringResource(Res.string.kavua_haflagah, pattern.value.toString())
             }
 
             KavuaKind.YOM_HACHODESH -> {

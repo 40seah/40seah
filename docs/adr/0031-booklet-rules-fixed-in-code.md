@@ -1,0 +1,59 @@
+# 0031. Rules the booklet settles are fixed in code
+
+- Status: Accepted
+- Date: 2026-12-14
+
+## Context
+
+After [0028](0028-chassidish-preset.md) the Custom card had 63 rules. Most were there so that a future preset
+(Sephardi, Litvish, Chabad) could set them differently; nobody uses the app yet, and none of those presets is
+planned for the MVP. The owner reviewed every rule against Rabbi E. Blasz, *The Code of Jewish Family Purity*
+(14th edition), on 13 and 14 December 2026 and chose to keep a rule as a setting only where the booklet leaves it to
+custom or to the phone, and to fix the rest at the booklet's value. A preset that needs one of them later brings the
+setting back with it.
+
+## Decision
+
+- **Ten rules stay settings:** nightfall, havdalah, candle-lighting minutes, Yom Tov days, bedikos a day, the mikvah
+  night after a rest day, whether a niddah answer to a shailah sets vestos, yom hachodesh after a missing 30th, how
+  a vest kavua is activated, and whether patterns are suggested.
+- **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`):
+  - Onahs run sunrise to sunset and sunset to sunrise, at sea level (pp. 25 and 63). The night begins at sunset.
+  - Five days before the hefsek (p. 30), and after a niddah answer to a shailah; the hefsek the same day after a
+    restart in the seven days. The hefsek is due by sunset, or candle lighting before Shabbos or Yom Tov (p. 30).
+  - A mikvah night on Yom Kippur or Tisha B'Av moves to the next night (p. 46).
+  - A pending shailah keeps her separated until it is answered (p. 24); a missing bedikah on day 1 or 7 is always
+    warned of; the missing-entries reminder comes after 14 days.
+  - Onah beinonis on days 30 and 31, each in the sighting's onah, however long the cycles (pp. 65, 66 and 79).
+    Haflagah in days, onset to onset, kept until a longer interval passes (pp. 66 to 67). Yom hachodesh in the
+    onah, carried a month when it falls during a later flow (pp. 85 and 91). Or zarua before every vest, day 31
+    included, also on mikvah night (pp. 63 and 68).
+  - A vest kavua: three times, the same onah, the first sighting in that onah too (p. 80), uprooted by three misses,
+    an early period is not a miss, back after one return, a dilug date carries across months; no other vest and no
+    onah beinonis beside it.
+  - A sighting at bein hashmashos sets vestos from both onahs; a sighting in the seven days sets vestos; none are
+    skipped after a sighting.
+  - A bedikah is required after an onah beinonis on day 30 and after a vest kavua, a reminder after the others, and
+    none after day 31 (pp. 63 and 68).
+  - Vestos stop in pregnancy from three months, and for 24 months after a birth (p. 75); a sighting then counts as an
+    irregular period only, never toward a vest kavua.
+  - The onah restricts relations and affection (p. 63).
+- **Two defaults change:** the first sighting of a vest kavua of an interval must be in the same onah as the three
+  that follow (p. 80), which was off; and after a sighting on the 30th before a 29-day month, yom hachodesh keeps
+  that month's 29th, the 1st after it and the 30th of the next month that has one, even after another period in
+  between (`MissingMonthDay.BOTH_AND_NEXT_30TH`), which kept the 1st only. The booklet is silent on the 30th; this
+  follows Bnei Beisecha (p. 91 and note 3) as the cautious reading, and stays a setting because the poskim differ
+  (Maharai Steif does not require the later 30th).
+- **Help, Sources.** Settings gains a Help section whose Sources card lists rulings where the poskim differ, each
+  opening a card with the ruling and its source (`Source` in `ui/settings/Sources.kt`). A rule with a source links
+  to it from its own card. The missing 30th is the first.
+- **Pattern keys lose their unit.** A haflagah is always in days, so `haflagah:28:0:day:days:1` is now
+  `haflagah:28:0:day:1`. A kavua decision saved by a development build under the old key is no longer matched; no
+  released build ever wrote one.
+
+## Consequences
+
+Stored values for removed rules are ignored when read, like any unknown key, so no migration is needed. The engine,
+Custom card and strings are smaller, and `TimelineCalculator` no longer branches on rules no preset sets. A future
+preset that disagrees with the booklet on any fixed rule must first make it a setting again, with its source.
+`Place.elevationMeters` is still stored but no longer used for zmanim.

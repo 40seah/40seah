@@ -31,7 +31,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun customRoundTripsOneRowPerRule() {
-        val custom = Presets.custom().let { it.copy(vestos = it.vestos.copy(orZarua = false)) }
+        val custom = Presets.custom().let { it.copy(vestos = it.vestos.copy(suggestKavua = false)) }
         settings.saveHalachic(custom)
         assertEquals(custom, settings.halachic())
         assertEquals(PresetId.CUSTOM.key, settings[SettingsCodec.PRESET]?.let { (it as JsonPrimitive).content })
@@ -43,7 +43,7 @@ class SettingsRepositoryTest {
         val custom = Presets.custom()
         settings.saveHalachic(custom)
         val before = store.changeLog.size()
-        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(haflagah = false)))
+        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(suggestKavua = false)))
         assertEquals(before + 1, store.changeLog.size())
     }
 
@@ -68,8 +68,8 @@ class SettingsRepositoryTest {
 
     @Test
     fun kavuaDecisionsAreSharedRowsThatRoundTrip() {
-        val accepted = KavuaDecision("haflagah:28:0:day:days:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
-        val ignored = KavuaDecision("sirug:10:2:night:days:b", KavuaChoice.IGNORED)
+        val accepted = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
+        val ignored = KavuaDecision("sirug:10:2:night:b", KavuaChoice.IGNORED)
         settings.decideKavua(accepted.key, accepted)
         settings.decideKavua(ignored.key, ignored)
         assertEquals(setOf(accepted, ignored), settings.kavuaDecisions().toSet())

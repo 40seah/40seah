@@ -1,6 +1,6 @@
 # 0028. Chassidish replaces Standard Ashkenazi as the preset
 
-- Status: Accepted
+- Status: Accepted; the settings it adds are fixed in code by [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-13
 
 ## Context

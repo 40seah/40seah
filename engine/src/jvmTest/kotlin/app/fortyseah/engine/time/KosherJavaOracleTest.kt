@@ -34,7 +34,6 @@ class KosherJavaOracleTest {
     private val rules =
         TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5), havdalah = TwilightRule.MinutesAfterSunset(72))
     private val seaLevel = KosherZmanim(rules)
-    private val elevated = KosherZmanim(rules.copy(useElevation = true))
 
     @Test
     fun zmanimMatchKosherJavaInFiftyCities() {
@@ -106,7 +105,6 @@ class KosherJavaOracleTest {
         failures: MutableList<String>,
     ): Int {
         val ours = seaLevel.day(date, place)
-        val oursElevated = elevated.day(date, place)
         val zone = TimeZone.getTimeZone(place.tzId)
         val theirs =
             ComplexZmanimCalendar(
@@ -122,10 +120,8 @@ class KosherJavaOracleTest {
             listOf(
                 Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
                 Triple("sea-level sunrise", ours.sunrise, theirs.seaLevelSunrise),
-                Triple("sunrise with elevation", oursElevated.sunrise, theirs.sunrise),
                 Triple("midday", ours.midday, theirs.sunTransit),
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
-                Triple("sunset with elevation", oursElevated.sunset, theirs.sunset),
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
                 Triple("72 minutes", ours.havdalah, theirs.tzais72),

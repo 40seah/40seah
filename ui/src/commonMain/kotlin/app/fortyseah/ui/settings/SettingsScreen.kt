@@ -84,6 +84,7 @@ import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
+import app.fortyseah.ui.res.section_help
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
@@ -156,6 +157,7 @@ fun SettingsScreen(
             if (model.canExport()) Opens(CardKind.EXPORT)
             Opens(CardKind.DELETED)
         }
+        Section(stringResource(Res.string.section_help)) { Opens(CardKind.SOURCES) }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
     }
 }
@@ -217,6 +219,10 @@ fun cardTitle(card: Card): String =
 
         CardKind.RULE -> {
             stringResource(ruleTitle(card.rule.orEmpty()))
+        }
+
+        CardKind.SOURCE -> {
+            card.source?.let { stringResource(it.title) }.orEmpty()
         }
 
         else -> {
@@ -300,6 +306,14 @@ fun SettingCard(
 
             CardKind.DELETED -> {
                 RecentlyDeleted(model)
+            }
+
+            CardKind.SOURCES -> {
+                SourcesList(model)
+            }
+
+            CardKind.SOURCE -> {
+                card.source?.let { SourceCard(it) }
             }
 
             CardKind.EXPORT -> {
@@ -452,6 +466,7 @@ private fun RuleEditor(
         }
     }
     if (refused) Note(stringResource(Res.string.rule_invalid))
+    RuleSourceRow(model, key)
 }
 
 /**
@@ -461,7 +476,6 @@ private fun RuleEditor(
 @Composable
 private fun KavuaChoices(model: AppModel) {
     val state = remember(model.revision) { model.kavuahs() }
-    val defaultCancels = remember(model.revision) { !model.halachic().vestos.onahBeinonisWithKavua }
     Note(stringResource(Res.string.kavua_explain))
     if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
     if (state.suggestions.isNotEmpty()) {
@@ -495,7 +509,7 @@ private fun KavuaChoices(model: AppModel) {
                 ToggleRow(
                     stringResource(Res.string.kavua_cancels_beinonis),
                     kavua.cancelsOnahBeinonis,
-                    { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it.takeIf { c -> c != defaultCancels }) },
+                    { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
                 )
             }
             ListRow(

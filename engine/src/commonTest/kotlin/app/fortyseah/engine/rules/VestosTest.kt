@@ -34,33 +34,6 @@ class VestosTest {
     }
 
     @Test
-    fun eachBeinonisRuleIsASetting() {
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        val noDay31 = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(onahBeinonisDay31 = false) })
-        assertNull(noDay31.onah("day of 2027-02-02"))
-        val noOrZarua = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZarua = false) })
-        assertNull(noOrZarua.onah("night of 2027-01-31"))
-        val noOrZarua31 = h.timeline("2027-01-04", "2027-02-28", customVestos { it.copy(orZaruaOnDay31 = false) })
-        assertNull(noOrZarua31.onah("night of 2027-02-01"))
-        assertEquals(listOf("or-zarua"), h.timeline("2027-01-04", "2027-02-28").onah("night of 2027-02-01")!!.kinds())
-        val fullDay =
-            h.timeline(
-                "2027-01-04",
-                "2027-02-28",
-                customVestos { it.copy(onahBeinonisSpan = OnahBeinonisSpan.FULL_DAY) },
-            )
-        assertEquals(listOf("beinonis30", "or-zarua"), fullDay.onah("night of 2027-01-31")!!.kinds())
-        val none =
-            h.timeline(
-                "2027-01-04",
-                "2027-02-28",
-                customVestos { it.copy(onahBeinonis = false, yomHachodesh = false) },
-            )
-        assertTrue(none.onahs.isEmpty())
-    }
-
-    @Test
     fun aNightSightingGivesNightOnahs() {
         val h = History()
         h.sighting("2027-01-03T21:00") // night of 25 Teves (day date 4 January)
@@ -90,14 +63,6 @@ class VestosTest {
         val t = h.timeline("2027-03-01", "2027-04-30")
         assertEquals(listOf("haflagah26"), t.onah("day of 2027-03-23")!!.kinds())
         assertTrue(t.onah("day of 2027-03-27")!!.kinds().containsAll(listOf("haflagah30", "beinonis30")))
-
-        val last =
-            h.timeline(
-                "2027-03-01",
-                "2027-04-30",
-                customVestos { it.copy(haflagahKept = HaflagahKept.LAST_INTERVAL) },
-            )
-        assertTrue(last.onah("day of 2027-03-27")!!.kinds().none { it == "haflagah30" })
     }
 
     @Test
@@ -109,14 +74,6 @@ class VestosTest {
         val fixed = assertNotNull(t.onah("day of 2027-04-21"))
         assertTrue("kavua-haflagah28" in fixed.kinds())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.OnahBeinonis })
-
-        val keepBeinonis =
-            h.timeline(
-                "2027-03-26",
-                "2027-05-31",
-                customVestos { it.copy(onahBeinonisWithKavua = true) },
-            )
-        assertNotNull(keepBeinonis.onah("day of 2027-04-23"))
     }
 
     @Test
@@ -143,27 +100,6 @@ class VestosTest {
     }
 
     @Test
-    fun yomHachodeshFromThe30thBeforeA29DayMonthIsASetting() {
-        val date = thirtiethBeforeAShortMonth(LocalDate(2027, 1, 1))
-        val h = History()
-        h.sighting("${date}T10:00")
-        val target = date.plusDays(30)
-        val t = h.timeline(date.toString(), target.plusDays(3).toString())
-        assertEquals(1, clock.hebrewDate(target).day)
-        assertTrue("hachodesh-moved" in t.onah("day of $target")!!.kinds())
-
-        val skip =
-            h.timeline(
-                date.toString(),
-                target.toString(),
-                customVestos {
-                    it.copy(yomHachodeshMissingDay = MissingMonthDay.SKIP)
-                },
-            )
-        assertTrue(skip.onahs.flatMap { it.reasons }.none { it is Reason.YomHachodesh })
-    }
-
-    @Test
     fun aBeinHashmashosSightingKeepsVestosFromBothOnahs() {
         val sunset = clock.boundaries(LocalDate(2027, 1, 3), brooklyn).sunset
         val h = History()
@@ -171,46 +107,32 @@ class VestosTest {
         val both = h.timeline("2027-01-30", "2027-02-03")
         assertTrue(both.onah("day of 2027-02-01")!!.kinds().contains("beinonis30"))
         assertTrue(both.onah("night of 2027-02-01")!!.kinds().contains("beinonis30"))
-
-        val classified =
-            h.timeline(
-                "2027-01-30",
-                "2027-02-03",
-                customVestos {
-                    it.copy(beinHashmashosSighting = BeinHashmashosSighting.AS_CLASSIFIED)
-                },
-            )
-        assertTrue(classified.onah("day of 2027-02-01")!!.kinds().none { it == "beinonis30" })
     }
 
     @Test
     fun pregnancyPausesVestosUntilAPeriodAfterTheBirth() {
-        // Vestos stopped from the pregnancy entry, and back with the first period after the birth.
-        val rules =
-            customVestos {
-                it.copy(pregnancyStops = PregnancyStops.WHEN_ENTERED, afterBirth = AfterBirth.RESUME_WITH_FIRST_PERIOD)
-            }
+        // With no mikvah entered, vestos stop from the pregnancy entry (Code of Jewish Family Purity, p. 75).
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.add(EntryType.PREGNANCY, "2027-01-20T10:00")
-        val paused = h.timeline("2027-01-20", "2027-03-31", rules)
+        val paused = h.timeline("2027-01-20", "2027-03-31")
         assertTrue(paused.onahs.isEmpty())
         assertNotNull(paused.vestosPausedFrom)
-        assertTrue(h.status("2027-02-01T12:00", rules).vestosPaused)
+        assertTrue(h.status("2027-02-01T12:00").vestosPaused)
 
         h.add(EntryType.BIRTH, "2027-09-20T10:00")
-        assertTrue(h.timeline("2027-09-20", "2027-12-31", rules).onahs.isEmpty())
+        assertTrue(h.timeline("2027-09-20", "2027-12-31").onahs.isEmpty())
         assertEquals(
             PeriodKind.NIDDAH,
             h
-                .timeline("2027-09-20", "2027-09-21", rules)
+                .timeline("2027-09-20", "2027-09-21")
                 .periods
                 .last()
                 .kind,
         )
 
         h.sighting("2028-03-01T10:00")
-        val resumed = h.timeline("2028-03-02", "2028-04-30", rules)
+        val resumed = h.timeline("2028-03-02", "2028-04-30")
         assertNull(resumed.vestosPausedFrom)
         assertTrue(
             resumed.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "sighting-4" },
