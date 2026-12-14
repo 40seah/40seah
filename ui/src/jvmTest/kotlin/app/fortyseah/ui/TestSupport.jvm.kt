@@ -4,8 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import app.fortyseah.data.LocalStore
@@ -48,7 +52,7 @@ abstract class ScreenshotTests {
 
     /**
      * Draws [content] at a phone's size, or [width] by [height], and saves it as [name].png. [fontScale] is the
-     * phone's font-size setting: 2 is the largest text a screen has to hold.
+     * phone's font-size setting: 2 is the largest text a screen has to hold. With [tap], drawn once what it opens settles.
      */
     protected fun render(
         name: String,
@@ -56,16 +60,18 @@ abstract class ScreenshotTests {
         height: Int = 844,
         rtl: Boolean = false,
         fontScale: Float = 1f,
+        tap: DpOffset? = null,
         content: @Composable () -> Unit,
     ): Image {
+        val density = Density(SCALE.toFloat(), fontScale)
         val image =
-            ImageComposeScene(width * SCALE, height * SCALE, Density(SCALE.toFloat(), fontScale)) {
+            ImageComposeScene(width * SCALE, height * SCALE, density) {
                 val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                 CompositionLocalProvider(
                     LocalLayoutDirection provides direction,
                     LocalUses24HourClock provides (Locale.getDefault().language == "he"),
                 ) { content() }
-            }.use { it.render() }
+            }.use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
         File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
         return image
     }
@@ -78,8 +84,9 @@ abstract class ScreenshotTests {
         width: Int = 390,
         height: Int = 844,
         fontScale: Float = 1f,
+        tap: DpOffset? = null,
         content: @Composable () -> Unit,
-    ): Image = render(name, width, height, rtl, fontScale) { FortySeahTheme(dark) { content() } }
+    ): Image = render(name, width, height, rtl, fontScale, tap) { FortySeahTheme(dark) { content() } }
 
     /** [themed] twice, as [name]-light and [name]-dark. */
     protected fun lightAndDark(
@@ -119,6 +126,20 @@ fun <T> composed(
     val kept = mutableListOf<T>()
     ImageComposeScene(width, height, density) { FortySeahTheme(false) { content { kept += it } } }.use { it.render() }
     return kept.last()
+}
+
+/** Taps [at] with a finger in a scene at [density], then draws frames until what it set going has settled. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun ImageComposeScene.tapAndSettle(
+    at: DpOffset,
+    density: Density,
+): Image {
+    render()
+    val px = with(density) { Offset(at.x.toPx(), at.y.toPx()) }
+    sendPointerEvent(PointerEventType.Press, px, type = PointerType.Touch)
+    sendPointerEvent(PointerEventType.Release, px, type = PointerType.Touch)
+    // Two seconds of frames at 60 a second: long enough for any of the app's motion to settle.
+    return (1..120).map { render(it * 16_666_667L) }.last()
 }
 
 fun LocalStore.add(history: History) =
