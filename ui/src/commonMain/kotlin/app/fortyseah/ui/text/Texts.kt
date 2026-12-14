@@ -73,6 +73,7 @@ import app.fortyseah.ui.res.status_prepare_after_yomtov
 import app.fortyseah.ui.res.status_prepare_shabbos
 import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
+import app.fortyseah.ui.res.status_seven_days_begin
 import app.fortyseah.ui.res.status_shailah_pending
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_birth
@@ -283,6 +284,10 @@ fun statusText(
 
         is StatusLine.HefsekBy -> {
             stringResource(Res.string.status_hefsek_by, timeText(line.deadline, tz))
+        }
+
+        StatusLine.SevenDaysBegin -> {
+            stringResource(Res.string.status_seven_days_begin)
         }
 
         is StatusLine.DayOfSeven -> {

@@ -28,6 +28,7 @@
     <string name="status_earliest_hefsek">הפסק טהרה פון %1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היינט</string>
     <string name="status_hefsek_by">ביז %1$s</string>
+    <string name="status_seven_days_begin">די זיבן טעג הייבן זיך אן ביי שקיעה</string>
     <string name="status_day_of_seven">טאג %1$s פון 7</string>
     <string name="status_mikvah_night">ליל טבילה · %1$s</string>
     <string name="status_mikvah_tonight">ליל טבילה היינט ביינאכט</string>

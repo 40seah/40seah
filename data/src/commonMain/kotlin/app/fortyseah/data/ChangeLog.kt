@@ -18,7 +18,7 @@ class ChangeLog internal constructor(
 
     /**
      * A row is written only if newer (higher hlc, ties by device id), so any order gives the same result. A different
-     * [syncFormatVersion] is refused, so the user is told to update.
+     * [syncFormatVersion], or a row this version cannot read, is refused with [NewerDataException] and nothing changes.
      */
     fun apply(
         records: List<ChangeRecord>,
@@ -37,6 +37,7 @@ class ChangeLog internal constructor(
                         check(
                             row.id == record.rowId && row.hlc == record.hlc.encode(),
                         ) { "Record does not match its row" }
+                        readable { StoredEntry.fromRecord(row) }
                         val current = store.entries.currentVersion(row.id)
                         if (current == null || record.version > current) store.entries.upsert(row)
                     }
@@ -56,15 +57,31 @@ class ChangeLog internal constructor(
                     }
                 }
             }
+            readable { store.settings.halachic() }
             store.saveClock()
         }
     }
+
+    /** An unknown entry type, time zone, preset or rule value would break every later read: refuse it now. */
+    private fun readable(read: () -> Unit) {
+        try {
+            read()
+        } catch (e: IllegalArgumentException) {
+            throw NewerDataException("A record this app version cannot read", e)
+        }
+    }
 }
+
+/** Records this app cannot read, most likely written by a newer version: the user is told to update. */
+open class NewerDataException(
+    message: String,
+    cause: Throwable? = null,
+) : IllegalStateException(message, cause)
 
 /** Records were written in another data format; the app with the older format needs an update. */
 class SyncFormatMismatchException(
     val theirs: Int,
     val ours: Int,
-) : IllegalStateException("Data format $theirs cannot be read by this app (format $ours). Update the app.")
+) : NewerDataException("Data format $theirs cannot be read by this app (format $ours). Update the app.")
 
 private fun Change_log.toRecord() = ChangeRecord(table_name, row_id, Hlc.parse(hlc), device_id, contents)

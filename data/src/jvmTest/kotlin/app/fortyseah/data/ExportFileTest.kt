@@ -94,6 +94,9 @@ class ExportFileTest {
         val file = ExportFile.seal(text, "correct horse", cipher, iterations = 1000)
         val newer = file.copyOf().also { it[8] = 2 }
         assertReason(ExportFileException.Reason.TOO_NEW) { ExportFile.open(newer, "correct horse", cipher) }
+        // A version byte read as signed would make 200 negative, so "not an export".
+        val muchNewer = file.copyOf().also { it[8] = 200.toByte() }
+        assertReason(ExportFileException.Reason.TOO_NEW) { ExportFile.open(muchNewer, "correct horse", cipher) }
         // A crafted iteration count cannot make the phone work for hours.
         val slow = file.copyOf().also { it[10] = 0x7f }
         assertReason(ExportFileException.Reason.NOT_AN_EXPORT) { ExportFile.open(slow, "correct horse", cipher) }

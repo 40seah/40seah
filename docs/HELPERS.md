@@ -352,6 +352,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
 
 - `plusDays`: a date some days later or earlier.
+- `dayNumberOn`: the number a date has in a count that starts with this day as day 1. Halacha counts both days.
 - `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.

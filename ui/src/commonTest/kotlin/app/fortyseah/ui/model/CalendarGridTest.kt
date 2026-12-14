@@ -143,10 +143,19 @@ class CalendarGridTest {
         val more = sampleCycle().apply { sighting("2026-12-27T10:00") }.entries
         val timeline =
             timeline(more, LocalDate(2026, 11, 1)..LocalDate(2027, 1, 10))
-        val counts = assertNotNull(dayCounts(LocalDate(2026, 12, 29), timeline.cycles))
+        val counts = assertNotNull(dayCounts(LocalDate(2026, 12, 29), timeline.cycles, timeline.vestStarts))
         assertEquals(3, counts.sinceSighting)
         assertEquals(LocalDate(2026, 12, 27), counts.sightingDate)
-        assertEquals(listOf(28), counts.intervals)
+        // Both days counted, as the engine counts a haflagah (p. 65).
+        assertEquals(listOf(29), counts.intervals)
+
+        // A sighting in the seven days starts a period of its own for vestos.
+        val restart = sampleSeparation().apply { sighting("2026-12-06T10:00") }.entries
+        val again = timeline(restart, LocalDate(2026, 11, 1)..LocalDate(2026, 12, 10))
+        assertEquals(
+            listOf(8),
+            assertNotNull(dayCounts(LocalDate(2026, 12, 7), again.cycles, again.vestStarts)).intervals,
+        )
     }
 
     @Test
@@ -165,12 +174,14 @@ class CalendarGridTest {
         val noMikvah = sampleSeparation().entries
         val month = YearMonth(2026, 12)
         val timeline = timeline(noMikvah)
+        // The projection has the mikvah on mikvah night.
+        val projection = timeline(sampleCycle().entries)
         val now = Instant.parse("2026-12-12T17:00:00Z")
 
         fun shades(
             date: LocalDate,
             at: Instant?,
-        ) = dayShades(date, timeline, tz, at)
+        ) = dayShades(date, timeline, tz, at, projection)
         // Days already past mikvah night stay amber; today is amber up to now; the future is clear.
         assertEquals(listOf(Shade(0f, 1f, Tint.SEVEN_DAYS)), shades(LocalDate(2026, 12, 11), now))
         val today = shades(LocalDate(2026, 12, 12), now).single()
@@ -188,7 +199,8 @@ class CalendarGridTest {
     fun theDaysAheadFollowTheProjectionAndThePastWhatWasEntered() {
         // A sighting Sunday, Nov 29 and nothing after; now is Tuesday, Dec 1.
         val sighting = sampleSighting().entries
-        val projected = sampleSeparation().entries
+        // The projection: the hefsek and the mikvah on time.
+        val projected = sampleCycle().entries
         val actual = timeline(sighting)
         val projection = timeline(projected)
         val now = Instant.parse("2026-12-01T17:00:00Z")

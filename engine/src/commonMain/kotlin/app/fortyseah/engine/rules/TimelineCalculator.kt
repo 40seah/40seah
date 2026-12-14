@@ -6,6 +6,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
+import app.fortyseah.engine.time.dayNumberOn
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
@@ -130,6 +131,7 @@ internal class TimelineCalculator(
                 },
             kavuaSuggestions = kavuahs.suggestions,
             kavuahs = kavuahs.set.map { it.toKavua() },
+            vestStarts = sources.indices.map { VestStart(sources[it].slot, sources.intervalAt(it)) },
         )
     }
 
@@ -348,18 +350,13 @@ internal class TimelineCalculator(
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
         }
-        var day = item.slot.dayDate
+        val day = item.slot.dayDate
         if (item.moment.onah == Onah.NIGHT) {
             // After the night began: it is already the next Hebrew day, and after that day's deadline.
             flags += Flag(FlagKind.HEFSEK_AFTER_DEADLINE, e.at, e.id)
         } else if (e.at > clock.hefsekDeadline(day, e.place)) {
-            val sunset = clock.boundaries(day, e.place).sunset
-            if (e.at < sunset) {
-                flags += Flag(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING, e.at, e.id)
-            } else {
-                flags += Flag(FlagKind.HEFSEK_AFTER_DEADLINE, e.at, e.id)
-                day = day.plusDays(1)
-            }
+            // The day onah ends at sunset, so this is between candle lighting and sunset.
+            flags += Flag(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING, e.at, e.id)
         }
         if (day < current.earliestHefsekDate) {
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
@@ -466,7 +463,7 @@ internal class TimelineCalculator(
 
     /** Each period's flow, from its first onah through the day of its hefsek (or the earliest hefsek day). */
     private val flows: List<ClosedRange<OnahSlot>> by lazy {
-        (cycles + listOfNotNull(cycle)).map { c ->
+        cycles.map { c ->
             val lastDay = c.sevenDays.firstOrNull()?.plusDays(-1) ?: c.earliestHefsekDate
             c.startSlot..OnahSlot(lastDay, Onah.DAY)
         }
@@ -478,11 +475,16 @@ internal class TimelineCalculator(
         after: OnahSlot,
     ): Boolean = flows.any { slot > it.start && slot <= it.endInclusive && it.start > after }
 
-    /** The interval between two sources in days, both counted (Code of Jewish Family Purity, p. 65). */
-    private fun interval(
-        previous: Source,
-        s: Source,
-    ): Int = previous.slot.dayDate.daysUntil(s.slot.dayDate) + 1
+    /**
+     * The interval in days from the source before the [j]th, both counted (Code of Jewish Family Purity, p. 65); null
+     * across a pause.
+     */
+    private fun List<Source>.intervalAt(j: Int): Int? =
+        getOrNull(j - 1)
+            ?.takeIf { it.segment == this[j].segment }
+            ?.slot
+            ?.dayDate
+            ?.dayNumberOn(this[j].slot.dayDate)
 
     /** Onah slots with their reasons, in the order the reasons were found. */
     private fun projectVestos(
@@ -520,7 +522,6 @@ internal class TimelineCalculator(
         val onKavua = sources.map { it.slot }.filter { slot -> kavuahs.set.any { slot in it.hits } }.toSet()
         var activeIntervals = listOf<Int>()
         for ((i, s) in sources.withIndex()) {
-            val previous = sources.getOrNull(i - 1)?.takeIf { it.segment == s.segment }
             val next = sources.getOrNull(i + 1)
             // Vestos that belong to the latest period end when the next period begins.
             val until = next?.slot
@@ -529,7 +530,7 @@ internal class TimelineCalculator(
 
             // A sighting while vestos are stopped keeps its own vestos through the pause; no kavua applies to it.
             val paused: (OnahSlot) -> Boolean = if (s.whileStopped) ({ false }) else ::isPaused
-            val interval = previous?.let { interval(it, s) }
+            val interval = sources.intervalAt(i)
             val inEffect = if (s.whileStopped) emptyList() else kavuahs.set.filter { it.inEffectAt(s.slot) }
             val cancelling = inEffect.filter { it.cancelsOnahBeinonis }
 
@@ -771,8 +772,7 @@ internal class TimelineCalculator(
                 k.nextInterval[k.setSlot] = expected
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
-                    val prev = kavuaSources[j - 1].takeIf { it.segment == s.segment }
-                    val got = prev?.let { interval(it, s) }
+                    val got = kavuaSources.intervalAt(j)
                     val on = got == expected && onahMatches(p, s)
                     when {
                         k.uprootedAt != null -> {
@@ -791,7 +791,7 @@ internal class TimelineCalculator(
 
                         else -> {
                             // Missed when its onah passed.
-                            val passed = prev.slot.plusDays(expected - 1).plusOnahs(1)
+                            val passed = kavuaSources[j - 1].slot.plusDays(expected - 1).plusOnahs(1)
                             if (miss(minOf(passed, s.slot))) continue
                         }
                     }
@@ -905,8 +905,6 @@ internal class TimelineCalculator(
         // Each period of a kavua, the first one too, in the same onah (Code of Jewish Family Purity, pp. 67 and 80).
         fun linked(j: Int) = ks[j].slot.onah == ks[j - 1].slot.onah
 
-        fun intervalAt(j: Int) = ks[j - 1].takeIf { it.segment == ks[j].segment }?.let { interval(it, ks[j]) }
-
         // Fixed interval, and a whole number of weeks; dilug of the interval.
         var runStart = 0
         var runLength = 0
@@ -919,7 +917,7 @@ internal class TimelineCalculator(
         // The same run with the onahs left out, to flag equal intervals in mixed onahs.
         var looseLength = 0
         for (j in 1 until ks.size) {
-            val n = intervalAt(j)
+            val n = ks.intervalAt(j)
             if (n == null) {
                 runLength = 0
                 dilugLength = 0

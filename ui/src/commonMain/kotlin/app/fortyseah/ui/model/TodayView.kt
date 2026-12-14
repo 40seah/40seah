@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.dayNumberOn
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.status_caution_bein_hashmashos
 import app.fortyseah.ui.res.status_caution_hefsek_again
@@ -135,6 +136,9 @@ sealed interface StatusLine {
         val deadline: Instant,
     ) : StatusLine
 
+    /** After the hefsek, until day 1 begins at sunset. */
+    data object SevenDaysBegin : StatusLine
+
     /** "Day n of 7". Never "clean". */
     data class DayOfSeven(
         val day: Int,
@@ -219,7 +223,8 @@ fun StatusLine.day(tz: TimeZone): LocalDate? =
 
         is StatusLine.NextOnah -> date
 
-        is StatusLine.Separated, StatusLine.HefsekToday, is StatusLine.DayOfSeven, StatusLine.MikvahTonight,
+        is StatusLine.Separated, StatusLine.HefsekToday, StatusLine.SevenDaysBegin, is StatusLine.DayOfSeven,
+        StatusLine.MikvahTonight,
         StatusLine.BeforeMikvah, is StatusLine.OnahNow, is StatusLine.OnahTimes, StatusLine.ShailahPending,
         StatusLine.PredictionsPaused, StatusLine.BedikahNeeded, StatusLine.KavuaSuggested, is StatusLine.PrepareMikvah,
         is StatusLine.BedikahMissing, is StatusLine.Cautioned,
@@ -234,6 +239,8 @@ data class TodayView(
     val lines: List<StatusLine>,
     /** Days left until the next onah, under the word "Permitted"; null when separated or none is due. */
     val permittedDays: Int? = null,
+    /** Where things stand, before a note took its place: the day card's line. */
+    val standing: StatusLine? = lines.firstOrNull(),
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */
     val tone: Tone get() = ring.tone
@@ -273,14 +280,20 @@ fun todayView(
                 lines += StatusLine.HefsekBy(next.deadlineToday!!)
             } else {
                 lines += StatusLine.Separated(day)
-                next?.let { lines += StatusLine.EarliestHefsek(it.earliestDate) }
+                next?.let { lines += StatusLine.EarliestHefsek(it.nextDate) }
             }
         }
 
         PeriodKind.SEVEN_DAYS -> {
-            val day = status.sevenDaysDay ?: 1
-            ring = Ring.Segments(Tone.SEVEN_DAYS, SEVEN, day.coerceIn(0, SEVEN))
-            lines += mikvahLines(cycle?.mikvahNight, tz, today, StatusLine.DayOfSeven(day))
+            val day = status.sevenDaysDay
+            ring = Ring.Segments(Tone.SEVEN_DAYS, SEVEN, (day ?: SEVEN).coerceIn(0, SEVEN))
+            val count =
+                when (day) {
+                    null -> StatusLine.BeforeMikvah
+                    0 -> StatusLine.SevenDaysBegin
+                    else -> StatusLine.DayOfSeven(day)
+                }
+            lines += mikvahLines(cycle?.mikvahNight, tz, today, count)
         }
 
         PeriodKind.BEFORE_MIKVAH -> {
@@ -330,8 +343,15 @@ fun todayView(
         }
     }
 
-    /** Keeps the first line and shows [line] second, in place of any detail line. */
+    val standing = lines.firstOrNull()
+
+    /** Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time. */
     fun second(line: StatusLine) {
+        val detail = lines.getOrNull(1)
+        if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall) {
+            lines[0] = line
+            return
+        }
         if (lines.size > 1) lines.subList(1, lines.size).clear()
         lines += line
     }
@@ -339,8 +359,8 @@ fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // In place of the detail line: the pending shailah; before candle lighting, preparing for mikvah night; the day
-    // after it, a day of the seven with no bedikah; else something to ask about, unless today's time is showing.
+    // The pending shailah; before candle lighting, preparing for mikvah night; the day after it, a day of the seven
+    // with no bedikah; else something to ask about.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikahDay
@@ -357,11 +377,11 @@ fun todayView(
             second(StatusLine.BedikahMissing(missing))
         }
 
-        caution != null && lines.none { it is StatusLine.HefsekBy || it is StatusLine.AfterNightfall } -> {
+        caution != null -> {
             second(StatusLine.Cautioned(caution))
         }
     }
-    return TodayView(action, ring, lines.take(MAX_LINES), permittedDays)
+    return TodayView(action, ring, lines.take(MAX_LINES), permittedDays, standing)
 }
 
 /**
@@ -386,7 +406,9 @@ private fun mikvahLines(
 
 /** Segments in the niddah ring: one per day from the sighting's day to the earliest hefsek day. */
 internal fun hefsekSegments(cycle: Cycle): Int =
-    (cycle.startSlot.dayDate.daysUntil(cycle.earliestHefsekDate) + 1).coerceIn(1, MAX_NIDDAH_SEGMENTS)
+    cycle.startSlot.dayDate
+        .dayNumberOn(cycle.earliestHefsekDate)
+        .coerceIn(1, MAX_NIDDAH_SEGMENTS)
 
 /** The share of the time from [from] to [to] still left at [now], between 0 and 1. */
 internal fun fractionRemaining(

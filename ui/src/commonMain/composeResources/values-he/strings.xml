@@ -29,6 +29,7 @@
     <string name="status_earliest_hefsek">הפסק טהרה החל מ־%1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היום</string>
     <string name="status_hefsek_by">עד %1$s</string>
+    <string name="status_seven_days_begin">שבעת הימים מתחילים בשקיעה</string>
     <string name="status_day_of_seven">יום %1$s מתוך 7</string>
     <string name="status_mikvah_night">ליל טבילה · %1$s</string>
     <string name="status_mikvah_tonight">ליל טבילה הלילה</string>

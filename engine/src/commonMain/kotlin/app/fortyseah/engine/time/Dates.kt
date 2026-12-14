@@ -6,11 +6,15 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.time.Instant
 
 /** The civil date [days] after this one, or before it when [days] is negative. */
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
+
+/** The number [date] has in a count that starts with this day as day 1: halacha counts both days (p. 65). */
+fun LocalDate.dayNumberOn(date: LocalDate): Int = daysUntil(date) + 1
 
 /** The same day [months] Hebrew months later (a missing 30th becomes the 29th): halacha counts no civil months. */
 fun LocalDate.plusHebrewMonths(months: Int): LocalDate =

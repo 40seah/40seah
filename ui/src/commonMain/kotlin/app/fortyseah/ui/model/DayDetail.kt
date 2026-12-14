@@ -4,11 +4,12 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
+import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
+import app.fortyseah.engine.time.dayNumberOn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.time.Instant
 
@@ -132,21 +133,21 @@ fun onahsOn(
         }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
 
 /**
- * The day count on [date]: from the latest period that began on or before it, with the intervals between the
- * periods before that. [cycles] is the whole history, oldest first. Null before the first period.
+ * The day count on [date] from the latest period that began on or before it, with the engine's intervals up to it.
+ * [cycles] and [starts] are the whole history, oldest first. Null before the first period.
  */
 fun dayCounts(
     date: LocalDate,
     cycles: List<Cycle>,
+    starts: List<VestStart>,
     maxIntervals: Int = 3,
 ): DayCounts? {
-    val started = cycles.filter { it.startSlot.dayDate <= date && !it.isRestart }
-    val last = started.lastOrNull() ?: return null
+    val last = cycles.lastOrNull { it.startSlot.dayDate <= date }?.startSlot?.dayDate ?: return null
     val intervals =
-        started
-            .map { it.startSlot.dayDate }
-            .zipWithNext { a, b -> a.daysUntil(b) }
-            .reversed()
+        starts
+            .filter { it.slot.dayDate <= date }
+            .asReversed()
+            .mapNotNull { it.interval }
             .take(maxIntervals)
-    return DayCounts(last.startSlot.dayDate.daysUntil(date) + 1, last.startSlot.dayDate, intervals)
+    return DayCounts(last.dayNumberOn(date), last, intervals)
 }
