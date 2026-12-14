@@ -255,6 +255,10 @@
     <string name="custom_base">אנהייבן פון</string>
     <string name="custom_base_note">אייגענע הייבט אן פון די ווערטן פון דעם מנהג. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
+    <string name="custom_reset">צוריקשטעלן אויף %1$s</string>
+    <string name="custom_reset_title">צוריקשטעלן אייגענע?</string>
+    <string name="custom_reset_text">יעדער כלל דא וועט צוריקגיין צו די ווערטן פון %1$s. אייערע ענדערונגען גייען פארלוירן.</string>
+    <string name="custom_reset_confirm">צוריקשטעלן</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">נדה טעג און די זיבן טעג</string>
     <string name="group_yom_hachodesh">יום החודש</string>

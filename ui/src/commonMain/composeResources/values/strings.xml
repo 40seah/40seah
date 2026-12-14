@@ -267,6 +267,10 @@
     <string name="custom_base">Start from</string>
     <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
+    <string name="custom_reset">Reset to %1$s</string>
+    <string name="custom_reset_title">Reset Custom?</string>
+    <string name="custom_reset_text">Every rule here goes back to the values of %1$s. Your changes are lost.</string>
+    <string name="custom_reset_confirm">Reset</string>
     <string name="group_times">Times</string>
     <string name="group_separation">Niddah days and the seven days</string>
     <string name="group_yom_hachodesh">Yom hachodesh</string>

@@ -53,6 +53,10 @@ import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.custom_base_note
 import app.fortyseah.ui.res.custom_based_on
 import app.fortyseah.ui.res.custom_locked
+import app.fortyseah.ui.res.custom_reset
+import app.fortyseah.ui.res.custom_reset_confirm
+import app.fortyseah.ui.res.custom_reset_text
+import app.fortyseah.ui.res.custom_reset_title
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
 import app.fortyseah.ui.res.home_remove
@@ -420,6 +424,21 @@ private fun CustomPage(model: AppModel) {
     )
     Note(stringResource(Res.string.custom_base_note))
     RuleSections(model, settings)
+    var confirming by remember { mutableStateOf(false) }
+    val base = presetName(settings.base)
+    Section(null) {
+        ListRow(stringResource(Res.string.custom_reset, base), onClick = { confirming = true }, opens = false)
+    }
+    if (confirming) {
+        ConfirmDialog(
+            stringResource(Res.string.custom_reset_title),
+            stringResource(Res.string.custom_reset_text, base),
+            stringResource(Res.string.custom_reset_confirm),
+        ) { reset ->
+            confirming = false
+            if (reset) model.resetCustom()
+        }
+    }
 }
 
 /**

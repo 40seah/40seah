@@ -140,6 +140,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `TimeDialog`: picks a time of day, on the language's clock.
 - `ChoiceDialog`: picks one of a short list.
 - `TextDialog`: a line of text to type.
+- `ConfirmDialog`: asks before a step that cannot be undone, such as resetting Custom.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Sheet.kt`
 

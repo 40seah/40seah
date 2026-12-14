@@ -669,6 +669,13 @@ class AppModel(
     fun startCustomFrom(base: PresetId) {
         val settings = halachic()
         if (settings.isEditable && settings.base == base) return
+        resetCustomTo(base)
+    }
+
+    /** Sets every rule of Custom back to the values of its base, after she confirms. */
+    fun resetCustom() = resetCustomTo(halachic().base)
+
+    private fun resetCustomTo(base: PresetId) {
         store.settings.saveHalachic(Presets.custom(base))
         revision++
     }

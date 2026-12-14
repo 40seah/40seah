@@ -257,6 +257,10 @@
     <string name="custom_base">נקודת התחלה</string>
     <string name="custom_base_note">מותאם אישית מתחיל מהערכים של המנהג הזה. כדאי לשאול את הרב לפני שינוי כלל.</string>
     <string name="custom_based_on">על בסיס %1$s</string>
+    <string name="custom_reset">איפוס ל%1$s</string>
+    <string name="custom_reset_title">לאפס את מותאם אישית?</string>
+    <string name="custom_reset_text">כל כלל כאן יחזור לערכים של %1$s. השינויים שלך יימחקו.</string>
+    <string name="custom_reset_confirm">איפוס</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">ימי נדה ושבעת הימים</string>
     <string name="group_yom_hachodesh">יום החודש</string>

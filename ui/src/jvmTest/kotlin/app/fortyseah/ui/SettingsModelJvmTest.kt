@@ -4,6 +4,7 @@ import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -104,6 +105,9 @@ class SettingsModelJvmTest {
         // Choosing the base already chosen keeps her changes.
         model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
+        // Reset sets every rule back to the base's values.
+        model.resetCustom()
+        assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
     }
 
     @Test

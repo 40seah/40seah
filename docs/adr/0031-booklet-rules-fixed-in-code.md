@@ -62,8 +62,9 @@ setting back with it.
 - **Minhag and Custom are separate pages.** The Minhag card lists every preset and shows the values of a named one,
   which cannot be changed. Custom opens its own page: a "Start from" choice of the named presets (`PresetId.bases`),
   then every rule under its topic's heading. Choosing a base sets every rule to that preset's values and is stored as
-  `custom-base`; choosing the base already chosen does nothing, so a tap cannot wipe her changes. A base this version
-  does not know reads as the default, since every rule value is stored too. Both lists come from `PresetId` and
+  `custom-base`; choosing the base already chosen does nothing, so a tap cannot wipe her changes. A "Reset to" row at
+  the foot of the page sets every rule back to the base's values, after a confirmation. A base this version does not
+  know reads as the default, since every rule value is stored too. Both lists come from `PresetId` and
   `SettingsCodec.rules`, so a new preset or rule appears on them with no screen change; it needs only its strings
   (`preset_<key>`, `rule_<key>`). The topic drill-in pages are gone, since five rules fit on one page.
 - **Pattern keys lose their unit.** A haflagah is always in days, so `haflagah:28:0:day:days:1` is now

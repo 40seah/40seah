@@ -150,5 +150,22 @@ fun TextDialog(
     )
 }
 
+/** Asks before a step that cannot be undone; [onDone] gets true when [confirm] is pressed. */
+@Composable
+fun ConfirmDialog(
+    title: String,
+    text: String,
+    confirm: String,
+    onDone: (Boolean) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { onDone(false) },
+        confirmButton = { QuietButton(confirm, { onDone(true) }) },
+        dismissButton = { CancelButton { onDone(false) } },
+        title = { Text(title) },
+        text = { Text(text) },
+    )
+}
+
 @Composable
 private fun CancelButton(onClick: () -> Unit) = QuietButton(stringResource(Res.string.cancel), onClick)
