@@ -44,7 +44,9 @@ Common commands:
 ```
 
 To install on your own phone: turn on Developer options and USB debugging, connect it, and run
-`./gradlew :androidApp:installDebug`. Every CI run also attaches the debug APK as a downloadable artifact.
+`./gradlew :androidApp:installDebug`. Every CI run also attaches the debug APK as a downloadable artifact,
+`40seah-debug-<run>`. Its version in Settings › About reads `0.1.0+<run>.<commit>`, so you can see which build
+a phone has.
 
 ## Building for iOS
 
