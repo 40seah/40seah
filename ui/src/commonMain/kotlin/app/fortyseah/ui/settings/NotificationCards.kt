@@ -28,7 +28,7 @@ import app.fortyseah.ui.res.lead_2h
 import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notif_bedikah_times
+import app.fortyseah.ui.res.notif_bedikah_time
 import app.fortyseah.ui.res.notif_locked
 import app.fortyseah.ui.res.shabbos_explain
 import app.fortyseah.ui.text.timeText
@@ -64,7 +64,7 @@ fun NotificationChoices(
 }
 
 /**
- * The bedikos' reminders: the clock time of each but the last, and how long before sunset the last goes. With one
+ * The bedikos' reminders: the clock time of the first, and how long before sunset the second of two goes. With one
  * a day there is no lead.
  */
 @Composable
@@ -73,16 +73,10 @@ private fun BedikahSwitch(
     prefs: NotificationPrefs,
 ) {
     val perDay = remember(model.revision) { model.bedikosPerDay() }
-    val sunset = sunsetSlot(perDay)
-    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, leads = sunset != null) {
-        ChipsBlock(stringResource(Res.string.notif_bedikah_times), choices = false) {
-            prefs.bedikahTimes.take(perDay).forEachIndexed { index, time ->
-                if (index + 1 == sunset) return@forEachIndexed
-                TimeChip(time) { picked ->
-                    model.setNotificationPrefs(
-                        prefs.copy(bedikahTimes = prefs.bedikahTimes.toMutableList().also { it[index] = picked }),
-                    )
-                }
+    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, leads = sunsetSlot(perDay) != null) {
+        if (perDay > 0) {
+            ChipsBlock(stringResource(Res.string.notif_bedikah_time), choices = false) {
+                TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
             }
         }
     }

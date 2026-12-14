@@ -67,10 +67,9 @@ sealed interface RestState {
 
     data object AllSeparated : RestState
 
-    /** Separated for part of it: from [from] to [to]. */
+    /** Separated for part of it: during each of [spans], in order, with permitted time between them. */
     data class SeparatedPart(
-        val from: Instant,
-        val to: Instant,
+        val spans: List<OpenEndRange<Instant>>,
     ) : RestState
 }
 
@@ -129,11 +128,8 @@ data class NotificationPrefs(
     val off: Set<ReminderKind> = emptySet(),
     /** How long before, for each kind that has a lead time. */
     val leads: Map<ReminderKind, Duration> = DEFAULT_LEADS,
-    /**
-     * Clock times of the day's bedikos, as many as the custom has a day. The last ([sunsetSlot]) goes before sunset
-     * instead, by the bedikah lead, so its clock time is not used.
-     */
-    val bedikahTimes: List<LocalTime> = DEFAULT_BEDIKAH_TIMES,
+    /** The clock time of the day's first bedikah. With two a day the second ([sunsetSlot]) goes before sunset. */
+    val bedikahTime: LocalTime = DEFAULT_BEDIKAH_TIME,
     /** Neutral wording on the unlocked phone too, with the user's own text. */
     val discreet: Boolean = false,
     val discreetText: String = "",
@@ -153,8 +149,8 @@ data class NotificationPrefs(
     ): NotificationPrefs = copy(leads = leads + (kind to lead))
 
     /**
-     * When bedikah [number] (from 1) of [perDay] on [date] is due: the last one before that day's [sunset], the rest
-     * at their clock times.
+     * When bedikah [number] (from 1) of [perDay] on [date] is due: the second of two before that day's [sunset] by
+     * the bedikah lead, the first at [bedikahTime].
      */
     fun bedikahAt(
         date: LocalDate,
@@ -166,12 +162,11 @@ data class NotificationPrefs(
         if (number == sunsetSlot(perDay)) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
-            LocalDateTime(date, bedikahTimes.getOrElse(number - 1) { DEFAULT_BEDIKAH_TIMES[number - 1] }).toInstant(tz)
+            LocalDateTime(date, bedikahTime).toInstant(tz)
         }
 
     companion object {
-        /** Morning, midday and afternoon: enough for four a day, as the last of the day goes before sunset. */
-        val DEFAULT_BEDIKAH_TIMES: List<LocalTime> = listOf(LocalTime(9, 0), LocalTime(12, 30), LocalTime(16, 0))
+        val DEFAULT_BEDIKAH_TIME: LocalTime = LocalTime(9, 0)
 
         val DEFAULT_LEADS: Map<ReminderKind, Duration> =
             ReminderKind.entries.associateWith { it.defaultLead }
@@ -304,17 +299,11 @@ object Reminders {
             ).mapNotNull { (s, e) ->
                 val from = maxOf(s, window.start)
                 val to = minOf(e, window.end)
-                if (from < to) from to to else null
-            }.sortedBy { it.first }
+                if (from < to) from..<to else null
+            }.joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
         if (spans.isEmpty()) return RestState.AllPermitted
-        val merged = mutableListOf(spans.first())
-        spans.drop(1).forEach { (s, e) ->
-            val (ls, le) = merged.last()
-            if (s <= le) merged[merged.lastIndex] = ls to maxOf(le, e) else merged += s to e
-        }
-        val first = merged.first()
-        if (merged.size == 1 && first.first == window.start && first.second == window.end) return RestState.AllSeparated
-        return RestState.SeparatedPart(first.first, merged.last().second)
+        val all = window.start..<window.end
+        return if (spans.singleOrNull() == all) RestState.AllSeparated else RestState.SeparatedPart(spans)
     }
 
     /** A hefsek can be done on the eve of [window] and has not been: the status asks for it before candle lighting. */

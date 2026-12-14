@@ -230,14 +230,14 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
   and its switch and lead titles.
 - `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
-- `bedikahAt`: when a day's bedikah is due; the last one goes before sunset by the bedikah lead.
+- `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
 - `BedikahTick`, `TickState`, `BedikahDay`: a bedikah to check off, whether it is done or asked about, and a day
   of them.
 - `daySlots`: a day's bedikos, as many as the custom has a day.
-- `sunsetSlot`: which of them goes before sunset, the last (the afternoon one with two a day).
+- `sunsetSlot`: which of them goes before sunset: the second, the afternoon one.
 - `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
   a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
   still check off now (Today, the week sheet, a new entry).
@@ -251,6 +251,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Tint`, `keyName`, `rgb`: the calendar's tints, in the order they happen, each with its name in the key and
   its color in a palette.
 - `bandEnds`: where a tint's band is rounded in a week.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Spans.kt`
+
+- `joinTouching`: spans in order with those that meet or overlap joined, for any span type (the calendar's shades,
+  the separated stretches of a Shabbos).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ZmanimList.kt` _(selected)_
 

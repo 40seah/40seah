@@ -326,14 +326,5 @@ private fun subtract(
 private fun mergeTouching(shades: List<Shade>): List<Shade> =
     shades
         .groupBy { it.tint }
-        .flatMap { (tint, list) ->
-            list.sortedBy { it.start }.fold(mutableListOf<Shade>()) { acc, s ->
-                val last = acc.lastOrNull()
-                if (last != null && s.start <= last.end) {
-                    acc[acc.lastIndex] = last.copy(end = maxOf(last.end, s.end))
-                } else {
-                    acc += s.copy(tint = tint)
-                }
-                acc
-            }
-        }
+        .values
+        .flatMap { list -> list.joinTouching({ it.start }, { it.end }) { s, end -> s.copy(end = end) } }

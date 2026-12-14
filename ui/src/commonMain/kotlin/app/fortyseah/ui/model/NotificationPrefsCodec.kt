@@ -1,7 +1,6 @@
 package app.fortyseah.ui.model
 
 import kotlinx.datetime.LocalTime
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -23,7 +22,7 @@ object NotificationPrefsCodec {
                 put(kind.key, JsonPrimitive(p.on(kind)))
                 put(kind.leadKey, JsonPrimitive(p.lead(kind).inWholeMinutes))
             }
-            put(BEDIKAH_TIMES, JsonArray(p.bedikahTimes.map { JsonPrimitive(it.toString()) }))
+            put(BEDIKAH_TIME, JsonPrimitive(p.bedikahTime.toString()))
             put(DISCREET, JsonPrimitive(p.discreet))
             put(DISCREET_TEXT, JsonPrimitive(p.discreetText))
         }
@@ -35,26 +34,20 @@ object NotificationPrefsCodec {
 
         fun bool(key: String) = (o[key] as? JsonPrimitive)?.booleanOrNull
 
+        fun text(key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
+
         fun minutes(key: String) = (o[key] as? JsonPrimitive)?.longOrNull?.takeIf { it in 0..MAX_LEAD_MINUTES }?.minutes
 
-        val times =
-            (o[BEDIKAH_TIMES] as? JsonArray)
-                ?.mapNotNull {
-                    (it as? JsonPrimitive)?.contentOrNull?.let { t ->
-                        runCatching { LocalTime.parse(t) }.getOrNull()
-                    }
-                }?.takeIf { it.isNotEmpty() }
-                ?: d.bedikahTimes
         return NotificationPrefs(
             off = ReminderKind.entries.filter { bool(it.key) == false }.toSet(),
             leads = d.leads + ReminderKind.entries.mapNotNull { k -> minutes(k.leadKey)?.let { k to it } },
-            bedikahTimes = times,
+            bedikahTime = text(BEDIKAH_TIME)?.let { LocalTime.Formats.ISO.parseOrNull(it) } ?: d.bedikahTime,
             discreet = bool(DISCREET) ?: d.discreet,
-            discreetText = (o[DISCREET_TEXT] as? JsonPrimitive)?.contentOrNull ?: d.discreetText,
+            discreetText = text(DISCREET_TEXT) ?: d.discreetText,
         )
     }
 
-    private const val BEDIKAH_TIMES = "bedikah-times"
+    private const val BEDIKAH_TIME = "bedikah-time"
     private const val DISCREET = "discreet"
     private const val DISCREET_TEXT = "discreet-text"
     private const val MAX_LEAD_MINUTES = 24 * 60L

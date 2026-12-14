@@ -388,7 +388,7 @@
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
-    <string name="notif_bedikah_times">שעות</string>
+    <string name="notif_bedikah_time">שעה</string>
     <string name="notif_allow">אישור התראות</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה אומרת רק "תזכורת".</string>
     <string name="lead_15m">15 דקות</string>

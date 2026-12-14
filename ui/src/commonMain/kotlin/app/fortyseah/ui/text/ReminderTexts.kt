@@ -116,11 +116,14 @@ suspend fun reminderText(
                         }
 
                         is RestState.SeparatedPart -> {
-                            getString(
-                                Res.string.notify_separated_part,
-                                dayAndTime(state.from, tz, uses24HourClock),
-                                dayAndTime(state.to, tz, uses24HourClock),
-                            )
+                            state.spans
+                                .map {
+                                    getString(
+                                        Res.string.notify_separated_part,
+                                        dayAndTime(it.start, tz, uses24HourClock),
+                                        dayAndTime(it.endExclusive, tz, uses24HourClock),
+                                    )
+                                }.joinToString("\n")
                         }
                     }
                 listOfNotNull(
