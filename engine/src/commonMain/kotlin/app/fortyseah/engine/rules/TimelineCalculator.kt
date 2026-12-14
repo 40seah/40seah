@@ -563,9 +563,8 @@ internal class TimelineCalculator(
         fun put(
             at: OnahSlot,
             why: Reason,
-            paused: (OnahSlot) -> Boolean,
         ) {
-            if (at in first..last && !paused(at)) found.getOrPut(at) { mutableListOf() } += why
+            if (at in first..last) found.getOrPut(at) { mutableListOf() } += why
         }
 
         /** Adds [reason] on [slot] and, unless vestos are [paused] there, its Or Zarua onah [before], if it has one. */
@@ -577,8 +576,9 @@ internal class TimelineCalculator(
             before: OnahSlot? = slot.plusOnahs(-1),
         ) {
             if (paused(slot)) return
-            put(slot, reason, paused)
-            if (before != null && hasOrZarua(reason, carriedOver)) put(before, Reason.OrZarua(reason), paused)
+            put(slot, reason)
+            if (before == null || paused(before) || !hasOrZarua(reason, carriedOver)) return
+            put(before, Reason.OrZarua(reason))
         }
 
         // A period on a vest kavua, or the one that set it, sets only the kavua, and ends the yom hachodesh and
