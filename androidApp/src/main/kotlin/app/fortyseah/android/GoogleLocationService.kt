@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.Address
 import android.location.Geocoder
 import android.os.Build
+import androidx.annotation.RequiresApi
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceMatch
@@ -77,6 +78,7 @@ class GoogleLocationService(
         }
 
     /** Android 13 and later: [call] answers through a listener. */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private suspend fun geocode(call: (Geocoder.GeocodeListener) -> Unit): List<Address> =
         suspendCancellableCoroutine { continuation ->
             call(
