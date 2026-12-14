@@ -26,11 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.go_to_date
+import app.fortyseah.design.res.ok
 import app.fortyseah.engine.time.hebrewDate
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.cancel
-import app.fortyseah.ui.res.go_to_date
-import app.fortyseah.ui.res.ok
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.hebrewSpan

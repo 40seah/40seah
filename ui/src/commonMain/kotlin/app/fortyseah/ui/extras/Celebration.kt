@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.FloatingNote
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.celebration
@@ -55,7 +56,7 @@ fun Celebration(
 ) {
     val p = LocalPalette.current
     val still = LocalReduceMotion.current
-    val colors = remember(p) { listOf(p.sighting, p.mikvah, p.hefsek, p.permittedRing).map(::color) }
+    val colors = remember(p) { with(p.status) { listOf(sighting, mikvah, hefsek, permittedRing) }.map(::color) }
     val pieces = remember { Random(SEAH).let { random -> List(PIECES) { piece(random) } } }
     val progress = remember { Animatable(if (still) 0.5f else 0f) }
     LaunchedEffect(Unit) {

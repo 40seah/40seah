@@ -35,12 +35,37 @@ subprojects {
     }
 }
 
+// Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. The text is
+// written once, in values-he and values-yi, and each module with text gets a copy under each old code.
+subprojects {
+    pluginManager.withPlugin("org.jetbrains.compose") {
+        val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
+        if (texts.asFile.isDirectory) {
+            val withAliases = layout.buildDirectory.dir("generated/composeResourcesWithAliases")
+            val aliasLanguages =
+                tasks.register<Sync>("aliasLanguageResources") {
+                    from(texts)
+                    from(texts.dir("values-he")) { into("values-iw") }
+                    from(texts.dir("values-yi")) { into("values-ji") }
+                    into(withAliases)
+                }
+            configure<org.jetbrains.compose.ComposeExtension> {
+                extensions.configure<org.jetbrains.compose.resources.ResourcesExtension> {
+                    generateResClass = always
+                    customDirectory("commonMain", aliasLanguages.map { withAliases.get() })
+                }
+            }
+        }
+    }
+}
+
 // The check before every push (the .githooks pre-push hook runs it): style and the JVM tests. CI adds lint, the
 // license check, the app builds and the iOS tests.
 tasks.register("quick") {
     group = "verification"
     description = "Style and JVM tests: the fast check before a push."
     dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
-    dependsOn(":zmanim:jvmTest", ":engine:jvmTest", ":data:jvmTest", ":ui:jvmTest", ":tools:placelist:test")
+    dependsOn(":zmanim:jvmTest", ":engine:jvmTest", ":data:jvmTest", ":zmanim-ui:jvmTest", ":ui:jvmTest")
+    dependsOn(":tools:placelist:test")
     dependsOn(":data:verifyCommonMainFortyseahDatabaseMigration")
 }

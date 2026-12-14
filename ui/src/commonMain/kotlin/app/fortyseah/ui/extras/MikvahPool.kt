@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
@@ -102,7 +103,7 @@ fun MikvahPool(seah: Int) {
             }
         }
     }
-    val water = color(p.mikvah)
+    val water = color(p.status.mikvah)
     val edge = color(p.border)
     Column(
         Modifier.fillMaxWidth().padding(top = Space.Section),

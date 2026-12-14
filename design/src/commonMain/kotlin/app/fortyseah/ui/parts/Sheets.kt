@@ -27,7 +27,7 @@ import app.fortyseah.ui.theme.color
  * countdown).
  */
 @Composable
-internal fun SheetPage(
+fun SheetPage(
     title: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,

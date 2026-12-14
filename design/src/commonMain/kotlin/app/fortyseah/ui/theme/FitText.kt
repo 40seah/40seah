@@ -55,7 +55,7 @@ private fun Fitted(
 )
 
 /** What it means for text to fit its space. */
-internal enum class Fit {
+enum class Fit {
     ONE_LINE,
     WHOLE_WORDS,
     ;
@@ -70,7 +70,7 @@ internal enum class Fit {
 }
 
 /** Whether any line of [layout] ends partway through a word. */
-internal fun breaksInsideAWord(layout: TextLayoutResult): Boolean {
+fun breaksInsideAWord(layout: TextLayoutResult): Boolean {
     val text = layout.layoutInput.text.text
     return (1 until layout.lineCount).any { line ->
         val start = layout.getLineStart(line)
@@ -82,7 +82,7 @@ internal fun breaksInsideAWord(layout: TextLayoutResult): Boolean {
  * The theme's text sizes from [max] down, largest first: the only sizes fitted text may take, so it never lands
  * on a size of its own (ADR 0018).
  */
-internal fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
+fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
     listOf(
         displaySmall,
         headlineMedium,
@@ -103,7 +103,7 @@ internal fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
         .ifEmpty { listOf(max) }
 
 /** The first of [sizes] at which [layout] [fits][Fit.fits], or the smallest when none does. */
-internal fun firstFitting(
+fun firstFitting(
     sizes: List<TextUnit>,
     fit: Fit,
     layout: (TextUnit) -> TextLayoutResult,

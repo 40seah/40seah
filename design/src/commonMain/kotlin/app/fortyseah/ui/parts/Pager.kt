@@ -19,8 +19,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.tab_today
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.tab_today
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.Sizes

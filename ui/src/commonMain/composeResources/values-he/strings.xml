@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew. Needs a review by a native speaker before release. -->
 <resources>
-    <string name="tab_today">היום</string>
     <string name="tab_calendar">לוח שנה</string>
     <string name="tab_zmanim">זמנים</string>
     <string name="tab_settings">הגדרות</string>
@@ -62,8 +61,6 @@
     <string name="location_allow">שימוש במיקום שלי</string>
 
     <string name="entry_title">רישום חדש</string>
-    <string name="cancel">ביטול</string>
-    <string name="ok">אישור</string>
     <string name="entry_type">סוג</string>
     <string name="entry_time">שעה</string>
     <string name="entry_location">מקום</string>
@@ -111,76 +108,13 @@
     <string name="entry_note">הערה</string>
     <string name="entry_note_add">הוספה</string>
 
-    <string name="hebrew_numerals">true</string>
-    <string name="am">לפנה״צ</string>
-    <string name="pm">אחה״צ</string>
-    <string name="date_line">%1$s · %2$s</string>
-    <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %3$s ב%2$s</string>
-    <string name="date_year">%1$s %2$s</string>
-    <string name="date_time">%1$s, %2$s</string>
-    <string name="adar_one">אדר א׳</string>
-    <string-array name="hebrew_months">
-        <item>ניסן</item>
-        <item>אייר</item>
-        <item>סיון</item>
-        <item>תמוז</item>
-        <item>אב</item>
-        <item>אלול</item>
-        <item>תשרי</item>
-        <item>חשון</item>
-        <item>כסלו</item>
-        <item>טבת</item>
-        <item>שבט</item>
-        <item>אדר</item>
-        <item>אדר ב׳</item>
-    </string-array>
-    <string-array name="weekdays">
-        <item>יום שני</item>
-        <item>יום שלישי</item>
-        <item>יום רביעי</item>
-        <item>יום חמישי</item>
-        <item>יום שישי</item>
-        <item>שבת קודש</item>
-        <item>יום ראשון</item>
-    </string-array>
-    <string-array name="weekdays_short">
-        <item>יום ב׳</item>
-        <item>יום ג׳</item>
-        <item>יום ד׳</item>
-        <item>יום ה׳</item>
-        <item>יום ו׳</item>
-        <item>שבת</item>
-        <item>יום א׳</item>
-    </string-array>
-    <string-array name="months_short">
-        <item>ינואר</item>
-        <item>פברואר</item>
-        <item>מרץ</item>
-        <item>אפריל</item>
-        <item>מאי</item>
-        <item>יוני</item>
-        <item>יולי</item>
-        <item>אוגוסט</item>
-        <item>ספטמבר</item>
-        <item>אוקטובר</item>
-        <item>נובמבר</item>
-        <item>דצמבר</item>
-    </string-array>
-
     <string name="entry_choose_time">בחירה</string>
     <string name="hint_needs_time">יש לבחור שעה כדי לשמור</string>
 
-    <string name="month_year">%1$s %2$s</string>
-    <string name="months_span">%1$s – %2$s %3$s</string>
-    <string name="day_title">%1$s · %2$s</string>
     <string name="day_previous">היום הקודם</string>
     <string name="day_next">היום הבא</string>
     <string name="day_entries">רישומים</string>
     <string name="day_times">זמנים</string>
-    <string name="zman_sunrise">הנץ החמה</string>
-    <string name="zman_sunset">שקיעה</string>
-    <string name="zman_nightfall">צאת הכוכבים</string>
     <string name="times_approximate">הזמנים כאן משוערים: השמש אינה מגיעה לכל מצב.</string>
     <string name="day_counts">יום %1$s מהראייה ב־%2$s</string>
     <string name="day_intervals">הפלגות אחרונות: %1$s ימים</string>
@@ -193,20 +127,6 @@
     <string name="why_kavua_date">וסת קבוע: יום %1$s בחודש העברי, נקבע ב־%2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, העונה שלפני · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
-    <string-array name="months_full">
-        <item>ינואר</item>
-        <item>פברואר</item>
-        <item>מרץ</item>
-        <item>אפריל</item>
-        <item>מאי</item>
-        <item>יוני</item>
-        <item>יולי</item>
-        <item>אוגוסט</item>
-        <item>ספטמבר</item>
-        <item>אוקטובר</item>
-        <item>נובמבר</item>
-        <item>דצמבר</item>
-    </string-array>
     <string name="calendar_key_niddah">נידה</string>
     <string name="calendar_key_seven_days">שבעת הימים</string>
     <string name="calendar_key_onah">עונה</string>
@@ -220,35 +140,7 @@
         <item>א</item>
     </string-array>
 
-    <!-- Zmanim tab -->
-    <string name="zman_dawn">עלות השחר</string>
-    <string name="zman_midday">חצות היום</string>
-    <string name="zman_candle_lighting">הדלקת נרות</string>
-    <string name="zman_havdalah">הבדלה</string>
-    <string name="zman_none">—</string>
-    <string name="zmanim_all">כל הזמנים</string>
-    <string name="zmanim_fewer">פחות זמנים</string>
-    <string name="zmanim_other_city">עיר אחרת</string>
-    <string name="zmanim_back_here">המיקום שלי</string>
-    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s דקות אחרי השקיעה</string>
-    <string name="zmanim_rule_degrees">צאת הכוכבים: השמש %1$s° מתחת לאופק</string>
-    <string name="shabbos">שבת</string>
-    <string name="yomtov_rosh_hashana">ראש השנה</string>
-    <string name="yomtov_yom_kippur">יום כיפור</string>
-    <string name="yomtov_succos">סוכות</string>
-    <string name="yomtov_shemini_atzeres">שמיני עצרת</string>
-    <string name="yomtov_simchas_torah">שמחת תורה</string>
-    <string name="yomtov_pesach">פסח</string>
-    <string name="yomtov_shavuos">שבועות</string>
-
-    <!-- Place search -->
-    <string name="place_current">מיקום נוכחי</string>
-    <string name="place_search_hint">עיר או מיקוד</string>
-    <string name="place_search_none">לא נמצאו מקומות</string>
-    <string name="place_use_current">שימוש במיקום הנוכחי</string>
-
     <!-- Settings -->
-    <string name="back">חזרה</string>
     <string name="settings_language">שפה</string>
     <string name="language_system">שפת הטלפון</string>
     <string name="lang_en">English</string>
@@ -278,8 +170,6 @@
     <string name="rule_invalid">הערך הזה לא מתאים לשאר הכללים.</string>
     <string name="value_on">פעיל</string>
     <string name="value_off">כבוי</string>
-    <string name="increase">הגדלה</string>
-    <string name="decrease">הקטנה</string>
     <string name="twilight_minutes">דקות אחרי השקיעה</string>
     <string name="twilight_degrees">מעלות מתחת לאופק</string>
     <string name="twilight_minutes_value">%1$s דקות</string>
@@ -312,7 +202,6 @@
 
     <!-- First run -->
     <string name="setup_continue">המשך</string>
-    <string name="setup_skip">דילוג</string>
     <string name="setup_start">התחלה</string>
     <string name="setup_ready">מוכן</string>
     <string name="setup_places_title">מקומות</string>
@@ -418,15 +307,12 @@
     <string name="calendar_state_main">ראשי</string>
     <string name="calendar_state_overlay">מוצג בקטן</string>
     <string name="calendar_state_off">כבוי</string>
-    <string name="span_two">%1$s – %2$s</string>
     <string name="settings_calendar">לוח שנה</string>
     <string name="calendar_civil">חודשים לועזיים</string>
     <string name="calendar_hebrew">חודשים עבריים</string>
     <string name="calendar_other_dates">להציג גם את התאריך בלוח השני</string>
     <string name="calendar_options">אפשרויות לוח השנה</string>
     <string name="calendar_dates_shown">תאריכים מוצגים</string>
-    <string name="go_to_date">מעבר לתאריך</string>
-    <string name="zmanim_options">אפשרויות זמנים</string>
     <string-array name="parshiyos">
         <item>בראשית</item>
         <item>נח</item>

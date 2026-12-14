@@ -21,6 +21,22 @@ sealed interface TwilightRule {
     }
 }
 
+/** The stored form of a twilight: "minutes:72" or "degrees:8.5". */
+fun encodeTwilight(rule: TwilightRule): String =
+    when (rule) {
+        is TwilightRule.DegreesBelowHorizon -> "degrees:${rule.degrees}"
+        is TwilightRule.MinutesAfterSunset -> "minutes:${rule.minutes}"
+    }
+
+fun decodeTwilight(value: String): TwilightRule {
+    val (kind, amount) = value.split(':', limit = 2).also { require(it.size == 2) { "Bad twilight: $value" } }
+    return when (kind) {
+        "degrees" -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
+        "minutes" -> TwilightRule.MinutesAfterSunset(amount.toInt())
+        else -> throw IllegalArgumentException("Bad twilight: $value")
+    }
+}
+
 /**
  * Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
  * Purity, pp. 25, 63), at sea level as printed calendars give them.

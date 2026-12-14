@@ -29,9 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.back
-import app.fortyseah.ui.res.cancel
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.back
+import app.fortyseah.design.res.cancel
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes

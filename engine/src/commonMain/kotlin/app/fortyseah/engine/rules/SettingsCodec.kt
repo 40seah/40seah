@@ -2,6 +2,8 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.decodeTwilight
+import app.fortyseah.engine.time.encodeTwilight
 
 /** How a rule's card edits its value. */
 sealed interface RuleKind {
@@ -111,22 +113,6 @@ object SettingsCodec {
 
     /** The stored form of an enum value: its name in lower case with dashes, such as "sunset-or-candle-lighting". */
     fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
-
-    /** "minutes:72" or "degrees:8.5". */
-    fun encodeTwilight(rule: TwilightRule): String =
-        when (rule) {
-            is TwilightRule.DegreesBelowHorizon -> "degrees:${rule.degrees}"
-            is TwilightRule.MinutesAfterSunset -> "minutes:${rule.minutes}"
-        }
-
-    fun decodeTwilight(value: String): TwilightRule {
-        val (kind, amount) = value.split(':', limit = 2).also { require(it.size == 2) { "Bad twilight: $value" } }
-        return when (kind) {
-            "degrees" -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
-            "minutes" -> TwilightRule.MinutesAfterSunset(amount.toInt())
-            else -> throw IllegalArgumentException("Bad twilight: $value")
-        }
-    }
 
     private val time = Section("time", RuleGroup.TIMES, { it.time }, { s, v: TimeRules -> s.copy(time = v) })
     private val sep =

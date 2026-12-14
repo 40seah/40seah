@@ -20,12 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.design.res.cancel
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.AnswerDraft
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.ArrowButton
 import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.Chip
@@ -49,7 +51,6 @@ import app.fortyseah.ui.res.answer_not_yet
 import app.fortyseah.ui.res.answer_note
 import app.fortyseah.ui.res.answer_note_hint
 import app.fortyseah.ui.res.answer_ok_continue
-import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.save
 import app.fortyseah.ui.res.shailah_next
 import app.fortyseah.ui.res.shailah_previous
@@ -71,6 +72,7 @@ import app.fortyseah.ui.theme.swipeToMove
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** What the shailah card can do; the model behind it makes every change. */
 interface AnswerActions {
@@ -214,10 +216,10 @@ fun ShailahPill(
         selected = selected,
         filled = selected == true,
         icon = icon,
-        tint = color(p.shailah),
-        onTint = color(p.onShailah),
-        ink = color(p.shailah),
-        outline = color(p.shailah),
+        tint = color(p.status.shailah),
+        onTint = color(p.status.onShailah),
+        ink = color(p.status.shailah),
+        outline = color(p.status.shailah),
     )
 }
 
@@ -280,11 +282,11 @@ fun ShailahListScreen(
                     preview(shailah.id, ShailahOutcome.NIDDAH)
                 }.forEach { Note(it, Modifier) }
                 Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.End) {
-                    QuietButton(stringResource(Res.string.cancel), { confirming = null })
+                    QuietButton(stringResource(DesignRes.string.cancel), { confirming = null })
                     QuietButton(stringResource(Res.string.answer_confirm), {
                         confirming = null
                         onAnswer(shailah.id, ShailahOutcome.NIDDAH)
-                    }, tint = color(p.sighting))
+                    }, tint = color(p.status.sighting))
                 }
             }
         }
@@ -304,8 +306,8 @@ private fun ShailahRow(
 ) {
     val p = LocalPalette.current
     SwipeRow(
-        SwipeAction(answerName(ShailahOutcome.CONTINUE), p.mikvah, p.onMikvah, onOk),
-        SwipeAction(answerName(ShailahOutcome.NIDDAH), p.sighting, p.onSighting, onNiddah),
+        SwipeAction(answerName(ShailahOutcome.CONTINUE), p.status.mikvah, p.status.onMikvah, onOk),
+        SwipeAction(answerName(ShailahOutcome.NIDDAH), p.status.sighting, p.status.onSighting, onNiddah),
     ) { modifier ->
         ListRow(
             shortDateText(shailah.at, shailah.place.timeZone),

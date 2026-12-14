@@ -10,6 +10,12 @@ internal object SourceScan {
             check(File(it, "settings.gradle.kts").isFile) { "run from a module: $it" }
         }
 
+    /** The modules that hold screens, shared pieces and on-screen text, lowest first. */
+    val screenModules: List<File> = listOf("design", "zmanim-ui", "ui").map { File(root, it) }
+
+    /** Each of those modules' package folder; a file's path under it (`parts/Lists.kt`) is the same in every one. */
+    val screenFolders: List<File> = screenModules.map { File(it, "src/commonMain/kotlin/app/fortyseah/ui") }
+
     /** String literals (raw ones first), then comments; one pass, so a "//" inside a string is no comment. */
     private val stringOrComment =
         Regex(""""{3}[\s\S]*?"{3}|"(\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/""")

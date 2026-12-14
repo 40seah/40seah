@@ -14,7 +14,7 @@ class HelpersDocTest {
 
     /** The folders whose every file is shared, so every one of them is listed in full. */
     private val sharedFolders =
-        listOf("parts", "theme", "text").map { "ui/src/commonMain/kotlin/app/fortyseah/ui/$it" }
+        SourceScan.screenFolders.flatMap { module -> listOf("parts", "theme", "text").map { File(module, it) } }
 
     private class Heading(
         val path: String,
@@ -124,7 +124,7 @@ class HelpersDocTest {
         val unlisted =
             sharedFolders
                 .flatMap { folder ->
-                    File(root, folder).walkTopDown().filter { it.extension == "kt" }.map {
+                    folder.walkTopDown().filter { it.extension == "kt" }.map {
                         it.relativeTo(root).invariantSeparatorsPath
                     }
                 }.filterNot { it in full }

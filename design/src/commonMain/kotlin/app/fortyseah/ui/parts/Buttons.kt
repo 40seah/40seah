@@ -28,10 +28,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.decrease
-import app.fortyseah.ui.res.increase
-import app.fortyseah.ui.res.setup_skip
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.decrease
+import app.fortyseah.design.res.increase
+import app.fortyseah.design.res.setup_skip
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView

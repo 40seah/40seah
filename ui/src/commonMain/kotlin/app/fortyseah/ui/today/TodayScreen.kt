@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.design.res.date_line
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.extras.Celebration
@@ -39,6 +40,7 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
+import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.QuietButton
@@ -47,7 +49,6 @@ import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
-import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.shailos_open
@@ -70,6 +71,7 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /** [state] is null with no place to work out times for yet; the button still records a sighting. */
 @Composable
@@ -119,7 +121,11 @@ fun TodayScreen(
             ) {
                 Text(
                     state?.let {
-                        stringResource(Res.string.date_line, weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
+                        stringResource(
+                            DesignRes.string.date_line,
+                            weekdayText(it.weekday),
+                            hebrewDateText(it.hebrewDate),
+                        )
                     } ?: "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = color(p.textMuted),

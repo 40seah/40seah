@@ -50,11 +50,11 @@ jobs:
         run: |
           active=true; ios=false; oracle=sample
           # Merges: anything that reaches the iPhone build (JVM-only tests never do).
-          ios_paths='^(engine|data|ui|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
+          ios_paths='^(zmanim|engine|data|design|zmanim-ui|ui|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
           # Pull requests: iOS-specific code only, the iPhone app and the iOS source sets.
           ios_pr_paths='^iosApp/|/src/ios[A-Za-z]*/'
           # Paths whose change can move a zman or a Hebrew date: run the full KosherJava comparison.
-          zmanim_paths='^engine/src/(commonMain|jvmTest)/kotlin/app/fortyseah/engine/time/|^gradle/libs\.versions\.toml$'
+          zmanim_paths='^zmanim/src/(commonMain|jvmTest)/kotlin/app/fortyseah/engine/time/|^gradle/libs\.versions\.toml$'
           case "$EVENT" in
             schedule)
               # Nightly: only if develop changed in the last day. Merges already ran the macOS job.
@@ -138,10 +138,11 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Show Xcode version
         run: xcodebuild -version
-      # Engine and data are where iOS can differ (time zones, the SQLite driver); the app build below compiles ui.
+      # Zmanim, engine and data are where iOS can differ (time zones, the SQLite driver); the app build below
+      # compiles the screens.
       - name: Shared tests on the iPhone simulator
         run: >-
-          ./gradlew :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
+          ./gradlew :zmanim:iosSimulatorArm64Test :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
           --init-script gradle/ci.init.gradle.kts
       - name: List the slowest tests
         if: always()

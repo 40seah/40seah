@@ -1,7 +1,7 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.decodeTwilight
 import kotlin.math.roundToInt
 
 /** A twilight value split for its editor. */
@@ -28,7 +28,7 @@ data class TwilightValue(
         const val DEFAULT_DEGREES = 8.5
 
         fun parse(value: String): TwilightValue =
-            when (val rule = SettingsCodec.decodeTwilight(value)) {
+            when (val rule = decodeTwilight(value)) {
                 is TwilightRule.DegreesBelowHorizon -> TwilightValue(true, rule.degrees)
                 is TwilightRule.MinutesAfterSunset -> TwilightValue(false, rule.minutes.toDouble())
             }

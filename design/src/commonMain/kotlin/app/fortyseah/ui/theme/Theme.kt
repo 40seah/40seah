@@ -38,8 +38,8 @@ fun FortySeahTheme(
     val p = if (dark) Palette.DARK else Palette.LIGHT
     val scheme =
         (if (dark) darkColorScheme() else lightColorScheme()).copy(
-            primary = color(p.mikvah),
-            onPrimary = color(p.onMikvah),
+            primary = color(p.accent),
+            onPrimary = color(p.onAccent),
             background = color(p.background),
             onBackground = color(p.text),
             surface = color(p.background),

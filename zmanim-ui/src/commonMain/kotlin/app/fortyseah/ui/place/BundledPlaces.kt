@@ -3,7 +3,7 @@ package app.fortyseah.ui.place
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.OfflineLocationService
 import app.fortyseah.engine.place.PlaceFile
-import app.fortyseah.ui.res.Res
+import app.fortyseah.zmanim.ui.res.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

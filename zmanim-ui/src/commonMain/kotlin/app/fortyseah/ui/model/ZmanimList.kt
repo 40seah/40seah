@@ -1,16 +1,20 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.DayZmanim
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.zman_candle_lighting
-import app.fortyseah.ui.res.zman_dawn
-import app.fortyseah.ui.res.zman_havdalah
-import app.fortyseah.ui.res.zman_midday
-import app.fortyseah.ui.res.zman_nightfall
-import app.fortyseah.ui.res.zman_sunrise
-import app.fortyseah.ui.res.zman_sunset
+import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.zmanim.ui.res.Res
+import app.fortyseah.zmanim.ui.res.zman_candle_lighting
+import app.fortyseah.zmanim.ui.res.zman_dawn
+import app.fortyseah.zmanim.ui.res.zman_havdalah
+import app.fortyseah.zmanim.ui.res.zman_midday
+import app.fortyseah.zmanim.ui.res.zman_nightfall
+import app.fortyseah.zmanim.ui.res.zman_sunrise
+import app.fortyseah.zmanim.ui.res.zman_sunset
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
@@ -31,6 +35,16 @@ enum class Zman(
 data class ZmanRow(
     val zman: Zman,
     val at: Instant?,
+)
+
+/** A day of the Zmanim tab: its dates, its rows, and the place and nightfall they are worked out for. */
+data class ZmanimDay(
+    val date: LocalDate,
+    val hebrewDate: HebrewLocalDate,
+    val calendarDay: CalendarDay,
+    val rows: List<ZmanRow>,
+    val place: Place,
+    val nightfall: TwilightRule,
 )
 
 /**

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew. Needs a review by a native speaker before release. -->
+<resources>
+    <!-- Buttons, dialogs and pagers -->
+    <string name="cancel">ביטול</string>
+    <string name="ok">אישור</string>
+    <string name="back">חזרה</string>
+    <string name="increase">הגדלה</string>
+    <string name="decrease">הקטנה</string>
+    <string name="setup_skip">דילוג</string>
+    <string name="tab_today">היום</string>
+    <string name="go_to_date">מעבר לתאריך</string>
+
+    <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
+    <string name="hebrew_numerals">true</string>
+    <string name="am">לפנה״צ</string>
+    <string name="pm">אחה״צ</string>
+    <string name="date_line">%1$s · %2$s</string>
+    <string name="hebrew_date">%1$s %2$s</string>
+    <string name="date_short">%1$s, %3$s ב%2$s</string>
+    <string name="date_year">%1$s %2$s</string>
+    <string name="date_time">%1$s, %2$s</string>
+    <string name="adar_one">אדר א׳</string>
+    <string-array name="hebrew_months">
+        <item>ניסן</item>
+        <item>אייר</item>
+        <item>סיון</item>
+        <item>תמוז</item>
+        <item>אב</item>
+        <item>אלול</item>
+        <item>תשרי</item>
+        <item>חשון</item>
+        <item>כסלו</item>
+        <item>טבת</item>
+        <item>שבט</item>
+        <item>אדר</item>
+        <item>אדר ב׳</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>יום שני</item>
+        <item>יום שלישי</item>
+        <item>יום רביעי</item>
+        <item>יום חמישי</item>
+        <item>יום שישי</item>
+        <item>שבת קודש</item>
+        <item>יום ראשון</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>יום ב׳</item>
+        <item>יום ג׳</item>
+        <item>יום ד׳</item>
+        <item>יום ה׳</item>
+        <item>יום ו׳</item>
+        <item>שבת</item>
+        <item>יום א׳</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>ינואר</item>
+        <item>פברואר</item>
+        <item>מרץ</item>
+        <item>אפריל</item>
+        <item>מאי</item>
+        <item>יוני</item>
+        <item>יולי</item>
+        <item>אוגוסט</item>
+        <item>ספטמבר</item>
+        <item>אוקטובר</item>
+        <item>נובמבר</item>
+        <item>דצמבר</item>
+    </string-array>
+    <string-array name="months_full">
+        <item>ינואר</item>
+        <item>פברואר</item>
+        <item>מרץ</item>
+        <item>אפריל</item>
+        <item>מאי</item>
+        <item>יוני</item>
+        <item>יולי</item>
+        <item>אוגוסט</item>
+        <item>ספטמבר</item>
+        <item>אוקטובר</item>
+        <item>נובמבר</item>
+        <item>דצמבר</item>
+    </string-array>
+    <string name="month_year">%1$s %2$s</string>
+    <string name="months_span">%1$s – %2$s %3$s</string>
+    <string name="span_two">%1$s – %2$s</string>
+    <string name="day_title">%1$s · %2$s</string>
+</resources>

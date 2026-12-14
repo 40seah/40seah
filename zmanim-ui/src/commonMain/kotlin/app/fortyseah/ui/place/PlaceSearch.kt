@@ -16,11 +16,11 @@ import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.place_current
-import app.fortyseah.ui.res.place_search_hint
-import app.fortyseah.ui.res.place_search_none
-import app.fortyseah.ui.res.place_use_current
+import app.fortyseah.zmanim.ui.res.Res
+import app.fortyseah.zmanim.ui.res.place_current
+import app.fortyseah.zmanim.ui.res.place_search_hint
+import app.fortyseah.zmanim.ui.res.place_search_none
+import app.fortyseah.zmanim.ui.res.place_use_current
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 

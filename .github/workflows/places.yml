@@ -2,13 +2,13 @@ name: City list
 
 # Builds the city list that ships in the app (ADR 0033) from GeoNames. A pull request that changes the format or
 # the build code gets a trial build; running the workflow by hand builds a new list as the "places" artifact, which
-# is committed as ui/src/commonMain/composeResources/files/places.bin (see tools/placelist/README.md).
+# is committed as zmanim-ui/src/commonMain/composeResources/files/places.bin (see tools/placelist/README.md).
 on:
   pull_request:
     paths:
       - tools/placelist/**
       - "!tools/placelist/**/*.md"
-      - engine/src/commonMain/kotlin/app/fortyseah/engine/place/**
+      - zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/**
       - .github/workflows/places.yml
   workflow_dispatch:
 

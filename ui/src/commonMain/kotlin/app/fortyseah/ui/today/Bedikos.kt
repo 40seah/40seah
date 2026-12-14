@@ -10,6 +10,7 @@ import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Section
@@ -46,8 +47,8 @@ fun BedikahChip(
         text = tickValue(tick)?.let { stringResource(Res.string.saved_line, name, it) } ?: name,
         onClick = onClick,
         filled = tick.state == TickState.DONE,
-        tint = color(p.shailah),
-        onTint = color(p.onShailah),
+        tint = color(p.status.shailah),
+        onTint = color(p.status.onShailah),
         icon =
             when (tick.state) {
                 TickState.OPEN -> LineIcon.OPEN

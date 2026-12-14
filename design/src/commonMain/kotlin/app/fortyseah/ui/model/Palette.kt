@@ -1,0 +1,68 @@
+package app.fortyseah.ui.model
+
+/** The colors every screen is built from, light and dark. An app's own colors go beside them, as 40seah's do. */
+data class Palette(
+    val background: Int,
+    val surface: Int,
+    val surfaceMuted: Int,
+    val border: Int,
+    val text: Int,
+    /** Secondary text. Dark enough to read on the page and on every calendar tint. */
+    val textMuted: Int,
+    /** Text of a control that cannot be used now. A color of its own, never [textMuted] made see-through. */
+    val textDisabled: Int,
+    /** The theme's main color, which Material's own controls take, and the text on it. */
+    val accent: Int,
+    val onAccent: Int,
+    /** The Undo bar. */
+    val snackbar: Int,
+    val onSnackbar: Int,
+    val snackbarAction: Int,
+    /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
+    val tintedShadows: Boolean,
+    /** How much lighter a calendar tint is at its top. None on the dark page, where it would dim the muted dates. */
+    val sheen: Float,
+) {
+    /** The color of the shadow under [fill]. */
+    fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
+
+    companion object {
+        val LIGHT =
+            Palette(
+                background = 0xF7F5F2,
+                surface = 0xFFFFFF,
+                surfaceMuted = 0xECE9E4,
+                border = 0xE2DED8,
+                text = 0x1F1D24,
+                textMuted = 0x55525C,
+                textDisabled = 0x85818B,
+                accent = 0x2F6FB3,
+                onAccent = 0xFFFFFF,
+                snackbar = 0x1F1D24,
+                onSnackbar = 0xFFFFFF,
+                snackbarAction = 0x9FD6D6,
+                tintedShadows = true,
+                sheen = 0.16f,
+            )
+
+        val DARK =
+            Palette(
+                background = 0x141317,
+                surface = 0x1E1C22,
+                surfaceMuted = 0x2A2830,
+                border = 0x34313A,
+                text = 0xECE9F0,
+                textMuted = 0xA7A3AE,
+                textDisabled = 0x77737F,
+                accent = 0x2B629E,
+                onAccent = 0xFFFFFF,
+                snackbar = 0xECE9F0,
+                onSnackbar = 0x1F1D24,
+                snackbarAction = 0x1F6F6F,
+                tintedShadows = false,
+                sheen = 0f,
+            )
+    }
+}
+
+private const val BLACK = 0x000000

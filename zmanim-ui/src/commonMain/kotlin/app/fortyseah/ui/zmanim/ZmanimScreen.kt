@@ -13,15 +13,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.fortyseah.design.res.date_line
+import app.fortyseah.design.res.date_year
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.YomTov
 import app.fortyseah.engine.time.plusDays
-import app.fortyseah.ui.ZmanimDay
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.ZmanRow
+import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.nextZman
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.GoToDate
@@ -36,37 +38,36 @@ import app.fortyseah.ui.parts.pageSides
 import app.fortyseah.ui.parts.rememberHomePager
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.placeName
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.date_line
-import app.fortyseah.ui.res.date_year
-import app.fortyseah.ui.res.shabbos
-import app.fortyseah.ui.res.yomtov_pesach
-import app.fortyseah.ui.res.yomtov_rosh_hashana
-import app.fortyseah.ui.res.yomtov_shavuos
-import app.fortyseah.ui.res.yomtov_shemini_atzeres
-import app.fortyseah.ui.res.yomtov_simchas_torah
-import app.fortyseah.ui.res.yomtov_succos
-import app.fortyseah.ui.res.yomtov_yom_kippur
-import app.fortyseah.ui.res.zman_none
-import app.fortyseah.ui.res.zmanim_all
-import app.fortyseah.ui.res.zmanim_back_here
-import app.fortyseah.ui.res.zmanim_fewer
-import app.fortyseah.ui.res.zmanim_options
-import app.fortyseah.ui.res.zmanim_other_city
-import app.fortyseah.ui.res.zmanim_rule_degrees
-import app.fortyseah.ui.res.zmanim_rule_minutes
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.zmanim.ui.res.Res
+import app.fortyseah.zmanim.ui.res.shabbos
+import app.fortyseah.zmanim.ui.res.yomtov_pesach
+import app.fortyseah.zmanim.ui.res.yomtov_rosh_hashana
+import app.fortyseah.zmanim.ui.res.yomtov_shavuos
+import app.fortyseah.zmanim.ui.res.yomtov_shemini_atzeres
+import app.fortyseah.zmanim.ui.res.yomtov_simchas_torah
+import app.fortyseah.zmanim.ui.res.yomtov_succos
+import app.fortyseah.zmanim.ui.res.yomtov_yom_kippur
+import app.fortyseah.zmanim.ui.res.zman_none
+import app.fortyseah.zmanim.ui.res.zmanim_all
+import app.fortyseah.zmanim.ui.res.zmanim_back_here
+import app.fortyseah.zmanim.ui.res.zmanim_fewer
+import app.fortyseah.zmanim.ui.res.zmanim_options
+import app.fortyseah.zmanim.ui.res.zmanim_other_city
+import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
+import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The Zmanim tab: a day's key times at [place], a page a day, opening on [shownDay] or today ([onDayShown] hears the
@@ -130,9 +131,9 @@ fun ZmanimScreen(
                     ) {
                         title
                     } else {
-                        stringResource(Res.string.date_year, title, date.year.toString())
+                        stringResource(DesignRes.string.date_year, title, date.year.toString())
                     },
-                    restDayName(zmanim.calendarDay)?.let { stringResource(Res.string.date_line, hebrewDate, it) }
+                    restDayName(zmanim.calendarDay)?.let { stringResource(DesignRes.string.date_line, hebrewDate, it) }
                         ?: hebrewDate,
                     pager.toToday(offset),
                 )

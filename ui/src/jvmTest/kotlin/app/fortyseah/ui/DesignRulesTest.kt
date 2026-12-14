@@ -10,8 +10,6 @@ import kotlin.test.assertTrue
  * pieces (ADR 0023). Nor do they build a tap, control, sheet, bar or motion of their own (ADR 0036).
  */
 class DesignRulesTest {
-    private val root = File("src/commonMain/kotlin/app/fortyseah/ui")
-
     /** The files that define the values: the tokens, the theme's text sizes and the icons' grid. */
     private val definitions = setOf("theme/Tokens.kt", "theme/Theme.kt", "theme/LineIcon.kt")
 
@@ -52,17 +50,19 @@ class DesignRulesTest {
     private fun hits(
         rule: Regex,
         skip: (String) -> Boolean,
-    ): List<String> {
-        assertTrue(root.isDirectory, "run from the ui module: ${root.absolutePath}")
-        return SourceScan
-            .kotlinFiles(root)
-            .map { it.relativeTo(root).invariantSeparatorsPath to it }
-            .filterNot { (path, _) -> skip(path) }
-            .mapNotNull { (path, file) ->
-                val count = SourceScan.code(file.readText(), strings = true).lines().count { rule.containsMatchIn(it) }
-                "$path: $count lines".takeIf { count > 0 }
-            }.toList()
-    }
+    ): List<String> =
+        SourceScan.screenFolders.flatMap { root ->
+            assertTrue(root.isDirectory, "a module with screens is gone: ${root.absolutePath}")
+            SourceScan
+                .kotlinFiles(root)
+                .map { it.relativeTo(root).invariantSeparatorsPath to it }
+                .filterNot { (path, _) -> skip(path) }
+                .mapNotNull { (path, file) ->
+                    val count =
+                        SourceScan.code(file.readText(), strings = true).lines().count { rule.containsMatchIn(it) }
+                    "$path: $count lines".takeIf { count > 0 }
+                }
+        }
 
     private fun shared(path: String) = path.startsWith("parts/") || path.startsWith("theme/")
 
@@ -92,6 +92,9 @@ class DesignRulesTest {
     @Test
     fun theExemptionsAreFew() {
         assertEquals(3, drawings.size)
-        assertTrue(drawings.all { File(root, it).isFile }, "a listed file is gone: take it off the list")
+        assertTrue(
+            drawings.all { path -> SourceScan.screenFolders.any { File(it, path).isFile } },
+            "a listed file is gone: take it off the list",
+        )
     }
 }
