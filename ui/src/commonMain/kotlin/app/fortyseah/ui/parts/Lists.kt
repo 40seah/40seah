@@ -1,7 +1,6 @@
 package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,9 +90,7 @@ fun RowsCard(content: @Composable () -> Unit) {
         content,
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(color(p.surface))
-            .border(Sizes.Line, line, shape)
+            .raised(shape)
             .drawBehind {
                 val inset = Space.Large.toPx()
                 lines.forEach { y ->

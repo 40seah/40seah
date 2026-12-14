@@ -1,28 +1,47 @@
 package app.fortyseah.ui.parts
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.sp
+import androidx.graphics.shapes.Morph
+import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.ui.model.Action
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
@@ -35,6 +54,7 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
+import app.fortyseah.ui.theme.motion
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -54,14 +74,34 @@ fun RoundButton(
     val description = stringResource(Res.string.record_action, label)
     val fill = color(p.fill(action.type))
     val rtl = layoutIsRtl()
+    val dark = p == Palette.DARK
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         if (ring != null) StatusRing(ring, rtl, Modifier.fillMaxSize())
         val inner = if (ring != null) diameter * INNER_SHARE else diameter
+        val shape = morphingShape(outline(action))
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val squeeze by animateFloatAsState(
+            if (pressed) PRESSED_SCALE else 1f,
+            motion(MaterialTheme.motionScheme.fastSpatialSpec()),
+        )
         Box(
             Modifier
                 .size(inner)
-                .shadow(elevation = 14.dp, shape = CircleShape, ambientColor = SHADOW, spotColor = SHADOW)
-                .clip(CircleShape)
+                // A shadow in the button's own color (black on the dark page, where color would glow), falling short
+                // of its edge so the button seems to rest on the page; it stays put while the button gives.
+                .dropShadow(
+                    shape,
+                    Shadow(
+                        radius = inner * 0.12f,
+                        color = if (dark) Color.Black else fill,
+                        offset = DpOffset.Zero.copy(y = inner * 0.08f),
+                        alpha = 0.45f,
+                    ),
+                ).graphicsLayer {
+                    scaleX = squeeze
+                    scaleY = squeeze
+                }.clip(shape)
                 .drawBehind {
                     drawCircle(fill)
                     // Soft depth: a gentle highlight top left and a little shade bottom right; not flat, not glassy.
@@ -81,7 +121,7 @@ fun RoundButton(
                             radius = size.width * 0.58f,
                         ),
                     )
-                }.press(onClick, description = description),
+                }.press(onClick, description = description, interactionSource = interaction),
             contentAlignment = Alignment.Center,
         ) {
             val small = diameter <= Sizes.SmallRoundButton
@@ -132,4 +172,44 @@ fun StatusRing(
 private const val INNER_SHARE = 220f / 280f
 private const val SMALL_LABEL_MAX_SCALE = 1.15f
 
-private val SHADOW = Color(0x331F1D24)
+/** How far the button gives under a finger before it springs back. */
+private const val PRESSED_SCALE = 0.94f
+
+/** The outline says what comes next as well as the color does: nine soft lobes, four, or twelve. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private fun outline(action: Action): RoundedPolygon =
+    when (action) {
+        Action.SIGHTING -> MaterialShapes.Cookie9Sided
+        Action.HEFSEK -> MaterialShapes.Cookie4Sided
+        Action.MIKVAH -> MaterialShapes.Cookie12Sided
+    }
+
+/**
+ * [target] as a shape that morphs on a spring from the outline before it, or jumps when motion is reduced. Material
+ * offers a shape for one outline but not for a morph between two, so this one is ours.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun morphingShape(target: RoundedPolygon): Shape {
+    var from by remember { mutableStateOf(target) }
+    var to by remember { mutableStateOf(target) }
+    val progress = remember { Animatable(1f) }
+    val spec = motion(MaterialTheme.motionScheme.slowSpatialSpec<Float>())
+    LaunchedEffect(target) {
+        if (target != to) {
+            from = to
+            to = target
+            progress.snapTo(0f)
+            progress.animateTo(1f, spec)
+        }
+    }
+    val morph = remember(from, to) { Morph(from, to) }
+    val shown = progress.value
+    return remember(morph, shown) {
+        // The morph's path spans a unit square; the shape stretches it over the button.
+        GenericShape { size, _ ->
+            addPath(morph.toPath(shown))
+            transform(Matrix().apply { scale(size.width, size.height) })
+        }
+    }
+}

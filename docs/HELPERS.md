@@ -47,7 +47,7 @@ A value or piece that is missing is added here, once.
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
-  - `Raised`: how high a card floating over the page casts its shadow.
+  - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     calendar's strip, handle, stacked sheets, day squares and key.
 
@@ -121,14 +121,22 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 
 - `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
-  chip or row (a day square, a calendar icon, the round button), with an optional name said aloud. Never call
-  `clickable` in a screen.
+  chip or row (a day square, a calendar icon, the round button), with an optional name said aloud. A piece can
+  follow the press through its interaction source, as the round button does to squeeze. Never call `clickable` in a
+  screen.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
-- `RoundButton`: the round main button on Today, its fill the next action, with an optional ring.
+- `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
+  twelve lobes that morphs on a spring), with an optional ring.
 - `StatusRing`: the ring around it, in segments for the status.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Surfaces.kt`
+
+- `Modifier.raised`: soft depth for anything that sits on the page, such as a card of rows, the month's sheet or a
+  floating note: the app's one shadow under a white shape with a hairline. Never build a card of your own.
+- `softShadow`: that shadow on its own, cast up or down, such as the tab bar's.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Swipe.kt`
 
