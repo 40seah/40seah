@@ -27,6 +27,13 @@ android {
     }
 
     buildTypes {
+        // A CI debug build shows its run and commit after the version, such as 0.1.0+57.3c749bb, so a tester can
+        // tell builds apart. Release names stay plain, so a store or F-Droid build of one commit matches CI's.
+        debug {
+            val run = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull
+            val sha = providers.environmentVariable("GITHUB_SHA").orNull
+            if (run != null && sha != null) versionNameSuffix = "+$run.${sha.take(7)}"
+        }
         release {
             // R8 shrinks and obfuscates the release build. No signing config: release keys stay off this repo.
             isMinifyEnabled = true
