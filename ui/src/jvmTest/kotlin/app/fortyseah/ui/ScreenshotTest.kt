@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.unit.Dp
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -141,17 +142,36 @@ class ScreenshotTest : ScreenshotTests() {
             val bitmap = Bitmap.makeFromImage(image)
             val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock
             val last = 360.0 - first
-
-            fun at(deg: Double): Int {
-                val signed = if (rtl) -deg else deg
-                val a = (signed - 90) * PI / 180
-                val r = RING_RADIUS.value * SCALE
-                val c = size / 2.0 * SCALE
-                return bitmap.getColor((c + r * cos(a)).toInt(), (c + r * sin(a)).toInt())
-            }
+            val at = { deg: Double -> bitmap.around(RING_RADIUS, if (rtl) -deg else deg) }
             assertClose(p.sevenDaysRing, at(first), "first segment, rtl=$rtl")
             assertClose(p.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
         }
+    }
+
+    /** Every action's outline stays inside the ring: just past the face's circle, nothing opaque is drawn. */
+    @Test
+    fun everyOutlineFitsInsideTheRing() {
+        val size = Sizes.RoundButton.value.toInt()
+        for (action in Action.entries) {
+            val image =
+                themed("round-button-${action.name.lowercase()}", width = size, height = size) {
+                    RoundButton(action, action.name, Ring.Segments(Tone.NIDDAH, 5, 0), {})
+                }
+            val bitmap = Bitmap.makeFromImage(image)
+            val solid = (0 until 360 step 5).filter { bitmap.around(PAST_FACE, it.toDouble()) ushr 24 > SEE_THROUGH }
+            assertTrue(solid.isEmpty(), "$action draws past its face at $solid degrees")
+        }
+    }
+
+    /** The pixel [radius] from the button's center, [deg] degrees clockwise from twelve o'clock. */
+    private fun Bitmap.around(
+        radius: Dp,
+        deg: Double,
+    ): Int {
+        val a = (deg - 90) * PI / 180
+        val r = radius.value * SCALE
+        val c = Sizes.RoundButton.value / 2.0 * SCALE
+        return getColor((c + r * cos(a)).toInt(), (c + r * sin(a)).toInt())
     }
 
     private fun assertClose(
@@ -167,6 +187,12 @@ class ScreenshotTest : ScreenshotTests() {
     private companion object {
         /** From the button's center to the middle of its ring. */
         val RING_RADIUS = Sizes.RoundButton / 2 - Sizes.RingInset - Sizes.RingWidth / 2
+
+        /** Just past the face's circle (0.39 of the button, 220 of 280), well short of the ring. */
+        val PAST_FACE = Sizes.RoundButton * 0.4f
+
+        /** Above this alpha a pixel is the face itself, not its soft shadow. */
+        const val SEE_THROUGH = 200
 
         const val TOLERANCE = 12
     }

@@ -135,8 +135,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Surfaces.kt`
 
 - `Modifier.raised`: soft depth for anything that sits on the page, such as a card of rows, the month's sheet or a
-  floating note: the app's one shadow under a white shape with a hairline. Never build a card of your own.
-- `softShadow`: that shadow on its own, cast up or down, such as the tab bar's.
+  floating note: the app's soft shadow under a surface-colored shape with a hairline. Never build a card of your
+  own.
+- `Modifier.softShadow`: that shadow on its own, under a shape or cast upward, as the tab bar's is. Screens never
+  cast a shadow of their own (`DesignRulesTest`).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Swipe.kt`
 
@@ -331,6 +333,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Palette`: the colors, light and dark.
   - `fill` and `onFill`: an entry type's color and the text on it.
   - `tone`: a status's ring, track, word and glow colors.
+  - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 

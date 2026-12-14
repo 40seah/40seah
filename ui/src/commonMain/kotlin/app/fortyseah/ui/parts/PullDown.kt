@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -69,14 +70,14 @@ fun PullDown(
             )
         }
     val uncovered by remember(state) { derivedStateOf { state.offset > 0f } }
-    val settling = motion(AnchoredDraggableDefaults.SnapAnimationSpec)
+    val settling = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
     if (hint) {
         LaunchedEffect(Unit) {
             if (!still) {
                 delay(HINT_MILLIS)
-                state.animateTo(true)
+                state.animateTo(true, settling)
                 delay(HINT_MILLIS * 2)
-                state.animateTo(false)
+                state.animateTo(false, settling)
             }
             onHinted()
         }

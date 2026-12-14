@@ -35,13 +35,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.ui.model.Action
-import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
@@ -72,72 +72,97 @@ fun RoundButton(
 ) {
     val p = LocalPalette.current
     val description = stringResource(Res.string.record_action, label)
-    val fill = color(p.fill(action.type))
     val rtl = layoutIsRtl()
-    val dark = p == Palette.DARK
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         if (ring != null) StatusRing(ring, rtl, Modifier.fillMaxSize())
-        val inner = if (ring != null) diameter * INNER_SHARE else diameter
-        val shape = morphingShape(outline(action))
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
-        val squeeze by animateFloatAsState(
-            if (pressed) PRESSED_SCALE else 1f,
-            motion(MaterialTheme.motionScheme.fastSpatialSpec()),
-        )
-        Box(
-            Modifier
-                .size(inner)
-                // A shadow in the button's own color (black on the dark page, where color would glow), falling short
-                // of its edge so the button seems to rest on the page; it stays put while the button gives.
-                .dropShadow(
-                    shape,
-                    Shadow(
-                        radius = inner * 0.12f,
-                        color = if (dark) Color.Black else fill,
-                        offset = DpOffset.Zero.copy(y = inner * 0.08f),
-                        alpha = 0.45f,
-                    ),
-                ).graphicsLayer {
-                    scaleX = squeeze
-                    scaleY = squeeze
-                }.clip(shape)
-                .drawBehind {
-                    drawCircle(fill)
-                    // Soft depth: a gentle highlight top left and a little shade bottom right; not flat, not glassy.
-                    drawCircle(
-                        Brush.radialGradient(
-                            0f to Color.White.copy(alpha = 0.22f),
-                            1f to Color.White.copy(alpha = 0f),
-                            center = Offset(size.width * 0.34f, size.height * 0.26f),
-                            radius = size.width * 0.52f,
-                        ),
-                    )
-                    drawCircle(
-                        Brush.radialGradient(
-                            0f to Color.Black.copy(alpha = 0.14f),
-                            1f to Color.Black.copy(alpha = 0f),
-                            center = Offset(size.width * 0.62f, size.height * 0.82f),
-                            radius = size.width * 0.58f,
-                        ),
-                    )
-                }.press(onClick, description = description, interactionSource = interaction),
-            contentAlignment = Alignment.Center,
-        ) {
-            val small = diameter <= Sizes.SmallRoundButton
-            val type = MaterialTheme.typography
-            // The small button cannot grow with the phone's font size, so its label stops growing a little past
-            // normal; the large one has room for the largest.
-            CapFontScale(if (small) SMALL_LABEL_MAX_SCALE else Float.MAX_VALUE) {
-                WholeWords(
-                    label,
-                    style = if (small) type.labelMedium else type.titleLarge.copy(letterSpacing = 1.sp),
-                    color = color(p.onFill(action.type)),
-                    modifier = Modifier.padding(horizontal = if (small) Space.Small else Space.Large),
-                )
+        val squeeze =
+            animateFloatAsState(
+                if (pressed) PRESSED_SCALE else 1f,
+                motion(MaterialTheme.motionScheme.fastSpatialSpec()),
+            )
+        // Read while drawing, so a press redraws the button without recomposing it.
+        val give =
+            Modifier.graphicsLayer {
+                scaleX = squeeze.value
+                scaleY = squeeze.value
             }
+        val inner = if (ring != null) diameter * INNER_SHARE else diameter
+        ButtonFace(
+            action,
+            inner,
+            give,
+            Modifier.press(onClick, description = description, interactionSource = interaction),
+        )
+        val small = diameter <= Sizes.SmallRoundButton
+        val type = MaterialTheme.typography
+        // The small button cannot grow with the phone's font size, so its label stops growing a little past
+        // normal; the large one has room for the largest.
+        CapFontScale(if (small) SMALL_LABEL_MAX_SCALE else Float.MAX_VALUE) {
+            WholeWords(
+                label,
+                style = if (small) type.labelMedium else type.titleLarge.copy(letterSpacing = 1.sp),
+                color = color(p.onFill(action.type)),
+                modifier =
+                    give
+                        .padding(horizontal = if (small) Space.Small else Space.Large)
+                        .clearAndSetSemantics {},
+            )
         }
     }
+}
+
+/**
+ * The button's face in [action]'s outline and fill, on its own so that a morph recomposes only the face. [tap] sits
+ * outside [give], so a finger that drifts while the face gives still counts, and inside the outline for its ripple.
+ */
+@Composable
+private fun ButtonFace(
+    action: Action,
+    face: Dp,
+    give: Modifier,
+    tap: Modifier,
+) {
+    val p = LocalPalette.current
+    val fill = color(p.fill(action.type))
+    val shape = morphingShape(outline(action))
+    Box(
+        Modifier
+            .size(face)
+            .dropShadow(
+                shape,
+                Shadow(
+                    radius = face * SHADOW_BLUR,
+                    color = color(p.shadowUnder(p.fill(action.type))),
+                    offset = DpOffset.Zero.copy(y = face * SHADOW_DROP),
+                    alpha = SHADOW_ALPHA,
+                ),
+            ).clip(shape)
+            .then(tap)
+            .then(give)
+            .clip(shape)
+            .drawBehind {
+                drawRect(fill)
+                // Soft depth: a gentle highlight top left and a little shade bottom right; not flat, not glassy.
+                drawRect(
+                    Brush.radialGradient(
+                        0f to Color.White.copy(alpha = 0.22f),
+                        1f to Color.White.copy(alpha = 0f),
+                        center = Offset(size.width * 0.34f, size.height * 0.26f),
+                        radius = size.width * 0.52f,
+                    ),
+                )
+                drawRect(
+                    Brush.radialGradient(
+                        0f to Color.Black.copy(alpha = 0.14f),
+                        1f to Color.Black.copy(alpha = 0f),
+                        center = Offset(size.width * 0.62f, size.height * 0.82f),
+                        radius = size.width * 0.58f,
+                    ),
+                )
+            },
+    )
 }
 
 /** The ring alone, drawn from [ringArcs] so tests and the screen agree on its geometry. */
@@ -175,7 +200,14 @@ private const val SMALL_LABEL_MAX_SCALE = 1.15f
 /** How far the button gives under a finger before it springs back. */
 private const val PRESSED_SCALE = 0.94f
 
-/** The outline says what comes next as well as the color does: nine soft lobes, four, or twelve. */
+/** The shadow's softness and fall, as shares of the face, so the button seems to rest on the page. */
+private const val SHADOW_BLUR = 0.12f
+private const val SHADOW_DROP = 0.08f
+
+/** Strong enough to read as the button's own shade, faint enough not to look like a second button. */
+private const val SHADOW_ALPHA = 0.45f
+
+/** The outline says what comes next as well as the color does. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun outline(action: Action): RoundedPolygon =
     when (action) {
@@ -185,7 +217,7 @@ private fun outline(action: Action): RoundedPolygon =
     }
 
 /**
- * [target] as a shape that morphs on a spring from the outline before it, or jumps when motion is reduced. Material
+ * [target] as a shape that morphs on a spring from the outline on screen, or jumps when motion is reduced. Material
  * offers a shape for one outline but not for a morph between two, so this one is ours.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -196,20 +228,36 @@ private fun morphingShape(target: RoundedPolygon): Shape {
     val progress = remember { Animatable(1f) }
     val spec = motion(MaterialTheme.motionScheme.slowSpatialSpec<Float>())
     LaunchedEffect(target) {
-        if (target != to) {
-            from = to
-            to = target
-            progress.snapTo(0f)
-            progress.animateTo(1f, spec)
+        when {
+            target == to -> {}
+
+            // Turned back before it got there: go back the way it came.
+            target == from && progress.value != 1f -> {
+                progress.animateTo(0f, spec)
+                to = target
+                progress.snapTo(1f)
+            }
+
+            else -> {
+                val start = if (progress.value < 1f / 2) from else to
+                progress.snapTo(0f)
+                from = start
+                to = target
+                progress.animateTo(1f, spec)
+            }
         }
     }
     val morph = remember(from, to) { Morph(from, to) }
     val shown = progress.value
     return remember(morph, shown) {
-        // The morph's path spans a unit square; the shape stretches it over the button.
+        // Scaled by the morph's widest reach, not its box, so every outline fits inside the ring.
+        val bounds = morph.calculateMaxBounds()
         GenericShape { size, _ ->
             addPath(morph.toPath(shown))
-            transform(Matrix().apply { scale(size.width, size.height) })
+            translate(Offset(-bounds[0], -bounds[1]))
+            transform(
+                Matrix().apply { scale(size.width / (bounds[2] - bounds[0]), size.height / (bounds[3] - bounds[1])) },
+            )
         }
     }
 }
