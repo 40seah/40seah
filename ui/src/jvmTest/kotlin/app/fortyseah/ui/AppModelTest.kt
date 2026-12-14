@@ -48,16 +48,16 @@ class AppModelTest {
     @Test
     fun thePressTimeIsTheEntryTimeAndTheCountdownSavesIt() {
         model.press(Action.SIGHTING)
-        val draft = assertNotNull(model.draft)
+        val draft = assertNotNull(model.entry.draft)
         assertEquals(now, draft.at)
         assertEquals(EntryType.SIGHTING, draft.type)
         // 10 seconds by default, doubled by the accessibility timeout.
         assertEquals(20.seconds, draft.autoSave.total)
         now += 5.minutes
-        repeat(199) { model.tick(0.1.seconds) }
-        assertNotNull(model.draft)
-        model.tick(0.2.seconds)
-        assertNull(model.draft)
+        repeat(199) { model.entry.tick(0.1.seconds) }
+        assertNotNull(model.entry.draft)
+        model.entry.tick(0.2.seconds)
+        assertNull(model.entry.draft)
         val saved = store.entries.active().single()
         assertEquals(Instant.parse("2026-11-29T15:00:00Z"), saved.at)
         assertEquals(EntryType.SIGHTING, model.justSaved?.entry?.type)
@@ -66,12 +66,12 @@ class AppModelTest {
     @Test
     fun anEditPausesAndOnlySubmitSaves() {
         model.press(Action.SIGHTING)
-        model.edit { it.copy(type = EntryType.BEDIKAH) }
-        repeat(100) { model.tick(1.seconds) }
+        model.entry.edit { it.copy(type = EntryType.BEDIKAH) }
+        repeat(100) { model.entry.tick(1.seconds) }
         model.leaveApp()
-        assertNotNull(model.draft)
+        assertNotNull(model.entry.draft)
         assertTrue(store.entries.active().isEmpty())
-        model.submit()
+        model.entry.submit()
         assertEquals(
             EntryType.BEDIKAH,
             store.entries
@@ -85,14 +85,14 @@ class AppModelTest {
     fun leavingTheAppWhileCountingSavesAtOnce() {
         model.press(Action.SIGHTING)
         model.leaveApp()
-        assertNull(model.draft)
+        assertNull(model.entry.draft)
         assertEquals(1, store.entries.active().size)
     }
 
     @Test
     fun undoMovesTheEntryToRecentlyDeleted() {
         model.press(Action.SIGHTING)
-        model.submit()
+        model.entry.submit()
         model.undo()
         assertTrue(store.entries.active().isEmpty())
         assertEquals(1, store.entries.recentlyDeleted().size)
@@ -102,7 +102,7 @@ class AppModelTest {
     @Test
     fun undoIsOfferedForItsTimeFromTheSaveWhateverIsOnScreen() {
         model.press(Action.SIGHTING)
-        model.submit()
+        model.entry.submit()
         // 10 seconds, doubled by the accessibility timeout.
         assertEquals(20.seconds, model.undoLeft())
         now += 15.seconds
@@ -121,19 +121,19 @@ class AppModelTest {
     fun theDayAndTheTimeOfDayAreChosenApart() {
         // From the calendar: Tuesday, Nov 24, with no time yet.
         model.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
-        assertFalse(assertNotNull(model.draft).timeChosen)
+        assertFalse(assertNotNull(model.entry.draft).timeChosen)
         model.pickClock(LocalTime(9, 30))
-        assertEquals(Instant.parse("2026-11-24T14:30:00Z"), model.draft?.at)
-        assertTrue(model.draft!!.timeChosen)
+        assertEquals(Instant.parse("2026-11-24T14:30:00Z"), model.entry.draft?.at)
+        assertTrue(model.entry.draft!!.timeChosen)
         model.pickDate(LocalDate(2026, 11, 23))
-        assertEquals(Instant.parse("2026-11-23T14:30:00Z"), model.draft?.at)
+        assertEquals(Instant.parse("2026-11-23T14:30:00Z"), model.entry.draft?.at)
     }
 
     @Test
     fun aMikvahFromAPastDayIsThatNightsMikvah() {
         model.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
         model.pickType(EntryType.MIKVAH)
-        val draft = assertNotNull(model.draft)
+        val draft = assertNotNull(model.entry.draft)
         assertTrue(draft.timeChosen)
         // Half an hour after nightfall (72 minutes after sunset) that evening in Brooklyn.
         assertEquals(model.usualTime(EntryType.MIKVAH, LocalDate(2026, 11, 24), brooklyn), draft.at)
@@ -142,31 +142,31 @@ class AppModelTest {
         // Tonight's mikvah, entered right after nightfall, is saved as entered.
         now = model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 5.minutes
         model.press(Action.MIKVAH)
-        assertEquals(now, model.draft?.at)
+        assertEquals(now, model.entry.draft?.at)
     }
 
     @Test
     fun aHefsekFromAPastDayIsBeforeThatDaysDeadline() {
         // From the calendar on Tuesday, Nov 24: half an hour before sunset (4:31 PM in Brooklyn), no time to pick.
         model.pressOn(LocalDate(2026, 11, 24), Action.HEFSEK)
-        val tuesday = assertNotNull(model.draft)
+        val tuesday = assertNotNull(model.entry.draft)
         assertTrue(tuesday.timeChosen)
         assertEquals(model.sunset(LocalDate(2026, 11, 24), brooklyn) - 30.minutes, tuesday.at)
         // Moved to Friday, Nov 27: half an hour before candle lighting.
         model.pickDate(LocalDate(2026, 11, 27))
-        val friday = assertNotNull(model.draft).at
+        val friday = assertNotNull(model.entry.draft).at
         assertTrue(friday < model.sunset(LocalDate(2026, 11, 27), brooklyn) - 30.minutes - 15.minutes)
         // A sighting changed to a hefsek takes the time too; a hefsek changed to a mikvah takes that night's.
         model.cancel()
         model.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
         model.pickType(EntryType.HEFSEK)
-        assertEquals(tuesday.at, assertNotNull(model.draft).at)
+        assertEquals(tuesday.at, assertNotNull(model.entry.draft).at)
         model.pickType(EntryType.MIKVAH)
-        assertEquals(model.usualTime(EntryType.MIKVAH, LocalDate(2026, 11, 24), brooklyn), model.draft?.at)
+        assertEquals(model.usualTime(EntryType.MIKVAH, LocalDate(2026, 11, 24), brooklyn), model.entry.draft?.at)
         // Back to a sighting: noon, with the time still to choose.
         model.pickType(EntryType.SIGHTING)
-        assertFalse(assertNotNull(model.draft).timeChosen)
-        assertEquals(Instant.parse("2026-11-24T17:00:00Z"), model.draft?.at)
+        assertFalse(assertNotNull(model.entry.draft).timeChosen)
+        assertEquals(Instant.parse("2026-11-24T17:00:00Z"), model.entry.draft?.at)
     }
 
     @Test
@@ -176,26 +176,26 @@ class AppModelTest {
         // Pressed at 2 PM: the press time, well before sunset.
         now = Instant.parse("2026-11-29T19:00:00Z")
         model.press(Action.HEFSEK)
-        assertEquals(now, model.draft?.at)
+        assertEquals(now, model.entry.draft?.at)
         model.cancel()
         // Entered at 6:30 PM, after sunset: still today's hefsek, before sunset, with no time to fix.
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.press(Action.HEFSEK)
-        assertEquals(beforeSunset, model.draft?.at)
+        assertEquals(beforeSunset, model.entry.draft?.at)
         // Changed to a sighting: the press time comes back.
         model.pickType(EntryType.SIGHTING)
-        assertEquals(now, model.draft?.at)
+        assertEquals(now, model.entry.draft?.at)
         // A time she picked for a sighting keeps its time of day on another day.
         model.pickClock(LocalTime(15, 0))
         model.pickDate(LocalDate(2026, 11, 26))
-        assertEquals(Instant.parse("2026-11-26T20:00:00Z"), model.draft?.at)
+        assertEquals(Instant.parse("2026-11-26T20:00:00Z"), model.entry.draft?.at)
         model.cancel()
 
         // A hefsek saved after sunset is fixed by choosing its day again.
         val late = store.entries.add(EntryType.HEFSEK, now, brooklyn)
         model.openEntry(late.id)
         model.pickDate(today)
-        assertEquals(beforeSunset, model.draft?.at)
+        assertEquals(beforeSunset, model.entry.draft?.at)
     }
 
     @Test
@@ -208,33 +208,33 @@ class AppModelTest {
         model.pickType(EntryType.HEFSEK)
         model.pickType(EntryType.MIKVAH)
         model.pickType(EntryType.SIGHTING)
-        assertEquals(pressed, model.draft?.at)
+        assertEquals(pressed, model.entry.draft?.at)
         model.cancel()
         // A saved sighting keeps its time the same way.
         val saved = store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-24T20:12:00Z"), brooklyn)
         model.openEntry(saved.id)
         model.pickType(EntryType.HEFSEK)
         model.pickType(EntryType.SIGHTING)
-        assertEquals(saved.at, model.draft?.at)
+        assertEquals(saved.at, model.entry.draft?.at)
         model.cancel()
         // Hefsek, then another day, then back to Sighting: the picked day, at the time she set.
         model.openEntry(saved.id)
         model.pickType(EntryType.HEFSEK)
         model.pickDate(LocalDate(2026, 11, 23))
         model.pickType(EntryType.SIGHTING)
-        assertEquals(Instant.parse("2026-11-23T20:12:00Z"), model.draft?.at)
+        assertEquals(Instant.parse("2026-11-23T20:12:00Z"), model.entry.draft?.at)
         model.cancel()
         // The bedikah time a shailah about it opens at stays when its day changes, and tapping its own type again
         // changes nothing.
         store.addSampleSeparation()
         now = Instant.parse("2026-12-06T15:00:00Z")
         model.askAboutBedikah(model.bedikahDays(now).first())
-        val asked = assertNotNull(model.draft)
+        val asked = assertNotNull(model.entry.draft)
         model.pickType(EntryType.SHAILAH)
-        assertEquals(asked, model.draft)
+        assertEquals(asked, model.entry.draft)
         model.pickDate(LocalDate(2026, 12, 5))
-        assertEquals(asked.at + 1.days, model.draft?.at)
-        assertTrue(assertNotNull(model.draft).timeChosen)
+        assertEquals(asked.at + 1.days, model.entry.draft?.at)
+        assertTrue(assertNotNull(model.entry.draft).timeChosen)
     }
 
     @Test
@@ -242,7 +242,7 @@ class AppModelTest {
         // Sunday night's mikvah, entered at 8 AM Monday: half an hour after Sunday's nightfall, 72 minutes after sunset.
         now = Instant.parse("2026-11-30T13:00:00Z")
         model.press(Action.MIKVAH)
-        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 30.minutes, model.draft?.at)
+        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 30.minutes, model.entry.draft?.at)
         assertEquals(LocalDate(2026, 11, 29), model.entryDay(EntryType.MIKVAH, now, brooklyn))
     }
 
@@ -253,7 +253,7 @@ class AppModelTest {
         store.entries.add(EntryType.SIGHTING, sunset - 20.seconds, brooklyn)
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.press(Action.HEFSEK)
-        assertEquals(sunset - 1.milliseconds, model.draft?.at)
+        assertEquals(sunset - 1.milliseconds, model.entry.draft?.at)
     }
 
     @Test
@@ -262,7 +262,7 @@ class AppModelTest {
         val sighting = store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T21:05:00Z"), brooklyn)
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.press(Action.HEFSEK)
-        val at = assertNotNull(model.draft).at
+        val at = assertNotNull(model.entry.draft).at
         assertEquals(sighting.at + 1.minutes, at)
         assertTrue(at < model.sunset(LocalDate(2026, 11, 29), brooklyn))
     }
@@ -273,10 +273,10 @@ class AppModelTest {
         val sunday = LocalDate(2026, 11, 29)
         now = Instant.parse("2026-11-30T05:30:00Z")
         model.press(Action.HEFSEK)
-        assertEquals(model.sunset(sunday, brooklyn) - 30.minutes, model.draft?.at)
+        assertEquals(model.sunset(sunday, brooklyn) - 30.minutes, model.entry.draft?.at)
         model.pickType(EntryType.MIKVAH)
-        assertEquals(model.usualTime(EntryType.MIKVAH, sunday, brooklyn), model.draft?.at)
-        assertTrue(assertNotNull(model.draft).at < now)
+        assertEquals(model.usualTime(EntryType.MIKVAH, sunday, brooklyn), model.entry.draft?.at)
+        assertTrue(assertNotNull(model.entry.draft).at < now)
     }
 
     @Test
@@ -284,8 +284,8 @@ class AppModelTest {
         val day = LocalDate(2026, 11, 24)
         model.pressOn(day, Action.HEFSEK)
         model.pickPlace(jerusalem)
-        assertEquals(model.usualTime(EntryType.HEFSEK, day, jerusalem), model.draft?.at)
-        assertTrue(assertNotNull(model.draft).at < model.sunset(day, jerusalem))
+        assertEquals(model.usualTime(EntryType.HEFSEK, day, jerusalem), model.entry.draft?.at)
+        assertTrue(assertNotNull(model.entry.draft).at < model.sunset(day, jerusalem))
     }
 
     @Test
@@ -294,12 +294,12 @@ class AppModelTest {
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.press(Action.SIGHTING)
         model.pickType(EntryType.HEFSEK)
-        assertEquals(EntryType.HEFSEK, model.draft?.type)
+        assertEquals(EntryType.HEFSEK, model.entry.draft?.type)
         // The location arrives and she picks it: the draft takes it, and the hefsek its time there.
         model.currentPlace = brooklyn
         model.pickPlace(brooklyn)
-        assertEquals(brooklyn, model.draft?.place)
-        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) - 30.minutes, model.draft?.at)
+        assertEquals(brooklyn, model.entry.draft?.place)
+        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) - 30.minutes, model.entry.draft?.at)
     }
 
     @Test
@@ -311,14 +311,14 @@ class AppModelTest {
         model.openEntry(hefsek.id)
         model.pickPlace(brooklyn.copy(label = "Home"))
         model.pickDate(LocalDate(2026, 11, 24))
-        assertEquals(hefsek.at, model.draft?.at)
+        assertEquals(hefsek.at, model.entry.draft?.at)
         model.cancel()
         // One saved after sunset shows the next day, as it counts; picking its own day puts it before sunset.
         val late = store.entries.add(EntryType.HEFSEK, Instant.parse("2026-11-26T23:30:00Z"), brooklyn)
         assertEquals(LocalDate(2026, 11, 27), model.entryDay(EntryType.HEFSEK, late.at, brooklyn))
         model.openEntry(late.id)
         model.pickDate(LocalDate(2026, 11, 26))
-        assertTrue(assertNotNull(model.draft).at < model.sunset(LocalDate(2026, 11, 26), brooklyn))
+        assertTrue(assertNotNull(model.entry.draft).at < model.sunset(LocalDate(2026, 11, 26), brooklyn))
     }
 
     @Test
@@ -327,13 +327,13 @@ class AppModelTest {
         // Day 3 in the afternoon: not last night, which would make her permitted days early.
         now = Instant.parse("2026-12-06T19:00:00Z")
         model.press(Action.MIKVAH)
-        assertEquals(now, model.draft?.at)
+        assertEquals(now, model.entry.draft?.at)
     }
 
     @Test
     fun aSavedEntryCanBeChangedOrDeletedAndBroughtBack() {
         model.press(Action.SIGHTING)
-        model.submit()
+        model.entry.submit()
         val id =
             store.entries
                 .active()
@@ -345,12 +345,12 @@ class AppModelTest {
 
         // Opened again: no countdown, and Save overwrites the same row.
         model.openEntry(id)
-        val draft = assertNotNull(model.draft)
+        val draft = assertNotNull(model.entry.draft)
         assertEquals(id, draft.editing)
         assertNull(draft.autoSave.total)
         model.pickClock(LocalTime(9, 0))
-        model.submit()
-        assertNull(model.draft)
+        model.entry.submit()
+        assertNull(model.entry.draft)
         assertNull(model.justSaved)
         assertEquals(Instant.parse("2026-11-29T14:00:00Z"), store.entries.get(id)?.at)
         assertEquals(1, store.entries.active().size)
@@ -375,11 +375,11 @@ class AppModelTest {
     fun withNoPlaceNothingSaves() {
         model.currentPlace = null
         model.press(Action.SIGHTING)
-        model.submit()
+        model.entry.submit()
         model.leaveApp()
         assertTrue(store.entries.active().isEmpty())
-        model.edit { it.copy(place = brooklyn) }
-        model.submit()
+        model.entry.edit { it.copy(place = brooklyn) }
+        model.entry.submit()
         assertEquals(1, store.entries.active().size)
     }
 
@@ -387,16 +387,20 @@ class AppModelTest {
     fun autoSaveOffMeansSubmitOnly() {
         store.settings.put(AutoSave.SETTING_KEY, JsonPrimitive(0))
         model.press(Action.SIGHTING)
-        assertNull(model.draft?.autoSave?.total)
+        assertNull(
+            model.entry.draft
+                ?.autoSave
+                ?.total,
+        )
         model.leaveApp()
-        assertNotNull(model.draft)
+        assertNotNull(model.entry.draft)
     }
 
     @Test
     fun theTodayScreenFollowsTheEntries() {
         assertEquals(Action.SIGHTING, model.today(now)?.view?.action)
         model.press(Action.SIGHTING)
-        model.submit()
+        model.entry.submit()
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
     }
 
@@ -428,7 +432,7 @@ class AppModelTest {
         // A shailah about the first day's bedikah opens with that day's open one picked, at its usual time, and
         // waits for Save rather than counting down.
         model.askAboutBedikah(model.bedikahDays(now).first())
-        val ask = assertNotNull(model.draft)
+        val ask = assertNotNull(model.entry.draft)
         assertEquals(ShailahKind.BEDIKAH, ask.kind)
         assertEquals(BedikahSlot.OfDay(1), ask.slot)
         assertEquals(LocalDate(2026, 12, 4), ask.at.toLocalDateTime(brooklyn.timeZone).date)
@@ -437,7 +441,7 @@ class AppModelTest {
         // With none of the day's bedikos open, it is that day's with the time still to choose.
         model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 4))
         model.askAboutBedikah(model.bedikahDays(now).first())
-        val none = assertNotNull(model.draft)
+        val none = assertNotNull(model.entry.draft)
         assertNull(none.slot)
         assertFalse(none.timeChosen)
         assertEquals(LocalDate(2026, 12, 4), none.at.toLocalDateTime(brooklyn.timeZone).date)
@@ -482,7 +486,7 @@ class AppModelTest {
         now = Instant.parse("2026-12-04T15:00:00Z")
         model.press(Action.SIGHTING)
         model.pickType(EntryType.BEDIKAH)
-        model.submit()
+        model.entry.submit()
         val saved = store.entries.active().single { it.type == EntryType.BEDIKAH }
         assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
     }
@@ -548,7 +552,7 @@ class AppModelTest {
         now = Instant.parse("2026-12-05T16:00:00Z")
         assertEquals(Action.SHAILAH, model.today(now)?.view?.action)
         model.press(Action.SHAILAH)
-        val card = assertNotNull(model.answering)
+        val card = assertNotNull(model.answer.draft)
         assertEquals(shailah.id, card.shailah.id)
         assertFalse(card.fromList)
         assertFalse(card.complete)
@@ -556,12 +560,17 @@ class AppModelTest {
 
         // Picking an answer starts the countdown; typing a note pauses it, and only Save saves then.
         model.pickAnswer(ShailahOutcome.CONTINUE)
-        assertEquals(20.seconds, model.answering?.autoSave?.total)
+        assertEquals(
+            20.seconds,
+            model.answer.draft
+                ?.autoSave
+                ?.total,
+        )
         model.editAnswerNote("Rabbi K.")
-        repeat(300) { model.tickAnswer(0.1.seconds) }
-        assertNotNull(model.answering)
-        model.submitAnswer()
-        assertNull(model.answering)
+        repeat(300) { model.answer.tick(0.1.seconds) }
+        assertNotNull(model.answer.draft)
+        model.answer.submit()
+        assertNull(model.answer.draft)
         val saved = assertNotNull(store.entries.get(shailah.id))
         assertEquals(ShailahOutcome.CONTINUE, saved.shailahOutcome)
         assertEquals("Rabbi K.", saved.answerNote)
@@ -582,21 +591,25 @@ class AppModelTest {
         now = Instant.parse("2026-12-05T16:00:00Z")
         model.openAnswer(first.id)
         model.pickAnswer(ShailahOutcome.NIDDAH)
-        repeat(201) { model.tickAnswer(0.1.seconds) }
-        assertNull(model.answering)
+        repeat(201) { model.answer.tick(0.1.seconds) }
+        assertNull(model.answer.draft)
         assertEquals(ShailahOutcome.NIDDAH, store.entries.get(first.id)?.shailahOutcome)
         // Niddah counts as a sighting at the shailah's time: a new hefsek comes next.
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
 
         // An answer saved before opens with it; changing it has no countdown and saves with Save.
         model.openAnswer(first.id)
-        assertEquals(ShailahOutcome.NIDDAH, model.answering?.outcome)
+        assertEquals(ShailahOutcome.NIDDAH, model.answer.draft?.outcome)
         model.pickAnswer(ShailahOutcome.CONTINUE)
-        assertNull(model.answering?.autoSave?.total)
+        assertNull(
+            model.answer.draft
+                ?.autoSave
+                ?.total,
+        )
         model.leaveApp()
         assertEquals(ShailahOutcome.NIDDAH, store.entries.get(first.id)?.shailahOutcome)
         model.returnToApp()
-        model.submitAnswer()
+        model.answer.submit()
         assertEquals(ShailahOutcome.CONTINUE, store.entries.get(first.id)?.shailahOutcome)
 
         // Leaving the app while the countdown runs saves at once.
@@ -604,7 +617,7 @@ class AppModelTest {
         model.openAnswer(second.id)
         model.pickAnswer(ShailahOutcome.CONTINUE)
         model.leaveApp()
-        assertNull(model.answering)
+        assertNull(model.answer.draft)
         assertEquals(ShailahOutcome.CONTINUE, store.entries.get(second.id)?.shailahOutcome)
     }
 
@@ -616,17 +629,27 @@ class AppModelTest {
         now = Instant.parse("2026-12-06T16:00:00Z")
         model.press(Action.SHAILAH)
         assertTrue(model.shailahList)
-        assertNull(model.answering)
+        assertNull(model.answer.draft)
         assertEquals(listOf(earlier.id, later.id), model.openShailahs().map { it.id })
 
         // A row opens its card; the arrows step through the list.
         model.openAnswer(earlier.id, fromList = true)
         assertEquals(false to true, model.answerNeighbours())
         model.moveAnswer(1)
-        assertEquals(later.id, model.answering?.shailah?.id)
+        assertEquals(
+            later.id,
+            model.answer.draft
+                ?.shailah
+                ?.id,
+        )
         assertEquals(true to false, model.answerNeighbours())
         model.moveAnswer(1)
-        assertEquals(later.id, model.answering?.shailah?.id)
+        assertEquals(
+            later.id,
+            model.answer.draft
+                ?.shailah
+                ?.id,
+        )
         // "Not yet" goes back to the list.
         model.cancel()
         assertTrue(model.shailahList)
@@ -650,11 +673,11 @@ class AppModelTest {
         now = Instant.parse("2026-12-05T15:00:00Z")
         model.press(Action.MIKVAH)
         model.pickType(EntryType.SHAILAH)
-        model.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
-        val draft = assertNotNull(model.draft)
+        model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
+        val draft = assertNotNull(model.entry.draft)
         // Niddah would start the count again: a hefsek comes next.
         assertEquals(Action.HEFSEK, model.previewDraft(draft)?.action)
-        model.submit()
+        model.entry.submit()
         val saved = store.entries.active().single { it.type == EntryType.SHAILAH }
         assertEquals(ShailahKind.BEDIKAH, saved.shailahKind)
         assertEquals("day 2", saved.note)
@@ -662,12 +685,12 @@ class AppModelTest {
 
         // Opened again, the entry screen shows all three, and they can change.
         model.openEntry(saved.id)
-        val edit = assertNotNull(model.draft)
+        val edit = assertNotNull(model.entry.draft)
         assertEquals(ShailahKind.BEDIKAH, edit.kind)
         assertEquals("day 2", edit.note)
         assertEquals(ShailahOutcome.NIDDAH, edit.outcome)
-        model.edit { it.copy(outcome = ShailahOutcome.PENDING, note = "") }
-        model.submit()
+        model.entry.edit { it.copy(outcome = ShailahOutcome.PENDING, note = "") }
+        model.entry.submit()
         assertEquals(ShailahOutcome.PENDING, store.entries.get(saved.id)?.shailahOutcome)
         assertNull(store.entries.get(saved.id)?.note)
         assertEquals(1, model.openShailahs().size)
@@ -679,10 +702,10 @@ class AppModelTest {
         now = Instant.parse("2026-11-30T15:00:00Z")
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
         model.press(Action.HEFSEK)
-        assertFalse(EntryType.SHAILAH in assertNotNull(model.draft).mainTypes)
+        assertFalse(EntryType.SHAILAH in assertNotNull(model.entry.draft).mainTypes)
         model.cancel()
         model.press(Action.SIGHTING)
-        assertTrue(EntryType.SHAILAH in assertNotNull(model.draft).mainTypes)
+        assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).mainTypes)
     }
 
     @Test

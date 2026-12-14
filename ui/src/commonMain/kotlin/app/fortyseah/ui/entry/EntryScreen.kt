@@ -77,23 +77,23 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** What the entry screen can do; the model behind it makes every change. */
-interface EntryActions : CountdownActions {
-    fun cancel()
+interface EntryActions {
+    fun cancel() {}
 
-    fun pickType(type: EntryType)
+    fun pickType(type: EntryType) {}
 
-    fun showMore()
+    fun showMore() {}
 
     /** A new day for the entry; its time of day stays (a hefsek or mikvah takes that day's usual time). */
-    fun pickDate(date: LocalDate)
+    fun pickDate(date: LocalDate) {}
 
     /** A new time of day for the entry; its day stays. */
-    fun pickClock(time: LocalTime)
+    fun pickClock(time: LocalTime) {}
 
-    fun pickPlace(place: Place)
+    fun pickPlace(to: Place) {}
 
     /** Deletes the saved entry being changed. */
-    fun delete()
+    fun deleteEditing() {}
 
     /** For a saved sighting: whether it counts for vestos and toward a veses kavua. Saved with the entry. */
     fun setCounts(
@@ -108,7 +108,7 @@ interface EntryActions : CountdownActions {
     fun pickSlot(slot: BedikahSlot) {}
 
     /** For a shailah: its answer, when it is already known. "Ask rav" saves it pending. */
-    fun pickAnswer(outcome: ShailahOutcome) {}
+    fun pickOutcome(outcome: ShailahOutcome) {}
 
     fun setNote(note: String) {}
 }
@@ -127,6 +127,7 @@ fun EntryScreen(
     /** The day an entry of a type at a moment is of, at a place: a mikvah entered the morning after is last night's. */
     entryDay: (EntryType, Instant, Place?) -> LocalDate,
     actions: EntryActions,
+    countdown: CountdownActions,
     modifier: Modifier = Modifier,
     preview: (EntryDraft) -> TodayView? = { null },
     shailahOpen: Boolean = false,
@@ -138,7 +139,7 @@ fun EntryScreen(
     // The one picker open over the screen; opening one pauses the countdown.
     var picking by remember { mutableStateOf<Picker?>(null) }
     val open = { picker: Picker ->
-        actions.pause()
+        countdown.pause()
         picking = picker
     }
 
@@ -156,9 +157,9 @@ fun EntryScreen(
         title = stringResource(title),
         onClose = actions::cancel,
         modifier = modifier,
-        onTap = actions::pause,
+        onTap = countdown::pause,
         bodySpacing = Space.Section,
-        footer = { SubmitArea(draft, actions) },
+        footer = { SubmitArea(draft, actions, countdown) },
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -297,7 +298,7 @@ fun EntryScreen(
                 title = stringResource(Res.string.entry_answer),
                 choices = ShailahOutcome.entries.map { it to answerName(it) },
                 selected = draft.outcome,
-            ) { done(it, actions::pickAnswer) }
+            ) { done(it, actions::pickOutcome) }
         }
 
         Picker.NOTE -> {
@@ -364,13 +365,14 @@ private fun placeLabel(
 private fun SubmitArea(
     draft: EntryDraft,
     actions: EntryActions,
+    countdown: CountdownActions,
 ) {
     CountdownArea(
         autoSave = draft.autoSave,
         type = draft.type,
         enabled = draft.complete,
         idleLabel = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit),
-        actions = actions,
+        actions = countdown,
         hint =
             when {
                 draft.place == null -> stringResource(Res.string.hint_needs_place)
@@ -380,7 +382,7 @@ private fun SubmitArea(
             },
         // Delete is quiet and comes with Undo, so no confirmation is asked.
         secondary = stringResource(Res.string.entry_delete).takeIf { draft.editing != null },
-        onSecondary = actions::delete,
+        onSecondary = actions::deleteEditing,
     )
 }
 

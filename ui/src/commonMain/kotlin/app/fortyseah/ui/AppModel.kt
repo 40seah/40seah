@@ -41,6 +41,10 @@ import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.ui.entry.AnswerActions
+import app.fortyseah.ui.entry.Counting
+import app.fortyseah.ui.entry.DraftCountdown
+import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
@@ -319,7 +323,7 @@ data class EntryDraft(
     /** The effective time: the press, the time chosen, or a hefsek's or mikvah's usual time. Pausing never moves it. */
     val at: Instant,
     val place: Place?,
-    val autoSave: AutoSave,
+    override val autoSave: AutoSave,
     val showMore: Boolean = type in EntryChoices.more,
     /** The time she pressed, set or saved, kept while the type is a hefsek or mikvah so it comes back after. */
     val ownTime: Instant? = null,
@@ -340,7 +344,7 @@ data class EntryDraft(
      * nothing, unless the entry already is one.
      */
     val shailahOffered: Boolean = true,
-) {
+) : Counting<EntryDraft> {
     /** The type chips on the first row, from the stage. */
     val mainTypes: List<EntryType>
         get() = EntryChoices.main.filter { it != EntryType.SHAILAH || shailahOffered || type == EntryType.SHAILAH }
@@ -351,8 +355,9 @@ data class EntryDraft(
     /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
     val timeChosen: Boolean get() = dayOnly || ownTime != null
 
-    /** Everything needed to save is there. */
-    val complete: Boolean get() = place != null && timeChosen
+    override val complete: Boolean get() = place != null && timeChosen
+
+    override fun withAutoSave(autoSave: AutoSave) = copy(autoSave = autoSave)
 
     /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
     val aboutBedikah: Boolean
@@ -397,13 +402,15 @@ data class AnswerDraft(
     val outcome: ShailahOutcome,
     /** A note on the answer, such as which rav answered; blank is none. */
     val note: String,
-    val autoSave: AutoSave,
+    override val autoSave: AutoSave,
     /** Opened from the open-shailos list: the arrows and a swipe move to the next or previous open one. */
     val fromList: Boolean,
-) {
+) : Counting<AnswerDraft> {
     /** Something can be saved: an answer is picked, or an answer saved before is being changed. */
-    val complete: Boolean
+    override val complete: Boolean
         get() = outcome != ShailahOutcome.PENDING || shailah.shailahOutcome != ShailahOutcome.PENDING
+
+    override fun withAutoSave(autoSave: AutoSave) = copy(autoSave = autoSave)
 }
 
 /** A shailah's answer as it was before the one just saved, for Undo. */
@@ -435,7 +442,8 @@ class AppModel(
     private val store: LocalStore,
     platform: Platform = NoPlatform,
     private val clock: Clock = Clock.System,
-) {
+) : EntryActions,
+    AnswerActions {
     /**
      * What the phone supplies. On Android it belongs to the activity on screen, which sets it when it is created
      * and puts [NoPlatform] back when it is destroyed, while the model lives as long as the app does. Setup that
@@ -468,12 +476,11 @@ class AppModel(
     var revision: Int by mutableIntStateOf(0)
         private set
 
-    var draft: EntryDraft? by mutableStateOf(null)
-        private set
+    /** The entry screen's draft. */
+    val entry = DraftCountdown<EntryDraft>(::save)
 
     /** The shailah card on screen: the answer being recorded. */
-    var answering: AnswerDraft? by mutableStateOf(null)
-        private set
+    val answer = DraftCountdown<AnswerDraft>(::saveAnswer)
 
     /** The open-shailos list is on screen. */
     var shailahList: Boolean by mutableStateOf(false)
@@ -565,7 +572,7 @@ class AppModel(
      */
     val hasOverlay: Boolean
         get() =
-            draft != null || answering != null || shailahList || bedikahWeek || cards.isNotEmpty() ||
+            entry.draft != null || answer.draft != null || shailahList || bedikahWeek || cards.isNotEmpty() ||
                 zmanimPlace != null ||
                 fromToday ||
                 (setup != null && setup != firstStep())
@@ -573,7 +580,7 @@ class AppModel(
     /** The phone's Back: closes the top thing open, one at a time. */
     fun back() {
         when {
-            draft != null || answering != null -> cancel()
+            entry.draft != null || answer.draft != null -> cancel()
             shailahList -> shailahList = false
             bedikahWeek -> bedikahWeek = false
             cards.isNotEmpty() -> cards = cards.dropLast(1)
@@ -1038,7 +1045,7 @@ class AppModel(
                     slot?.let { bedikahTime(it, day.date, place, clock.now()) },
                 )
             }
-        draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
+        entry.draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
     }
 
     /** When bedikah [slot] of [day] is saved: [now] for today's or the one after an onah, else its usual time. */
@@ -1283,12 +1290,12 @@ class AppModel(
             press(action)
             return
         }
-        draft = newDraft(action.type, date)
+        entry.draft = newDraft(action.type, date)
     }
 
     /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
-    fun pickType(type: EntryType) {
-        edit { d ->
+    override fun pickType(type: EntryType) {
+        entry.edit { d ->
             val place = d.placeOr(place())
             when {
                 type == d.type -> d
@@ -1305,8 +1312,8 @@ class AppModel(
      * The entry's day changed. Its time of day stays, or it takes that day's [usualTime]; a time she set moves by
      * the same number of days, so it comes back on the day she picked.
      */
-    fun pickDate(date: LocalDate) {
-        edit { d ->
+    override fun pickDate(date: LocalDate) {
+        entry.edit { d ->
             val place = d.placeOr(place()) ?: return@edit d
             val days = entryDay(d, place).daysUntil(date)
             d.copy(ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, place.timeZone)).movedTo(d.type, date, place)
@@ -1317,8 +1324,8 @@ class AppModel(
      * The entry's place changed. A time she set keeps its moment; a hefsek or mikvah, or a day still waiting for its
      * time, stays on the day it showed, at that day's time there.
      */
-    fun pickPlace(to: Place) {
-        edit { d ->
+    override fun pickPlace(to: Place) {
+        entry.edit { d ->
             // The day it showed; with no place yet, the day she means by it, as for a press.
             val day = d.place?.let { entryDay(d, it) } ?: meantDay(d.type, d.ownTime ?: d.at, to)
             when {
@@ -1345,8 +1352,8 @@ class AppModel(
     }
 
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
-    fun pickClock(time: LocalTime) {
-        edit { d ->
+    override fun pickClock(time: LocalTime) {
+        entry.edit { d ->
             val tz = d.zone(place()) ?: return@edit d
             val at =
                 d.at
@@ -1454,7 +1461,7 @@ class AppModel(
                 else -> return openShailahList()
             }
         }
-        draft = newDraft(action.type)
+        entry.draft = newDraft(action.type)
     }
 
     /**
@@ -1490,35 +1497,26 @@ class AppModel(
     /** How long the Undo bar stays: about 10 seconds, scaled the same way. */
     fun undoDuration(): Duration = platform.accessibilityTimeout(UNDO_SECONDS.inWholeMilliseconds).milliseconds
 
-    /** Changes the draft; any change other than the countdown's own ticks pauses it. */
-    fun edit(change: (EntryDraft) -> EntryDraft) {
-        val d = draft ?: return
-        draft = change(d).let { it.copy(autoSave = it.autoSave.pause()) }
-    }
-
-    /** A tap anywhere on the entry screen. */
-    fun pause() = edit { it }
-
-    /** [step] of the countdown passed. Saves when it reaches zero. */
-    fun tick(step: Duration) = stepDraft { it.advance(step) }
-
-    /** Submit. Does nothing without a place: the screen asks for one first. */
-    fun submit() = stepDraft { it.submit() }
-
-    /** Moves the entry's countdown by [step], once the entry is complete, and saves when that saves it. */
-    private fun stepDraft(step: (AutoSave) -> AutoSave) {
-        val d = draft ?: return
-        if (!d.complete) return
-        val next = d.copy(autoSave = step(d.autoSave))
-        draft = next
-        if (next.autoSave.saved) save()
-    }
-
     /** Closes the entry screen or the shailah card ("Not yet"). The open-shailos list stays under the card. */
-    fun cancel() {
-        draft = null
-        answering = null
+    override fun cancel() {
+        entry.draft = null
+        answer.draft = null
     }
+
+    override fun showMore() = entry.edit { it.copy(showMore = true) }
+
+    override fun setCounts(
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ) = entry.edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
+
+    override fun pickKind(kind: ShailahKind) = entry.edit { it.copy(kind = kind) }
+
+    override fun pickSlot(slot: BedikahSlot) = entry.edit { it.copy(slot = slot) }
+
+    override fun pickOutcome(outcome: ShailahOutcome) = entry.edit { it.copy(outcome = outcome) }
+
+    override fun setNote(note: String) = entry.edit { it.copy(note = note) }
 
     fun canExport(): Boolean = platform.canPickFiles && exportCipher() != null
 
@@ -1582,12 +1580,12 @@ class AppModel(
     fun leaveApp() {
         inFront = false
         leftAt = clock.now()
-        stepAnswer { it.leaveApp() }
-        stepDraft { it.leaveApp() }
+        answer.leaveApp()
+        entry.leaveApp()
     }
 
     private fun save() {
-        val d = draft ?: return
+        val d = entry.draft ?: return
         val place = d.place ?: return
         if (d.editing != null) {
             store.entries.edit(
@@ -1604,7 +1602,7 @@ class AppModel(
             if (shailah != null && shailah.shailahOutcome != d.outcome) {
                 store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote)
             }
-            draft = null
+            entry.draft = null
             justSaved = null
             revision++
             return
@@ -1612,7 +1610,7 @@ class AppModel(
         val slot = d.slot ?: likelySlot(d, place)
         val saved =
             store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
-        draft = null
+        entry.draft = null
         justSaved = JustSaved(saved, clock.now())
         revision++
     }
@@ -1649,7 +1647,7 @@ class AppModel(
     /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
     fun openEntry(id: String) {
         val e = store.entries.get(id)?.takeUnless { it.deleted } ?: return
-        draft =
+        entry.draft =
             EntryDraft(
                 e.type,
                 e.at,
@@ -1667,11 +1665,11 @@ class AppModel(
     }
 
     /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */
-    fun deleteEditing() {
-        val d = draft ?: return
+    override fun deleteEditing() {
+        val d = entry.draft ?: return
         val id = d.editing ?: return
         val e = store.entries.delete(id)
-        draft = null
+        entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
         revision++
     }
@@ -1719,7 +1717,7 @@ class AppModel(
         fromList: Boolean = false,
     ) {
         val shailah = store.entries.get(id)?.takeIf { it.type == EntryType.SHAILAH && !it.deleted } ?: return
-        answering =
+        answer.draft =
             AnswerDraft(
                 shailah = shailah,
                 outcome = shailah.shailahOutcome,
@@ -1733,7 +1731,7 @@ class AppModel(
      * The card moves [step] open shailahs on (or back), as the arrows and a swipe do. An answer picked and not
      * saved is dropped, as "Not yet" would.
      */
-    fun moveAnswer(step: Int) {
+    override fun moveAnswer(step: Int) {
         val next = shailahBeside(step) ?: return
         openAnswer(next.id, fromList = true)
     }
@@ -1743,7 +1741,7 @@ class AppModel(
 
     /** The open shailah [step] places from the one on the card, when the card came from the list. */
     private fun shailahBeside(step: Int): StoredEntry? {
-        val a = answering?.takeIf { it.fromList } ?: return null
+        val a = answer.draft?.takeIf { it.fromList } ?: return null
         val open = openShailahs()
         val i = open.indexOfFirst { it.id == a.shailah.id }
         return if (i < 0) null else open.getOrNull(i + step)
@@ -1753,50 +1751,22 @@ class AppModel(
      * An answer was picked on the card. For an open shailah the countdown starts; it saves at zero, like an entry.
      * Changing an answer saved before has no countdown.
      */
-    fun pickAnswer(outcome: ShailahOutcome) {
-        val a = answering ?: return
+    override fun pickAnswer(outcome: ShailahOutcome) {
+        val a = answer.draft ?: return
         val countdown =
             if (a.shailah.shailahOutcome == ShailahOutcome.PENDING && outcome != ShailahOutcome.PENDING) {
                 AutoSave(autoSaveDuration())
             } else {
                 AutoSave(null)
             }
-        answering = a.copy(outcome = outcome, autoSave = countdown)
+        answer.draft = a.copy(outcome = outcome, autoSave = countdown)
     }
 
-    /** Changes the card; any change but the countdown's own ticks pauses it, as on the entry screen. */
-    private fun editAnswer(change: (AnswerDraft) -> AnswerDraft) {
-        val a = answering ?: return
-        answering = change(a).let { it.copy(autoSave = it.autoSave.pause()) }
-    }
-
-    /** Moves the card's countdown on; saves the answer if that ends it. */
-    private fun stepAnswer(step: (AutoSave) -> AutoSave) {
-        val a = answering ?: return
-        val next = a.copy(autoSave = step(a.autoSave))
-        answering = next
-        if (next.autoSave.saved) saveAnswer()
-    }
-
-    /** The note on the answer changed; typing pauses the countdown. */
-    fun editAnswerNote(note: String) = editAnswer { it.copy(note = note) }
-
-    /** A tap anywhere on the card but its buttons. */
-    fun pauseAnswer() = editAnswer { it }
-
-    /** [step] of the card's countdown passed. Saves when it reaches zero. */
-    fun tickAnswer(step: Duration) = stepAnswer { it.advance(step) }
-
-    /** Save on the card. */
-    fun submitAnswer() {
-        val a = answering ?: return
-        if (!a.complete) return
-        saveAnswer()
-    }
+    override fun editAnswerNote(note: String) = answer.edit { it.copy(note = note) }
 
     private fun saveAnswer() {
-        val a = answering ?: return
-        answering = null
+        val a = answer.draft ?: return
+        answer.draft = null
         recordAnswer(a.shailah.id, a.outcome, a.note)
     }
 

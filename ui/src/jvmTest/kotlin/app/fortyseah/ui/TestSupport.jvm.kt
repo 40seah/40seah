@@ -9,9 +9,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import app.fortyseah.data.LocalStore
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
@@ -20,8 +18,6 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.io.File
@@ -124,7 +120,7 @@ fun TodayShot(
 ) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs)
 
 /** A countdown that does nothing, for drawing the screens that have one. */
-open class NoCountdownActions : CountdownActions {
+object NoCountdownActions : CountdownActions {
     override fun pause() {}
 
     override fun tick(step: Duration) {}
@@ -133,29 +129,7 @@ open class NoCountdownActions : CountdownActions {
 }
 
 /** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : NoCountdownActions(), EntryActions {
-    override fun cancel() {}
-
-    override fun pickType(type: EntryType) {}
-
-    override fun showMore() {}
-
-    override fun pickDate(date: LocalDate) {}
-
-    override fun pickClock(time: LocalTime) {}
-
-    override fun pickPlace(place: Place) {}
-
-    override fun delete() {}
-}
+object NoEntryActions : EntryActions
 
 /** A shailah card that does nothing, for drawing it. */
-object NoAnswerActions : NoCountdownActions(), AnswerActions {
-    override fun pick(outcome: ShailahOutcome) {}
-
-    override fun note(text: String) {}
-
-    override fun notYet() {}
-
-    override fun move(step: Int) {}
-}
+object NoAnswerActions : AnswerActions

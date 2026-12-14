@@ -150,6 +150,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
 - `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
+- `Counting`, `DraftCountdown`: a draft with an auto-save countdown, and the holder that edits, ticks and saves it
+  (the entry screen's and the shailah card's).
 - `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it.
 - `countdownHint`: the hint line on its own.
 

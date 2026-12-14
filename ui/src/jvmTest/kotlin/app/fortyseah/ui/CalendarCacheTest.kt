@@ -92,7 +92,7 @@ class CalendarCacheTest {
         assertSame(first, model.month(month, now))
 
         model.press(Action.SIGHTING)
-        model.submit()
+        model.entry.submit()
         assertNotEquals(first, model.month(month, now))
     }
 }

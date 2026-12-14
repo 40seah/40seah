@@ -61,10 +61,17 @@ class ShailahScreenshotTest : ScreenshotTests() {
         }
         model.openAnswer(open.first().id, fromList = true)
         model.pickAnswer(ShailahOutcome.NIDDAH)
-        model.tickAnswer(3.seconds)
-        val card = assertNotNull(model.answering)
+        model.answer.tick(3.seconds)
+        val card = assertNotNull(model.answer.draft)
         themed("shailah-card-$suffix", rtl) {
-            ShailahCard(card, false, true, { model.previewAnswer(card.shailah.id, it) }, NoAnswerActions)
+            ShailahCard(
+                card,
+                false,
+                true,
+                { model.previewAnswer(card.shailah.id, it) },
+                NoAnswerActions,
+                NoCountdownActions,
+            )
         }
         model.cancel()
         val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
@@ -104,6 +111,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
             entryDay = model::entryDay,
             actions = NoEntryActions,
+            countdown = NoCountdownActions,
             preview = model::previewDraft,
         )
     }

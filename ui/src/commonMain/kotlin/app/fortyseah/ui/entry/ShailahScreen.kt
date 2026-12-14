@@ -79,16 +79,16 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** What the shailah card can do; the model behind it makes every change. */
-interface AnswerActions : CountdownActions {
-    fun pick(outcome: ShailahOutcome)
+interface AnswerActions {
+    fun pickAnswer(outcome: ShailahOutcome) {}
 
-    fun note(text: String)
+    fun editAnswerNote(note: String) {}
 
     /** "Not yet": closes the card and saves nothing. */
-    fun notYet()
+    fun cancel() {}
 
     /** To the next (1) or previous (-1) open shailah. */
-    fun move(step: Int)
+    fun moveAnswer(step: Int) {}
 }
 
 /**
@@ -157,6 +157,7 @@ fun ShailahCard(
     hasNext: Boolean,
     preview: (ShailahOutcome) -> TodayView?,
     actions: AnswerActions,
+    countdown: CountdownActions,
     modifier: Modifier = Modifier,
 ) {
     val shailah = draft.shailah
@@ -164,28 +165,28 @@ fun ShailahCard(
     val rtl = layoutIsRtl()
     SheetPage(
         title = stringResource(Res.string.shailah_title),
-        onClose = actions::notYet,
-        modifier = if (draft.fromList) modifier.swipeToMove(shailah.id, rtl, actions::move) else modifier,
-        onTap = actions::pause,
+        onClose = actions::cancel,
+        modifier = if (draft.fromList) modifier.swipeToMove(shailah.id, rtl, actions::moveAnswer) else modifier,
+        onTap = countdown::pause,
         footer = {
             CountdownArea(
                 autoSave = draft.autoSave,
                 type = EntryType.SHAILAH,
                 enabled = draft.complete,
                 idleLabel = stringResource(Res.string.save),
-                actions = actions,
+                actions = countdown,
                 secondary = stringResource(Res.string.answer_not_yet),
-                onSecondary = actions::notYet,
+                onSecondary = actions::cancel,
             )
         },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (draft.fromList) {
-                ArrowButton("‹", stringResource(Res.string.shailah_previous), hasPrevious) { actions.move(-1) }
+                ArrowButton("‹", stringResource(Res.string.shailah_previous), hasPrevious) { actions.moveAnswer(-1) }
             }
             ShailahWhen(shailah, Modifier.weight(1f))
             if (draft.fromList) {
-                ArrowButton("›", stringResource(Res.string.shailah_next), hasNext) { actions.move(1) }
+                ArrowButton("›", stringResource(Res.string.shailah_next), hasNext) { actions.moveAnswer(1) }
             }
         }
         // An answer saved before can also go back to waiting for the rav.
@@ -197,14 +198,14 @@ fun ShailahCard(
             draft.outcome,
             { if (it == ShailahOutcome.CONTINUE) stringResource(Res.string.answer_ok_continue) else answerName(it) },
             note = { answerEffect(it, shailah.at, tz, shailah) { preview(it) }.joinToString("\n") },
-            onPick = actions::pick,
+            onPick = actions::pickAnswer,
         )
         LineField(
             draft.note,
             stringResource(Res.string.answer_note),
             hint = stringResource(Res.string.answer_note_hint),
             oneLine = false,
-            onChange = actions::note,
+            onChange = actions::editAnswerNote,
         )
     }
 }
