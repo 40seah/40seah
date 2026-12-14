@@ -83,6 +83,8 @@ class HalachicClock(
                 date.atTime(time).toInstant(tz)
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
+        // Where the sun never gets there, 72 minutes before sunrise; flagged on its own, as only some onahs use it.
+        val dawn = z.dawn ?: (sunrise - FALLBACK_NIGHTFALL_MINUTES.minutes)
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
 
         fun afterSunset(
@@ -109,11 +111,13 @@ class HalachicClock(
             }
         return DayBoundaries(
             date,
+            dawn,
             sunrise,
             sunset,
             nightfall,
             candleLighting,
             approximate,
+            dawnIsApproximate = z.dawn == null,
         )
     }
 
@@ -264,12 +268,14 @@ data class OnahWindow(
 /** The resolved times of one civil day at one place, every one present. */
 data class DayBoundaries(
     val date: LocalDate,
+    val dawn: Instant,
     val sunrise: Instant,
     val sunset: Instant,
     val nightfall: Instant,
     val candleLighting: Instant,
-    /** True when any time above is a fallback. */
+    /** True when any time above but [dawn] is a fallback. */
     val isApproximate: Boolean,
+    val dawnIsApproximate: Boolean,
 ) {
     /** Halfway between sunrise and sunset. */
     val midday: Instant get() = sunrise + (sunset - sunrise) / 2

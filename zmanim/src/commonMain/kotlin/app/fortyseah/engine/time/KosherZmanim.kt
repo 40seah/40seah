@@ -25,6 +25,7 @@ class KosherZmanim(
         val sunset = calendar.seaLevelSunset
         return DayZmanim(
             date = date,
+            dawn = calendar.alosHashachar.momentOfOccurrence,
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),

@@ -1,6 +1,6 @@
 {
   "name": "Booklet sample chart: the first period, by weekday",
-  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), the sample chart, pp. 84 to 86. Wednesday 12 Nissan by day: Thursday 11 Iyar (day 30) and Friday 12 Iyar (monthly, also day 31). The year is chosen so the weekdays match the chart. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), the sample chart, pp. 84 to 86. Wednesday 12 Nissan by day: Thursday 11 Iyar (day 30) and Friday 12 Iyar (monthly, also day 31). The year is chosen so the weekdays match the chart. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. Where Bneh Beisecha differs from the booklet, this follows Bneh Beisecha (docs/presets/chassidish.md): the onah beinonis is the night and the day of days 30 and 31 (9:7).",
   "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
   "range": ["2029-03-29", "2029-05-14"],
   "entries": [
@@ -10,9 +10,9 @@
   ],
   "expect": {
     "onahs": {
-      "night of 2029-04-25": ["or-zarua"],
+      "night of 2029-04-25": ["beinonis30"],
       "day of 2029-04-26": ["beinonis30"],
-      "night of 2029-04-26": ["or-zarua", "or-zarua"],
+      "night of 2029-04-26": ["beinonis31", "or-zarua"],
       "day of 2029-04-27": ["beinonis31", "hachodesh"]
     },
     "onahsComplete": true

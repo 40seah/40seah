@@ -4,6 +4,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
+import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -18,8 +19,6 @@ class SeparationTest {
     private val brooklyn = TestPlaces.brooklyn
 
     private fun Timeline.kinds() = periods.map { it.kind }
-
-    private fun Timeline.flagKinds() = flags.map { it.kind }
 
     @Test
     fun aWholeCycleRunsNiddahSevenDaysBeforeMikvahAndPermitted() {
@@ -451,12 +450,12 @@ class SeparationTest {
 
     @Test
     fun aRequiredBedikahIsNotHiddenByALaterReminder() {
-        // Day 30 needs a bedikah; a haflagah of 31 the next day only reminds (pp. 68 to 69).
+        // Day 31 needs a bedikah; a haflagah of 33 two days later only reminds (Bneh Beisecha 11:1).
         val h = History()
         h.cycle("2027-01-03T10:00")
-        h.cycle("2027-02-02T10:00")
-        val status = h.status("2027-03-04T20:00")
+        h.cycle("2027-02-04T10:00")
+        val status = h.status("2027-03-08T20:00")
         assertEquals(BedikahOnOnah.REQUIRED, status.bedikahNeeded?.bedikah)
-        assertEquals(LocalDate(2027, 3, 3), status.bedikahNeeded?.slot?.dayDate)
+        assertEquals(LocalDate(2027, 3, 6), status.bedikahNeeded?.slot?.dayDate)
     }
 }

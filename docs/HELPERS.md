@@ -542,9 +542,10 @@ The Zmanim settings page (ADR 0040). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
-- `SettingsCodec`: a new halachic rule is one field with its default in the rules class, plus one line here, built
-  from its topic's section, in the order the Custom page lists it. Its options come from the enum's values. Then add
-  `rule_<key>` and `option_<value>` strings in all three languages; a new topic also needs a `group_` string. A time
+- `SettingsCodec`: a new halachic rule is one field in the rules class, given its value in each preset of
+  `Presets` (no defaults), plus one line here, built from its topic's section, in the order the Custom page lists
+  it. Its options come from the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three
+  languages, and its row with sources in docs/presets/chassidish.md; a new topic also needs a `group_` string. A time
   is not a rule: it goes in the zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base.
 
@@ -607,6 +608,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
+- `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an or zarua.
 
 ### `testkit/src/jvmMain/kotlin/app/fortyseah/testing/CpuTime.kt`

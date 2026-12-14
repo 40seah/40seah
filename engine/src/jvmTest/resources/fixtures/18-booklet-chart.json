@@ -1,6 +1,6 @@
 {
   "name": "Booklet sample chart: a monthly date carried past a flow, and a night period",
-  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), the sample chart, pp. 84 to 86. Wednesday 12 Nissan by day; Tuesday 9 Iyar by day (interval 28), with the hefsek after 12 Iyar, so 12 Iyar is carried to 12 Sivan; then the night of Sunday 13 Sivan before sunrise (interval 34). The interval of 28 lapsed when 7 Sivan passed. The year is chosen so the weekdays match the chart. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), the sample chart, pp. 84 to 86. Wednesday 12 Nissan by day; Tuesday 9 Iyar by day (interval 28), with the hefsek after 12 Iyar, so 12 Iyar is carried to 12 Sivan; then the night of Sunday 13 Sivan before sunrise (interval 34). The interval of 28 lapsed when 7 Sivan passed. The year is chosen so the weekdays match the chart. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. Where Bneh Beisecha differs from the booklet, this follows Bneh Beisecha (docs/presets/chassidish.md): the onah beinonis is the night and the day of days 30 and 31 (9:7), and the day before day 30 is not kept (9:8).",
   "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
   "range": ["2029-04-25", "2029-07-12"],
   "entries": [
@@ -20,16 +20,16 @@
       "day of 2029-04-27": ["hachodesh"],
       "night of 2029-05-20": ["or-zarua"],
       "day of 2029-05-21": ["haflagah28"],
-      "night of 2029-05-22": ["or-zarua", "or-zarua"],
+      "night of 2029-05-22": ["beinonis30", "or-zarua"],
       "day of 2029-05-23": ["beinonis30", "hachodesh"],
-      "night of 2029-05-23": ["or-zarua"],
+      "night of 2029-05-23": ["beinonis31"],
       "day of 2029-05-24": ["beinonis31"],
       "night of 2029-05-25": ["or-zarua"],
       "day of 2029-05-26": ["hachodesh-carried"],
-      "day of 2029-06-24": ["or-zarua"],
       "night of 2029-06-24": ["beinonis30"],
-      "day of 2029-06-25": ["or-zarua", "or-zarua"],
+      "day of 2029-06-25": ["beinonis30", "or-zarua"],
       "night of 2029-06-25": ["beinonis31", "hachodesh"],
+      "day of 2029-06-26": ["beinonis31"],
       "day of 2029-06-28": ["or-zarua"],
       "night of 2029-06-28": ["haflagah34"]
     },

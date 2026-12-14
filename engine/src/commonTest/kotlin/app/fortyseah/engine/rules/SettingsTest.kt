@@ -28,22 +28,52 @@ class SettingsTest {
     @Test
     fun everyTopicOfTheCustomPageHasRulesAndKeysKeepTheirPart() {
         RuleGroup.entries.forEach { group -> assertTrue(SettingsCodec.rules.any { it.group == group }, "$group") }
-        SettingsCodec.rules.filter { it.group != RuleGroup.SEPARATION }.forEach {
-            assertTrue(it.key.startsWith("vestos."), it.key)
+        // A key's first word names the part of the settings it changes, whatever topic lists it.
+        val parts =
+            mapOf<String, (HalachicSettings) -> Any>(
+                "separation" to { it.separation },
+                "vestos" to { it.vestos },
+                "time" to { it.onahTimes },
+            )
+        for ((key, value) in changed) {
+            val edited = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", key to value))
+            val part = key.substringBefore('.')
+            assertTrue(part in parts, key)
+            parts.forEach { (name, get) -> assertEquals(name == part, get(edited) != get(Presets.custom()), key) }
         }
     }
 
     @Test
     fun theChassidishDefaultsAreUnchangedByThisRelease() {
-        // Every value of the Chassidish preset, as the spec lists it (ADRs 0028 and 0031, after the Code of Jewish
-        // Family Purity). A change here is a change of the preset: say so in the pull request, with its source.
+        // Every value of the Chassidish preset, as docs/presets/chassidish.md lists it with its source (ADR 0041). A
+        // change here is a change of the preset: say so in the pull request, with its source.
         val expected =
             mapOf(
                 "preset" to "chassidish",
                 "custom-base" to "chassidish",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
+                "separation.vest-onah-on-mikvah-night" to "moves",
+                "separation.day-31-on-mikvah-night" to "ask-rav",
+                "time.onah-edges" to "sunrise-and-sunset",
+                "time.twelve-hours" to "not-kept",
+                "vestos.bein-hashmashos-onset" to "night-only",
+                "vestos.during-the-onah" to "affection-a-stringency",
+                "vestos.onah-beinonis-days" to "days-30-and-31",
+                "vestos.onah-beinonis-length" to "night-and-day",
+                "vestos.long-cycles" to "always-kept",
+                "vestos.beinonis-bedikah-days" to "days-30-and-31",
+                "vestos.beinonis-bedikah" to "once-in-day-onah",
+                "vestos.or-zarua-vestos" to "every-vest",
+                "vestos.day-29" to "never",
+                "vestos.or-zarua-carried-over" to "kept",
+                "vestos.or-zarua-on-mikvah-night" to "ask-rav",
+                "vestos.haflagah-counted" to "days-onset-to-onset",
+                "vestos.longer-interval" to "until-passed",
+                "vestos.yom-hachodesh-carried" to "kept",
                 "vestos.yom-hachodesh-missing-day" to "both-and-next-30th",
                 "vestos.kavua-activation" to "automatic-simple",
+                "vestos.pregnancy-stops" to "at-three-months",
+                "vestos.kavua-after-birth" to "exempt-24-months",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
         // Its times are kept in the zmanim table (ADR 0040), where ZmanimTableTest pins their starting values.

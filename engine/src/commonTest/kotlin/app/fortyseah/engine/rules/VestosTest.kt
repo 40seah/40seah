@@ -5,7 +5,10 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.slots
 import kotlinx.datetime.LocalDate
@@ -22,7 +25,7 @@ class VestosTest {
     private val brooklyn = TestPlaces.brooklyn
 
     @Test
-    fun oneSightingGivesDay30WithOrZaruaDay31AndYomHachodeshMergedIntoOneOnah() {
+    fun oneSightingGivesTheWholeOfDays30And31WithYomHachodeshMergedIntoOneOnah() {
         val h = History()
         h.sighting("2027-01-03T10:00") // day onah, 24 Teves; 24 Shevat is 1 February
         val t = h.timeline("2027-01-04", "2027-02-28")
@@ -30,22 +33,31 @@ class VestosTest {
             listOf("night of 2027-01-31", "day of 2027-02-01", "night of 2027-02-01", "day of 2027-02-02"),
             t.slots(),
         )
-        assertEquals(listOf("or-zarua", "or-zarua"), t.onahs[0].kinds())
+        assertEquals(listOf("beinonis30", "or-zarua"), t.onahs[0].kinds())
         assertEquals(listOf("beinonis30", "hachodesh"), t.onahs[1].kinds())
-        assertEquals(listOf("or-zarua"), t.onahs[2].kinds())
+        assertEquals(listOf("beinonis31"), t.onahs[2].kinds())
         assertEquals(listOf("beinonis31"), t.onahs[3].kinds())
         assertEquals(clock.onahWindow(LocalDate(2027, 2, 1), t.onahs[1].slot.onah, brooklyn).start, t.onahs[1].start)
     }
 
     @Test
-    fun aNightSightingGivesNightOnahs() {
+    fun aNightSightingKeepsTheWholeOfDays30And31() {
         val h = History()
-        h.sighting("2027-01-03T21:00") // night of 25 Teves (day date 4 January)
+        h.sighting("2027-01-03T21:00") // night of 25 Teves (day date 4 January); day 30 is 2 February
         val t = h.timeline("2027-01-04", "2027-02-28")
         assertEquals(
-            listOf("day of 2027-02-01", "night of 2027-02-01", "day of 2027-02-02", "night of 2027-02-02"),
+            listOf(
+                "day of 2027-02-01",
+                "night of 2027-02-01",
+                "day of 2027-02-02",
+                "night of 2027-02-02",
+                "day of 2027-02-03",
+            ),
             t.slots(),
         )
+        assertEquals(listOf("or-zarua"), t.kinds("day of 2027-02-01"), "yom hachodesh's, not day 29")
+        assertEquals(listOf("beinonis30", "hachodesh"), t.kinds("night of 2027-02-01"))
+        assertEquals(listOf("beinonis31"), t.kinds("day of 2027-02-03"))
     }
 
     @Test
@@ -104,13 +116,22 @@ class VestosTest {
     }
 
     @Test
-    fun aBeinHashmashosSightingKeepsVestosFromBothOnahs() {
+    fun aBeinHashmashosSightingCountsFromTheNight() {
+        // Bneh Beisecha 9:2 and Chochmas Adam 108:4; keeping vestos from both onahs is a setting.
         val sunset = clock.boundaries(LocalDate(2027, 1, 3), brooklyn).sunset
         val h = History()
         h.entries += Entry("s", EntryType.SIGHTING, sunset + 10.minutes, brooklyn)
-        val both = h.timeline("2027-01-30", "2027-02-03")
-        assertTrue(both.onah("day of 2027-02-01")!!.kinds().contains("beinonis30"))
-        assertTrue(both.onah("night of 2027-02-01")!!.kinds().contains("beinonis30"))
+        val night = h.timeline("2027-01-30", "2027-02-03")
+        assertTrue("beinonis30" in night.kinds("night of 2027-02-01"))
+        assertTrue("beinonis30" !in night.kinds("day of 2027-02-01"))
+        val both =
+            h.timeline(
+                "2027-01-30",
+                "2027-02-03",
+                customVestos { it.copy(beinHashmashosSighting = BeinHashmashosSighting.BOTH_ONAHS) },
+            )
+        assertTrue("beinonis30" in both.kinds("day of 2027-02-01"))
+        assertTrue("beinonis30" in both.kinds("night of 2027-02-01"))
     }
 
     @Test
@@ -152,9 +173,9 @@ class VestosTest {
     }
 
     @Test
-    fun anOnahOnMikvahNightIsFlagged() {
+    fun aVestOnMikvahNightMovesItToTheNextNight() {
         // Mikvah night of a 3 January night sighting is the night of 16 January (Hebrew day date). A night sighting
-        // on the same Hebrew date a month earlier puts its yom hachodesh on that night.
+        // on the same Hebrew date a month earlier puts its yom hachodesh on that night (Bneh Beisecha 18:5).
         val mikvahNightDay = LocalDate(2027, 1, 16)
         var earlier = LocalDate(2026, 12, 10)
         while (clock.hebrewDate(earlier).dayOfMonth !=
@@ -176,7 +197,8 @@ class VestosTest {
                 .sevenDays
                 .last(),
         )
-        assertTrue(FlagKind.ONAH_ON_MIKVAH_NIGHT in t.flags.map { it.kind })
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in t.flagKinds())
+        assertEquals(LocalDate(2027, 1, 16), t.mikvahNightDate())
     }
 
     @Test

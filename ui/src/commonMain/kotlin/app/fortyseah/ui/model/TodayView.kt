@@ -16,12 +16,17 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.dayNumberOn
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.status_caution_bein_hashmashos
+import app.fortyseah.ui.res.status_caution_day_31_on_mikvah_night
 import app.fortyseah.ui.res.status_caution_hefsek_again
 import app.fortyseah.ui.res.status_caution_hefsek_late
 import app.fortyseah.ui.res.status_caution_hefsek_too_early
 import app.fortyseah.ui.res.status_caution_mikvah_early
 import app.fortyseah.ui.res.status_caution_missing_entries
+import app.fortyseah.ui.res.status_caution_moved_for_onah
+import app.fortyseah.ui.res.status_caution_moved_onto_day_31
 import app.fortyseah.ui.res.status_caution_onah_on_mikvah_night
+import app.fortyseah.ui.res.status_caution_or_zarua_bedikah
+import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -39,10 +44,14 @@ enum class Action(
     MIKVAH(EntryType.MIKVAH),
 }
 
-/** An engine flag of the period in progress that Today names, most needing a rav first, with its flags and text. */
+/**
+ * An engine flag of the period in progress that Today names, most needing a rav first, with its flags and text;
+ * [together] when it needs all its flags at once.
+ */
 enum class Caution(
     val text: StringResource,
     vararg val flags: FlagKind,
+    val together: Boolean = false,
 ) {
     MIKVAH_EARLY(Res.string.status_caution_mikvah_early, FlagKind.MIKVAH_EARLY),
     HEFSEK_AGAIN(Res.string.status_caution_hefsek_again, FlagKind.HEFSEK_AGAIN),
@@ -51,15 +60,37 @@ enum class Caution(
         FlagKind.HEFSEK_AFTER_DEADLINE,
         FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING,
     ),
+    MOVED_ONTO_DAY_31(
+        Res.string.status_caution_moved_onto_day_31,
+        FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
+        FlagKind.DAY_31_ON_MIKVAH_NIGHT,
+        together = true,
+    ),
+    DAY_31_ON_MIKVAH_NIGHT(Res.string.status_caution_day_31_on_mikvah_night, FlagKind.DAY_31_ON_MIKVAH_NIGHT),
     ONAH_ON_MIKVAH_NIGHT(Res.string.status_caution_onah_on_mikvah_night, FlagKind.ONAH_ON_MIKVAH_NIGHT),
+    OR_ZARUA_BEDIKAH(Res.string.status_caution_or_zarua_bedikah, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
+    VEST_ON_MIKVAH_NIGHT(Res.string.status_caution_vest_on_mikvah_night, FlagKind.VEST_ON_MIKVAH_NIGHT),
+    MOVED_FOR_ONAH(Res.string.status_caution_moved_for_onah, FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     HEFSEK_TOO_EARLY(Res.string.status_caution_hefsek_too_early, FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(Res.string.status_caution_bein_hashmashos, FlagKind.BEIN_HASHMASHOS_SIGHTING),
     MISSING_ENTRIES(Res.string.status_caution_missing_entries, FlagKind.MISSING_ENTRIES),
     ;
 
     companion object {
-        /** The first caution, in this order, that one of [flags] calls for. */
-        fun of(flags: List<Flag>): Caution? = entries.firstOrNull { c -> flags.any { it.kind in c.flags } }
+        /** The first caution, in this order, that [flags] call for. */
+        fun of(flags: List<Flag>): Caution? {
+            val kinds = flags.map { it.kind }
+            return entries.firstOrNull { c ->
+                if (c.together) {
+                    kinds.containsAll(c.flags.asList())
+                } else {
+                    c.flags.any {
+                        it in
+                            kinds
+                    }
+                }
+            }
+        }
     }
 }
 

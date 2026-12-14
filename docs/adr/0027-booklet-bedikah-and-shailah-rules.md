@@ -1,6 +1,7 @@
 # 0027. Bedikah, shailah and mikvah night rules from the Code of Jewish Family Purity
 
-- Status: Accepted; the settings it adds are fixed in code by [0031](0031-booklet-rules-fixed-in-code.md)
+- Status: Accepted; the settings it adds are fixed in code by [0031](0031-booklet-rules-fixed-in-code.md);
+  amended by [0041](0041-presets-as-layers-bneh-beisecha.md)
 - Date: 2026-12-13
 
 ## Context

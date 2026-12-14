@@ -21,10 +21,11 @@ sealed interface WhyLine {
         val from: LocalDate?,
     ) : WhyLine
 
-    /** Haflagah: the same [days] as the last interval, counted from the sighting on [from]. */
+    /** Haflagah: the same [days] (onahs when [inOnahs]) as the last interval, counted from the sighting on [from]. */
     data class Haflagah(
         val days: Int,
         val from: LocalDate?,
+        val inOnahs: Boolean = false,
     ) : WhyLine
 
     /** Yom hachodesh: the Hebrew date of the sighting on [from], a month later, or two when [carried]. */
@@ -39,10 +40,11 @@ sealed interface WhyLine {
         val pattern: KavuaPattern,
     ) : WhyLine
 
-    /** A fixed interval of [days], set by [times] sightings. */
+    /** A fixed interval of [days] (onahs when [inOnahs]), set by [times] sightings. */
     data class KavuaInterval(
         val days: Int,
         val times: Int,
+        val inOnahs: Boolean = false,
     ) : WhyLine
 
     /** A fixed day [dayOfMonth] of the Hebrew month, set by [times] sightings. */
@@ -91,7 +93,7 @@ private fun whyLine(
         }
 
         is Reason.Haflagah -> {
-            WhyLine.Haflagah(reason.intervalDays, entryDate(reason.sightingId))
+            WhyLine.Haflagah(reason.intervalDays, entryDate(reason.sightingId), reason.inOnahs)
         }
 
         is Reason.YomHachodesh -> {
@@ -103,7 +105,7 @@ private fun whyLine(
         }
 
         is Reason.KavuaHaflagah -> {
-            WhyLine.KavuaInterval(reason.intervalDays, reason.sightingIds.size)
+            WhyLine.KavuaInterval(reason.intervalDays, reason.sightingIds.size, reason.inOnahs)
         }
 
         is Reason.KavuaHachodesh -> {

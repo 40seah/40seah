@@ -1,6 +1,6 @@
 {
   "name": "Booklet A3: a longer earlier interval is kept and counted again from the latest period",
-  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix A. Periods on 1 Nissan, 20 Nissan and 1 Iyar (in the seven days): 12 Iyar (interval 12), 20 Iyar (monthly, and interval 20 again), 1 Sivan (monthly and day 30), 2 Sivan (day 31); not 9 Iyar. Day 31 is from the note on p. 89. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix A. Periods on 1 Nissan, 20 Nissan and 1 Iyar (in the seven days): 12 Iyar (interval 12), 20 Iyar (monthly, and interval 20 again), 1 Sivan (monthly and day 30), 2 Sivan (day 31); not 9 Iyar. Day 31 is from the note on p. 89. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. Where Bneh Beisecha differs from the booklet, this follows Bneh Beisecha (docs/presets/chassidish.md): the onah beinonis is the night and the day of days 30 and 31 (9:7).",
   "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
   "range": ["2027-05-09", "2027-07-04"],
   "entries": [
@@ -19,9 +19,9 @@
       "day of 2027-05-19": ["haflagah12"],
       "night of 2027-05-26": ["or-zarua", "or-zarua"],
       "day of 2027-05-27": ["haflagah20", "hachodesh"],
-      "night of 2027-06-05": ["or-zarua", "or-zarua"],
+      "night of 2027-06-05": ["beinonis30", "or-zarua"],
       "day of 2027-06-06": ["beinonis30", "hachodesh"],
-      "night of 2027-06-06": ["or-zarua"],
+      "night of 2027-06-06": ["beinonis31"],
       "day of 2027-06-07": ["beinonis31"]
     },
     "onahsComplete": true

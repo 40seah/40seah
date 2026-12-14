@@ -4,6 +4,7 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
@@ -22,6 +23,7 @@ import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** Builds a list of entries for a test, one line per entry, in local time at [place]. */
@@ -166,7 +168,7 @@ fun Reason.code(): String =
         }
 
         is Reason.Haflagah -> {
-            "haflagah$intervalDays"
+            "haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
         }
 
         is Reason.YomHachodesh -> {
@@ -178,7 +180,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$intervalDays"
+            "kavua-haflagah$intervalDays" + if (inOnahs) "-onahs" else ""
         }
 
         is Reason.Kavua -> {
@@ -211,6 +213,17 @@ fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }
 /** The onahs kept for a vest of their own, leaving out those kept only as an or zarua. */
 fun Timeline.vestSlots(): List<String> =
     onahs.filter { onah -> onah.reasons.any { it !is Reason.OrZarua } }.map { it.slot.toString() }
+
+/** The kinds of the flags, in time order. */
+fun Timeline.flagKinds(): List<FlagKind> = flags.map { it.kind }
+
+/** The civil date at [place] of the last cycle's mikvah night. */
+fun Timeline.mikvahNightDate(place: Place = TestPlaces.brooklyn): LocalDate? =
+    cycles
+        .lastOrNull()
+        ?.mikvahNight
+        ?.toLocalDateTime(place.timeZone)
+        ?.date
 
 /** The reason codes on [slot], none when no onah is kept there. */
 fun Timeline.kinds(slot: String): List<String> = onah(slot)?.kinds().orEmpty()

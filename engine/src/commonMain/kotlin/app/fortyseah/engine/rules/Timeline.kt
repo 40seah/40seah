@@ -97,7 +97,7 @@ sealed interface Reason {
     /** Before any entry. */
     data object NoEntries : Reason
 
-    /** Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. */
+    /** Onah beinonis: [day] counts from the sighting's day as day 1 (30 or 31, or the date next month). */
     data class OnahBeinonis(
         val sightingId: String,
         val from: OnahSlot,
@@ -109,6 +109,8 @@ sealed interface Reason {
         val sightingId: String,
         val from: OnahSlot,
         val intervalDays: Int,
+        /** The interval is in onahs from the hefsek, not days ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]). */
+        val inOnahs: Boolean = false,
     ) : Reason
 
     /** Yom hachodesh: the same Hebrew date as a sighting, one month later. */
@@ -126,6 +128,7 @@ sealed interface Reason {
         val intervalDays: Int,
         val from: OnahSlot,
         val sightingIds: List<String>,
+        val inOnahs: Boolean = false,
     ) : Reason
 
     /** A fixed day of the Hebrew month, set by [sightingIds]. */
@@ -255,8 +258,20 @@ enum class FlagKind {
     /** A mikvah with no period before it. It changes nothing. */
     MIKVAH_NOT_EXPECTED,
 
-    /** An onah falls on mikvah night. */
+    /** An Or Zarua onah falls on mikvah night: ask a rav (Bneh Beisecha 18:6). */
     ONAH_ON_MIKVAH_NIGHT,
+
+    /** An Or Zarua onah falls on mikvah night, waived with a bedikah before. */
+    OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH,
+
+    /** The night of day 31 falls on mikvah night: ask a rav (Bneh Beisecha 18:6). */
+    DAY_31_ON_MIKVAH_NIGHT,
+
+    /** A vest's own onah, or the night of day 30, falls on the mikvah night kept: they stay apart that night. */
+    VEST_ON_MIKVAH_NIGHT,
+
+    /** Mikvah night moved off a vest's own onah or the night of day 30; a rav can be asked (Bneh Beisecha 18:5). */
+    MIKVAH_NIGHT_MOVED_FOR_ONAH,
 
     /** A sighting long after a period began with no hefsek or mikvah entered; it starts a new period. */
     MISSING_ENTRIES,

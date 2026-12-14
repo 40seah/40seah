@@ -3,11 +3,11 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -128,12 +128,7 @@ class GoldenFixtureTest {
         }
         expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.key }, "kavuahs") }
         expect["mikvahNight"]?.let {
-            val night =
-                t.cycles
-                    .last()
-                    .mikvahNight
-                    ?.let { n -> n.toLocalDateTime(place.timeZone).date.toString() }
-            assertEquals(it.jsonPrimitive.content, night, "mikvah night")
+            assertEquals(it.jsonPrimitive.content, t.mikvahNightDate(place)?.toString(), "mikvah night")
         }
     }
 

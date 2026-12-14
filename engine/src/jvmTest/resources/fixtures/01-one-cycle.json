@@ -1,6 +1,6 @@
 {
   "name": "One ordinary cycle in Brooklyn",
-  "notes": "Sighting Sunday morning, hefsek Thursday, mikvah Thursday night a week later. Synthetic; checked by hand.",
+  "notes": "Sighting Sunday morning, hefsek Thursday, mikvah Thursday night a week later. Synthetic; checked by hand. The onah beinonis is the night and the day of days 30 and 31 (Bneh Beisecha 9:7).",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2027-01-01", "2027-02-28"],
   "entries": [
@@ -12,9 +12,9 @@
   "expect": {
     "cycles": [{ "earliestHefsek": "2027-01-07", "day1": "2027-01-08", "day7": "2027-01-14", "restart": false }],
     "onahs": {
-      "night of 2027-01-31": ["or-zarua", "or-zarua"],
+      "night of 2027-01-31": ["beinonis30", "or-zarua"],
       "day of 2027-02-01": ["beinonis30", "hachodesh"],
-      "night of 2027-02-01": ["or-zarua"],
+      "night of 2027-02-01": ["beinonis31"],
       "day of 2027-02-02": ["beinonis31"]
     },
     "onahsComplete": true,
