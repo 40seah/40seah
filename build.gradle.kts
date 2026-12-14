@@ -41,6 +41,6 @@ tasks.register("quick") {
     group = "verification"
     description = "Style and JVM tests: the fast check before a push."
     dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
-    dependsOn(":engine:jvmTest", ":data:jvmTest", ":ui:jvmTest", ":tools:placelist:test")
+    dependsOn(":zmanim:jvmTest", ":engine:jvmTest", ":data:jvmTest", ":ui:jvmTest", ":tools:placelist:test")
     dependsOn(":data:verifyCommonMainFortyseahDatabaseMigration")
 }

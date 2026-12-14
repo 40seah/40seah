@@ -1,4 +1,4 @@
-package app.fortyseah.engine
+package app.fortyseah.testing
 
 /**
  * False on the iPhone simulator, whose unoptimized test build runs the loops hundreds of times slower; there they

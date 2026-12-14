@@ -1,4 +1,4 @@
-package app.fortyseah.engine
+package app.fortyseah.testing
 
 import java.lang.management.ManagementFactory
 import kotlin.time.Duration

@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.fastestCpuTime
-import app.fortyseah.engine.scaledBudget
+import app.fortyseah.testing.fastestCpuTime
+import app.fortyseah.testing.scaledBudget
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import kotlinx.datetime.LocalDate

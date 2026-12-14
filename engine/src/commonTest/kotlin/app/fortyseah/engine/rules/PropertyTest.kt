@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.thorough
+import app.fortyseah.testing.thorough
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import kotlinx.datetime.DatePeriod

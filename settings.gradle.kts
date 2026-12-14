@@ -51,6 +51,7 @@ dependencyResolutionManagement {
     }
 }
 
+include(":zmanim")
 include(":engine")
 include(":data")
 include(":testkit")

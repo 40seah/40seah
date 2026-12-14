@@ -1,3 +1,3 @@
-package app.fortyseah.engine
+package app.fortyseah.testing
 
 actual val thorough: Boolean = true

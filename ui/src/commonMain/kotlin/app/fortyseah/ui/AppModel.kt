@@ -36,6 +36,7 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries

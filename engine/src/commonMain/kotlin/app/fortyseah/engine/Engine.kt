@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.asksAboutBedikah
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.dayNumberOn

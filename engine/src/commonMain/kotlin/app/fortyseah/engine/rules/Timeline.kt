@@ -1,5 +1,7 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
@@ -10,6 +12,19 @@ import kotlin.time.Instant
 
 /** The onah [HalachicMoment] falls in. */
 val HalachicMoment.slot: OnahSlot get() = OnahSlot(dayDate, onah)
+
+/**
+ * The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov (Code
+ * of Jewish Family Purity, pp. 26 to 27).
+ */
+fun HalachicClock.hefsekDeadline(
+    date: LocalDate,
+    place: Place,
+): Instant {
+    val day = boundaries(date, place)
+    val beforeRest = calendarDay(date.plusDays(1), place).isRestDay && !calendarDay(date, place).isRestDay
+    return if (beforeRest) day.candleLighting else day.sunset
+}
 
 /**
  * One onah of one Hebrew day, named by [dayDate], the civil date of the Hebrew day's daytime. The night onah of

@@ -1,7 +1,7 @@
 package app.fortyseah.engine.place
 
-import app.fortyseah.engine.fastestCpuTime
-import app.fortyseah.engine.scaledBudget
+import app.fortyseah.testing.fastestCpuTime
+import app.fortyseah.testing.scaledBudget
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
