@@ -56,7 +56,7 @@ holds otherwise has a default in the preset and its alternatives in Custom.
 - After a night onset the calendar keeps the day of day 31 and no longer the day of day 29; after a day onset the
   nights of days 30 and 31 read onah beinonis instead of Or Zarua. Days 30 and 31 each ask for a bedikah.
 - Mikvah night can move for an onah, beside a fast and, by setting, a rest day.
-- 0031's "fixed in code" list keeps only what nobody disputes: no vestos for 24 months after a birth, with a sighting
-  then an irregular period, and no vest from a stain or a shailah. 0028's question on Or Zarua before day 31 is moot.
+- 0031's "fixed in code" list keeps only what nobody disputes: no vest from a stain or a shailah. 0028's question on
+  Or Zarua before day 31 is moot.
 - A Custom saved by a development build reads the new rules from its base.
 - Golden fixtures taken from the booklet's examples show Bneh Beisecha's onahs where the two differ, and say so.
