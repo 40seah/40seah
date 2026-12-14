@@ -52,6 +52,8 @@ data class Palette(
     val snackbarAction: Int,
     /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
     val tintedShadows: Boolean,
+    /** How much lighter a calendar tint is at its top, and how bright its top edge; faint on the dark page. */
+    val sheen: Float,
 ) {
     /** The color of the shadow under [fill]. */
     fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
@@ -127,6 +129,7 @@ data class Palette(
                 onSnackbar = 0xFFFFFF,
                 snackbarAction = 0x9FD6D6,
                 tintedShadows = true,
+                sheen = 0.38f,
             )
 
         val DARK =
@@ -166,6 +169,7 @@ data class Palette(
                 onSnackbar = 0x1F1D24,
                 snackbarAction = 0x1F6F6F,
                 tintedShadows = false,
+                sheen = 0.09f,
             )
     }
 }

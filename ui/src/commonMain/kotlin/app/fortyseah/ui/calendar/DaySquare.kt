@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.bandEnds
+import app.fortyseah.ui.parts.drawSoftTint
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.parshiyos
@@ -77,9 +78,10 @@ internal fun DaySquare(
                 val a = x(shade.start)
                 val b = x(shade.end)
                 val band = Rect(minOf(a, b), inset, maxOf(a, b), size.height - inset)
-                drawPath(
+                drawSoftTint(
                     Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
                     color(shade.tint.rgb(p)),
+                    p.sheen,
                 )
             }
             // A faint slate hatch where a shailah waits for its answer.

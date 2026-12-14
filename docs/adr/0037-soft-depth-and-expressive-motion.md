@@ -29,9 +29,13 @@ Liquid glass (row D) was not chosen, so there is no blur and no new dependency.
     ends, the morph runs back the way it came.
   - Its shadow is its own color, or black on the dark page, where color would glow (`Palette.shadowUnder`).
   - It gives a little under a finger and springs back, on top of the theme's ripple. The tap area does not shrink.
+- **Calendar tints.** Each stretch of tinted days is lit from above: a little lighter at its top, with a bright top
+  edge and a faint shadow under it (`drawSoftTint`, `Sizes.TintDrop`). The colors and where they start and stop do
+  not change. The effect is strong on the light page and faint on the dark one (`Palette.sheen`), so the tints still
+  read. The key's swatches use the same drawing, so they match the days.
 - **Not taken from the mockups.** The halo's slow breathing, the newest ring segment's pulse and the shape's slow
-  spin run without end. They cost battery and keep screenshot tests from settling. They can be added later behind
-  reduce motion if wanted.
+  spin run without end. They keep the screen redrawing, which costs battery, and keep screenshot tests from
+  settling. The owner saw them rendered on the design canvas and left them out.
 
 ## Consequences
 
