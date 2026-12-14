@@ -162,6 +162,9 @@ class SettingsTest {
         assertFailsWith<IllegalArgumentException> {
             SettingsCodec.decode(mapOf("preset" to "custom", "separation.minimum-days" to "40"))
         }
+        assertFailsWith<IllegalArgumentException> {
+            SettingsCodec.decode(mapOf("preset" to "custom", "separation.bedikos-per-day" to "3"))
+        }
         assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(mapOf("preset" to "nusach-x")) }
     }
 

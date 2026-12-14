@@ -112,7 +112,10 @@ data class SeparationRules(
      */
     val minimumDaysAfterShailah: Int = 5,
     val hefsekDeadline: HefsekDeadline = HefsekDeadline.SUNSET_OR_CANDLE_LIGHTING,
-    /** Bedikos a day during the seven days, for reminders only: they never change a calculation. */
+    /**
+     * Bedikos a day during the seven days, for reminders only: they never change a calculation. At most two, morning
+     * and before sunset (Shulchan Aruch, Yoreh De'ah 196:4); fewer only when a rav allows it.
+     */
     val bedikosPerDay: Int = 2,
     /**
      * Past periods are often entered as sightings alone. A sighting this many days or more after a period began,
@@ -139,7 +142,7 @@ data class SeparationRules(
         require(minimumDaysBeforeHefsek in MINIMUM_DAYS) { "Minimum days before the hefsek must be 1 to 12" }
         require(minimumDaysAfterRestart in MINIMUM_DAYS) { "Minimum days after a restart must be 1 to 12" }
         require(minimumDaysAfterShailah in MINIMUM_DAYS) { "Minimum days after a shailah must be 1 to 12" }
-        require(bedikosPerDay in BEDIKOS_PER_DAY) { "Bedikos a day must be 0 to 4" }
+        require(bedikosPerDay in BEDIKOS_PER_DAY) { "Bedikos a day must be 0 to 2" }
         require(missingEntriesAfterDays in MISSING_ENTRIES_DAYS) { "Missing-entries days must be 0 to 60" }
     }
 
@@ -157,7 +160,7 @@ data class SeparationRules(
     /** The allowed values, checked here and offered by the settings cards. */
     companion object {
         val MINIMUM_DAYS = 1..12
-        val BEDIKOS_PER_DAY = 0..4
+        val BEDIKOS_PER_DAY = 0..2
         val MISSING_ENTRIES_DAYS = 0..60
     }
 }

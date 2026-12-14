@@ -44,10 +44,7 @@ data class BedikahDay(
 /** The day's bedikos in the seven days, numbered from 1; none with zero a day. */
 fun daySlots(perDay: Int): List<BedikahSlot.OfDay> = (1..perDay).map { BedikahSlot.OfDay(it) }
 
-/**
- * The number of the day's bedikah that goes before sunset, the last, or null with fewer than two a day. With two
- * a day it is the afternoon one.
- */
+/** The number of the day's bedikah that goes before sunset: the second, the afternoon one; none with fewer. */
 fun sunsetSlot(perDay: Int): Int? = perDay.takeIf { it >= 2 }
 
 /**

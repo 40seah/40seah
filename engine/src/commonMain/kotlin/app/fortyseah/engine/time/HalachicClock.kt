@@ -46,7 +46,9 @@ data class RestWindow(
     val days: List<CalendarDay>,
     val isApproximate: Boolean,
 ) {
-    operator fun contains(instant: Instant): Boolean = instant >= start && instant < end
+    val span: OpenEndRange<Instant> get() = start..<end
+
+    operator fun contains(instant: Instant): Boolean = instant in span
 }
 
 /**

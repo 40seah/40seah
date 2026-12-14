@@ -398,7 +398,6 @@
     <string name="notif_mikvah">Mikvah night</string>
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
-    <string name="notif_bedikah_times">Times</string>
     <string name="notif_allow">Allow notifications</string>
     <string name="notif_locked">Locked, every notification says only "Reminder".</string>
     <string name="lead_15m">15 minutes</string>
