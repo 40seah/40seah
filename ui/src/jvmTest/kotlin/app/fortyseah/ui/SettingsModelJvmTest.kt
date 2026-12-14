@@ -105,7 +105,13 @@ class SettingsModelJvmTest {
         // Choosing the base already chosen keeps her changes.
         model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
-        // Reset sets every rule back to the base's values.
+    }
+
+    @Test
+    fun resetSetsCustomBackToItsBase() {
+        val model = AppModel(store, platform, clock)
+        model.choosePreset(PresetId.CUSTOM)
+        assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.resetCustom()
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
     }

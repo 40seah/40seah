@@ -411,7 +411,10 @@ private fun MinhagCard(model: AppModel) {
     }
 }
 
-/** Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card. */
+/**
+ * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
+ * row that resets every rule to the base, after a confirmation.
+ */
 @Composable
 private fun CustomPage(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
