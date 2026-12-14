@@ -87,7 +87,6 @@ private fun Screens(
     LaunchedEffect(model.revision) { now = model.now() }
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
-    var zmanimFull by rememberSaveable { mutableStateOf(false) }
 
     val draft = model.entry.draft
     val answering = model.answer.draft
@@ -247,7 +246,8 @@ private fun Screens(
                     }
 
                     Tab.Zmanim -> {
-                        val place = model.zmanimPlace ?: remember(model.revision, model.currentPlace) { model.place() }
+                        val place = model.zmanimPlace ?: model.rememberPlace()
+                        val full = model.rememberFlag(Flag.ZMANIM_ALL)
                         if (place == null) {
                             NoPlaceYet(model, platform, modifier)
                         } else {
@@ -255,14 +255,15 @@ private fun Screens(
                                 place = place,
                                 shownDay = zmanimDay?.let(LocalDate::fromEpochDays),
                                 revision = model.revision,
-                                day = { model.zmanim(it, place, zmanimFull) },
+                                day = { model.zmanim(it, place, full) },
                                 now = now,
-                                full = zmanimFull,
+                                full = full,
                                 otherCity = model.zmanimPlace != null,
                                 onDayShown = { zmanimDay = it.toEpochDays() },
-                                onToggleFull = { zmanimFull = !zmanimFull },
+                                onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
                                 onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
                                 onBackHere = { model.zmanimPlace = null },
+                                onSettings = { model.open(Card(CardKind.ZMANIM)) },
                                 modifier = modifier,
                                 onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
                             )

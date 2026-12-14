@@ -41,6 +41,8 @@ import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
+import app.fortyseah.engine.time.LuachZman
+import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.entry.AnswerActions
@@ -103,6 +105,7 @@ import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
+import app.fortyseah.zmanim.ui.res.zmanim_settings
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -235,12 +238,27 @@ enum class Flag(
     OTHER_DATES("calendar-other-dates"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
     ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
+
+    /** The Zmanim page shows every luach time that is on, not only the key times. */
+    ZMANIM_ALL("zmanim-all-times"),
     BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
 }
 
 /** A switch, read again whenever a setting changes. */
 @Composable
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
+
+/** The halachic settings, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberHalachic(): HalachicSettings = remember(revision) { halachic() }
+
+/** The luach list, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberShitos(): Map<LuachZman, List<Shita>> = remember(revision) { shitos() }
+
+/** Where times are worked out for ([AppModel.place]), read again when a setting or the current place changes. */
+@Composable
+fun AppModel.rememberPlace(): Place? = remember(revision, currentPlace) { place() }
 
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable
@@ -270,6 +288,10 @@ enum class CardKind(
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
+    /** The Zmanim settings page (ADR 0040): its rows open [ZMAN] cards. */
+    ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
+    ZMAN(null),
+
     NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
     SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
     DISCREET(Res.string.settings_discreet, LineIcon.EYE_OFF),
@@ -287,10 +309,13 @@ enum class CardKind(
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
 }
 
-/** An open card; [rule] names the rule for [CardKind.RULE], [source] the source for [CardKind.SOURCE]. */
+/**
+ * An open card; [key] names the rule for [CardKind.RULE] or the zmanim table row for [CardKind.ZMAN], [source] the
+ * source for [CardKind.SOURCE].
+ */
 data class Card(
     val kind: CardKind,
-    val rule: String? = null,
+    val key: String? = null,
     val source: Source? = null,
 )
 
@@ -631,33 +656,53 @@ class AppModel(
 
     private var kept: KeptClock? = null
 
-    /** Picks a preset. Custom starts from the values last saved for it, or its base's. */
+    /**
+     * Picks a preset, with its times (ADR 0040). Custom starts from the rules last saved for it, or its base's, and
+     * from the times in use: hers do not come back once a named preset replaced them.
+     */
     fun choosePreset(id: PresetId) {
-        if (id == PresetId.CUSTOM) {
-            val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
-            store.settings.saveHalachic(SettingsCodec.decode(rules))
-            revision++
-        } else {
-            put(SettingsCodec.PRESET, JsonPrimitive(id.key))
-        }
+        val chosen =
+            if (id == PresetId.CUSTOM) {
+                val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
+                SettingsCodec.decode(rules).copy(time = halachic().time)
+            } else {
+                Presets.of(id)
+            }
+        store.settings.saveHalachic(chosen)
+        revision++
     }
 
-    /** Starts Custom again from the values of the named preset [base]; the base already chosen keeps her changes. */
+    /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
     fun startCustomFrom(base: PresetId) {
-        val settings = halachic()
-        if (settings.isEditable && settings.base == base) return
-        resetCustomTo(base)
-    }
-
-    /** Sets every rule of Custom back to the values of its base, after she confirms. */
-    fun resetCustom() = resetCustomTo(halachic().base)
-
-    private fun resetCustomTo(base: PresetId) {
         store.settings.saveHalachic(Presets.custom(base))
         revision++
     }
 
-    /** Sets one rule of Custom. False when the value is refused, for example out of range. */
+    /** Sets the calendar's times; under a named minhag, she has confirmed that it becomes Custom, starting from it. */
+    fun setCalendarTimes(rules: TimeRules) {
+        val settings = halachic()
+        val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
+        store.settings.saveHalachic(custom.copy(time = rules))
+        revision++
+    }
+
+    /** The shitos on for each luach time, kept on this phone. */
+    fun shitos(): Map<LuachZman, List<Shita>> = store.settings.shitos()
+
+    fun setShitos(
+        zman: LuachZman,
+        shitos: List<Shita>,
+    ) {
+        store.settings.saveShitos(zman, shitos)
+        revision++
+    }
+
+    fun resetShitos() {
+        store.settings.resetShitos()
+        revision++
+    }
+
+    /** Sets one rule of Custom. False when it is refused: under a named preset, or an option this version lacks. */
     fun setRule(
         key: String,
         value: String,
@@ -863,8 +908,10 @@ class AppModel(
         val clock = halachicClock(settings)
         val today = clock.calendarDay(date, place)
         val tomorrow = clock.calendarDay(date.plusDays(1), place)
-        val rows = zmanimRows(KosherZmanim(settings.time).day(date, place), today, tomorrow, full)
-        return ZmanimDay(date, today.hebrewDate, today, rows, place, settings.time.nightfall)
+        val zmanim = KosherZmanim(settings.time)
+        val luach = if (full) zmanim.luach(date, place, shitos()) else emptyList()
+        val rows = zmanimRows(zmanim.day(date, place), settings.time, luach, today, tomorrow)
+        return ZmanimDay(date, today.hebrewDate, today, rows, place)
     }
 
     fun now(): Instant = clock.now()

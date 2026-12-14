@@ -197,6 +197,13 @@ fun ListRow(
     }
 }
 
+/** A row alone in its card that acts at once and opens nothing, such as a reset. */
+@Composable
+fun ActionRow(
+    title: String,
+    onClick: () -> Unit,
+) = Section(null) { ListRow(title, onClick = onClick, opens = false) }
+
 /**
  * [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
  * text; [end] (a chevron, a switch) is always last.

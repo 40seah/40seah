@@ -1,5 +1,7 @@
 package app.fortyseah.engine.time
 
+import kotlin.math.roundToInt
+
 /** How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset. */
 sealed interface TwilightRule {
     /** When the sun's center is [degrees] below the geometric horizon, as KosherJava measures it. */
@@ -21,19 +23,25 @@ sealed interface TwilightRule {
     }
 }
 
+/** How this twilight is measured, for its label. */
+val TwilightRule.measure: Measure
+    get() =
+        when (this) {
+            is TwilightRule.DegreesBelowHorizon -> Measure.Degrees(degrees.roundToTenth())
+            is TwilightRule.MinutesAfterSunset -> Measure.Minutes(minutes)
+        }
+
+/** Rounded to a tenth, as fine as a degree setting goes. */
+fun Double.roundToTenth(): Double = (this * 10).roundToInt() / 10.0
+
 private const val DEGREES = "degrees"
 private const val MINUTES = "minutes"
 
-/** The stored form of a twilight, "minutes:72" or "degrees:8.5", from its unit and its amount as written. */
-fun storedTwilight(
-    degrees: Boolean,
-    amount: String,
-): String = "${if (degrees) DEGREES else MINUTES}:$amount"
-
+/** The stored form of a twilight: "minutes:72" or "degrees:8.5". */
 fun encodeTwilight(rule: TwilightRule): String =
     when (rule) {
-        is TwilightRule.DegreesBelowHorizon -> storedTwilight(true, "${rule.degrees}")
-        is TwilightRule.MinutesAfterSunset -> storedTwilight(false, "${rule.minutes}")
+        is TwilightRule.DegreesBelowHorizon -> "$DEGREES:${rule.degrees}"
+        is TwilightRule.MinutesAfterSunset -> "$MINUTES:${rule.minutes}"
     }
 
 fun decodeTwilight(value: String): TwilightRule {
@@ -44,6 +52,17 @@ fun decodeTwilight(value: String): TwilightRule {
         else -> throw IllegalArgumentException("Bad twilight: $value")
     }
 }
+
+/**
+ * What [read] gives, or null when it throws [IllegalArgumentException]: a value that does not parse or fit. Unlike
+ * `runCatching`, any other exception, which would be a bug, still throws.
+ */
+inline fun <T> validOrNull(read: () -> T): T? =
+    try {
+        read()
+    } catch (_: IllegalArgumentException) {
+        null
+    }
 
 /**
  * Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family

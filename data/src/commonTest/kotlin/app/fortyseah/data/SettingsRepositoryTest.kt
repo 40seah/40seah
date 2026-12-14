@@ -7,6 +7,11 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.CalendarTime
+import app.fortyseah.engine.time.LuachZman
+import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonPrimitive
@@ -31,7 +36,7 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun customRoundTripsOneRowPerRule() {
+    fun customRoundTripsStoringOnlyTheRulesSheEdited() {
         val custom =
             Presets.custom().let {
                 it.copy(
@@ -41,7 +46,8 @@ class SettingsRepositoryTest {
         settings.saveHalachic(custom)
         assertEquals(custom, settings.halachic())
         assertEquals(PresetId.CUSTOM.key, settings[SettingsCodec.PRESET]?.let { (it as JsonPrimitive).content })
-        assertEquals(SettingsCodec.names.size.toLong(), store.changeLog.size())
+        // The preset, its base and the one rule that differs from the base.
+        assertEquals(3L, store.changeLog.size())
     }
 
     @Test
@@ -69,7 +75,44 @@ class SettingsRepositoryTest {
         assertNull(settings[SettingsCodec.PRESET])
         assertEquals(Presets.chassidish, settings.halachic())
         settings.remove(SettingsCodec.PRESET)
-        assertEquals(SettingsCodec.names.size + 1L, store.changeLog.size())
+        assertEquals(3L, store.changeLog.size())
+    }
+
+    @Test
+    fun customKeepsItsTimesInSharedRowsOnlyWhenChanged() {
+        settings.saveHalachic(Presets.chassidish)
+        assertEquals(1L, store.changeLog.size(), "the preset alone")
+        val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
+        settings.saveHalachic(Presets.custom().copy(time = rules))
+        assertEquals(rules, settings.halachic().time)
+        // The preset, its base and the two times, logged so they back up and sync.
+        assertEquals(5L, store.changeLog.size())
+        CalendarTime.entries.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it.key)) }
+        settings.saveHalachic(Presets.custom())
+        assertNull(settings[CalendarTime.NIGHTFALL.key])
+        assertEquals(TimeRules(), settings.halachic().time)
+    }
+
+    @Test
+    fun aNamedPresetAlwaysCountsByItsOwnTimes() {
+        // A row left by another phone, as a sync could merge it, never changes what a named preset means.
+        settings.put(CalendarTime.NIGHTFALL.key, JsonPrimitive("minutes:50"))
+        assertEquals(Presets.chassidish, settings.halachic())
+        settings.put(SettingsCodec.PRESET, JsonPrimitive("custom"))
+        assertEquals(TwilightRule.MinutesAfterSunset(50), settings.halachic().time.nightfall)
+    }
+
+    @Test
+    fun theLuachListStaysOnThePhone() {
+        val dawn = LuachZman.DAWN
+        assertEquals(dawn.starting, settings.shitos().getValue(dawn))
+        settings.saveShitos(dawn, dawn.shitos)
+        settings.saveShitos(LuachZman.MIDDAY, emptyList())
+        assertEquals(mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList()), settings.shitos())
+        assertEquals(0L, store.changeLog.size())
+        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(ZmanimTable.key(dawn)))
+        settings.resetShitos()
+        assertEquals(LuachZman.entries.associateWith { it.starting }, settings.shitos())
     }
 
     @Test

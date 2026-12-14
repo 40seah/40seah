@@ -5,27 +5,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
-import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.YomTov
 import app.fortyseah.engine.time.plusDays
-import app.fortyseah.ui.model.TwilightValue
-import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.nextZman
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.GoToDate
 import app.fortyseah.ui.parts.HomePager
+import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.PagerHeading
@@ -38,11 +33,11 @@ import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.howText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
-import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.date_year
 import app.fortyseah.zmanim.ui.res.shabbos
@@ -59,8 +54,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_back_here
 import app.fortyseah.zmanim.ui.res.zmanim_fewer
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
-import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
-import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
+import app.fortyseah.zmanim.ui.res.zmanim_settings_open
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -70,7 +64,7 @@ import kotlin.time.Instant
 
 /**
  * The Zmanim tab: a day's key times at [place], a page a day, opening on [shownDay] or today ([onDayShown] hears the
- * day on show). Its pull-down holds another city, all times and the date picker, hinted once like the calendar's.
+ * day on show). Its pull-down holds another city, all times, the date picker and the settings, hinted once.
  */
 @Composable
 fun ZmanimScreen(
@@ -85,10 +79,10 @@ fun ZmanimScreen(
     onToggleFull: () -> Unit,
     onOtherCity: () -> Unit,
     onBackHere: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onStripHinted: (() -> Unit)? = null,
 ) {
-    val p = LocalPalette.current
     val today = now.toLocalDateTime(place.timeZone).date
     // Another city can be a day ahead: the pages follow its today, keeping the day on show.
     val pager =
@@ -112,6 +106,7 @@ fun ZmanimScreen(
                 { shown().let { it..it } },
                 { today.plusDays(-DAYS_EACH_WAY)..today.plusDays(DAYS_EACH_WAY) },
             ) { pager.go(today.daysUntil(it)) }
+            IconAction(LineIcon.SETTINGS, stringResource(Res.string.zmanim_settings_open), onSettings, filled = true)
         },
         modifier,
         onStripHinted,
@@ -140,36 +135,26 @@ fun ZmanimScreen(
                 Section(null) {
                     ZmanRows(zmanim.rows, place.timeZone, nextZman(zmanim.rows, now).takeIf { offset == 0 })
                 }
-                Text(
-                    when (val rule = zmanim.nightfall) {
-                        is TwilightRule.MinutesAfterSunset -> {
-                            stringResource(Res.string.zmanim_rule_minutes, rule.minutes.toString())
-                        }
-
-                        is TwilightRule.DegreesBelowHorizon -> {
-                            stringResource(Res.string.zmanim_rule_degrees, TwilightValue.tenths(rule.degrees))
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = color(p.textMuted),
-                    modifier = Modifier.padding(horizontal = Space.Tight, vertical = Space.Medium),
-                )
             }
         }
     }
 }
 
-/** A list of times, each named; [next] stands out. Missing where the sun does not reach that position. */
+/**
+ * A list of times, each named, with how it is found under it; [next] stands out. A dash where the sun does not reach
+ * that position.
+ */
 @Composable
 fun ZmanRows(
     rows: List<ZmanRow>,
     tz: TimeZone,
-    next: Zman? = null,
+    next: ZmanRow? = null,
 ) = rows.forEach { row ->
     ListRow(
-        stringResource(row.zman.title),
+        stringResource(row.title),
+        detail = row.how?.let { howText(it) },
         value = row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
-        strong = row.zman == next,
+        strong = row == next,
     )
 }
 

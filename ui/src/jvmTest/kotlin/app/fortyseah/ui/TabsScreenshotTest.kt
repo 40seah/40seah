@@ -2,6 +2,9 @@ package app.fortyseah.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.time.CalendarTime
+import app.fortyseah.engine.time.LuachZman
+import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -76,6 +79,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                     {},
                     {},
                     {},
+                    {},
                 )
             }
         }
@@ -86,7 +90,16 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
-        themed("settings-rule-$suffix", rtl) { SettingCard(Card(CardKind.RULE, "time.nightfall"), model, platform) }
+        themed("settings-rule-$suffix", rtl) {
+            SettingCard(Card(CardKind.RULE, "separation.mikvah-night-after-rest-day"), model, platform)
+        }
+        themed("settings-zmanim-$suffix", rtl) { SettingCard(Card(CardKind.ZMANIM), model, platform) }
+        listOf(CalendarTime.NIGHTFALL.key, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
+            themed(
+                "settings-${key.replace('.', '-')}-$suffix",
+                rtl,
+            ) { SettingCard(Card(CardKind.ZMAN, key), model, platform) }
+        }
         themed("settings-source-$suffix", rtl) {
             SettingCard(Card(CardKind.SOURCE, source = Source.MISSING_30TH), model, platform)
         }

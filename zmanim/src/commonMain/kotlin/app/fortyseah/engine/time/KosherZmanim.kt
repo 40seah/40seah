@@ -25,14 +25,26 @@ class KosherZmanim(
         val sunset = calendar.seaLevelSunset
         return DayZmanim(
             date = date,
-            dawn = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + DAWN_DEGREES),
             sunrise = calendar.seaLevelSunrise,
-            midday = calendar.sunTransit,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
             // KosherKotlin subtracts candleLightingOffset (set in calendarFor) from sea-level sunset.
             candleLighting = calendar.candleLighting.momentOfOccurrence,
         )
+    }
+
+    /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */
+    fun luach(
+        date: LocalDate,
+        place: Place,
+        chosen: Map<LuachZman, List<Shita>>,
+    ): List<LuachTime> {
+        val calendar = calendarFor(date, place)
+        return LuachZman.entries.flatMap { zman ->
+            chosen[zman].orEmpty().map { shita ->
+                LuachTime(zman, shita, shita.time(calendar).momentOfOccurrence)
+            }
+        }
     }
 
     override fun hebrewDate(date: LocalDate): HebrewLocalDate = date.hebrewDate()
@@ -101,11 +113,6 @@ class KosherZmanim(
             JewishCalendar.SHAVUOS -> YomTov.SHAVUOS
             else -> null
         }
-
-    private companion object {
-        /** Alos hashachar at 16.1 degrees, the common default for 72 minutes in Jerusalem at the equinox. */
-        const val DAWN_DEGREES = 16.1
-    }
 }
 
 /**

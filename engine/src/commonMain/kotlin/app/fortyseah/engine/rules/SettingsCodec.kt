@@ -1,29 +1,12 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.decodeTwilight
-import app.fortyseah.engine.time.encodeTwilight
+import app.fortyseah.engine.time.validOrNull
 
-/** How a rule's card edits its value. */
-sealed interface RuleKind {
-    /** A whole number in [range]. */
-    data class Number(
-        val range: IntRange,
-    ) : RuleKind
-
-    /** One of [options], each a stored value such as "sunset". */
-    data class Choice(
-        val options: List<String>,
-    ) : RuleKind
-
-    /** Minutes after sunset or degrees below the horizon: "minutes:72" or "degrees:8.5". */
-    data object Twilight : RuleKind
-}
-
-/** The topics of the Custom page, each a heading over its rules, in the order the page lists them. */
+/**
+ * The topics of the Custom page, each a heading over its rules, in the order the page lists them. Its times are in
+ * the zmanim table (ADR 0040).
+ */
 enum class RuleGroup {
-    TIMES,
     SEPARATION,
     YOM_HACHODESH,
     KAVUA,
@@ -31,12 +14,12 @@ enum class RuleGroup {
 
 /**
  * The only list of rules: the stored form, the cards and the `rule_<key>` and `option_<value>` text names all come
- * from it.
+ * from it. Each rule is a choice of [options], each a stored value such as "sunset".
  */
 class Rule internal constructor(
     val key: String,
     val group: RuleGroup,
-    val kind: RuleKind,
+    val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
 ) {
@@ -51,7 +34,7 @@ class Rule internal constructor(
 
 /**
  * One key per setting; keys never change meaning once released. A named preset ignores stored values; Custom
- * applies them over [BASE]. To add a rule, see docs/HELPERS.md.
+ * applies them over [BASE], and stores only the rules that differ from it. To add a rule, see docs/HELPERS.md.
  */
 object SettingsCodec {
     const val PRESET = "preset"
@@ -69,52 +52,22 @@ object SettingsCodec {
         /** The same part of the settings, listed under another topic of the Custom page. */
         fun under(group: RuleGroup) = Section(prefix, group, get, put)
 
-        fun <V> rule(
-            name: String,
-            kind: RuleKind,
-            encode: (V) -> String,
-            decode: (String) -> V,
-            read: (T) -> V,
-            write: (T, V) -> T,
-        ) = Rule(
-            "$prefix.$name",
-            group,
-            kind,
-            { encode(read(get(it))) },
-            { s, v -> put(s, write(get(s), decode(v))) },
-        )
-
-        fun number(
-            name: String,
-            range: IntRange,
-            read: (T) -> Int,
-            write: (T, Int) -> T,
-        ) = rule(name, RuleKind.Number(range), { "$it" }, { it.toInt() }, read, write)
-
         inline fun <reified E : Enum<E>> choice(
             name: String,
             noinline read: (T) -> E,
             noinline write: (T, E) -> T,
-        ) = rule(
-            name,
-            RuleKind.Choice(enumValues<E>().map { optionKey(it) }),
-            { optionKey(it) },
-            { enumValueOf<E>(it.uppercase().replace('-', '_')) },
-            read,
-            write,
+        ) = Rule(
+            "$prefix.$name",
+            group,
+            enumValues<E>().map { optionKey(it) },
+            { optionKey(read(get(it))) },
+            { s, v -> put(s, write(get(s), enumValueOf<E>(v.uppercase().replace('-', '_')))) },
         )
-
-        fun twilight(
-            name: String,
-            read: (T) -> TwilightRule,
-            write: (T, TwilightRule) -> T,
-        ) = rule(name, RuleKind.Twilight, ::encodeTwilight, ::decodeTwilight, read, write)
     }
 
     /** The stored form of an enum value: its name in lower case with dashes, such as "sunset-or-candle-lighting". */
     fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
 
-    private val time = Section("time", RuleGroup.TIMES, { it.time }, { s, v: TimeRules -> s.copy(time = v) })
     private val sep =
         Section("separation", RuleGroup.SEPARATION, { it.separation }, { s, v: SeparationRules ->
             s.copy(separation = v)
@@ -126,10 +79,6 @@ object SettingsCodec {
     /** Every rule, in the order the Custom page lists them. */
     val rules: List<Rule> =
         listOf(
-            time.twilight("nightfall", { it.nightfall }, { r, v -> r.copy(nightfall = v) }),
-            time.number("candle-lighting-minutes", TimeRules.CANDLE_LIGHTING_MINUTES, {
-                it.candleLightingMinutes
-            }, { r, v -> r.copy(candleLightingMinutes = v) }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
@@ -153,10 +102,18 @@ object SettingsCodec {
         value: String,
     ): HalachicSettings? {
         if (!settings.isEditable) return null
-        return try {
-            rule(key).with(settings, value)
-        } catch (_: IllegalArgumentException) {
-            null
+        return validOrNull { rule(key).with(settings, value) }
+    }
+
+    /**
+     * The rows that store [settings]. A named preset writes only itself, so Custom's rows wait for her; Custom has
+     * none (null) for a rule like its base's, so a correction to the base reaches her.
+     */
+    fun rows(settings: HalachicSettings): Map<String, String?> {
+        if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
+        val base = encode(Presets.of(settings.base))
+        return encode(settings).mapValues { (key, value) ->
+            value.takeIf { key == PRESET || key == BASE || base[key] != value }
         }
     }
 
@@ -174,8 +131,8 @@ object SettingsCodec {
     fun decode(values: Map<String, String>): HalachicSettings {
         val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.DEFAULT
         if (preset != PresetId.CUSTOM) return Presets.of(preset)
-        // The base is only shown, since every rule value is stored too, so one this version does not know falls back
-        // to the default. An unknown preset still throws: its rules cannot be guessed.
+        // A base this version does not know falls back to the default, and the rules she did not edit take its
+        // values. An unknown preset still throws: its rules cannot be guessed.
         val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.DEFAULT
         return rules.fold(Presets.custom(base)) { settings, rule ->
             values[rule.key]?.let { rule.with(settings, it) } ?: settings

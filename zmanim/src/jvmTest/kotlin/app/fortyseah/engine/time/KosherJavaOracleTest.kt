@@ -29,6 +29,21 @@ class KosherJavaOracleTest {
         TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
     private val seaLevel = KosherZmanim(rules)
 
+    private val everyShita = LuachZman.entries.associateWith { it.shitos }
+
+    /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
+    private val kosherJava: Map<String, (ComplexZmanimCalendar) -> Date?> =
+        mapOf(
+            "dawn 16.1-degrees" to { it.alos16Point1Degrees },
+            "dawn 72-minutes" to { it.alos72 },
+            "midday chatzos" to { it.chatzos },
+        )
+
+    @Test
+    fun everyShitaHasAKosherJavaTime() {
+        assertEquals(LuachZman.entries.flatMap { z -> z.shitos.map { "${z.key} ${it.key}" } }.toSet(), kosherJava.keys)
+    }
+
     @Test
     fun zmanimMatchKosherJavaInFiftyCities() {
         assertEquals(50, ORACLE_CITIES.size)
@@ -108,15 +123,18 @@ class KosherJavaOracleTest {
                         set(date.year, date.month.ordinal, date.day, 12, 0)
                     }
             }
+        val luach =
+            seaLevel.luach(date, place, everyShita).map {
+                val name = "${it.zman.key} ${it.shita.key}"
+                Triple(name, it.at, kosherJava.getValue(name)(theirs))
+            }
         val pairs =
             listOf(
-                Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
                 Triple("sea-level sunrise", ours.sunrise, theirs.seaLevelSunrise),
-                Triple("midday", ours.midday, theirs.sunTransit),
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
-            )
+            ) + luach
         for ((name, our, their) in pairs) {
             val expected: Instant? = their?.toKotlinInstant()
             val ok =

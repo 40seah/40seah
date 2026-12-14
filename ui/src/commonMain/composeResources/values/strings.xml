@@ -165,7 +165,7 @@
     <string name="custom_based_on">Based on %1$s</string>
     <string name="custom_reset">Reset to %1$s</string>
     <string name="custom_reset_title">Reset Custom?</string>
-    <string name="custom_reset_text">Every rule here goes back to the values of %1$s. Your changes are lost.</string>
+    <string name="custom_reset_text">Every rule here, nightfall and candle lighting too, goes back to the values of %1$s. Your changes are lost.</string>
     <string name="custom_reset_confirm">Reset</string>
     <string name="group_times">Times</string>
     <string name="group_separation">Niddah days and the seven days</string>
@@ -176,13 +176,6 @@
     <string name="section_places">Places</string>
     <string name="section_reminders">Reminders</string>
     <string name="section_privacy">Privacy and data</string>
-    <string name="rule_invalid">That value does not fit with the other rules.</string>
-    <string name="value_on">On</string>
-    <string name="value_off">Off</string>
-    <string name="twilight_minutes">Minutes after sunset</string>
-    <string name="twilight_degrees">Degrees below the horizon</string>
-    <string name="twilight_minutes_value">%1$s minutes</string>
-    <string name="twilight_degrees_value">%1$s°</string>
     <string name="settings_home">Home location</string>
     <string name="home_none">Not set</string>
     <string name="home_explain">Times use the phone’s location when it is known, and this place otherwise.</string>
@@ -216,8 +209,6 @@
     <string name="setup_places_title">Places</string>
 
     <!-- Rules -->
-    <string name="rule_time_nightfall">Nightfall</string>
-    <string name="rule_time_candle_lighting_minutes">Candle lighting, minutes before sunset</string>
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
     <string name="option_next_night">Move to the next night</string>
@@ -442,4 +433,15 @@
     <string name="source_missing_30th">A period on the 30th, before a 29-day month</string>
     <string name="source_missing_30th_ruling">When she sees on the 30th of a month and the next month has only 29 days, she keeps that month's 29th and the 1st after it, which are days 30 and 31 anyway, and, for yom hachodesh, the 30th of the next month that has one. She keeps all three even if she sees again in the middle of the month. For example, after 30 Nissan: 29 Iyar, 1 Sivan and 30 Sivan. This is the default; Custom can keep fewer.</string>
     <string name="source_missing_30th_citation">Bnei Beisecha, details of reckoning the vestos, p. 91 (צא), paragraph 5 and note 3. The note says the poskim do not settle it: see the Bach (YD 189); the Levushei Mordechai (YD 78, edition מ״ת) and the Pri De'ah (189:17) leave it open; and the Maharai Steif (271) holds that the later 30th need not be kept. See also Vayaan Yosef, 20. The Code of Jewish Family Purity does not discuss this case.</string>
+
+    <!-- Zmanim and the minhag -->
+    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>
+    <string name="zman_candle_lighting_note">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
+    <string name="zman_custom_title">Switch to Custom?</string>
+    <string name="zman_custom_text">Your minhag becomes Custom, starting again from %1$s, with only this time changed. Ask your rav first.</string>
+    <string name="zman_custom_confirm">Switch to Custom</string>
+    <string name="minhag_times_title">Replace your times?</string>
+    <string name="minhag_times_text">%1$s has its own times. Choosing it replaces these, and yours do not come back:</string>
+    <string name="minhag_times_line">%1$s: %2$s instead of %3$s</string>
+    <string name="minhag_times_confirm">Replace</string>
 </resources>
