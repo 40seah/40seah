@@ -35,7 +35,8 @@ class KosherZmanim(
             midday = calendar.sunTransit,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
-            candleLighting = sunset?.minus(rules.candleLightingMinutes.minutes),
+            // KosherKotlin subtracts candleLightingOffset (set in calendarFor) from sea-level sunset.
+            candleLighting = calendar.candleLighting.momentOfOccurrence,
         )
     }
 
