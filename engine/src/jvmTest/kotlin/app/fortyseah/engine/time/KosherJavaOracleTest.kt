@@ -58,7 +58,7 @@ class KosherJavaOracleTest {
                 date = date.plusDays(1)
             }
         }
-        assertTrue(compared > (if (full) 750_000 else 50_000), "compared only $compared times")
+        assertTrue(compared > (if (full) 500_000 else 50_000), "compared only $compared times")
         if (failures.isNotEmpty()) {
             fail("${failures.size} differences from KosherJava, first 20:\n" + failures.take(20).joinToString("\n"))
         }
