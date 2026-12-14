@@ -117,6 +117,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %3$s ב%2$s</string>
+    <string name="date_year">%1$s %2$s</string>
     <string name="date_time">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">
@@ -171,8 +172,7 @@
     <string name="hint_needs_time">יש לבחור שעה כדי לשמור</string>
 
     <string name="month_year">%1$s %2$s</string>
-    <string name="hebrew_months_span">%1$s – %2$s %3$s</string>
-    <string name="hebrew_month_year">%1$s %2$s</string>
+    <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="day_title">%1$s · %2$s</string>
     <string name="day_previous">היום הקודם</string>
     <string name="day_next">היום הבא</string>
@@ -228,9 +228,8 @@
     <string name="zman_none">—</string>
     <string name="zmanim_all">כל הזמנים</string>
     <string name="zmanim_fewer">פחות זמנים</string>
-    <string name="zmanim_today">היום</string>
     <string name="zmanim_other_city">עיר אחרת</string>
-    <string name="zmanim_back_here">חזרה למיקום שלי</string>
+    <string name="zmanim_back_here">המיקום שלי</string>
     <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s דקות אחרי השקיעה</string>
     <string name="zmanim_rule_degrees">צאת הכוכבים: השמש %1$s° מתחת לאופק</string>
     <string name="shabbos">שבת</string>
@@ -426,6 +425,8 @@
     <string name="calendar_other_dates">להציג גם את התאריך בלוח השני</string>
     <string name="calendar_options">אפשרויות לוח השנה</string>
     <string name="calendar_dates_shown">תאריכים מוצגים</string>
+    <string name="go_to_date">מעבר לתאריך</string>
+    <string name="zmanim_options">אפשרויות זמנים</string>
     <string-array name="parshiyos">
         <item>בראשית</item>
         <item>נח</item>

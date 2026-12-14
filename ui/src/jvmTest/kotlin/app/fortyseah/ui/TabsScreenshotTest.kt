@@ -2,11 +2,13 @@ package app.fortyseah.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
+import app.fortyseah.ui.parts.DateDialog
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
@@ -38,26 +40,46 @@ class TabsScreenshotTest : ScreenshotTests() {
     ) {
         val model = model()
         val today = LocalDate(2026, 12, 11)
+        val civil = { offset: Int -> model.month(offset, hebrew = false, now) }
         themed("calendar-$suffix", rtl) {
-            CalendarScreen(today, null, 0, { model.month(it, now) }, {})
+            CalendarScreen(today, null, 0, civil, {})
         }
         themed("calendar-dates-$suffix", rtl) {
-            CalendarScreen(today, today, 0, { model.month(it, now) }, {}, otherDates = true)
+            CalendarScreen(today, today, 0, civil, {}, otherDates = true)
         }
         themed("calendar-hebrew-$suffix", rtl, dark = true) {
-            CalendarScreen(today, null, 0, {
-                null
-            }, {}, hebrew = true, otherDates = true, hebrewMonth = { model.hebrewMonth(it, now) })
+            CalendarScreen(
+                today,
+                null,
+                0,
+                { model.month(it, hebrew = true, now) },
+                {},
+                hebrew = true,
+                otherDates = true,
+            )
         }
         themed("calendar-large-text-$suffix", rtl, fontScale = 2f) {
-            CalendarScreen(today, null, 0, { model.month(it, now) }, {}, otherDates = true)
+            CalendarScreen(today, null, 0, civil, {}, otherDates = true)
         }
-        themed("zmanim-$suffix", rtl) {
-            ZmanimScreen(model.zmanim(today, brooklyn, false), now, true, false, false, {}, {}, {}, {}, {})
+        // Today's page, and one three days on, which shows the Today chip.
+        listOf(Triple("zmanim", 0, false), Triple("zmanim-full", 3, true)).forEach { (name, day, full) ->
+            themed("$name-$suffix", rtl, dark = full) {
+                ZmanimScreen(
+                    brooklyn,
+                    today.plusDays(day),
+                    0,
+                    { model.zmanim(it, brooklyn, full) },
+                    now,
+                    full,
+                    false,
+                    {},
+                    {},
+                    {},
+                    {},
+                )
+            }
         }
-        themed("zmanim-full-$suffix", rtl, dark = true) {
-            ZmanimScreen(model.zmanim(today, brooklyn, true), now, true, true, false, {}, {}, {}, {}, {})
-        }
+        themed("date-picker-$suffix", rtl) { DateDialog(today) {} }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = 1.5f) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }

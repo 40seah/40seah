@@ -11,11 +11,15 @@ import app.fortyseah.ui.res.calendar_key_onah
 import app.fortyseah.ui.res.calendar_key_seven_days
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateRange
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.monthsUntil
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
@@ -149,6 +153,23 @@ fun hebrewMonthsBetween(
     }
     return months
 }
+
+/** The days of the month [offset] months from [today]'s: a civil month, or with [hebrew] a Hebrew month. */
+fun monthAt(
+    today: LocalDate,
+    offset: Int,
+    hebrew: Boolean,
+    hebrewDate: (LocalDate) -> HebrewLocalDate,
+): ClosedRange<LocalDate> =
+    if (hebrew) hebrewMonthAt(today, offset, hebrewDate) else today.yearMonth.plus(offset, DateTimeUnit.MONTH).days
+
+/** How many months [date] is from [today]'s, in Hebrew months with [hebrew]: the offset [monthAt] takes. */
+fun monthsBetween(
+    today: LocalDate,
+    date: LocalDate,
+    hebrew: Boolean,
+    hebrewDate: (LocalDate) -> HebrewLocalDate,
+): Int = if (hebrew) hebrewMonthsBetween(today, date, hebrewDate) else today.yearMonth.monthsUntil(date.yearMonth)
 
 /** The Hebrew month after the one running over [days], or with [forward] false the one before it. */
 private fun adjacentHebrewMonth(

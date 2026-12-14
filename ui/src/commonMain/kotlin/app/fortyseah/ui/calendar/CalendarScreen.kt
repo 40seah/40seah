@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,13 +32,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import app.fortyseah.engine.time.hebrewDate
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
-import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.model.monthAt
+import app.fortyseah.ui.model.monthsBetween
+import app.fortyseah.ui.parts.GoToDate
+import app.fortyseah.ui.parts.HomePager
+import app.fortyseah.ui.parts.PagerHeading
 import app.fortyseah.ui.parts.PullDown
 import app.fortyseah.ui.parts.PullDownHandle
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.parts.raised
+import app.fortyseah.ui.parts.rememberHomePager
 import app.fortyseah.ui.parts.softTint
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
@@ -52,15 +54,11 @@ import app.fortyseah.ui.res.calendar_options
 import app.fortyseah.ui.res.calendar_state_main
 import app.fortyseah.ui.res.calendar_state_off
 import app.fortyseah.ui.res.calendar_state_overlay
-import app.fortyseah.ui.res.hebrew_month_year
-import app.fortyseah.ui.res.hebrew_months_span
-import app.fortyseah.ui.res.month_year
-import app.fortyseah.ui.res.months_full
-import app.fortyseah.ui.res.span_two
-import app.fortyseah.ui.res.tab_today
 import app.fortyseah.ui.res.weekdays_calendar
-import app.fortyseah.ui.text.hebrewMonthName
-import app.fortyseah.ui.text.hebrewNumber
+import app.fortyseah.ui.text.civilMonthYear
+import app.fortyseah.ui.text.civilSpan
+import app.fortyseah.ui.text.hebrewMonthYear
+import app.fortyseah.ui.text.hebrewSpan
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
@@ -68,13 +66,7 @@ import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import kotlinx.coroutines.launch
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.plus
-import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,28 +74,27 @@ import org.jetbrains.compose.resources.stringResource
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down uncovers
- * the 12 and א calendar icons; with [hintStrip] it dips once to show them, then calls [onStripHinted].
+ * One month a page, opening on [selected]'s month; [month] gives the month an offset from today's. Its pull-down
+ * holds the date picker and the 12 and א icons, dipping once to show them while [onStripHinted] is given.
  */
 @Composable
 fun CalendarScreen(
     today: LocalDate,
     selected: LocalDate?,
     revision: Any,
-    month: (YearMonth) -> MonthGrid?,
+    month: (offset: Int) -> MonthGrid?,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     hebrew: Boolean = false,
     otherDates: Boolean = false,
-    hebrewMonth: (Int) -> MonthGrid? = { null },
     onTapCalendar: (Boolean) -> Unit = {},
-    hintStrip: Boolean = false,
-    onStripHinted: () -> Unit = {},
-    startMonth: Int = 0,
+    onStripHinted: (() -> Unit)? = null,
 ) {
-    val home = today.yearMonth
+    fun days(offset: Int) = monthAt(today, offset, hebrew, LocalDate::hebrewDate)
+
+    fun offsetOf(date: LocalDate) = monthsBetween(today, date, hebrew, LocalDate::hebrewDate)
+    val pager = key(hebrew) { rememberHomePager(remember { selected?.let(::offsetOf) ?: 0 }, MONTHS_EACH_WAY) }
     CapFontScale(GRID_FONT_SCALE) {
-        val scope = rememberCoroutineScope()
         PullDown(
             strip = {
                 OneLine(
@@ -112,29 +103,22 @@ fun CalendarScreen(
                     color(LocalPalette.current.textMuted),
                     Modifier.weight(1f),
                 )
+                GoToDate(
+                    { selected },
+                    { days(pager.shown) },
+                    { days(-MONTHS_EACH_WAY).start..days(MONTHS_EACH_WAY).endInclusive },
+                ) { date ->
+                    onSelect(date)
+                    pager.go(offsetOf(date))
+                }
                 CalendarIcons(hebrew, otherDates, onTapCalendar)
             },
             modifier,
-            hintStrip,
             onStripHinted,
         ) { toggle ->
-            key(hebrew) {
-                val pager =
-                    rememberPagerState(
-                        initialPage = MONTHS_EACH_WAY + startMonth.coerceIn(-MONTHS_EACH_WAY, MONTHS_EACH_WAY),
-                    ) { MONTHS_EACH_WAY * 2 + 1 }
-                HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { page ->
-                    val offset = page - MONTHS_EACH_WAY
-                    val grid =
-                        remember(offset, hebrew, revision) {
-                            if (hebrew) hebrewMonth(offset) else month(home.plus(offset, DateTimeUnit.MONTH))
-                        }
-                    if (grid != null) {
-                        val toToday: (() -> Unit)? =
-                            if (offset == 0) null else ({ scope.launch { pager.animateScrollToPage(MONTHS_EACH_WAY) } })
-                        MonthSheet(grid, selected, otherDates, onSelect, toToday, onHandle = toggle)
-                    }
-                }
+            HomePager(pager, Modifier.weight(1f).fillMaxWidth()) { offset ->
+                val grid = remember(offset, hebrew, revision) { month(offset) }
+                if (grid != null) MonthSheet(grid, selected, otherDates, onSelect, pager.toToday(offset), toggle)
             }
         }
     }
@@ -177,35 +161,12 @@ private fun MonthSheet(
             .raised(shape),
     ) {
         PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = Sizes.Row)
-                .padding(start = Space.Large, end = Space.Medium, bottom = Space.Medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-        ) {
-            Column(Modifier.weight(1f)) {
-                OneLine(
-                    if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
-                    type.headlineMedium,
-                    color(p.text),
-                )
-                OneLine(
-                    if (grid.hebrew) {
-                        civilSpan(
-                            grid.first,
-                            grid.last,
-                        )
-                    } else {
-                        hebrewSpan(grid.hebrewFirst, grid.hebrewLast)
-                    },
-                    type.bodyMedium,
-                    color(p.textMuted),
-                )
-            }
-            if (toToday != null) Chip(stringResource(Res.string.tab_today), toToday, filled = true)
-        }
+        PagerHeading(
+            if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
+            if (grid.hebrew) civilSpan(grid.first, grid.last) else hebrewSpan(grid.hebrewFirst, grid.hebrewLast),
+            toToday,
+            Modifier.padding(start = Space.Large, end = Space.Medium, bottom = Space.Medium),
+        )
         Row(
             Modifier
                 .fillMaxWidth()
@@ -335,62 +296,6 @@ private fun CalendarIcons(
                 )
             }
         }
-    }
-}
-
-/** "December 2026". */
-@Composable
-private fun civilMonthYear(date: LocalDate): String =
-    stringResource(
-        Res.string.month_year,
-        stringArrayResource(Res.array.months_full)[date.month.ordinal],
-        date.year.toString(),
-    )
-
-/** "Tevet 5787". */
-@Composable
-private fun hebrewMonthYear(date: HebrewLocalDate): String =
-    stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), hebrewNumber(date.year.toInt()))
-
-/** "November – December 2026", or "December 2026 – January 2027" across a new year. */
-@Composable
-private fun civilSpan(
-    first: LocalDate,
-    last: LocalDate,
-): String {
-    val months = stringArrayResource(Res.array.months_full)
-    return when {
-        first.yearMonth == last.yearMonth -> {
-            civilMonthYear(first)
-        }
-
-        first.year == last.year -> {
-            stringResource(
-                Res.string.hebrew_months_span,
-                months[first.month.ordinal],
-                months[last.month.ordinal],
-                last.year.toString(),
-            )
-        }
-
-        else -> {
-            stringResource(Res.string.span_two, civilMonthYear(first), civilMonthYear(last))
-        }
-    }
-}
-
-/** "Kislev – Tevet 5787", or one month when the civil month lies inside it. */
-@Composable
-private fun hebrewSpan(
-    first: HebrewLocalDate,
-    last: HebrewLocalDate,
-): String {
-    val a = hebrewMonthName(first)
-    val b = hebrewMonthName(last)
-    return if (a == b) {
-        hebrewMonthYear(last)
-    } else {
-        stringResource(Res.string.hebrew_months_span, a, b, hebrewNumber(last.year.toInt()))
     }
 }
 

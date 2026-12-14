@@ -272,8 +272,11 @@ fun PageTitle(
     )
 }
 
-/** A page's margins: a row's at the sides, and room at the foot. */
-fun Modifier.pagePadding(): Modifier = padding(start = Space.Large, end = Space.Large, bottom = Space.End)
+/** A page's margins: [pageSides], and room at the foot. */
+fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)
+
+/** A page's side margins, a row's, for what sits above a scrolling page, such as the zmanim page's place. */
+fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
 
 /** A full-width page that scrolls, with [pagePadding]. */
 @Composable

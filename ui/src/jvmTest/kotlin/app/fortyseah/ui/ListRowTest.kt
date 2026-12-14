@@ -3,21 +3,16 @@ package app.fortyseah.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.use
 import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.theme.FortySeahTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** A row's value sits beside its title when both fit on one line, and under it otherwise, so no word breaks. */
-@OptIn(ExperimentalComposeUiApi::class)
 class ListRowTest {
     /**
      * The size in px of a row in a scene [width] px wide at [fontScale], with or without [value]; [natural] asks the
@@ -28,17 +23,12 @@ class ListRowTest {
         value: String?,
         natural: Boolean = false,
         fontScale: Float = 2f,
-    ): IntSize {
-        var size = IntSize.Zero
-        ImageComposeScene(width, 1000, Density(1f, fontScale)) {
-            FortySeahTheme(false) {
-                Column(if (natural) Modifier.width(IntrinsicSize.Max) else Modifier) {
-                    ListRow("Language", Modifier.onSizeChanged { size = it }, value = value, onClick = {})
-                }
+    ): IntSize =
+        composed(width, 1000, Density(1f, fontScale)) { keep ->
+            Column(if (natural) Modifier.width(IntrinsicSize.Max) else Modifier) {
+                ListRow("Language", Modifier.onSizeChanged(keep), value = value, onClick = {})
             }
-        }.use { it.render() }
-        return size
-    }
+        }
 
     @Test
     fun aValueThatFitsSitsBesideTheTitle() {

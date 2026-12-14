@@ -244,6 +244,26 @@ class CalendarGridTest {
     }
 
     @Test
+    fun civilMonthsCountFromTodaysMonth() {
+        val today = LocalDate(2026, 12, 12)
+        assertEquals(YearMonth(2027, 2).days, monthAt(today, 2, hebrew = false, zmanim::hebrewDate))
+        assertEquals(-13, monthsBetween(today, LocalDate(2025, 11, 30), hebrew = false, zmanim::hebrewDate))
+    }
+
+    /** The calendar's picker offers the first day of its earliest page to the last of its latest: both reachable. */
+    @Test
+    fun theEdgesOfTheCalendarsReachAreItsFirstAndLastPages() {
+        val today = LocalDate(2026, 12, 12)
+        for (hebrew in listOf(false, true)) {
+            val first = monthAt(today, -120, hebrew, zmanim::hebrewDate).start
+            val last = monthAt(today, 120, hebrew, zmanim::hebrewDate).endInclusive
+            assertEquals(-120, monthsBetween(today, first, hebrew, zmanim::hebrewDate), "hebrew=$hebrew")
+            assertEquals(120, monthsBetween(today, last, hebrew, zmanim::hebrewDate), "hebrew=$hebrew")
+            assertEquals(-121, monthsBetween(today, first.plusDays(-1), hebrew, zmanim::hebrewDate), "hebrew=$hebrew")
+        }
+    }
+
+    @Test
     fun aHebrewMonthGridCarriesHebrewDaysAndTheParsha() {
         val days = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
         val timeline = timeline(entries, gridRange(days))

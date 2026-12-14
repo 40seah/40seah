@@ -2,20 +2,15 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.use
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Fit
-import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.breaksInsideAWord
 import app.fortyseah.ui.theme.firstFitting
@@ -26,29 +21,22 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Text that must fit its space steps down through the theme's own sizes, and never breaks inside a word. */
-@OptIn(ExperimentalComposeUiApi::class)
 class FitTextTest : ScreenshotTests() {
     /** Lays [text] out at each size [width] px wide, with the theme's sizes from [max] down, and hands back [check]. */
     private fun <T> measuring(
         text: String,
         width: Int,
         check: (sizes: List<TextUnit>, layout: (TextUnit) -> TextLayoutResult) -> T,
-    ): T {
-        var result: T? = null
-        ImageComposeScene(400, 200, Density(1f)) {
-            FortySeahTheme(false) {
-                val measurer = rememberTextMeasurer()
-                val style = MaterialTheme.typography.labelMedium
-                val sizes = MaterialTheme.typography.sizesDownFrom(20.sp)
-                result =
-                    check(sizes) {
-                        measurer.measure(text, style.copy(fontSize = it), constraints = Constraints(maxWidth = width))
-                    }
-            }
-        }.use { it.render() }
-        @Suppress("UNCHECKED_CAST")
-        return result as T
-    }
+    ): T =
+        composed(400, 200) { keep ->
+            val measurer = rememberTextMeasurer()
+            val style = MaterialTheme.typography.labelMedium
+            keep(
+                check(MaterialTheme.typography.sizesDownFrom(20.sp)) {
+                    measurer.measure(text, style.copy(fontSize = it), constraints = Constraints(maxWidth = width))
+                },
+            )
+        }
 
     @Test
     fun onlyTheThemesSizesAreTried() {

@@ -760,8 +760,6 @@ class AppModelTest {
         model.showDay(day)
         assertEquals(Tab.Calendar, model.tab)
         assertEquals(day, model.calendarDay)
-        // The model's clock is in November.
-        assertEquals(2, model.monthsAway(day, hebrew = false))
         assertTrue(model.hasOverlay)
         model.back()
         assertEquals(Tab.Today, model.tab)

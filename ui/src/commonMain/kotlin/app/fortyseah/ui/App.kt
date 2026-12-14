@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +40,7 @@ import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
@@ -86,7 +86,7 @@ private fun Screens(
     // would be worked out from before it, and the button would still ask for the entry just saved.
     LaunchedEffect(model.revision) { now = model.now() }
 
-    var zmanimOffset by rememberSaveable { mutableIntStateOf(0) }
+    var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var zmanimFull by rememberSaveable { mutableStateOf(false) }
 
     val draft = model.entry.draft
@@ -202,20 +202,14 @@ private fun Screens(
                             CalendarScreen(
                                 today = today,
                                 selected = model.calendarDay,
-                                startMonth =
-                                    remember(model.calendarDay, hebrew, model.revision, now) {
-                                        model.calendarDay?.let { model.monthsAway(it, hebrew, now) } ?: 0
-                                    },
                                 revision = model.revision to model.currentPlace,
-                                month = { model.month(it, now) },
+                                month = { model.month(it, hebrew, now) },
                                 onSelect = { model.calendarDay = it },
                                 modifier = modifier,
                                 hebrew = hebrew,
                                 otherDates = model.rememberFlag(Flag.OTHER_DATES),
-                                hebrewMonth = { model.hebrewMonth(it, now) },
                                 onTapCalendar = model::tapCalendar,
-                                hintStrip = !model.rememberFlag(Flag.CALENDAR_STRIP_HINTED),
-                                onStripHinted = { model.setFlag(Flag.CALENDAR_STRIP_HINTED, true) },
+                                onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
                             )
                         }
                         val shown = model.calendarDay
@@ -257,24 +251,20 @@ private fun Screens(
                         if (place == null) {
                             NoPlaceYet(model, platform, modifier)
                         } else {
-                            val today = now.toLocalDateTime(place.timeZone).date
-                            val date = today.plusDays(zmanimOffset)
-                            val zmanim =
-                                remember(date, place, zmanimFull, model.revision) {
-                                    model.zmanim(date, place, zmanimFull)
-                                }
                             ZmanimScreen(
-                                day = zmanim,
+                                place = place,
+                                shownDay = zmanimDay?.let(LocalDate::fromEpochDays),
+                                revision = model.revision,
+                                day = { model.zmanim(it, place, zmanimFull) },
                                 now = now,
-                                isToday = zmanimOffset == 0,
                                 full = zmanimFull,
                                 otherCity = model.zmanimPlace != null,
-                                onMove = { zmanimOffset += it },
-                                onToday = { zmanimOffset = 0 },
+                                onDayShown = { zmanimDay = it.toEpochDays() },
                                 onToggleFull = { zmanimFull = !zmanimFull },
                                 onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
                                 onBackHere = { model.zmanimPlace = null },
                                 modifier = modifier,
+                                onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
                             )
                         }
                     }

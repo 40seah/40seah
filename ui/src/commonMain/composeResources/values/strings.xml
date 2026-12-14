@@ -125,6 +125,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %2$s %3$s</string>
+    <string name="date_year">%1$s, %2$s</string>
     <string name="date_time">%1$s, %2$s</string>
     <string name="adar_one">Adar I</string>
     <string-array name="hebrew_months">
@@ -181,8 +182,7 @@
 
     <!-- Calendar and day card -->
     <string name="month_year">%1$s %2$s</string>
-    <string name="hebrew_months_span">%1$s – %2$s %3$s</string>
-    <string name="hebrew_month_year">%1$s %2$s</string>
+    <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="day_title">%1$s · %2$s</string>
     <string name="day_previous">Previous day</string>
     <string name="day_next">Next day</string>
@@ -238,9 +238,8 @@
     <string name="zman_none">—</string>
     <string name="zmanim_all">All times</string>
     <string name="zmanim_fewer">Fewer times</string>
-    <string name="zmanim_today">Today</string>
     <string name="zmanim_other_city">Another city</string>
-    <string name="zmanim_back_here">Back to my location</string>
+    <string name="zmanim_back_here">My location</string>
     <string name="zmanim_rule_minutes">Nightfall: %1$s minutes after sunset</string>
     <string name="zmanim_rule_degrees">Nightfall: the sun %1$s° below the horizon</string>
     <string name="shabbos">Shabbos</string>
@@ -436,6 +435,8 @@
     <string name="calendar_other_dates">Show the other calendar’s dates too</string>
     <string name="calendar_options">Calendar options</string>
     <string name="calendar_dates_shown">Dates shown</string>
+    <string name="go_to_date">Go to date</string>
+    <string name="zmanim_options">Zmanim options</string>
     <string-array name="parshiyos">
         <item>Bereishis</item>
         <item>Noach</item>

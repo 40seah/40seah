@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +30,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Velocity
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
@@ -44,14 +50,13 @@ import kotlin.math.roundToInt
 
 /**
  * A page that pulls down to uncover a [strip] of quick settings above it, so the page itself stays clear. [content]
- * gets the toggle its [PullDownHandle] calls. With [hint] it dips once to show the strip, then calls [onHinted].
+ * gets the toggle its [PullDownHandle] calls. Given [onHinted], it dips once to show the strip, then calls it.
  */
 @Composable
 fun PullDown(
     strip: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
-    hint: Boolean = false,
-    onHinted: () -> Unit = {},
+    onHinted: (() -> Unit)? = null,
     content: @Composable ColumnScope.(toggle: () -> Unit) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -71,7 +76,8 @@ fun PullDown(
         }
     val uncovered by remember(state) { derivedStateOf { state.offset > 0f } }
     val settling = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
-    if (hint) {
+    val fling = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = settling)
+    if (onHinted != null) {
         LaunchedEffect(Unit) {
             if (!still) {
                 delay(HINT_MILLIS)
@@ -82,12 +88,51 @@ fun PullDown(
             onHinted()
         }
     }
+    // Foundation's anchoredDraggable takes no part in nested scrolling (Material adds it inside its own sheets), so a
+    // page that scrolls hands over what it does not use: up closes the strip first, down past the top opens it.
+    val handOver =
+        remember(state, fling, height) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ) = if (available.y < 0f && source == NestedScrollSource.UserInput) pull(available) else Offset.Zero
+
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource,
+                ) = if (available.y > 0f && source == NestedScrollSource.UserInput) pull(available) else Offset.Zero
+
+                // Only a release mid-pull is the strip's, settled as a direct drag is; at rest the fling is the page's.
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    if (state.offset == 0f || state.offset == height) return Velocity.Zero
+                    state.anchoredDrag {
+                        val drag =
+                            object : ScrollScope {
+                                override fun scrollBy(pixels: Float): Float {
+                                    val from = state.offset
+                                    dragTo((from + pixels).coerceIn(0f, height))
+                                    return state.offset - from
+                                }
+                            }
+                        with(fling) { drag.performFling(available.y) }
+                    }
+                    return Velocity(0f, available.y)
+                }
+
+                private fun pull(available: Offset) = Offset(0f, state.dispatchRawDelta(available.y))
+            }
+        }
     Column(
-        modifier.fillMaxSize().anchoredDraggable(
-            state,
-            Orientation.Vertical,
-            flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = settling),
-        ),
+        modifier
+            .fillMaxSize()
+            .nestedScroll(handOver)
+            .anchoredDraggable(
+                state,
+                Orientation.Vertical,
+                flingBehavior = fling,
+            ),
     ) {
         if (uncovered) {
             Row(

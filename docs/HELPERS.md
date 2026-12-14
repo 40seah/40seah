@@ -103,8 +103,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
 - `PageTitle`: the title at the top of a tab's page.
-- `scrollingPage`, `pagePadding`: a full-width page that scrolls, and a page's margins (a row's at the sides, room
-  at the foot) on their own.
+- `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, a page's margins (a row's at the
+  sides, room at the foot) on their own, and the side margins alone, for what sits above a scrolling page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
@@ -113,7 +113,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
-- `ArrowButton`: ‹ or › beside a date.
+- `ArrowButton`: ‹ or › beside the item it steps through, such as the shailah card's.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
 - `LinkLine`: a short line of text with a chevron that opens something, such as "2 Shailos" or a day ahead on
@@ -159,8 +159,15 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
 
 - `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
-  calendar; next the zmanim page).
+  calendar and the zmanim page). A list that scrolls inside it hands the pull over once it is at its top.
 - `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Pager.kt`
+
+- `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
+  between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
+  `toToday` is the Today chip's action for a page, null on the home page.
+- `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Chip.kt`
 
@@ -194,7 +201,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
-- `DateDialog`: picks a date.
+- `DateDialog`: picks a date, on Material's picker, optionally between an earliest and a latest day. Its title shows
+  the Hebrew months of the month on show and its headline the chosen day's Hebrew date (ADR 0038).
+- `GoToDate`: the calendar icon in a paged screen's pull-down that opens `DateDialog` on the page on show, limited to
+  the pages the screen reaches. Used by the calendar and the zmanim page.
 - `TimeDialog`: picks a time of day, on the language's clock.
 - `ChoiceDialog`: picks one of a short list.
 - `TextDialog`: a line of text to type.
@@ -231,7 +241,11 @@ hand.
   - `shortDateText`: "Thu, Dec 17".
   - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
-  - `dayTitleText`: the day card's and Zmanim's heading, "Sun, Dec 6 · 26 Kislev".
+  - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
+- Months, in either calendar:
+  - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
+  - `civilSpan`, `hebrewSpan`: the months a stretch of days spans, "Kislev – Tevet 5787", or one month; across a new
+    year, each month with its year.
 - Hebrew dates:
   - `hebrewDateText`: "1 Tevet", or "א׳ טבת".
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
@@ -278,7 +292,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
-  change. A new switch is one `Flag` entry.
+  change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
@@ -321,6 +335,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Tint`, `keyName`, `rgb`: the calendar's tints, in the order they happen, each with its name in the key and
   its color in a palette.
 - `bandEnds`: where a tint's band is rounded in a week.
+- `monthAt`, `monthsBetween`: the days of the month an offset from today's, civil or Hebrew, and the offset of the
+  month a day falls in. The model's month grids and the calendar's pages and picker all count months with them.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Spans.kt`
 
@@ -417,6 +433,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `monthLength`: the days in a KosherKotlin `HebrewLocalDate`'s month that year (29 or 30). Hebrew dates, months
   and parshiyos are KosherKotlin's own types (ADR 0032).
+- `hebrewDate`: the Hebrew date whose daytime falls on a civil day, with no place needed.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 
@@ -527,6 +544,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   a language. Each test starts in English.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
+- `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
