@@ -80,19 +80,18 @@ class CalendarCacheTest {
         // Paging a year each way from this month puts months at every place in the shared runs' windows.
         for (offset in -12..12) {
             val month = YearMonth(2026, 12).plus(offset, DateTimeUnit.MONTH)
-            assertEquals(alone(month.days), model.month(month, now), "$month")
+            assertEquals(alone(month.days), model.month(offset, hebrew = false, now), "$month")
         }
     }
 
     @Test
     fun aMonthIsWorkedOutOnceUntilSomethingChanges() {
         val now = clock.now()
-        val month = YearMonth(2026, 12)
-        val first = model.month(month, now)
-        assertSame(first, model.month(month, now))
+        val first = model.month(0, hebrew = false, now)
+        assertSame(first, model.month(0, hebrew = false, now))
 
         model.press(Action.SIGHTING)
         model.entry.submit()
-        assertNotEquals(first, model.month(month, now))
+        assertNotEquals(first, model.month(0, hebrew = false, now))
     }
 }

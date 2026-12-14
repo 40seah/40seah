@@ -115,6 +115,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %3$s %2$s</string>
+    <string name="date_year">%1$s %2$s</string>
     <string name="date_time">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">
@@ -169,8 +170,7 @@
     <string name="hint_needs_time">קלייבט אויס די צייט צו אפהיטן</string>
 
     <string name="month_year">%1$s %2$s</string>
-    <string name="hebrew_months_span">%1$s – %2$s %3$s</string>
-    <string name="hebrew_month_year">%1$s %2$s</string>
+    <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="day_title">%1$s · %2$s</string>
     <string name="day_previous">פריערדיגער טאג</string>
     <string name="day_next">קומענדיגער טאג</string>
@@ -226,9 +226,8 @@
     <string name="zman_none">—</string>
     <string name="zmanim_all">אלע זמנים</string>
     <string name="zmanim_fewer">ווייניקער זמנים</string>
-    <string name="zmanim_today">היינט</string>
     <string name="zmanim_other_city">אן אנדער שטאט</string>
-    <string name="zmanim_back_here">צוריק צו מיין ארט</string>
+    <string name="zmanim_back_here">מיין ארט</string>
     <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s מינוט נאך שקיעה</string>
     <string name="zmanim_rule_degrees">צאת הכוכבים: די זון %1$s° אונטערן האריזאנט</string>
     <string name="shabbos">שבת</string>
@@ -424,6 +423,8 @@
     <string name="calendar_other_dates">ווייזן אויך די דאטע אינעם אנדערן קאלענדאר</string>
     <string name="calendar_options">קאלענדאר־אפציעס</string>
     <string name="calendar_dates_shown">געוויזענע דאטעס</string>
+    <string name="go_to_date">גיין צו א דאטום</string>
+    <string name="zmanim_options">זמנים־אפציעס</string>
     <string-array name="parshiyos">
         <item>בראשית</item>
         <item>נח</item>

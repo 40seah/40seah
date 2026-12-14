@@ -35,7 +35,7 @@ class KosherZmanim(
         )
     }
 
-    override fun hebrewDate(date: LocalDate): HebrewLocalDate = JewishCalendar(date).hebrewLocalDate
+    override fun hebrewDate(date: LocalDate): HebrewLocalDate = date.hebrewDate()
 
     /** The Torah reading on [date], when it is a Shabbos with one (not a Yom Tov), else null. */
     fun parsha(

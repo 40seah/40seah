@@ -1,0 +1,37 @@
+package app.fortyseah.ui
+
+import androidx.compose.runtime.Composable
+import app.fortyseah.engine.time.hebrewDate
+import app.fortyseah.ui.text.civilSpan
+import app.fortyseah.ui.text.hebrewSpan
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The month headings: one month, two in a year, or two across a new year, in either calendar. Synthetic dates. */
+class MonthSpanTest : ScreenshotTests() {
+    private fun text(make: @Composable () -> String) = composed<String> { it(make()) }
+
+    private fun hebrew(
+        first: LocalDate,
+        last: LocalDate,
+    ) = text { hebrewSpan(first.hebrewDate(), last.hebrewDate()) }
+
+    @Test
+    fun civilMonths() {
+        assertEquals("December 2026", text { civilSpan(LocalDate(2026, 12, 1), LocalDate(2026, 12, 31)) })
+        assertEquals("November – December 2026", text { civilSpan(LocalDate(2026, 11, 29), LocalDate(2026, 12, 5)) })
+        assertEquals(
+            "December 2026 – January 2027",
+            text { civilSpan(LocalDate(2026, 12, 27), LocalDate(2027, 1, 2)) },
+        )
+    }
+
+    @Test
+    fun hebrewMonths() {
+        // 1 Tevet 5787 is 11 December 2026; 1 Tishrei 5787 is 12 September 2026.
+        assertEquals("Tevet 5787", hebrew(LocalDate(2026, 12, 11), LocalDate(2026, 12, 20)))
+        assertEquals("Kislev – Tevet 5787", hebrew(LocalDate(2026, 12, 1), LocalDate(2026, 12, 31)))
+        assertEquals("Elul 5786 – Tishrei 5787", hebrew(LocalDate(2026, 9, 1), LocalDate(2026, 9, 30)))
+    }
+}

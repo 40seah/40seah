@@ -1,32 +1,44 @@
 package app.fortyseah.ui.zmanim
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.YomTov
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.ZmanimDay
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.nextZman
-import app.fortyseah.ui.parts.ArrowButton
+import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.GoToDate
+import app.fortyseah.ui.parts.HomePager
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.PageTitle
-import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.PagerHeading
+import app.fortyseah.ui.parts.PullDown
+import app.fortyseah.ui.parts.PullDownHandle
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.pageSides
+import app.fortyseah.ui.parts.rememberHomePager
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.day_next
-import app.fortyseah.ui.res.day_previous
+import app.fortyseah.ui.res.date_line
+import app.fortyseah.ui.res.date_year
 import app.fortyseah.ui.res.shabbos
 import app.fortyseah.ui.res.yomtov_pesach
 import app.fortyseah.ui.res.yomtov_rosh_hashana
@@ -39,93 +51,111 @@ import app.fortyseah.ui.res.zman_none
 import app.fortyseah.ui.res.zmanim_all
 import app.fortyseah.ui.res.zmanim_back_here
 import app.fortyseah.ui.res.zmanim_fewer
+import app.fortyseah.ui.res.zmanim_options
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.res.zmanim_rule_degrees
 import app.fortyseah.ui.res.zmanim_rule_minutes
-import app.fortyseah.ui.res.zmanim_today
-import app.fortyseah.ui.text.dayTitleText
+import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * The Zmanim tab: a short list of key times for one day at one place, the full list one tap away, other days by
- * the arrows and another city by search. The times follow the selected custom's rules.
+ * The Zmanim tab: a day's key times at [place], a page a day, opening on [shownDay] or today ([onDayShown] hears the
+ * day on show). Its pull-down holds another city, all times and the date picker, hinted once like the calendar's.
  */
 @Composable
 fun ZmanimScreen(
-    day: ZmanimDay,
+    place: Place,
+    shownDay: LocalDate?,
+    revision: Any,
+    day: (LocalDate) -> ZmanimDay,
     now: Instant,
-    isToday: Boolean,
     full: Boolean,
     otherCity: Boolean,
-    onMove: (Int) -> Unit,
-    onToday: () -> Unit,
+    onDayShown: (LocalDate) -> Unit,
     onToggleFull: () -> Unit,
     onOtherCity: () -> Unit,
     onBackHere: () -> Unit,
     modifier: Modifier = Modifier,
+    onStripHinted: (() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
-    val tz = day.place.timeZone
-    val next = if (isToday) nextZman(day.rows, now) else null
-    Column(
-        modifier
-            .scrollingPage(),
-    ) {
-        // Place
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            PageTitle(placeName(day.place), Modifier.weight(1f))
-            QuietButton(
-                stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
-                if (otherCity) onBackHere else onOtherCity,
-            )
-        }
-
-        // Day, with arrows to the next and previous days
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            ArrowButton("‹", stringResource(Res.string.day_previous)) { onMove(-1) }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    dayTitleText(day.date, day.hebrewDate),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color(p.text),
+    val today = now.toLocalDateTime(place.timeZone).date
+    // Another city can be a day ahead: the pages follow its today, keeping the day on show.
+    val pager =
+        key(place.timeZone) { rememberHomePager(remember { shownDay?.let(today::daysUntil) ?: 0 }, DAYS_EACH_WAY) }
+    PullDown(
+        strip = {
+            // With large text the chips scroll sideways, so the picker keeps its place at the end.
+            Row(
+                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+            ) {
+                Chip(
+                    stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
+                    if (otherCity) onBackHere else onOtherCity,
                 )
-                restDayName(day.calendarDay)?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = color(p.textMuted))
-                }
-                if (!isToday) {
-                    QuietButton(stringResource(Res.string.zmanim_today), onToday)
-                }
+                Chip(stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all), onToggleFull)
             }
-            ArrowButton("›", stringResource(Res.string.day_next)) { onMove(1) }
+            val shown = { today.plusDays(pager.shown) }
+            GoToDate(
+                shown,
+                { shown().let { it..it } },
+                { today.plusDays(-DAYS_EACH_WAY)..today.plusDays(DAYS_EACH_WAY) },
+            ) { pager.go(today.daysUntil(it)) }
+        },
+        modifier,
+        onStripHinted,
+    ) { toggle ->
+        PullDownHandle(toggle, stringResource(Res.string.zmanim_options))
+        PageTitle(placeName(place), Modifier.pageSides())
+        HomePager(pager, Modifier.weight(1f).fillMaxWidth(), { onDayShown(today.plusDays(it)) }) { offset ->
+            val date = today.plusDays(offset)
+            val zmanim = remember(date, revision, place, full) { day(date) }
+            Column(Modifier.scrollingPage()) {
+                val hebrewDate = hebrewDateText(zmanim.hebrewDate)
+                val title = shortDateText(date)
+                PagerHeading(
+                    if (date.year ==
+                        today.year
+                    ) {
+                        title
+                    } else {
+                        stringResource(Res.string.date_year, title, date.year.toString())
+                    },
+                    restDayName(zmanim.calendarDay)?.let { stringResource(Res.string.date_line, hebrewDate, it) }
+                        ?: hebrewDate,
+                    pager.toToday(offset),
+                )
+                // Times, the next one to come in full ink
+                Section(null) {
+                    ZmanRows(zmanim.rows, place.timeZone, nextZman(zmanim.rows, now).takeIf { offset == 0 })
+                }
+                Text(
+                    when (val rule = zmanim.nightfall) {
+                        is TwilightRule.MinutesAfterSunset -> {
+                            stringResource(Res.string.zmanim_rule_minutes, rule.minutes.toString())
+                        }
+
+                        is TwilightRule.DegreesBelowHorizon -> {
+                            stringResource(Res.string.zmanim_rule_degrees, TwilightValue.tenths(rule.degrees))
+                        }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = color(p.textMuted),
+                    modifier = Modifier.padding(horizontal = Space.Tight, vertical = Space.Medium),
+                )
+            }
         }
-
-        // Times, the next one to come in full ink
-        Section(null) { ZmanRows(day.rows, tz, next) }
-        QuietButton(
-            stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all),
-            onToggleFull,
-            Modifier.padding(top = Space.Tight),
-        )
-        Text(
-            when (val rule = day.nightfall) {
-                is TwilightRule.MinutesAfterSunset -> {
-                    stringResource(Res.string.zmanim_rule_minutes, rule.minutes.toString())
-                }
-
-                is TwilightRule.DegreesBelowHorizon -> {
-                    stringResource(Res.string.zmanim_rule_degrees, TwilightValue.tenths(rule.degrees))
-                }
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = color(p.textMuted),
-            modifier = Modifier.padding(horizontal = Space.Tight, vertical = Space.Medium),
-        )
     }
 }
 
@@ -171,3 +201,6 @@ private fun restDayName(day: CalendarDay): String? {
         }
     }
 }
+
+/** At least ten years each way, as far as the calendar reaches. */
+private const val DAYS_EACH_WAY = 10 * 366

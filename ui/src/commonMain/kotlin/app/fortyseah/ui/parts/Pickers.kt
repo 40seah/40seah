@@ -3,11 +3,13 @@ package app.fortyseah.ui.parts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -23,60 +25,122 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
+import app.fortyseah.engine.time.hebrewDate
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
+import app.fortyseah.ui.res.go_to_date
 import app.fortyseah.ui.res.ok
 import app.fortyseah.ui.text.LocalUses24HourClock
+import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.hebrewSpan
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * The app's date picker. It opens on [initial] when there is one; with [latest], later days cannot be picked.
- * [confirm] names the button that picks. [onDone] gets the date, or null when the dialog is dismissed.
+ * The app's date picker, on [initial] and the month of [shows], with no day before [earliest] or after [latest]. Material's
+ * picker is civil only, so its title and headline add the Hebrew dates (ADR 0038). [onDone] gets the date or null.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateDialog(
     initial: LocalDate?,
+    shows: LocalDate? = initial,
+    earliest: LocalDate? = null,
     latest: LocalDate? = null,
     confirm: String = stringResource(Res.string.ok),
     onDone: (LocalDate?) -> Unit,
 ) {
-    // The picker counts days in UTC milliseconds; only the date is used.
-    fun LocalDate.millis() = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+    val years = DatePickerDefaults.YearRange
     val state =
         rememberDatePickerState(
             initialSelectedDateMillis = initial?.millis(),
+            initialDisplayedMonthMillis = shows?.millis(),
+            yearRange = (earliest?.year ?: years.first)..(latest?.year ?: years.last),
             selectableDates =
                 object : SelectableDates {
                     override fun isSelectableDate(utcTimeMillis: Long) =
-                        latest == null || utcTimeMillis <= latest.millis()
-
-                    override fun isSelectableYear(year: Int) = latest == null || year <= latest.year
+                        utcTimeMillis.utcDate().let {
+                            (earliest == null || it >= earliest) &&
+                                (latest == null || it <= latest)
+                        }
                 },
         )
+    val formatter = remember { DatePickerDefaults.dateFormatter() }
     DatePickerDialog(
         onDismissRequest = { onDone(null) },
-        confirmButton = {
-            QuietButton(confirm, {
-                state.selectedDateMillis?.let {
-                    onDone(
-                        Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date,
-                    )
-                }
-            })
-        },
+        confirmButton = { QuietButton(confirm, { state.selectedDateMillis?.let { onDone(it.utcDate()) } }) },
         dismissButton = { CancelButton { onDone(null) } },
-    ) { DatePicker(state) }
+    ) {
+        DatePicker(
+            state,
+            dateFormatter = formatter,
+            title = {
+                // The Hebrew months the month on show spans, in place of "Select date".
+                val month = state.displayedMonthMillis.utcDate().yearMonth
+                Text(
+                    hebrewSpan(month.firstDay.hebrewDate(), month.lastDay.hebrewDate()),
+                    titleSides.padding(top = Space.Large),
+                )
+            },
+            headline = {
+                Column(titleSides.padding(bottom = Space.Medium)) {
+                    DatePickerDefaults.DatePickerHeadline(state.selectedDateMillis, state.displayMode, formatter)
+                    state.selectedDateMillis?.let {
+                        Text(
+                            hebrewDateText(it.utcDate().hebrewDate()),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = color(LocalPalette.current.textMuted),
+                        )
+                    }
+                }
+            },
+        )
+    }
 }
+
+/**
+ * The calendar icon that opens [DateDialog] for paged screens: on [selected], showing it if it is on [shown] (the
+ * page's days), else the page's first day. Only days in [reach] can be picked; [onPick] gets the day chosen.
+ */
+@Composable
+fun GoToDate(
+    selected: () -> LocalDate?,
+    shown: () -> ClosedRange<LocalDate>,
+    reach: () -> ClosedRange<LocalDate>,
+    onPick: (LocalDate) -> Unit,
+) {
+    var picking by remember { mutableStateOf(false) }
+    IconAction(LineIcon.CALENDAR, stringResource(Res.string.go_to_date), { picking = true }, filled = true)
+    if (picking) {
+        val day = selected()
+        val page = shown()
+        val days = reach()
+        DateDialog(day, day?.takeIf { it in page } ?: page.start, days.start, days.endInclusive) { date ->
+            picking = false
+            date?.let(onPick)
+        }
+    }
+}
+
+/** Material's own title and headline margins, which it keeps internal. */
+private val titleSides = Modifier.padding(start = Space.Section, end = Space.Medium)
+
+/** The picker counts days in UTC milliseconds; only the date is used. */
+private fun LocalDate.millis() = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+
+private fun Long.utcDate() = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).date
 
 /** The app's time picker, on the phone's 12 or 24 hour clock. [onDone] gets null when it is dismissed. */
 @OptIn(ExperimentalMaterial3Api::class)

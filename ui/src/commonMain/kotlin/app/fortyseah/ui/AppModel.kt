@@ -72,8 +72,7 @@ import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.dayCounts
 import app.fortyseah.ui.model.gridRange
 import app.fortyseah.ui.model.handledBedikos
-import app.fortyseah.ui.model.hebrewMonthAt
-import app.fortyseah.ui.model.hebrewMonthsBetween
+import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.on
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.preparationOn
@@ -113,11 +112,9 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.YearMonth
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
-import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -231,12 +228,17 @@ enum class Flag(
     HEBREW_CALENDAR("calendar-hebrew"),
     OTHER_DATES("calendar-other-dates"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
+    ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
     BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
 }
 
 /** A switch, read again whenever a setting changes. */
 @Composable
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
+
+/** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
+@Composable
+fun AppModel.rememberHint(flag: Flag): (() -> Unit)? = if (rememberFlag(flag)) null else ({ setFlag(flag, true) })
 
 enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
 
@@ -526,23 +528,6 @@ class AppModel(
         tab = Tab.Calendar
         calendarDay = date
         fromToday = true
-    }
-
-    /**
-     * How many months [date] is from this month, in Hebrew months with [hebrew]: the page the calendar opens on.
-     * 0 with no place to work it out for.
-     */
-    fun monthsAway(
-        date: LocalDate,
-        hebrew: Boolean,
-        now: Instant = clock.now(),
-    ): Int {
-        val basis = calendarBasis(now) ?: return 0
-        return if (hebrew) {
-            hebrewMonthsBetween(basis.today, date, basis.clock::hebrewDate)
-        } else {
-            basis.today.yearMonth.monthsUntil(date.yearMonth)
-        }
     }
 
     /** The first-run step on screen, or null once setup is done. */
@@ -1041,19 +1026,14 @@ class AppModel(
     /** The Hebrew date whose daytime falls on [date]. */
     fun hebrewDate(date: LocalDate): HebrewLocalDate = halachicClock().hebrewDate(date)
 
-    /** The month grid for [month], or null with no place to work out times for. */
+    /** The month [offset] months from this one, a Hebrew month with [hebrew]; null with no place to work out times for. */
     fun month(
-        month: YearMonth,
-        now: Instant = clock.now(),
-    ): MonthGrid? = grid(month.days, hebrew = false, now)
-
-    /** The Hebrew month [offset] months from this one, or null with no place to work out times for. */
-    fun hebrewMonth(
         offset: Int,
+        hebrew: Boolean,
         now: Instant = clock.now(),
     ): MonthGrid? {
         val basis = calendarBasis(now) ?: return null
-        return grid(hebrewMonthAt(basis.today, offset, basis.clock::hebrewDate), hebrew = true, now)
+        return grid(monthAt(basis.today, offset, hebrew, basis.clock::hebrewDate), hebrew, now)
     }
 
     private fun grid(

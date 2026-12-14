@@ -33,7 +33,10 @@ import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
+import app.fortyseah.ui.res.month_year
+import app.fortyseah.ui.res.months_full
 import app.fortyseah.ui.res.months_short
+import app.fortyseah.ui.res.months_span
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
 import app.fortyseah.ui.res.pm
@@ -49,6 +52,7 @@ import app.fortyseah.ui.res.shailah_pending
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
+import app.fortyseah.ui.res.span_two
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_needed
@@ -193,6 +197,69 @@ fun hebrewMonthName(date: HebrewLocalDate): String =
         stringResource(Res.string.adar_one)
     } else {
         stringArrayResource(Res.array.hebrew_months)[date.month.value - 1]
+    }
+
+/** "December 2026". */
+@Composable
+fun civilMonthYear(date: LocalDate): String = monthYear(civilMonthName(date), date.year.toString())
+
+/** "Tevet 5787". */
+@Composable
+fun hebrewMonthYear(date: HebrewLocalDate): String = monthYear(hebrewMonthName(date), hebrewNumber(date.year.toInt()))
+
+/** The civil months a stretch of days spans: "November – December 2026", or one month. */
+@Composable
+fun civilSpan(
+    first: LocalDate,
+    last: LocalDate,
+): String = monthsSpan(civilMonthName(first), civilMonthName(last), first.year.toString(), last.year.toString())
+
+/** The Hebrew months a stretch of days spans: "Kislev – Tevet 5787", or one month. */
+@Composable
+fun hebrewSpan(
+    first: HebrewLocalDate,
+    last: HebrewLocalDate,
+): String =
+    monthsSpan(
+        hebrewMonthName(first),
+        hebrewMonthName(last),
+        hebrewNumber(first.year.toInt()),
+        hebrewNumber(last.year.toInt()),
+    )
+
+@Composable
+private fun civilMonthName(date: LocalDate): String = stringArrayResource(Res.array.months_full)[date.month.ordinal]
+
+@Composable
+private fun monthYear(
+    month: String,
+    year: String,
+): String = stringResource(Res.string.month_year, month, year)
+
+/** One month, two in a year, or "Elul 5786 – Tishrei 5787" across a new year, in either calendar. */
+@Composable
+private fun monthsSpan(
+    first: String,
+    last: String,
+    firstYear: String,
+    lastYear: String,
+): String =
+    when {
+        firstYear != lastYear -> {
+            stringResource(
+                Res.string.span_two,
+                monthYear(first, firstYear),
+                monthYear(last, lastYear),
+            )
+        }
+
+        first == last -> {
+            monthYear(last, lastYear)
+        }
+
+        else -> {
+            stringResource(Res.string.months_span, first, last, lastYear)
+        }
     }
 
 /** A day or year of a Hebrew date: in Hebrew letters where the language writes them so, else in digits. */
@@ -415,7 +482,7 @@ fun kavuaText(pattern: KavuaPattern): String {
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
 
-/** The day card's and Zmanim's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
+/** The day card's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
 @Composable
 fun dayTitleText(
     date: LocalDate,

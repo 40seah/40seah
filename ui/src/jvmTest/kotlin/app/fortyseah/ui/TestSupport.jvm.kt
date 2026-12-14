@@ -108,6 +108,19 @@ abstract class ScreenshotTests {
     }
 }
 
+/** Composes [content] once in a [width] by [height] px scene, in the light theme, and hands back the last value it kept. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun <T> composed(
+    width: Int = 1,
+    height: Int = 1,
+    density: Density = Density(1f),
+    content: @Composable (keep: (T) -> Unit) -> Unit,
+): T {
+    val kept = mutableListOf<T>()
+    ImageComposeScene(width, height, density) { FortySeahTheme(false) { content { kept += it } } }.use { it.render() }
+    return kept.last()
+}
+
 fun LocalStore.add(history: History) =
     history.entries.forEach {
         require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
