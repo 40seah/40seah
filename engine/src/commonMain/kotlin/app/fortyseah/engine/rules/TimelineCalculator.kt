@@ -766,7 +766,7 @@ internal class TimelineCalculator(
 
                 HaflagahKept.AT_MOST_THREE_SHORTER -> {
                     shorterSince.keys.removeAll { it <= n }
-                    shorterSince.replaceAll { _, count -> count + 1 }
+                    shorterSince.entries.forEach { it.setValue(it.value + 1) }
                     shorterSince.values.removeAll { it >= SHORTER_INTERVALS }
                 }
             }
