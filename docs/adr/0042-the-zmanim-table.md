@@ -1,4 +1,4 @@
-# 0040. The zmanim table, and its link with the minhag
+# 0042. The zmanim table, and its link with the minhag
 
 - Status: Accepted
 - Date: 2026-12-14

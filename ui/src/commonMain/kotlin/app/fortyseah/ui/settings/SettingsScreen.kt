@@ -406,7 +406,7 @@ fun LanguageChoices(platform: Platform) {
 
 /**
  * The Minhag card: every preset, then the values of the one in use, read-only for a named preset. Picking Custom
- * opens its page; a named preset with other times first lists the times it replaces and asks (ADR 0040).
+ * opens its page; a named preset with other times first lists the times it replaces and asks (ADR 0042).
  */
 @Composable
 private fun MinhagCard(model: AppModel) {

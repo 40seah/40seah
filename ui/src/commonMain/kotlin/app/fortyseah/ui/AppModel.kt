@@ -288,7 +288,7 @@ enum class CardKind(
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
-    /** The Zmanim settings page (ADR 0040): its rows open [ZMAN] cards. */
+    /** The Zmanim settings page (ADR 0042): its rows open [ZMAN] cards. */
     ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
     ZMAN(null),
 
@@ -659,7 +659,7 @@ class AppModel(
     private var kept: KeptClock? = null
 
     /**
-     * Picks a preset, with its times (ADR 0040). Custom starts from the rules last saved for it, or its base's, and
+     * Picks a preset, with its times (ADR 0042). Custom starts from the rules last saved for it, or its base's, and
      * from the times in use: hers do not come back once a named preset replaced them.
      */
     fun choosePreset(id: PresetId) {

@@ -16,7 +16,7 @@ class Shita internal constructor(
 
 /**
  * The luach times: the times shown, which the calendar does not count by, in the order of the day, each with its
- * shitos. The only list (ADR 0040); the calendar's own times are in [TimeRules].
+ * shitos. The only list (ADR 0042); the calendar's own times are in [TimeRules].
  */
 enum class LuachZman(
     val key: String,

@@ -76,7 +76,7 @@ class SettingsTest {
                 "vestos.kavua-after-birth" to "exempt-24-months",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
-        // Its times are kept in the zmanim table (ADR 0040), where ZmanimTableTest pins their starting values.
+        // Its times are kept in the zmanim table (ADR 0042), where ZmanimTableTest pins their starting values.
         assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.chassidish.time)
     }
 

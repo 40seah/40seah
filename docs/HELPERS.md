@@ -455,7 +455,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimSettings.kt` _(selected)_
 
-The Zmanim settings page (ADR 0040). It only shows: the app that hosts it saves each change and adds its own notes.
+The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves each change and adds its own notes.
 
 - `ZmanimSettingsPage`: the calendar's times, then a row or switch for each luach time.
 - `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title.

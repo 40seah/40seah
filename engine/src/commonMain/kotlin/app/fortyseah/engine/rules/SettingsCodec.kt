@@ -4,7 +4,7 @@ import app.fortyseah.engine.time.validOrNull
 
 /**
  * The topics of the Custom page, each a heading over its rules, in the order the page lists them. Its times are in
- * the zmanim table (ADR 0040).
+ * the zmanim table (ADR 0042).
  */
 enum class RuleGroup {
     MIKVAH_NIGHT,
