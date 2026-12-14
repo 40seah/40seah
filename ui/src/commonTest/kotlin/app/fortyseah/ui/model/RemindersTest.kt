@@ -31,6 +31,8 @@ class RemindersTest {
 
     private fun date(at: Instant): LocalDate = at.toLocalDateTime(brooklyn.timeZone).date
 
+    private fun List<Reminder>.bedikos() = filter { it.kind == ReminderKind.BEDIKAH }
+
     @Test
     fun hefsekRemindersStopForShabbosAndTheStatusSaysHefsekDue() {
         val list = schedule(listOf(sighting), "2026-12-02T17:00:00Z")
@@ -62,7 +64,7 @@ class RemindersTest {
     @Test
     fun bedikosAndMikvahNightInTheSevenDays() {
         val list = schedule(listOf(sighting, hefsek), "2026-12-06T02:00:00Z")
-        val bedikos = list.filter { it.kind == ReminderKind.BEDIKAH }
+        val bedikos = list.bedikos()
         // Sunday Dec 6 (day 3) to Thursday Dec 10 (day 7), morning and afternoon.
         assertEquals(10, bedikos.size)
         assertEquals(ReminderText.Bedikah(BedikahSlot.OfDay(1), 3), bedikos.first().text)
@@ -77,12 +79,20 @@ class RemindersTest {
     }
 
     @Test
+    fun aMikvahRecordedEarlyEndsTheBedikahReminders() {
+        // The mikvah saved on the evening of day 3 (Sunday Dec 6): that day's two bedikos are the last reminded.
+        val early = mikvah.copy(at = Instant.parse("2026-12-07T01:00:00Z"))
+        val bedikos = schedule(listOf(sighting, hefsek, early), "2026-12-06T02:00:00Z").bedikos()
+        assertEquals(listOf(LocalDate(2026, 12, 6), LocalDate(2026, 12, 6)), bedikos.map { date(it.at) })
+    }
+
+    @Test
     fun aBedikahAlreadyCheckedOffGetsNoReminder() {
         val now = Instant.parse("2026-12-06T02:00:00Z")
         val done = setOf<Pair<LocalDate, BedikahSlot>>(LocalDate(2026, 12, 6) to BedikahSlot.OfDay(1))
         val prefs = NotificationPrefs()
         val list = Reminders.schedule(listOf(sighting, hefsek), settings, prefs, brooklyn, now, checkedOff = done)
-        val bedikos = list.filter { it.kind == ReminderKind.BEDIKAH }
+        val bedikos = list.bedikos()
         assertEquals(9, bedikos.size)
         val sunset = clock.boundaries(LocalDate(2026, 12, 6), brooklyn).sunset
         assertEquals(ReminderText.Bedikah(BedikahSlot.OfDay(2), 3, sunset), bedikos.first().text)
@@ -93,7 +103,7 @@ class RemindersTest {
         val three = settings.copy(separation = settings.separation.copy(bedikosPerDay = 3))
         val now = Instant.parse("2026-12-06T02:00:00Z")
         val list = Reminders.schedule(listOf(sighting, hefsek), three, NotificationPrefs(), brooklyn, now)
-        val sunday = list.filter { it.kind == ReminderKind.BEDIKAH && date(it.at) == LocalDate(2026, 12, 6) }
+        val sunday = list.bedikos().filter { date(it.at) == LocalDate(2026, 12, 6) }
         val sunset = clock.boundaries(LocalDate(2026, 12, 6), brooklyn).sunset
         assertEquals(listOf(1, 2, 3), sunday.map { (it.text as ReminderText.Bedikah).slot.key.toInt() })
         assertEquals(sunset - 30.minutes, sunday.last().at)

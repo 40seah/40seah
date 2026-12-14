@@ -127,6 +127,7 @@ class ScreenshotTest : ScreenshotTests() {
             currentPlace = brooklyn,
             recentPlaces = emptyList(),
             sunset = { _, _ -> Instant.parse("2026-12-11T21:29:00Z") },
+            entryDay = { _, _, _ -> LocalDate(2026, 12, 11) },
             actions = NoEntryActions,
         )
     }

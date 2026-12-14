@@ -92,7 +92,6 @@
     <string name="shailah_pending">ווארט</string>
     <string name="shailah_pill">שאלה · %1$s · %2$s</string>
     <string name="shailah_time_kind">%1$s · %2$s</string>
-    <string name="record_answer">פארשרייבן תשובה</string>
     <string name="shailos_title">אפענע שאלות</string>
     <string name="shailos_none">קיין אפענע שאלות</string>
     <plurals name="shailos_open">

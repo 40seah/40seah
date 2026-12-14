@@ -1,11 +1,15 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+
+/** The onah [HalachicMoment] falls in. */
+val HalachicMoment.slot: OnahSlot get() = OnahSlot(dayDate, onah)
 
 /**
  * One onah of one Hebrew day, named by [dayDate], the civil date of the Hebrew day's daytime. The night onah of
@@ -192,6 +196,8 @@ data class Cycle(
     val mikvahNight: Instant? = null,
     val mikvahId: String? = null,
     val mikvahAt: Instant? = null,
+    /** The Hebrew day of the mikvah, as a civil date: the day after day 7 when it was on time. */
+    val mikvahDay: LocalDate? = null,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
     /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */

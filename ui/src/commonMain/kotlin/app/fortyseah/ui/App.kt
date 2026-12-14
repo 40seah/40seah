@@ -134,6 +134,7 @@ private fun Screens(
                 currentPlace = model.currentPlace,
                 recentPlaces = remember(model.revision) { model.recentPlaces() },
                 sunset = model::sunset,
+                entryDay = model::entryDay,
                 actions = remember(model) { ModelEntryActions(model) },
                 preview = model::previewDraft,
                 bedikosPerDay = remember(model.revision) { model.bedikosPerDay() },
@@ -332,7 +333,7 @@ private class ModelEntryActions(
 
     override fun pickClock(time: LocalTime) = model.pickClock(time)
 
-    override fun pickPlace(place: Place) = model.edit { it.copy(place = place) }
+    override fun pickPlace(place: Place) = model.pickPlace(place)
 
     override fun delete() = model.deleteEditing()
 

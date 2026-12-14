@@ -101,7 +101,6 @@
     <string name="shailah_pending">pending</string>
     <string name="shailah_pill">Shailah · %1$s · %2$s</string>
     <string name="shailah_time_kind">%1$s · %2$s</string>
-    <string name="record_answer">Record answer</string>
     <string name="shailos_title">Open shailos</string>
     <string name="shailos_none">No open shailos</string>
     <plurals name="shailos_open">

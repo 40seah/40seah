@@ -211,9 +211,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
-- `EntryDraft`, `placeOr`, `zone`: an entry being made, and its place or time zone, else the current one.
+- `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
+  and whether it is of a day with no time of its own.
 - `flag`, `setFlag`: an on/off setting kept per phone.
 - `bedikosPerDay`: how many bedikos a day the halachic settings ask for.
+- `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
+  entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
+  night's).
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
 
@@ -234,7 +238,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   of them.
 - `daySlots`: a day's bedikos, as many as the custom has a day.
 - `sunsetSlot`: which of them goes before sunset, the last (the afternoon one with two a day).
-- `sevenDaysOn`: the cycle whose seven days hold a date. Use it wherever a date must be one of the seven days.
+- `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
+  a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
+  still check off now (Today, the week sheet, a new entry).
 - `bedikahTicks`: the ticks of some slots, from the entries that fill them; given each entry's sunset, it marks one
   checked off after it.
 - `handledBedikos`: the bedikos checked off or asked about, which need no reminder.
@@ -266,9 +272,14 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Ring`, `tone`: the status a ring shows. `Tone.PENDING` is the neutral tone of a shailah asked while permitted.
 - `day`: the day a status line names, for opening it in the calendar.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/EntryChoices.kt` _(selected)_
+
+- `dayOnly`: the entry types of a day or night with no time of their own (hefsek, mikvah).
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PastPeriods.kt` _(selected)_
 
-- `MARGIN`: half an hour into the night or ahead of a deadline.
+- `beforeDeadline`, `intoNight`: where an entry with no time of its own goes, half an hour ahead of a deadline or
+  into the night.
 
 ## Shared screen parts
 
@@ -334,6 +345,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
   thousands left out), from the numerals library KosherKotlin uses. On screen, use `hebrewNumber`, which follows
   the language.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
+
+- `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
+  begins).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
 

@@ -91,6 +91,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                 now,
                 brooklyn,
                 AutoSave(10.seconds).pause(),
+                ownTime = now,
                 kind = ShailahKind.STAIN,
                 outcome = ShailahOutcome.NIDDAH,
                 note = "After the second bedikah",
@@ -101,6 +102,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             currentPlace = brooklyn,
             recentPlaces = emptyList(),
             sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
+            entryDay = model::entryDay,
             actions = NoEntryActions,
             preview = model::previewDraft,
         )
