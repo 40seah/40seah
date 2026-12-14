@@ -199,7 +199,8 @@ These are for a notification's wording, outside any screen.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
-- `presetTitle`: a preset's name, `preset_<key>`, so a new preset needs only its strings.
+- `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
+  and as shown.
 - `ruleValueText`: a rule's value as the Custom page lists it.
 - `onOff`: "On" or "Off" under a switch's row.
 
@@ -344,7 +345,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
-- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
+- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov, and the hefsek deadline.
 - `DayBoundaries`: a day's times, with `midday`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt` _(selected)_

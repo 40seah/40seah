@@ -265,7 +265,7 @@
     <string name="preset_custom">Custom: your own values</string>
     <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
     <string name="custom_base">Start from</string>
-    <string name="custom_base_note">Choosing another one sets every rule below to its values. Ask your rav before changing a rule.</string>
+    <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
     <string name="group_times">Times</string>
     <string name="group_separation">Niddah days and the seven days</string>
@@ -329,9 +329,18 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">Nightfall</string>
     <string name="rule_time_candle_lighting_minutes">Candle lighting, minutes before sunset</string>
+    <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
+    <string name="option_prepare_before">It stays; prepare before candle lighting</string>
+    <string name="option_next_night">Move to the next night</string>
     <string name="rule_vestos_yom_hachodesh_missing_day">Yom hachodesh when the month lacks the date</string>
-    <string name="option_skip">No yom hachodesh that month</string>
+    <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
+    <string name="option_both">Both the 29th and the 1st</string>
     <string name="option_first_of_following_month">The next day, Rosh Chodesh</string>
+    <string name="option_last_of_month">The 29th, the last day of the month</string>
+    <string name="option_skip">No yom hachodesh that month</string>
+    <string name="rule_vestos_kavua_activation">A vest kavua is set</string>
+    <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
+    <string name="option_confirm_all">Only when I accept it</string>
 
     <!-- Notifications -->
     <string name="notify_channel">Reminders</string>
@@ -487,14 +496,7 @@
         <item>Nitzavim-Vayeilech</item>
     </string-array>
 
-    <!-- Vest kavua, and sightings that do not count -->
-    <string name="rule_vestos_kavua_activation">A vest kavua is set</string>
-    <string name="option_next_night">Move to the next night</string>
-    <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
-    <string name="option_confirm_all">Only when I accept it</string>
-    <string name="option_last_of_month">The 29th, the last day of the month</string>
-    <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
-    <string name="option_both">Both the 29th and the 1st</string>
+    <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">Yom hachodesh: the sighting on %1$s, kept again because its date fell during a later flow</string>
     <string name="why_kavua">Vest kavua: %1$s</string>
     <string name="status_bedikah_needed">Bedikah needed after the onah</string>
@@ -540,8 +542,6 @@
     <string name="settings_bedikos">Bedikos</string>
     <string name="bedikos_on_today">Check-offs on Today</string>
     <string name="bedikos_explain">A personal record: check-offs don’t change the calendar, except the bedikah after an onah, which is needed before being permitted again. Reminder times are under Notifications.</string>
-    <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
-    <string name="option_prepare_before">It stays; prepare before candle lighting</string>
     <string name="status_prepare_after_shabbos">Mikvah night is after Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask a rav</string>

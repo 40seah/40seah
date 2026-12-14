@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
@@ -209,7 +210,17 @@ class OnahRulesTest {
         h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
         val later = h.timeline("2027-02-01", "2027-02-28")
         assertTrue(later.onahs.isNotEmpty(), "within three months of the mikvah, vestos are still kept (p. 75)")
-        assertTrue(later.vestosPausedFrom!! > h.at("2027-04-01T00:00"), "they stop three months after the mikvah")
+        // They stop from the night 90 days after the mikvah.
+        val mikvahDay =
+            h
+                .timeline("2027-01-01", "2027-01-31")
+                .cycles
+                .single()
+                .sevenDays
+                .last()
+                .plusDays(1)
+        val paused = HalachicClock(Presets.chassidish.time).classify(later.vestosPausedFrom!!, h.place)
+        assertEquals(OnahSlot(mikvahDay.plusDays(90), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
         assertTrue(h.status("2027-05-01T12:00").vestosPaused)
     }
 

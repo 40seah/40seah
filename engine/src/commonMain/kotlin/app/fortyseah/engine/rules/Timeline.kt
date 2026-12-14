@@ -304,7 +304,7 @@ data class Timeline(
     val vestosPausedFrom: Instant?,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
-    /** Patterns that look like a veses kavua and have no decision yet, oldest first, whatever the range. */
+    /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /** Every veses kavua that was set, in effect or uprooted, oldest first, whatever the range. */
     val kavuahs: List<Kavua> = emptyList(),

@@ -131,7 +131,13 @@ class VestosTest {
                 .kind,
         )
 
-        // Vestos come back 24 months after the birth (p. 75).
+        // Still stopped up to 24 months after the birth: periods 20 days apart then set no vest kavua (p. 75).
+        val before = History().apply { entries += h.entries }
+        before.sightings("10:00", "2029-07-22", "2029-08-11", "2029-08-31", "2029-09-19")
+        val stopped = before.timeline("2029-09-19", "2029-10-31")
+        assertTrue(stopped.kavuahs.isEmpty() && stopped.kavuaSuggestions.isEmpty())
+
+        // Back after them.
         h.sighting("2029-10-01T10:00")
         val resumed = h.timeline("2029-10-02", "2029-11-30")
         assertNull(resumed.vestosPausedFrom)

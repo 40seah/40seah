@@ -1,6 +1,5 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.TwilightRule
 import kotlin.math.roundToInt
@@ -38,28 +37,6 @@ data class TwilightValue(
         fun tenths(amount: Double): String {
             val t = (amount * 10).roundToInt()
             return if (t % 10 == 0) "${t / 10}" else "${t / 10}.${kotlin.math.abs(t % 10)}"
-        }
-    }
-}
-
-/** Changes to Custom's rules, which come from [SettingsCodec.rules]. */
-object RuleCards {
-    /**
-     * [settings] with [key] set to [value], or null when the value does not parse or is out of range. Only Custom can
-     * change.
-     */
-    fun change(
-        settings: HalachicSettings,
-        key: String,
-        value: String,
-    ): HalachicSettings? {
-        if (!settings.isEditable) return null
-        return try {
-            SettingsCodec.rule(key).with(settings, value)
-        } catch (_: IllegalArgumentException) {
-            null
-        } catch (_: IndexOutOfBoundsException) {
-            null
         }
     }
 }

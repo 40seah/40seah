@@ -73,15 +73,11 @@ class History(
     ) = add(EntryType.SHAILAH, t, outcome)
 
     /** A whole cycle: sighting, hefsek on the earliest day at 13:00, mikvah on the night after day 7. */
-    fun cycle(
-        sightingAt: String,
-        settings: HalachicSettings = Presets.chassidish,
-    ) {
+    fun cycle(sightingAt: String) {
         sighting(sightingAt)
-        val timeline = timeline(settings, LocalDate.parse(sightingAt.take(10)), LocalDate.parse(sightingAt.take(10)))
-        val c = timeline.cycles.last()
+        val c = timeline(sightingAt.take(10), sightingAt.take(10)).cycles.last()
         hefsek("${c.earliestHefsekDate}T13:00")
-        val after = timeline(settings, c.earliestHefsekDate, c.earliestHefsekDate).cycles.last()
+        val after = timeline("${c.earliestHefsekDate}", "${c.earliestHefsekDate}").cycles.last()
         mikvah("${after.sevenDays.last()}T21:30")
     }
 
@@ -97,10 +93,7 @@ class History(
         settings: HalachicSettings = Presets.chassidish,
     ): Timeline = timeline(settings, LocalDate.parse(from), LocalDate.parse(to))
 
-    fun status(
-        now: String,
-        settings: HalachicSettings = Presets.chassidish,
-    ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
+    fun status(now: String): Status = Engine.status(entries, withDecisions(Presets.chassidish), place, at(now))
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(

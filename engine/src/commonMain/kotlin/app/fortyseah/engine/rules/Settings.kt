@@ -11,7 +11,7 @@ import app.fortyseah.engine.time.TimeRules
  * 0028 and 0031 have the page for each value).
  */
 data class HalachicSettings(
-    val preset: PresetId = PresetId.DEFAULT,
+    val preset: PresetId = PresetId.CHASSIDISH,
     /** The named preset Custom was started from, shown on its page; a named preset is its own base. */
     val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.DEFAULT else preset,
     val time: TimeRules = TimeRules(),
@@ -52,12 +52,11 @@ enum class PresetId(
         /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"
 
-        fun of(key: String): PresetId =
-            if (key == STANDARD_ASHKENAZI) {
-                CHASSIDISH
-            } else {
-                entries.firstOrNull { it.key == key } ?: throw IllegalArgumentException("Unknown preset: $key")
-            }
+        /** The preset stored as [key], or null for one this version does not know. */
+        fun ofOrNull(key: String): PresetId? =
+            if (key == STANDARD_ASHKENAZI) CHASSIDISH else entries.firstOrNull { it.key == key }
+
+        fun of(key: String): PresetId = ofOrNull(key) ?: throw IllegalArgumentException("Unknown preset: $key")
     }
 }
 

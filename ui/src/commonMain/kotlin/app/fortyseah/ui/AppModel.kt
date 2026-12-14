@@ -58,7 +58,6 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
 import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.Reminders
-import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
@@ -666,8 +665,10 @@ class AppModel(
         revision++
     }
 
-    /** Starts Custom again from the values of the named preset [base]. */
+    /** Starts Custom again from the values of the named preset [base]; the base already chosen keeps her changes. */
     fun startCustomFrom(base: PresetId) {
+        val settings = halachic()
+        if (settings.isEditable && settings.base == base) return
         store.settings.saveHalachic(Presets.custom(base))
         revision++
     }
@@ -677,7 +678,7 @@ class AppModel(
         key: String,
         value: String,
     ): Boolean {
-        val changed = RuleCards.change(halachic(), key, value) ?: return false
+        val changed = SettingsCodec.change(halachic(), key, value) ?: return false
         store.settings.saveHalachic(changed)
         revision++
         return true
@@ -1398,8 +1399,7 @@ class AppModel(
         except: String? = null,
     ): Instant? {
         if (type !in EntryChoices.dayOnly) return null
-        val settings = halachic()
-        val halachicClock = halachicClock(settings)
+        val halachicClock = halachicClock()
         val now = clock.now()
         if (type == EntryType.MIKVAH) {
             val nightfall = halachicClock.boundaries(date, place).nightfall

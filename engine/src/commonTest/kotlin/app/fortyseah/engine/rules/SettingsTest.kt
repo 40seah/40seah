@@ -1,11 +1,14 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.sampleValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SettingsTest {
@@ -101,6 +104,30 @@ class SettingsTest {
             val decoded = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to key))
             assertEquals(Presets.custom(PresetId.DEFAULT), decoded, key)
         }
+    }
+
+    @Test
+    fun everySampleValueCanBeSetOnCustom() {
+        SettingsCodec.rules.forEach { rule ->
+            sampleValues(rule.kind).forEach { value ->
+                val changed =
+                    assertNotNull(SettingsCodec.change(Presets.custom(), rule.key, value), "${rule.key} = $value")
+                assertEquals(value, rule.value(changed))
+            }
+        }
+    }
+
+    @Test
+    fun aNamedPresetAndBadValuesAreRefused() {
+        assertNull(SettingsCodec.change(Presets.chassidish, "time.candle-lighting-minutes", "20"))
+        val custom = Presets.custom()
+        assertNull(SettingsCodec.change(custom, "time.candle-lighting-minutes", "91"))
+        assertNull(SettingsCodec.change(custom, "time.nightfall", "minutes:abc"))
+        val changed =
+            assertNotNull(SettingsCodec.change(custom, "separation.mikvah-night-after-rest-day", "next-night"))
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, changed.separation.mikvahNightAfterRestDay)
+        val degrees = assertNotNull(SettingsCodec.change(custom, "time.nightfall", "degrees:8.5"))
+        assertEquals(TwilightRule.DegreesBelowHorizon(8.5), degrees.time.nightfall)
     }
 
     @Test

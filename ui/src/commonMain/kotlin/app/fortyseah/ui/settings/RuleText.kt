@@ -35,6 +35,10 @@ fun optionLabel(option: String): StringResource = textNamed("option_$option")
 /** A preset's name. */
 fun presetTitle(preset: PresetId): StringResource = textNamed("preset_${preset.key}")
 
+/** A preset's name, as shown. */
+@Composable
+fun presetName(preset: PresetId): String = stringResource(presetTitle(preset))
+
 /** "On" or "Off", as a switch's value under its row. */
 @Composable
 fun onOff(on: Boolean): String = stringResource(if (on) Res.string.value_on else Res.string.value_off)

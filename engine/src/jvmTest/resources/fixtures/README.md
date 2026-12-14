@@ -34,7 +34,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 - Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
   `birth`, `miscarriage`, `shailah` (with `outcome` `pending`, `continue` or `niddah`). An entry's `id` defaults to
   its position, counting from 1.
-- An entry can carry `"countsForVestos": false` (a sighting a rav said sets no veses) or `"countsForKavua": false`.
+- An entry can carry `"countsForVestos": false` (a sighting a rav said sets no vestos) or `"countsForKavua": false`.
 - `kavuaDecisions` (optional) lists the user's answers to suggested patterns: `{ "key": "<pattern key>", "choice":
   "accepted" or "ignored", "cancelsOnahBeinonis": true or false }`. A key is `kind:value:step:onah:<id of the first
   sighting>`, such as `haflagah:28:0:day:1`.

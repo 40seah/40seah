@@ -168,6 +168,23 @@ object SettingsCodec {
     /** The rule stored under [key]. */
     fun rule(key: String): Rule = rules.first { it.key == key }
 
+    /**
+     * [settings] with the rule [key] set to [value], or null when the value does not parse or is out of range. Only
+     * Custom can change.
+     */
+    fun change(
+        settings: HalachicSettings,
+        key: String,
+        value: String,
+    ): HalachicSettings? {
+        if (!settings.isEditable) return null
+        return try {
+            rule(key).with(settings, value)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
     /** Every setting key, preset and base first. */
     val names: List<String> = listOf(PRESET, BASE) + rules.map { it.key }
 
@@ -182,9 +199,9 @@ object SettingsCodec {
     fun decode(values: Map<String, String>): HalachicSettings {
         val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.DEFAULT
         if (preset != PresetId.CUSTOM) return Presets.of(preset)
-        // The base is only shown: every rule value is stored too. One this version does not know falls back to the
-        // default, so an older app still reads a newer phone's settings.
-        val base = PresetId.bases.firstOrNull { it.key == values[BASE] } ?: PresetId.DEFAULT
+        // The base is only shown, since every rule value is stored too, so one this version does not know falls back
+        // to the default. An unknown preset still throws: its rules cannot be guessed.
+        val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.DEFAULT
         return rules.fold(Presets.custom(base)) { settings, rule ->
             values[rule.key]?.let { rule.with(settings, it) } ?: settings
         }

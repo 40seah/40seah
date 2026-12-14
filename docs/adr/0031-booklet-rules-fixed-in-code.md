@@ -65,8 +65,7 @@ setting back with it.
   `custom-base`; choosing the base already chosen does nothing, so a tap cannot wipe her changes. A base this version
   does not know reads as the default, since every rule value is stored too. Both lists come from `PresetId` and
   `SettingsCodec.rules`, so a new preset or rule appears on them with no screen change; it needs only its strings
-  (`preset_<key>`, `rule_<key>`). The topic drill-in pages are gone,
-  since five rules fit on one page.
+  (`preset_<key>`, `rule_<key>`). The topic drill-in pages are gone, since five rules fit on one page.
 - **Pattern keys lose their unit.** A haflagah is always in days, so `haflagah:28:0:day:days:1` is now
   `haflagah:28:0:day:1`. A kavua decision saved by a development build under the old key is no longer matched; no
   released build ever wrote one.

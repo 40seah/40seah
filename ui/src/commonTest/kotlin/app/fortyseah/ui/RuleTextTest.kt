@@ -28,6 +28,8 @@ class RuleTextTest {
 
     @Test
     fun everySourceLinksToARuleThatExists() {
-        Source.entries.mapNotNull { it.rule }.forEach { assertTrue(it in SettingsCodec.names, it) }
+        Source.entries.mapNotNull { it.rule }.forEach { key ->
+            assertTrue(SettingsCodec.rules.any { it.key == key }, key)
+        }
     }
 }

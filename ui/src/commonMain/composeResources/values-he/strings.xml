@@ -255,7 +255,7 @@
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
     <string name="custom_locked">כדי לשנות כלל יש לבחור במותאם אישית. כדאי לשאול את הרב לפני כל שינוי.</string>
     <string name="custom_base">נקודת התחלה</string>
-    <string name="custom_base_note">בחירה באחר מחזירה כל כלל שלמטה לערכים שלו. כדאי לשאול את הרב לפני שינוי כלל.</string>
+    <string name="custom_base_note">מותאם אישית מתחיל מהערכים של המנהג הזה. כדאי לשאול את הרב לפני שינוי כלל.</string>
     <string name="custom_based_on">על בסיס %1$s</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">ימי נדה ושבעת הימים</string>
@@ -319,9 +319,18 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
     <string name="rule_time_candle_lighting_minutes">הדלקת נרות, דקות לפני השקיעה</string>
+    <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
+    <string name="option_prepare_before">נשאר; להכין לפני הדלקת נרות</string>
+    <string name="option_next_night">לדחות ללילה הבא</string>
     <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש כשאין תאריך כזה בחודש</string>
-    <string name="option_skip">אין יום החודש באותו חודש</string>
+    <string name="option_both_and_next_30th">כ״ט, א׳ ול׳ שאחריו</string>
+    <string name="option_both">גם ה־29 וגם ה־1</string>
     <string name="option_first_of_following_month">היום שאחריו, ראש חודש</string>
+    <string name="option_last_of_month">ה־29, היום האחרון בחודש</string>
+    <string name="option_skip">אין יום החודש באותו חודש</string>
+    <string name="rule_vestos_kavua_activation">וסת קבוע נקבע</string>
+    <string name="option_automatic_simple">מעצמו להפלגה או לתאריך קבועים; אחרים כשאני מאשרת</string>
+    <string name="option_confirm_all">רק כשאני מאשרת</string>
 
     <!-- Notifications -->
     <string name="notify_channel">תזכורות</string>
@@ -477,14 +486,7 @@
         <item>נצבים-וילך</item>
     </string-array>
 
-    <!-- Vest kavua, and sightings that do not count -->
-    <string name="rule_vestos_kavua_activation">וסת קבוע נקבע</string>
-    <string name="option_next_night">לדחות ללילה הבא</string>
-    <string name="option_automatic_simple">מעצמו להפלגה או לתאריך קבועים; אחרים כשאני מאשרת</string>
-    <string name="option_confirm_all">רק כשאני מאשרת</string>
-    <string name="option_last_of_month">ה־29, היום האחרון בחודש</string>
-    <string name="option_both_and_next_30th">כ״ט, א׳ ול׳ שאחריו</string>
-    <string name="option_both">גם ה־29 וגם ה־1</string>
+    <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">יום החודש: הראייה ב־%1$s, נשמר שוב כי התאריך חל בזמן ראייה מאוחרת</string>
     <string name="why_kavua">וסת קבוע: %1$s</string>
     <string name="status_bedikah_needed">נדרשת בדיקה אחרי העונה</string>
@@ -530,8 +532,6 @@
     <string name="settings_bedikos">בדיקות</string>
     <string name="bedikos_on_today">סימון בדיקות במסך היום</string>
     <string name="bedikos_explain">רישום אישי: סימון בדיקות אינו משנה את הלוח, מלבד הבדיקה אחרי העונה, שנדרשת לפני ההיתר. שעות התזכורת נמצאות תחת התראות.</string>
-    <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
-    <string name="option_prepare_before">נשאר; להכין לפני הדלקת נרות</string>
     <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · לשאול רב</string>

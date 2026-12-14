@@ -198,17 +198,10 @@ fun HomeRow(
 fun PresetRow(
     model: AppModel,
     onClick: (() -> Unit)?,
-) = CardRow(
-    CardKind.MINHAG,
-    stringResource(
-        presetTitle(
-            remember(model.revision) {
-                model.halachic()
-            }.preset,
-        ),
-    ),
-    onClick = onClick,
-)
+) {
+    val preset = remember(model.revision) { model.halachic() }.preset
+    CardRow(CardKind.MINHAG, presetName(preset), onClick = onClick)
+}
 
 /** The Past periods row, with how many are saved; [onClick] opens it. */
 @Composable
@@ -397,9 +390,9 @@ private fun MinhagCard(model: AppModel) {
     Choices(
         PresetId.entries,
         settings.preset,
-        { stringResource(presetTitle(it)) },
+        { presetName(it) },
         note = { preset ->
-            stringResource(Res.string.custom_based_on, stringResource(presetTitle(settings.base)))
+            stringResource(Res.string.custom_based_on, presetName(settings.base))
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
@@ -421,9 +414,10 @@ private fun CustomPage(model: AppModel) {
     Choices(
         PresetId.bases,
         settings.base,
-        { stringResource(presetTitle(it)) },
+        { presetName(it) },
         title = stringResource(Res.string.custom_base),
-    ) { if (it != settings.base) model.startCustomFrom(it) }
+        onPick = model::startCustomFrom,
+    )
     Note(stringResource(Res.string.custom_base_note))
     RuleSections(model, settings)
 }

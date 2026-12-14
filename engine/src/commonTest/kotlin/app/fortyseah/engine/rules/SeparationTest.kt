@@ -290,6 +290,9 @@ class SeparationTest {
         // She stays separated until it is answered (Code of Jewish Family Purity, p. 24): Today shows this next entry
         // as Separated (TodayViewTest).
         assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00").next)
+        val answered = History().apply { cycle("2027-01-03T10:00") }
+        answered.shailah("2027-01-20T12:00", ShailahOutcome.CONTINUE)
+        assertIs<NextEntry.Sighting>(answered.status("2027-01-20T13:00").next)
     }
 
     @Test
