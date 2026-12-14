@@ -3,7 +3,6 @@ package app.fortyseah.engine.time
 import io.github.kdroidfilter.kosherkotlin.Zman
 import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanCalculationMethod
-import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 /** One way of working out a luach time, stored by [key]; KosherKotlin gives its time and how it is measured. */
@@ -57,7 +56,7 @@ private fun Zman.DateBased.measure(): Measure? = definition.calculationMethod.me
 /** A time a fixed amount before or after another, such as 72 minutes before sunrise, is measured by that amount. */
 private fun ZmanCalculationMethod.measure(): Measure? =
     when (this) {
-        is ZmanCalculationMethod.Degrees -> Measure.Degrees((degrees * 10).roundToInt() / 10.0)
+        is ZmanCalculationMethod.Degrees -> Measure.Degrees(degrees.toDouble().roundToTenth())
         is ZmanCalculationMethod.FixedDuration -> Measure.Minutes(duration.absoluteValue.inWholeMinutes.toInt())
         is ZmanCalculationMethod.Relationship -> relationship.calculation.measure()
         else -> null

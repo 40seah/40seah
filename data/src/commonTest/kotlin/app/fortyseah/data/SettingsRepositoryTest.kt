@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
@@ -78,18 +79,27 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun theCalendarTimesAreSharedRowsOnlyWhenChanged() {
-        settings.saveCalendarTimes(TimeRules())
-        assertEquals(0L, store.changeLog.size())
+    fun customKeepsItsTimesInSharedRowsOnlyWhenChanged() {
+        settings.saveHalachic(Presets.chassidish)
+        assertEquals(1L, store.changeLog.size(), "the preset alone")
         val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
-        settings.saveCalendarTimes(rules)
-        assertEquals(rules, settings.calendarTimes())
+        settings.saveHalachic(Presets.custom().copy(time = rules))
         assertEquals(rules, settings.halachic().time)
-        assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
-        ZmanimTable.calendarKeys.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it)) }
-        settings.saveCalendarTimes(TimeRules())
-        assertNull(settings[ZmanimTable.NIGHTFALL])
-        assertEquals(TimeRules(), settings.calendarTimes())
+        // The preset, its base and the two times, logged so they back up and sync.
+        assertEquals(5L, store.changeLog.size())
+        CalendarTime.entries.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it.key)) }
+        settings.saveHalachic(Presets.custom())
+        assertNull(settings[CalendarTime.NIGHTFALL.key])
+        assertEquals(TimeRules(), settings.halachic().time)
+    }
+
+    @Test
+    fun aNamedPresetAlwaysCountsByItsOwnTimes() {
+        // A row left by another phone, as a sync could merge it, never changes what a named preset means.
+        settings.put(CalendarTime.NIGHTFALL.key, JsonPrimitive("minutes:50"))
+        assertEquals(Presets.chassidish, settings.halachic())
+        settings.put(SettingsCodec.PRESET, JsonPrimitive("custom"))
+        assertEquals(TwilightRule.MinutesAfterSunset(50), settings.halachic().time.nightfall)
     }
 
     @Test

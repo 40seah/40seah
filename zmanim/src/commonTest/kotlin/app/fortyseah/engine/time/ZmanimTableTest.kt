@@ -19,7 +19,7 @@ class ZmanimTableTest {
         assertEquals(setOf(null), ZmanimTable.rows(TimeRules()).values.toSet())
         val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 18)
         val rows = ZmanimTable.rows(rules)
-        assertEquals(mapOf(ZmanimTable.NIGHTFALL to "degrees:8.5", ZmanimTable.CANDLE_LIGHTING to null), rows)
+        assertEquals(mapOf(CalendarTime.NIGHTFALL.key to "degrees:8.5", CalendarTime.CANDLE_LIGHTING.key to null), rows)
         assertEquals(rules, ZmanimTable.timeRules(rows::get))
         val candles = TimeRules(candleLightingMinutes = 40)
         assertEquals(candles, ZmanimTable.timeRules(ZmanimTable.rows(candles)::get))
@@ -27,7 +27,7 @@ class ZmanimTableTest {
 
     @Test
     fun aRowThisVersionCannotReadIsTheStartingValue() {
-        val bad = mapOf(ZmanimTable.NIGHTFALL to "minutes:abc", ZmanimTable.CANDLE_LIGHTING to "91")
+        val bad = mapOf(CalendarTime.NIGHTFALL.key to "minutes:abc", CalendarTime.CANDLE_LIGHTING.key to "91")
         assertEquals(TimeRules(), ZmanimTable.timeRules(bad::get))
     }
 
@@ -43,7 +43,18 @@ class ZmanimTableTest {
         // A shita this version does not know is skipped; the rest keep the luach's order.
         assertEquals(dawn.shitos, ZmanimTable.shitos(dawn, listOf("72-minutes", "19.8-degrees", "16.1-degrees")))
         assertEquals(dawn, ZmanimTable.zmanOf(ZmanimTable.key(dawn)))
+        assertNull(ZmanimTable.zmanOf("zman.renamed"))
+        assertEquals(CalendarTime.NIGHTFALL, CalendarTime.of("zman.nightfall"))
+        assertNull(CalendarTime.of(ZmanimTable.key(dawn)))
         assertEquals("zman.dawn", ZmanimTable.key(dawn))
+    }
+
+    @Test
+    fun eachCalendarTimeSaysHowItIsMeasured() {
+        val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
+        assertEquals(Measure.Degrees(8.5), CalendarTime.NIGHTFALL.measure(rules))
+        assertEquals(Measure.Minutes(40), CalendarTime.CANDLE_LIGHTING.measure(rules))
+        assertEquals(Measure.Minutes(72), CalendarTime.NIGHTFALL.measure(TimeRules()))
     }
 
     @Test

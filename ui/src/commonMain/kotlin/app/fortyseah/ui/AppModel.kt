@@ -242,6 +242,14 @@ enum class Flag(
 @Composable
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
 
+/** The halachic settings, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberHalachic(): HalachicSettings = remember(revision) { halachic() }
+
+/** The luach list, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberShitos(): Map<LuachZman, List<Shita>> = remember(revision) { shitos() }
+
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable
 fun AppModel.rememberHint(flag: Flag): (() -> Unit)? = if (rememberFlag(flag)) null else ({ setFlag(flag, true) })
@@ -292,12 +300,12 @@ enum class CardKind(
 }
 
 /**
- * An open card; [rule] names the rule for [CardKind.RULE] or the zmanim table key for [CardKind.ZMAN], [source] the
+ * An open card; [key] names the rule for [CardKind.RULE] or the zmanim table row for [CardKind.ZMAN], [source] the
  * source for [CardKind.SOURCE].
  */
 data class Card(
     val kind: CardKind,
-    val rule: String? = null,
+    val key: String? = null,
     val source: Source? = null,
 )
 
@@ -638,16 +646,20 @@ class AppModel(
 
     private var kept: KeptClock? = null
 
-    /** Picks a preset. Custom starts from the values last saved for it, or its base's. */
+    /**
+     * Picks a preset, with its times (ADR 0040). Custom starts from the rules last saved for it, or its base's, and
+     * from the times in use: hers do not come back once a named preset replaced them.
+     */
     fun choosePreset(id: PresetId) {
-        if (id == PresetId.CUSTOM) {
-            val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
-            store.settings.saveHalachic(SettingsCodec.decode(rules))
-            revision++
-        } else {
-            store.settings.saveCalendarTimes(Presets.of(id).time)
-            put(SettingsCodec.PRESET, JsonPrimitive(id.key))
-        }
+        val chosen =
+            if (id == PresetId.CUSTOM) {
+                val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
+                SettingsCodec.decode(rules).copy(time = halachic().time)
+            } else {
+                Presets.of(id)
+            }
+        store.settings.saveHalachic(chosen)
+        revision++
     }
 
     /** Starts Custom again from the values of the named preset [base]; the base already chosen keeps her changes. */
@@ -662,15 +674,14 @@ class AppModel(
 
     private fun resetCustomTo(base: PresetId) {
         store.settings.saveHalachic(Presets.custom(base))
-        store.settings.saveCalendarTimes(Presets.of(base).time)
         revision++
     }
 
     /** Sets the calendar's times; under a named minhag, she has confirmed that it becomes Custom, starting from it. */
     fun setCalendarTimes(rules: TimeRules) {
         val settings = halachic()
-        if (!settings.isEditable) store.settings.saveHalachic(Presets.custom(settings.preset))
-        store.settings.saveCalendarTimes(rules)
+        val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
+        store.settings.saveHalachic(custom.copy(time = rules))
         revision++
     }
 

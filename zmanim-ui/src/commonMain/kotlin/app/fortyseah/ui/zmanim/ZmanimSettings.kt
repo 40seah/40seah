@@ -6,32 +6,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.DayZmanim
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.ZmanimTable
-import app.fortyseah.engine.time.decodeTwilight
-import app.fortyseah.engine.time.encodeTwilight
+import app.fortyseah.engine.time.measure
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.validOrNull
 import app.fortyseah.ui.model.TwilightValue
-import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.parts.Choices
-import app.fortyseah.ui.parts.ConfirmDialog
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.Stepper
 import app.fortyseah.ui.parts.ToggleRow
+import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.text.measureText
 import app.fortyseah.ui.text.minutesText
 import app.fortyseah.ui.text.named
 import app.fortyseah.ui.text.onOff
 import app.fortyseah.ui.text.timeText
-import app.fortyseah.ui.text.twilightText
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.twilight_degrees
@@ -87,19 +85,14 @@ fun ZmanimSettingsPage(
             }
         }
     }
-    var confirming by remember { mutableStateOf(false) }
-    Section(null) {
-        ListRow(stringResource(Res.string.zmanim_reset_list), onClick = { confirming = true }, opens = false)
-    }
-    if (confirming) {
-        ConfirmDialog(
+    val reset =
+        askFirst<Unit>(
             stringResource(Res.string.zmanim_reset_list_title),
-            stringResource(Res.string.zmanim_reset_list_text),
             stringResource(Res.string.zmanim_reset_confirm),
-        ) { reset ->
-            confirming = false
-            if (reset) onResetList()
-        }
+            { stringResource(Res.string.zmanim_reset_list_text) },
+        ) { onResetList() }
+    Section(null) {
+        ListRow(stringResource(Res.string.zmanim_reset_list), onClick = { reset(Unit) }, opens = false)
     }
 }
 
@@ -109,26 +102,17 @@ fun CalendarTimeRows(
     rules: TimeRules,
     onOpen: ((String) -> Unit)?,
 ) {
-    calendarTimeValues(rules).forEach { (key, value) ->
-        ListRow(stringResource(zmanimCardTitle(key)), value = value, onClick = onOpen?.let { open -> { open(key) } })
+    CalendarTime.entries.forEach { time ->
+        ListRow(
+            stringResource(time.title),
+            value = measureText(time.measure(rules)),
+            onClick = onOpen?.let { open -> { open(time.key) } },
+        )
     }
 }
 
-/** The calendar's times under [rules] as setting values, by zmanim table key: "72 minutes", "18 minutes". */
-@Composable
-fun calendarTimeValues(rules: TimeRules): Map<String, String> =
-    mapOf(
-        ZmanimTable.NIGHTFALL to twilightText(rules.nightfall),
-        ZmanimTable.CANDLE_LIGHTING to minutesText(rules.candleLightingMinutes),
-    )
-
-/** The title of the card that the row with zmanim table [key] opens. */
-fun zmanimCardTitle(key: String): StringResource =
-    when (key) {
-        ZmanimTable.NIGHTFALL -> Zman.NIGHTFALL.title
-        ZmanimTable.CANDLE_LIGHTING -> Zman.CANDLE_LIGHTING.title
-        else -> ZmanimTable.zmanOf(key).title
-    }
+/** The title of the card that the row with zmanim table [key] opens; null for a key this version does not know. */
+fun zmanimCardTitle(key: String): StringResource? = CalendarTime.of(key)?.title ?: ZmanimTable.zmanOf(key)?.title
 
 /**
  * The card of the row with zmanim table [key]: a calendar time's editor, with the time it gives at [place] and the
@@ -146,13 +130,13 @@ fun ZmanimCard(
     onShitos: (LuachZman, List<Shita>) -> Unit,
 ) {
     val today = place?.let { now.toLocalDateTime(it.timeZone).date }
-    when (key) {
-        ZmanimTable.NIGHTFALL -> {
+    when (CalendarTime.of(key)) {
+        CalendarTime.NIGHTFALL -> {
             NightfallEditor(rules, onRules)
             TimeItGives(place, today, rules, Res.string.zmanim_tonight) { it.nightfall }
         }
 
-        ZmanimTable.CANDLE_LIGHTING -> {
+        CalendarTime.CANDLE_LIGHTING -> {
             val minutes = rules.candleLightingMinutes
             val range = TimeRules.CANDLE_LIGHTING_MINUTES
             Stepper(
@@ -166,8 +150,8 @@ fun ZmanimCard(
             TimeItGives(place, friday, rules, Res.string.zmanim_this_friday) { it.candleLighting }
         }
 
-        else -> {
-            ShitaSwitches(ZmanimTable.zmanOf(key), shitos, place, today, onShitos)
+        null -> {
+            ZmanimTable.zmanOf(key)?.let { ShitaSwitches(it, shitos, place, today, onShitos) }
         }
     }
     note?.let { Note(it) }
@@ -179,10 +163,10 @@ private fun NightfallEditor(
     rules: TimeRules,
     onRules: (TimeRules) -> Unit,
 ) {
-    val t = TwilightValue.parse(encodeTwilight(rules.nightfall))
+    val t = TwilightValue.of(rules.nightfall)
     var refused by remember { mutableStateOf(false) }
     val set: (TwilightValue) -> Unit = { value ->
-        val nightfall = validOrNull { decodeTwilight(value.encode()) }
+        val nightfall = validOrNull { value.toRule() }
         refused = nightfall == null
         nightfall?.let { onRules(rules.copy(nightfall = it)) }
     }
@@ -192,7 +176,7 @@ private fun NightfallEditor(
         { stringResource(if (it) Res.string.twilight_degrees else Res.string.twilight_minutes) },
     ) { if (it != t.degrees) set(t.switchUnit()) }
     Stepper(
-        value = twilightText(rules.nightfall),
+        value = measureText(rules.nightfall.measure),
         canDown = true,
         canUp = true,
         onDown = { set(t.step(up = false)) },
@@ -224,11 +208,11 @@ private fun ShitaSwitches(
     today: LocalDate?,
     onShitos: (LuachZman, List<Shita>) -> Unit,
 ) {
-    Note(stringResource(Res.allStringResources.named("zman_about_${zman.key}")))
+    Note(stringResource(Res.allStringResources.named(ZmanimTable.key(zman) + ".about")))
     Note(stringResource(Res.string.zmanim_choose_shitos))
     val on = shitos[zman].orEmpty()
     val times =
-        remember(place, today) {
+        remember(zman, place, today) {
             if (place == null || today == null) return@remember emptyMap()
             KosherZmanim().luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
         }

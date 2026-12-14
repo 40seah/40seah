@@ -202,14 +202,26 @@ fun TextDialog(
     }
 }
 
-/** Asks before a step that cannot be undone; [onDone] gets true when [confirm] is pressed. */
+/**
+ * Asks before a step that cannot be undone. The call it gives holds a value while the dialog asks about it, in
+ * [text], and runs [onConfirm] with it only when [confirm] is pressed.
+ */
 @Composable
-fun ConfirmDialog(
+fun <T : Any> askFirst(
     title: String,
-    text: String,
     confirm: String,
-    onDone: (Boolean) -> Unit,
-) = OkCancelDialog(title, confirm, { onDone(true) }, { onDone(false) }) { Text(text) }
+    text: @Composable (T) -> String,
+    onConfirm: (T) -> Unit,
+): (T) -> Unit {
+    var pending by remember { mutableStateOf<T?>(null) }
+    pending?.let { value ->
+        OkCancelDialog(title, confirm, {
+            pending = null
+            onConfirm(value)
+        }, { pending = null }) { Text(text(value)) }
+    }
+    return { pending = it }
+}
 
 /** The dialog the others are built on: an optional [title], [content], Cancel and the [confirm] button. */
 @Composable

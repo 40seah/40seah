@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.engine.time.plusDays
@@ -93,7 +94,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             SettingCard(Card(CardKind.RULE, "separation.mikvah-night-after-rest-day"), model, platform)
         }
         themed("settings-zmanim-$suffix", rtl) { SettingCard(Card(CardKind.ZMANIM), model, platform) }
-        listOf(ZmanimTable.NIGHTFALL, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
+        listOf(CalendarTime.NIGHTFALL.key, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
             themed(
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,

@@ -14,8 +14,8 @@
     <string name="zmanim_fewer">פחות זמנים</string>
     <string name="zmanim_other_city">עיר אחרת</string>
     <string name="zmanim_back_here">המיקום שלי</string>
-    <string name="zmanim_rule_minutes">%1$s דקות אחרי השקיעה</string>
-    <string name="zmanim_rule_degrees">השמש %1$s° מתחת לאופק</string>
+    <string name="zmanim_rule_minutes">%1$s אחרי השקיעה</string>
+    <string name="zmanim_rule_degrees">השמש %1$s מתחת לאופק</string>
     <string name="zmanim_options">אפשרויות זמנים</string>
     <string name="date_year">%1$s %2$s</string>
     <string name="shabbos">שבת</string>
@@ -38,7 +38,7 @@
     <string name="twilight_minutes_value">%1$s דקות</string>
     <string name="twilight_degrees_value">%1$s°</string>
 
-    <string name="zmanim_before_sunset">%1$s דקות לפני השקיעה</string>
+    <string name="zmanim_before_sunset">%1$s לפני השקיעה</string>
     <string name="zmanim_sea_level">בגובה פני הים</string>
     <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">הגדרות זמנים</string>
@@ -52,5 +52,5 @@
     <string name="zmanim_reset_list_title">לאפס את הרשימה?</string>
     <string name="zmanim_reset_list_text">דף הזמנים יציג שוב את הזמנים שבהתחלה. צאת הכוכבים והדלקת הנרות יישארו כמו שהם.</string>
     <string name="zmanim_reset_confirm">איפוס</string>
-    <string name="zman_about_dawn">כשהאור הראשון נראה במזרח, לפני הנץ החמה.</string>
+    <string name="zman_dawn_about">כשהאור הראשון נראה במזרח, לפני הנץ החמה.</string>
 </resources>

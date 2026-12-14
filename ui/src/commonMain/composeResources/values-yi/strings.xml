@@ -424,13 +424,13 @@
     <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הוסתות, זייט צא, סעיף ה׳ און הערה ג׳. די הערה זאגט אז די פוסקים האבן עס נישט מכריע געווען: עיין ב״ח (סי׳ קפ״ט); דער לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) און דער פרי דעה (קפ״ט ס״ק י״ז) בלייבן בצריך עיון; און דער מהר״י שטייף (סי׳ רע״א) האלט אז מ'דארף נישט חושש זיין צום שפעטערן ל׳. עיין אויך ויען יוסף סי׳ כ׳. The Code of Jewish Family Purity רעדט נישט פון דעם פאל.</string>
 
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
-    <string name="zman_note_nightfall">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
-    <string name="zman_note_candle_lighting">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="zman_nightfall_note">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="zman_candle_lighting_note">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_custom_title">איבערגיין צו אייגענע?</string>
     <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>
     <string name="zman_custom_confirm">איבערגיין צו אייגענע</string>
     <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
-    <string name="minhag_times_text">%1$s האט אירע אייגענע זמנים. ווען איר קלייבט עס, טוישט זיך:</string>
+    <string name="minhag_times_text">%1$s האט אירע אייגענע זמנים. ווען איר קלייבט עס, ווערן די דא געביטן, און אייערע קומען נישט צוריק:</string>
     <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
     <string name="minhag_times_confirm">אויסטוישן</string>
 </resources>

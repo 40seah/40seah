@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.tromso
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -62,11 +63,28 @@ class ZmanimListTest {
     }
 
     @Test
+    fun aTimeTheSunDoesNotReachComesLast() {
+        // Tromsø at midsummer: the sun never sets, so never gets 8.5° or 16.1° below the horizon.
+        val june = LocalDate(2026, 6, 21)
+        val rows =
+            zmanimRows(
+                zmanim.day(june, tromso),
+                rules,
+                zmanim.luach(june, tromso, mapOf(LuachZman.DAWN to LuachZman.DAWN.starting)),
+                zmanim.calendarDay(june, false),
+                zmanim.calendarDay(LocalDate(2026, 6, 22), false),
+            )
+        val missing = rows.filter { it.at == null }.map { it.title }
+        assertTrue(missing.containsAll(listOf(LuachZman.DAWN.title, Zman.NIGHTFALL.title)))
+        assertEquals(missing, rows.takeLast(missing.size).map { it.title })
+    }
+
+    @Test
     fun eachCalendarRowSaysHowItIsFound() {
         val rows = list(LocalDate(2026, 12, 11)).associate { it.title to it.how }
         assertEquals(How.SeaLevel, rows[Zman.SUNRISE.title])
         assertEquals(How.BeforeSunset(40), rows[Zman.CANDLE_LIGHTING.title])
-        assertEquals(How.AfterSunset(rules.nightfall), rows[Zman.NIGHTFALL.title])
+        assertEquals(How.AfterSunset(Measure.Degrees(8.5)), rows[Zman.NIGHTFALL.title])
     }
 
     @Test

@@ -14,8 +14,8 @@
     <string name="zmanim_fewer">ווייניקער זמנים</string>
     <string name="zmanim_other_city">אן אנדער שטאט</string>
     <string name="zmanim_back_here">מיין ארט</string>
-    <string name="zmanim_rule_minutes">%1$s מינוט נאך שקיעה</string>
-    <string name="zmanim_rule_degrees">די זון %1$s° אונטערן האריזאנט</string>
+    <string name="zmanim_rule_minutes">%1$s נאך שקיעה</string>
+    <string name="zmanim_rule_degrees">די זון %1$s אונטערן האריזאנט</string>
     <string name="zmanim_options">זמנים־אפציעס</string>
     <string name="date_year">%1$s %2$s</string>
     <string name="shabbos">שבת</string>
@@ -38,7 +38,7 @@
     <string name="twilight_minutes_value">%1$s מינוט</string>
     <string name="twilight_degrees_value">%1$s°</string>
 
-    <string name="zmanim_before_sunset">%1$s מינוט פאר שקיעה</string>
+    <string name="zmanim_before_sunset">%1$s פאר שקיעה</string>
     <string name="zmanim_sea_level">אויפן ים־שפיגל</string>
     <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">זמנים איינשטעלונגען</string>
@@ -52,5 +52,5 @@
     <string name="zmanim_reset_list_title">צוריקשטעלן די ליסטע?</string>
     <string name="zmanim_reset_list_text">דער זמנים בלאט וועט ווידער ווייזן די זמנים פון אנהייב. צאת הכוכבים און ליכט צינדן בלייבן ווי זיי זענען.</string>
     <string name="zmanim_reset_confirm">צוריקשטעלן</string>
-    <string name="zman_about_dawn">ווען די ערשטע ליכט ווייזט זיך אין מזרח, פאר הנץ החמה.</string>
+    <string name="zman_dawn_about">ווען די ערשטע ליכט ווייזט זיך אין מזרח, פאר הנץ החמה.</string>
 </resources>

@@ -6,11 +6,11 @@ import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -91,7 +91,7 @@ class SettingsModelJvmTest {
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
-        model.open(Card(CardKind.ZMAN, ZmanimTable.NIGHTFALL))
+        model.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
         assertTrue(model.hasOverlay)
         model.back()
         assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
@@ -279,10 +279,22 @@ class SettingsModelJvmTest {
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.choosePreset(PresetId.CHASSIDISH)
         assertEquals(Presets.chassidish, model.halachic())
-        assertNull(store.settings[ZmanimTable.CANDLE_LIGHTING])
+        assertNull(store.settings[CalendarTime.CANDLE_LIGHTING.key])
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.resetCustom()
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
+    }
+
+    @Test
+    fun customKeepsItsRulesButNotItsTimesAfterANamedMinhag() {
+        val model = model()
+        model.choosePreset(PresetId.CUSTOM)
+        assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
+        model.choosePreset(PresetId.CHASSIDISH)
+        model.choosePreset(PresetId.CUSTOM)
+        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
+        assertEquals(TimeRules(), model.halachic().time)
     }
 
     @Test

@@ -426,13 +426,13 @@
     <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הוסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
 
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
-    <string name="zman_note_nightfall">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעת הימים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
-    <string name="zman_note_candle_lighting">לפני שבת ויום טוב הפסק הטהרה צריך להיות עד אליו, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעת הימים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_candle_lighting_note">לפני שבת ויום טוב הפסק הטהרה צריך להיות עד אליו, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יהפוך למותאם אישית, שמתחיל מחדש מ%1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>
     <string name="zman_custom_confirm">מעבר למותאם אישית</string>
     <string name="minhag_times_title">להחליף את הזמנים שלך?</string>
-    <string name="minhag_times_text">ל%1$s יש זמנים משלו. בחירה בו משנה:</string>
+    <string name="minhag_times_text">ל%1$s יש זמנים משלו. בחירה בו מחליפה את אלה, והזמנים שלך לא יחזרו:</string>
     <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
     <string name="minhag_times_confirm">החלפה</string>
 </resources>

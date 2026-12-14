@@ -2,13 +2,15 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
+import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.DayZmanim
 import app.fortyseah.engine.time.LuachTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Measure
 import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.engine.time.measure
 import app.fortyseah.ui.text.named
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
@@ -33,9 +35,13 @@ enum class Zman(
     HAVDALAH(Res.string.zman_havdalah),
 }
 
-/** A luach time's name, `zman_<key>`, so a new one needs only its strings. */
+/** A luach time's name, named by its zmanim table row (`zman_dawn`), so a new one needs only its strings. */
 val LuachZman.title: StringResource
-    get() = Res.allStringResources.named("zman_$key")
+    get() = Res.allStringResources.named(ZmanimTable.key(this))
+
+/** A calendar time's name, named by its zmanim table row (`zman_nightfall`). */
+val CalendarTime.title: StringResource
+    get() = Res.allStringResources.named(key)
 
 /** How a row's time is found, for the quiet line under it. */
 sealed interface How {
@@ -43,7 +49,7 @@ sealed interface How {
     data object SeaLevel : How
 
     data class AfterSunset(
-        val rule: TwilightRule,
+        val measure: Measure,
     ) : How
 
     data class BeforeSunset(
@@ -72,8 +78,8 @@ data class ZmanimDay(
 )
 
 /**
- * The calendar's times by [rules], then each [luach] time, in the order of the clock. On a rest day followed by
- * another, candles are lit from the earlier ones after nightfall, so neither time is listed.
+ * The calendar's times by [rules] and each [luach] time, in the order of the clock; a time the sun does not reach
+ * that day comes last. On a rest day followed by another, candles are lit after nightfall, so neither is listed.
  */
 fun zmanimRows(
     times: DayZmanim,
@@ -108,7 +114,7 @@ private fun keyRows(
     return listOf(
         ZmanRow(Zman.SUNRISE.title, sunrise, seaLevel),
         ZmanRow(Zman.SUNSET.title, sunset, seaLevel),
-        ZmanRow(night.title, nightfall, rules?.let { How.AfterSunset(it.nightfall) }),
+        ZmanRow(night.title, nightfall, rules?.let { How.AfterSunset(it.nightfall.measure) }),
     )
 }
 

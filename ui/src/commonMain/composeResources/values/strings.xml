@@ -436,13 +436,13 @@
 
     <!-- Zmanim and the minhag -->
     <string name="zmanim_calendar_uses">The calendar uses</string>
-    <string name="zman_note_nightfall">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>
-    <string name="zman_note_candle_lighting">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
+    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>
+    <string name="zman_candle_lighting_note">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
     <string name="zman_custom_title">Switch to Custom?</string>
     <string name="zman_custom_text">Your minhag becomes Custom, starting again from %1$s, with only this time changed. Ask your rav first.</string>
     <string name="zman_custom_confirm">Switch to Custom</string>
     <string name="minhag_times_title">Replace your times?</string>
-    <string name="minhag_times_text">%1$s has its own times. Choosing it changes:</string>
+    <string name="minhag_times_text">%1$s has its own times. Choosing it replaces these, and yours do not come back:</string>
     <string name="minhag_times_line">%1$s: %2$s instead of %3$s</string>
     <string name="minhag_times_confirm">Replace</string>
 </resources>
