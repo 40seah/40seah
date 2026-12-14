@@ -3,13 +3,7 @@ package app.fortyseah.engine.place
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.TimeZone
 
-/**
- * Where something happened or where times are wanted.
- *
- * Coordinates are the source of truth. [tzId] is an IANA time zone ID such as `America/New_York`, never a
- * fixed offset, so the time zone database works out daylight saving for any date. [label] is for display only
- * and is never used in a calculation.
- */
+/** [tzId] is an IANA zone, never a fixed offset, so daylight saving works for any date. [label] is display only. */
 data class Place(
     val latitude: Double,
     val longitude: Double,
@@ -22,7 +16,6 @@ data class Place(
         require(isValidTimeZoneId(tzId)) { "Not a known IANA time zone ID: $tzId" }
     }
 
-    /** The time zone of this place. */
     val timeZone: TimeZone get() = TimeZone.of(tzId)
 
     companion object {

@@ -3,7 +3,15 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.hebrewDay
+import app.fortyseah.testing.kinds
+import app.fortyseah.testing.monthsLater
+import app.fortyseah.testing.onah
+import app.fortyseah.testing.thirtiethBeforeAShortMonth
+import app.fortyseah.testing.vestSlots
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,7 +118,7 @@ class OnahRulesTest {
         val missing = h.status("2027-02-01T20:00").bedikahNeeded
         assertEquals("day of 2027-02-01", missing?.slot.toString())
         assertEquals(BedikahOnOnah.REQUIRED, missing?.bedikah)
-        h.add(EntryType.BEDIKAH, "2027-02-01T21:30")
+        h.bedikah("2027-02-01T21:30")
         assertNull(h.status("2027-02-02T08:00").bedikahNeeded)
     }
 
@@ -159,7 +167,7 @@ class OnahRulesTest {
         val held = h.timeline("2027-02-10", "2027-02-20").onahs.first()
         assertEquals("day of 2027-02-01", held.slot.toString())
         assertNull(held.heldUntil)
-        h.add(EntryType.BEDIKAH, "2027-02-01T21:30")
+        h.bedikah("2027-02-01T21:30")
         assertTrue(h.timeline("2027-02-10", "2027-02-20").onahs.none { it.slot.toString() == "day of 2027-02-01" })
         val done = h.timeline("2027-01-30", "2027-02-02").onahs.single { it.slot.toString() == "day of 2027-02-01" }
         assertTrue(done.heldUntil!! > done.end, "held until the bedikah, after the onah ends")

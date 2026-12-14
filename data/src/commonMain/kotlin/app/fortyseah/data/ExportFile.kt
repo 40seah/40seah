@@ -45,13 +45,7 @@ class ExportFileException(
     enum class Reason { NOT_AN_EXPORT, TOO_NEW, WRONG_PASSPHRASE }
 }
 
-/**
- * The encrypted export: the [RecordsFile] JSON, sealed with a key derived from the user's passphrase.
- *
- * Layout, all numbers big-endian: the 8 bytes "40seahX\n", a format version byte (1), a key derivation byte
- * (1 = PBKDF2-HMAC-SHA256), the iteration count (4 bytes), a 16-byte salt, a 12-byte nonce, then the AES-256-GCM
- * ciphertext and tag. The whole header is the associated data, so changing any of it fails the tag.
- */
+/** The encrypted export; its layout is in docs/FILE-FORMATS.md. */
 object ExportFile {
     const val FORMAT_VERSION: Int = 1
 

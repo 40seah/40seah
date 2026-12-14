@@ -23,17 +23,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.LayoutDirection
-import app.fortyseah.data.BedikahSlot
-import app.fortyseah.data.ShailahKind
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
-import app.fortyseah.ui.entry.AnswerActions
-import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
@@ -55,11 +49,9 @@ import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.UndoBar
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Root of the shared screens, used by the Android, iOS and desktop apps. The language follows the phone's, and
@@ -70,7 +62,7 @@ fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
-    val direction = if (isRtl()) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val direction = if (isRtl(LocalLocale.current)) LayoutDirection.Rtl else LayoutDirection.Ltr
     // The phone's clock setting can change while another app is in front, so it is read again on the way back.
     val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
     CompositionLocalProvider(
@@ -106,8 +98,8 @@ private fun Screens(
     var zmanimOffset by rememberSaveable { mutableIntStateOf(0) }
     var zmanimFull by rememberSaveable { mutableStateOf(false) }
 
-    val draft = model.draft
-    val answering = model.answering
+    val draft = model.entry.draft
+    val answering = model.answer.draft
     val setup = model.setup
     val card = model.cards.lastOrNull()
     // The Undo bar's time runs from the save, also while another tab or the open-shailos list is open.
@@ -135,7 +127,8 @@ private fun Screens(
                 recentPlaces = remember(model.revision) { model.recentPlaces() },
                 sunset = model::sunset,
                 entryDay = model::entryDay,
-                actions = remember(model) { ModelEntryActions(model) },
+                actions = model,
+                countdown = model.entry,
                 preview = model::previewDraft,
                 shailahOpen = remember(model.revision) { model.openShailahs().isNotEmpty() },
             )
@@ -148,7 +141,8 @@ private fun Screens(
                 hasPrevious = previous,
                 hasNext = next,
                 preview = { model.previewAnswer(answering.shailah.id, it) },
-                actions = remember(model) { ModelAnswerActions(model) },
+                actions = model,
+                countdown = model.answer,
             )
         }
 
@@ -213,7 +207,7 @@ private fun Screens(
                         if (today == null) {
                             NoPlaceYet(model, platform, modifier)
                         } else {
-                            val hebrew = remember(model.revision) { model.hebrewCalendar() }
+                            val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
                             CalendarScreen(
                                 today = today,
                                 selected = model.calendarDay,
@@ -226,11 +220,11 @@ private fun Screens(
                                 onSelect = { model.calendarDay = it },
                                 modifier = modifier,
                                 hebrew = hebrew,
-                                otherDates = remember(model.revision) { model.otherDates() },
+                                otherDates = model.rememberFlag(Flag.OTHER_DATES),
                                 hebrewMonth = { model.hebrewMonth(it, now) },
                                 onTapCalendar = model::tapCalendar,
-                                hintStrip = remember(model.revision) { !model.calendarStripHinted() },
-                                onStripHinted = model::setCalendarStripHinted,
+                                hintStrip = !model.rememberFlag(Flag.CALENDAR_STRIP_HINTED),
+                                onStripHinted = { model.setFlag(Flag.CALENDAR_STRIP_HINTED, true) },
                             )
                         }
                         val shown = model.calendarDay
@@ -311,63 +305,6 @@ private fun NoPlaceYet(
     modifier: Modifier,
 ) = TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, null, {}, modifier)
 
-/** Connects the entry screen to the model. */
-private class ModelEntryActions(
-    private val model: AppModel,
-) : EntryActions {
-    override fun pause() = model.pause()
-
-    override fun tick(step: Duration) = model.tick(step)
-
-    override fun submit() = model.submit()
-
-    override fun cancel() = model.cancel()
-
-    override fun pickType(type: EntryType) = model.pickType(type)
-
-    override fun showMore() = model.edit { it.copy(showMore = true) }
-
-    override fun pickDate(date: LocalDate) = model.pickDate(date)
-
-    override fun pickClock(time: LocalTime) = model.pickClock(time)
-
-    override fun pickPlace(place: Place) = model.pickPlace(place)
-
-    override fun delete() = model.deleteEditing()
-
-    override fun setCounts(
-        forVestos: Boolean,
-        forKavua: Boolean,
-    ) = model.edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
-
-    override fun pickKind(kind: ShailahKind) = model.edit { it.copy(kind = kind) }
-
-    override fun pickSlot(slot: BedikahSlot) = model.edit { it.copy(slot = slot) }
-
-    override fun pickAnswer(outcome: ShailahOutcome) = model.edit { it.copy(outcome = outcome) }
-
-    override fun setNote(note: String) = model.edit { it.copy(note = note) }
-}
-
-/** Connects the shailah card to the model. */
-private class ModelAnswerActions(
-    private val model: AppModel,
-) : AnswerActions {
-    override fun pick(outcome: ShailahOutcome) = model.pickAnswer(outcome)
-
-    override fun note(text: String) = model.editAnswerNote(text)
-
-    override fun pause() = model.pauseAnswer()
-
-    override fun tick(step: Duration) = model.tickAnswer(step)
-
-    override fun submit() = model.submitAnswer()
-
-    override fun notYet() = model.cancel()
-
-    override fun move(step: Int) = model.moveAnswer(step)
-}
-
 @Composable
 private fun BottomBar(
     selected: Tab,
@@ -394,4 +331,4 @@ private fun BottomBar(
     }
 }
 
-private const val MINUTE_MS = 60_000L
+private val MINUTE_MS = 1.minutes.inWholeMilliseconds

@@ -54,14 +54,11 @@ import java.io.IOException
 import java.security.MessageDigest
 
 /**
- * Android's part of the shared screens: the accessibility timeout, the phone's position at city accuracy (coarse
- * location, only while the app is open), the offline city list and the opt-in Google lookup, and the app's
- * language. Positions are named from the offline city list when it is on the phone; nothing is sent anywhere
- * unless the user downloads the list or picks Google lookup.
+ * Nothing leaves the phone unless the user downloads the city list or picks Google lookup. Location is coarse and
+ * only while the app is open.
  */
 class AndroidPlatform(
     private val activity: ComponentActivity,
-    /** The place the phone was last at, if any. */
     private val known: () -> Place?,
     private val onPlace: (Place) -> Unit,
 ) : Platform {
@@ -124,9 +121,8 @@ class AndroidPlatform(
     }
 
     override suspend fun locationService(lookup: PlaceLookup): LocationService? {
-        val offline = offline()
-        val phone = if (lookup == PlaceLookup.PHONE && offline != null) google(offline) else null
-        return if (offline == null) null else ChosenLocationService(lookup, offline, phone)
+        val offline = offline() ?: return null
+        return ChosenLocationService(lookup, offline, if (lookup == PlaceLookup.PHONE) google(offline) else null)
     }
 
     /** Google gives no time zone, so its lookup works only on top of the city list. */
@@ -358,9 +354,8 @@ class AndroidPlatform(
 }
 
 /**
- * Whether the phone itself shows the 24 hour clock. Where the user has not picked a clock, Android answers by the
- * language in use, and a language picked for this app alone must not decide it: Android has Yiddish on the 24 hour
- * clock, whatever the phone shows. So the phone's own languages are asked.
+ * Asks the phone's own languages: Android answers by the language in use, and puts Yiddish on the 24 hour clock
+ * whatever the phone shows.
  */
 fun Context.phoneUses24HourClock(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return DateFormat.is24HourFormat(this)

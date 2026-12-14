@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_not_checked
 import app.fortyseah.ui.res.day_bedikos
@@ -50,8 +50,6 @@ import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
-import app.fortyseah.ui.res.open_shailah
-import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.times_approximate
@@ -93,9 +91,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * The day card: opens at half height over the calendar with the date, one status line, any onahs with exact
- * times and the small round button (hidden on future days). Pulling up shows the day's entries, its times, and
- * the day count with recent intervals. Swiping sideways moves a day; swiping down closes it.
+ * Opens at half height; pulling up shows the day's entries, times and counts. Swipe sideways for another day, down
+ * to close.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,8 +106,7 @@ fun DayCard(
     onTick: (BedikahTick) -> Unit = {},
 ) {
     val p = LocalPalette.current
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = color(p.background)) {
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = color(p.background)) {
         DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick)
     }
 }
@@ -146,7 +142,7 @@ internal fun DayCardContent(
                             true
                         },
                     )
-            }.padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+            }.pagePadding(),
         verticalArrangement = Arrangement.spacedBy(Space.Large),
     ) {
         val tz = day.place.timeZone
@@ -186,12 +182,6 @@ internal fun DayCardContent(
                 RoundButton(
                     action = day.action,
                     label = label,
-                    description =
-                        if (day.action == Action.SHAILAH) {
-                            stringResource(Res.string.open_shailah)
-                        } else {
-                            stringResource(Res.string.record_action, label)
-                        },
                     ring = null,
                     onClick = { onPress(day.action) },
                     diameter = Sizes.SmallRoundButton,

@@ -2,6 +2,8 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
+import app.fortyseah.testing.kinds
+import app.fortyseah.testing.onah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant

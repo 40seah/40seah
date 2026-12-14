@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class ExportFileTest {
     private val cipher = JcaExportCipher
@@ -101,7 +102,7 @@ class ExportFileTest {
     @Test
     fun anExportRestoresTheSameData() {
         val source = freshStore()
-        source.entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        source.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
         source.settings.saveHalachic(Presets.custom())
         val file = ExportFile.seal(RecordsFile.write(source), "correct horse", cipher)
         val target = freshStore()

@@ -1,9 +1,9 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicMoment
-import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -82,18 +82,14 @@ sealed interface Reason {
     /** Before any entry. */
     data object NoEntries : Reason
 
-    /**
-     * Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1.
-     */
+    /** Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. */
     data class OnahBeinonis(
         val sightingId: String,
         val from: OnahSlot,
         val day: Int,
     ) : Reason
 
-    /**
-     * Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting.
-     */
+    /** Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. */
     data class Haflagah(
         val sightingId: String,
         val from: OnahSlot,
@@ -146,18 +142,13 @@ enum class BedikahOnOnah {
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
 data class VesesOnah(
     val slot: OnahSlot,
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     val start: Instant,
     val end: Instant,
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
-    /**
-     * An onah of onah beinonis or of a veses kavua calls for a bedikah after it, and this says what it does: with
-     * [BedikahOnOnah.REQUIRED] she stays separated until one is recorded; with [BedikahOnOnah.REMINDER_ONLY] it is
-     * only a reminder. Null when none is called for, or a period began on or after it, since then it no longer
-     * matters.
-     */
+    /** Onah beinonis and vest kavua call for a bedikah after the onah. Null when none is, or a period began since. */
     val bedikah: BedikahOnOnah? = null,
     /** The first bedikah recorded from the onah's start, if one is called for. */
     val bedikahAt: Instant? = null,
@@ -170,9 +161,8 @@ data class VesesOnah(
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
 
     /**
-     * Whether its bedikah is still awaited at [now], once the onah is over: a required one until it is recorded, any
-     * reminder-only one for a day, after which the vest lapses with nothing felt (Code of Jewish Family Purity,
-     * p. 69).
+     * A required one until recorded; a reminder for a day, after which the vest lapses (Code of Jewish Family
+     * Purity, p. 69).
      */
     fun awaitsBedikah(now: Instant): Boolean =
         bedikah != null && bedikahAt == null && end <= now &&
@@ -313,9 +303,8 @@ data class Timeline(
 }
 
 /**
- * A shailah with no answer yet. The calendar marks [at] to [until] as pending: the rest of the seven days up to
- * mikvah night, which holds only if the answer is OK. [until] is null outside the seven days (such as a stain
- * while permitted) or before a hefsek.
+ * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven
+ * days or before a hefsek.
  */
 data class PendingShailah(
     val entryId: String,

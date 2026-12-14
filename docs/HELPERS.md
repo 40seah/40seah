@@ -94,6 +94,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
 - `PageTitle`: the title at the top of a tab's page.
+- `scrollingPage`, `pagePadding`: a full-width page that scrolls, and a page's margins (a row's at the sides, room
+  at the foot) on their own.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
@@ -150,6 +152,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
 - `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
+- `Counting`, `DraftCountdown`: a draft with an auto-save countdown, and the holder that edits, ticks and saves it
+  (the entry screen's and the shailah card's).
 - `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it.
 - `countdownHint`: the hint line on its own.
 
@@ -216,7 +220,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
-- `flag`, `setFlag`: an on/off setting kept per phone.
+- `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
+  change. A new switch is one `Flag` entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
@@ -349,9 +354,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov, and the hefsek deadline.
 - `DayBoundaries`: a day's times, with `midday`.
 
-### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt` _(selected)_
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt`
 
-- `HebrewDate`, `monthLength`: a Hebrew date, and the days in its month that year (29 or 30), from KosherKotlin.
+- `monthLength`: the days in a KosherKotlin `HebrewLocalDate`'s month that year (29 or 30). Hebrew dates, months
+  and parshiyos are KosherKotlin's own types (ADR 0032).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 
@@ -377,7 +383,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
 - `SettingsCodec`: a new halachic rule is one field with its default in the rules class, plus one line here, built
-  from its topic's section. Then add `rule_<key>` and `option_<value>` strings in all three languages.
+  from its topic's section, in the order the Custom page lists it. Choice options come from the enum's values, number
+  ranges from the rules class's constants. Then add `rule_<key>` and `option_<value>` strings in all three languages;
+  a new topic also needs a `group_` string.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
@@ -425,9 +433,10 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 
-### `engine/src/commonTest/kotlin/app/fortyseah/engine/rules/History.kt`
+### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
-- `History`: builds entries one line each.
+- `History`: builds entries one line each, in local time at a place.
+- `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn.
 - `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
@@ -449,18 +458,18 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `thorough`: whether the long loops run in full (on the JVM) or trimmed (on the iPhone simulator).
 
-### `data/src/commonTest/kotlin/app/fortyseah/data/Fixtures.kt`
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/HistoryViews.kt`
 
-- `at`: an instant from text.
+- `todayView`: the today screen's view of a `History` at a local time.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
   a language. Each test starts in English.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
-- `addSampleSeparation`: the sample history.
+- `add`: saves a synthetic `History` in a store.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
-- `SourceScan`, `kotlinFiles`, `code`: reads the project's own sources, for the tests that check how code is written (`DesignRulesTest`,
-  `UnusedImportsTest`, `HelpersDocTest`).
+- `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
+  that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`).

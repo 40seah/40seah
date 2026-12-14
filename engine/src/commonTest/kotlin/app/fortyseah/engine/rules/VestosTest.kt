@@ -2,9 +2,13 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.kinds
+import app.fortyseah.testing.monthsLater
+import app.fortyseah.testing.onah
+import app.fortyseah.testing.slots
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -94,8 +98,8 @@ class VestosTest {
         val fourth = monthsLater(first, 3)
         val fifth = monthsLater(first, 4)
         val t = h.timeline(fourth.toString(), fifth.toString())
-        assertTrue("kavua-hachodesh${clock.hebrewDate(first).day}" in t.onah("day of $fourth")!!.kinds())
-        assertTrue("kavua-hachodesh${clock.hebrewDate(first).day}" in t.onah("day of $fifth")!!.kinds())
+        assertTrue("kavua-hachodesh${clock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fourth")!!.kinds())
+        assertTrue("kavua-hachodesh${clock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fifth")!!.kinds())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.OnahBeinonis })
     }
 
@@ -153,8 +157,8 @@ class VestosTest {
         // on the same Hebrew date a month earlier puts its yom hachodesh on that night.
         val mikvahNightDay = LocalDate(2027, 1, 16)
         var earlier = LocalDate(2026, 12, 10)
-        while (clock.hebrewDate(earlier).day !=
-            clock.hebrewDate(mikvahNightDay).day
+        while (clock.hebrewDate(earlier).dayOfMonth !=
+            clock.hebrewDate(mikvahNightDay).dayOfMonth
         ) {
             earlier = earlier.plusDays(1)
         }

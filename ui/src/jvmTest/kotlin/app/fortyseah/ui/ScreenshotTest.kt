@@ -3,8 +3,6 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.time.HebrewDate
-import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.EntryScreen
@@ -18,6 +16,8 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.today.RoundButton
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.Bitmap
@@ -30,12 +30,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/**
- * Renders every ring state of the Today screen, light and dark, with the entry screen, in English and Hebrew.
- * The images go to ui/build/screenshots (uploaded by CI) for a person to look at; the checks below read pixels
- * of the ring so a wrong color or direction fails the build without comparing whole images, which differ from
- * one machine's fonts to the next.
- */
+/** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
 class ScreenshotTest : ScreenshotTests() {
     private val night = Instant.parse("2026-12-17T22:11:00Z")
@@ -93,7 +88,7 @@ class ScreenshotTest : ScreenshotTests() {
         TodayState(
             view,
             DayOfWeek.FRIDAY,
-            HebrewDate(5787, HebrewMonth.TEVES, 1, isLeapYear = false, monthLength = 29),
+            HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,
         )
 
@@ -129,6 +124,7 @@ class ScreenshotTest : ScreenshotTests() {
             sunset = { _, _ -> Instant.parse("2026-12-11T21:29:00Z") },
             entryDay = { _, _, _ -> LocalDate(2026, 12, 11) },
             actions = NoEntryActions,
+            countdown = NoCountdownActions,
         )
     }
 
@@ -140,7 +136,7 @@ class ScreenshotTest : ScreenshotTests() {
             val size = Sizes.RoundButton.value.toInt()
             val image =
                 themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = size, height = size) {
-                    RoundButton(Action.MIKVAH, "Mikvah", "Record Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
+                    RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                 }
             val bitmap = Bitmap.makeFromImage(image)
             val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock

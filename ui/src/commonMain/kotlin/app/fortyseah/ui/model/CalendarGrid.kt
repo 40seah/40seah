@@ -2,8 +2,6 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.time.HebrewDate
-import app.fortyseah.engine.time.Parsha
 import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
@@ -11,8 +9,11 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
 import app.fortyseah.ui.res.calendar_key_seven_days
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateRange
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import org.jetbrains.compose.resources.StringResource
@@ -31,7 +32,6 @@ enum class Tint(
     ONAH(Res.string.calendar_key_onah, Palette::onahTint),
     ;
 
-    /** The tint's color in [p]. */
     fun rgb(p: Palette): Int = inPalette(p)
 }
 
@@ -92,7 +92,6 @@ fun bandEnds(
 /** Two shades closer than this share of a day (under two minutes) touch. */
 private const val SAME_MOMENT = 0.001f
 
-/** One square of the month grid. */
 data class DayCell(
     val date: LocalDate,
     /** False for the days of the previous and next month that fill the first and last weeks. */
@@ -104,7 +103,7 @@ data class DayCell(
     /** The day of the Hebrew month whose daytime falls on [date]. */
     val hebrewDay: Int = 0,
     /** The Torah reading, on a Shabbos that has one. */
-    val parsha: Parsha? = null,
+    val parsha: JewishCalendar.Parsha? = null,
 )
 
 /**
@@ -114,8 +113,8 @@ data class DayCell(
 data class MonthGrid(
     val weeks: List<List<DayCell>>,
     /** The Hebrew dates of the month's first and last days, for the header ("Kislev – Tevet 5787"). */
-    val hebrewFirst: HebrewDate,
-    val hebrewLast: HebrewDate,
+    val hebrewFirst: HebrewLocalDate,
+    val hebrewLast: HebrewLocalDate,
     val hebrew: Boolean,
     val first: LocalDate,
     val last: LocalDate,
@@ -125,7 +124,7 @@ data class MonthGrid(
 fun hebrewMonthAt(
     today: LocalDate,
     offset: Int,
-    hebrewDate: (LocalDate) -> HebrewDate,
+    hebrewDate: (LocalDate) -> HebrewLocalDate,
 ): ClosedRange<LocalDate> {
     var days = hebrewMonthDays(today, hebrewDate)
     repeat(kotlin.math.abs(offset)) { days = adjacentHebrewMonth(days, offset > 0, hebrewDate) }
@@ -136,7 +135,7 @@ fun hebrewMonthAt(
 fun hebrewMonthsBetween(
     today: LocalDate,
     date: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewDate,
+    hebrewDate: (LocalDate) -> HebrewLocalDate,
 ): Int {
     var days = hebrewMonthDays(today, hebrewDate)
     var months = 0
@@ -155,51 +154,42 @@ fun hebrewMonthsBetween(
 private fun adjacentHebrewMonth(
     days: ClosedRange<LocalDate>,
     forward: Boolean,
-    hebrewDate: (LocalDate) -> HebrewDate,
+    hebrewDate: (LocalDate) -> HebrewLocalDate,
 ): ClosedRange<LocalDate> =
     hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1), hebrewDate)
 
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
-fun gridRange(days: ClosedRange<LocalDate>): ClosedRange<LocalDate> {
+fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
     // ISO numbers the days Monday 1 to Sunday 7.
     val back = days.start.dayOfWeek.isoDayNumber % 7
     val forward = (6 - days.endInclusive.dayOfWeek.isoDayNumber).mod(7)
     return days.start.plusDays(-back)..days.endInclusive.plusDays(forward)
 }
 
-/**
- * The grid for a month whose own days are [days]: a civil month, or with [hebrew] a Hebrew month, which also
- * carries each Shabbos's [parsha]. [timeline] is the engine's, and must cover [gridRange]. Each period of
- * separation and each onah becomes a shade placed by its actual start and end times in [tz]. With [now], the
- * future is drawn as if the mikvah is on mikvah night (see [dayShades]).
- */
+/** [timeline] must cover [gridRange]. Shades are placed by actual times in [tz]; with [now], see [dayShades]. */
 fun spanGrid(
     days: ClosedRange<LocalDate>,
     hebrew: Boolean,
     timeline: Timeline,
     tz: TimeZone,
     today: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewDate,
-    parsha: (LocalDate) -> Parsha?,
+    hebrewDate: (LocalDate) -> HebrewLocalDate,
+    parsha: (LocalDate) -> JewishCalendar.Parsha?,
     now: Instant? = null,
     projection: Timeline? = null,
 ): MonthGrid {
-    val range = gridRange(days)
-    val cells = mutableListOf<DayCell>()
-    var date = range.start
-    while (date <= range.endInclusive) {
-        cells +=
+    val cells =
+        gridRange(days).map { date ->
             DayCell(
                 date = date,
                 inMonth = date in days,
                 shades = dayShades(date, timeline, tz, now, projection),
                 pending = pendingSpans(date, timeline, tz, now),
                 isToday = date == today,
-                hebrewDay = hebrewDate(date).day,
+                hebrewDay = hebrewDate(date).dayOfMonth,
                 parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
             )
-        date = date.plusDays(1)
-    }
+        }
     return MonthGrid(
         weeks = cells.chunked(7),
         hebrewFirst = hebrewDate(days.start),
@@ -211,12 +201,8 @@ fun spanGrid(
 }
 
 /**
- * The shades on [date]. Separation covers an onah that overlaps it, since it is the stronger state.
- *
- * With [now], the past is drawn from [timeline], what was entered, and the future from [projection], the same
- * entries with the next steps on time (a hefsek at its earliest; see AppModel), or from [timeline] without one.
- * Until a mikvah is entered, the engine keeps the time after mikvah night separated with no end; the future is
- * drawn as if the mikvah is on mikvah night, so that stretch ends at now. Days already past it stay amber.
+ * Separation covers an overlapping onah. With [now], the past comes from [timeline] and the future from
+ * [projection], drawn as if the mikvah is on mikvah night; days already past that night stay amber.
  */
 fun dayShades(
     date: LocalDate,

@@ -17,7 +17,7 @@ kotlin {
         commonMain.dependencies {
             // Dates and instants are part of the engine's public API.
             api(libs.kotlinx.datetime)
-            implementation(libs.kosherkotlin)
+            api(libs.kosherkotlin)
             implementation(libs.hebrewnumerals)
         }
         commonTest.dependencies {

@@ -35,9 +35,8 @@ subprojects {
     }
 }
 
-// The check to run before every push (the pre-push hook in .githooks runs it): style and every test that runs on
-// the JVM. With a warm Gradle daemon it takes seconds, and only for the modules that changed. CI adds the slower
-// checks: Android lint, the license check, the app builds and the iOS tests.
+// The check before every push (the .githooks pre-push hook runs it): style and the JVM tests. CI adds lint, the
+// license check, the app builds and the iOS tests.
 tasks.register("quick") {
     group = "verification"
     description = "Style and JVM tests: the fast check before a push."

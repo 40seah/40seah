@@ -1,11 +1,11 @@
 package app.fortyseah.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -16,11 +16,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.time.Instant
 
-/**
- * Renders the Calendar, Zmanim and Settings tabs, a setting card and a first-run step, in English and Hebrew, to
- * ui/build/screenshots for a person to look at. Rendering them at all also checks that every text they use
- * exists and every layout measures.
- */
+/** Drawing the tabs also checks every text they use exists and every layout measures. */
 @OptIn(ExperimentalComposeUiApi::class)
 class TabsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
@@ -29,8 +25,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     private val platform = NoPlatform
 
     private fun model(): AppModel {
-        store.addSampleSeparation()
-        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T01:00:00Z"), brooklyn)
+        store.add(sampleCycle())
         return AppModel(store, platform, clock).also {
             it.currentPlace = brooklyn
             it.setHomePlace(brooklyn)

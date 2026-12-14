@@ -4,16 +4,14 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /**
- * The phone's database: the user's entries and settings, the change log, and meta. Only what the user entered
- * is stored; the engine calculates everything else.
- *
- * Open the driver with the platform's `openDriver` function, which creates the schema or migrates it. Writes
- * are not thread-safe on their own; the app makes them from one place.
+ * Only what the user entered is stored; the engine calculates the rest. Open the driver with `openDriver`, which
+ * migrates. Writes are not thread-safe.
  */
 class LocalStore(
     driver: SqlDriver,
@@ -47,10 +45,8 @@ class LocalStore(
         clock = HybridLogicalClock({ wallClock.now().toEpochMilliseconds() }, last)
     }
 
-    /** The schema version recorded in meta. */
     internal val schemaVersion: Int get() = checkNotNull(meta(SCHEMA_VERSION_KEY)).toInt()
 
-    /** The sync format version recorded in meta. */
     internal val syncFormatVersion: Int get() = checkNotNull(meta(SYNC_FORMAT_VERSION_KEY)).toInt()
 
     internal fun newId(): String = Uuid.random().toString()
@@ -60,7 +56,7 @@ class LocalStore(
         try {
             db.transactionWithResult { body() }
         } finally {
-            version.addAndFetch(1)
+            version += 1
         }
 
     @OptIn(ExperimentalAtomicApi::class)

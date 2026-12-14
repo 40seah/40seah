@@ -33,7 +33,7 @@ class LockAndExportTest {
         val store = store()
         val model = AppModel(store, platform, clock)
         assertFalse(model.locked)
-        model.setAppLock(true)
+        model.setFlag(Flag.APP_LOCK, true)
         model.leaveApp()
         pass(30.seconds)
         model.returnToApp()
@@ -46,7 +46,7 @@ class LockAndExportTest {
         assertFalse(model.locked)
         // A cold start with the lock on opens locked.
         assertTrue(AppModel(store, platform, clock).locked)
-        model.setAppLock(false)
+        model.setFlag(Flag.APP_LOCK, false)
         model.leaveApp()
         pass(AppModel.LOCK_GRACE * 10)
         model.returnToApp()

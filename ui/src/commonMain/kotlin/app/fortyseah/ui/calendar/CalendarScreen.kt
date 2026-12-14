@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
@@ -83,6 +82,7 @@ import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -98,16 +98,8 @@ import kotlin.math.roundToInt
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * The calendar: one month to a page, printed on a sheet that is the same size every month, with the day number in
- * each square, shaded by actual time. Swiping sideways moves between months, and away from this month a Today
- * button on the sheet comes back to it. It opens [startMonth] months away from this one: the month of a day opened
- * from elsewhere. Tapping a day selects it and opens its card. With [hebrew] the months are Hebrew months, each
- * Shabbos carries its parsha; with [otherDates] each square also shows its date in the other calendar, small,
- * under its number.
- *
- * Pulling the sheet down, or tapping the handle on its top edge, uncovers the quick settings strip behind it
- * (see [QuickStrip]). With [hintStrip] the sheet dips once to show the strip is there, then calls
- * [onStripHinted].
+ * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down
+ * uncovers the [QuickStrip]; with [hintStrip] it dips once to show it, then calls [onStripHinted].
  */
 @Composable
 fun CalendarScreen(
@@ -236,10 +228,8 @@ private fun QuickStrip(
 }
 
 /**
- * One month, as a page of a wall calendar: a handle, the heading, the weekdays, the weeks and the key. The sheet
- * fills the page whatever the month, and its weeks share the height between them, so a month of five weeks and
- * one of six end at the same place. [toToday] is null on the month that holds today, where there is nowhere to go
- * back to; [onHandle] opens or closes the quick settings strip.
+ * The weeks share the sheet's height, so five-week and six-week months end at the same place. [toToday] is null on
+ * today's month.
  */
 @Composable
 private fun MonthSheet(
@@ -393,11 +383,7 @@ private fun MonthSheet(
     }
 }
 
-/**
- * The two calendar icons, side by side in a pill: "12" for the Gregorian calendar and א for the Hebrew one. The
- * main calendar's icon is filled, the overlay's outlined, and an icon that is off plain, so the state reads by
- * shape, not by colour.
- */
+/** Main filled, overlay outlined, off plain: the state reads by shape, not colour. */
 @Composable
 private fun CalendarIcons(
     hebrew: Boolean,
@@ -463,8 +449,8 @@ private fun civilMonthYear(date: LocalDate): String =
 
 /** "Tevet 5787". */
 @Composable
-private fun hebrewMonthYear(date: HebrewDate): String =
-    stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), hebrewNumber(date.year))
+private fun hebrewMonthYear(date: HebrewLocalDate): String =
+    stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), hebrewNumber(date.year.toInt()))
 
 /** "November – December 2026", or "December 2026 – January 2027" across a new year. */
 @Composable
@@ -474,7 +460,7 @@ private fun civilSpan(
 ): String {
     val months = stringArrayResource(Res.array.months_full)
     return when {
-        first.month == last.month && first.year == last.year -> {
+        first.yearMonth == last.yearMonth -> {
             civilMonthYear(first)
         }
 
@@ -496,15 +482,15 @@ private fun civilSpan(
 /** "Kislev – Tevet 5787", or one month when the civil month lies inside it. */
 @Composable
 private fun hebrewSpan(
-    first: HebrewDate,
-    last: HebrewDate,
+    first: HebrewLocalDate,
+    last: HebrewLocalDate,
 ): String {
     val a = hebrewMonthName(first)
     val b = hebrewMonthName(last)
     return if (a == b) {
         hebrewMonthYear(last)
     } else {
-        stringResource(Res.string.hebrew_months_span, a, b, hebrewNumber(last.year))
+        stringResource(Res.string.hebrew_months_span, a, b, hebrewNumber(last.year.toInt()))
     }
 }
 

@@ -59,8 +59,6 @@ import app.fortyseah.ui.res.date_line
 import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
-import app.fortyseah.ui.res.open_shailah
-import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
@@ -86,11 +84,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The Today screen: a small date line, the status word, the round button with its status ring (and a glow when
- * separated), and at most two lines of detail.
- * [state] is null when there is no place yet to work out times for; the button still records a sighting.
- */
+/** [state] is null with no place to work out times for yet; the button still records a sighting. */
 @Composable
 fun TodayScreen(
     state: TodayState?,
@@ -168,12 +162,6 @@ fun TodayScreen(
                     RoundButton(
                         action = action,
                         label = label,
-                        description =
-                            if (action == Action.SHAILAH) {
-                                stringResource(Res.string.open_shailah)
-                            } else {
-                                stringResource(Res.string.record_action, label)
-                            },
                         ring = state?.view?.ring ?: Ring.Countdown(1f),
                         onClick = { onPress(action) },
                         modifier = Modifier.statusGlow(tone),
@@ -259,19 +247,14 @@ private fun StatusLineText(
 }
 
 /**
- * The answer to the question the screen is opened for, large, in the color of the status. Permitted has a check
- * mark and, when an onah is due a day or more from now, how many days are left; separated is the word alone, and
- * the glow behind the button tells why. While a shailah asked when permitted waits, it says so, in neutral slate.
- * Permitted and separated differ in shape as well as color, for anyone who cannot tell crimson from green. Empty, with its height kept, until there is a place to work it out for.
+ * Permitted and separated differ in shape as well as colour, for anyone who cannot tell crimson from green. Empty,
+ * keeping its height, until there is a place.
  */
 @Composable
 private fun StatusWord(view: TodayView?) {
     val p = LocalPalette.current
     val tone = view?.tone
-    val ink by animateColorAsState(
-        color(p.tone(tone ?: Tone.PERMITTED).text),
-        if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS),
-    )
+    val ink = toneColor(color(p.tone(tone ?: Tone.PERMITTED).text))
     val permitted = tone == Tone.PERMITTED
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -325,10 +308,8 @@ private fun StatusWord(view: TodayView?) {
 @Composable
 private fun Modifier.statusGlow(tone: Tone?): Modifier {
     val p = LocalPalette.current
-    val glow by animateColorAsState(
-        tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent,
-        if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS),
-    )
+    val glow =
+        toneColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
     return drawBehind {
         drawCircle(
             Brush.radialGradient(
@@ -383,3 +364,8 @@ fun BoxScope.UndoBar(
         )
     }
 }
+
+/** Moves to [target] as the status changes; at once when motion is reduced. */
+@Composable
+private fun toneColor(target: Color): Color =
+    animateColorAsState(target, if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS)).value

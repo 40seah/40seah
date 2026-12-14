@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
@@ -20,11 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/**
- * Renders the shailah screens (spec, "Shailah"): Today with the open-shailos chip, the list, the card and the
- * entry screen with a kind and an answer, in English and Hebrew, light and dark, to ui/build/screenshots. Drawing
- * them also checks that every text they use exists and every layout measures. The history is synthetic.
- */
+/** Drawing the shailah screens also checks every text they use exists and every layout measures. */
 class ShailahScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-06T16:00:00Z")
     private val clock = TestClock(now)
@@ -32,7 +29,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
     private val model =
         AppModel(store, NoPlatform, clock).also {
             it.currentPlace = brooklyn
-            store.addSampleSeparation()
+            store.add(sampleSeparation())
             store.entries.add(
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-05T14:05:00Z"),
@@ -61,10 +58,17 @@ class ShailahScreenshotTest : ScreenshotTests() {
         }
         model.openAnswer(open.first().id, fromList = true)
         model.pickAnswer(ShailahOutcome.NIDDAH)
-        model.tickAnswer(3.seconds)
-        val card = assertNotNull(model.answering)
+        model.answer.tick(3.seconds)
+        val card = assertNotNull(model.answer.draft)
         themed("shailah-card-$suffix", rtl) {
-            ShailahCard(card, false, true, { model.previewAnswer(card.shailah.id, it) }, NoAnswerActions)
+            ShailahCard(
+                card,
+                false,
+                true,
+                { model.previewAnswer(card.shailah.id, it) },
+                NoAnswerActions,
+                NoCountdownActions,
+            )
         }
         model.cancel()
         val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
@@ -104,6 +108,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
             entryDay = model::entryDay,
             actions = NoEntryActions,
+            countdown = NoCountdownActions,
             preview = model::previewDraft,
         )
     }

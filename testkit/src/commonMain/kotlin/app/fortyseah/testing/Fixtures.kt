@@ -9,7 +9,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/** Places used across the tests. */
 object TestPlaces {
     val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
     val jerusalem = Place(31.7683, 35.2137, "Asia/Jerusalem", label = "Jerusalem")

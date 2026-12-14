@@ -7,9 +7,8 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 /**
- * Plain HTTPS download with the platform's own TLS. Sends no cookies, no identifiers and a generic user agent.
- * Redirects are the platform's own too: `HttpsURLConnection` follows a few and never leaves HTTPS, so a redirect
- * to plain HTTP comes back as [DownloadRefused].
+ * No cookies, no identifiers, a generic user agent. `HttpsURLConnection` never follows a redirect off HTTPS, so one
+ * comes back as [DownloadRefused].
  */
 class HttpsDownloader : Downloader {
     override suspend fun download(

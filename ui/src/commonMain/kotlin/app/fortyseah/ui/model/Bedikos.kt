@@ -20,11 +20,7 @@ enum class TickState {
     QUESTION,
 }
 
-/**
- * One bedikah on Today, the week sheet or the day card (spec, "Check-off screens"): its [slot], where it stands, and
- * the entry behind it, if any. These are a personal record and never change a calculation, except the one after an
- * onah that needs it.
- */
+/** A personal record (spec, "Check-off screens"): it changes no calculation, except the bedikah an onah requires. */
 data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,
@@ -76,10 +72,8 @@ fun Status.sevenDaysOn(
 ): Cycle? = cycle?.takeIf { kind != PeriodKind.PERMITTED }?.let { sevenDaysOn(date, listOf(it), tz) }
 
 /**
- * Where each of [slots] stands from [entries], which are already narrowed to the day (or, after an onah, to the
- * time since it began). A bedikah checks its slot off; a shailah about a bedikah holds it as a question until
- * answered, and OK then checks it off. A Niddah answer counted as a sighting, so its slot stays open. With
- * [sunsetOf], the sunset of an entry's own day and place, a bedikah checked off after it is marked.
+ * [entries] are already narrowed to the day, or to the time since the onah began. A shailah holds its slot until
+ * answered OK; a Niddah answer leaves it open. With [sunsetOf], a bedikah after its day's sunset is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,

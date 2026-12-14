@@ -7,9 +7,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /**
- * The sync format: a whole row as it travels in a change record, in backups and between phones. Field names
- * are the column names. Changing what a field means, or removing a required one, raises
- * [LocalStore.SYNC_FORMAT_VERSION]; adding or removing an optional field (one with a default) does not.
+ * The sync format; field names are column names. Changing a field's meaning or removing a required one raises
+ * [LocalStore.SYNC_FORMAT_VERSION]; an optional field does not.
  */
 @Serializable
 data class EntryRecord(

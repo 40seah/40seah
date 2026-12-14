@@ -6,12 +6,8 @@ import java.security.MessageDigest
 import kotlin.system.exitProcess
 
 /**
- * Writes the offline city list from GeoNames files and prints its size and SHA-256, which the app pins.
- *
- * ```
- * --cities cities1000.txt --countries countryInfo.txt --admin1 admin1CodesASCII.txt --zips US.txt
- * --source "GeoNames 2026-12-12, CC BY 4.0" --out places.bin
- * ```
+ * Writes the city list from GeoNames files and prints the size and SHA-256 the app pins. Usage is in
+ * tools/placelist/README.md.
  */
 fun main(args: Array<String>) {
     val options = args.toList().chunked(2).associate { it[0].removePrefix("--") to it.getOrElse(1) { "" } }

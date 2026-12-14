@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.hebrewMonthDays
+import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -15,11 +16,8 @@ import kotlinx.datetime.plus
 import kotlin.time.Instant
 
 /**
- * Calculates a [Timeline] from entries. One instance per calculation: it caches zmanim and is not thread-safe.
- *
- * The whole history is always walked, because vestos and fixed patterns depend on earlier periods; only the
- * output is limited to the range asked for. Projected onahs use [place] (where the user is now) for their times,
- * since an onah begins at sunset where she is then. Entries use their own place.
+ * One per calculation (caches zmanim, not thread-safe). Walks the whole history, since vestos depend on earlier
+ * periods; projected onahs take [place]'s times, entries their own.
  */
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
@@ -29,7 +27,6 @@ internal class TimelineCalculator(
     private val sep = settings.separation
     private val ves = settings.vestos
 
-    /** A classified entry. */
     private class Item(
         val entry: Entry,
         val moment: HalachicMoment,
@@ -184,9 +181,7 @@ internal class TimelineCalculator(
                 mikvah(item)
             }
 
-            EntryType.BEDIKAH -> {
-                Unit
-            }
+            EntryType.BEDIKAH -> {}
         }
     }
 
@@ -205,9 +200,7 @@ internal class TimelineCalculator(
                 }
             }
 
-            ShailahOutcome.CONTINUE -> {
-                Unit
-            }
+            ShailahOutcome.CONTINUE -> {}
 
             ShailahOutcome.NIDDAH -> {
                 // Niddah, but no vest: a shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7).
@@ -381,10 +374,8 @@ internal class TimelineCalculator(
     }
 
     /**
-     * Mikvah night is the evening of the civil date [evening]. When that night is Shabbos or Yom Tov, tevilah stays in
-     * its time (YD 197:2); when it is the night after one, she prepares before it, in daylight (Code of Jewish
-     * Family Purity, p. 41). Either way she prepares on the last weekday before the run of rest days, since nothing
-     * can be prepared in between. Not for a night on Yom Kippur, which is moved instead.
+     * Tevilah on Shabbos or Yom Tov night stays in its time (YD 197:2); before the night after one she prepares in
+     * daylight (Code of Jewish Family Purity, p. 41). Both on the last weekday before; Yom Kippur nights move.
      */
     private fun preparation(
         evening: LocalDate,
@@ -679,9 +670,7 @@ internal class TimelineCalculator(
             // The same veses already in effect (a broken run that started again) is not set twice.
             val twin = set.any { it.pattern.sameVesesAs(pattern) && it.inEffectAt(setSource.slot) }
             when {
-                twin -> {
-                    Unit
-                }
+                twin -> {}
 
                 kept(pattern, decision) -> {
                     set += k
@@ -716,10 +705,8 @@ internal class TimelineCalculator(
     ): Boolean = s.slot.onah == pattern.onah
 
     /**
-     * Works out where [k] expects periods after it was set, and when enough misses set it aside. A miss counts once
-     * the kavua's onah passes with no period on it, so with one miss to go the kavua is set aside after its next
-     * onah unless a period is entered. A period on it brings a fixed interval or date back after one time, unless
-     * another kavua was set, at one of [replacedAt], in between (Code of Jewish Family Purity, pp. 74 to 75 and 81).
+     * A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
+     * after one time unless another kavua came between (Code of Jewish Family Purity, pp. 74-75, 81).
      */
     private fun follow(
         k: SetKavua,
@@ -762,9 +749,7 @@ internal class TimelineCalculator(
                             if (on && comesBack(s.slot)) hit(s.slot) else continue
                         }
 
-                        got == null -> {
-                            Unit
-                        }
+                        got == null -> {}
 
                         on -> {
                             hit(s.slot)
@@ -772,14 +757,12 @@ internal class TimelineCalculator(
                         }
 
                         // A period before the kavua's day never reached it (p. 82).
-                        got < expected -> {
-                            Unit
-                        }
+                        got < expected -> {}
 
                         else -> {
                             // Missed when its onah passed.
-                            val passed = prev?.slot?.plusDays(expected - 1)?.plusOnahs(1)
-                            if (miss(minOf(passed ?: s.slot, s.slot))) continue
+                            val passed = prev.slot.plusDays(expected - 1).plusOnahs(1)
+                            if (miss(minOf(passed, s.slot))) continue
                         }
                     }
                     if (expected > 0) k.nextInterval[s.slot] = expected
@@ -815,13 +798,9 @@ internal class TimelineCalculator(
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
                         // period that came early, when such a date is carried (p. 91).
-                        datesPaused(slot) -> {
-                            Unit
-                        }
+                        datesPaused(slot) -> {}
 
-                        duringLaterFlow(slot, after = k.setSlot) -> {
-                            Unit
-                        }
+                        duringLaterFlow(slot, after = k.setSlot) -> {}
 
                         // She keeps the onah of the miss that sets it aside.
                         else -> {
@@ -981,9 +960,9 @@ internal class TimelineCalculator(
         var stepStart = 0
         var step = 0
         for (j in ks.indices) {
-            val day = clock.hebrewDate(ks[j].slot.dayDate).day
+            val day = clock.hebrewDate(ks[j].slot.dayDate).dayOfMonth
             val prev = ks.getOrNull(j - 1)?.takeIf { it.segment == ks[j].segment }
-            val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).day }
+            val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).dayOfMonth }
             val sameDayNext = prev?.let { nextMonthDate(it.slot.dayDate) }
             val nextMonth = sameDayNext?.let { clock.hebrewDate(it) }
             val here = clock.hebrewDate(ks[j].slot.dayDate)
@@ -1017,13 +996,13 @@ internal class TimelineCalculator(
             }
             if (stepRun >= m) {
                 val set = ks.subList(stepStart, stepStart + m)
-                record(KavuaKind.DILUG_YOM_HACHODESH, clock.hebrewDate(set.first().slot.dayDate).day, step, set)
+                record(KavuaKind.DILUG_YOM_HACHODESH, clock.hebrewDate(set.first().slot.dayDate).dayOfMonth, step, set)
             }
         }
 
         // Sirug: the same day every second month, with no sighting on it in the months between.
         for (a in ks) {
-            val day = clock.hebrewDate(a.slot.dayDate).day
+            val day = clock.hebrewDate(a.slot.dayDate).dayOfMonth
             val chain = mutableListOf(a)
             while (chain.size < m) {
                 val tail = chain.last()
@@ -1065,7 +1044,7 @@ internal class TimelineCalculator(
     /** The same day of the Hebrew month as [date], one month back; null when that month is too short. */
     private fun previousMonthDate(date: LocalDate?): LocalDate? {
         if (date == null) return null
-        val day = clock.hebrewDate(date).day
+        val day = clock.hebrewDate(date).dayOfMonth
         return dayOfMonth(hebrewMonthDays(date.plusDays(-day), clock::hebrewDate).start, day)
     }
 
@@ -1074,7 +1053,7 @@ internal class TimelineCalculator(
      * a 30th followed by three months of 29 days.
      */
     private fun nextMonthDate(date: LocalDate): LocalDate? {
-        val day = clock.hebrewDate(date).day
+        val day = clock.hebrewDate(date).dayOfMonth
         var first = nextMonthStart(date)
         repeat(3) {
             dayOfMonth(first, day)?.let { return it }
@@ -1089,7 +1068,7 @@ internal class TimelineCalculator(
      */
     private fun sameDateNextMonth(date: LocalDate): List<Pair<LocalDate, Boolean>> {
         val first = nextMonthStart(date)
-        dayOfMonth(first, clock.hebrewDate(date).day)?.let { return listOf(it to false) }
+        dayOfMonth(first, clock.hebrewDate(date).dayOfMonth)?.let { return listOf(it to false) }
         val firstOfFollowing = nextMonthStart(first)
         val the29th = firstOfFollowing.plusDays(-1) to true
         val the1st = firstOfFollowing to true
@@ -1158,7 +1137,6 @@ internal class TimelineCalculator(
                 )
             }.filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
 
-    /** Flags an onah on mikvah night. */
     private fun flagOnahsOnMikvahNight(found: Map<OnahSlot, MutableList<Reason>>) {
         for (c in cycles) {
             val night = c.mikvahNight ?: continue
@@ -1169,9 +1147,8 @@ internal class TimelineCalculator(
     }
 
     /**
-     * The bedikah an onah with [reasons] calls for, the most any of them asks, or null for none (Code of Jewish Family
-     * Purity, pp. 68 to 69): onah beinonis on day 30 and a vest kavua need one before she is permitted (SA 184:9 with
-     * the Rema), an irregular vest (haflagah, yom hachodesh) only a reminder, and day 31 and an or zarua none.
+     * Code of Jewish Family Purity, pp. 68-69: day 30 and a vest kavua require one (SA 184:9, Rema); haflagah and
+     * yom hachodesh only remind; day 31 and or zarua need none.
      */
     private fun bedikahAfter(reasons: List<Reason>): BedikahOnOnah? =
         reasons
@@ -1191,9 +1168,8 @@ internal class TimelineCalculator(
         const val MINIMUM_DAYS = 5
 
         /**
-         * Past periods are often entered as sightings alone. A sighting this many days or more after a period began,
-         * with no hefsek or mikvah entered in between, starts a new period and is flagged as missing entries, rather
-         * than being read as part of a flow that lasted weeks.
+         * Past periods are often entered as sightings alone: one this long after a period began, with no hefsek or
+         * mikvah between, starts a new period flagged as missing entries.
          */
         const val MISSING_ENTRIES_DAYS = 14
 

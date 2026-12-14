@@ -4,6 +4,8 @@ import app.fortyseah.engine.place.Place
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
@@ -17,16 +19,8 @@ import kotlin.test.fail
 import kotlin.time.Instant
 
 /**
- * Compares the engine's zmanim and Hebrew calendar, which run on KosherKotlin, with KosherJava, the reference
- * implementation. JVM only, since KosherJava cannot run on iOS. Fails on any time more than one second apart,
- * on a time that one library gives and the other does not, and on any calendar difference.
- *
- * The reference is KosherJava 2.5.0, the release KosherKotlin ports. KosherJava 3 changed its sunrise, sunset
- * and solar noon calculation, which moves those times by up to about 4 seconds (noon by up to 15); see ADR 0010.
- *
- * The full run (50 cities over 80 years, the calendar over 250 years) takes about half a minute, so CI runs it
- * nightly and on changes to the zmanim code or its libraries (`FORTYSEAH_ORACLE=full`). Other runs compare a
- * sample: the five cities checked daily, every 17th day over the same 80 years, and the calendar for 2024 to 2034.
+ * Checks KosherKotlin against KosherJava 2.5.0, the release it ports (ADR 0010), to the second. The full run takes
+ * half a minute, so it runs nightly and with `FORTYSEAH_ORACLE=full`; others compare a sample.
  */
 class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"
@@ -74,14 +68,13 @@ class KosherJavaOracleTest {
                 val ours = seaLevel.calendarDay(date, inIsrael)
                 val theirs = JewishCalendar(date.toJavaLocalDate()).apply { setInIsrael(inIsrael) }
                 val expected =
-                    HebrewDate(
+                    HebrewLocalDate(
                         theirs.jewishYear,
-                        HebrewMonth.of(theirs.jewishMonth),
+                        HebrewMonth.getMonthForValue(theirs.jewishMonth),
                         theirs.jewishDayOfMonth,
-                        theirs.isJewishLeapYear,
-                        theirs.daysInJewishMonth,
                     )
                 if (ours.hebrewDate != expected) failures += "$date: ${ours.hebrewDate} vs $expected"
+                if (ours.hebrewDate.monthLength != theirs.daysInJewishMonth) failures += "$date: month length"
                 val where = "$date israel=$inIsrael"
                 if (ours.isRestDay != theirs.isAssurBemelacha) failures += "$where: rest day ${ours.isRestDay}"
                 val theirYomTov = theirs.yomTovOrNull()
@@ -98,7 +91,6 @@ class KosherJavaOracleTest {
         }
     }
 
-    /** Compares one day's times and returns how many were compared. */
     private fun compareDay(
         place: Place,
         date: LocalDate,

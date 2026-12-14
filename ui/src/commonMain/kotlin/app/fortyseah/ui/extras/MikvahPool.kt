@@ -61,11 +61,7 @@ private val LINKS =
         Res.string.about_issues to "$REPOSITORY/issues",
     )
 
-/**
- * The About card: the version, the project's pages and the license. Each tap on the version pours one seah into a
- * small pool, which appears with the first tap; at [SEAH] it ripples and says how much water that is. Nothing is
- * kept.
- */
+/** Each tap on the version pours one seah into a small pool; at [SEAH] it ripples. Nothing is kept. */
 @Composable
 fun AboutChoices(platform: Platform) {
     var seah by remember { mutableIntStateOf(0) }
@@ -79,7 +75,7 @@ fun AboutChoices(platform: Platform) {
         )
         // openUri throws where nothing can open a link, such as a phone with no browser; then the tap does nothing.
         LINKS.forEach { (title, url) ->
-            ListRow(stringResource(title), onClick = { runCatching { browser.openUri(url) } })
+            ListRow(stringResource(title), onClick = { val _ = runCatching { browser.openUri(url) } })
         }
     }
     Note(stringResource(Res.string.about_license))

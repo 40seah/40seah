@@ -3,13 +3,8 @@ package app.fortyseah.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
- * The change log as one JSON document: what a backup carries and what an export encrypts. It holds every entry
- * and shared setting change, never a per-phone setting, and names its sync format so an older app refuses a newer
- * file instead of misreading it.
- */
+/** Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file. */
 object RecordsFile {
-    /** The whole change log of [store]. */
     fun write(store: LocalStore): String = write(store.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION)
 
     fun write(

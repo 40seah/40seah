@@ -43,6 +43,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
@@ -79,23 +80,19 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /** What the shailah card can do; the model behind it makes every change. */
-interface AnswerActions : CountdownActions {
-    fun pick(outcome: ShailahOutcome)
+interface AnswerActions {
+    fun pickAnswer(outcome: ShailahOutcome)
 
-    fun note(text: String)
+    fun editAnswerNote(note: String)
 
     /** "Not yet": closes the card and saves nothing. */
-    fun notYet()
+    fun cancel()
 
     /** To the next (1) or previous (-1) open shailah. */
-    fun move(step: Int)
+    fun moveAnswer(step: Int)
 }
 
-/**
- * What an answer would change, in a line or two: "Counts as a sighting at 9:05 AM" and the new status from the
- * engine's [preview], "Nothing changes", or that it waits for the rav. Shown on the entry screen, the shailah
- * card and the open-shailos list's Niddah sheet. The engine runs only for Niddah, once per [key].
- */
+/** What an answer would change, in a line or two. The engine runs only for Niddah, once per [key]. */
 @Composable
 internal fun answerEffect(
     outcome: ShailahOutcome,
@@ -146,9 +143,8 @@ private fun timeAndKind(shailah: StoredEntry): String {
 }
 
 /**
- * The shailah card (spec, "Shailah card"): when it was asked, OK · continue or Niddah with what each changes, and
- * an optional note on the answer. Picking an answer starts the countdown; "Not yet" closes it. Opened from the
- * open-shailos list, arrows beside the date and a sideways swipe move to the previous or next open shailah.
+ * The shailah card (spec, "Shailah card"). Opened from the open-shailos list, arrows and a sideways swipe move
+ * between open shailos.
  */
 @Composable
 fun ShailahCard(
@@ -157,6 +153,7 @@ fun ShailahCard(
     hasNext: Boolean,
     preview: (ShailahOutcome) -> TodayView?,
     actions: AnswerActions,
+    countdown: CountdownActions,
     modifier: Modifier = Modifier,
 ) {
     val shailah = draft.shailah
@@ -164,28 +161,28 @@ fun ShailahCard(
     val rtl = layoutIsRtl()
     SheetPage(
         title = stringResource(Res.string.shailah_title),
-        onClose = actions::notYet,
-        modifier = if (draft.fromList) modifier.swipeToMove(shailah.id, rtl, actions::move) else modifier,
-        onTap = actions::pause,
+        onClose = actions::cancel,
+        modifier = if (draft.fromList) modifier.swipeToMove(shailah.id, rtl, actions::moveAnswer) else modifier,
+        onTap = countdown::pause,
         footer = {
             CountdownArea(
                 autoSave = draft.autoSave,
                 type = EntryType.SHAILAH,
                 enabled = draft.complete,
                 idleLabel = stringResource(Res.string.save),
-                actions = actions,
+                actions = countdown,
                 secondary = stringResource(Res.string.answer_not_yet),
-                onSecondary = actions::notYet,
+                onSecondary = actions::cancel,
             )
         },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (draft.fromList) {
-                ArrowButton("‹", stringResource(Res.string.shailah_previous), hasPrevious) { actions.move(-1) }
+                ArrowButton("‹", stringResource(Res.string.shailah_previous), hasPrevious) { actions.moveAnswer(-1) }
             }
             ShailahWhen(shailah, Modifier.weight(1f))
             if (draft.fromList) {
-                ArrowButton("›", stringResource(Res.string.shailah_next), hasNext) { actions.move(1) }
+                ArrowButton("›", stringResource(Res.string.shailah_next), hasNext) { actions.moveAnswer(1) }
             }
         }
         // An answer saved before can also go back to waiting for the rav.
@@ -197,23 +194,19 @@ fun ShailahCard(
             draft.outcome,
             { if (it == ShailahOutcome.CONTINUE) stringResource(Res.string.answer_ok_continue) else answerName(it) },
             note = { answerEffect(it, shailah.at, tz, shailah) { preview(it) }.joinToString("\n") },
-            onPick = actions::pick,
+            onPick = actions::pickAnswer,
         )
         LineField(
             draft.note,
             stringResource(Res.string.answer_note),
             hint = stringResource(Res.string.answer_note_hint),
             oneLine = false,
-            onChange = actions::note,
+            onChange = actions::editAnswerNote,
         )
     }
 }
 
-/**
- * A small slate pill for a shailah: "2 Shailos" on Today and a picked kind on the entry screen ([filled]),
- * "Shailah · 9:05 AM · pending" on the day card and a kind not picked (outlined). With [selected], it is one of
- * a set of choices for screen readers.
- */
+/** [filled] for a count on Today or a picked kind; with [selected] it is one of a set of choices for screen readers. */
 @Composable
 fun ShailahPill(
     text: String,
@@ -237,9 +230,8 @@ fun ShailahPill(
 }
 
 /**
- * The open-shailos list (spec, "Open-shailos list"): like an inbox, oldest first. A swipe toward the end of the
- * line answers OK at once, with Undo; a swipe toward the start asks first, showing what Niddah would change.
- * Tapping a row opens its card.
+ * The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
+ * showing what Niddah would change.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -289,7 +281,7 @@ fun ShailahListScreen(
     confirming?.let { shailah ->
         ModalBottomSheet(onDismissRequest = { confirming = null }, containerColor = color(p.surface)) {
             Column(
-                Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+                Modifier.fillMaxWidth().pagePadding(),
                 verticalArrangement = Arrangement.spacedBy(Space.Small),
             ) {
                 Text(answerName(ShailahOutcome.NIDDAH), style = MaterialTheme.typography.titleSmall)

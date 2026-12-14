@@ -1,13 +1,26 @@
-package app.fortyseah.engine.rules
+package app.fortyseah.testing
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.KavuaChoice
+import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.SeparationRules
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.Status
+import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.VesesOnah
+import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
-import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
@@ -65,6 +78,8 @@ class History(
 
     fun hefsek(t: String) = add(EntryType.HEFSEK, t)
 
+    fun bedikah(t: String) = add(EntryType.BEDIKAH, t)
+
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
     fun shailah(
@@ -102,6 +117,15 @@ class History(
         )
 }
 
+/** The synthetic sample in Brooklyn: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
+fun sampleSighting() = History().apply { sighting("2026-11-29T10:00") }
+
+/** The sample sighting and a hefsek, by default on Thursday Dec 3 at 3 PM. */
+fun sampleSeparation(hefsekAt: String = "2026-12-03T15:00") = sampleSighting().apply { hefsek(hefsekAt) }
+
+/** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
+fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
+
 private val testClock = HalachicClock()
 
 /** The civil date of the same Hebrew day of the month, [months] months after [date]. */
@@ -109,11 +133,11 @@ fun monthsLater(
     date: LocalDate,
     months: Int,
 ): LocalDate {
-    val day = testClock.hebrewDate(date).day
+    val day = testClock.hebrewDate(date).dayOfMonth
     var d = date
     repeat(months) {
         d = d.plusDays(testClock.hebrewDate(d).monthLength)
-        check(testClock.hebrewDate(d).day == day)
+        check(testClock.hebrewDate(d).dayOfMonth == day)
     }
     return d
 }
@@ -124,7 +148,7 @@ fun hebrewDay(
     from: LocalDate,
 ): LocalDate {
     var d = from
-    while (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
+    while (testClock.hebrewDate(d).dayOfMonth != day) d = d.plusDays(1)
     return d
 }
 

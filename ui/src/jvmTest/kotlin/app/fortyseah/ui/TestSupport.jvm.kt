@@ -12,7 +12,7 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.History
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
@@ -29,13 +29,11 @@ import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.time.Duration
-import kotlin.time.Instant
 import androidx.compose.ui.text.intl.Locale as TextLocale
 
 /**
- * For tests that draw screens off screen. The images go to ui/build/screenshots (uploaded by CI) for a person to
- * look at. Each test starts in English; one may switch the language with [inLanguage], and it is put back after.
- * Hebrew is drawn on the 24 hour clock, as a phone in Israel shows it; English and Yiddish on the 12 hour clock.
+ * Images go to ui/build/screenshots, which CI uploads. Each test starts in English; Hebrew is drawn on the 24 hour
+ * clock, as phones in Israel show it.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests {
@@ -110,11 +108,11 @@ abstract class ScreenshotTests {
     }
 }
 
-/** The start of a synthetic history: a sighting on Nov 29, 2026 and a hefsek on Dec 3, in Brooklyn. */
-fun LocalStore.addSampleSeparation() {
-    entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-    entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
-}
+fun LocalStore.add(history: History) =
+    history.entries.forEach {
+        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
+        entries.add(it.type, it.at, it.place, outcome = it.outcome)
+    }
 
 /** Today as drawn in a test: nothing happens on a tap. */
 @Composable
@@ -124,7 +122,7 @@ fun TodayShot(
 ) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs)
 
 /** A countdown that does nothing, for drawing the screens that have one. */
-open class NoCountdownActions : CountdownActions {
+object NoCountdownActions : CountdownActions {
     override fun pause() {}
 
     override fun tick(step: Duration) {}
@@ -133,7 +131,7 @@ open class NoCountdownActions : CountdownActions {
 }
 
 /** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : NoCountdownActions(), EntryActions {
+object NoEntryActions : EntryActions {
     override fun cancel() {}
 
     override fun pickType(type: EntryType) {}
@@ -144,18 +142,18 @@ object NoEntryActions : NoCountdownActions(), EntryActions {
 
     override fun pickClock(time: LocalTime) {}
 
-    override fun pickPlace(place: Place) {}
+    override fun pickPlace(to: Place) {}
 
-    override fun delete() {}
+    override fun deleteEditing() {}
 }
 
 /** A shailah card that does nothing, for drawing it. */
-object NoAnswerActions : NoCountdownActions(), AnswerActions {
-    override fun pick(outcome: ShailahOutcome) {}
+object NoAnswerActions : AnswerActions {
+    override fun pickAnswer(outcome: ShailahOutcome) {}
 
-    override fun note(text: String) {}
+    override fun editAnswerNote(note: String) {}
 
-    override fun notYet() {}
+    override fun cancel() {}
 
-    override fun move(step: Int) {}
+    override fun moveAnswer(step: Int) {}
 }

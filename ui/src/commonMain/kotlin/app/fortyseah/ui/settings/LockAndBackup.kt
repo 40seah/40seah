@@ -9,10 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
+import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain
 import app.fortyseah.ui.res.app_lock_on
@@ -53,14 +55,14 @@ fun AppLockChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    val on = remember(model.revision) { model.appLock() }
+    val on = model.rememberFlag(Flag.APP_LOCK)
     Note(stringResource(Res.string.app_lock_explain))
     if (!platform.canLock && !on) {
         Note(stringResource(Res.string.app_lock_unavailable))
         return
     }
     SwitchCard(stringResource(Res.string.app_lock_on), on, { want ->
-        if (want) platform.authenticate { if (it) model.setAppLock(true) } else model.setAppLock(false)
+        if (want) platform.authenticate { model.setFlag(Flag.APP_LOCK, it) } else model.setFlag(Flag.APP_LOCK, false)
     })
 }
 

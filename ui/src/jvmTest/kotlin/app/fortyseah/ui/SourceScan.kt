@@ -4,9 +4,40 @@ import java.io.File
 
 /** Reading the project's own Kotlin sources, for the tests that check how the code is written. */
 internal object SourceScan {
+    /** The project's root, from a module's tests. */
+    val root: File =
+        File("..").canonicalFile.also {
+            check(File(it, "settings.gradle.kts").isFile) { "run from a module: $it" }
+        }
+
     /** String literals (raw ones first), then comments; one pass, so a "//" inside a string is no comment. */
     private val stringOrComment =
         Regex(""""{3}[\s\S]*?"{3}|"(\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/""")
+
+    /** A comment's first line and how many lines of text it has. */
+    data class Comment(
+        val line: Int,
+        val lines: Int,
+    )
+
+    /** Every comment in [text]; a run of `//` lines on their own counts as one. */
+    fun comments(text: String): List<Comment> {
+        val found = mutableListOf<Comment>()
+        var lastLine = -1
+        for (m in stringOrComment.findAll(text)) {
+            if (m.value.startsWith("\"")) continue
+            val line = text.take(m.range.first).count { it == '\n' } + 1
+            val ownLine = text.substring(text.lastIndexOf('\n', m.range.first) + 1, m.range.first).isBlank()
+            val lines = m.value.lines().count { it.trim().trim('/', '*').isNotBlank() }
+            if (m.value.startsWith("//") && ownLine && lastLine == line - 1 && found.isNotEmpty()) {
+                found[found.lastIndex] = found.last().let { it.copy(lines = it.lines + 1) }
+            } else {
+                found += Comment(line, lines)
+            }
+            lastLine = if (m.value.startsWith("//") && ownLine) line else -1
+        }
+        return found
+    }
 
     /** Every Kotlin file under [root], leaving out build output. */
     fun kotlinFiles(root: File): Sequence<File> =

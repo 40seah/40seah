@@ -61,11 +61,7 @@ class PlaceListRejected(
     message: String,
 ) : Exception(message)
 
-/**
- * Downloads the offline city list once, checks it against [pin], keeps it in the app's private files, and
- * reads it back. The saved copy is checked again on every load, so a file changed on the phone is refused too.
- * [sha256] is the phone's own hash (`MessageDigest` on Android), handed in like the downloader and the files.
- */
+/** Checked against [pin] on download and again on every load, so a file changed on the phone is refused too. */
 class PlaceListStore(
     private val pin: PlaceListPin,
     private val files: FileStore,
@@ -98,7 +94,6 @@ class PlaceListStore(
         return index
     }
 
-    /** Removes the saved city list. */
     suspend fun clear() = files.delete(FILE_NAME)
 
     private fun parse(bytes: ByteArray): PlaceIndex? =

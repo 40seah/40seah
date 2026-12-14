@@ -13,9 +13,8 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * Every released schema, frozen as it shipped, must migrate to the current one with its data intact. When a
- * migration file is added, freeze the schema it migrates from here as the next `SchemaVn` and add it to
- * [released]. The build also checks the migration files against the snapshots in `sqldelight/databases`.
+ * With each new migration file, freeze the schema it migrates from here as the next `SchemaVn` and add it to
+ * [released].
  */
 class MigrationTest {
     private val released: Map<Int, List<String>> = mapOf(1 to SchemaV1.statements)

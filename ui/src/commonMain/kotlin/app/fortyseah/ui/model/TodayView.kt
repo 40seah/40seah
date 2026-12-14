@@ -121,7 +121,6 @@ sealed interface StatusLine {
     /** After mikvah night, before a mikvah is entered. */
     data object BeforeMikvah : StatusLine
 
-    /** An onah is in effect now. */
     data class OnahNow(
         val onah: Onah,
     ) : StatusLine
@@ -132,7 +131,6 @@ sealed interface StatusLine {
         val reason: OnahReason?,
     ) : StatusLine
 
-    /** The next onah begins later today. */
     data class NextOnahToday(
         val onah: Onah,
         val start: Instant,
@@ -205,9 +203,8 @@ data class TodayView(
 }
 
 /**
- * Turns the engine's [status] at [now] at [place] into the Today screen: the button's action, the ring and up to
- * two status lines. [lastOnahEnd] is when the latest onah before [now] ended, if any, so the green ring counts
- * down from there rather than from the start of the permitted time.
+ * [lastOnahEnd] lets the green ring count down from the latest onah's end rather than the start of the permitted
+ * time.
  */
 fun todayView(
     status: Status,

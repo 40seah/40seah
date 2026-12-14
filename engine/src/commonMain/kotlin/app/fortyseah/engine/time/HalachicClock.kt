@@ -1,6 +1,7 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
@@ -20,7 +21,7 @@ data class HalachicMoment(
     val instant: Instant,
     val place: Place,
     /** The Hebrew date, which changes at sunset. */
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     /**
      * The civil date whose daytime belongs to [hebrewDate]. Each Hebrew day has exactly one such date, so the
      * engine counts Hebrew days by counting these dates.
@@ -51,15 +52,8 @@ data class RestWindow(
 }
 
 /**
- * Classifies instants at a place: day or night onah, Hebrew date, bein hashmashos; and finds Shabbos and
- * Yom Tov windows. Built on [Zmanim]; all rules come from [TimeRules]. The default constructor caches zmanim,
- * so an instance is not thread-safe: use one per calculation or per thread.
- *
- * Fallbacks, used only where the sun never reaches the position on that date and always flagged:
- * - no sunrise or sunset (polar day or night): 06:00 and 18:00 local clock time;
- * - sun never reaches nightfall's depression (summer far north): solar midnight, halfway between sunset and
- *   the next sunrise, as KosherJava defines it;
- * - no candle lighting: the fallback sunset less the candle-lighting minutes.
+ * Not thread-safe by default (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and
+ * 18:00 for sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
  */
 class HalachicClock(
     private val zmanim: Zmanim,
@@ -208,7 +202,7 @@ class HalachicClock(
     }
 
     /** The Hebrew date whose daytime falls on the civil [date]. */
-    fun hebrewDate(date: LocalDate): HebrewDate = zmanim.hebrewDate(date)
+    fun hebrewDate(date: LocalDate): HebrewLocalDate = zmanim.hebrewDate(date)
 
     /**
      * Shabbos and Yom Tov windows at [place] that overlap the civil dates [from] to [to], inclusive.
@@ -222,11 +216,9 @@ class HalachicClock(
         require(from <= to) { "from must not be after to" }
         val inIsrael = inIsrael(place)
         // Widen by the longest run (three days) so a window that starts or ends outside the range is whole.
-        var date = from.plusDays(-MAX_REST_RUN)
-        val last = to.plusDays(MAX_REST_RUN)
         val windows = mutableListOf<RestWindow>()
         var run = mutableListOf<CalendarDay>()
-        while (date <= last) {
+        for (date in from.plusDays(-MAX_REST_RUN)..to.plusDays(MAX_REST_RUN)) {
             val day = zmanim.calendarDay(date, inIsrael)
             if (day.isRestDay) {
                 run += day
@@ -234,7 +226,6 @@ class HalachicClock(
                 windows += windowOf(run, place)
                 run = mutableListOf()
             }
-            date = date.plusDays(1)
         }
         if (run.isNotEmpty()) windows += windowOf(run, place)
         val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
@@ -277,7 +268,6 @@ class HalachicClock(
     }
 }
 
-/** When one onah begins and ends. */
 data class OnahWindow(
     val start: Instant,
     val end: Instant,

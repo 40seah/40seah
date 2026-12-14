@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.thorough
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -37,7 +38,7 @@ class PropertyTest {
                 else -> {
                     h.mikvah("${hefsek.plusDays(7)}T21:30")
                     // Sometimes a bedikah after the onah of the month, so that onahs held until one are tested too.
-                    if (random.nextBoolean()) h.add(EntryType.BEDIKAH, "${date.plusDays(random.nextInt(29, 32))}T19:00")
+                    if (random.nextBoolean()) h.bedikah("${date.plusDays(random.nextInt(29, 32))}T19:00")
                 }
             }
             date = date.plusDays(random.nextInt(21, 41))

@@ -5,13 +5,11 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * docs/HELPERS.md, the list every contributor reads before writing code, stays complete and true. Each heading
- * names a file, and each bullet under it names helpers in backticks before its colon. Under a full heading, every
- * declaration of the file that is not private is named, with the members of its objects; under a _(selected)_
- * heading, every name is still declared in the file. Every file of the shared folders has a full heading.
+ * A full heading in docs/HELPERS.md names every non-private declaration of its file; a _(selected)_ heading's names
+ * must still exist. Every file of the shared folders has a full heading.
  */
 class HelpersDocTest {
-    private val root = File("..").canonicalFile
+    private val root = SourceScan.root
     private val doc = File(root, "docs/HELPERS.md")
 
     /** The folders whose every file is shared, so every one of them is listed in full. */
@@ -23,7 +21,7 @@ class HelpersDocTest {
         val selected: Boolean,
         val names: Set<String>,
     ) {
-        val file get() = File(File("..").canonicalFile, path)
+        val file get() = File(SourceScan.root, path)
     }
 
     private val headingLine = Regex("""^### `([^`]+)`( _\(selected\)_)?$""")

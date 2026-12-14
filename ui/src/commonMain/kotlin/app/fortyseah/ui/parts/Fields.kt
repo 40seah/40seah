@@ -13,11 +13,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import app.fortyseah.ui.theme.Space
 
-/**
- * Text to type, the full width: under an optional [label], with an optional [hint] while empty. [secret] hides what
- * is typed, for a passphrase; without [oneLine] it grows to more lines, for a note. [action] names the keyboard's
- * enter key, such as Search.
- */
+/** [secret] hides what is typed; without [oneLine] it grows for a note. [action] names the keyboard's enter key. */
 @Composable
 fun LineField(
     value: String,

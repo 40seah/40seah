@@ -17,6 +17,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class ReplayTest {
     private val clock = TestClock()
@@ -25,16 +26,16 @@ class ReplayTest {
     private fun busyStore(): LocalStore {
         val store = freshStore(clock)
         val e = store.entries
-        val sighting = e.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        val sighting = e.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
         clock.advance(10.seconds)
-        e.edit(sighting.id, at = at("2026-11-01T15:30:00Z"), note = "moved")
-        val hefsek = e.add(EntryType.HEFSEK, at("2026-11-05T20:00:00Z"), brooklyn)
-        val wrong = e.add(EntryType.MIKVAH, at("2026-11-06T23:00:00Z"), brooklyn)
+        e.edit(sighting.id, at = Instant.parse("2026-11-01T15:30:00Z"), note = "moved")
+        val hefsek = e.add(EntryType.HEFSEK, Instant.parse("2026-11-05T20:00:00Z"), brooklyn)
+        val wrong = e.add(EntryType.MIKVAH, Instant.parse("2026-11-06T23:00:00Z"), brooklyn)
         clock.advance(1.minutes)
         e.delete(wrong.id)
         e.delete(hefsek.id)
         e.restore(hefsek.id)
-        val shailah = e.add(EntryType.SHAILAH, at("2026-11-08T17:00:00Z"), jerusalem)
+        val shailah = e.add(EntryType.SHAILAH, Instant.parse("2026-11-08T17:00:00Z"), jerusalem)
         e.answerShailah(shailah.id, ShailahOutcome.NIDDAH)
         e.answerShailah(shailah.id, ShailahOutcome.CONTINUE)
         store.settings.saveHalachic(
@@ -56,7 +57,7 @@ class ReplayTest {
     @Test
     fun theChangeLogReplaysIntoAnEmptyDatabaseWithAnIdenticalResult() {
         val source = busyStore()
-        val target = freshStore(TestClock(at("2020-01-01T00:00:00Z")))
+        val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
         target.changeLog.apply(source.changeLog.all())
 
         assertEquals(source.snapshot(), target.snapshot())
@@ -77,7 +78,7 @@ class ReplayTest {
     fun aRecordsFileRestoresTheSameData() {
         val source = busyStore()
         val text = RecordsFile.write(source)
-        val target = freshStore(TestClock(at("2020-01-01T00:00:00Z")))
+        val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
         RecordsFile.apply(target, text)
         assertEquals(source.snapshot(), target.snapshot())
         assertTrue("notifications.enabled" !in text)
@@ -115,40 +116,40 @@ class ReplayTest {
     fun twoPhonesConverge() {
         val wifeClock = TestClock()
         val wife = freshStore(wifeClock)
-        val e = wife.entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        val e = wife.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
         // The second phone's clock is an hour behind, but it edits after seeing the first phone's change.
         val otherClock = TestClock(wifeClock.time - 60.minutes)
         val other = freshStore(otherClock)
         other.changeLog.apply(wife.changeLog.all())
-        other.entries.edit(e.id, at = at("2026-11-01T17:00:00Z"))
+        other.entries.edit(e.id, at = Instant.parse("2026-11-01T17:00:00Z"))
         wifeClock.advance(1.seconds)
-        wife.entries.add(EntryType.HEFSEK, at("2026-11-05T20:00:00Z"), brooklyn)
+        wife.entries.add(EntryType.HEFSEK, Instant.parse("2026-11-05T20:00:00Z"), brooklyn)
 
         wife.changeLog.apply(other.changeLog.all())
         other.changeLog.apply(wife.changeLog.all())
         assertEquals(wife.snapshot(), other.snapshot())
         // The later edit wins although its phone's clock was behind.
-        assertEquals(at("2026-11-01T17:00:00Z"), wife.entries.get(e.id)!!.at)
+        assertEquals(Instant.parse("2026-11-01T17:00:00Z"), wife.entries.get(e.id)!!.at)
     }
 
     @Test
     fun anOlderRecordDoesNotOverwriteANewerRow() {
         val store = freshStore(clock)
-        val e = store.entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
+        val e = store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
         val first = store.changeLog.all().single()
         clock.advance(1.minutes)
-        store.entries.edit(e.id, at = at("2026-11-01T18:00:00Z"))
+        store.entries.edit(e.id, at = Instant.parse("2026-11-01T18:00:00Z"))
         store.changeLog.apply(listOf(first))
-        assertEquals(at("2026-11-01T18:00:00Z"), store.entries.get(e.id)!!.at)
+        assertEquals(Instant.parse("2026-11-01T18:00:00Z"), store.entries.get(e.id)!!.at)
     }
 
     @Test
     fun theClockMovesPastReplayedRecords() {
         val source = busyStore()
-        val target = freshStore(TestClock(at("2020-01-01T00:00:00Z")))
+        val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
         target.changeLog.apply(source.changeLog.all())
         val newest = source.changeLog.all().maxOf { it.hlc }
-        val added = target.entries.add(EntryType.BEDIKAH, at("2026-11-09T12:00:00Z"), brooklyn)
+        val added = target.entries.add(EntryType.BEDIKAH, Instant.parse("2026-11-09T12:00:00Z"), brooklyn)
         assertTrue(added.version.hlc > newest)
     }
 

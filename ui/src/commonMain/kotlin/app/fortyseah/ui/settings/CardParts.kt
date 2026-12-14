@@ -14,11 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -36,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.StepButton
+import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
 import app.fortyseah.ui.theme.LineIcon
@@ -79,9 +78,7 @@ fun CardPage(
         Column(
             Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = Space.Large, end = Space.Large, bottom = Space.End),
+                .scrollingPage(),
             content = content,
         )
         if (bottom != null) {

@@ -42,10 +42,8 @@ import app.fortyseah.ui.theme.layoutIsRtl
 import org.jetbrains.compose.resources.stringArrayResource
 
 /**
- * One square: the tints run midnight to midnight in the reading direction, so a shade starts or stops at the
- * moment it does, as a band rounded where its stretch begins, ends or meets the edge of the week. Today has a
- * ring; the selected day a filled circle. Under the number, small: the parsha on a Shabbos of a Hebrew month,
- * otherwise the other calendar's date when [otherDates] is on.
+ * The tints run midnight to midnight in the reading direction, so a shade starts and stops at the moment it does,
+ * rounded where its stretch ends or meets the week's edge.
  */
 @Composable
 internal fun DaySquare(
@@ -142,8 +140,9 @@ internal fun DaySquare(
             // Hebrew letters run a size larger than digits: several look alike when small (ה and ח, ו and ז).
             val (second, style) =
                 when {
+                    // The library's list starts with NONE, which a parsha here never is.
                     hebrew && parsha != null -> {
-                        stringArrayResource(Res.array.parshiyos)[parsha.ordinal] to
+                        stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1] to
                             type.labelSmall
                     }
 

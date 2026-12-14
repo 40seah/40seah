@@ -16,9 +16,8 @@ enum class EntryType {
     MISCARRIAGE,
 
     /**
-     * A question for a rav, such as a questionable bedikah during the seven days or a stain. It changes nothing
-     * while [ShailahOutcome.PENDING] or [ShailahOutcome.CONTINUE]; [ShailahOutcome.NIDDAH] makes it count as a
-     * sighting at its time.
+     * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
+     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
      */
     SHAILAH,
 }
@@ -35,10 +34,8 @@ enum class ShailahOutcome {
 }
 
 /**
- * One entry as the engine sees it: a stored row minus the storage and sync columns.
- *
- * [at] is always an actual moment, never just "day" or "night"; with [place] it decides the Hebrew date and the
- * onah. Deleted rows are filtered out before they reach the engine, and the engine also skips any with [deleted].
+ * [at] is always an actual moment; with [place] it decides the Hebrew date and onah. The engine skips [deleted]
+ * rows.
  */
 data class Entry(
     val id: String,
