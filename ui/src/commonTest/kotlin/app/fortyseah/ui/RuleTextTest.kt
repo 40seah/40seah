@@ -3,11 +3,15 @@ package app.fortyseah.ui
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.CalendarTime
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.settings.ruleTitle
+import app.fortyseah.ui.text.named
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -23,6 +27,8 @@ class RuleTextTest {
         }
         RuleGroup.entries.forEach { assertEquals("group_" + it.name.lowercase(), groupTitle(it).key) }
         PresetId.entries.forEach { assertEquals("preset_" + it.key.replace('-', '_'), presetTitle(it).key) }
+        // Each of the calendar's times says, on its card, what the calendar counts from it.
+        CalendarTime.entries.forEach { Res.allStringResources.named(it.key + ".note") }
     }
 
     @Test

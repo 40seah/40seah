@@ -24,10 +24,10 @@ design and its open questions are in the Zmanim shitos settings page document.
 - **The zmanim table owns the times; a minhag writes to it.** Choosing a named minhag sets its times, in the same
   transaction as the preset. A named minhag always counts by its own times, whatever rows another phone left, so it
   means the same everywhere; only Custom reads the table. Changing a calendar time under a named minhag asks first;
-  then the minhag becomes Custom, starting from it, with only that time changed. Choosing a named minhag, or a base
-  for Custom, whose times differ from hers lists the times it replaces and asks first. Her own times do not come
-  back with Custom afterwards, and the pop-up says so. Resetting Custom resets the times too, and its confirmation
-  says so. The luach list never touches the minhag.
+  then the minhag becomes Custom, starting from it, with only that time changed. Choosing a named minhag whose
+  times differ from hers lists the times it replaces and asks first; her own times do not come back with Custom
+  afterwards, and the pop-up says so. Resetting Custom, or starting it from another base, resets the times too, and
+  asks first whenever she has changed anything. The luach list never touches the minhag.
 - **Custom stores only the rules she edited** (`SettingsCodec.rows`). A rule like its base's has no row, so a
   correction to the base reaches her. Every rule is now a choice; the number and twilight rule kinds are gone.
 - **The shared page only shows.** `ZmanimSettingsPage` and `ZmanimCard` in `:zmanim-ui` take the times and lists

@@ -22,6 +22,7 @@ import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.title
+import app.fortyseah.ui.parts.ActionRow
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.ListRow
@@ -38,6 +39,7 @@ import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
+import app.fortyseah.ui.rememberPlace
 import app.fortyseah.ui.rememberShitos
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
@@ -95,7 +97,6 @@ import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
-import app.fortyseah.ui.res.zmanim_calendar_uses
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.measureText
 import app.fortyseah.ui.text.named
@@ -275,7 +276,6 @@ fun SettingCard(
                 ZmanimSettingsPage(
                     model.rememberHalachic().time,
                     model.rememberShitos(),
-                    stringResource(Res.string.zmanim_calendar_uses),
                     onOpen = { model.open(Card(CardKind.ZMAN, it)) },
                     onShitos = model::setShitos,
                     onResetList = model::resetShitos,
@@ -404,13 +404,23 @@ fun LanguageChoices(platform: Platform) {
 }
 
 /**
- * The Minhag card: every preset, then the values of the one in use. Picking Custom opens its own page; a named preset's
- * values are shown but cannot be changed.
+ * The Minhag card: every preset, then the values of the one in use, read-only for a named preset. Picking Custom
+ * opens its page; a named preset with other times first lists the times it replaces and asks (ADR 0040).
  */
 @Composable
 private fun MinhagCard(model: AppModel) {
     val settings = model.rememberHalachic()
     val custom = { model.open(Card(CardKind.CUSTOM)) }
+    val replace =
+        askFirst<PresetId>(
+            stringResource(Res.string.minhag_times_title),
+            stringResource(Res.string.minhag_times_confirm),
+            { preset ->
+                val lines = timeChanges(settings.time, Presets.of(preset).time)
+                (listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) + lines).joinToString("\n")
+            },
+            model::choosePreset,
+        )
     Choices(
         PresetId.entries,
         settings.preset,
@@ -419,12 +429,14 @@ private fun MinhagCard(model: AppModel) {
             stringResource(Res.string.custom_based_on, presetName(settings.base))
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
-        onPick =
-            pickWithItsTimes(settings) { preset ->
-                model.choosePreset(preset)
-                if (preset == PresetId.CUSTOM) custom()
-            },
-    )
+    ) { preset ->
+        if (preset != PresetId.CUSTOM && Presets.of(preset).time != settings.time) {
+            replace(preset)
+        } else {
+            model.choosePreset(preset)
+            if (preset == PresetId.CUSTOM) custom()
+        }
+    }
     if (settings.isEditable) {
         Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
     } else {
@@ -435,55 +447,33 @@ private fun MinhagCard(model: AppModel) {
 
 /**
  * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
- * row that resets every rule to the base, after a confirmation.
+ * row that resets every rule and time to the base. Both ask first when she has changed anything.
  */
 @Composable
 private fun CustomPage(model: AppModel) {
     val settings = model.rememberHalachic()
-    val startFrom = pickWithItsTimes(settings, model::startCustomFrom)
+    val restart =
+        askFirst<PresetId>(
+            stringResource(Res.string.custom_reset_title),
+            stringResource(Res.string.custom_reset_confirm),
+            { stringResource(Res.string.custom_reset_text, presetName(it)) },
+            model::startCustomFrom,
+        )
+    val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
     Choices(
         PresetId.bases,
         settings.base,
         { presetName(it) },
         title = stringResource(Res.string.custom_base),
-        onPick = { if (it != settings.base) startFrom(it) },
+        onPick = { base ->
+            if (base != settings.base) {
+                if (changed) restart(base) else model.startCustomFrom(base)
+            }
+        },
     )
     Note(stringResource(Res.string.custom_base_note))
     RuleSections(model, settings)
-    val base = presetName(settings.base)
-    val reset =
-        askFirst<Unit>(
-            stringResource(Res.string.custom_reset_title),
-            stringResource(Res.string.custom_reset_confirm),
-            { stringResource(Res.string.custom_reset_text, base) },
-        ) { model.resetCustom() }
-    Section(null) {
-        ListRow(stringResource(Res.string.custom_reset, base), onClick = { reset(Unit) }, opens = false)
-    }
-}
-
-/**
- * [pick] for a preset; a named one whose times differ from those in [settings] first lists the times it replaces
- * and asks (ADR 0040).
- */
-@Composable
-private fun pickWithItsTimes(
-    settings: HalachicSettings,
-    pick: (PresetId) -> Unit,
-): (PresetId) -> Unit {
-    val replace =
-        askFirst<PresetId>(
-            stringResource(Res.string.minhag_times_title),
-            stringResource(Res.string.minhag_times_confirm),
-            { preset ->
-                val lines = timeChanges(settings.time, Presets.of(preset).time)
-                (listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) + lines).joinToString("\n")
-            },
-            pick,
-        )
-    return { preset ->
-        if (preset != PresetId.CUSTOM && Presets.of(preset).time != settings.time) replace(preset) else pick(preset)
-    }
+    ActionRow(stringResource(Res.string.custom_reset, presetName(settings.base))) { restart(settings.base) }
 }
 
 /**
@@ -547,7 +537,7 @@ private fun ZmanCard(
         key,
         settings.time,
         model.rememberShitos(),
-        remember(model.revision) { model.place() },
+        model.rememberPlace(),
         model.now(),
         CalendarTime.of(key)?.let { stringResource(Res.allStringResources.named(it.key + ".note")) },
         onRules = if (settings.isEditable) model::setCalendarTimes else makeCustom,

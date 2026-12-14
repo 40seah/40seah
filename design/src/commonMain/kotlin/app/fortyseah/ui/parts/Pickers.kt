@@ -204,7 +204,7 @@ fun TextDialog(
 
 /**
  * Asks before a step that cannot be undone. The call it gives holds a value while the dialog asks about it, in
- * [text], and runs [onConfirm] with it only when [confirm] is pressed.
+ * [text], and runs [onConfirm] with it only when [confirm] is pressed. A turn of the phone closes it unanswered.
  */
 @Composable
 fun <T : Any> askFirst(

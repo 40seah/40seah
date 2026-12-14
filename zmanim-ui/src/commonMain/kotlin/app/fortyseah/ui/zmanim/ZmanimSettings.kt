@@ -18,6 +18,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.validOrNull
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.model.title
+import app.fortyseah.ui.parts.ActionRow
 import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
@@ -34,6 +35,7 @@ import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.twilight_degrees
 import app.fortyseah.zmanim.ui.res.twilight_minutes
+import app.fortyseah.zmanim.ui.res.zmanim_calendar_uses
 import app.fortyseah.zmanim.ui.res.zmanim_choose_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_on_page
 import app.fortyseah.zmanim.ui.res.zmanim_out_of_range
@@ -53,19 +55,18 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * The Zmanim settings page (ADR 0040): the times the calendar counts by, under [calendarTitle], then the luach
- * times. [onOpen] opens a row's card by its zmanim table key; the app that hosts the page saves each change.
+ * The Zmanim settings page (ADR 0040): the times the calendar counts by, then the luach times. [onOpen] opens a
+ * row's card by its zmanim table key; the app that hosts the page saves each change.
  */
 @Composable
 fun ZmanimSettingsPage(
     rules: TimeRules,
     shitos: Map<LuachZman, List<Shita>>,
-    calendarTitle: String,
     onOpen: (String) -> Unit,
     onShitos: (LuachZman, List<Shita>) -> Unit,
     onResetList: () -> Unit,
 ) {
-    Section(calendarTitle) { CalendarTimeRows(rules, onOpen) }
+    Section(stringResource(Res.string.zmanim_calendar_uses)) { CalendarTimeRows(rules, onOpen) }
     Note(stringResource(Res.string.zmanim_sea_level_note))
     Section(stringResource(Res.string.zmanim_on_page)) {
         LuachZman.entries.forEach { zman ->
@@ -79,7 +80,7 @@ fun ZmanimSettingsPage(
             } else {
                 ListRow(
                     stringResource(zman.title),
-                    value = if (on.isEmpty()) onOff(false) else on.map { shitaText(it) }.joinToString(),
+                    value = if (on.isEmpty()) onOff(false) else on.map { shitaText(it) }.joinToString(" · "),
                     onClick = { onOpen(ZmanimTable.key(zman)) },
                 )
             }
@@ -91,9 +92,7 @@ fun ZmanimSettingsPage(
             stringResource(Res.string.zmanim_reset_confirm),
             { stringResource(Res.string.zmanim_reset_list_text) },
         ) { onResetList() }
-    Section(null) {
-        ListRow(stringResource(Res.string.zmanim_reset_list), onClick = { reset(Unit) }, opens = false)
-    }
+    ActionRow(stringResource(Res.string.zmanim_reset_list)) { reset(Unit) }
 }
 
 /** A row for each time the calendar counts by, with its value; [onOpen] opens one by its key, or none can open. */

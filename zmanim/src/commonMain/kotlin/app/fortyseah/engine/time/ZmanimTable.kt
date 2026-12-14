@@ -6,9 +6,12 @@ package app.fortyseah.engine.time
  */
 enum class CalendarTime(
     val key: String,
-    private val encode: (TimeRules) -> String,
-    private val decode: (TimeRules, String) -> TimeRules,
-    private val measured: (TimeRules) -> Measure,
+    /** Its stored form in some rules: "minutes:72", "18". */
+    val stored: (TimeRules) -> String,
+    /** The rules with this time read from a stored value; throws [IllegalArgumentException] when it does not fit. */
+    val read: (TimeRules, String) -> TimeRules,
+    /** How it is measured in some rules, for its value on screen. */
+    val measure: (TimeRules) -> Measure,
 ) {
     NIGHTFALL(
         "zman.nightfall",
@@ -23,18 +26,6 @@ enum class CalendarTime(
         { Measure.Minutes(it.candleLightingMinutes) },
     ),
     ;
-
-    /** How it is measured in [rules], for its value on screen. */
-    fun measure(rules: TimeRules): Measure = measured(rules)
-
-    /** Its stored form in [rules]: "minutes:72", "18". */
-    fun stored(rules: TimeRules): String = encode(rules)
-
-    /** [rules] with this time read from [value]; throws [IllegalArgumentException] when it does not parse or fit. */
-    fun with(
-        rules: TimeRules,
-        value: String,
-    ): TimeRules = decode(rules, value)
 
     companion object {
         fun of(key: String): CalendarTime? = entries.firstOrNull { it.key == key }
@@ -55,7 +46,7 @@ object ZmanimTable {
     /** The calendar's times from [stored] rows by key. */
     fun timeRules(stored: (String) -> String?): TimeRules =
         CalendarTime.entries.fold(TimeRules()) { rules, time ->
-            stored(time.key)?.let { validOrNull { time.with(rules, it) } } ?: rules
+            stored(time.key)?.let { validOrNull { time.read(rules, it) } } ?: rules
         }
 
     /** The rows that give [rules]; a starting value has none (null), so its row is removed. */

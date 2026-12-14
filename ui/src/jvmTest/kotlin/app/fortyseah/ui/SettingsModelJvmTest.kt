@@ -112,9 +112,6 @@ class SettingsModelJvmTest {
         assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CUSTOM)
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
-        // Choosing the base already chosen keeps her changes.
-        model.startCustomFrom(PresetId.CHASSIDISH)
-        assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
     }
 
     @Test
@@ -122,7 +119,7 @@ class SettingsModelJvmTest {
         val model = model()
         model.choosePreset(PresetId.CUSTOM)
         assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
-        model.resetCustom()
+        model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
     }
 
@@ -281,7 +278,7 @@ class SettingsModelJvmTest {
         assertEquals(Presets.chassidish, model.halachic())
         assertNull(store.settings[CalendarTime.CANDLE_LIGHTING.key])
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
-        model.resetCustom()
+        model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
     }
 

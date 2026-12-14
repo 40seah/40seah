@@ -269,7 +269,7 @@ fun ShailahListScreen(
             UndoBar(justSaved, onUndo)
         }
     }
-    // Niddah is confirmed in a sheet rather than a ConfirmDialog: it lists what the answer will change, which needs the
+    // Niddah is confirmed in a sheet rather than with askFirst: it lists what the answer will change, which needs the
     // room, and it rises from the shailah card the way the card's own sheets do.
     confirming?.let { shailah ->
         BottomSheet({ confirming = null }) {

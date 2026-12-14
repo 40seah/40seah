@@ -250,6 +250,10 @@ fun AppModel.rememberHalachic(): HalachicSettings = remember(revision) { halachi
 @Composable
 fun AppModel.rememberShitos(): Map<LuachZman, List<Shita>> = remember(revision) { shitos() }
 
+/** Where times are worked out for ([AppModel.place]), read again when a setting or the current place changes. */
+@Composable
+fun AppModel.rememberPlace(): Place? = remember(revision, currentPlace) { place() }
+
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable
 fun AppModel.rememberHint(flag: Flag): (() -> Unit)? = if (rememberFlag(flag)) null else ({ setFlag(flag, true) })
@@ -662,17 +666,8 @@ class AppModel(
         revision++
     }
 
-    /** Starts Custom again from the values of the named preset [base]; the base already chosen keeps her changes. */
+    /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
     fun startCustomFrom(base: PresetId) {
-        val settings = halachic()
-        if (settings.isEditable && settings.base == base) return
-        resetCustomTo(base)
-    }
-
-    /** Sets every rule of Custom back to the values of its base, after she confirms. */
-    fun resetCustom() = resetCustomTo(halachic().base)
-
-    private fun resetCustomTo(base: PresetId) {
         store.settings.saveHalachic(Presets.custom(base))
         revision++
     }
@@ -701,7 +696,7 @@ class AppModel(
         revision++
     }
 
-    /** Sets one rule of Custom. False when the value is refused, for example out of range. */
+    /** Sets one rule of Custom. False when it is refused: under a named preset, or an option this version lacks. */
     fun setRule(
         key: String,
         value: String,

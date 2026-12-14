@@ -7,7 +7,7 @@ import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.TestPlaces.london
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -64,19 +64,19 @@ class ZmanimListTest {
 
     @Test
     fun aTimeTheSunDoesNotReachComesLast() {
-        // Tromsø at midsummer: the sun never sets, so never gets 8.5° or 16.1° below the horizon.
+        // London at midsummer: the sun sets, but never gets 16.1° below the horizon, so there is no dawn.
         val june = LocalDate(2026, 6, 21)
         val rows =
             zmanimRows(
-                zmanim.day(june, tromso),
+                zmanim.day(june, london),
                 rules,
-                zmanim.luach(june, tromso, mapOf(LuachZman.DAWN to LuachZman.DAWN.starting)),
+                zmanim.luach(june, london, LuachZman.entries.associateWith { it.starting }),
                 zmanim.calendarDay(june, false),
                 zmanim.calendarDay(LocalDate(2026, 6, 22), false),
             )
-        val missing = rows.filter { it.at == null }.map { it.title }
-        assertTrue(missing.containsAll(listOf(LuachZman.DAWN.title, Zman.NIGHTFALL.title)))
-        assertEquals(missing, rows.takeLast(missing.size).map { it.title })
+        assertEquals(LuachZman.DAWN.title, rows.last().title)
+        assertNull(rows.last().at)
+        assertTrue(rows.dropLast(1).all { it.at != null })
     }
 
     @Test

@@ -25,6 +25,7 @@ import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.rememberPlace
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
 import app.fortyseah.ui.res.past_already
@@ -60,8 +61,9 @@ fun PastPeriodsCard(
     var periods by remember { mutableStateOf(emptyList<PastPeriod>()) }
     var went by remember { mutableStateOf<Boolean?>(null) }
     var picking by remember { mutableStateOf(false) }
-    val hasPlace = remember(model.revision, model.currentPlace) { model.place() != null }
-    val today = remember(model.revision) { model.place()?.let { model.now().toLocalDateTime(it.timeZone).date } }
+    val place = model.rememberPlace()
+    val hasPlace = place != null
+    val today = remember(place) { place?.let { model.now().toLocalDateTime(it.timeZone).date } }
     val saved = remember(model.revision) { model.sightingDates().take(PastPeriods.MAX) }
     // Only the newest period needs the question; one already saved and newer has its own entries.
     val asks = periods.isNotEmpty() && saved.none { it > periods.first().date }

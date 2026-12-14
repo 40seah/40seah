@@ -435,7 +435,6 @@
     <string name="source_missing_30th_citation">Bnei Beisecha, details of reckoning the vestos, p. 91 (צא), paragraph 5 and note 3. The note says the poskim do not settle it: see the Bach (YD 189); the Levushei Mordechai (YD 78, edition מ״ת) and the Pri De'ah (189:17) leave it open; and the Maharai Steif (271) holds that the later 30th need not be kept. See also Vayaan Yosef, 20. The Code of Jewish Family Purity does not discuss this case.</string>
 
     <!-- Zmanim and the minhag -->
-    <string name="zmanim_calendar_uses">The calendar uses</string>
     <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>
     <string name="zman_candle_lighting_note">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
     <string name="zman_custom_title">Switch to Custom?</string>

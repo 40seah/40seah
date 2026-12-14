@@ -246,7 +246,7 @@ private fun Screens(
                     }
 
                     Tab.Zmanim -> {
-                        val place = model.zmanimPlace ?: remember(model.revision, model.currentPlace) { model.place() }
+                        val place = model.zmanimPlace ?: model.rememberPlace()
                         val full = model.rememberFlag(Flag.ZMANIM_ALL)
                         if (place == null) {
                             NoPlaceYet(model, platform, modifier)

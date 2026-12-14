@@ -104,6 +104,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
 - `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
   chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
+- `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
@@ -321,8 +322,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   and whether it is of a day with no time of its own.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
-- `rememberHalachic`, `rememberShitos`: the halachic settings and the luach list, read again in a screen when
-  settings change.
+- `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
+  are worked out for, read again in a screen when settings (or, for the place, the current place) change.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
@@ -500,8 +501,8 @@ The Zmanim settings page (ADR 0040). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/ZmanimTable.kt`
 
-- `CalendarTime`, `stored`, `with`, `of`: the times the calendar counts by, each a shared row of the table. A new
-  one is one entry here and its strings; its value on screen is `measureText(time.measure(rules))`.
+- `CalendarTime`, `stored`, `read`, `measure`, `of`: the times the calendar counts by, each a shared row of the
+  table. A new one is one entry here and its strings; its value on screen is `measureText(time.measure(rules))`.
 - `ZmanimTable`: where each time's choice is stored, one row per time under `zman.`, and only when it differs from
   the starting value.
 - `timeRules`, `rows`: the calendar's times from their rows, and back.
