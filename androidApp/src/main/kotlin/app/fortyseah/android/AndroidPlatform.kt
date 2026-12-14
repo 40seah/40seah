@@ -2,9 +2,11 @@ package app.fortyseah.android
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.KeyguardManager
 import android.app.LocaleManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.hardware.biometrics.BiometricManager
@@ -239,6 +241,14 @@ class AndroidPlatform(
 
     override fun backupRecord(): BackupRecord? = FortySeahBackupAgent.record(activity)
 
+    // BackupManager.requestBackup is a SystemApi, so only the phone's backup screen can back up now. The first action
+    // is AOSP Settings' own for that screen, which hands on to Google's; it is not in the SDK.
+    override fun openBackupSettings() {
+        listOf("com.android.settings.BACKUP_SETTINGS", Settings.ACTION_SETTINGS).any {
+            runCatching { activity.startActivity(Intent(it)) }.isSuccess
+        }
+    }
+
     private val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
 
     override val canLock: Boolean get() = keyguard.isDeviceSecure
@@ -246,9 +256,9 @@ class AndroidPlatform(
     private var confirmResult: ((Boolean) -> Unit)? = null
 
     // Up to Android 9 the screen lock's own page; from Android 10 the fingerprint or face prompt with the screen lock.
-    private val confirm: ActivityResultLauncher<android.content.Intent> =
+    private val confirm: ActivityResultLauncher<Intent> =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
-            confirmResult?.invoke(result.resultCode == android.app.Activity.RESULT_OK)
+            confirmResult?.invoke(result.resultCode == Activity.RESULT_OK)
             confirmResult = null
         }
 

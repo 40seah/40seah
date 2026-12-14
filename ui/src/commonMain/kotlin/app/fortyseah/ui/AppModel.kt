@@ -187,6 +187,9 @@ interface Platform {
     /** When backup last ran and since when it has been on; null while it is off, so it also says whether it is on. */
     fun backupRecord(): BackupRecord? = null
 
+    /** Opens the phone's own backup screen: only there can the user back up now or allow mobile data. */
+    fun openBackupSettings() {}
+
     /** Whether the phone can save a file where the user picks and open one they pick. */
     val canPickFiles: Boolean get() = false
 

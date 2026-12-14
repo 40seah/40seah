@@ -384,7 +384,9 @@
     <string name="backup_on">באקאפ מיט %1$s</string>
     <string name="backup_last">לעצטער באקאפ: %1$s</string>
     <string name="backup_not_yet">נאך נישט געבאקאפט. דער ערשטער באקאפ לויפט ביינאכט, ווען דער טעלעפאן לאדנט זיך און איז אויף Wi-Fi.</string>
-    <string name="backup_overdue">שוין איבער א וואך קיין באקאפ. קוקט אז באקאפ איז אן אין די טעלעפאן’ס איינשטעלונגען, אונטער Google › Backup.</string>
+    <string name="backup_overdue">שוין איבער א וואך קיין באקאפ. עפנט דעם טעלעפאן’ס באקאפ און קוקט אז עס איז אן.</string>
+    <string name="backup_open">עפענען דעם טעלעפאן’ס באקאפ</string>
+    <string name="backup_phone_choices">צו באקאפן יעצט, אדער אויך איבער מאביל דאטא. אין די טעלעפאן’ס איינשטעלונגען איז עס אונטער Google › Backup.</string>
     <string name="settings_export">עקספארט</string>
     <string name="export_explain">היט אפ אלעס וואס איר האט פארשריבן, און אייער מנהג, אלס א טעקע פארשלאסן מיט א פאסווארט וואס איר קלייבט. ניצט עס צו גיין צו א נייעם טעלעפאן אדער צו האלטן אן אייגענע קאפיע. אן דעם פאסווארט קען קיינער נישט עפענען די טעקע, אפילו נישט איר.</string>
     <string name="export_passphrase">פאסווארט</string>

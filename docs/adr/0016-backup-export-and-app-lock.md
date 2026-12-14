@@ -43,6 +43,10 @@ export file the user keeps, and an opt-in app lock. The spec rules out accounts,
 
 ## Consequences
 
+- An app cannot start a backup or let it run over mobile data: `BackupManager.requestBackup` is a system API, and
+  the network is the phone's own setting. While backup is on, the card opens the phone's backup screen
+  (`com.android.settings.BACKUP_SETTINGS`, or Settings where a phone lacks it); Google's backup there offers Back up
+  now and a switch for mobile data.
 - Phones without Google services, and moves between Android and iPhone, use the export file.
 - A forgotten export passphrase cannot be recovered; the card says so.
 - Raising the iteration count later needs no format change: the count is in each file's header.
