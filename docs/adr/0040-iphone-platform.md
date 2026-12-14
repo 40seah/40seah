@@ -15,8 +15,9 @@ use TestFlight. Since Kotlin 2.1, Kotlin/Native compiles and type-checks iOS cod
 - **The `Platform` interface is filled in Kotlin**, in `ui/src/iosMain` (`IosPlatform`, `IosReminders`,
   `MainViewController.kt`), so almost all of it is type-checked on Linux and shares code with Android:
   `LocationFixes` (fixes to places), `scheduledReminders` (the schedule in words), `checkOffReminder` (a reminder's
-  Done), `appLanguageOf`, `ExportFile.MAX_BYTES` and the `Platform.onReturn` and `onLeave` hooks, where each phone
-  refreshes its location and reminders. The Swift shell stays thin.
+  Done), `appLanguageOf`, `ExportFile.MAX_BYTES` and `passphraseText` (the text both phones derive the key from),
+  and the `Platform.onReturn` and `onLeave` hooks, where each phone refreshes its location and reminders. The Swift
+  shell stays thin.
 - **AES-GCM comes from CryptoKit**, which only Swift can call: `CryptoKitAesGcm.swift` implements `AesGcm` and the
   app hands it in through `startApp`. PBKDF2 (CommonCrypto) and random bytes (Security) are called from Kotlin, so the
   shared key-derivation vectors (`KeyDerivationTest`) run on the iPhone simulator too. `AesGcm` keeps its own name

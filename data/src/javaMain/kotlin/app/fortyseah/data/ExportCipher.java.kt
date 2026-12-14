@@ -27,12 +27,7 @@ internal object JcaExportCipher : ExportCipher {
         iterations: Int,
         size: Int,
     ): ByteArray {
-        ExportFile.requirePassphrase(passphrase)
-        // Half of a surrogate pair is where providers differ (Android's throws). Encoding and decoding first turns
-        // one into the '?' this app has always derived the key from.
-        val bytes = Normalizer.normalize(passphrase, Normalizer.Form.NFC).encodeToByteArray()
-        val chars = bytes.decodeToString().toCharArray()
-        bytes.fill(0)
+        val chars = Normalizer.normalize(ExportFile.passphraseText(passphrase), Normalizer.Form.NFC).toCharArray()
         // The spec keeps its own copy, which clearPassword wipes.
         val spec = PBEKeySpec(chars, salt, iterations, size * Byte.SIZE_BITS)
         chars.fill(Char(0))

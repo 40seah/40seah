@@ -12,9 +12,7 @@ import platform.CoreCrypto.kCCPRFHmacAlgSHA256
 import platform.CoreCrypto.kCCSuccess
 import platform.Foundation.NSData
 import platform.Foundation.NSString
-import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
-import platform.Foundation.dataUsingEncoding
 import platform.Foundation.precomposedStringWithCanonicalMapping
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
@@ -52,10 +50,7 @@ fun useAesGcm(gcm: AesGcm) {
 
 actual fun exportCipher(): ExportCipher? = cipher
 
-/**
- * CommonCrypto's PBKDF2-HMAC-SHA256, from the same bytes as Android: the passphrase in NFC, UTF-8, with half of a
- * surrogate pair as '?' (the lossy conversion's stand-in, as Java's).
- */
+/** CommonCrypto's PBKDF2-HMAC-SHA256, from the same bytes as Android: [ExportFile.passphraseText] in NFC, UTF-8. */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal fun pbkdf2Sha256(
     passphrase: String,
@@ -63,9 +58,8 @@ internal fun pbkdf2Sha256(
     iterations: Int,
     size: Int,
 ): ByteArray {
-    ExportFile.requirePassphrase(passphrase)
-    val nfc = NSString.create(string = passphrase).precomposedStringWithCanonicalMapping()
-    val bytes = checkNotNull(NSString.create(string = nfc).dataUsingEncoding(NSUTF8StringEncoding, true))
+    val text = NSString.create(string = ExportFile.passphraseText(passphrase)).precomposedStringWithCanonicalMapping()
+    val bytes = text.encodeToByteArray().toNSData()
     val key = ByteArray(size)
     val status =
         salt.usePinned { s ->
