@@ -1,6 +1,6 @@
 # 0029. A hefsek and a mikvah are entries of a day, not of a moment
 
-- Status: Accepted
+- Status: Accepted; the hefsek-deadline setting is fixed in code since [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-13
 
 ## Context

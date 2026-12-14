@@ -92,7 +92,7 @@ class SettingsRepositoryTest {
                 .executeAsOne()
                 .value_
 
-        // The text these values are stored as. An earlier version's elevation still reads back (see below).
+        // The text these values are stored as. An earlier version's elevation is ignored (see below).
         settings.putPlace("home-place", brooklyn)
         assertEquals(
             """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","label":"Brooklyn, NY"}""",

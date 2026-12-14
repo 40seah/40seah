@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.testing.sampleValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -11,15 +12,7 @@ class SettingsTest {
     /** A value other than the Chassidish one for every rule, taken from the rule's own kind. */
     private val changed: Map<String, String> =
         SettingsCodec.rules.associate { rule ->
-            val current = rule.value(Presets.chassidish)
-            val candidates =
-                when (val kind = rule.kind) {
-                    RuleKind.Toggle -> listOf("true", "false")
-                    is RuleKind.Choice -> kind.options
-                    is RuleKind.Number -> kind.range.map { "$it" }
-                    RuleKind.Twilight -> listOf("minutes:50", "degrees:8.5")
-                }
-            rule.key to candidates.first { it != current }
+            rule.key to sampleValues(rule.kind).first { it != rule.value(Presets.chassidish) }
         }
 
     @Test
@@ -99,9 +92,14 @@ class SettingsTest {
             val stored = mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to base.key)
             assertEquals(custom, SettingsCodec.decode(stored))
         }
-        // Custom cannot start from itself.
-        assertFailsWith<IllegalArgumentException> {
-            SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to "custom"))
+    }
+
+    @Test
+    fun aBaseThisVersionCannotReadFallsBackToTheDefault() {
+        // The base is only shown, so an older app still reads a newer phone's Custom; Custom is never its own base.
+        listOf("nusach-x", "custom").forEach { key ->
+            val decoded = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to key))
+            assertEquals(Presets.custom(PresetId.DEFAULT), decoded, key)
         }
     }
 

@@ -10,6 +10,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -53,6 +54,9 @@ class EntryRepositoryTest {
         assertEquals(at("2026-11-30T16:00:00Z").toEpochMilliseconds(), row.effectiveEpoch)
         assertEquals(ChangeRecord.ENTRIES, log[1].table)
         assertEquals(e.id, log[1].rowId)
+        // A record from before schema 2 still has its elevation, which is ignored (ADR 0031).
+        val old = recordJson.parseToJsonElement(log[1].contents).jsonObject + ("elevation_m" to JsonPrimitive(58.5))
+        assertEquals(row, recordJson.decodeFromString(EntryRecord.serializer(), JsonObject(old).toString()))
     }
 
     @Test

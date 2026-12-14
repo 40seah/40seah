@@ -1,6 +1,6 @@
 # 0026. Bedikah check-offs, the bedikah after an onah, and mikvah night on Shabbos, Yom Tov and fasts
 
-- Status: Accepted; the neutral pending shailah is superseded by [0027](0027-booklet-bedikah-and-shailah-rules.md), and the preset is Chassidish since [0028](0028-chassidish-preset.md); slots 3 and 4 and a clock time for each bedikah are superseded by [0030](0030-two-bedikos-a-day-at-most.md)
+- Status: Accepted; the neutral pending shailah is superseded by [0027](0027-booklet-bedikah-and-shailah-rules.md), and the preset is Chassidish since [0028](0028-chassidish-preset.md); slots 3 and 4 and a clock time for each bedikah are superseded by [0030](0030-two-bedikos-a-day-at-most.md); the mikvah-night-on-a-fast flag and the shailah minimum-days setting are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-13
 
 ## Context

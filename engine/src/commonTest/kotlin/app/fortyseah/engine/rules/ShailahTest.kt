@@ -139,7 +139,13 @@ class ShailahTest {
     @Test
     fun aNiddahAnswerWaitsTheFullMinimumBeforeTheHefsek() {
         val h = History().apply { shailah("2027-01-03T10:00", ShailahOutcome.NIDDAH) }
-        val cycle = { s: HalachicSettings -> h.timeline("2027-01-01", "2027-01-05", s).cycles.single() }
-        assertEquals(LocalDate(2027, 1, 7), cycle(Presets.chassidish).earliestHefsekDate)
+        assertEquals(
+            LocalDate(2027, 1, 7),
+            h
+                .timeline("2027-01-01", "2027-01-05")
+                .cycles
+                .single()
+                .earliestHefsekDate,
+        )
     }
 }

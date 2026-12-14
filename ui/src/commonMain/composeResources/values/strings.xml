@@ -265,10 +265,11 @@
     <string name="preset_custom">Custom: your own values</string>
     <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
     <string name="custom_base">Start from</string>
-    <string name="custom_base_note">Choosing one sets every rule below to its values. Ask your rav before changing a rule.</string>
+    <string name="custom_base_note">Choosing another one sets every rule below to its values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
     <string name="group_times">Times</string>
     <string name="group_separation">Niddah days and the seven days</string>
+    <string name="group_yom_hachodesh">Yom hachodesh</string>
     <string name="group_kavua">Vest kavua</string>
     <string name="section_general">General</string>
     <string name="section_halacha">Halacha</string>
@@ -328,6 +329,9 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">Nightfall</string>
     <string name="rule_time_candle_lighting_minutes">Candle lighting, minutes before sunset</string>
+    <string name="rule_vestos_yom_hachodesh_missing_day">Yom hachodesh when the month lacks the date</string>
+    <string name="option_skip">No yom hachodesh that month</string>
+    <string name="option_first_of_following_month">The next day, Rosh Chodesh</string>
 
     <!-- Notifications -->
     <string name="notify_channel">Reminders</string>
@@ -483,11 +487,14 @@
         <item>Nitzavim-Vayeilech</item>
     </string-array>
 
-    <!-- Onah rules from the rabbinic review research, veses kavua, and sightings that do not count -->
+    <!-- Vest kavua, and sightings that do not count -->
     <string name="rule_vestos_kavua_activation">A vest kavua is set</string>
     <string name="option_next_night">Move to the next night</string>
     <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
     <string name="option_confirm_all">Only when I accept it</string>
+    <string name="option_last_of_month">The 29th, the last day of the month</string>
+    <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
+    <string name="option_both">Both the 29th and the 1st</string>
     <string name="why_yom_hachodesh_carried">Yom hachodesh: the sighting on %1$s, kept again because its date fell during a later flow</string>
     <string name="why_kavua">Vest kavua: %1$s</string>
     <string name="status_bedikah_needed">Bedikah needed after the onah</string>
@@ -539,13 +546,6 @@
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask a rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
-    <string name="group_yom_hachodesh">Yom hachodesh</string>
-    <string name="rule_vestos_yom_hachodesh_missing_day">Yom hachodesh when the month lacks the date</string>
-    <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
-    <string name="option_both">Both the 29th and the 1st</string>
-    <string name="option_first_of_following_month">The next day, Rosh Chodesh</string>
-    <string name="option_last_of_month">The 29th, the last day of the month</string>
-    <string name="option_skip">No yom hachodesh that month</string>
     <string name="section_help">Help</string>
     <string name="settings_sources">Sources</string>
     <string name="source_label">Source</string>

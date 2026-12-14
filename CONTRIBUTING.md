@@ -20,8 +20,9 @@ so the bar for privacy and correctness is high.
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before
   it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
-- **Halachic rules** change only with a source and with test cases. Every rule is a setting with a default; a
-  change to a default needs review by the project's rav.
+- **Halachic rules** change only with a source and with test cases. A rule where the poskim or communities
+  differ is a setting with a default, and one the Code of Jewish Family Purity settles is fixed in code with its page
+  (ADR 0031); a change to either needs review by the project's rav.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `engine/src/jvmTest`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which

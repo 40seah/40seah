@@ -655,7 +655,7 @@ class AppModel(
 
     private var kept: KeptClock? = null
 
-    /** Picks a preset. Custom starts from the values last saved for it, or Chassidish's. */
+    /** Picks a preset. Custom starts from the values last saved for it, or its base's. */
     fun choosePreset(id: PresetId) {
         if (id == PresetId.CUSTOM) {
             val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
@@ -1213,7 +1213,7 @@ class AppModel(
                 next.deadlineToday,
                 next.earliestDeadline,
             ).firstOrNull { PastPeriods.beforeDeadline(it) > now }
-                ?: Engine.hefsekDeadline(settings, place, maxOf(today, next.earliestDate).plusDays(1), clock)
+                ?: clock.hefsekDeadline(maxOf(today, next.earliestDate).plusDays(1), place)
         return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, PastPeriods.beforeDeadline(deadline), place)
     }
 
@@ -1405,7 +1405,7 @@ class AppModel(
             val nightfall = halachicClock.boundaries(date, place).nightfall
             return now.coerceIn(nightfall, PastPeriods.intoNight(nightfall))
         }
-        val deadline = Engine.hefsekDeadline(settings, place, date, halachicClock)
+        val deadline = halachicClock.hefsekDeadline(date, place)
         if (now < deadline) return now
         val last =
             store.entries

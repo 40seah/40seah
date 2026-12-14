@@ -1,6 +1,6 @@
 # 0017. More onah settings, suggested veses kavua, and sightings that do not count
 
-- Status: Accepted; the defaults are Chassidish since [0028](0028-chassidish-preset.md)
+- Status: Accepted; the defaults are Chassidish since [0028](0028-chassidish-preset.md); most of its settings, the onah edges and the suggest-patterns switch among them, are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-13
 
 ## Context

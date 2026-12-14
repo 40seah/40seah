@@ -13,7 +13,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   "name": "Short description",
   "notes": "Anything a reader should know, such as who checked the expected results.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
-  "settings": { "preset": "custom", "vestos.onah-beinonis-day-31": "false" },
+  "settings": { "preset": "custom", "vestos.kavua-activation": "confirm-all" },
   "range": ["2027-01-01", "2027-03-31"],
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },

@@ -180,7 +180,7 @@ hand.
   - `answerName`: a shailah's answer as a choice.
   - `answerState`: a shailah's state in a line.
   - `onahName`: "Night onah" or "Day onah".
-  - `slotName`: a bedikah's place in the day: "Morning", "Afternoon", "Bedikah 3" or "After onah".
+  - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
   - `kavuaText`: a kavua pattern in words.
   - `statusText`: one status line.
 - `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
@@ -197,9 +197,10 @@ These are for a notification's wording, outside any screen.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
 - `ruleTitle`: a rule's title.
-- `groupTitle`: a topic's title.
+- `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
-- `ruleValueText`: a rule's value as the Custom card lists it.
+- `presetTitle`: a preset's name, `preset_<key>`, so a new preset needs only its strings.
+- `ruleValueText`: a rule's value as the Custom page lists it.
 - `onOff`: "On" or "Off" under a switch's row.
 
 ## Shared definitions
@@ -278,7 +279,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Action`, `type`: the button's actions, each with the entry type it records.
 - `preparationOn`: the line to prepare on a day for a mikvah night on Shabbos or Yom Tov, or the night after one.
-- `Ring`, `tone`: the status a ring shows. `Tone.PENDING` is the neutral tone of a shailah asked while permitted.
+- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
+  separated until it is answered.
 - `day`: the day a status line names, for opening it in the calendar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/EntryChoices.kt` _(selected)_
@@ -294,9 +296,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's or topic's.
+- `cardTitle`: a card's title on screen, including a rule's or source's.
 - `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
-- `languageName`, `presetName`: their values.
+- `languageName`: the language row's value.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -417,6 +419,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   tests.
 - `TestClock`: a clock the test moves by hand.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
+- `sampleValues`: values a rule of a given kind accepts, for tests that try every rule.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 

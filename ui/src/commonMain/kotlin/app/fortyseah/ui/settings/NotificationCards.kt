@@ -79,24 +79,19 @@ private fun BedikahSwitch(
     }
 }
 
-/**
- * One kind of reminder: its switch and, while on, [atTimes] if any and how long before, unless [leads] is off.
- */
+/** One kind of reminder: its switch and, while on, [atTimes] if any and how long before. */
 @Composable
 private fun ReminderSwitch(
     kind: ReminderKind,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
-    leads: Boolean = true,
     atTimes: @Composable () -> Unit = {},
 ) {
     SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }) {
         atTimes()
-        if (leads) {
-            ChipsBlock(stringResource(kind.leadTitle)) {
-                LEADS.forEach { (lead, name) ->
-                    Chip(stringResource(name), { set(prefs.withLead(kind, lead)) }, selected = lead == prefs.lead(kind))
-                }
+        ChipsBlock(stringResource(kind.leadTitle)) {
+            LEADS.forEach { (lead, name) ->
+                Chip(stringResource(name), { set(prefs.withLead(kind, lead)) }, selected = lead == prefs.lead(kind))
             }
         }
     }

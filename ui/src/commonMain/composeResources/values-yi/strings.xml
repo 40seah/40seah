@@ -253,10 +253,11 @@
     <string name="preset_custom">אייגענע: אייערע ווערטן</string>
     <string name="custom_locked">קלייבט אייגענע כדי צו טוישן א כלל. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="custom_base">אנהייבן פון</string>
-    <string name="custom_base_note">ווען איר קלייבט איינס, ווערט יעדער כלל אונטן געשטעלט אויף זיינע ווערטן. פרעגט אייער רב פאר איר טוישט א כלל.</string>
+    <string name="custom_base_note">ווען איר קלייבט אן אנדערן, ווערט יעדער כלל אונטן געשטעלט אויף זיינע ווערטן. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">נדה טעג און די זיבן טעג</string>
+    <string name="group_yom_hachodesh">יום החודש</string>
     <string name="group_kavua">וסת קבוע</string>
     <string name="section_general">אלגעמיין</string>
     <string name="section_halacha">הלכה</string>
@@ -316,6 +317,9 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
     <string name="rule_time_candle_lighting_minutes">ליכט צינדן, מינוט פאר שקיעה</string>
+    <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש ווען דער חודש האט נישט די דאטע</string>
+    <string name="option_skip">קיין יום החודש יענעם חודש</string>
+    <string name="option_first_of_following_month">דער טאג נאכדעם, ראש חודש</string>
 
     <!-- Notifications -->
     <string name="notify_channel">דערמאנונגען</string>
@@ -471,11 +475,14 @@
         <item>נצבים-וילך</item>
     </string-array>
 
-    <!-- Onah rules from the rabbinic review research, veses kavua, and sightings that do not count -->
+    <!-- Vest kavua, and sightings that do not count -->
     <string name="rule_vestos_kavua_activation">א וסת קבוע ווערט באשטימט</string>
     <string name="option_next_night">אריבערשיבן צו דער קומענדיגער נאכט</string>
     <string name="option_automatic_simple">פון זיך אליין פאר א קבועה הפלגה אדער דאטום; אנדערע ווען איך נעם אן</string>
     <string name="option_confirm_all">נאר ווען איך נעם עס אן</string>
+    <string name="option_last_of_month">דער 29סטער, דער לעצטער טאג פונעם חודש</string>
+    <string name="option_both_and_next_30th">כ״ט, א׳ און דער נעקסטער ל׳</string>
+    <string name="option_both">סיי דער 29סטער סיי דער 1סטער</string>
     <string name="why_yom_hachodesh_carried">יום החודש: די ראיה %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
     <string name="why_kavua">וסת קבוע: %1$s</string>
     <string name="status_bedikah_needed">מ׳דארף א בדיקה נאך דער עונה</string>
@@ -527,13 +534,6 @@
     <string name="status_prepare_after_yomtov">טבילה נאכט איז מוצאי יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
     <string name="status_bedikah_missing">קיין בדיקה פארשריבן טאג %1$s פון 7 · פרעגט א רב</string>
     <string name="bedikah_after_sunset">%1$s · נאך שקיעה</string>
-    <string name="group_yom_hachodesh">יום החודש</string>
-    <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש ווען דער חודש האט נישט די דאטע</string>
-    <string name="option_both_and_next_30th">כ״ט, א׳ און דער נעקסטער ל׳</string>
-    <string name="option_both">סיי דער 29סטער סיי דער 1סטער</string>
-    <string name="option_first_of_following_month">דער טאג נאכדעם, ראש חודש</string>
-    <string name="option_last_of_month">דער 29סטער, דער לעצטער טאג פונעם חודש</string>
-    <string name="option_skip">קיין יום החודש יענעם חודש</string>
     <string name="section_help">הילף</string>
     <string name="settings_sources">מקורות</string>
     <string name="source_label">מקור</string>

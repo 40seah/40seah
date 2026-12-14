@@ -293,7 +293,7 @@ internal class TimelineCalculator(
                 startSlot = item.slot,
                 isRestart = isRestart,
                 earliestHefsekDate = earliest,
-                earliestHefsekDeadline = hefsekDeadline(earliest, e.place),
+                earliestHefsekDeadline = clock.hefsekDeadline(earliest, e.place),
             )
         state = PeriodKind.NIDDAH
         begin(PeriodKind.NIDDAH, e.at, Reason.FromEntry(e.id, e.type))
@@ -313,7 +313,8 @@ internal class TimelineCalculator(
                 segment++
             }
             val origins = mutableListOf(item.slot)
-            // Bein hashmashos: vestos from both onahs it could belong to.
+            // Bein hashmashos: vestos from both onahs it could belong to, the cautious reading of a time the booklet
+            // says to note and ask about (Code of Jewish Family Purity, p. 84).
             if (item.moment.isBeinHashmashos) {
                 origins += if (item.slot.onah == Onah.NIGHT) item.slot.plusOnahs(-1) else item.slot.plusOnahs(1)
             }
@@ -334,7 +335,7 @@ internal class TimelineCalculator(
         if (item.moment.onah == Onah.NIGHT) {
             // After the night began: it is already the next Hebrew day, and after that day's deadline.
             flags += Flag(FlagKind.HEFSEK_AFTER_DEADLINE, e.at, e.id)
-        } else if (e.at > hefsekDeadline(day, e.place)) {
+        } else if (e.at > clock.hefsekDeadline(day, e.place)) {
             val sunset = clock.boundaries(day, e.place).sunset
             if (e.at < sunset) {
                 flags += Flag(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING, e.at, e.id)
@@ -352,16 +353,13 @@ internal class TimelineCalculator(
         var mikvahNight = night.nightfall
         val holiday = clock.calendarDay(sevenDays.last().plusDays(1), e.place)
         val fast = holiday.isYomKippur || holiday.isTishaBav
-        // A fast moves it to the next night (Code of Jewish Family Purity, p. 49).
-        val moved =
-            if (fast) {
-                true
-            } else {
-                // Only onto a plain night: one that is Shabbos, Yom Tov or a fast keeps it after the rest day.
-                val next = clock.calendarDay(sevenDays.last().plusDays(2), e.place)
-                sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
-                    restDayEndingOn(sevenDays.last(), e.place) != null && !next.isRestDay && !next.isTishaBav
-            }
+        // A fast moves it to the next night (Code of Jewish Family Purity, p. 49). After a rest day the setting may
+        // move it, only onto a plain night: one that is Shabbos, Yom Tov or a fast keeps it.
+        val next = clock.calendarDay(sevenDays.last().plusDays(2), e.place)
+        val afterRestDay =
+            sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
+                restDayEndingOn(sevenDays.last(), e.place) != null && !next.isRestDay && !next.isTishaBav
+        val moved = fast || afterRestDay
         if (moved) {
             // The next night, with a note on the day.
             flags += Flag(FlagKind.MIKVAH_NIGHT_MOVED, mikvahNight, e.id)
@@ -386,7 +384,7 @@ internal class TimelineCalculator(
      * Mikvah night is the evening of the civil date [evening]. When that night is Shabbos or Yom Tov, tevilah stays in
      * its time (YD 197:2); when it is the night after one, she prepares before it, in daylight (Code of Jewish
      * Family Purity, p. 41). Either way she prepares on the last weekday before the run of rest days, since nothing
-     * can be prepared in between. Not for a night on Yom Kippur, which is flagged or moved instead.
+     * can be prepared in between. Not for a night on Yom Kippur, which is moved instead.
      */
     private fun preparation(
         evening: LocalDate,
@@ -443,20 +441,6 @@ internal class TimelineCalculator(
         periods += Period(kind, at, null, reason)
     }
 
-    /**
-     * The hefsek deadline on the civil [date]: sunset, or candle lighting before Shabbos or Yom Tov (Code of Jewish
-     * Family Purity, pp. 26 to 27).
-     */
-    fun hefsekDeadline(
-        date: LocalDate,
-        at: Place,
-    ): Instant {
-        val day = clock.boundaries(date, at)
-        val today = clock.calendarDay(date, at)
-        val tomorrow = clock.calendarDay(date.plusDays(1), at)
-        return if (tomorrow.isRestDay && !today.isRestDay) day.candleLighting else day.sunset
-    }
-
     // ---- Vestos ------------------------------------------------------------------------------------------
 
     /** Each period's flow, from its first onah through the day of its hefsek (or the earliest hefsek day). */
@@ -495,24 +479,19 @@ internal class TimelineCalculator(
         fun add(
             slot: OnahSlot,
             reason: Reason,
-            orZarua: Boolean,
             paused: (OnahSlot) -> Boolean,
         ) {
-            fun open(at: OnahSlot) = !paused(at)
-
             fun put(
                 at: OnahSlot,
                 why: Reason,
             ) {
                 if (at in first..last) found.getOrPut(at) { mutableListOf() } += why
             }
-            if (!open(slot)) return
+            if (paused(slot)) return
             put(slot, reason)
             // The onah before every vest, regular or irregular (Code of Jewish Family Purity, pp. 63 and 68).
-            if (orZarua) {
-                val before = slot.plusOnahs(-1)
-                if (open(before)) put(before, Reason.OrZarua(reason))
-            }
+            val before = slot.plusOnahs(-1)
+            if (!paused(before)) put(before, Reason.OrZarua(reason))
         }
 
         // A period on a vest kavua, or the one that set it, sets only the kavua, and ends the yom hachodesh and
@@ -540,7 +519,7 @@ internal class TimelineCalculator(
             for (o in s.origins) {
                 for (day in BEINONIS_DAYS) {
                     val slot = o.plusDays(day - 1)
-                    if (keepBeinonis(slot)) add(slot, Reason.OnahBeinonis(s.id, o, day), orZarua = true, paused)
+                    if (keepBeinonis(slot)) add(slot, Reason.OnahBeinonis(s.id, o, day), paused)
                 }
             }
 
@@ -559,13 +538,13 @@ internal class TimelineCalculator(
                 if (n in fixed) continue
                 for (o in s.origins) {
                     val slot = o.plusDays(n - 1)
-                    if (keep(slot)) add(slot, Reason.Haflagah(s.id, o, n), orZarua = true, paused)
+                    if (keep(slot)) add(slot, Reason.Haflagah(s.id, o, n), paused)
                 }
             }
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
                 val slot = s.slot.plusDays(n - 1)
-                if (keep(slot)) add(slot, k.reason(n, s.slot), orZarua = true, paused)
+                if (keep(slot)) add(slot, k.reason(n, s.slot), paused)
             }
 
             // Yom hachodesh: kept whether or not another period comes first, unless one comes on a vest kavua.
@@ -574,14 +553,14 @@ internal class TimelineCalculator(
                 for (o in s.origins) {
                     for ((target, moved) in sameDateNextMonth(o.dayDate)) {
                         val slot = OnahSlot(target, o.onah)
-                        if (keepHachodesh(slot)) add(slot, Reason.YomHachodesh(s.id, o, moved), orZarua = true, paused)
+                        if (keepHachodesh(slot)) add(slot, Reason.YomHachodesh(s.id, o, moved), paused)
                         // A date she was already niddah on, from a later flow, was never tested: kept once more
                         // (Code of Jewish Family Purity, pp. 85 and 91).
                         if (!duringLaterFlow(slot, after = s.slot)) continue
                         for ((again, movedAgain) in sameDateNextMonth(target)) {
                             val next = OnahSlot(again, o.onah)
                             val reason = Reason.YomHachodesh(s.id, o, movedAgain, carried = true)
-                            if (keepHachodesh(next)) add(next, reason, orZarua = true, paused)
+                            if (keepHachodesh(next)) add(next, reason, paused)
                         }
                     }
                 }
@@ -592,7 +571,7 @@ internal class TimelineCalculator(
         for (k in kavuahs.set) {
             for (slot in k.repeats) {
                 if (slot > last) break
-                add(slot, k.reason(0, slot), orZarua = true, ::datesPaused)
+                add(slot, k.reason(0, slot), ::datesPaused)
             }
         }
         return found
@@ -686,8 +665,8 @@ internal class TimelineCalculator(
                     setSource.slot,
                     setSource.at,
                     automatic = !accepted,
-                    // With a vest kavua, only it is kept (Code of Jewish Family Purity, p. 79), unless she and her rav say
-                    // otherwise for this one.
+                    // With a vest kavua, only it is kept (Code of Jewish Family Purity, p. 79), unless she and her rav
+                    // say otherwise for this one.
                     cancelsOnahBeinonis = decision?.cancelsOnahBeinonis ?: true,
                 )
             // Once set aside, it cannot come back after another vest kavua was set (Code of Jewish Family Purity,
@@ -1198,7 +1177,7 @@ internal class TimelineCalculator(
         reasons
             .mapNotNull {
                 when (it) {
-                    is Reason.OnahBeinonis -> BedikahOnOnah.REQUIRED.takeIf { _ -> it.day == 30 }
+                    is Reason.OnahBeinonis -> BedikahOnOnah.REQUIRED.takeIf { _ -> it.day == BEINONIS_DAYS.first() }
                     is Reason.KavuaHaflagah, is Reason.KavuaHachodesh, is Reason.Kavua -> BedikahOnOnah.REQUIRED
                     is Reason.Haflagah, is Reason.YomHachodesh -> BedikahOnOnah.REMINDER_ONLY
                     else -> null

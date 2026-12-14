@@ -134,6 +134,15 @@ sealed interface Reason {
     ) : Reason
 }
 
+/** What a bedikah after the onah of a vest does. */
+enum class BedikahOnOnah {
+    /** A reminder only, for the day after the onah; it never changes the status. */
+    REMINDER_ONLY,
+
+    /** Needed: until one is recorded, she stays separated (SA 184:9 with the Rema). */
+    REQUIRED,
+}
+
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
 data class VesesOnah(
     val slot: OnahSlot,

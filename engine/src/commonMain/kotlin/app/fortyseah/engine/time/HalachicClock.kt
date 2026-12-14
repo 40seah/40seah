@@ -194,6 +194,19 @@ class HalachicClock(
         place: Place,
     ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
 
+    /**
+     * The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov (Code
+     * of Jewish Family Purity, pp. 26 to 27).
+     */
+    fun hefsekDeadline(
+        date: LocalDate,
+        place: Place,
+    ): Instant {
+        val day = boundaries(date, place)
+        val beforeRest = calendarDay(date.plusDays(1), place).isRestDay && !calendarDay(date, place).isRestDay
+        return if (beforeRest) day.candleLighting else day.sunset
+    }
+
     /** The Hebrew date whose daytime falls on the civil [date]. */
     fun hebrewDate(date: LocalDate): HebrewDate = zmanim.hebrewDate(date)
 

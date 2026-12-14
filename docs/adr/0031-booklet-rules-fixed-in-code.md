@@ -28,26 +28,28 @@ setting back with it.
   hide a kavua she must keep, and ignoring a pattern already silences it for good.
 - **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`):
   - Onahs run sunrise to sunset and sunset to sunrise, at sea level (pp. 25 and 63). The night begins at sunset.
-  - Five days before the hefsek (p. 30), and after a niddah answer to a shailah; the hefsek the same day after a
-    restart in the seven days. The hefsek is due by sunset, or candle lighting before Shabbos or Yom Tov (p. 30).
-  - A mikvah night on Yom Kippur or Tisha B'Av moves to the next night (p. 46).
+  - Five days before the hefsek (p. 25), and after a niddah answer to a shailah; the hefsek the same day after a restart
+    in the seven days (pp. 33 to 34). The hefsek is due by sunset, or candle lighting before Shabbos or Yom Tov (pp. 26
+    to 27).
+  - A mikvah night on Yom Kippur or Tisha B'Av moves to the next night (p. 49).
   - A pending shailah keeps her separated until it is answered (p. 24). A shailah answered niddah sets no vestos: a
-    shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7; the owner's ruling of 14 December); a missing bedikah on day 1 or 7 is always
-    warned of; the missing-entries reminder comes after 14 days.
-  - Onah beinonis on days 30 and 31, each in the sighting's onah, however long the cycles (pp. 65, 66 and 79).
-    Haflagah in days, onset to onset, kept until a longer interval passes (pp. 66 to 67). Yom hachodesh in the
-    onah, carried a month when it falls during a later flow (pp. 85 and 91). Or zarua before every vest, day 31
-    included, also on mikvah night (pp. 63 and 68).
-  - A vest kavua: three times, the same onah, the first sighting in that onah too (p. 80), uprooted by three misses,
-    an early period is not a miss, back after one return, a dilug date carries across months; no other vest and no
-    onah beinonis beside it.
-  - A sighting at bein hashmashos sets vestos from both onahs; a sighting in the seven days sets vestos; none are
-    skipped after a sighting.
-  - A bedikah is required after an onah beinonis on day 30 and after a vest kavua, a reminder after the others, and
-    none after day 31 (pp. 63 and 68).
+    shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7; the owner's ruling of 14 December); a
+    missing bedikah on day 1 or 7 is always warned of; the missing-entries reminder comes after 14 days.
+  - Onah beinonis on days 30 and 31, each in the sighting's onah, however long the cycles (pp. 65, 66 and 79). Haflagah
+    in days, onset to onset (p. 66), kept until a longer interval passes (pp. 71 and 82). Yom hachodesh in the onah,
+    carried a month when it falls during a later flow (pp. 85 and 91). Or zarua before every vest, day 31 included, also
+    on mikvah night (pp. 63 and 68).
+  - A vest kavua: three times (p. 67), the same onah, the first sighting in that onah too (p. 80), uprooted by three
+    misses (p. 69), an early period is not a miss, back after one return, a dilug date carries across months; no other
+    vest and no onah beinonis beside it.
+  - A sighting at bein hashmashos sets vestos from both onahs, the cautious reading of a time the booklet says to note
+    and ask about (p. 84); a sighting in the seven days sets vestos; none are skipped after a sighting.
+  - A bedikah is required after an onah beinonis on day 30 and after a vest kavua, a reminder after the others, and none
+    after day 31 (pp. 63 and 68).
   - Vestos stop in pregnancy from three months, and for 24 months after a birth (p. 75); a sighting then counts as an
     irregular period only, never toward a vest kavua.
-  - The onah restricts relations and affection (p. 63).
+  - The onah restricts relations and affection (p. 63). The engine never modelled what an onah restricts, so the setting
+    for it had no effect and is simply gone.
 - **Two defaults change:** the first sighting of a vest kavua of an interval must be in the same onah as the three
   that follow (p. 80), which was off; and after a sighting on the 30th before a 29-day month, yom hachodesh keeps
   that month's 29th, the 1st after it and the 30th of the next month that has one, even after another period in
@@ -60,8 +62,10 @@ setting back with it.
 - **Minhag and Custom are separate pages.** The Minhag card lists every preset and shows the values of a named one,
   which cannot be changed. Custom opens its own page: a "Start from" choice of the named presets (`PresetId.bases`),
   then every rule under its topic's heading. Choosing a base sets every rule to that preset's values and is stored as
-  `custom-base`. Both lists come from `PresetId` and `SettingsCodec.rules`, so a new preset or rule appears on them
-  with no screen change; only its name is added to `presetName` and the strings. The topic drill-in pages are gone,
+  `custom-base`; choosing the base already chosen does nothing, so a tap cannot wipe her changes. A base this version
+  does not know reads as the default, since every rule value is stored too. Both lists come from `PresetId` and
+  `SettingsCodec.rules`, so a new preset or rule appears on them with no screen change; it needs only its strings
+  (`preset_<key>`, `rule_<key>`). The topic drill-in pages are gone,
   since five rules fit on one page.
 - **Pattern keys lose their unit.** A haflagah is always in days, so `haflagah:28:0:day:days:1` is now
   `haflagah:28:0:day:1`. A kavua decision saved by a development build under the old key is no longer matched; no
@@ -70,9 +74,9 @@ setting back with it.
 ## Consequences
 
 Stored values for removed rules are ignored when read, like any unknown key, so no migration is needed. The engine,
-Custom card and strings are smaller, and `TimelineCalculator` no longer branches on rules no preset sets. A future
-preset that disagrees with the booklet on any fixed rule must first make it a setting again, with its source.
-Zmanim are at sea level, so elevation is gone from `Place`, the entries table (schema 2, migration `1.sqm`), the
-sync record, saved places and the engine. Only the city list keeps each town's elevation, for zmanim opinions that
-may use it later; the reader skips it for now. `elevation_m` was an optional record field, so the sync format stays
-at version 1 and older backups still read.
+Custom page and strings are smaller, and `TimelineCalculator` no longer branches on rules no preset sets. A future
+preset that disagrees with the booklet on any fixed rule must first make it a setting again, with its source. Zmanim are
+at sea level, so elevation is gone from `Place`, the entries table (schema 2, migration `1.sqm`), the sync record, saved
+places and the engine. Only the city list keeps each town's elevation, at the owner's request, for zmanim opinions that
+will use it; the reader skips it until then. `elevation_m` was an optional record field, so the sync format stays at
+version 1 and older backups still read.

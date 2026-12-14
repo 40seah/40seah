@@ -1,6 +1,6 @@
 # 0011. The halachic engine: one pure function, every rule a setting, working defaults
 
-- Status: Accepted (parts extended by ADR 0017; the preset is Chassidish since [0028](0028-chassidish-preset.md))
+- Status: Accepted (parts extended by ADR 0017; the preset is Chassidish since [0028](0028-chassidish-preset.md)); most rules are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md)
 - Date: 2026-12-12
 
 ## Context

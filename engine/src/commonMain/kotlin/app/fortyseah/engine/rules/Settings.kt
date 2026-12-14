@@ -3,17 +3,17 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.time.TimeRules
 
 /**
- * Every halachic rule the engine follows. A preset is one bundle of these values; Custom is a copy that the user
- * can change, value by value, with their rav. The engine reads nothing else, so changing a rule never needs a code
- * change: see [SettingsCodec] for the stored form, one key per setting.
+ * The halachic rules where the poskim or communities differ. A preset is one bundle of these values; Custom is a copy
+ * that the user can change, value by value, with their rav. See [SettingsCodec] for the stored form, one key per
+ * setting. Every rule the booklet settles is fixed in code instead, with its page beside it (ADR 0031).
  *
- * Defaults are the Chassidish preset's: our reading of the Code of Jewish Family Purity, to be confirmed by a rav (ADR
- * 0028 has the page for each value).
+ * Defaults are the Chassidish preset's: our reading of the Code of Jewish Family Purity, to be confirmed by a rav (ADRs
+ * 0028 and 0031 have the page for each value).
  */
 data class HalachicSettings(
-    val preset: PresetId = PresetId.CHASSIDISH,
+    val preset: PresetId = PresetId.DEFAULT,
     /** The named preset Custom was started from, shown on its page; a named preset is its own base. */
-    val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.CHASSIDISH else preset,
+    val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.DEFAULT else preset,
     val time: TimeRules = TimeRules(),
     val separation: SeparationRules = SeparationRules(),
     val vestos: VestosRules = VestosRules(),
@@ -43,6 +43,9 @@ enum class PresetId(
     ;
 
     companion object {
+        /** The preset of a new phone, and Custom's base when none is stored. */
+        val DEFAULT = CHASSIDISH
+
         /** The named presets, which Custom can start from. */
         val bases: List<PresetId> get() = entries - CUSTOM
 
@@ -70,7 +73,7 @@ object Presets {
         )
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
-    fun custom(base: PresetId = PresetId.CHASSIDISH): HalachicSettings =
+    fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =
         of(base).copy(preset = PresetId.CUSTOM, base = base)
 
     /** The fixed values of a named preset; Custom has none of its own and starts from its base. */
@@ -111,15 +114,6 @@ enum class KavuaActivation {
 
     /** Every pattern, the simple ones too, is only a suggestion until the user accepts it with her rav. */
     CONFIRM_ALL,
-}
-
-/** What a bedikah after the onah of a vest does. */
-enum class BedikahOnOnah {
-    /** A reminder only, for the day after the onah; it never changes the status. */
-    REMINDER_ONLY,
-
-    /** Needed: until one is recorded, she stays separated (SA 184:9 with the Rema). */
-    REQUIRED,
 }
 
 /** What yom hachodesh does when next month has no such date (a sighting on the 30th, then a 29-day month). */

@@ -5,9 +5,6 @@ import app.fortyseah.engine.time.TwilightRule
 
 /** How a rule's card edits its value. */
 sealed interface RuleKind {
-    /** On or off: "true" or "false". */
-    data object Toggle : RuleKind
-
     /** A whole number in [range]. */
     data class Number(
         val range: IntRange,
@@ -22,7 +19,7 @@ sealed interface RuleKind {
     data object Twilight : RuleKind
 }
 
-/** The topics of the Custom card, each its own page of rules, in the order the card lists them. */
+/** The topics of the Custom page, each a heading over its rules, in the order the page lists them. */
 enum class RuleGroup {
     TIMES,
     SEPARATION,
@@ -31,7 +28,7 @@ enum class RuleGroup {
 }
 
 /**
- * One halachic rule: its stored key, where the Custom card lists it, how it is edited, and how its value is read
+ * One halachic rule: its stored key, where the Custom page lists it, how it is edited, and how its value is read
  * from and written into [HalachicSettings]. This is the only list of rules: the stored form, the cards, and the
  * names of their texts (`rule_<key>` and `option_<value>` in the string resources) all come from it.
  */
@@ -77,7 +74,7 @@ object SettingsCodec {
         private val get: (HalachicSettings) -> T,
         private val put: (HalachicSettings, T) -> HalachicSettings,
     ) {
-        /** The same part of the settings, listed under another topic of the Custom card. */
+        /** The same part of the settings, listed under another topic of the Custom page. */
         fun under(group: RuleGroup) = Section(prefix, group, get, put)
 
         fun <V> rule(
@@ -94,12 +91,6 @@ object SettingsCodec {
             { encode(read(get(it))) },
             { s, v -> put(s, write(get(s), decode(v))) },
         )
-
-        fun toggle(
-            name: String,
-            read: (T) -> Boolean,
-            write: (T, Boolean) -> T,
-        ) = rule(name, RuleKind.Toggle, { "$it" }, ::bool, read, write)
 
         fun number(
             name: String,
@@ -131,13 +122,6 @@ object SettingsCodec {
     /** The stored form of an enum value: its name in lower case with dashes, such as "sunset-or-candle-lighting". */
     fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
 
-    private fun bool(value: String): Boolean =
-        when (value) {
-            "true" -> true
-            "false" -> false
-            else -> throw IllegalArgumentException("Not true or false: $value")
-        }
-
     /** "minutes:72" or "degrees:8.5". */
     fun encodeTwilight(rule: TwilightRule): String =
         when (rule) {
@@ -163,7 +147,7 @@ object SettingsCodec {
         Section("vestos", RuleGroup.KAVUA, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
     private val hachodesh = ves.under(RuleGroup.YOM_HACHODESH)
 
-    /** Every rule, in the order the Custom card lists them. */
+    /** Every rule, in the order the Custom page lists them. */
     val rules: List<Rule> =
         listOf(
             time.twilight("nightfall", { it.nightfall }, { r, v -> r.copy(nightfall = v) }),
@@ -196,9 +180,13 @@ object SettingsCodec {
      * value that does not parse or is out of range throws [IllegalArgumentException].
      */
     fun decode(values: Map<String, String>): HalachicSettings {
-        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.CHASSIDISH
+        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.DEFAULT
         if (preset != PresetId.CUSTOM) return Presets.of(preset)
-        val base = Presets.custom(values[BASE]?.let { PresetId.of(it) } ?: PresetId.CHASSIDISH)
-        return rules.fold(base) { settings, rule -> values[rule.key]?.let { rule.with(settings, it) } ?: settings }
+        // The base is only shown: every rule value is stored too. One this version does not know falls back to the
+        // default, so an older app still reads a newer phone's settings.
+        val base = PresetId.bases.firstOrNull { it.key == values[BASE] } ?: PresetId.DEFAULT
+        return rules.fold(Presets.custom(base)) { settings, rule ->
+            values[rule.key]?.let { rule.with(settings, it) } ?: settings
+        }
     }
 }

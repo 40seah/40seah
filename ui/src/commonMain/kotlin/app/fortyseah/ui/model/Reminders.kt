@@ -213,7 +213,7 @@ object Reminders {
         if (prefs.on(ReminderKind.HEFSEK) && next is NextEntry.Hefsek) {
             var date = maxOf(next.earliestDate, today)
             repeat(HEFSEK_DAYS) {
-                val deadline = Engine.hefsekDeadline(settings, place, date, clock)
+                val deadline = clock.hefsekDeadline(date, place)
                 out += before(ReminderKind.HEFSEK, deadline, ReminderText.Hefsek(deadline), exact = true)
                 date = date.plusDays(1)
             }

@@ -209,6 +209,8 @@ class OnahRulesTest {
         h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
         val later = h.timeline("2027-02-01", "2027-02-28")
         assertTrue(later.onahs.isNotEmpty(), "within three months of the mikvah, vestos are still kept (p. 75)")
+        assertTrue(later.vestosPausedFrom!! > h.at("2027-04-01T00:00"), "they stop three months after the mikvah")
+        assertTrue(h.status("2027-05-01T12:00").vestosPaused)
     }
 
     @Test

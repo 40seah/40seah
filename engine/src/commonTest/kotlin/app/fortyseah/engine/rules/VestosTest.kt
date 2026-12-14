@@ -110,7 +110,7 @@ class VestosTest {
     }
 
     @Test
-    fun pregnancyPausesVestosUntilAPeriodAfterTheBirth() {
+    fun pregnancyPausesVestosUntil24MonthsAfterTheBirth() {
         // With no mikvah entered, vestos stop from the pregnancy entry (Code of Jewish Family Purity, p. 75).
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -131,8 +131,9 @@ class VestosTest {
                 .kind,
         )
 
-        h.sighting("2028-03-01T10:00")
-        val resumed = h.timeline("2028-03-02", "2028-04-30")
+        // Vestos come back 24 months after the birth (p. 75).
+        h.sighting("2029-10-01T10:00")
+        val resumed = h.timeline("2029-10-02", "2029-11-30")
         assertNull(resumed.vestosPausedFrom)
         assertTrue(
             resumed.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "sighting-4" },

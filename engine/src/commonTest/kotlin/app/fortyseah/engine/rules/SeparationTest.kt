@@ -283,11 +283,12 @@ class SeparationTest {
     }
 
     @Test
-    fun aShailahWhilePermittedKeepsHerSeparatedUntilAnswered() {
+    fun aShailahWhilePermittedIsTheNextEntryUntilAnswered() {
         val h = History()
         h.cycle("2027-01-03T10:00")
         h.shailah("2027-01-20T12:00")
-        // Separated until it is answered (Code of Jewish Family Purity, p. 24).
+        // She stays separated until it is answered (Code of Jewish Family Purity, p. 24): Today shows this next entry
+        // as Separated (TodayViewTest).
         assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00").next)
     }
 

@@ -100,7 +100,7 @@ object Engine {
                         earliestDate = cycle.earliestHefsekDate,
                         earliestDeadline = cycle.earliestHefsekDeadline,
                         deadlineToday =
-                            if (today >= cycle.earliestHefsekDate) hefsekDeadline(settings, place, today) else null,
+                            if (today >= cycle.earliestHefsekDate) clock.hefsekDeadline(today, place) else null,
                     )
                 }
 
@@ -148,14 +148,6 @@ object Engine {
                 .map { clock.classify(it.at, it.place).dayDate }
         return n.takeIf { days[it - 1] !in bedikahDays }
     }
-
-    /** The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov. */
-    fun hefsekDeadline(
-        settings: HalachicSettings,
-        place: Place,
-        date: LocalDate,
-        clock: HalachicClock = HalachicClock(settings.time),
-    ): Instant = TimelineCalculator(settings, place, clock).hefsekDeadline(date, place)
 
     /**
      * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as

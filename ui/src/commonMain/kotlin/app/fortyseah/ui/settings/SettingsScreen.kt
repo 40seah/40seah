@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleKind
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -29,7 +30,6 @@ import app.fortyseah.ui.Platform
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.model.RuleCards
 import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
@@ -82,8 +82,6 @@ import app.fortyseah.ui.res.places_ready
 import app.fortyseah.ui.res.places_rejected
 import app.fortyseah.ui.res.places_size
 import app.fortyseah.ui.res.places_try_again
-import app.fortyseah.ui.res.preset_chassidish
-import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
@@ -200,7 +198,17 @@ fun HomeRow(
 fun PresetRow(
     model: AppModel,
     onClick: (() -> Unit)?,
-) = CardRow(CardKind.MINHAG, presetName(remember(model.revision) { model.halachic() }.preset), onClick = onClick)
+) = CardRow(
+    CardKind.MINHAG,
+    stringResource(
+        presetTitle(
+            remember(model.revision) {
+                model.halachic()
+            }.preset,
+        ),
+    ),
+    onClick = onClick,
+)
 
 /** The Past periods row, with how many are saved; [onClick] opens it. */
 @Composable
@@ -358,16 +366,6 @@ fun languageName(tag: String?): String =
 private fun calendarName(hebrew: Boolean): String =
     stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
 
-/** A preset's name. A new preset adds its line here; the lists of presets and bases need no change. */
-@Composable
-fun presetName(preset: PresetId): String =
-    stringResource(
-        when (preset) {
-            PresetId.CHASSIDISH -> Res.string.preset_chassidish
-            PresetId.CUSTOM -> Res.string.preset_custom
-        },
-    )
-
 @Composable
 private fun lookupName(
     lookup: PlaceLookup,
@@ -399,9 +397,9 @@ private fun MinhagCard(model: AppModel) {
     Choices(
         PresetId.entries,
         settings.preset,
-        { presetName(it) },
+        { stringResource(presetTitle(it)) },
         note = { preset ->
-            stringResource(Res.string.custom_based_on, presetName(settings.base))
+            stringResource(Res.string.custom_based_on, stringResource(presetTitle(settings.base)))
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
@@ -423,10 +421,9 @@ private fun CustomPage(model: AppModel) {
     Choices(
         PresetId.bases,
         settings.base,
-        { presetName(it) },
+        { stringResource(presetTitle(it)) },
         title = stringResource(Res.string.custom_base),
-        onPick = model::startCustomFrom,
-    )
+    ) { if (it != settings.base) model.startCustomFrom(it) }
     Note(stringResource(Res.string.custom_base_note))
     RuleSections(model, settings)
 }
@@ -440,12 +437,12 @@ private fun RuleSections(
     model: AppModel,
     settings: HalachicSettings,
 ) {
-    RuleCards.all.groupBy { it.group }.forEach { (group, rules) ->
+    SettingsCodec.rules.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) {
             rules.forEach { rule ->
                 ListRow(
                     stringResource(ruleTitle(rule.key)),
-                    value = ruleValueText(rule.kind, RuleCards.value(settings, rule.key)),
+                    value = ruleValueText(rule.kind, rule.value(settings)),
                     onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
                 )
             }
@@ -460,15 +457,11 @@ private fun RuleEditor(
     key: String,
 ) {
     val settings = remember(model.revision) { model.halachic() }
-    val rule = RuleCards.of(key)
-    val value = RuleCards.value(settings, key)
+    val rule = SettingsCodec.rule(key)
+    val value = rule.value(settings)
     var refused by remember(key) { mutableStateOf(false) }
     val set: (String) -> Unit = { refused = !model.setRule(key, it) }
     when (val kind = rule.kind) {
-        RuleKind.Toggle -> {
-            SwitchCard(stringResource(ruleTitle(key)), value == "true", { set(it.toString()) })
-        }
-
         is RuleKind.Number -> {
             val n = value.toInt()
             Stepper(

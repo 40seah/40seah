@@ -202,6 +202,17 @@ class KavuaTest {
     }
 
     @Test
+    fun anIntervalKavuaNeedsTheFirstSightingInTheSameOnahToo() {
+        // 28 days each time, by day, but the first at night: no kavua, and a question for a rav (p. 80).
+        val h = History()
+        h.sighting("2027-01-03T03:00")
+        h.sightings("10:00", "2027-01-30", "2027-02-26", "2027-03-25")
+        val t = h.timeline("2027-01-01", "2027-04-30")
+        assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.none { it.kind == KavuaKind.HAFLAGAH })
+        assertTrue(t.flags.any { it.kind == FlagKind.KAVUA_MIXED_ONAHS })
+    }
+
+    @Test
     fun equalIntervalsInMixedOnahsAreFlaggedForARav() {
         // 28 days each time, the third before sunrise: no kavua, and a question for a rav (pp. 67 to 68 and 80).
         val h = History()
@@ -218,7 +229,7 @@ class KavuaTest {
     }
 
     @Test
-    fun anEarlyPeriodIsNotAMissUnlessSet() {
+    fun anEarlyPeriodIsNotAMiss() {
         // After the kavua of 20, a period 15 days on, then two of 25 days (p. 82).
         val h = every20Days()
         h.sightings("10:00", "2027-03-15")
