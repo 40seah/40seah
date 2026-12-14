@@ -54,8 +54,8 @@ A value or piece that is missing is added here, once.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
-  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
-    calendar's strip, handle, stacked sheets, day squares and key.
+  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: a
+    pull-down strip's least height, its handle, and the calendar's stacked sheets, day squares and key.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -169,7 +169,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
 
 - `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
-  calendar and the zmanim page). A list that scrolls inside it hands the pull over once it is at its top.
+  calendar and the zmanim page). The strip wraps onto more lines when its pieces do not fit one, and the page comes
+  down as far as the strip measures. A list that scrolls inside it hands the pull over once it is at its top.
 - `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pager.kt`
@@ -648,6 +649,8 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
+- `tapAndSettle`: taps a point in an off-screen scene with a finger and draws until the motion settles, for a
+  screenshot of what the tap opens, such as a pull-down strip.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

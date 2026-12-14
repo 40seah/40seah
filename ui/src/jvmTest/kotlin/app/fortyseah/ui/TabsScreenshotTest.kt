@@ -1,6 +1,8 @@
 package app.fortyseah.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
@@ -37,6 +39,17 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
     }
 
+    /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
+    private val handle = DpOffset(180.dp, 20.dp)
+
+    private data class ZmanimShot(
+        val name: String,
+        val day: Int,
+        val full: Boolean,
+        val fontScale: Float = 1f,
+        val tap: DpOffset? = null,
+    )
+
     private fun shots(
         suffix: String,
         rtl: Boolean,
@@ -64,16 +77,20 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("calendar-large-text-$suffix", rtl, fontScale = 2f) {
             CalendarScreen(today, null, 0, civil, {}, otherDates = true)
         }
-        // Today's page, and one three days on, which shows the Today chip.
-        listOf(Triple("zmanim", 0, false), Triple("zmanim-full", 3, true)).forEach { (name, day, full) ->
-            themed("$name-$suffix", rtl, dark = full) {
+        // Today's page, one three days on (with the Today chip), and the pull-down opened at the largest text.
+        listOf(
+            ZmanimShot("zmanim", 0, full = false),
+            ZmanimShot("zmanim-full", 3, full = true),
+            ZmanimShot("zmanim-strip-large-text", 0, full = false, fontScale = 2f, tap = handle),
+        ).forEach { shot ->
+            themed("${shot.name}-$suffix", rtl, dark = shot.full, fontScale = shot.fontScale, tap = shot.tap) {
                 ZmanimScreen(
                     brooklyn,
-                    today.plusDays(day),
+                    today.plusDays(shot.day),
                     0,
-                    { model.zmanim(it, brooklyn, full) },
+                    { model.zmanim(it, brooklyn, shot.full) },
                     now,
-                    full,
+                    shot.full,
                     false,
                     {},
                     {},
@@ -116,4 +133,27 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun hebrewScreens() = inLanguage("he", ::shots)
+
+    /** Yiddish has the strip's longest words. */
+    @Test
+    fun yiddishStrip() =
+        inLanguage("yi") { suffix, rtl ->
+            val model = model()
+            themed("zmanim-strip-large-text-$suffix", rtl, fontScale = 2f, tap = handle) {
+                ZmanimScreen(
+                    brooklyn,
+                    null,
+                    0,
+                    { model.zmanim(it, brooklyn, false) },
+                    now,
+                    false,
+                    false,
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                )
+            }
+        }
 }

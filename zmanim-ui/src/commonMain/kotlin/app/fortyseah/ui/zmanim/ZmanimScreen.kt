@@ -1,11 +1,8 @@
 package app.fortyseah.ui.zmanim
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -37,7 +34,6 @@ import app.fortyseah.ui.text.howText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.Space
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.date_year
 import app.fortyseah.zmanim.ui.res.shabbos
@@ -89,17 +85,12 @@ fun ZmanimScreen(
         key(place.timeZone) { rememberHomePager(remember { shownDay?.let(today::daysUntil) ?: 0 }, DAYS_EACH_WAY) }
     PullDown(
         strip = {
-            // With large text the chips scroll sideways, so the picker keeps its place at the end.
-            Row(
-                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-            ) {
-                Chip(
-                    stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
-                    if (otherCity) onBackHere else onOtherCity,
-                )
-                Chip(stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all), onToggleFull)
-            }
+            Chip(
+                stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
+                if (otherCity) onBackHere else onOtherCity,
+            )
+            Chip(stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all), onToggleFull)
+            Spacer(Modifier.weight(1f))
             val shown = { today.plusDays(pager.shown) }
             GoToDate(
                 shown,

@@ -38,6 +38,9 @@ was mocked up as well; the owner chose one picker for both pages over it.
   part in nested scrolling, which foundation's `anchoredDraggable` does not do itself (Material does it only inside
   its own sheets): a list that scrolls inside it closes the strip before it scrolls up, and opens it when pulled
   down past its top. A release mid-pull settles as a direct drag does, through the same built-in fling.
+- **A strip that fits.** The strip is a `FlowRow`: at a narrow width or large text its pieces wrap onto more lines,
+  and the page opens as far as the strip measures, never cutting a piece off. So that it can be measured before it
+  opens, it is laid out while closed, hidden from screen readers and from focus.
 
 ## Consequences
 
