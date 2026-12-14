@@ -375,10 +375,16 @@ class SeparationTest {
         assertEquals(LocalDate(2027, 1, 7), hefsek.earliestDate)
         assertNull(hefsek.deadlineToday)
         assertIs<NextEntry.Hefsek>(h.status("2027-01-08T12:00").next).also { assertTrue(it.deadlineToday != null) }
+        // After sunset the day of the hefsek has passed.
+        assertIs<NextEntry.Hefsek>(h.status("2027-01-08T19:00").next).also { assertNull(it.deadlineToday) }
 
         h.hefsek("2027-01-07T15:00")
         val seven = h.status("2027-01-10T12:00")
         assertEquals(3, seven.sevenDaysDay)
+        // Day 1 begins at sunset after the hefsek; day 7 lasts until nightfall.
+        assertEquals(0, h.status("2027-01-07T16:00").sevenDaysDay)
+        assertEquals(1, h.status("2027-01-07T19:00").sevenDaysDay)
+        assertEquals(7, h.status("2027-01-14T17:00").sevenDaysDay)
         assertIs<NextEntry.Mikvah>(seven.next)
         assertEquals(PeriodKind.BEFORE_MIKVAH, h.status("2027-01-14T23:30").kind)
 

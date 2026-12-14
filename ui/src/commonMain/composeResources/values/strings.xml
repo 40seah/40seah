@@ -35,6 +35,7 @@
     <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
     <string name="status_hefsek_today">Hefsek today</string>
     <string name="status_hefsek_by">By %1$s</string>
+    <string name="status_seven_days_begin">The seven days begin at sunset</string>
     <string name="status_day_of_seven">Day %1$s of 7</string>
     <string name="status_mikvah_night">Mikvah night · %1$s</string>
     <string name="status_mikvah_tonight">Mikvah tonight</string>

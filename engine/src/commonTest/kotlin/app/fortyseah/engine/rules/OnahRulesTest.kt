@@ -197,6 +197,11 @@ class OnahRulesTest {
         val night = moved.cycles.last().mikvahNight!!
         val expected = HalachicClock().boundaries(LocalDate(2027, 10, 11), brooklyn).nightfall
         assertEquals(expected, night)
+        // Day 7 lasts until its nightfall; then the seven days are over, waiting for the moved night.
+        assertEquals(7, h.status("2027-10-10T18:00").sevenDaysDay)
+        val waiting = h.status("2027-10-11T12:00")
+        assertEquals(PeriodKind.SEVEN_DAYS, waiting.kind)
+        assertNull(waiting.sevenDaysDay)
     }
 
     @Test

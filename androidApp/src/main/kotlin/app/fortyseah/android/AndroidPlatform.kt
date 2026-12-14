@@ -36,6 +36,7 @@ import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.place.BundledPlaces
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -307,12 +308,17 @@ class AndroidPlatform(
         return preferred.firstOrNull { it in enabled }
     }
 
+    /** The lookup of the latest fix: a newer fix cancels it, so an older place never lands last. */
+    private var lookup: Job? = null
+
     private fun publish(fix: Location) {
+        lookup?.cancel()
         // Most opens are where the app was last opened: keep that place, and leave the 11 MB city list unread.
         if (stillAt(known(), fix.latitude, fix.longitude)) return
-        scope.launch {
-            onPlace(currentPlace(fix.latitude, fix.longitude, BundledPlaces.service()))
-        }
+        lookup =
+            scope.launch {
+                onPlace(currentPlace(fix.latitude, fix.longitude, BundledPlaces.service()))
+            }
     }
 
     private companion object {

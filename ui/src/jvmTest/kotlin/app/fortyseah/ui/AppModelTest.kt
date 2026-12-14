@@ -9,10 +9,12 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toLocalDateTime
@@ -20,6 +22,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -46,6 +49,40 @@ class AppModelTest {
 
     /** The bedikos on the day card of [day] December 2026. */
     private fun card(day: Int) = assertNotNull(model.day(LocalDate(2026, 12, day), now)).bedikos
+
+    @Test
+    fun daysAheadShowTheNextStepsOnTimeAsTheCalendarDoes() {
+        store.add(sampleSighting())
+        now = Instant.parse("2026-12-01T15:00:00Z")
+        // A hefsek on Thursday Dec 3 is projected, so the Monday after is day 4 of the seven days.
+        assertEquals(StatusLine.DayOfSeven(4), model.day(LocalDate(2026, 12, 7), now)?.status)
+        // After the projected mikvah night, Thursday Dec 10, she is permitted.
+        assertEquals(Action.SIGHTING, model.day(LocalDate(2026, 12, 12), now)?.action)
+    }
+
+    @Test
+    fun theDayCardOfAFridayMikvahNightSaysMikvahTonight() {
+        // A hefsek on Friday Dec 4 puts mikvah night on Friday night Dec 11; Today shows preparing instead.
+        store.add(sampleSeparation("2026-12-04T14:00"))
+        now = Instant.parse("2026-12-11T15:00:00Z")
+        assertEquals(StatusLine.MikvahTonight, model.day(LocalDate(2026, 12, 11), now)?.status)
+        assertIs<StatusLine.PrepareMikvah>(
+            model
+                .today(now)
+                ?.view
+                ?.lines
+                ?.first(),
+        )
+    }
+
+    @Test
+    fun afterSunsetTheHeaderNamesTheWeekdayOfTheHebrewDay() {
+        // 6 PM on Friday Dec 4 in Brooklyn: Shabbos has begun.
+        now = Instant.parse("2026-12-04T23:00:00Z")
+        val today = assertNotNull(model.today(now))
+        assertEquals(DayOfWeek.SATURDAY, today.weekday)
+        assertEquals(25, today.hebrewDate.dayOfMonth) // 25 Kislev
+    }
 
     @Test
     fun thePressTimeIsTheEntryTimeAndTheCountdownSavesIt() {

@@ -176,4 +176,30 @@ class ReplayTest {
         assertEquals(0, target.changeLog.size())
         assertEquals(emptyList(), target.entries.active())
     }
+
+    @Test
+    fun aRecordFromANewerVersionIsRefusedAndNothingIsWritten() {
+        val records = busyStore().changeLog.all()
+
+        /** The records with [from] changed to [to] in the first one that holds it. */
+        fun newer(
+            from: String,
+            to: String,
+        ): List<ChangeRecord> {
+            val i = records.indexOfFirst { from in it.contents }
+            return records.toMutableList().also { it[i] = it[i].copy(contents = it[i].contents.replace(from, to)) }
+        }
+        // A new entry type, a time zone this phone does not know, a new preset and a new option of a rule.
+        for (changed in listOf(
+            newer("\"sighting\"", "\"future\""),
+            newer("America/New_York", "Mars/Olympus"),
+            newer("\"custom\"", "\"future\""),
+            newer("\"next-night\"", "\"future\""),
+        )) {
+            val target = freshStore()
+            assertFailsWith<NewerDataException> { target.changeLog.apply(changed) }
+            assertEquals(0, target.changeLog.size())
+            assertEquals(emptyList(), target.entries.active())
+        }
+    }
 }

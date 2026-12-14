@@ -283,6 +283,12 @@ data class Flag(
     val entryId: String? = null,
 )
 
+/** Where a period that sets vestos began, and its interval in days from the one before; null across a pause. */
+data class VestStart(
+    val slot: OnahSlot,
+    val interval: Int?,
+)
+
 /** Everything the engine calculates for a range of dates. */
 data class Timeline(
     /** Status periods overlapping the range, in order, with no gaps or overlaps. */
@@ -304,6 +310,8 @@ data class Timeline(
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /** Every veses kavua that was set, in effect or uprooted, oldest first, whatever the range. */
     val kavuahs: List<Kavua> = emptyList(),
+    /** Every period that sets vestos, oldest first, whatever the range. */
+    val vestStarts: List<VestStart> = emptyList(),
 ) {
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
 }

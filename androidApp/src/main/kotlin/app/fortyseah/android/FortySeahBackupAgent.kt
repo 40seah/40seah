@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import androidx.core.content.edit
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
@@ -53,8 +54,14 @@ class FortySeahBackupAgent : BackupAgent() {
     override fun onRestoreFinished() {
         val file = backupFile(this)
         if (file.exists()) {
-            withStore { RecordsFile.apply(it, file.readText()) }
-            file.delete()
+            try {
+                withStore { RecordsFile.apply(it, file.readText()) }
+            } catch (e: RuntimeException) {
+                // Unreadable, or from a newer version. Only the kind is logged: the message can quote the records.
+                Log.e(TAG, "The restored records could not be applied: ${e::class.simpleName}")
+            } finally {
+                file.delete()
+            }
         }
         super.onRestoreFinished()
     }
@@ -99,6 +106,7 @@ class FortySeahBackupAgent : BackupAgent() {
     ) = Unit
 
     companion object {
+        private const val TAG = "Backup"
         private const val PREFS = "backup"
         private const val ON = "on"
         private const val SINCE = "since"

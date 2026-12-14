@@ -16,8 +16,9 @@ object BundledPlaces {
 
     suspend fun service(): LocationService =
         lock.withLock {
+            // Kept from inside the load, so a caller cancelled meanwhile does not throw it away.
             loaded ?: withContext(Dispatchers.Default) {
-                OfflineLocationService(PlaceFile.read(Res.readBytes("files/places.bin")))
-            }.also { loaded = it }
+                OfflineLocationService(PlaceFile.read(Res.readBytes("files/places.bin"))).also { loaded = it }
+            }
         }
 }

@@ -9,13 +9,14 @@ sealed interface NextEntry {
     data object Sighting : NextEntry
 
     /**
-     * Niddah: a hefsek, possible from [earliestDate] (by [earliestDeadline] that day). [deadlineToday] is set once
-     * today is on or after the earliest date.
+     * Niddah: a hefsek, possible from [earliestDate] (by [earliestDeadline] that day). [nextDate] is the first day it
+     * can still be done; [deadlineToday] is set from the earliest date on, until sunset.
      */
     data class Hefsek(
         val earliestDate: LocalDate,
         val earliestDeadline: Instant,
         val deadlineToday: Instant?,
+        val nextDate: LocalDate,
     ) : NextEntry
 
     /** The seven days or after them: the mikvah, from [night]. */
@@ -32,7 +33,10 @@ data class Status(
     val cycle: Cycle?,
     /** Hebrew day of the niddah days, counting the sighting's day as 1. */
     val niddahDay: Int?,
-    /** Day n of the seven days, 1 to 7. */
+    /**
+     * Day n of the seven days, 1 to 7: 0 from the hefsek until day 1 begins at sunset, 7 until nightfall after it,
+     * and null after that while a moved mikvah night is still to come.
+     */
     val sevenDaysDay: Int?,
     /** The onah in effect now, if any. */
     val onah: VesesOnah?,

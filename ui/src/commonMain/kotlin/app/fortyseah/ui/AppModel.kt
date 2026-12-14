@@ -10,10 +10,10 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.data.SyncFormatMismatchException
 import app.fortyseah.data.exportCipher
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.ChosenLocationService
@@ -831,17 +831,7 @@ class AppModel(
         val hefsek = PastPeriods.beforeDeadline(after.earliestDeadline)
         if (fitsOnly && hefsek >= limit) return
         val hefsekAt = minOf(hefsek, limit - 2.minutes)
-        val mikvah =
-            Engine
-                .status(
-                    upTo(hefsekAt) + hefsekEntry(hefsekAt, place),
-                    settings,
-                    place,
-                    hefsekAt + 1.minutes,
-                    clock,
-                ).next
-        if (mikvah !is NextEntry.Mikvah) return
-        val mikvahAt = PastPeriods.intoNight(mikvah.night)
+        val mikvahAt = mikvahAfter(upTo(hefsekAt), hefsekAt, settings, place, clock) ?: return
         if (fitsOnly && mikvahAt >= limit) return
         store.entries.add(EntryType.HEFSEK, hefsekAt, place)
         store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
@@ -850,7 +840,24 @@ class AppModel(
     private fun hefsekEntry(
         at: Instant,
         place: Place,
-    ) = Entry("past-hefsek", EntryType.HEFSEK, at, place)
+    ) = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, at, place)
+
+    private fun mikvahEntry(
+        at: Instant,
+        place: Place,
+    ) = Entry(ESTIMATED_MIKVAH, EntryType.MIKVAH, at, place)
+
+    /** When the mikvah would be after a hefsek at [hefsekAt] added to [entries]: half an hour into mikvah night. */
+    private fun mikvahAfter(
+        entries: List<Entry>,
+        hefsekAt: Instant,
+        settings: HalachicSettings,
+        place: Place,
+        clock: HalachicClock,
+    ): Instant? {
+        val after = Engine.status(entries + hefsekEntry(hefsekAt, place), settings, place, hefsekAt + 1.minutes, clock)
+        return (after.next as? NextEntry.Mikvah)?.night?.let(PastPeriods::intoNight)
+    }
 
     /** The dates of the stored sightings, newest first, for the Past periods card. */
     fun sightingDates(): List<LocalDate> =
@@ -905,7 +912,8 @@ class AppModel(
         val moment = clock.classify(now, place)
         val ticks = ticksAt(status, today, place, daily = flag(Flag.BEDIKAH_TICKS))
         val view = todayView(status, place, now, lastOnahEnd)
-        return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks)
+        // The weekday of the Hebrew day, which begins at sunset like its date.
+        return TodayState(view, moment.dayDate.dayOfWeek, moment.hebrewDate, place, ticks)
     }
 
     /**
@@ -1075,8 +1083,8 @@ class AppModel(
     private class CalendarBasis(
         val key: Key,
         private val entries: List<Entry>,
-        /** The entries with the next step on time, for the days ahead; see [projectedEntries]. */
-        private val projected: List<Entry>?,
+        /** The entries with the next steps on time, for the days ahead; see [projectedEntries]. */
+        val projected: List<Entry>?,
         val clock: HalachicClock,
     ) {
         data class Key(
@@ -1156,8 +1164,8 @@ class AppModel(
     }
 
     /**
-     * For drawing the days ahead: while a hefsek is due, one is added half an hour before its next deadline. Null when
-     * none is due.
+     * For the days ahead, the next steps on time: while a hefsek is due, one half an hour before its next deadline;
+     * then the mikvah on mikvah night. Null when neither is due.
      */
     private fun projectedEntries(
         entries: List<Entry>,
@@ -1166,15 +1174,22 @@ class AppModel(
         now: Instant,
         clock: HalachicClock,
     ): List<Entry>? {
-        val next = Engine.status(entries, settings, place, now, clock).next as? NextEntry.Hefsek ?: return null
-        val today = now.toLocalDateTime(place.timeZone).date
-        val deadline =
-            listOfNotNull(
-                next.deadlineToday,
-                next.earliestDeadline,
-            ).firstOrNull { PastPeriods.beforeDeadline(it) > now }
-                ?: clock.hefsekDeadline(maxOf(today, next.earliestDate).plusDays(1), place)
-        return entries + Entry(PROJECTED_HEFSEK, EntryType.HEFSEK, PastPeriods.beforeDeadline(deadline), place)
+        val next = Engine.status(entries, settings, place, now, clock).next
+        val hefsekAt =
+            (next as? NextEntry.Hefsek)?.let { h ->
+                listOf(h.nextDate, h.nextDate.plusDays(1))
+                    .map { PastPeriods.beforeDeadline(clock.hefsekDeadline(it, place)) }
+                    .first { it > now }
+            }
+        val mikvahAt =
+            if (hefsekAt == null) {
+                (next as? NextEntry.Mikvah)?.night?.let(PastPeriods::intoNight)
+            } else {
+                mikvahAfter(entries, hefsekAt, settings, place, clock)
+            }
+        val projected =
+            listOfNotNull(hefsekAt?.let { hefsekEntry(it, place) }, mikvahAt?.let { mikvahEntry(it, place) })
+        return projected.takeIf { it.isNotEmpty() }?.let { entries + it }
     }
 
     /** The day card for [date], or null with no place. */
@@ -1192,7 +1207,9 @@ class AppModel(
         val zmanim = halachicClock.boundaries(date, place)
         // The status in the middle of the day, or now for today.
         val at = if (date == today) now else zmanim.midday
-        val view = todayView(Engine.status(entries, settings, place, at, halachicClock), place, at)
+        // Days ahead show the next steps on time, as the calendar draws them.
+        val projected = if (date > today) calendarBasis(now)?.projected else null
+        val view = todayView(Engine.status(projected ?: entries, settings, place, at, halachicClock), place, at)
         val dates = stored.associate { it.id to it.date }
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
@@ -1203,11 +1220,11 @@ class AppModel(
         return DayState(
             date = date,
             hebrewDate = halachicClock.hebrewDate(date),
-            status = view.lines.firstOrNull(),
+            status = view.standing,
             onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
             entries = onDate.sortedBy { it.at },
             zmanim = zmanim,
-            counts = dayCounts(date, cycles),
+            counts = dayCounts(date, cycles, timeline.vestStarts),
             isFuture = date > today,
             isToday = date == today,
             action = view.action,
@@ -1470,7 +1487,7 @@ class AppModel(
             }
         try {
             RecordsFile.apply(store, text)
-        } catch (e: SyncFormatMismatchException) {
+        } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW
         } catch (e: IllegalArgumentException) {
             return ImportResult.NOT_A_FILE
@@ -1757,7 +1774,8 @@ class AppModel(
         const val DRAFT_ID = "draft-shailah"
 
         /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
-        const val PROJECTED_HEFSEK = "projected-hefsek"
+        const val ESTIMATED_HEFSEK = "estimated-hefsek"
+        const val ESTIMATED_MIKVAH = "estimated-mikvah"
 
         /** How long the app may be away before it locks again: a short grace period. */
         val LOCK_GRACE: Duration = 60.seconds

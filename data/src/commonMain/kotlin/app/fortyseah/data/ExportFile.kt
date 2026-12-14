@@ -93,15 +93,14 @@ object ExportFile {
             throw ExportFileException(ExportFileException.Reason.NOT_AN_EXPORT)
         }
         var at = MAGIC.size
-        val version = file[at++].toInt()
+        val version = file[at++].toUByte().toInt()
         val kdf = file[at++]
         if (version > FORMAT_VERSION || kdf != KDF_PBKDF2_SHA256) {
             throw ExportFileException(ExportFileException.Reason.TOO_NEW)
         }
         if (version < 1) throw ExportFileException(ExportFileException.Reason.NOT_AN_EXPORT)
         val iterations =
-            (file[at].toInt() and 0xff shl 24) or (file[at + 1].toInt() and 0xff shl 16) or
-                (file[at + 2].toInt() and 0xff shl 8) or (file[at + 3].toInt() and 0xff)
+            (0 until 4).fold(0) { n, i -> (n shl 8) or file[at + i].toUByte().toInt() }
         at += 4
         if (iterations !in 1..MAX_ITERATIONS) throw ExportFileException(ExportFileException.Reason.NOT_AN_EXPORT)
         val salt = file.copyOfRange(at, at + SALT)

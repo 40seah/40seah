@@ -202,7 +202,7 @@ fun spanGrid(
 
 /**
  * Separation covers an overlapping onah. With [now], the past comes from [timeline] and the future from
- * [projection], drawn as if the mikvah is on mikvah night; days already past that night stay amber.
+ * [projection], which has the next steps on time; days already past mikvah night stay amber.
  */
 fun dayShades(
     date: LocalDate,
@@ -225,9 +225,8 @@ fun dayShades(
                     PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> Tint.SEVEN_DAYS
                     PeriodKind.PERMITTED -> return@mapNotNull null
                 }
-            val open = period.end == null && period.kind == PeriodKind.BEFORE_MIKVAH && now != null
             val a = if (from == null) period.start else maxOf(period.start, from)
-            val b = if (open) maxOf(period.start, now) else period.end
+            val b = period.end
             val until =
                 if (to == null) {
                     b

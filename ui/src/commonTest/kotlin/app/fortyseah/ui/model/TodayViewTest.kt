@@ -148,7 +148,9 @@ class TodayViewTest {
         val history = sampleSeparation("2026-12-04T14:00").apply { bedikah("2026-12-05T10:00") }
         val friday = history.todayView("2026-12-11T10:00")
         val prepare = MikvahPreparation(LocalDate(2026, 12, 11), yomTov = false)
-        assertEquals(StatusLine.PrepareMikvah(prepare), friday.lines.last())
+        // It takes the first line, so tonight's time stays.
+        assertEquals(StatusLine.PrepareMikvah(prepare), friday.lines.first())
+        assertIs<StatusLine.AfterNightfall>(friday.lines.last())
         val thursday = history.todayView("2026-12-10T11:00")
         assertTrue(thursday.lines.none { it is StatusLine.PrepareMikvah })
     }
@@ -167,6 +169,25 @@ class TodayViewTest {
         // After sunset on day 1, Friday Dec 4, with no bedikah recorded.
         val v = sampleSeparation().todayView("2026-12-05T10:00")
         assertEquals(StatusLine.BedikahMissing(1), v.lines[1])
+        // On mikvah night, between sunset and nightfall, the time of nightfall stays.
+        val night = hefsekAndDay1().todayView("2026-12-10T17:00")
+        assertEquals(StatusLine.BedikahMissing(7), night.lines.first())
+        assertIs<StatusLine.AfterNightfall>(night.lines.last())
+        assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 7), night.ring)
+    }
+
+    @Test
+    fun theSevenDaysBeginAtSunsetAfterTheHefsek() {
+        val v = sampleSeparation().todayView("2026-12-03T16:00")
+        assertEquals(StatusLine.SevenDaysBegin, v.lines.first())
+        assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 0), v.ring)
+        assertEquals(StatusLine.DayOfSeven(1), sampleSeparation().todayView("2026-12-03T19:00").lines.first())
+    }
+
+    @Test
+    fun afterSunsetTheHefsekIsTomorrow() {
+        val v = sampleSighting().todayView("2026-12-03T19:00")
+        assertEquals(listOf(StatusLine.Separated(6), StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))), v.lines)
     }
 
     @Test

@@ -15,9 +15,9 @@ import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.dayNumberOn
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -67,13 +67,13 @@ object Engine {
         val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null
 
         val niddahDay =
-            if (inCycle && period.kind == PeriodKind.NIDDAH) cycle.startSlot.dayDate.daysUntil(dayDate) + 1 else null
+            if (inCycle && period.kind == PeriodKind.NIDDAH) cycle.startSlot.dayDate.dayNumberOn(dayDate) else null
         val sevenDaysDay =
             if (inCycle && period.kind == PeriodKind.SEVEN_DAYS) {
-                cycle.sevenDays
-                    .indexOf(dayDate)
-                    .takeIf { it >= 0 }
-                    ?.plus(1)
+                val days = cycle.sevenDays
+                days.first().dayNumberOn(dayDate).coerceIn(0, days.size).takeIf {
+                    now < clock.boundaries(days.last(), place).nightfall
+                }
             } else {
                 null
             }
@@ -87,8 +87,14 @@ object Engine {
                     NextEntry.Hefsek(
                         earliestDate = cycle.earliestHefsekDate,
                         earliestDeadline = cycle.earliestHefsekDeadline,
+                        // Until sunset: after it, the day of the next hefsek has begun.
                         deadlineToday =
-                            if (today >= cycle.earliestHefsekDate) clock.hefsekDeadline(today, place) else null,
+                            if (dayDate == today && today >= cycle.earliestHefsekDate) {
+                                clock.hefsekDeadline(today, place)
+                            } else {
+                                null
+                            },
+                        nextDate = maxOf(cycle.earliestHefsekDate, dayDate),
                     )
                 }
 
