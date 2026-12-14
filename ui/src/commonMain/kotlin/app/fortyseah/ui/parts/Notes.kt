@@ -1,20 +1,17 @@
 package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 
@@ -54,19 +51,18 @@ fun FloatingNote(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val p = LocalPalette.current
-    Surface(
-        color = color(p.surface),
-        contentColor = color(p.text),
-        shape = RoundedCornerShape(Corner.Card),
-        shadowElevation = Sizes.Raised,
-        modifier = modifier.padding(Space.End).semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = Space.Section, vertical = Space.Large),
-        )
-    }
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = color(LocalPalette.current.text),
+        textAlign = TextAlign.Center,
+        modifier =
+            modifier
+                .padding(Space.End)
+                .raised()
+                // Taken here, so a tap on the note never reaches the button under it.
+                .pointerInput(Unit) {}
+                .padding(horizontal = Space.Section, vertical = Space.Large)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }

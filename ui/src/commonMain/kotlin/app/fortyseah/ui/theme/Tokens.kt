@@ -124,6 +124,9 @@ object Sizes {
     /** A calendar key's swatch. */
     val Swatch = DpSize(18.dp, 12.dp)
 
-    /** How high a card floating over the page casts its shadow. */
-    val Raised = 4.dp
+    /** How soft the app's shadow is. */
+    val ShadowBlur = 24.dp
+
+    /** How far below a raised surface the shadow falls. */
+    val ShadowDrop = 8.dp
 }

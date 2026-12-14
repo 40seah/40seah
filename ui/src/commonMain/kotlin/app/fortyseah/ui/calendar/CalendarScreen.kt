@@ -42,6 +42,7 @@ import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.PullDown
 import app.fortyseah.ui.parts.PullDownHandle
 import app.fortyseah.ui.parts.press
+import app.fortyseah.ui.parts.raised
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_dates_shown
@@ -172,9 +173,7 @@ private fun MonthSheet(
                     )
                 }
             }.padding(bottom = Sizes.SheetEdge * 2)
-            .clip(shape)
-            .background(color(p.surface))
-            .border(Sizes.Line, color(p.border), shape),
+            .raised(shape),
     ) {
         PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
         Row(

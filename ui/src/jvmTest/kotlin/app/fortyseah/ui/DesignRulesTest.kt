@@ -33,7 +33,7 @@ class DesignRulesTest {
             ).joinToString("|"),
         )
 
-    /** What only the pieces in parts/ and theme/ import: taps, Material's controls, dialogs, sheets and bars. */
+    /** What only the pieces in parts/ and theme/ import: taps, Material's controls, dialogs, sheets, bars, shadows. */
     private val ownPiece =
         Regex(
             listOf(
@@ -41,6 +41,7 @@ class DesignRulesTest {
                 """^import androidx\.compose\.foundation\.(clickable|combinedClickable|selection\.\w+)$""",
                 """^import androidx\.compose\.foundation\.gestures\.detectTapGestures$""",
                 """^import androidx\.compose\.ui\.input\.pointer\.pointerInput$""",
+                """^import androidx\.compose\.ui\.draw\.(shadow|dropShadow|innerShadow)$""",
             ).joinToString("|"),
         )
 

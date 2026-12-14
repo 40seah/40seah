@@ -2,6 +2,7 @@ package app.fortyseah.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -27,7 +28,7 @@ fun color(rgb: Int): Color = Color(0xFF000000.toInt() or rgb)
 
 /**
  * The app's theme: one typeface (the phone's own sans-serif, which covers Latin and Hebrew script alike), the
- * spec's colors in light and dark, and Material components colored to match.
+ * spec's colors in light and dark, Material components colored to match, and Material's springy motion (ADR 0037).
  */
 @Composable
 fun FortySeahTheme(
@@ -54,7 +55,12 @@ fun FortySeahTheme(
             onSecondaryContainer = color(p.text),
         )
     CompositionLocalProvider(LocalPalette provides p) {
-        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+        MaterialTheme(
+            colorScheme = scheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = typography,
+            content = content,
+        )
     }
 }
 

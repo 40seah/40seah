@@ -50,7 +50,12 @@ data class Palette(
     val snackbar: Int,
     val onSnackbar: Int,
     val snackbarAction: Int,
+    /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
+    val tintedShadows: Boolean,
 ) {
+    /** The color of the shadow under [fill]. */
+    fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
+
     /** The fill for an entry type: the main types' own colors, a quiet gray for the rest (bedikah, birth…). */
     fun fill(type: EntryType): Int =
         when (type) {
@@ -121,6 +126,7 @@ data class Palette(
                 snackbar = 0x1F1D24,
                 onSnackbar = 0xFFFFFF,
                 snackbarAction = 0x9FD6D6,
+                tintedShadows = true,
             )
 
         val DARK =
@@ -159,6 +165,7 @@ data class Palette(
                 snackbar = 0xECE9F0,
                 onSnackbar = 0x1F1D24,
                 snackbarAction = 0x1F6F6F,
+                tintedShadows = false,
             )
     }
 }
@@ -177,3 +184,4 @@ data class ToneColors(
 )
 
 private const val WHITE = 0xFFFFFF
+private const val BLACK = 0x000000

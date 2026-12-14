@@ -1,7 +1,6 @@
 package app.fortyseah.ui.extras
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -92,7 +91,7 @@ fun MikvahPool(seah: Int) {
     val full = seah >= SEAH
     val level by animateFloatAsState(
         seah.coerceAtMost(SEAH) / SEAH.toFloat(),
-        motion(tween(250, easing = FastOutSlowInEasing)),
+        motion(MaterialTheme.motionScheme.fastSpatialSpec()),
     )
     val ripple = remember { Animatable(0f) }
     LaunchedEffect(full) {

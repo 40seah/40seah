@@ -1,7 +1,6 @@
 package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,18 +81,14 @@ fun SectionTitle(text: String) {
 /** The rounded card of a [Section], without a heading: its children in a column with a hairline between each two. */
 @Composable
 fun RowsCard(content: @Composable () -> Unit) {
-    val p = LocalPalette.current
-    val shape = RoundedCornerShape(Corner.Card)
-    val line = color(p.surfaceMuted)
+    val line = color(LocalPalette.current.surfaceMuted)
     // Where the hairlines go, found while placing the rows and read only when drawing.
     var lines by remember { mutableStateOf(emptyList<Float>()) }
     Layout(
         content,
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(color(p.surface))
-            .border(Sizes.Line, line, shape)
+            .raised()
             .drawBehind {
                 val inset = Space.Large.toPx()
                 lines.forEach { y ->

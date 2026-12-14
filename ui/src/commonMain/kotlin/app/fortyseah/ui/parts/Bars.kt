@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -42,7 +41,7 @@ fun TabBar(
     onSelect: (Tab) -> Unit,
 ) {
     val p = LocalPalette.current
-    NavigationBar(containerColor = color(p.surface)) {
+    NavigationBar(Modifier.softShadow(upward = true), containerColor = color(p.surface)) {
         Tab.entries.forEach { tab ->
             NavigationBarItem(
                 selected = tab == selected,
@@ -55,7 +54,7 @@ fun TabBar(
                         selectedTextColor = color(p.text),
                         unselectedIconColor = color(p.textMuted),
                         unselectedTextColor = color(p.textMuted),
-                        indicatorColor = Color.Transparent,
+                        indicatorColor = color(p.surfaceMuted),
                     ),
             )
         }
