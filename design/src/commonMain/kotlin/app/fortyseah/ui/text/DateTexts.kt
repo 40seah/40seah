@@ -35,11 +35,16 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-/** Languages written right to left, by both their current and their old ISO codes (Android reports the old). */
-private val RTL_LANGUAGES = setOf("he", "iw", "yi", "ji")
+/** The app's language, "en", "he" or "yi", for a language code, current or old (Android reports iw and ji). */
+fun appLanguageOf(code: String): String =
+    when (code) {
+        "iw", "he" -> "he"
+        "ji", "yi" -> "yi"
+        else -> "en"
+    }
 
-/** Whether the language in use is written right to left. */
-fun isRtl(locale: Locale): Boolean = locale.language in RTL_LANGUAGES
+/** Whether the language in use is written right to left: Hebrew and Yiddish. */
+fun isRtl(locale: Locale): Boolean = appLanguageOf(locale.language) != "en"
 
 /** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */
 val LocalUses24HourClock = staticCompositionLocalOf { false }

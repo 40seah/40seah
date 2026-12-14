@@ -57,6 +57,21 @@ object ExportFile {
 
     const val MIN_PASSPHRASE: Int = 8
 
+    /** An export is far smaller than this; a bigger file is not one, so it is not read. */
+    const val MAX_BYTES: Long = 50L * 1024 * 1024
+
+    /**
+     * The passphrase each phone's [ExportCipher.deriveKey] starts from. Empty is refused, as Android's PBKDF2 does;
+     * half of a surrogate pair, where providers differ, becomes the "?" the app has always derived the key from.
+     */
+    internal fun passphraseText(passphrase: String): String {
+        require(passphrase.isNotEmpty()) { "Empty passphrase" }
+        return passphrase.replace(LONE_SURROGATE, "?")
+    }
+
+    // A surrogate in a pair is part of one code point, so only a lone one is of the category Cs.
+    private val LONE_SURROGATE = Regex("\\p{Cs}")
+
     private val MAGIC = "40seahX\n".encodeToByteArray()
     private const val KDF_PBKDF2_SHA256: Byte = 1
     private const val SALT = 16

@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        platform.onStart()
         model.returnToApp()
     }
 
@@ -58,8 +57,6 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStop() {
         model.leaveApp()
-        // Entries or settings may have changed: the reminders follow.
-        app.rebuildReminders()
         super.onStop()
     }
 

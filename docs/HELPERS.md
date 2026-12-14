@@ -263,6 +263,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `hebrewDateText`: "1 Tevet", or "א׳ טבת".
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
+- `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
 - `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -282,10 +283,14 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 
 These are for a notification's wording, outside any screen.
 
-- `NotificationText`: a notification's locked and unlocked faces.
+- `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
+  into a title and a body for phones that show them apart.
 - `reminderText`: a reminder's words.
 - `reminderChannelName`: the channel's name.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
+- `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
+  scheduler, with what a bedikah's Done checks off.
+- `checkOffReminder`: Done on a bedikah reminder, from what `ScheduledReminder.done` gave the notification.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
@@ -315,7 +320,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   night's).
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
-- `NoPlatform`: where the phone supplies nothing (desktop, iOS for now, tests).
+- `NoPlatform`: where the phone supplies nothing (desktop, tests).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
@@ -437,6 +442,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
 
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/LocationFixes.kt`
+
+- `LocationFixes`, `publish`: turns the phone's location fixes into the current place, the latest fix winning. Each
+  phone's platform passes its fixes here.
+
 ## Zmanim, engine and storage
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
@@ -513,6 +523,10 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 
 - `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
 
+### `data/src/iosMain/kotlin/app/fortyseah/data/NSDataBytes.kt`
+
+- `toNSData`, `toByteArray`: copies between Kotlin's `ByteArray` and Apple's `NSData`.
+
 ### `androidApp/src/main/kotlin/app/fortyseah/android/Streams.kt`
 
 - `readAtMost`: reads a stream with a size limit.
@@ -561,6 +575,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `SamplePlaces`, `cities`, `zips`, `countries`, `admin1`, `bytes`, `index`: a small city list in the real file
   format, for the place tests.
 - `runNow`: runs a suspend function that never really suspends.
+
+### `data/src/commonTest/kotlin/app/fortyseah/data/KeyDerivationTest.kt`
+
+- `KeyDerivationTest`: the PBKDF2 keys every phone's export cipher must derive, so an export opens on any phone. Each
+  platform's test passes its key derivation to it.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Thorough.kt`
 

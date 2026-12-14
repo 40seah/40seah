@@ -1,0 +1,3 @@
+/* The phone's prompts for Face ID and location. Like the app's own text, they never say what the app is for. */
+"NSFaceIDUsageDescription" = "Face ID פותח את האפליקציה כשנעילת האפליקציה פועלת.";
+"NSLocationWhenInUseUsageDescription" = "לחישוב הזמנים צריך מיקום. רק מיקום משוער, ורק כשהאפליקציה פתוחה.";
