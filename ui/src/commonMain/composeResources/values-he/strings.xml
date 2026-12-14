@@ -313,11 +313,9 @@
 
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
-    <string name="rule_time_havdalah">מוצאי שבת ויום טוב</string>
     <string name="rule_time_candle_lighting_minutes">הדלקת נרות, דקות לפני השקיעה</string>
     <string name="rule_time_yom_tov_days">ימי יום טוב</string>
     <string name="rule_separation_bedikos_per_day">בדיקות ביום בשבעת הימים</string>
-    <string name="rule_separation_shailah_niddah_sets_vestos">שאלה שנפסקה נדה קובעת וסתות</string>
     <string name="option_by_place">לפי המקום: יום אחד בארץ ישראל, שניים בחו״ל</string>
     <string name="option_one_day_israel">יום אחד, כבארץ ישראל</string>
     <string name="option_two_days_diaspora">יומיים</string>
@@ -478,7 +476,6 @@
 
     <!-- Onah rules from the rabbinic review research, veses kavua, and sightings that do not count -->
     <string name="rule_vestos_kavua_activation">וסת קבוע נקבע</string>
-    <string name="rule_vestos_suggest_kavua">להציע דפוסים שנראים כמו וסת קבוע</string>
     <string name="option_next_night">לדחות ללילה הבא</string>
     <string name="option_automatic_simple">מעצמו להפלגה או לתאריך קבועים; אחרים כשאני מאשרת</string>
     <string name="option_confirm_all">רק כשאני מאשרת</string>

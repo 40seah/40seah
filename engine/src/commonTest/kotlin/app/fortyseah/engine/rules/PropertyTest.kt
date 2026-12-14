@@ -102,7 +102,6 @@ class PropertyTest {
             custom.vestos.copy(
                 yomHachodeshMissingDay = MissingMonthDay.SKIP,
                 kavuaActivation = KavuaActivation.CONFIRM_ALL,
-                suggestKavua = false,
             )
         assertEquals(base, h.timeline(from, to, custom.copy(vestos = vestos)).periods)
     }

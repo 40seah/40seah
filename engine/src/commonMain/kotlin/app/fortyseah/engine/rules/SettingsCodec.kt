@@ -165,7 +165,6 @@ object SettingsCodec {
     val rules: List<Rule> =
         listOf(
             time.twilight("nightfall", { it.nightfall }, { r, v -> r.copy(nightfall = v) }),
-            time.twilight("havdalah", { it.havdalah }, { r, v -> r.copy(havdalah = v) }),
             time.number("candle-lighting-minutes", TimeRules.CANDLE_LIGHTING_MINUTES, {
                 it.candleLightingMinutes
             }, { r, v -> r.copy(candleLightingMinutes = v) }),
@@ -176,16 +175,12 @@ object SettingsCodec {
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
-            sep.toggle("shailah-niddah-sets-vestos", {
-                it.shailahNiddahSetsVestos
-            }, { r, v -> r.copy(shailahNiddahSetsVestos = v) }),
             hachodesh.choice<MissingMonthDay>("yom-hachodesh-missing-day", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
             ves.choice<KavuaActivation>("kavua-activation", {
                 it.kavuaActivation
             }, { r, v -> r.copy(kavuaActivation = v) }),
-            ves.toggle("suggest-kavua", { it.suggestKavua }, { r, v -> r.copy(suggestKavua = v) }),
         )
 
     /** The rule stored under [key]. */

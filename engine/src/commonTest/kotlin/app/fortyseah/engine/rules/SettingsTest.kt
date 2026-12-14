@@ -45,15 +45,12 @@ class SettingsTest {
             mapOf(
                 "preset" to "chassidish",
                 "time.nightfall" to "minutes:72",
-                "time.havdalah" to "minutes:72",
                 "time.candle-lighting-minutes" to "18",
                 "time.yom-tov-days" to "by-place",
                 "separation.bedikos-per-day" to "2",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
-                "separation.shailah-niddah-sets-vestos" to "false",
                 "vestos.yom-hachodesh-missing-day" to "both-and-next-30th",
                 "vestos.kavua-activation" to "automatic-simple",
-                "vestos.suggest-kavua" to "true",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
     }
@@ -102,7 +99,7 @@ class SettingsTest {
             SettingsCodec.decode(
                 mapOf(
                     "preset" to "custom",
-                    "vestos.suggest-kavua" to "maybe",
+                    "vestos.kavua-activation" to "maybe",
                 ),
             )
         }

@@ -171,7 +171,7 @@ class HalachicClockTest {
             pesach.days.map { it.date },
         )
         assertEquals(clock.boundaries(LocalDate(2026, 4, 1), brooklyn).candleLighting, pesach.start)
-        assertEquals(clock.boundaries(LocalDate(2026, 4, 4), brooklyn).havdalah, pesach.end)
+        assertEquals(clock.boundaries(LocalDate(2026, 4, 4), brooklyn).nightfall, pesach.end)
     }
 
     @Test
@@ -214,7 +214,6 @@ class HalachicClockTest {
         val rules =
             TimeRules(
                 nightfall = TwilightRule.MinutesAfterSunset(50),
-                havdalah = TwilightRule.DegreesBelowHorizon(8.5),
                 candleLightingMinutes = 40,
             )
         val custom = HalachicClock(rules)

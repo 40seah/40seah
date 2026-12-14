@@ -32,7 +32,7 @@ class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"
 
     private val rules =
-        TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5), havdalah = TwilightRule.MinutesAfterSunset(72))
+        TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
     private val seaLevel = KosherZmanim(rules)
 
     @Test
@@ -124,7 +124,6 @@ class KosherJavaOracleTest {
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
-                Triple("72 minutes", ours.havdalah, theirs.tzais72),
             )
         for ((name, our, their) in pairs) {
             val expected: Instant? = their?.toKotlinInstant()

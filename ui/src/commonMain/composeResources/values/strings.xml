@@ -323,11 +323,9 @@
 
     <!-- Rules -->
     <string name="rule_time_nightfall">Nightfall</string>
-    <string name="rule_time_havdalah">End of Shabbos and Yom Tov</string>
     <string name="rule_time_candle_lighting_minutes">Candle lighting, minutes before sunset</string>
     <string name="rule_time_yom_tov_days">Days of Yom Tov</string>
     <string name="rule_separation_bedikos_per_day">Bedikos a day in the seven days</string>
-    <string name="rule_separation_shailah_niddah_sets_vestos">A shailah answered niddah sets vestos</string>
     <string name="option_by_place">By the place: one day in Israel, two elsewhere</string>
     <string name="option_one_day_israel">One day, as in Israel</string>
     <string name="option_two_days_diaspora">Two days</string>
@@ -488,7 +486,6 @@
 
     <!-- Onah rules from the rabbinic review research, veses kavua, and sightings that do not count -->
     <string name="rule_vestos_kavua_activation">A vest kavua is set</string>
-    <string name="rule_vestos_suggest_kavua">Suggest patterns that look like a vest kavua</string>
     <string name="option_next_night">Move to the next night</string>
     <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
     <string name="option_confirm_all">Only when I accept it</string>

@@ -37,7 +37,7 @@ data class HalachicMoment(
     val isApproximate: Boolean,
 )
 
-/** A stretch of Shabbos and Yom Tov days in a row, from candle lighting to havdalah. */
+/** A stretch of Shabbos and Yom Tov days in a row, from candle lighting to nightfall after the last. */
 data class RestWindow(
     val start: Instant,
     val end: Instant,
@@ -113,7 +113,6 @@ class HalachicClock(
             }
         }
         val nightfall = afterSunset(z.nightfall, rules.nightfall)
-        val havdalah = maxOf(afterSunset(z.havdalah, rules.havdalah), nightfall)
         val candleLighting =
             z.candleLighting ?: run {
                 approximate = true
@@ -125,7 +124,6 @@ class HalachicClock(
             sunset,
             nightfall,
             candleLighting,
-            havdalah,
             approximate,
         )
     }
@@ -257,7 +255,7 @@ class HalachicClock(
         val lastDay = boundaries(days.last().date, place)
         return RestWindow(
             start = eve.candleLighting,
-            end = lastDay.havdalah,
+            end = lastDay.nightfall,
             days = days.toList(),
             isApproximate = eve.isApproximate || lastDay.isApproximate,
         )
@@ -285,7 +283,6 @@ data class DayBoundaries(
     val sunset: Instant,
     val nightfall: Instant,
     val candleLighting: Instant,
-    val havdalah: Instant,
     /** True when any time above is a fallback. */
     val isApproximate: Boolean,
 ) {

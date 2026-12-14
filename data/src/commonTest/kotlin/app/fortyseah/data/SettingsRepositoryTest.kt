@@ -1,6 +1,7 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.PresetId
@@ -31,7 +32,12 @@ class SettingsRepositoryTest {
 
     @Test
     fun customRoundTripsOneRowPerRule() {
-        val custom = Presets.custom().let { it.copy(vestos = it.vestos.copy(suggestKavua = false)) }
+        val custom =
+            Presets.custom().let {
+                it.copy(
+                    vestos = it.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL),
+                )
+            }
         settings.saveHalachic(custom)
         assertEquals(custom, settings.halachic())
         assertEquals(PresetId.CUSTOM.key, settings[SettingsCodec.PRESET]?.let { (it as JsonPrimitive).content })
@@ -43,7 +49,7 @@ class SettingsRepositoryTest {
         val custom = Presets.custom()
         settings.saveHalachic(custom)
         val before = store.changeLog.size()
-        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(suggestKavua = false)))
+        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL)))
         assertEquals(before + 1, store.changeLog.size())
     }
 

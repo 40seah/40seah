@@ -14,15 +14,20 @@ setting back with it.
 
 ## Decision
 
-- **Ten rules stay settings:** nightfall, havdalah, candle-lighting minutes, Yom Tov days, bedikos a day, the mikvah
-  night after a rest day, whether a niddah answer to a shailah sets vestos, yom hachodesh after a missing 30th, how
-  a vest kavua is activated, and whether patterns are suggested.
+- **Seven rules stay settings:** nightfall, candle-lighting minutes, Yom Tov days, bedikos a day, the mikvah night
+  after a rest day, yom hachodesh after a missing 30th, and how a vest kavua is activated.
+- **Nightfall and havdalah are one setting.** Nightfall ends bein hashmashos, sets mikvah night and ends Shabbos and
+  Yom Tov (72 minutes by default, as the project already decided for both). The Zmanim tab names the nightfall row
+  Havdalah on the day a Shabbos or Yom Tov ends.
+- **Patterns are always suggested.** The switch to stop suggesting vest kavua patterns is gone: turning it off could
+  hide a kavua she must keep, and ignoring a pattern already silences it for good.
 - **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`):
   - Onahs run sunrise to sunset and sunset to sunrise, at sea level (pp. 25 and 63). The night begins at sunset.
   - Five days before the hefsek (p. 30), and after a niddah answer to a shailah; the hefsek the same day after a
     restart in the seven days. The hefsek is due by sunset, or candle lighting before Shabbos or Yom Tov (p. 30).
   - A mikvah night on Yom Kippur or Tisha B'Av moves to the next night (p. 46).
-  - A pending shailah keeps her separated until it is answered (p. 24); a missing bedikah on day 1 or 7 is always
+  - A pending shailah keeps her separated until it is answered (p. 24). A shailah answered niddah sets no vestos: a
+    shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7; the owner's ruling of 14 December); a missing bedikah on day 1 or 7 is always
     warned of; the missing-entries reminder comes after 14 days.
   - Onah beinonis on days 30 and 31, each in the sighting's onah, however long the cycles (pp. 65, 66 and 79).
     Haflagah in days, onset to onset, kept until a longer interval passes (pp. 66 to 67). Yom hachodesh in the

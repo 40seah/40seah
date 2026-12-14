@@ -112,14 +112,6 @@ class ShailahTest {
     }
 
     @Test
-    fun whetherANiddahAnswerSetsVestosIsASetting() {
-        val h = sevenDaysWithShailah(ShailahOutcome.NIDDAH)
-        val custom = customSeparation { it.copy(shailahNiddahSetsVestos = true) }
-        val t = h.timeline("2027-01-01", "2027-03-01", custom)
-        assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "shailah-3" })
-    }
-
-    @Test
     fun aShailahWhilePermittedRuledNiddahStartsAPeriod() {
         val h = History()
         h.shailah("2027-01-03T10:00", ShailahOutcome.NIDDAH)

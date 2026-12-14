@@ -36,7 +36,6 @@ class KosherZmanim(
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
             candleLighting = sunset?.minus(rules.candleLightingMinutes.minutes),
-            havdalah = twilight(calendar, sunset, rules.havdalah),
         )
     }
 

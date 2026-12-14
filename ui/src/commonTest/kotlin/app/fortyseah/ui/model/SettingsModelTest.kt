@@ -91,7 +91,7 @@ class ZmanimListTest {
             rows(LocalDate(2026, 12, 11)),
         )
         assertEquals(
-            listOf(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL, Zman.HAVDALAH),
+            listOf(Zman.SUNRISE, Zman.SUNSET, Zman.HAVDALAH),
             rows(LocalDate(2026, 12, 12)),
         )
         assertEquals(Zman.entries.toList() - Zman.CANDLE_LIGHTING - Zman.HAVDALAH, rows(LocalDate(2026, 12, 9), true))

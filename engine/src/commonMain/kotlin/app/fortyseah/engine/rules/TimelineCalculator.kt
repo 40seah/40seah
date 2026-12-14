@@ -210,7 +210,8 @@ internal class TimelineCalculator(
             }
 
             ShailahOutcome.NIDDAH -> {
-                sighting(item, setsVestos = sep.shailahNiddahSetsVestos)
+                // Niddah, but no vest: a shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7).
+                sighting(item, setsVestos = false)
             }
         }
     }
@@ -708,7 +709,7 @@ internal class TimelineCalculator(
                     flagOffPattern(k, kavuaSources)
                 }
 
-                decision == null && ves.suggestKavua && !k.uprootedBy(known) -> {
+                decision == null && !k.uprootedBy(known) -> {
                     suggestions += pattern
                 }
             }

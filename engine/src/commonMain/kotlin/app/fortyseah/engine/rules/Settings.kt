@@ -91,8 +91,6 @@ data class SeparationRules(
      * rav allows it.
      */
     val bedikosPerDay: Int = 2,
-    /** A shailah answered "niddah" starts vestos of its own, like a sighting. */
-    val shailahNiddahSetsVestos: Boolean = false,
     val mikvahNightAfterRestDay: MikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
 ) {
     init {
@@ -154,7 +152,6 @@ enum class MissingMonthDay {
 data class VestosRules(
     /** Set apart because the poskim differ and the booklet is silent; the default is the cautious reading. */
     val yomHachodeshMissingDay: MissingMonthDay = MissingMonthDay.BOTH_AND_NEXT_30TH,
+    /** How a vest kavua is set; patterns it does not set by itself are always offered to accept or ignore. */
     val kavuaActivation: KavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE,
-    /** Offer patterns that look like a veses kavua for the user to accept or ignore. */
-    val suggestKavua: Boolean = true,
 )

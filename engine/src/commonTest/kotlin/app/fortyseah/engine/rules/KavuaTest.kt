@@ -171,17 +171,6 @@ class KavuaTest {
         assertTrue(t.onahs.isEmpty())
     }
 
-    @Test
-    fun noSuggestionsWhenNotWanted() {
-        val quiet =
-            every28Days().timeline(
-                "2027-04-01",
-                "2027-04-30",
-                customVestos { it.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL, suggestKavua = false) },
-            )
-        assertTrue(quiet.kavuaSuggestions.isEmpty())
-    }
-
     /** A kavua of 20 days: four sightings by day, each 20 days after the last, the last on 1 March 2027. */
     private fun every20Days() =
         History().apply {
