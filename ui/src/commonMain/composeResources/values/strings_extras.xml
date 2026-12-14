@@ -5,7 +5,7 @@
     <string name="about_version">Version</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="about_issues">Report a problem or suggest an idea</string>
-    <string name="about_license">Free and open source under the GPL-3.0 license.</string>
+    <string name="about_license">Free and open source under the GPL-3.0 license. Place names from GeoNames (geonames.org), under CC BY 4.0.</string>
     <string name="pool_count">%1$s of 40 seah</string>
     <string name="pool_full">40 seah, the water a mikvah holds: roughly 330 to 575 liters of rain, by the common shiurim.</string>
     <string name="celebration">Kiyum mitzvas onah! 🎉</string>

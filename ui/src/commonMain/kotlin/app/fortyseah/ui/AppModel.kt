@@ -16,6 +16,7 @@ import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.SyncFormatMismatchException
 import app.fortyseah.data.exportCipher
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.place.ChosenLocationService
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
@@ -80,6 +81,7 @@ import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimRows
+import app.fortyseah.ui.place.BundledPlaces
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
@@ -148,20 +150,11 @@ interface Platform {
     /** Whether [requestLocation] can do anything on this phone. */
     val canRequestLocation: Boolean get() = false
 
-    /**
-     * Place names and search through [lookup]: the offline city list, or the phone's own lookup when chosen.
-     * Null when neither is available yet.
-     */
-    suspend fun locationService(lookup: PlaceLookup): LocationService? = null
+    /** The phone's own place lookup, which needs [offline] for time zones; null where there is none. */
+    fun phoneLookup(offline: LocationService): LocationService? = null
 
     /** The phone's own place lookup, "Google" or "Apple", or null where there is none. A name, not translated. */
     val phoneLookupName: String? get() = null
-
-    /** Whether the offline city list is on the phone. */
-    suspend fun hasPlaceList(): Boolean = false
-
-    /** Downloads the offline city list and checks it against the hash built into the app. */
-    suspend fun downloadPlaceList(): PlaceListResult = PlaceListResult.FAILED
 
     /** Whether the app's language can be chosen apart from the phone's. */
     val canChooseLanguage: Boolean get() = false
@@ -243,16 +236,6 @@ enum class Flag(
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
 
 enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
-
-/** How a download of the offline city list ended. */
-enum class PlaceListResult {
-    DONE,
-    NO_CONNECTION,
-
-    /** The file did not pass its check and was deleted. */
-    REJECTED,
-    FAILED,
-}
 
 /**
  * The setting cards, each opened over Settings (or as a first-run step), with its [title] and the [icon] on its
@@ -777,19 +760,17 @@ class AppModel(
         )
     }
 
-    /** Something outside the store changed (the city list, a platform setting): screens read it again. */
-    fun placesChanged() {
+    /** A platform setting outside the store changed: screens read it again. */
+    fun platformChanged() {
         revision++
     }
 
-    /** Places matching [query] through the chosen lookup; empty when there is nothing to search with. */
+    /** Searches through the chosen lookup, with the city list in the app behind it. */
     suspend fun search(query: String): List<PlaceMatch> {
         if (query.isBlank()) return emptyList()
-        return platform.locationService(placeLookup())?.search(query.trim()).orEmpty()
+        val offline = BundledPlaces.service()
+        return ChosenLocationService(placeLookup(), offline, platform.phoneLookup(offline)).search(query.trim())
     }
-
-    /** Whether a search can run: the city list is on the phone, or the phone's lookup is chosen. */
-    suspend fun canSearch(): Boolean = platform.locationService(placeLookup()) != null
 
     /**
      * Saves past periods as sightings, each closed by an estimated hefsek and mikvah when they fit before the next;

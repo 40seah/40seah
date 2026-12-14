@@ -1,6 +1,6 @@
 # 0013. Place lookup: one interface, a pinned offline city list, and time zones from it
 
-- Status: Accepted (parts changed by ADR 0025; lookups carry no elevation since [0031](0031-booklet-rules-fixed-in-code.md))
+- Status: Accepted (parts changed by ADR 0025; lookups carry no elevation since [0031](0031-booklet-rules-fixed-in-code.md)); the list ships in the app, with no download or pin, since [0033](0033-city-list-ships-in-the-app.md)
 - Date: 2026-12-12
 
 ## Context

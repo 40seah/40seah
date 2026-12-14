@@ -16,11 +16,17 @@ data class Place(
         require(isValidTimeZoneId(tzId)) { "Not a known IANA time zone ID: $tzId" }
     }
 
-    val timeZone: TimeZone get() = TimeZone.of(tzId)
+    val timeZone: TimeZone get() = TimeZone.of(ON_ISRAELS_CLOCK[tzId] ?: tzId)
 
     companion object {
-        /** Time zone IDs used in Israel, for deciding between one-day and two-day Yom Tov. */
-        val ISRAEL_TIME_ZONE_IDS: Set<String> = setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")
+        /** Time zone IDs in Eretz Yisrael, for one-day Yom Tov; Asia/Hebron is the West Bank's (ADR 0033). */
+        val ISRAEL_TIME_ZONE_IDS: Set<String> = setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel", "Asia/Hebron")
+
+        /** GeoNames puts East Jerusalem and towns near it in the West Bank's zone; they keep Israel's (ADR 0033). */
+        val ON_ISRAELS_CLOCK: Map<String, String> = mapOf("Asia/Hebron" to "Asia/Jerusalem")
+
+        /** GeoNames' country codes for Eretz Yisrael: Israel and the West Bank. */
+        val ERETZ_YISRAEL_COUNTRIES: Set<String> = setOf("IL", "PS")
 
         /** Whether [id] names a region time zone the time zone database knows; fixed offsets are refused. */
         fun isValidTimeZoneId(id: String): Boolean {

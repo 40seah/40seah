@@ -2,13 +2,9 @@ package app.fortyseah.tools.placelist
 
 import app.fortyseah.engine.place.PlaceFile
 import java.io.File
-import java.security.MessageDigest
 import kotlin.system.exitProcess
 
-/**
- * Writes the city list from GeoNames files and prints the size and SHA-256 the app pins. Usage is in
- * tools/placelist/README.md.
- */
+/** Writes the city list from GeoNames files and prints its counts and size. Usage is in tools/placelist/README.md. */
 fun main(args: Array<String>) {
     val options = args.toList().chunked(2).associate { it[0].removePrefix("--") to it.getOrElse(1) { "" } }
     val required = listOf("cities", "countries", "admin1", "zips", "source", "out")
@@ -18,7 +14,13 @@ fun main(args: Array<String>) {
         exitProcess(2)
     }
 
-    fun lines(key: String) = File(options.getValue(key)).readLines().asSequence()
+    // Files may be listed with commas, such as cities1000.txt with whole-country files.
+    fun lines(key: String) =
+        options
+            .getValue(key)
+            .split(',')
+            .asSequence()
+            .flatMap { File(it).readLines() }
 
     val cities = GeoNames.cities(lines("cities"))
     val zips = GeoNames.zips(lines("zips"))
@@ -37,5 +39,4 @@ fun main(args: Array<String>) {
     println("places=${index.placeCount}")
     println("zips=${index.zipCount}")
     println("bytes=${bytes.size}")
-    println("sha256=${MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()}")
 }

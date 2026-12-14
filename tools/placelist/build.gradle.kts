@@ -1,5 +1,5 @@
-// Builds the offline city list from GeoNames files. Runs on a developer machine or in the city list workflow;
-// never shipped in the app. Usage: see tools/placelist/README.md.
+// Builds the city list that ships in the app from GeoNames files, on a developer machine or in the city list
+// workflow; the tool itself is never shipped. Usage: see tools/placelist/README.md.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     application

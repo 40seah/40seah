@@ -1,6 +1,6 @@
 # 0025. Built-ins first
 
-- Status: Accepted
+- Status: Accepted; the city list hash is gone since [0033](0033-city-list-ships-in-the-app.md)
 - Date: 2026-12-13
 
 ## Context

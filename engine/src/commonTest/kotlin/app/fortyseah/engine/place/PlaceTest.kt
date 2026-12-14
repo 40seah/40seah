@@ -14,6 +14,12 @@ class PlaceTest {
     }
 
     @Test
+    fun theWestBankZoneKeepsIsraelsClock() {
+        // Saved on entries from the old downloaded list, before Jerusalem moved to Israel's zone (ADR 0033).
+        assertEquals("Asia/Jerusalem", Place(31.79, 35.2, "Asia/Hebron").timeZone.id)
+    }
+
+    @Test
     fun refusesFixedOffsets() {
         assertFalse(Place.isValidTimeZoneId("-05:00"))
         assertFalse(Place.isValidTimeZoneId("UTC-5"))

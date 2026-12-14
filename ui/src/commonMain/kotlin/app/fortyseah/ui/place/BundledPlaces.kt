@@ -1,0 +1,23 @@
+package app.fortyseah.ui.place
+
+import app.fortyseah.engine.place.LocationService
+import app.fortyseah.engine.place.OfflineLocationService
+import app.fortyseah.engine.place.PlaceFile
+import app.fortyseah.ui.res.Res
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** The city list that ships in the app (ADR 0033), read once per process and by one caller at a time. */
+object BundledPlaces {
+    private val lock = Mutex()
+    private var loaded: LocationService? = null
+
+    suspend fun service(): LocationService =
+        lock.withLock {
+            loaded ?: withContext(Dispatchers.Default) {
+                OfflineLocationService(PlaceFile.read(Res.readBytes("files/places.bin")))
+            }.also { loaded = it }
+        }
+}

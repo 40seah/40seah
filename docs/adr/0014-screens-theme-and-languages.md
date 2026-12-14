@@ -1,6 +1,6 @@
 # 0014. Screens: one model, text in resource files, three languages, and the entry countdown
 
-- Status: Accepted (parts changed by ADR 0025)
+- Status: Accepted (parts changed by ADR 0025); the city list ships in the app since [0033](0033-city-list-ships-in-the-app.md)
 - Date: 2026-12-12
 
 ## Context

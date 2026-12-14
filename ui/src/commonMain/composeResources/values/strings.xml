@@ -249,7 +249,6 @@
     <string name="place_current">Current location</string>
     <string name="place_search_hint">City or ZIP code</string>
     <string name="place_search_none">No places found</string>
-    <string name="place_search_unavailable">To search, download the place list in Settings › Place lookup.</string>
     <string name="place_use_current">Use current location</string>
 
     <!-- Settings -->
@@ -295,16 +294,8 @@
     <string name="home_remove">Remove</string>
     <string name="settings_place_lookup">Place lookup</string>
     <string name="lookup_offline">Local</string>
-    <string name="lookup_offline_note">Will download offline cities</string>
+    <string name="lookup_offline_note">Works with no internet; nothing is sent</string>
     <string name="lookup_phone_note">Requires internet connection</string>
-    <string name="places_ready">The place list is on this phone.</string>
-    <string name="places_download">Download places for offline use</string>
-    <string name="places_downloading">Downloading…</string>
-    <string name="places_size">About 11 MB, once, from the project’s GitHub page. Nothing is sent.</string>
-    <string name="places_no_connection">No connection; connect and try again</string>
-    <string name="places_rejected">The file did not pass its check and was deleted</string>
-    <string name="places_failed">The download did not finish</string>
-    <string name="places_try_again">Try again</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>

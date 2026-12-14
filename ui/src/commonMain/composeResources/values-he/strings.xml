@@ -239,7 +239,6 @@
     <string name="place_current">מיקום נוכחי</string>
     <string name="place_search_hint">עיר או מיקוד</string>
     <string name="place_search_none">לא נמצאו מקומות</string>
-    <string name="place_search_unavailable">כדי לחפש, יש להוריד את רשימת המקומות בהגדרות › חיפוש מקומות.</string>
     <string name="place_use_current">שימוש במיקום הנוכחי</string>
 
     <!-- Settings -->
@@ -285,16 +284,8 @@
     <string name="home_remove">הסרה</string>
     <string name="settings_place_lookup">חיפוש מקומות</string>
     <string name="lookup_offline">מקומי</string>
-    <string name="lookup_offline_note">תוריד רשימת ערים לשימוש בלי אינטרנט</string>
+    <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
     <string name="lookup_phone_note">דורש חיבור לאינטרנט</string>
-    <string name="places_ready">רשימת המקומות נמצאת בטלפון.</string>
-    <string name="places_download">הורדת מקומות לשימוש בלי אינטרנט</string>
-    <string name="places_downloading">מוריד…</string>
-    <string name="places_size">כ־11 MB, פעם אחת, מדף GitHub של הפרויקט. שום דבר לא נשלח.</string>
-    <string name="places_no_connection">אין חיבור; יש להתחבר ולנסות שוב</string>
-    <string name="places_rejected">הקובץ לא עבר את הבדיקה ונמחק</string>
-    <string name="places_failed">ההורדה לא הסתיימה</string>
-    <string name="places_try_again">ניסיון נוסף</string>
     <string name="settings_past_periods">וסתות קודמים</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>

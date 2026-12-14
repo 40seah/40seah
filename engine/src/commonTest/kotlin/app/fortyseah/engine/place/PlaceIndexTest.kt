@@ -27,8 +27,8 @@ class PlaceIndexTest {
     fun findsByAccentedAsciiAndHebrewNames() {
         assertEquals(listOf("São Paulo, Brazil"), labels("sao paulo"))
         assertEquals(listOf("São Paulo, Brazil"), labels("São"))
-        assertEquals(listOf("Jerusalem, Israel"), labels("ירוש"))
-        assertEquals(listOf("Bnei Brak, Israel"), labels("בני ברק"))
+        assertEquals(listOf("Jerusalem"), labels("ירוש"))
+        assertEquals(listOf("Bnei Brak"), labels("בני ברק"))
         assertEquals(listOf("Antwerpen, Belgium"), labels("אנטוורפן"))
     }
 
@@ -48,7 +48,7 @@ class PlaceIndexTest {
         assertEquals(listOf("Springfield, IL"), labels("Springfield, IL"))
         assertEquals(listOf("Springfield, MA"), labels("springfield massachusetts"))
         assertEquals(listOf("Springfield, MO"), labels("springfield mo"))
-        assertEquals(listOf("Jerusalem, Israel"), labels("jerusalem, isr"))
+        assertEquals(listOf("Jerusalem"), labels("jerusalem, isr"))
         assertEquals(emptyList(), labels("Springfield, Canada"))
     }
 

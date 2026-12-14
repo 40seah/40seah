@@ -1,10 +1,8 @@
 name: City list
 
-# Builds the offline city list from GeoNames. A pull request that changes the format or the build code gets a
-# trial build; running the workflow by hand builds a new list as the "places" artifact. Phones download the list
-# from the public repository 40seah/places, where it is committed by hand (see tools/placelist/README.md). The
-# app accepts only the file whose size and SHA-256 are pinned in PlaceLists.kt, so a published file is never
-# replaced: a new list is a new commit there and a new pin here.
+# Builds the city list that ships in the app (ADR 0033) from GeoNames. A pull request that changes the format or
+# the build code gets a trial build; running the workflow by hand builds a new list as the "places" artifact, which
+# is committed as ui/src/commonMain/composeResources/files/places.bin (see tools/placelist/README.md).
 on:
   pull_request:
     paths:
@@ -36,26 +34,27 @@ jobs:
           curl -fsSL --retry 3 -o countryInfo.txt "$base/dump/countryInfo.txt"
           curl -fsSL --retry 3 -o admin1CodesASCII.txt "$base/dump/admin1CodesASCII.txt"
           curl -fsSL --retry 3 -o US.zip "$base/zip/US.zip"
-          unzip -o -q cities1000.zip && unzip -o -q US.zip US.txt
-          sha256sum cities1000.txt countryInfo.txt admin1CodesASCII.txt US.txt
-      - name: Build places-v1.bin
+          # Israel and the West Bank in full, for Jerusalem's neighborhoods and nearby towns.
+          curl -fsSL --retry 3 -o IL.zip "$base/dump/IL.zip"
+          curl -fsSL --retry 3 -o PS.zip "$base/dump/PS.zip"
+          unzip -o -q cities1000.zip && unzip -o -q US.zip US.txt && unzip -o -q IL.zip IL.txt && unzip -o -q PS.zip PS.txt
+          sha256sum cities1000.txt IL.txt PS.txt countryInfo.txt admin1CodesASCII.txt US.txt
+      - name: Build places.bin
         id: build
         run: |
           ./gradlew :tools:placelist:run --init-script gradle/ci.init.gradle.kts \
-            --args="--cities build/geonames/cities1000.txt \
+            --args="--cities build/geonames/cities1000.txt,build/geonames/IL.txt,build/geonames/PS.txt \
             --countries build/geonames/countryInfo.txt --admin1 build/geonames/admin1CodesASCII.txt \
             --zips build/geonames/US.txt --source 'GeoNames (geonames.org) $(date -u +%F), CC BY 4.0' \
-            --out build/places-v1.bin" | tee build/run.log
-          grep -E '^(places|zips|bytes|sha256)=' build/run.log > build/places.txt
-          sha=$(sha256sum build/places-v1.bin | cut -d' ' -f1)
-          grep -qx "sha256=$sha" build/places.txt   # the app's hash and sha256sum must agree
-          (cd build && sha256sum places-v1.bin > SHA256SUMS)
+            --out build/places.bin" | tee build/run.log
+          grep -E '^(places|zips|bytes)=' build/run.log > build/places.txt
+          (cd build && sha256sum places.bin > SHA256SUMS)
           echo "::notice title=City list::$(tr '\n' ' ' < build/places.txt)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: places
           path: |
-            build/places-v1.bin
+            build/places.bin
             build/SHA256SUMS
             build/places.txt
           retention-days: 14

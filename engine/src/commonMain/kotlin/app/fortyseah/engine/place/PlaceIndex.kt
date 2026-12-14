@@ -187,13 +187,17 @@ class PlaceIndex internal constructor(
 
     private fun label(i: Int): String = labelFor(names[i], country[i], admin1[i])
 
-    /** "Brooklyn, NY" in the US and Canada, where people write the state code; "Paris, France" elsewhere. */
+    /**
+     * "Brooklyn, NY" in the US and Canada, where people write the state code; the town alone in Israel and the West
+     * Bank, where GeoNames' country for Jerusalem's neighborhoods is often wrong (ADR 0033); "Paris, France" elsewhere.
+     */
     private fun labelFor(
         name: String,
         countryIndex: Int,
         admin1Index: Int,
     ): String {
         val code = countryCodes[countryIndex]
+        if (code in Place.ERETZ_YISRAEL_COUNTRIES) return name
         if ((code == "US" || code == "CA") && admin1Index != PlaceFile.NONE &&
             admin1Codes[admin1Index].all { it.isLetter() }
         ) {
