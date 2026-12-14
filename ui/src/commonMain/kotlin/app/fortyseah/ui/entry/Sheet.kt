@@ -41,8 +41,10 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
-// [footer] is pinned clear of the system bars and cutout. [onTap] gets taps no control takes (to pause a
-// countdown).
+/**
+ * [footer] is pinned clear of the system bars and cutout. [onTap] gets taps no control takes (to pause a
+ * countdown).
+ */
 @Composable
 internal fun SheetPage(
     title: String,

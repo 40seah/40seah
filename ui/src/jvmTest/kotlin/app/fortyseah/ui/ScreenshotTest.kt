@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-// The checks read ring pixels rather than compare whole images, which differ with each machine's fonts.
+/** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
 class ScreenshotTest : ScreenshotTests() {
     private val night = Instant.parse("2026-12-17T22:11:00Z")

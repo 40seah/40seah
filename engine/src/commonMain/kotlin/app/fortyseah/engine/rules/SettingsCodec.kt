@@ -27,8 +27,10 @@ enum class RuleGroup {
     KAVUA,
 }
 
-// The only list of rules: the stored form, the cards and the `rule_<key>` and `option_<value>` text names all come
-// from it.
+/**
+ * The only list of rules: the stored form, the cards and the `rule_<key>` and `option_<value>` text names all come
+ * from it.
+ */
 class Rule internal constructor(
     val key: String,
     val group: RuleGroup,

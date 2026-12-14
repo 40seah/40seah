@@ -1,8 +1,10 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
@@ -226,13 +228,19 @@ object NoPlatform : Platform
 /** An on/off setting kept on this phone, off until it is turned on. */
 enum class Flag(
     val key: String,
+    /** Stored the other way round, as the setting was first named. */
+    val inverted: Boolean = false,
 ) {
     APP_LOCK("app-lock"),
     HEBREW_CALENDAR("calendar-hebrew"),
     OTHER_DATES("calendar-other-dates"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
-    BEDIKAH_TICKS_HIDDEN("bedikah-ticks-hidden"),
+    BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
 }
+
+/** A switch, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
 
 enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
 
@@ -452,7 +460,7 @@ class AppModel(
     private val clock: Clock = Clock.System,
 ) : EntryActions,
     AnswerActions {
-    /** What the phone supplies. The activity sets it and restores [NoPlatform] when destroyed; the model outlives it. */
+    /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
         set(value) {
             field = value
@@ -480,7 +488,6 @@ class AppModel(
     var revision: Int by mutableIntStateOf(0)
         private set
 
-    /** The entry screen's draft. */
     val entry = DraftCountdown<EntryDraft>(::save)
 
     /** The shailah card on screen: the answer being recorded. */
@@ -644,7 +651,7 @@ class AppModel(
 
     fun halachic(): HalachicSettings = store.settings.halachic()
 
-    // Kept while the settings stay the same: it caches the zmanim that take most of an engine run. Not thread-safe.
+    /** Kept while the settings stay the same: it caches the zmanim that take most of an engine run. Not thread-safe. */
     private fun halachicClock(settings: HalachicSettings = halachic()): HalachicClock =
         kept?.takeIf { it.rules == settings.time }?.clock
             ?: KeptClock(settings.time, HalachicClock(settings.time)).also { kept = it }.clock
@@ -661,10 +668,10 @@ class AppModel(
         if (id == PresetId.CUSTOM) {
             val rules = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
             store.settings.saveHalachic(SettingsCodec.decode(rules))
+            revision++
         } else {
-            store.settings.put(SettingsCodec.PRESET, JsonPrimitive(id.key))
+            put(SettingsCodec.PRESET, JsonPrimitive(id.key))
         }
-        revision++
     }
 
     /** Starts Custom again from the values of the named preset [base]; the base already chosen keeps her changes. */
@@ -693,12 +700,12 @@ class AppModel(
         return true
     }
 
-    fun flag(flag: Flag): Boolean = store.settings[flag.key]?.jsonPrimitive?.booleanOrNull ?: false
+    fun flag(flag: Flag): Boolean = (store.settings[flag.key]?.jsonPrimitive?.booleanOrNull ?: false) != flag.inverted
 
     fun setFlag(
         flag: Flag,
         on: Boolean,
-    ) = put(flag.key, JsonPrimitive(on))
+    ) = put(flag.key, JsonPrimitive(on != flag.inverted))
 
     /** Keeps a setting on this phone; screens that read it recompose. */
     private fun put(
@@ -821,8 +828,10 @@ class AppModel(
         return true
     }
 
-    // Judged only by the entries up to [start]. With [fitsOnly], only when mikvah night comes before [limit];
-    // otherwise each is held just before [limit].
+    /**
+     * Judged only by the entries up to [start]. With [fitsOnly], only when mikvah night comes before [limit];
+     * otherwise each is held just before [limit].
+     */
     private fun closePeriod(
         start: Instant,
         limit: Instant,
@@ -910,7 +919,7 @@ class AppModel(
                 .lastOrNull { it.end <= now }
                 ?.end
         val moment = clock.classify(now, place)
-        val ticks = ticksAt(status, today, place, daily = !flag(Flag.BEDIKAH_TICKS_HIDDEN))
+        val ticks = ticksAt(status, today, place, daily = flag(Flag.BEDIKAH_TICKS))
         val view = todayView(status, place, now, lastOnahEnd)
         return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks)
     }
@@ -1008,7 +1017,7 @@ class AppModel(
         revision++
     }
 
-    // A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save.
+    /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
     fun askAboutBedikah(day: BedikahDay) {
         val place = place() ?: return
         val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
@@ -1061,7 +1070,7 @@ class AppModel(
         now: Instant,
     ): MonthGrid? = calendarBasis(now)?.grid(days, hebrew)
 
-    // Kept while nothing it depends on changes, so paging back costs nothing. Not thread-safe.
+    /** Kept while nothing it depends on changes, so paging back costs nothing. Not thread-safe. */
     private fun calendarBasis(now: Instant): CalendarBasis? {
         val place = place() ?: return null
         val settings = halachic()
@@ -1075,8 +1084,10 @@ class AppModel(
 
     private var basis: CalendarBasis? = null
 
-    // The engine walks the whole history whatever the range, so one run covers [WINDOW_MONTHS] either side of the
-    // month asked for, and paging nearby reuses it.
+    /**
+     * The engine walks the whole history whatever the range, so one run covers [WINDOW_MONTHS] either side of the
+     * month asked for, and paging nearby reuses it.
+     */
     private class CalendarBasis(
         val key: Key,
         private val entries: List<Entry>,
@@ -1149,7 +1160,9 @@ class AppModel(
         }
     }
 
-    // The other calendar's icon cycles off, overlay, main (the old main becomes the overlay); main's turns overlay off.
+    /**
+     * The other calendar's icon cycles off, overlay, main (the old main becomes the overlay); main's turns overlay off.
+     */
     fun tapCalendar(hebrew: Boolean) {
         when {
             hebrew == flag(Flag.HEBREW_CALENDAR) -> setFlag(Flag.OTHER_DATES, false)
@@ -1158,8 +1171,10 @@ class AppModel(
         }
     }
 
-    // For drawing the days ahead: while a hefsek is due, one is added half an hour before its next deadline. Null when
-    // none is due.
+    /**
+     * For drawing the days ahead: while a hefsek is due, one is added half an hour before its next deadline. Null when
+     * none is due.
+     */
     private fun projectedEntries(
         entries: List<Entry>,
         settings: HalachicSettings,
@@ -1282,8 +1297,10 @@ class AppModel(
         }
     }
 
-    // A hefsek or mikvah takes its [usualTime], unless saved and still on its own day. Others keep their time, or noon
-    // still to choose.
+    /**
+     * A hefsek or mikvah takes its [usualTime], unless saved and still on its own day. Others keep their time, or noon
+     * still to choose.
+     */
     private fun EntryDraft.movedTo(
         type: EntryType,
         date: LocalDate,
@@ -1308,8 +1325,10 @@ class AppModel(
         }
     }
 
-    // A mikvah belongs to the last night that began, a hefsek to the day whose sunrise came last, anything else to its
-    // civil date.
+    /**
+     * A mikvah belongs to the last night that began, a hefsek to the day whose sunrise came last, anything else to its
+     * civil date.
+     */
     private fun meantDay(
         type: EntryType,
         at: Instant,
@@ -1340,8 +1359,8 @@ class AppModel(
     ): LocalDate = entryDay(d.type, d.at, place)
 
     /**
-     * A mikvah: half an hour after nightfall, or now if sooner but after nightfall. A hefsek: now before that day's deadline, else half an
-     * hour before it and after other entries but [except]. Null for types that need a time.
+     * Mikvah: nightfall plus half an hour, or now if sooner but after nightfall. Hefsek: now before the deadline
+     * (sunset, or candle lighting), else half an hour before it and after other entries but [except].
      */
     internal fun usualTime(
         type: EntryType,
@@ -1383,7 +1402,7 @@ class AppModel(
     /** Places of earlier entries, newest first. */
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
-    // While a shailah is open, the button opens its card, or the list when there are several.
+    /** While a shailah is open, the button opens its card, or the list when there are several. */
     fun press(action: Action) {
         if (action == Action.SHAILAH) {
             val open = openShailahs()
@@ -1396,7 +1415,7 @@ class AppModel(
         entry.draft = newDraft(action.type)
     }
 
-    // From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at [at] if known.
+    /** From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at [at] if known. */
     private fun newDraft(
         type: EntryType,
         date: LocalDate? = null,

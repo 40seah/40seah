@@ -220,7 +220,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
-- `Flag`, `flag`, `setFlag`: an on/off setting kept per phone. A new switch is one `Flag` entry.
+- `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
+  change. A new switch is one `Flag` entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
@@ -382,7 +383,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
 - `SettingsCodec`: a new halachic rule is one field with its default in the rules class, plus one line here, built
-  from its topic's section. Then add `rule_<key>` and `option_<value>` strings in all three languages.
+  from its topic's section, in the order the Custom page lists it. Choice options come from the enum's values, number
+  ranges from the rules class's constants. Then add `rule_<key>` and `option_<value>` strings in all three languages;
+  a new topic also needs a `group_` string.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
@@ -468,5 +471,5 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
-- `SourceScan`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests that
-  check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`).
+- `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
+  that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`).

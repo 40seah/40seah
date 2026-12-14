@@ -81,18 +81,18 @@ import kotlin.time.Instant
 
 /** What the shailah card can do; the model behind it makes every change. */
 interface AnswerActions {
-    fun pickAnswer(outcome: ShailahOutcome) {}
+    fun pickAnswer(outcome: ShailahOutcome)
 
-    fun editAnswerNote(note: String) {}
+    fun editAnswerNote(note: String)
 
     /** "Not yet": closes the card and saves nothing. */
-    fun cancel() {}
+    fun cancel()
 
     /** To the next (1) or previous (-1) open shailah. */
-    fun moveAnswer(step: Int) {}
+    fun moveAnswer(step: Int)
 }
 
-// What an answer would change, in a line or two. The engine runs only for Niddah, once per [key].
+/** What an answer would change, in a line or two. The engine runs only for Niddah, once per [key]. */
 @Composable
 internal fun answerEffect(
     outcome: ShailahOutcome,
@@ -142,8 +142,10 @@ private fun timeAndKind(shailah: StoredEntry): String {
     return shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
 }
 
-// The shailah card (spec, "Shailah card"). Opened from the open-shailos list, arrows and a sideways swipe move
-// between open shailos.
+/**
+ * The shailah card (spec, "Shailah card"). Opened from the open-shailos list, arrows and a sideways swipe move
+ * between open shailos.
+ */
 @Composable
 fun ShailahCard(
     draft: AnswerDraft,
@@ -204,7 +206,7 @@ fun ShailahCard(
     }
 }
 
-// [filled] for a count on Today or a picked kind; with [selected] it is one of a set of choices for screen readers.
+/** [filled] for a count on Today or a picked kind; with [selected] it is one of a set of choices for screen readers. */
 @Composable
 fun ShailahPill(
     text: String,
@@ -227,8 +229,10 @@ fun ShailahPill(
     )
 }
 
-// The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
-// showing what Niddah would change.
+/**
+ * The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
+ * showing what Niddah would change.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShailahListScreen(

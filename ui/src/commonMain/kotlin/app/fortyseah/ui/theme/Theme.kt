@@ -95,8 +95,10 @@ private fun style(
     fontFeatureSettings = EQUAL_WIDTH_DIGITS,
 )
 
-// Nothing below 12 (ADR 0018); 32 is for Today's status word alone (ADR 0020). Screens never set a size of their
-// own.
+/**
+ * Nothing below 12 (ADR 0018); 32 is for Today's status word alone (ADR 0020). Screens never set a size of their
+ * own.
+ */
 private val typography =
     Typography(
         displaySmall = style(32, FontWeight.SemiBold, 40),

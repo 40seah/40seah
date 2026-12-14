@@ -14,8 +14,10 @@ import app.fortyseah.ui.res.value_on
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-// `rule_<key>`, `option_<value>` and `preset_<key>`, with dots and dashes as underscores: a new rule needs only its
-// strings.
+/**
+ * `rule_<key>`, `option_<value>` and `preset_<key>`, with dots and dashes as underscores: a new rule needs only its
+ * strings.
+ */
 private fun textNamed(name: String): StringResource =
     Res.allStringResources[name.replace('.', '_').replace('-', '_')]
         ?: throw IllegalArgumentException("No string $name")

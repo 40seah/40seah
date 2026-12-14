@@ -62,12 +62,9 @@ fun RoundButton(
 ) {
     val p = LocalPalette.current
     val description =
-        if (action ==
-            Action.SHAILAH
-        ) {
-            stringResource(Res.string.open_shailah)
-        } else {
-            stringResource(Res.string.record_action, label)
+        when (action) {
+            Action.SHAILAH -> stringResource(Res.string.open_shailah)
+            else -> stringResource(Res.string.record_action, label)
         }
     val fill = color(p.fill(action))
     val rtl = layoutIsRtl()

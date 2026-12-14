@@ -15,8 +15,10 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.time.Instant
 
-// One per calculation (caches zmanim, not thread-safe). Walks the whole history, since vestos depend on earlier
-// periods; projected onahs take [place]'s times, entries their own.
+/**
+ * One per calculation (caches zmanim, not thread-safe). Walks the whole history, since vestos depend on earlier
+ * periods; projected onahs take [place]'s times, entries their own.
+ */
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
     private val place: Place,
@@ -371,8 +373,10 @@ internal class TimelineCalculator(
         pendingBeforeMikvah = mikvahNight
     }
 
-    // Tevilah on Shabbos or Yom Tov night stays in its time (YD 197:2); either way she prepares on the last weekday
-    // before the rest days (Code of Jewish Family Purity, p. 41). Yom Kippur nights are moved instead.
+    /**
+     * Tevilah on Shabbos or Yom Tov night stays in its time (YD 197:2); before the night after one she prepares in
+     * daylight (Code of Jewish Family Purity, p. 41). Both on the last weekday before; Yom Kippur nights move.
+     */
     private fun preparation(
         evening: LocalDate,
         place: Place,
@@ -700,8 +704,10 @@ internal class TimelineCalculator(
         s: Source,
     ): Boolean = s.slot.onah == pattern.onah
 
-    // A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
-    // after one time unless another kavua came between (Code of Jewish Family Purity, pp. 74-75, 81).
+    /**
+     * A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
+     * after one time unless another kavua came between (Code of Jewish Family Purity, pp. 74-75, 81).
+     */
     private fun follow(
         k: SetKavua,
         kavuaSources: List<Source>,
@@ -1140,8 +1146,10 @@ internal class TimelineCalculator(
         }
     }
 
-    // Code of Jewish Family Purity, pp. 68-69: day 30 and a vest kavua require one (SA 184:9, Rema); haflagah and
-    // yom hachodesh only remind; day 31 and or zarua need none.
+    /**
+     * Code of Jewish Family Purity, pp. 68-69: day 30 and a vest kavua require one (SA 184:9, Rema); haflagah and
+     * yom hachodesh only remind; day 31 and or zarua need none.
+     */
     private fun bedikahAfter(reasons: List<Reason>): BedikahOnOnah? =
         reasons
             .mapNotNull {
@@ -1159,8 +1167,10 @@ internal class TimelineCalculator(
         /** The hefsek on the fifth day at the earliest (Code of Jewish Family Purity, p. 25). */
         const val MINIMUM_DAYS = 5
 
-        // Past periods are often entered as sightings alone: one this long after a period began, with no hefsek or
-        // mikvah between, starts a new period flagged as missing entries.
+        /**
+         * Past periods are often entered as sightings alone: one this long after a period began, with no hefsek or
+         * mikvah between, starts a new period flagged as missing entries.
+         */
         const val MISSING_ENTRIES_DAYS = 14
 
         /** Days 30 and 31 of onah beinonis, counting the day of the sighting (pp. 65 to 66). */

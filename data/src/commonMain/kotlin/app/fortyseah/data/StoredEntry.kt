@@ -156,7 +156,7 @@ enum class ShailahKind {
     val key: String get() = name.lowercase()
 }
 
-// Saved with the entry, so a check-off filled in later lands in its place. Stored names never change meaning.
+/** Saved with the entry, so a check-off filled in later lands in its place. Stored names never change meaning. */
 sealed interface BedikahSlot {
     val key: String
 

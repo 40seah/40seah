@@ -4,6 +4,12 @@ import java.io.File
 
 /** Reading the project's own Kotlin sources, for the tests that check how the code is written. */
 internal object SourceScan {
+    /** The project's root, from a module's tests. */
+    val root: File =
+        File("..").canonicalFile.also {
+            check(File(it, "settings.gradle.kts").isFile) { "run from a module: $it" }
+        }
+
     /** String literals (raw ones first), then comments; one pass, so a "//" inside a string is no comment. */
     private val stringOrComment =
         Regex(""""{3}[\s\S]*?"{3}|"(\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/""")

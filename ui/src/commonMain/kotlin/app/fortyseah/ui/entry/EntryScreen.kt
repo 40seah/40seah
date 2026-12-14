@@ -78,22 +78,22 @@ import kotlin.time.Instant
 
 /** What the entry screen can do; the model behind it makes every change. */
 interface EntryActions {
-    fun cancel() {}
+    fun cancel()
 
-    fun pickType(type: EntryType) {}
+    fun pickType(type: EntryType)
 
-    fun showMore() {}
+    fun showMore()
 
     /** A new day for the entry; its time of day stays (a hefsek or mikvah takes that day's usual time). */
-    fun pickDate(date: LocalDate) {}
+    fun pickDate(date: LocalDate)
 
     /** A new time of day for the entry; its day stays. */
-    fun pickClock(time: LocalTime) {}
+    fun pickClock(time: LocalTime)
 
-    fun pickPlace(to: Place) {}
+    fun pickPlace(to: Place)
 
     /** Deletes the saved entry being changed. */
-    fun deleteEditing() {}
+    fun deleteEditing()
 
     /** For a saved sighting: whether it counts for vestos and toward a veses kavua. Saved with the entry. */
     fun setCounts(

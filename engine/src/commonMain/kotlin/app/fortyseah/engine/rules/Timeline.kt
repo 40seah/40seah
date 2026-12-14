@@ -82,18 +82,14 @@ sealed interface Reason {
     /** Before any entry. */
     data object NoEntries : Reason
 
-    /**
-     * Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1.
-     */
+    /** Onah beinonis: [day] is 30 or 31, counting the sighting's day as day 1. */
     data class OnahBeinonis(
         val sightingId: String,
         val from: OnahSlot,
         val day: Int,
     ) : Reason
 
-    /**
-     * Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting.
-     */
+    /** Haflagah: the same [intervalDays] as between two earlier periods, counted from the latest sighting. */
     data class Haflagah(
         val sightingId: String,
         val from: OnahSlot,
@@ -152,7 +148,7 @@ data class VesesOnah(
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
-    // Onah beinonis and vest kavua call for a bedikah after the onah. Null when none is, or a period began since.
+    /** Onah beinonis and vest kavua call for a bedikah after the onah. Null when none is, or a period began since. */
     val bedikah: BedikahOnOnah? = null,
     /** The first bedikah recorded from the onah's start, if one is called for. */
     val bedikahAt: Instant? = null,
@@ -164,8 +160,10 @@ data class VesesOnah(
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
 
-    // A required one until recorded; a reminder for a day, after which the vest lapses (Code of Jewish Family
-    // Purity, p. 69).
+    /**
+     * A required one until recorded; a reminder for a day, after which the vest lapses (Code of Jewish Family
+     * Purity, p. 69).
+     */
     fun awaitsBedikah(now: Instant): Boolean =
         bedikah != null && bedikahAt == null && end <= now &&
             (bedikah == BedikahOnOnah.REQUIRED || now < end + 1.days)
@@ -304,8 +302,10 @@ data class Timeline(
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
 }
 
-// Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven
-// days or before a hefsek.
+/**
+ * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven
+ * days or before a hefsek.
+ */
 data class PendingShailah(
     val entryId: String,
     val at: Instant,

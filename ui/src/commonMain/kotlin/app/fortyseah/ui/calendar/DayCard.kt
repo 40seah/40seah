@@ -90,8 +90,10 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-// Opens at half height; pulling up shows the day's entries, times and counts. Swipe sideways for another day, down
-// to close.
+/**
+ * Opens at half height; pulling up shows the day's entries, times and counts. Swipe sideways for another day, down
+ * to close.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayCard(

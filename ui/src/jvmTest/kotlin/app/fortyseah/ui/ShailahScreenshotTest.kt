@@ -21,7 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-// Drawing the shailah screens also checks every text they use exists and every layout measures.
+/** Drawing the shailah screens also checks every text they use exists and every layout measures. */
 class ShailahScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-06T16:00:00Z")
     private val clock = TestClock(now)

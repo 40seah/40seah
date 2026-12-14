@@ -5,8 +5,10 @@ import java.io.File
 import java.security.MessageDigest
 import kotlin.system.exitProcess
 
-// Writes the city list from GeoNames files and prints the size and SHA-256 the app pins. Usage is in
-// tools/placelist/README.md.
+/**
+ * Writes the city list from GeoNames files and prints the size and SHA-256 the app pins. Usage is in
+ * tools/placelist/README.md.
+ */
 fun main(args: Array<String>) {
     val options = args.toList().chunked(2).associate { it[0].removePrefix("--") to it.getOrElse(1) { "" } }
     val required = listOf("cities", "countries", "admin1", "zips", "source", "out")

@@ -6,8 +6,10 @@ import java.io.IOException
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
-// No cookies, no identifiers, a generic user agent. `HttpsURLConnection` never follows a redirect off HTTPS, so one
-// comes back as [DownloadRefused].
+/**
+ * No cookies, no identifiers, a generic user agent. `HttpsURLConnection` never follows a redirect off HTTPS, so one
+ * comes back as [DownloadRefused].
+ */
 class HttpsDownloader : Downloader {
     override suspend fun download(
         url: String,

@@ -12,8 +12,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-// With each new migration file, freeze the schema it migrates from here as the next `SchemaVn` and add it to
-// [released].
+/**
+ * With each new migration file, freeze the schema it migrates from here as the next `SchemaVn` and add it to
+ * [released].
+ */
 class MigrationTest {
     private val released: Map<Int, List<String>> = mapOf(1 to SchemaV1.statements)
 

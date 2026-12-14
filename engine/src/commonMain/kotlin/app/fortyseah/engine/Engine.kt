@@ -29,8 +29,10 @@ object Engine {
     /** How far back [status] looks for an onah still waiting for its bedikah. */
     const val LOOK_BACK_DAYS: Int = 35
 
-    // Projected onahs take their times from [place], where she is now; entries use their own. A [clock] the caller
-    // keeps (matching [settings]) lets its cached zmanim serve the next run.
+    /**
+     * Projected onahs take their times from [place], where she is now; entries use their own. A [clock] the caller
+     * keeps (matching [settings]) lets its cached zmanim serve the next run.
+     */
     fun computeTimeline(
         entries: List<Entry>,
         settings: HalachicSettings,
@@ -118,8 +120,10 @@ object Engine {
         )
     }
 
-    // Code of Jewish Family Purity, pp. 32-33. A bedikah held by a pending shailah counts, being a question for a rav
-    // already.
+    /**
+     * Day 1 or 7 of the seven days with no bedikah (Code of Jewish Family Purity, pp. 32-33); one held by a pending
+     * shailah counts.
+     */
     private fun missingBedikahDay(
         cycle: Cycle,
         entries: List<Entry>,

@@ -13,9 +13,7 @@ import kotlinx.datetime.LocalTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * [Zmanim] from KosherKotlin, on the plain `ZmanimCalendar`: a `ComplexZmanimCalendar` costs ~1000x more to build.
- */
+/** [Zmanim] from KosherKotlin, on the plain `ZmanimCalendar`: a `ComplexZmanimCalendar` costs ~1000x more to build. */
 class KosherZmanim(
     private val rules: TimeRules = TimeRules(),
 ) : Zmanim {

@@ -20,7 +20,7 @@ enum class TickState {
     QUESTION,
 }
 
-// A personal record (spec, "Check-off screens"): it changes no calculation, except the bedikah an onah requires.
+/** A personal record (spec, "Check-off screens"): it changes no calculation, except the bedikah an onah requires. */
 data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,

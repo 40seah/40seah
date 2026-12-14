@@ -112,8 +112,10 @@ private fun CountdownTicker(
     }
 }
 
-// The save button's fill shows the countdown, which runs only while [enabled]. [hint] defaults to the countdown's
-// own; a quiet [secondary] button goes under it.
+/**
+ * The save button's fill shows the countdown, which runs only while [enabled]. [hint] defaults to the countdown's
+ * own; a quiet [secondary] button goes under it.
+ */
 @Composable
 internal fun CountdownArea(
     autoSave: AutoSave,

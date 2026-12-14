@@ -27,7 +27,7 @@ fun OneLine(
     modifier: Modifier = Modifier,
 ) = Fitted(text, style, color, Fit.ONE_LINE, modifier, maxLines = 1, softWrap = false)
 
-// Wraps only at spaces: where a word would not fit, the whole text steps down through the theme's sizes.
+/** Wraps only at spaces: where a word would not fit, the whole text steps down through the theme's sizes. */
 @Composable
 fun WholeWords(
     text: String,

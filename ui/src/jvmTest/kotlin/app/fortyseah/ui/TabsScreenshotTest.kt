@@ -16,7 +16,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.time.Instant
 
-// Drawing the tabs also checks every text they use exists and every layout measures.
+/** Drawing the tabs also checks every text they use exists and every layout measures. */
 @OptIn(ExperimentalComposeUiApi::class)
 class TabsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")

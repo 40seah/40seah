@@ -84,7 +84,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-// [state] is null with no place to work out times for yet; the button still records a sighting.
+/** [state] is null with no place to work out times for yet; the button still records a sighting. */
 @Composable
 fun TodayScreen(
     state: TodayState?,
@@ -246,8 +246,10 @@ private fun StatusLineText(
     }
 }
 
-// Permitted and separated differ in shape as well as colour, for anyone who cannot tell crimson from green. Empty,
-// keeping its height, until there is a place.
+/**
+ * Permitted and separated differ in shape as well as colour, for anyone who cannot tell crimson from green. Empty,
+ * keeping its height, until there is a place.
+ */
 @Composable
 private fun StatusWord(view: TodayView?) {
     val p = LocalPalette.current

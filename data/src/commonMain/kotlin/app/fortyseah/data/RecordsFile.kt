@@ -3,7 +3,7 @@ package app.fortyseah.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file.
+/** Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file. */
 object RecordsFile {
     fun write(store: LocalStore): String = write(store.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION)
 

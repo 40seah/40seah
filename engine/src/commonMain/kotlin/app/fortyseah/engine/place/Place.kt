@@ -3,7 +3,7 @@ package app.fortyseah.engine.place
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.TimeZone
 
-// [tzId] is an IANA zone, never a fixed offset, so daylight saving works for any date. [label] is display only.
+/** [tzId] is an IANA zone, never a fixed offset, so daylight saving works for any date. [label] is display only. */
 data class Place(
     val latitude: Double,
     val longitude: Double,

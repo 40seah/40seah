@@ -61,7 +61,7 @@ private val LINKS =
         Res.string.about_issues to "$REPOSITORY/issues",
     )
 
-// Each tap on the version pours one seah into a small pool; at [SEAH] it ripples. Nothing is kept.
+/** Each tap on the version pours one seah into a small pool; at [SEAH] it ripples. Nothing is kept. */
 @Composable
 fun AboutChoices(platform: Platform) {
     var seah by remember { mutableIntStateOf(0) }

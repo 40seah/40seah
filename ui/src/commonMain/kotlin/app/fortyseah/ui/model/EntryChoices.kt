@@ -10,7 +10,7 @@ object EntryChoices {
     val main: List<EntryType> = listOf(EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH, EntryType.SHAILAH)
     val more: List<EntryType> = listOf(EntryType.BEDIKAH, EntryType.PREGNANCY, EntryType.BIRTH, EntryType.MISCARRIAGE)
 
-    // Entries of a day, not a moment: saved at their usual time (AppModel.usualTime), with no time row.
+    /** Entries of a day, not a moment: saved at their usual time (AppModel.usualTime), with no time row. */
     val dayOnly: Set<EntryType> = setOf(EntryType.HEFSEK, EntryType.MIKVAH)
 
     /**

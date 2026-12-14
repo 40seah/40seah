@@ -11,8 +11,10 @@ import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
 import java.io.File
 
-// A developer's window. FORTYSEAH_PLACE="latitude,longitude,Time/Zone" overrides Brooklyn; -Duser.language=he or
-// yi switches language.
+/**
+ * A developer's window. FORTYSEAH_PLACE="latitude,longitude,Time/Zone" overrides Brooklyn; -Duser.language=he or
+ * yi switches language.
+ */
 fun main() {
     val store = LocalStore(openDriver(File(System.getProperty("user.home"), ".fortyseah-desktop.db").absolutePath))
     val model = AppModel(store).apply { currentPlace = placeFromEnvironment() }

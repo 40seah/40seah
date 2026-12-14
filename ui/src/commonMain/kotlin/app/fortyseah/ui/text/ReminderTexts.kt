@@ -42,8 +42,10 @@ data class NotificationText(
     val public: String,
 )
 
-// Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with discreet wording on, the unlocked text
-// is the user's own too.
+/**
+ * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with discreet wording on, the unlocked text
+ * is the user's own too.
+ */
 suspend fun reminderText(
     reminder: Reminder,
     prefs: NotificationPrefs,

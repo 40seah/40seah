@@ -1,8 +1,6 @@
 package app.fortyseah.engine.time
 
-/**
- * How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset.
- */
+/** How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset. */
 sealed interface TwilightRule {
     /** When the sun's center is [degrees] below the geometric horizon, as KosherJava measures it. */
     data class DegreesBelowHorizon(
@@ -23,8 +21,10 @@ sealed interface TwilightRule {
     }
 }
 
-// Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
-// Purity, pp. 25, 63), at sea level as printed calendars give them.
+/**
+ * Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
+ * Purity, pp. 25, 63), at sea level as printed calendars give them.
+ */
 data class TimeRules(
     /**
      * Nightfall (tzais): end of bein hashmashos, the earliest time for mikvah night, and the end of Shabbos and Yom

@@ -7,11 +7,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.NoPlatform
+import app.fortyseah.ui.rememberFlag
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as FortySeahApplication
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
             // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
             // button), a setting card, another city on the Zmanim tab, or a first-run step.
             BackHandler(model.hasOverlay, model::back)
-            val lockOn = remember(model.revision) { model.flag(Flag.APP_LOCK) }
+            val lockOn = model.rememberFlag(Flag.APP_LOCK)
             LaunchedEffect(lockOn) { secure(lockOn) }
             App(model)
         }

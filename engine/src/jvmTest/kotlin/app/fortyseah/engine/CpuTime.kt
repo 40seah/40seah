@@ -8,8 +8,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
 
-// CPU time, not wall-clock: parallel tasks on a shared CI machine stretch wall-clock time. Falls back to wall-clock
-// where the JVM cannot measure thread CPU time.
+/**
+ * CPU time, not wall-clock: parallel tasks on a shared CI machine stretch wall-clock time. Falls back to wall-clock
+ * where the JVM cannot measure thread CPU time.
+ */
 inline fun measureCpuTime(block: () -> Unit): Duration {
     val threads = ManagementFactory.getThreadMXBean()
     if (!threads.isCurrentThreadCpuTimeSupported) return measureTime(block)
@@ -18,8 +20,10 @@ inline fun measureCpuTime(block: () -> Unit): Duration {
     return (threads.currentThreadCpuTime - start).nanoseconds
 }
 
-// A busy machine only makes a run slower, so one run within budget proves the code meets it; too-slow code never
-// has one. Stops after [maxRuns] or [timeBox].
+/**
+ * A busy machine only makes a run slower, so one run within budget proves the code meets it; too-slow code never
+ * has one. Stops after [maxRuns] or [timeBox].
+ */
 inline fun fastestCpuTime(
     budget: Duration,
     maxRuns: Int = 200,
@@ -37,8 +41,10 @@ inline fun fastestCpuTime(
     return best
 }
 
-// Budgets were set on one machine. The scale is how much slower this one runs a fixed reference workload, never
-// below 1; a real slowdown in the code still fails.
+/**
+ * Budgets were set on one machine. The scale is how much slower this one runs a fixed reference workload, never
+ * below 1; a real slowdown in the code still fails.
+ */
 fun scaledBudget(budget: Duration): Duration = budget * machineScale
 
 /** How much slower this machine is than the one the budgets were set on; measured once per test run. */

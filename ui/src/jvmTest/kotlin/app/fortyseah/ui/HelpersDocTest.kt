@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
  * must still exist. Every file of the shared folders has a full heading.
  */
 class HelpersDocTest {
-    private val root = File("..").canonicalFile
+    private val root = SourceScan.root
     private val doc = File(root, "docs/HELPERS.md")
 
     /** The folders whose every file is shared, so every one of them is listed in full. */
@@ -21,7 +21,7 @@ class HelpersDocTest {
         val selected: Boolean,
         val names: Set<String>,
     ) {
-        val file get() = File(File("..").canonicalFile, path)
+        val file get() = File(SourceScan.root, path)
     }
 
     private val headingLine = Regex("""^### `([^`]+)`( _\(selected\)_)?$""")

@@ -83,8 +83,10 @@ class PlaceIndex internal constructor(
         return Place(latitude, longitude, timeZones[tz[i]], if (far) null else label(i))
     }
 
-    // Names match from their start. Text after a comma, or a last word naming a state or country, narrows ("springfield
-    // il"). Exact names first, then larger places.
+    /**
+     * Names match from their start. Text after a comma, or a last word naming a state or country, narrows ("springfield
+     * il"). Exact names first, then larger places.
+     */
     fun search(
         query: String,
         limit: Int = LocationService.DEFAULT_LIMIT,

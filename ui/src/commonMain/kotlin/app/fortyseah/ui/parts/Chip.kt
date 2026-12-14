@@ -34,8 +34,10 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 
-// The one chip of the app. A [selected] chip belongs to a set of choices for screen readers (in a
-// `selectableGroup`); with [selected] null it is a plain button.
+/**
+ * The one chip of the app. A [selected] chip belongs to a set of choices for screen readers (in a
+ * `selectableGroup`); with [selected] null it is a plain button.
+ */
 @Composable
 fun Chip(
     text: String,
@@ -75,7 +77,7 @@ fun Chip(
     }
 }
 
-// With [choices] the chips are one set of choices for screen readers; without, they are buttons.
+/** With [choices] the chips are one set of choices for screen readers; without, they are buttons. */
 @Composable
 fun ChipsBlock(
     title: String?,

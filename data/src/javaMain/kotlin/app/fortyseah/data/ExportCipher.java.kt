@@ -12,8 +12,10 @@ import javax.crypto.spec.SecretKeySpec
 
 actual fun exportCipher(): ExportCipher? = JcaExportCipher
 
-// The provider's PBKDF2WithHmacSHA256 reads the passphrase as UTF-8 everywhere the app runs (ADR 0025); NFC makes a
-// file open on any phone.
+/**
+ * The provider's PBKDF2WithHmacSHA256 reads the passphrase as UTF-8 everywhere the app runs (ADR 0025); NFC makes a
+ * file open on any phone.
+ */
 internal object JcaExportCipher : ExportCipher {
     private val random = SecureRandom()
 

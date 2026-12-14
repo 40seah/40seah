@@ -18,8 +18,10 @@ enum class PlaceLookup(
     }
 }
 
-// Names and searches through [choice], but time zones always come from the offline list (Google's and Apple's
-// geocoders give none), which also answers when the phone's service cannot.
+/**
+ * Names and searches through [choice], but time zones always come from the offline list (Google's and Apple's
+ * geocoders give none), which also answers when the phone's service cannot.
+ */
 class ChosenLocationService(
     private val choice: PlaceLookup,
     private val offline: LocationService?,

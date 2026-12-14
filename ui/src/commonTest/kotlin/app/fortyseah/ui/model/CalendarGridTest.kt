@@ -30,7 +30,6 @@ class CalendarGridTest {
     private val settings = Presets.chassidish
     private val zmanim = KosherZmanim(settings.time)
 
-    // The sample cycle: sighting Sunday 2026-11-29 at 10 AM, hefsek Thursday Dec 3 at 3 PM, mikvah Thursday Dec 10 at 8 PM.
     private val entries = sampleCycle().entries
 
     private fun timeline(

@@ -37,7 +37,7 @@ data class PlaceMatch(
     val detail: String?,
 )
 
-// Falls back to the bare coordinates and the phone's time zone, which the spec allows; the label fills in later.
+/** Falls back to the bare coordinates and the phone's time zone, which the spec allows; the label fills in later. */
 suspend fun currentPlace(
     latitude: Double,
     longitude: Double,
@@ -46,8 +46,10 @@ suspend fun currentPlace(
     service?.placeAt(latitude, longitude)
         ?: Place(latitude, longitude, service?.timeZoneAt(latitude, longitude) ?: phoneTimeZoneId())
 
-// Within [SAME_PLACE_KM] of a labelled [known] place, keep it rather than look the fix up again: zmanim move by
-// seconds over that distance.
+/**
+ * Within [SAME_PLACE_KM] of a labelled [known] place, keep it rather than look the fix up again: zmanim move by
+ * seconds over that distance.
+ */
 fun stillAt(
     known: Place?,
     latitude: Double,

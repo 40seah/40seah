@@ -202,8 +202,10 @@ data class TodayView(
     val tone: Tone get() = ring.tone
 }
 
-// [lastOnahEnd] lets the green ring count down from the latest onah's end rather than the start of the permitted
-// time.
+/**
+ * [lastOnahEnd] lets the green ring count down from the latest onah's end rather than the start of the permitted
+ * time.
+ */
 fun todayView(
     status: Status,
     place: Place,

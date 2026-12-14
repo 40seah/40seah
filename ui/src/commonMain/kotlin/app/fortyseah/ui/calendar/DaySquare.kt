@@ -41,8 +41,10 @@ import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import org.jetbrains.compose.resources.stringArrayResource
 
-// The tints run midnight to midnight in the reading direction, so a shade starts and stops at the moment it does,
-// rounded where its stretch ends or meets the week's edge.
+/**
+ * The tints run midnight to midnight in the reading direction, so a shade starts and stops at the moment it does,
+ * rounded where its stretch ends or meets the week's edge.
+ */
 @Composable
 internal fun DaySquare(
     cell: DayCell,

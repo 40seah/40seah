@@ -3,8 +3,8 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.time.TimeRules
 
 /**
- * The rules where poskim or communities differ; rules the booklet settles are fixed in code (ADR 0031). Defaults
- * are the Chassidish preset's, with the page for each value in ADRs 0028 and 0031.
+ * The rules where poskim or communities differ; rules the booklet settles are fixed in code (ADR 0031). Defaults:
+ * our reading for the Chassidish preset, to be confirmed by a rav (pages in ADRs 0028 and 0031).
  */
 data class HalachicSettings(
     val preset: PresetId = PresetId.CHASSIDISH,

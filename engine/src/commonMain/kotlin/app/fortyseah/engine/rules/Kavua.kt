@@ -33,8 +33,10 @@ enum class KavuaKind(
     DILUG_YOM_HACHODESH("dilug-hachodesh"),
 }
 
-// Whether it is a vest kavua is for her and her rav: kept once accepted, or for simple kinds under
-// [KavuaActivation.AUTOMATIC_SIMPLE], unless ignored.
+/**
+ * Whether it is a vest kavua is for her and her rav: kept once accepted, or for simple kinds under
+ * [KavuaActivation.AUTOMATIC_SIMPLE], unless ignored.
+ */
 data class KavuaPattern(
     val kind: KavuaKind,
     val onah: Onah,

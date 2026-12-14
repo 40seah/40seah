@@ -207,7 +207,7 @@ private fun Screens(
                         if (today == null) {
                             NoPlaceYet(model, platform, modifier)
                         } else {
-                            val hebrew = remember(model.revision) { model.flag(Flag.HEBREW_CALENDAR) }
+                            val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
                             CalendarScreen(
                                 today = today,
                                 selected = model.calendarDay,
@@ -220,10 +220,10 @@ private fun Screens(
                                 onSelect = { model.calendarDay = it },
                                 modifier = modifier,
                                 hebrew = hebrew,
-                                otherDates = remember(model.revision) { model.flag(Flag.OTHER_DATES) },
+                                otherDates = model.rememberFlag(Flag.OTHER_DATES),
                                 hebrewMonth = { model.hebrewMonth(it, now) },
                                 onTapCalendar = model::tapCalendar,
-                                hintStrip = remember(model.revision) { !model.flag(Flag.CALENDAR_STRIP_HINTED) },
+                                hintStrip = !model.rememberFlag(Flag.CALENDAR_STRIP_HINTED),
                                 onStripHinted = { model.setFlag(Flag.CALENDAR_STRIP_HINTED, true) },
                             )
                         }

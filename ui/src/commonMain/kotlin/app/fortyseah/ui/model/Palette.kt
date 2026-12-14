@@ -2,7 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.rules.EntryType
 
-// Spec, "Color scheme": the three main colours differ in lightness as well as hue. [ContrastTest] checks WCAG AA.
+/** Spec, "Color scheme": the three main colours differ in lightness as well as hue. [ContrastTest] checks WCAG AA. */
 data class Palette(
     val background: Int,
     val surface: Int,

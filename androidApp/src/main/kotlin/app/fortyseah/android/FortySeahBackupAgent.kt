@@ -124,8 +124,10 @@ class FortySeahBackupAgent : BackupAgent() {
                 .dataChanged()
         }
 
-        // Android never says whether the upload succeeded, so this is the last run, not a receipt. Null while backup is
-        // off.
+        /**
+         * Android never says whether the upload succeeded, so this is the last run, not a receipt. Null while backup is
+         * off.
+         */
         fun record(context: Context): BackupRecord? {
             if (!isOn(context)) return null
             val prefs = prefs(context)

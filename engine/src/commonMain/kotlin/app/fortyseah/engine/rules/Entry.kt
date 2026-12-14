@@ -15,7 +15,10 @@ enum class EntryType {
     BIRTH,
     MISCARRIAGE,
 
-    /** A question for a rav. Only [ShailahOutcome.NIDDAH] changes anything: it counts as a sighting at its time. */
+    /**
+     * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
+     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
+     */
     SHAILAH,
 }
 
@@ -30,8 +33,10 @@ enum class ShailahOutcome {
     NIDDAH,
 }
 
-// [at] is always an actual moment; with [place] it decides the Hebrew date and onah. The engine skips [deleted]
-// rows.
+/**
+ * [at] is always an actual moment; with [place] it decides the Hebrew date and onah. The engine skips [deleted]
+ * rows.
+ */
 data class Entry(
     val id: String,
     val type: EntryType,

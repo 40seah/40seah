@@ -53,8 +53,10 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.security.MessageDigest
 
-// Nothing leaves the phone unless the user downloads the city list or picks Google lookup. Location is coarse and
-// only while the app is open.
+/**
+ * Nothing leaves the phone unless the user downloads the city list or picks Google lookup. Location is coarse and
+ * only while the app is open.
+ */
 class AndroidPlatform(
     private val activity: ComponentActivity,
     private val known: () -> Place?,
@@ -351,8 +353,10 @@ class AndroidPlatform(
     }
 }
 
-// Asks the phone's own languages: Android answers by the language in use, and puts Yiddish on the 24 hour clock
-// whatever the phone shows.
+/**
+ * Asks the phone's own languages: Android answers by the language in use, and puts Yiddish on the 24 hour clock
+ * whatever the phone shows.
+ */
 fun Context.phoneUses24HourClock(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return DateFormat.is24HourFormat(this)
     val phone = Configuration(resources.configuration)

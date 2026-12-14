@@ -3,8 +3,10 @@ package app.fortyseah.ui.model
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-// The phone never tells an app whether its backup service is on, so a week without a run is the sign that
-// something is off.
+/**
+ * The phone never tells an app whether its backup service is on, so a week without a run is the sign that
+ * something is off.
+ */
 data class BackupRecord(
     val last: Instant?,
     val since: Instant,

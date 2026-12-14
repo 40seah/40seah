@@ -9,6 +9,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import app.fortyseah.data.LocalStore
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
@@ -17,6 +20,8 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.io.File
@@ -26,8 +31,10 @@ import kotlin.test.BeforeTest
 import kotlin.time.Duration
 import androidx.compose.ui.text.intl.Locale as TextLocale
 
-// Images go to ui/build/screenshots, which CI uploads. Each test starts in English; Hebrew is drawn on the 24 hour
-// clock, as phones in Israel show it.
+/**
+ * Images go to ui/build/screenshots, which CI uploads. Each test starts in English; Hebrew is drawn on the 24 hour
+ * clock, as phones in Israel show it.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests {
     private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }
@@ -101,8 +108,11 @@ abstract class ScreenshotTests {
     }
 }
 
-/** Saves each entry of a synthetic [history]. */
-fun LocalStore.add(history: History) = history.entries.forEach { entries.add(it.type, it.at, it.place) }
+fun LocalStore.add(history: History) =
+    history.entries.forEach {
+        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
+        entries.add(it.type, it.at, it.place, outcome = it.outcome)
+    }
 
 /** Today as drawn in a test: nothing happens on a tap. */
 @Composable
@@ -121,7 +131,29 @@ object NoCountdownActions : CountdownActions {
 }
 
 /** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : EntryActions
+object NoEntryActions : EntryActions {
+    override fun cancel() {}
+
+    override fun pickType(type: EntryType) {}
+
+    override fun showMore() {}
+
+    override fun pickDate(date: LocalDate) {}
+
+    override fun pickClock(time: LocalTime) {}
+
+    override fun pickPlace(to: Place) {}
+
+    override fun deleteEditing() {}
+}
 
 /** A shailah card that does nothing, for drawing it. */
-object NoAnswerActions : AnswerActions
+object NoAnswerActions : AnswerActions {
+    override fun pickAnswer(outcome: ShailahOutcome) {}
+
+    override fun editAnswerNote(note: String) {}
+
+    override fun cancel() {}
+
+    override fun moveAnswer(step: Int) {}
+}

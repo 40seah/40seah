@@ -166,7 +166,7 @@ fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
     return days.start.plusDays(-back)..days.endInclusive.plusDays(forward)
 }
 
-// [timeline] must cover [gridRange]. Shades are placed by actual times in [tz]; with [now], see [dayShades].
+/** [timeline] must cover [gridRange]. Shades are placed by actual times in [tz]; with [now], see [dayShades]. */
 fun spanGrid(
     days: ClosedRange<LocalDate>,
     hebrew: Boolean,

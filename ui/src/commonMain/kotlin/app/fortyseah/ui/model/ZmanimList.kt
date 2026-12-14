@@ -33,8 +33,10 @@ data class ZmanRow(
     val at: Instant?,
 )
 
-// On a rest day followed by another, candles are lit from the earlier ones after nightfall, so neither time is
-// listed.
+/**
+ * On a rest day followed by another, candles are lit from the earlier ones after nightfall, so neither time is
+ * listed.
+ */
 fun zmanimRows(
     times: DayZmanim,
     today: CalendarDay,

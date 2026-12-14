@@ -10,7 +10,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlin.time.Duration.Companion.minutes
 
-// Read field by field, not through `@Serializable`, so one unreadable field falls back to its default alone.
+/** Read field by field, not through `@Serializable`, so one unreadable field falls back to its default alone. */
 object NotificationPrefsCodec {
     fun encode(p: NotificationPrefs): JsonObject =
         buildJsonObject {

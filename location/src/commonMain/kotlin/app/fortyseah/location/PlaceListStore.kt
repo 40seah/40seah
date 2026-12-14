@@ -61,7 +61,7 @@ class PlaceListRejected(
     message: String,
 ) : Exception(message)
 
-// Checked against [pin] on download and again on every load, so a file changed on the phone is refused too.
+/** Checked against [pin] on download and again on every load, so a file changed on the phone is refused too. */
 class PlaceListStore(
     private val pin: PlaceListPin,
     private val files: FileStore,

@@ -5,8 +5,10 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 
-// The engine asks for the same days many times, at half a millisecond each. Not thread-safe; a full cache is
-// cleared, which bounds memory without bookkeeping.
+/**
+ * The engine asks for the same days many times, at half a millisecond each. Not thread-safe; a full cache is
+ * cleared, which bounds memory without bookkeeping.
+ */
 class CachedZmanim(
     private val zmanim: Zmanim,
     private val capacity: Int = 4096,

@@ -37,8 +37,10 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-// [key] and [leadKey] name it in the stored settings. A bedikah's lead is before sunset; the others go at clock
-// times.
+/**
+ * [key] and [leadKey] name it in the stored settings. A bedikah's lead is before sunset; the others go at clock
+ * times.
+ */
 enum class ReminderKind(
     val key: String,
     val leadKey: String,
@@ -166,8 +168,10 @@ data class NotificationPrefs(
     }
 }
 
-// Nothing goes inside a Shabbos or Yom Tov window, when the phone is not checked; one status notification goes
-// before each instead.
+/**
+ * Nothing goes inside a Shabbos or Yom Tov window, when the phone is not checked; one status notification goes
+ * before each instead.
+ */
 object Reminders {
     const val DAYS: Int = 8
 

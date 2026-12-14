@@ -18,7 +18,7 @@ import app.fortyseah.ui.model.TodayView
 /** Whether the user turned animations off on the phone; the extras then hold still. */
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
-// The hidden countdown on Today (ADR 0019). Lives only in memory: never stored, logged, exported or backed up.
+/** The hidden countdown on Today (ADR 0019). Lives only in memory: never stored, logged, exported or backed up. */
 class SecretCountdown(
     private val start: Int = START,
 ) {

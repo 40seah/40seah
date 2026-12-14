@@ -204,8 +204,10 @@ fun ListRow(
     }
 }
 
-// [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
-// text; [end] (a chevron, a switch) is always last.
+/**
+ * [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
+ * text; [end] (a chevron, a switch) is always last.
+ */
 @Composable
 fun RowFrame(
     title: String,

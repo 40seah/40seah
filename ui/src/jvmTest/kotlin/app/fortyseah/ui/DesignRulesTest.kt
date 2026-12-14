@@ -5,8 +5,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// Screens never write a number of dp, sp or em, a divider or a corner of their own; those come from the shared
-// pieces (ADR 0023).
+/**
+ * Screens never write a number of dp, sp or em, a divider or a corner of their own; those come from the shared
+ * pieces (ADR 0023).
+ */
 class DesignRulesTest {
     private val root = File("src/commonMain/kotlin/app/fortyseah/ui")
 

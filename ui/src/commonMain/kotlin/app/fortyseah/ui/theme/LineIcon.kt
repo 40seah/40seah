@@ -13,8 +13,10 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// One stroke on a 24-unit grid, so every icon has the same weight; [mirrored] ones flip right to left. None says
-// what the app is for.
+/**
+ * One stroke on a 24-unit grid, so every icon has the same weight; [mirrored] ones flip right to left. None says
+ * what the app is for.
+ */
 enum class LineIcon(
     val path: String,
     val mirrored: Boolean = false,

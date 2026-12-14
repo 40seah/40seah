@@ -25,7 +25,7 @@ import app.fortyseah.ui.res.place_use_current
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-// Goes through the user's chosen lookup; with neither a city list nor a phone lookup, says where to get the list.
+/** Goes through the user's chosen lookup; with neither a city list nor a phone lookup, says where to get the list. */
 @Composable
 fun PlaceSearch(
     search: suspend (String) -> List<PlaceMatch>,

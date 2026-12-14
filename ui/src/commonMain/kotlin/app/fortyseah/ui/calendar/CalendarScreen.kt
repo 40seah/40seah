@@ -227,8 +227,10 @@ private fun QuickStrip(
     }
 }
 
-// The weeks share the sheet's height, so five-week and six-week months end at the same place. [toToday] is null on
-// today's month.
+/**
+ * The weeks share the sheet's height, so five-week and six-week months end at the same place. [toToday] is null on
+ * today's month.
+ */
 @Composable
 private fun MonthSheet(
     grid: MonthGrid,
@@ -381,7 +383,7 @@ private fun MonthSheet(
     }
 }
 
-// Main filled, overlay outlined, off plain: the state reads by shape, not colour.
+/** Main filled, overlay outlined, off plain: the state reads by shape, not colour. */
 @Composable
 private fun CalendarIcons(
     hebrew: Boolean,

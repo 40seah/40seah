@@ -164,8 +164,10 @@ class EntryRepository internal constructor(
     /** What the engine needs: every entry not deleted. Kept with [active]. */
     fun forEngine(): List<Entry> = snapshot().forEngine
 
-    // Every screen reads these, and decoding years of rows costs milliseconds. The version is read before the rows, so
-    // a concurrent write only makes the next read refetch.
+    /**
+     * Every screen reads these, and decoding years of rows costs milliseconds. The version is read before the rows, so
+     * a concurrent write only makes the next read refetch.
+     */
     private class Snapshot(
         val version: Long,
         val active: List<StoredEntry>,

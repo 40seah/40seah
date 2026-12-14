@@ -1,13 +1,14 @@
 package app.fortyseah.ui
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-// ktlint no longer checks unused imports. Operators are used without their names, and delegates count only in a
-// file that uses `by`.
+/**
+ * ktlint no longer checks unused imports. Operators are used without their names, and delegates count only in a
+ * file that uses `by`.
+ */
 class UnusedImportsTest {
-    private val root = File("..").canonicalFile
+    private val root = SourceScan.root
 
     private val operators =
         setOf(
@@ -42,7 +43,6 @@ class UnusedImportsTest {
 
     @Test
     fun everyImportIsUsed() {
-        assertTrue(File(root, "settings.gradle.kts").isFile, "run from a module: ${root.absolutePath}")
         val unused =
             SourceScan
                 .kotlinFiles(root)
