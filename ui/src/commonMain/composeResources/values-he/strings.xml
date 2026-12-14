@@ -16,7 +16,6 @@
     <string name="type_miscarriage">הפלה</string>
     <string name="type_more">עוד…</string>
     <string name="record_action">רישום %1$s</string>
-    <string name="open_shailah">רישום תשובה לשאלה</string>
     <string name="show_day">הצגת היום בלוח השנה</string>
 
     <string name="status_permitted">מותרת</string>
@@ -46,6 +45,13 @@
     <string name="onah_when_day">%1$s ביום</string>
     <string name="status_shailah_pending">שאלה ממתינה לתשובה</string>
     <string name="status_predictions_paused">חישוב הווסתות מושהה · יש לשאול רב</string>
+    <string name="status_caution_mikvah_early">טבילה לפני ליל הטבילה · יש לשאול רב</string>
+    <string name="status_caution_hefsek_too_early">הפסק טהרה לפני היום המוקדם ביותר אינו נחשב</string>
+    <string name="status_caution_hefsek_late">הפסק הטהרה היה אחרי השקיעה או הדלקת הנרות · יש לשאול רב</string>
+    <string name="status_caution_hefsek_again">הפסק טהרה נוסף · שבעת הימים נספרים מהאחרון</string>
+    <string name="status_caution_bein_hashmashos">הראייה הייתה בבין השמשות · יש לשאול רב</string>
+    <string name="status_caution_onah_on_mikvah_night">עונה חלה בליל הטבילה · יש לשאול רב</string>
+    <string name="status_caution_missing_entries">ייתכן שחסרים הפסק טהרה או טבילה לפני ראייה זו</string>
     <string name="reason_onah_beinonis">עונה בינונית</string>
     <string name="reason_haflagah">הפלגה</string>
     <string name="reason_yom_hachodesh">יום החודש</string>

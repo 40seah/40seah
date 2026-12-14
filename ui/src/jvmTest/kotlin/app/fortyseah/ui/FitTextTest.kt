@@ -86,7 +86,7 @@ class FitTextTest : ScreenshotTests() {
                         fontScale = scale,
                     ) {
                         Row {
-                            for (action in listOf(Action.SIGHTING, Action.HEFSEK, Action.MIKVAH, Action.SHAILAH)) {
+                            for (action in Action.entries) {
                                 val label = typeName(action.type)
                                 RoundButton(action, label, null, {}, diameter = Sizes.SmallRoundButton)
                             }

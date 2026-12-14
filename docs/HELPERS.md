@@ -280,7 +280,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Palette.kt` _(selected)_
 
 - `Palette`: the colors, light and dark.
-  - `fill` and `onFill`: an action's or entry type's color and the text on it.
+  - `fill` and `onFill`: an entry type's color and the text on it.
   - `tone`: a status's ring, track, word and glow colors.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
@@ -290,6 +290,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
   separated until it is answered.
 - `day`: the day a status line names, for opening it in the calendar.
+- `Caution`, `of`: the engine flag Today names in its second line, the one most needing a rav first, with its
+  text.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/EntryChoices.kt` _(selected)_
 
@@ -350,6 +352,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
 
 - `plusDays`: a date some days later or earlier.
+- `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.
 - `hebrewMonthDays`: the civil days of the Hebrew month a date falls in.
@@ -442,7 +445,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `History`: builds entries one line each, in local time at a place.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn.
-- `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
+- `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an or zarua.

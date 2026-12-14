@@ -9,10 +9,9 @@ import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
-import kotlinx.datetime.DatePeriod
+import app.fortyseah.engine.time.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.plus
 import kotlin.time.Instant
 
 /**
@@ -153,19 +152,19 @@ internal class TimelineCalculator(
 
             EntryType.BIRTH, EntryType.MISCARRIAGE -> {
                 flags += Flag(FlagKind.LIFE_EVENT, e.at, e.id)
-                pause(item, item.slot)
+                // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
+                if (openPause == null) pause(item, item.slot) else segment++
                 awaitingResume = true
-                // No vestos until 24 months after a birth (Code of Jewish Family Purity, p. 75).
+                // No vestos until 24 Hebrew months after a birth (Code of Jewish Family Purity, p. 75).
                 if (e.type == EntryType.BIRTH) {
-                    pauses.last().exemptUntil =
-                        OnahSlot(item.slot.dayDate.plus(DatePeriod(months = 24)), item.slot.onah)
+                    pauses.last().exemptUntil = OnahSlot(item.slot.dayDate.plusHebrewMonths(24), item.slot.onah)
                 }
                 sighting(item, setsVestos = false)
             }
 
             EntryType.PREGNANCY -> {
-                // Vestos stop from the fourth month (Code of Jewish Family Purity, p. 75).
-                val threeMonths = lastMikvahDate?.let { OnahSlot(it.plusDays(THREE_MONTHS_DAYS), Onah.NIGHT) }
+                // Vestos stop from the fourth Hebrew month (Code of Jewish Family Purity, p. 75).
+                val threeMonths = lastMikvahDate?.let { OnahSlot(it.plusHebrewMonths(3), Onah.NIGHT) }
                 pause(item, maxOf(item.slot, threeMonths ?: item.slot))
             }
 
@@ -245,18 +244,36 @@ internal class TimelineCalculator(
             PeriodKind.NIDDAH -> {
                 val current = cycle!!
                 val days = current.startSlot.dayDate.daysUntil(item.slot.dayDate)
-                if (days >= MISSING_ENTRIES_DAYS) {
-                    flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
-                    startCycle(item, isRestart = false, setsVestos = setsVestos)
+                when {
+                    days >= MISSING_ENTRIES_DAYS -> {
+                        flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
+                        startCycle(item, isRestart = false, setsVestos = setsVestos)
+                    }
+
+                    // A flow after a stain, or after a sighting that sets no vest, sets its own: the day the bleeding
+                    // begins counts (Code of Jewish Family Purity, p. 66). After a birth it is the birth's flow.
+                    current.startType != EntryType.BIRTH && current.startType != EntryType.MISCARRIAGE &&
+                        sources.none { it.slot >= current.startSlot } -> {
+                        addSource(item, setsVestos)
+                    }
                 }
                 // Otherwise it is part of the same flow and changes nothing.
             }
 
             PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> {
-                cycle = cycle!!.copy(endedBySighting = true)
+                val current = cycle!!
                 pendingBeforeMikvah = null
-                // The day the bleeding begins always counts for vestos (Code of Jewish Family Purity, p. 66).
-                startCycle(item, isRestart = true, setsVestos = setsVestos)
+                if (state == PeriodKind.BEFORE_MIKVAH &&
+                    current.sevenDays.last().daysUntil(item.slot.dayDate) >= MISSING_ENTRIES_DAYS
+                ) {
+                    // Weeks after mikvah night, most likely a mikvah not entered: a period of its own, with its days.
+                    flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
+                    startCycle(item, isRestart = false, setsVestos = setsVestos)
+                } else {
+                    cycle = current.copy(endedBySighting = true)
+                    // The day the bleeding begins always counts for vestos (Code of Jewish Family Purity, p. 66).
+                    startCycle(item, isRestart = true, setsVestos = setsVestos)
+                }
             }
         }
     }
@@ -290,20 +307,27 @@ internal class TimelineCalculator(
             )
         state = PeriodKind.NIDDAH
         begin(PeriodKind.NIDDAH, e.at, Reason.FromEntry(e.id, e.type))
+        addSource(item, setsVestos)
+    }
 
-        if (setsVestos && e.countsForVestos && e.type != EntryType.BIRTH && e.type != EntryType.MISCARRIAGE) {
+    /** Sets vestos from [item], the start of a flow, unless it sets none. */
+    private fun addSource(
+        item: Item,
+        setsVestos: Boolean,
+    ) {
+        val e = item.entry
+        if (setsVestos && e.countsForVestos) {
             val pause = openPause?.takeIf { item.slot in it }
             val stopped = pause != null && (!awaitingResume || pause.exemptUntil.let { it != null && item.slot < it })
             if (stopped) {
                 // Its vestos are kept, so they are not shown as paused.
                 pausedFromInstant = null
             } else if (pause != null) {
-                // The first period after a birth or miscarriage resumes vestos, counted afresh, apart from any
-                // sighting while they were stopped.
+                // The first period after a birth or miscarriage resumes vestos; its interval from a sighting while
+                // they were stopped counts, as that one was an irregular period (Code of Jewish Family Purity, p. 75).
                 pause.until = item.slot
                 pausedFromInstant = null
                 awaitingResume = false
-                segment++
             }
             val origins = mutableListOf(item.slot)
             // Bein hashmashos: vestos from both onahs it could belong to, the cautious reading of a time the booklet
@@ -320,7 +344,7 @@ internal class TimelineCalculator(
     private fun hefsek(item: Item) {
         val e = item.entry
         val current = cycle
-        if (state != PeriodKind.NIDDAH || current == null) {
+        if (state == PeriodKind.PERMITTED || current == null) {
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
         }
@@ -341,6 +365,8 @@ internal class TimelineCalculator(
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
         }
+        // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
+        if (state != PeriodKind.NIDDAH) flags += Flag(FlagKind.HEFSEK_AGAIN, e.at, e.id)
         val sevenDays = (1..7).map { day.plusDays(it) }
         var night = clock.boundaries(sevenDays.last(), e.place)
         var mikvahNight = night.nightfall
@@ -405,7 +431,11 @@ internal class TimelineCalculator(
             flags += Flag(FlagKind.MIKVAH_NOT_EXPECTED, e.at, e.id)
             return
         }
-        if (state != PeriodKind.BEFORE_MIKVAH) flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
+        val afterSevenDays = current.sevenDays.lastOrNull()?.let { clock.boundaries(it, e.place).nightfall }
+        // Before mikvah night it is asked about; before nightfall after day 7, or with no hefsek, it is no tevilah
+        // and changes nothing (Code of Jewish Family Purity, pp. 36 and 50).
+        if (current.mikvahNight.let { it == null || e.at < it }) flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
+        if (afterSevenDays == null || e.at < afterSevenDays) return
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
@@ -688,7 +718,7 @@ internal class TimelineCalculator(
                 p.kind == KavuaKind.DAY_OF_WEEK &&
                     set.any {
                         !it.uprootedBy(known) && it.pattern.kind == KavuaKind.HAFLAGAH &&
-                            it.pattern.value == p.value * 7 && it.pattern.onah == p.onah
+                            weeksApart(it.pattern.value) == p.value && it.pattern.onah == p.onah
                     }
             }
         return KavuaResult(set, shown)
@@ -909,7 +939,7 @@ internal class TimelineCalculator(
             if (runLength >= m) {
                 val set = ks.subList(runStart, runStart + m + 1)
                 record(KavuaKind.HAFLAGAH, runValue, 0, set)
-                if (runValue % 7 == 0) record(KavuaKind.DAY_OF_WEEK, runValue / 7, 0, set)
+                weeksApart(runValue)?.let { record(KavuaKind.DAY_OF_WEEK, it, 0, set) }
             }
             // Equal intervals in mixed onahs set no kavua but carry some of its stringencies: ask a rav (Code of
             // Jewish Family Purity, pp. 67 to 68 and 80).
@@ -953,9 +983,42 @@ internal class TimelineCalculator(
             }
         }
 
-        // Day of the month: the same day, or a day that steps, in consecutive months.
-        var dateRun = 0
-        var dateStart = 0
+        val byDay = ks.groupBy { it.slot.dayDate }
+
+        /** The period on the same day [months] Hebrew months after [s], in its onah and segment. */
+        fun monthsAfter(
+            s: Source,
+            months: Int,
+        ): Source? {
+            var date: LocalDate? = s.slot.dayDate
+            repeat(months) { date = date?.let(::nextMonthDate) }
+            return byDay[date]?.firstOrNull { it.slot.onah == s.slot.onah && it.segment == s.segment }
+        }
+
+        /** Records [kind] from each chain that [next] makes, [m] long, from its first period only. */
+        fun chains(
+            kind: KavuaKind,
+            step: Int,
+            next: (Source) -> Source?,
+        ) {
+            val following = ks.associateWith(next)
+            val continued = following.values.toSet()
+            for (a in ks) {
+                if (a in continued) continue
+                val chain = generateSequence(a) { following[it] }.take(m).toList()
+                if (chain.size == m) record(kind, clock.hebrewDate(a.slot.dayDate).dayOfMonth, step, chain)
+            }
+        }
+
+        // Day of the month: the same day in consecutive months; a period on another day between changes nothing
+        // (Code of Jewish Family Purity, pp. 71 and 82).
+        chains(KavuaKind.YOM_HACHODESH, 0) { monthsAfter(it, 1) }
+        // Sirug: the same day every second month, with no period on it in the month between.
+        chains(KavuaKind.SIRUG, 2) { s ->
+            monthsAfter(s, 2)?.takeIf { nextMonthDate(s.slot.dayDate)?.let(byDay::get) == null }
+        }
+
+        // Day of the month that steps, in consecutive months.
         var stepRun = 0
         var stepStart = 0
         var step = 0
@@ -968,15 +1031,6 @@ internal class TimelineCalculator(
             val here = clock.hebrewDate(ks[j].slot.dayDate)
             val inNextMonth = nextMonth != null && here.month == nextMonth.month && here.year == nextMonth.year
             val link = prev != null && linked(j)
-
-            if (link && sameDayNext == ks[j].slot.dayDate) {
-                dateRun++
-            } else {
-                dateStart = j
-                dateRun = 1
-            }
-            if (dateRun >= m) record(KavuaKind.YOM_HACHODESH, day, 0, ks.subList(dateStart, dateStart + m))
-
             val diff = if (prevDay != null) day - prevDay else 0
             when {
                 link && inNextMonth && diff != 0 && stepRun >= 2 && diff == step -> {
@@ -1000,30 +1054,6 @@ internal class TimelineCalculator(
             }
         }
 
-        // Sirug: the same day every second month, with no sighting on it in the months between.
-        for (a in ks) {
-            val day = clock.hebrewDate(a.slot.dayDate).dayOfMonth
-            val chain = mutableListOf(a)
-            while (chain.size < m) {
-                val tail = chain.last()
-                val between = nextMonthDate(tail.slot.dayDate) ?: break
-                val target = nextMonthDate(between) ?: break
-                if (ks.any { it.slot.dayDate == between }) break
-                val hit =
-                    ks.firstOrNull {
-                        it.slot.dayDate == target && it.segment == tail.segment &&
-                            it.slot.onah == tail.slot.onah
-                    } ?: break
-                chain += hit
-            }
-            if (chain.size < m) continue
-            // Only from the start of a chain, so one sirug is one pattern.
-            val before = previousMonthDate(previousMonthDate(a.slot.dayDate))
-            val continues =
-                before != null &&
-                    ks.any { it.slot.dayDate == before && it.slot.onah == a.slot.onah }
-            if (!continues) record(KavuaKind.SIRUG, day, 2, chain)
-        }
         // Dates that step only because the interval is fixed are that haflagah, not a dilug of the date.
         val haflagahs = found.values.filter { it.first.kind == KavuaKind.HAFLAGAH }.map { it.first.sightingIds }
         return found.values.filterNot { (p, _) ->
@@ -1040,13 +1070,6 @@ internal class TimelineCalculator(
         first: LocalDate,
         day: Int,
     ): LocalDate? = first.plusDays(day - 1).takeIf { day <= clock.hebrewDate(first).monthLength }
-
-    /** The same day of the Hebrew month as [date], one month back; null when that month is too short. */
-    private fun previousMonthDate(date: LocalDate?): LocalDate? {
-        if (date == null) return null
-        val day = clock.hebrewDate(date).dayOfMonth
-        return dayOfMonth(hebrewMonthDays(date.plusDays(-day), clock::hebrewDate).start, day)
-    }
 
     /**
      * The same day of the Hebrew month as [date] in the next month that has it. Looks three months on: null for
@@ -1098,6 +1121,9 @@ internal class TimelineCalculator(
             }
         }
     }
+
+    /** The whole weeks between two periods [interval] days apart, both days counted (p. 65); null when not whole. */
+    private fun weeksApart(interval: Int): Int? = (interval - 1).takeIf { it > 0 && it % 7 == 0 }?.div(7)
 
     private fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
 
@@ -1162,8 +1188,6 @@ internal class TimelineCalculator(
             }.maxOrNull()
 
     private companion object {
-        const val THREE_MONTHS_DAYS = 90
-
         /** The hefsek on the fifth day at the earliest (Code of Jewish Family Purity, p. 25). */
         const val MINIMUM_DAYS = 5
 

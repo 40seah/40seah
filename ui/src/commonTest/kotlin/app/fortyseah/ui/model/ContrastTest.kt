@@ -1,6 +1,7 @@
 package app.fortyseah.ui.model
 
 import androidx.compose.ui.graphics.luminance
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.theme.color
 import kotlin.math.abs
 import kotlin.test.Test
@@ -30,7 +31,9 @@ class ContrastTest {
         assertContrast("$theme text on surface", p.text, p.surface, 4.5)
         assertContrast("$theme muted text", p.textMuted, p.background, 4.5)
         assertContrast("$theme muted text on surface", p.textMuted, p.surface, 4.5)
-        Action.entries.forEach { assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5) }
+        (Action.entries.map { it.type } + EntryType.SHAILAH).forEach {
+            assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5)
+        }
         Tint.entries.map { it.rgb(p) }.forEach {
             val tint = "tint #${it.toString(16)}"
             assertContrast("$theme day number on $tint", p.text, it, 4.5)

@@ -3,12 +3,12 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
-import app.fortyseah.testing.monthsLater
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.thirtiethBeforeAShortMonth
 import app.fortyseah.testing.vestSlots
@@ -77,7 +77,7 @@ class OnahRulesTest {
         h.sighting("2027-01-03T10:00")
         h.sighting("2027-01-28T10:00")
         h.hefsek("2027-02-02T15:00")
-        val again = monthsLater(LocalDate(2027, 2, 1), 1)
+        val again = LocalDate(2027, 2, 1).plusHebrewMonths(1)
         assertTrue("hachodesh-carried" in h.timeline("2027-02-01", "2027-03-31").kinds("day of $again"))
     }
 
@@ -90,7 +90,7 @@ class OnahRulesTest {
         h.hefsek("2027-01-29T15:00")
         val t = h.timeline("2027-02-01", "2027-03-31")
         assertTrue("hachodesh" in t.kinds("day of 2027-02-01"))
-        assertTrue("hachodesh-carried" !in t.kinds("day of ${monthsLater(LocalDate(2027, 2, 1), 1)}"))
+        assertTrue("hachodesh-carried" !in t.kinds("day of ${LocalDate(2027, 2, 1).plusHebrewMonths(1)}"))
     }
 
     @Test
@@ -218,7 +218,7 @@ class OnahRulesTest {
         h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
         val later = h.timeline("2027-02-01", "2027-02-28")
         assertTrue(later.onahs.isNotEmpty(), "within three months of the mikvah, vestos are still kept (p. 75)")
-        // They stop from the night 90 days after the mikvah.
+        // They stop from the night three Hebrew months after the mikvah.
         val mikvahDay =
             h
                 .timeline("2027-01-01", "2027-01-31")
@@ -228,7 +228,7 @@ class OnahRulesTest {
                 .last()
                 .plusDays(1)
         val paused = HalachicClock(Presets.chassidish.time).classify(later.vestosPausedFrom!!, h.place)
-        assertEquals(OnahSlot(mikvahDay.plusDays(90), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
+        assertEquals(OnahSlot(mikvahDay.plusHebrewMonths(3), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
         assertTrue(h.status("2027-05-01T12:00").vestosPaused)
     }
 
@@ -258,7 +258,7 @@ class OnahRulesTest {
         h.sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04")
         h.add(EntryType.PREGNANCY, "2027-08-20T12:00")
         h.add(EntryType.BIRTH, "2028-05-01T10:00")
-        // The 24 months end on 1 May 2030 (28 Nissan 5790): 1 Nissan is not kept, 1 Iyar is, with no period yet.
+        // The 24 Hebrew months end on 5 Nissan 5790 (8 April 2030): 1 Nissan is not kept, 1 Iyar is, with no period yet.
         val t = h.timeline("2030-04-01", "2030-05-10")
         assertEquals(listOf("kavua-hachodesh1"), t.kinds("day of 2030-05-04"))
         assertTrue(t.kinds("day of 2030-04-04").isEmpty())

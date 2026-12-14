@@ -1231,7 +1231,7 @@ class AppModel(
     ) {
         val place = place()
         val today = place?.let { clock.now().toLocalDateTime(it.timeZone).date }
-        if (place == null || date == today || (action == Action.SHAILAH && openShailahs().isNotEmpty())) {
+        if (place == null || date == today) {
             press(action)
             return
         }
@@ -1386,16 +1386,7 @@ class AppModel(
     /** Places of earlier entries, newest first. */
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
-    /** While a shailah is open, the button opens its card, or the list when there are several. */
     fun press(action: Action) {
-        if (action == Action.SHAILAH) {
-            val open = openShailahs()
-            when (open.size) {
-                0 -> Unit
-                1 -> return openAnswer(open.single().id)
-                else -> return openShailahList()
-            }
-        }
         entry.draft = newDraft(action.type)
     }
 
@@ -1625,7 +1616,9 @@ class AppModel(
             .filter { it.type == EntryType.SHAILAH && it.shailahOutcome == ShailahOutcome.PENDING }
             .sortedBy { it.at }
 
+    /** Opens the one open shailah's card, or the list when there are several. */
     fun openShailahList() {
+        openShailahs().singleOrNull()?.let { return openAnswer(it.id) }
         shailahList = true
     }
 
@@ -1634,7 +1627,7 @@ class AppModel(
     }
 
     /**
-     * Opens the card for the shailah [id]: from the Today button, the day card or a row of the open-shailos list
+     * Opens the card for the shailah [id]: from the Today pill, the day card or a row of the open-shailos list
      * ([fromList]). A shailah answered before opens with its answer and note, to change them.
      */
     fun openAnswer(

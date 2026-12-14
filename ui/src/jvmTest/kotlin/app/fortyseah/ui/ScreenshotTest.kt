@@ -78,7 +78,7 @@ class ScreenshotTest : ScreenshotTests() {
                 ),
             "7-shailah" to
                 TodayView(
-                    Action.SHAILAH,
+                    Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 2),
                     listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending),
                 ),

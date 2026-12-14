@@ -11,7 +11,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.pointerInput
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
 
@@ -54,8 +53,7 @@ class SecretCountdown(
  * Whether the celebration may run: only while permitted, with no onah, bedikah or open shailah. A permitted Today
  * is the one with the green countdown ring.
  */
-fun celebrationAllowed(view: TodayView?): Boolean =
-    view != null && view.ring is Ring.Countdown && view.action != Action.SHAILAH
+fun celebrationAllowed(view: TodayView?): Boolean = view != null && view.ring is Ring.Countdown
 
 /**
  * Calls [onHold] when a finger rests on this element for [millis] without lifting, and [onTap] for a press that

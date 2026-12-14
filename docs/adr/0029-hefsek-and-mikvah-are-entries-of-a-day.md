@@ -48,4 +48,4 @@ hefsek is "before sunset" of its day, and a mikvah is of its night. The aim is a
   hefsek done after candle lighting on erev Shabbos is likewise recorded before it.
 - A hefsek or mikvah entered a day or more late, such as Friday's on Saturday night, needs its day picked.
 - The engine's flags for a hefsek after the deadline stay, for entries saved before this change and for synced or
-  imported ones; no screen shows them yet.
+  imported ones; Today shows them since [0034](0034-outside-review-engine-fixes.md).

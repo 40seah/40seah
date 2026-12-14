@@ -1,6 +1,7 @@
 package app.fortyseah.engine
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
@@ -76,13 +77,8 @@ object Engine {
             } else {
                 null
             }
-        val pending = timeline.pendingShailahs.lastOrNull()
         val next =
             when {
-                pending != null -> {
-                    NextEntry.Shailah(pending.entryId, cycle?.takeIf { inCycle }?.mikvahNight)
-                }
-
                 !inCycle -> {
                     NextEntry.Sighting
                 }
@@ -112,11 +108,14 @@ object Engine {
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
             bedikahNeeded =
                 timeline.onahs
-                    .lastOrNull { it.awaitsBedikah(now) }
-                    ?.takeIf { period.kind == PeriodKind.PERMITTED && it.start >= period.start },
+                    .filter { it.awaitsBedikah(now) && it.start >= period.start }
+                    .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start }))
+                    ?.takeIf { period.kind == PeriodKind.PERMITTED },
             missingBedikahDay =
                 cycle?.takeIf { inCycle }?.let { missingBedikahDay(it, entries, dayDate, clock) },
             kavuaSuggestions = timeline.kavuaSuggestions,
+            pendingShailah = timeline.pendingShailahs.lastOrNull(),
+            warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
         )
     }
 

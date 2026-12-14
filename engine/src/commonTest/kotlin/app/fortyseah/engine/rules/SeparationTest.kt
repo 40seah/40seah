@@ -168,14 +168,55 @@ class SeparationTest {
     }
 
     @Test
-    fun anEarlyMikvahIsTakenAsEnteredAndFlagged() {
+    fun anEarlyMikvahOrOneWithNoHefsekChangesNothingAndIsFlagged() {
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-07T15:00")
-        h.mikvah("2027-01-13T20:00")
+        h.mikvah("2027-01-10T20:00") // day 3 of 7: a mis-tap
         val t = h.timeline("2027-01-01", "2027-01-20")
         assertEquals(listOf(FlagKind.MIKVAH_EARLY), t.flagKinds())
-        assertEquals(PeriodKind.PERMITTED, t.periods.last().kind)
+        assertEquals(PeriodKind.BEFORE_MIKVAH, t.periods.last().kind)
+        assertEquals(PeriodKind.SEVEN_DAYS, h.status("2027-01-10T21:00").kind)
+        assertEquals(
+            FlagKind.MIKVAH_EARLY,
+            h
+                .status("2027-01-10T21:00")
+                .warnings
+                .single()
+                .kind,
+        )
+
+        val noHefsek = History()
+        noHefsek.sighting("2027-01-03T10:00")
+        noHefsek.mikvah("2027-01-14T20:00")
+        assertEquals(
+            PeriodKind.NIDDAH,
+            noHefsek
+                .timeline("2027-01-01", "2027-01-20")
+                .periods
+                .last()
+                .kind,
+        )
+
+        // From nightfall after day 7 it counts.
+        h.mikvah("2027-01-14T20:00")
+        assertEquals(
+            PeriodKind.PERMITTED,
+            h
+                .timeline("2027-01-01", "2027-01-20")
+                .periods
+                .last()
+                .kind,
+        )
+
+        // On Yom Kippur night, before the night it moved to (11 October 2027), it counts and is asked about.
+        val fast = History()
+        fast.sighting("2027-09-28T10:00")
+        fast.hefsek("2027-10-03T15:00")
+        fast.mikvah("2027-10-10T21:00")
+        val moved = fast.timeline("2027-09-25", "2027-10-15")
+        assertEquals(PeriodKind.PERMITTED, moved.periods.last().kind)
+        assertTrue(FlagKind.MIKVAH_EARLY in moved.flagKinds())
     }
 
     @Test
@@ -286,16 +327,18 @@ class SeparationTest {
     }
 
     @Test
-    fun aShailahWhilePermittedIsTheNextEntryUntilAnswered() {
+    fun aShailahWhilePermittedIsPendingUntilAnsweredAndEntriesGoOn() {
         val h = History()
         h.cycle("2027-01-03T10:00")
         h.shailah("2027-01-20T12:00")
-        // She stays separated until it is answered (Code of Jewish Family Purity, p. 24): Today shows this next entry
-        // as Separated (TodayViewTest).
-        assertIs<NextEntry.Shailah>(h.status("2027-01-20T13:00").next)
+        // She stays separated until it is answered (Code of Jewish Family Purity, p. 24): Today shows it as Separated
+        // (TodayViewTest). A sighting can still be entered meanwhile.
+        val pending = h.status("2027-01-20T13:00")
+        assertEquals("shailah-4", pending.pendingShailah?.entryId)
+        assertIs<NextEntry.Sighting>(pending.next)
         val answered = History().apply { cycle("2027-01-03T10:00") }
         answered.shailah("2027-01-20T12:00", ShailahOutcome.CONTINUE)
-        assertIs<NextEntry.Sighting>(answered.status("2027-01-20T13:00").next)
+        assertEquals(null, answered.status("2027-01-20T13:00").pendingShailah)
     }
 
     @Test
@@ -343,5 +386,71 @@ class SeparationTest {
         val permitted = h.status("2027-01-20T12:00")
         assertIs<NextEntry.Sighting>(permitted.next)
         assertEquals("night of 2027-01-31", permitted.nextOnah?.slot.toString())
+    }
+
+    @Test
+    fun aSightingWeeksAfterMikvahNightWithNoMikvahIsANewPeriodNotARestart() {
+        // Most likely a mikvah not entered: the full minimum days, not a hefsek the same day.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.sighting("2027-02-01T10:00")
+        val t = h.timeline("2027-01-01", "2027-02-10")
+        val next = t.cycles.last()
+        assertEquals(false, next.isRestart)
+        assertEquals(LocalDate(2027, 2, 5), next.earliestHefsekDate)
+        assertTrue(FlagKind.MISSING_ENTRIES in t.flagKinds())
+        // Days after mikvah night, before any mikvah, it is still a sighting before the mikvah.
+        val soon = History()
+        soon.sighting("2027-01-03T10:00")
+        soon.hefsek("2027-01-07T15:00")
+        soon.sighting("2027-01-17T10:00")
+        assertTrue(
+            soon
+                .timeline("2027-01-01", "2027-01-20")
+                .cycles
+                .last()
+                .isRestart,
+        )
+    }
+
+    @Test
+    fun aSecondHefsekCountsTheSevenDaysAgainFromIt() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.hefsek("2027-01-09T15:00")
+        val t = h.timeline("2027-01-01", "2027-01-20")
+        assertEquals(
+            LocalDate(2027, 1, 16),
+            t.cycles
+                .single()
+                .sevenDays
+                .last(),
+        )
+        assertEquals("hefsek-3", t.cycles.single().hefsekId)
+        assertTrue(FlagKind.HEFSEK_AGAIN in t.flagKinds())
+        assertEquals(PeriodKind.SEVEN_DAYS, h.status("2027-01-15T12:00").kind)
+    }
+
+    @Test
+    fun aHefsekTooEarlyIsNoLongerAWarningOnceAHefsekCounts() {
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-05T15:00")
+        assertEquals(listOf(FlagKind.HEFSEK_TOO_EARLY), h.status("2027-01-06T12:00").warnings.map { it.kind })
+        h.hefsek("2027-01-07T15:00")
+        assertTrue(h.status("2027-01-08T12:00").warnings.isEmpty())
+    }
+
+    @Test
+    fun aRequiredBedikahIsNotHiddenByALaterReminder() {
+        // Day 30 needs a bedikah; a haflagah of 31 the next day only reminds (pp. 68 to 69).
+        val h = History()
+        h.cycle("2027-01-03T10:00")
+        h.cycle("2027-02-02T10:00")
+        val status = h.status("2027-03-04T20:00")
+        assertEquals(BedikahOnOnah.REQUIRED, status.bedikahNeeded?.bedikah)
+        assertEquals(LocalDate(2027, 3, 3), status.bedikahNeeded?.slot?.dayDate)
     }
 }

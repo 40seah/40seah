@@ -81,11 +81,12 @@ class RemindersTest {
     }
 
     @Test
-    fun aMikvahRecordedEarlyEndsTheBedikahReminders() {
-        // The mikvah saved on the evening of day 3 (Sunday Dec 6): that day's two bedikos are the last reminded.
+    fun aMikvahRecordedEarlyKeepsTheBedikahReminders() {
+        // The mikvah saved on the evening of day 3 (Sunday Dec 6) does not count, so day 7 is still reminded.
         val early = sampleSeparation().apply { mikvah("2026-12-06T20:00") }.entries
         val bedikos = schedule(early, "2026-12-06T02:00:00Z").bedikos()
-        assertEquals(listOf(LocalDate(2026, 12, 6), LocalDate(2026, 12, 6)), bedikos.map { date(it.at) })
+        assertEquals(10, bedikos.size)
+        assertEquals(LocalDate(2026, 12, 10), date(bedikos.last().at))
     }
 
     @Test

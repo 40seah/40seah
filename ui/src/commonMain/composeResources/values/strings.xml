@@ -22,7 +22,6 @@
     <string name="type_miscarriage">Miscarriage</string>
     <string name="type_more">More…</string>
     <string name="record_action">Record %1$s</string>
-    <string name="open_shailah">Answer the shailah</string>
     <string name="show_day">Show this day in the calendar</string>
 
     <!-- Today: status lines -->
@@ -52,6 +51,13 @@
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah waiting for an answer</string>
     <string name="status_predictions_paused">Predictions paused · ask your rav</string>
+    <string name="status_caution_mikvah_early">A mikvah before mikvah night · ask your rav</string>
+    <string name="status_caution_hefsek_too_early">A hefsek before the earliest day does not count</string>
+    <string name="status_caution_hefsek_late">The hefsek was after sunset or candle lighting · ask your rav</string>
+    <string name="status_caution_hefsek_again">Another hefsek · the seven days count from the latest</string>
+    <string name="status_caution_bein_hashmashos">The sighting was during bein hashmashos · ask your rav</string>
+    <string name="status_caution_onah_on_mikvah_night">An onah falls on mikvah night · ask your rav</string>
+    <string name="status_caution_missing_entries">A hefsek or mikvah may be missing before this sighting</string>
     <string name="reason_onah_beinonis">onah beinonis</string>
     <string name="reason_haflagah">haflagah</string>
     <string name="reason_yom_hachodesh">yom hachodesh</string>

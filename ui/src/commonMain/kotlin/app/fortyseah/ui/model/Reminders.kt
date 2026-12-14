@@ -215,7 +215,10 @@ object Reminders {
             }
         }
 
-        if (prefs.on(ReminderKind.MIKVAH) && next is NextEntry.Mikvah) {
+        // Not while a shailah of these seven days waits: mikvah night holds only if the answer is OK.
+        if (prefs.on(ReminderKind.MIKVAH) && next is NextEntry.Mikvah &&
+            status.cycle?.pendingShailahIds.isNullOrEmpty()
+        ) {
             out += before(ReminderKind.MIKVAH, next.night, ReminderText.Mikvah(next.night))
         }
 
