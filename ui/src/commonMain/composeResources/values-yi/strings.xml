@@ -16,7 +16,6 @@
     <string name="type_miscarriage">הפלה</string>
     <string name="type_more">מער…</string>
     <string name="record_action">פארשרייבן %1$s</string>
-    <string name="open_shailah">פארשרייבן דעם תשובה אויף דער שאלה</string>
     <string name="show_day">ווייזן דעם טאג אין קאלענדאר</string>
 
     <string name="status_permitted">מותר</string>
@@ -45,6 +44,13 @@
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה ווארט אויף א תשובה</string>
     <string name="status_predictions_paused">וסתות אפגעשטעלט · פרעגט א רב</string>
+    <string name="status_caution_mikvah_early">א טבילה פאר ליל טבילה · פרעגט א רב</string>
+    <string name="status_caution_hefsek_too_early">א הפסק טהרה פארן ערשטן מעגלעכן טאג ציילט נישט</string>
+    <string name="status_caution_hefsek_late">דער הפסק טהרה איז געווען נאך שקיעה אדער ליכט־בענטשן · פרעגט א רב</string>
+    <string name="status_caution_hefsek_again">נאך א הפסק טהרה · די זיבן טעג ציילן זיך פונעם לעצטן</string>
+    <string name="status_caution_bein_hashmashos">די ראיה איז געווען אין בין השמשות · פרעגט א רב</string>
+    <string name="status_caution_onah_on_mikvah_night">אן עונה פאלט אויף ליל טבילה · פרעגט א רב</string>
+    <string name="status_caution_missing_entries">עס קען פעלן א הפסק טהרה אדער טבילה פאר דער ראיה</string>
     <string name="reason_onah_beinonis">עונה בינונית</string>
     <string name="reason_haflagah">הפלגה</string>
     <string name="reason_yom_hachodesh">יום החודש</string>

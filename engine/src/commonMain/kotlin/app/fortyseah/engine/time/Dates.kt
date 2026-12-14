@@ -1,6 +1,7 @@
 package app.fortyseah.engine.time
 
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -10,6 +11,11 @@ import kotlin.time.Instant
 
 /** The civil date [days] after this one, or before it when [days] is negative. */
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
+
+/** The same day [months] Hebrew months later (a missing 30th becomes the 29th): halacha counts no civil months. */
+fun LocalDate.plusHebrewMonths(months: Int): LocalDate =
+    // KosherKotlin's forward takes 1 or more.
+    if (months == 0) this else JewishDate(this).forward(DateTimeUnit.MONTH, months).gregorianLocalDate
 
 /**
  * The civil days from this one through [last] (this day alone by default) in [tz]: from the start of the first to

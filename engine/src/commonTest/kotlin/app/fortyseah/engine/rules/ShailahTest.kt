@@ -17,7 +17,7 @@ class ShailahTest {
         }
 
     @Test
-    fun aPendingShailahKeepsCountingAndTheButtonOpensIt() {
+    fun aPendingShailahKeepsCountingAndTheMikvahStaysNext() {
         val h = sevenDaysWithShailah()
         val t = h.timeline("2027-01-01", "2027-01-31")
         assertEquals(listOf("shailah-3"), t.pendingShailahIds)
@@ -36,9 +36,9 @@ class ShailahTest {
         val status = h.status("2027-01-11T12:00")
         assertEquals(PeriodKind.SEVEN_DAYS, status.kind)
         assertEquals(4, status.sevenDaysDay)
-        val next = assertIs<NextEntry.Shailah>(status.next)
-        assertEquals("shailah-3", next.entryId)
-        assertEquals(t.cycles.single().mikvahNight, next.mikvahNight)
+        assertEquals("shailah-3", status.pendingShailah?.entryId)
+        assertEquals(t.cycles.single().mikvahNight, status.pendingShailah?.until)
+        assertEquals(t.cycles.single().mikvahNight, assertIs<NextEntry.Mikvah>(status.next).night)
     }
 
     @Test
@@ -74,7 +74,7 @@ class ShailahTest {
         assertEquals(PeriodKind.NIDDAH, niddah.kind)
         assertEquals(LocalDate(2027, 1, 10), assertIs<NextEntry.Hefsek>(niddah.next).earliestDate)
         // The stored entries are unchanged.
-        assertIs<NextEntry.Shailah>(h.status("2027-01-10T12:00").next)
+        assertEquals("shailah-3", h.status("2027-01-10T12:00").pendingShailah?.entryId)
     }
 
     @Test
@@ -125,7 +125,7 @@ class ShailahTest {
                 .kind,
         )
         val pending = History().apply { shailah("2027-01-03T10:00") }
-        assertIs<NextEntry.Shailah>(pending.status("2027-01-04T12:00").next)
+        assertEquals("shailah-1", pending.status("2027-01-04T12:00").pendingShailah?.entryId)
         assertEquals(
             null,
             pending

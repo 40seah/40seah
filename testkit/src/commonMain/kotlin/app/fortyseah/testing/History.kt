@@ -93,7 +93,7 @@ class History(
         val c = timeline(sightingAt.take(10), sightingAt.take(10)).cycles.last()
         hefsek("${c.earliestHefsekDate}T13:00")
         val after = timeline("${c.earliestHefsekDate}", "${c.earliestHefsekDate}").cycles.last()
-        mikvah("${after.sevenDays.last()}T21:30")
+        mikvah("${after.sevenDays.last()}T23:30")
     }
 
     fun timeline(
@@ -127,20 +127,6 @@ fun sampleSeparation(hefsekAt: String = "2026-12-03T15:00") = sampleSighting().a
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 
 private val testClock = HalachicClock()
-
-/** The civil date of the same Hebrew day of the month, [months] months after [date]. */
-fun monthsLater(
-    date: LocalDate,
-    months: Int,
-): LocalDate {
-    val day = testClock.hebrewDate(date).dayOfMonth
-    var d = date
-    repeat(months) {
-        d = d.plusDays(testClock.hebrewDate(d).monthLength)
-        check(testClock.hebrewDate(d).dayOfMonth == day)
-    }
-    return d
-}
 
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(

@@ -2,10 +2,10 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.kinds
-import app.fortyseah.testing.monthsLater
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.slots
 import kotlinx.datetime.LocalDate
@@ -94,9 +94,9 @@ class VestosTest {
     fun threeMonthsOnOneDateFixAVesesForEveryMonth() {
         val h = History()
         val first = LocalDate(2027, 1, 3)
-        (0..2).forEach { h.sighting("${monthsLater(first, it)}T10:00") }
-        val fourth = monthsLater(first, 3)
-        val fifth = monthsLater(first, 4)
+        (0..2).forEach { h.sighting("${first.plusHebrewMonths(it)}T10:00") }
+        val fourth = first.plusHebrewMonths(3)
+        val fifth = first.plusHebrewMonths(4)
         val t = h.timeline(fourth.toString(), fifth.toString())
         assertTrue("kavua-hachodesh${clock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fourth")!!.kinds())
         assertTrue("kavua-hachodesh${clock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fifth")!!.kinds())
@@ -177,5 +177,45 @@ class VestosTest {
                 .last(),
         )
         assertTrue(FlagKind.ONAH_ON_MIKVAH_NIGHT in t.flags.map { it.kind })
+    }
+
+    @Test
+    fun aFlowAfterANiddahStainOrASightingThatDoesNotCountSetsItsOwnVestos() {
+        // A shailah never sets a vest; the flow that follows it does (Code of Jewish Family Purity, p. 66).
+        for (start in listOf<History.() -> Unit>(
+            { shailah("2027-01-03T10:00", ShailahOutcome.NIDDAH) },
+            { sighting("2027-01-03T10:00", countsForVestos = false) },
+        )) {
+            val h = History().apply(start)
+            h.sighting("2027-01-05T10:00")
+            val t = h.timeline("2027-01-01", "2027-03-01")
+            assertEquals(1, t.cycles.size)
+            assertTrue("beinonis30" in t.kinds("day of 2027-02-03"), "day 30 from the flow")
+            assertTrue(t.kinds("day of 2027-02-01").isEmpty(), "nothing from the stain")
+        }
+    }
+
+    @Test
+    fun theIntervalFromASightingInThe24MonthsToTheFirstAfterThemCounts() {
+        // A sighting while vestos are stopped is an irregular period for what follows (p. 75).
+        val h = History()
+        h.add(EntryType.BIRTH, "2027-01-03T10:00")
+        h.sighting("2028-11-20T10:00")
+        h.sighting("2029-01-02T10:00")
+        val t = h.timeline("2029-01-02", "2029-03-31")
+        assertTrue("haflagah44" in t.kinds("day of 2029-02-14"), "${t.onahs.map { it.slot to it.kinds() }}")
+    }
+
+    @Test
+    fun noIntervalCountsFromASightingInPregnancyAcrossABirthOrMiscarriage() {
+        for (end in listOf(EntryType.BIRTH, EntryType.MISCARRIAGE)) {
+            val h = History()
+            h.add(EntryType.PREGNANCY, "2026-06-01T12:00")
+            h.sighting("2026-09-01T10:00")
+            h.add(end, "2027-01-03T10:00")
+            h.sighting("2029-01-02T10:00")
+            val t = h.timeline("2029-01-02", "2031-12-31")
+            assertTrue(t.onahs.none { o -> o.kinds().any { it.startsWith("haflagah") } }, "$end")
+        }
     }
 }

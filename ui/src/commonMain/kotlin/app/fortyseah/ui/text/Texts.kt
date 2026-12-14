@@ -367,6 +367,10 @@ fun statusText(
         is StatusLine.BedikahMissing -> {
             stringResource(Res.string.status_bedikah_missing, line.day)
         }
+
+        is StatusLine.Cautioned -> {
+            stringResource(line.caution.text)
+        }
     }
 
 /** A kavua pattern in words: its onah and what repeats, such as "Day onah · every 28 days". */

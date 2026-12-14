@@ -12,8 +12,8 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.StatusLine
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,7 +51,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val open = model.openShailahs()
         assertEquals(2, open.size)
         val state = assertNotNull(model.today(now))
-        assertEquals(Action.SHAILAH, state.view.action)
+        assertEquals(StatusLine.ShailahPending, state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
         lightAndDark("shailah-list-$suffix", rtl) {
             ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, null, {})

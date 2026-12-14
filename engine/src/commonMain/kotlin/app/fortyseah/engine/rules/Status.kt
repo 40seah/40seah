@@ -22,15 +22,6 @@ sealed interface NextEntry {
     data class Mikvah(
         val night: Instant,
     ) : NextEntry
-
-    /**
-     * A shailah is waiting for the rav's answer; the button opens it. Mikvah night holds only if it is OK. She is
-     * separated meanwhile, even when permitted (Code of Jewish Family Purity, p. 24).
-     */
-    data class Shailah(
-        val entryId: String,
-        val mikvahNight: Instant?,
-    ) : NextEntry
 }
 
 /** Where things stand at one instant: the Today screen and the status ring. */
@@ -51,12 +42,22 @@ data class Status(
     /** Vestos are paused (pregnancy, birth, miscarriage). */
     val vestosPaused: Boolean,
     /**
-     * The latest onah that has ended, calls for a bedikah and has none recorded. With [BedikahOnOnah.REQUIRED] (its
-     * [VesesOnah.bedikah]) she stays separated until one is.
+     * An onah that has ended, calls for a bedikah and has none recorded: a required one before any reminder, then the
+     * latest. With [BedikahOnOnah.REQUIRED] (its [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
     /** Day 1 or day 7 of the seven days, on the day after it, when it had no bedikah recorded: a question for a rav. */
     val missingBedikahDay: Int? = null,
     /** Patterns that look like a veses kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
+    /**
+     * The latest shailah waiting for the rav's answer. She is separated meanwhile, even when permitted (Code of
+     * Jewish Family Purity, p. 24), and mikvah night holds only if it is OK. Entries go on as usual.
+     */
+    val pendingShailah: PendingShailah? = null,
+    /**
+     * The flags of the period in progress since its latest hefsek (since its start before one), oldest first: what she
+     * may need to ask about. None when permitted.
+     */
+    val warnings: List<Flag> = emptyList(),
 )

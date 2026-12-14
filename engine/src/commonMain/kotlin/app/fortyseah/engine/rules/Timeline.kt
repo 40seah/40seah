@@ -225,10 +225,16 @@ enum class FlagKind {
     /** A hefsek after the deadline; it counts for the next day. */
     HEFSEK_AFTER_DEADLINE,
 
-    /** A hefsek with no sighting before it, or a second one during the seven days. It changes nothing. */
+    /** A hefsek with no sighting before it. It changes nothing. */
     HEFSEK_NOT_EXPECTED,
 
-    /** A mikvah before nightfall after day 7, or with no hefsek. It is taken as entered. */
+    /** Another hefsek during or after the seven days: they count anew from it. */
+    HEFSEK_AGAIN,
+
+    /**
+     * A mikvah before mikvah night. Before nightfall after day 7, or with no hefsek, it changes nothing; before a night
+     * moved for a fast or after Shabbos, it counts.
+     */
     MIKVAH_EARLY,
 
     /** A mikvah with no period before it. It changes nothing. */

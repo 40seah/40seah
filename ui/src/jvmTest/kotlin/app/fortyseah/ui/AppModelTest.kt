@@ -11,6 +11,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -508,23 +509,23 @@ class AppModelTest {
     }
 
     @Test
-    fun aMikvahRecordedEarlyEndsTheSevenDaysBedikos() {
+    fun aMikvahRecordedEarlyKeepsTheSevenDaysBedikos() {
         store.add(sampleSeparation())
-        // Saved at 8 PM on Sunday Dec 6, day 3: Monday's Hebrew day has begun, so Sunday is the last with bedikos.
+        // Saved at 8 PM on Sunday Dec 6, day 3: before mikvah night it does not count, so the bedikos go on.
         store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-07T01:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-08T15:00:00Z")
-        assertTrue(todayTicks().isEmpty())
-        assertTrue(model.bedikahDays(now).isEmpty())
-        assertEquals(listOf(2, 0, 0), listOf(card(6), card(7), card(8)).map { it.size })
+        assertTrue(todayTicks().isNotEmpty())
+        assertEquals(listOf(2, 2, 2), listOf(card(6), card(7), card(8)).map { it.size })
     }
 
     @Test
-    fun aMikvahAfterMidnightEndsTheSameHebrewDay() {
+    fun aMikvahAfterMidnightEndsTheSevenDaysOnMikvahNight() {
         store.add(sampleSeparation())
-        // Saved at 12:30 AM on Monday Dec 7: the same Hebrew day as one at 8 PM Sunday, with the same result.
-        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-07T05:30:00Z"), brooklyn)
-        now = Instant.parse("2026-12-08T15:00:00Z")
-        assertEquals(listOf(2, 0), listOf(card(6), card(7)).map { it.size })
+        // Saved at 12:30 AM on Friday Dec 11: still mikvah night after day 7, Thursday Dec 10.
+        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T05:30:00Z"), brooklyn)
+        now = Instant.parse("2026-12-12T15:00:00Z")
+        assertTrue(model.bedikahDays(now).isEmpty())
+        assertEquals(listOf(2, 0), listOf(card(10), card(11)).map { it.size })
     }
 
     @Test
@@ -551,8 +552,8 @@ class AppModelTest {
                 kind = ShailahKind.STAIN,
             )
         now = Instant.parse("2026-12-05T16:00:00Z")
-        assertEquals(Action.SHAILAH, model.today(now)?.view?.action)
-        model.press(Action.SHAILAH)
+        assertEquals(Action.MIKVAH, model.today(now)?.view?.action)
+        model.openShailahList()
         val card = assertNotNull(model.answer.draft)
         assertEquals(shailah.id, card.shailah.id)
         assertFalse(card.fromList)
@@ -582,7 +583,14 @@ class AppModelTest {
         model.undo()
         assertEquals(ShailahOutcome.PENDING, store.entries.get(shailah.id)?.shailahOutcome)
         assertNull(store.entries.get(shailah.id)?.answerNote)
-        assertEquals(Action.SHAILAH, model.today(now)?.view?.action)
+        assertEquals(
+            StatusLine.ShailahPending,
+            model
+                .today(now)
+                ?.view
+                ?.lines
+                ?.last(),
+        )
     }
 
     @Test
@@ -628,7 +636,7 @@ class AppModelTest {
         val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
         val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-06T16:00:00Z")
-        model.press(Action.SHAILAH)
+        model.openShailahList()
         assertTrue(model.shailahList)
         assertNull(model.answer.draft)
         assertEquals(listOf(earlier.id, later.id), model.openShailahs().map { it.id })

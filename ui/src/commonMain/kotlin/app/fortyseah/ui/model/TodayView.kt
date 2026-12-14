@@ -4,6 +4,8 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.Flag
+import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
@@ -11,10 +13,19 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.status_caution_bein_hashmashos
+import app.fortyseah.ui.res.status_caution_hefsek_again
+import app.fortyseah.ui.res.status_caution_hefsek_late
+import app.fortyseah.ui.res.status_caution_hefsek_too_early
+import app.fortyseah.ui.res.status_caution_mikvah_early
+import app.fortyseah.ui.res.status_caution_missing_entries
+import app.fortyseah.ui.res.status_caution_onah_on_mikvah_night
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
 /** What the round button records next. Its fill color is the entry type's color. */
@@ -25,9 +36,30 @@ enum class Action(
     SIGHTING(EntryType.SIGHTING),
     HEFSEK(EntryType.HEFSEK),
     MIKVAH(EntryType.MIKVAH),
+}
 
-    /** A shailah is waiting for its answer; the button opens it. */
-    SHAILAH(EntryType.SHAILAH),
+/** An engine flag of the period in progress that Today names, most needing a rav first, with its flags and text. */
+enum class Caution(
+    val text: StringResource,
+    vararg val flags: FlagKind,
+) {
+    MIKVAH_EARLY(Res.string.status_caution_mikvah_early, FlagKind.MIKVAH_EARLY),
+    HEFSEK_AGAIN(Res.string.status_caution_hefsek_again, FlagKind.HEFSEK_AGAIN),
+    HEFSEK_LATE(
+        Res.string.status_caution_hefsek_late,
+        FlagKind.HEFSEK_AFTER_DEADLINE,
+        FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING,
+    ),
+    ONAH_ON_MIKVAH_NIGHT(Res.string.status_caution_onah_on_mikvah_night, FlagKind.ONAH_ON_MIKVAH_NIGHT),
+    HEFSEK_TOO_EARLY(Res.string.status_caution_hefsek_too_early, FlagKind.HEFSEK_TOO_EARLY),
+    BEIN_HASHMASHOS(Res.string.status_caution_bein_hashmashos, FlagKind.BEIN_HASHMASHOS_SIGHTING),
+    MISSING_ENTRIES(Res.string.status_caution_missing_entries, FlagKind.MISSING_ENTRIES),
+    ;
+
+    companion object {
+        /** The first caution, in this order, that one of [flags] calls for. */
+        fun of(flags: List<Flag>): Caution? = entries.firstOrNull { c -> flags.any { it.kind in c.flags } }
+    }
 }
 
 /** Status colors of the ring and the calendar tints. */
@@ -162,6 +194,11 @@ sealed interface StatusLine {
 
     /** A pattern looks like a veses kavua and waits for her answer, in Settings. */
     data object KavuaSuggested : StatusLine
+
+    /** Something in the entries of this period she may need to fix or ask about. */
+    data class Cautioned(
+        val caution: Caution,
+    ) : StatusLine
 }
 
 /**
@@ -185,7 +222,7 @@ fun StatusLine.day(tz: TimeZone): LocalDate? =
         is StatusLine.Separated, StatusLine.HefsekToday, is StatusLine.DayOfSeven, StatusLine.MikvahTonight,
         StatusLine.BeforeMikvah, is StatusLine.OnahNow, is StatusLine.OnahTimes, StatusLine.ShailahPending,
         StatusLine.PredictionsPaused, StatusLine.BedikahNeeded, StatusLine.KavuaSuggested, is StatusLine.PrepareMikvah,
-        is StatusLine.BedikahMissing,
+        is StatusLine.BedikahMissing, is StatusLine.Cautioned,
         -> null
     }
 
@@ -220,7 +257,6 @@ fun todayView(
             is NextEntry.Sighting -> Action.SIGHTING
             is NextEntry.Hefsek -> Action.HEFSEK
             is NextEntry.Mikvah -> Action.MIKVAH
-            is NextEntry.Shailah -> Action.SHAILAH
         }
 
     var ring: Ring
@@ -255,7 +291,7 @@ fun todayView(
         PeriodKind.PERMITTED -> {
             val onah = status.onah
             val next = status.nextOnah
-            val shailah = status.next as? NextEntry.Shailah
+            val shailah = status.pendingShailah
             when {
                 onah != null -> {
                     ring = Ring.Solid(Tone.ONAH)
@@ -303,14 +339,27 @@ fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah matters more than the detail line; then, before candle lighting, preparing for mikvah night;
-    // then, the day after it, a day of the seven with no bedikah.
+    // In place of the detail line: the pending shailah; before candle lighting, preparing for mikvah night; the day
+    // after it, a day of the seven with no bedikah; else something to ask about, unless today's time is showing.
+    val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikahDay
     when {
-        action == Action.SHAILAH -> second(StatusLine.ShailahPending)
-        preparation != null -> second(preparation)
-        missing != null -> second(StatusLine.BedikahMissing(missing))
+        status.pendingShailah != null -> {
+            second(StatusLine.ShailahPending)
+        }
+
+        preparation != null -> {
+            second(preparation)
+        }
+
+        missing != null -> {
+            second(StatusLine.BedikahMissing(missing))
+        }
+
+        caution != null && lines.none { it is StatusLine.HefsekBy || it is StatusLine.AfterNightfall } -> {
+            second(StatusLine.Cautioned(caution))
+        }
     }
     return TodayView(action, ring, lines.take(MAX_LINES), permittedDays)
 }

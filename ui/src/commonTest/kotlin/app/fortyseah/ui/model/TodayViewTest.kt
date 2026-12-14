@@ -1,6 +1,8 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.Flag
+import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
@@ -94,10 +96,36 @@ class TodayViewTest {
     }
 
     @Test
-    fun aPendingShailahTakesTheButtonAndTheSecondLine() {
+    fun aPendingShailahTakesTheSecondLineAndTheButtonStaysOnTheNextEntry() {
         val v = sampleSeparation().apply { shailah("2026-12-05T10:00") }.todayView("2026-12-05T11:00")
-        assertEquals(Action.SHAILAH, v.action)
+        assertEquals(Action.MIKVAH, v.action)
         assertEquals(listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending), v.lines)
+    }
+
+    @Test
+    fun anEarlyMikvahOrASecondHefsekShowsWhyOnTheSecondLine() {
+        val early = hefsekAndDay1().apply { mikvah("2026-12-06T20:00") }.todayView("2026-12-06T21:00")
+        assertEquals(Action.MIKVAH, early.action)
+        assertEquals(StatusLine.Cautioned(Caution.MIKVAH_EARLY), early.lines[1])
+        val again = hefsekAndDay1().apply { hefsek("2026-12-05T15:00") }.todayView("2026-12-06T10:00")
+        assertEquals(StatusLine.DayOfSeven(1), again.lines[0])
+        assertEquals(StatusLine.Cautioned(Caution.HEFSEK_AGAIN), again.lines[1])
+        // Once she is permitted the period's cautions are gone.
+        val later =
+            hefsekAndDay1()
+                .apply {
+                    mikvah("2026-12-06T20:00")
+                    mikvah("2026-12-10T20:00")
+                }.todayView("2026-12-12T10:00")
+        assertTrue(later.lines.none { it is StatusLine.Cautioned })
+    }
+
+    @Test
+    fun theCautionMostNeedingARavIsNamedWhateverItsTime() {
+        val at = Instant.parse("2026-12-06T02:00:00Z")
+        val flags = listOf(Flag(FlagKind.MIKVAH_EARLY, at), Flag(FlagKind.ONAH_ON_MIKVAH_NIGHT, at + 5.days))
+        assertEquals(Caution.MIKVAH_EARLY, Caution.of(flags))
+        assertNull(Caution.of(listOf(Flag(FlagKind.MIKVAH_NIGHT_MOVED, at))))
     }
 
     @Test
@@ -108,7 +136,7 @@ class TodayViewTest {
                 shailah("2026-12-15T10:00")
             }
         val v = asked.todayView("2026-12-15T11:00")
-        assertEquals(Action.SHAILAH, v.action)
+        assertEquals(Action.SIGHTING, v.action)
         // The word says separated, so the line says why.
         assertEquals(Ring.Solid(Tone.SHAILAH_HELD), v.ring)
         assertEquals(listOf(StatusLine.ShailahPending), v.lines)

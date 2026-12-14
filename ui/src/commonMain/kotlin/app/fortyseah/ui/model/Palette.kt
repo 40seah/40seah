@@ -51,29 +51,25 @@ data class Palette(
     val onSnackbar: Int,
     val snackbarAction: Int,
 ) {
-    fun fill(action: Action): Int =
-        when (action) {
-            Action.SIGHTING -> sighting
-            Action.HEFSEK -> hefsek
-            Action.MIKVAH -> mikvah
-            Action.SHAILAH -> shailah
-        }
-
-    fun onFill(action: Action): Int =
-        when (action) {
-            Action.SIGHTING -> onSighting
-            Action.HEFSEK -> onHefsek
-            Action.MIKVAH -> onMikvah
-            Action.SHAILAH -> onShailah
-        }
-
     /** The fill for an entry type: the main types' own colors, a quiet gray for the rest (bedikah, birth…). */
-    fun fill(type: EntryType): Int = actionFor(type)?.let { fill(it) } ?: textMuted
+    fun fill(type: EntryType): Int =
+        when (type) {
+            EntryType.SIGHTING -> sighting
+            EntryType.HEFSEK -> hefsek
+            EntryType.MIKVAH -> mikvah
+            EntryType.SHAILAH -> shailah
+            else -> textMuted
+        }
 
     /** Text on [fill] for an entry type: white on the quiet gray. */
-    fun onFill(type: EntryType): Int = actionFor(type)?.let { onFill(it) } ?: WHITE
-
-    private fun actionFor(type: EntryType): Action? = Action.entries.firstOrNull { it.type == type }
+    fun onFill(type: EntryType): Int =
+        when (type) {
+            EntryType.SIGHTING -> onSighting
+            EntryType.HEFSEK -> onHefsek
+            EntryType.MIKVAH -> onMikvah
+            EntryType.SHAILAH -> onShailah
+            else -> WHITE
+        }
 
     /** Every color that shows [tone]: the ring, its track, the status word and any glow behind the button. */
     fun tone(tone: Tone): ToneColors =

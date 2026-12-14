@@ -36,7 +36,6 @@ import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.open_shailah
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
@@ -61,12 +60,8 @@ fun RoundButton(
     diameter: Dp = Sizes.RoundButton,
 ) {
     val p = LocalPalette.current
-    val description =
-        when (action) {
-            Action.SHAILAH -> stringResource(Res.string.open_shailah)
-            else -> stringResource(Res.string.record_action, label)
-        }
-    val fill = color(p.fill(action))
+    val description = stringResource(Res.string.record_action, label)
+    val fill = color(p.fill(action.type))
     val rtl = layoutIsRtl()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -110,7 +105,7 @@ fun RoundButton(
                 WholeWords(
                     label,
                     style = if (small) type.labelMedium else type.titleLarge.copy(letterSpacing = 1.sp),
-                    color = color(p.onFill(action)),
+                    color = color(p.onFill(action.type)),
                     modifier = Modifier.padding(horizontal = if (small) Space.Small else Space.Large),
                 )
             }
