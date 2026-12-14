@@ -35,22 +35,7 @@ class PlaceFileException(
     message: String,
 ) : IllegalArgumentException(message)
 
-/**
- * The offline city list's file format, version 1: little-endian, column by column, so the app reads it straight
- * into arrays. Writing lives here too, so the build script and the tests use the same code as the reader.
- *
- * ```
- * magic "40SEAHPL", u16 version, str source
- * u16 count, str[]                      time zone IDs
- * u16 count, (str code, str name)[]     countries
- * u16 count, (u16 country, str code, str name)[]   first-level divisions (states, provinces)
- * u32 N; i32 lat[N], i32 lng[N] (1e-5 degrees); i16 elevation[N]; u16 tz[N], country[N], admin1[N]
- *        (0xFFFF for none); i32 population[N]; names column
- * u32 K; i32 place[K]; keys column (normalized search keys, sorted bytewise)
- * u32 Z; i32 lat[Z], lng[Z]; u16 country[Z], admin1[Z]; codes column (sorted); place names column
- * column: i32 end[n], u32 length, UTF-8 bytes. str: u16 length, UTF-8 bytes.
- * ```
- */
+/** The city list format (docs/FILE-FORMATS.md); the app, build script and tests share this reader and writer. */
 object PlaceFile {
     const val VERSION: Int = 1
     private val MAGIC = "40SEAHPL".encodeToByteArray()

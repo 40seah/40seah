@@ -33,13 +33,8 @@ data class ZmanRow(
     val at: Instant?,
 )
 
-/**
- * The rows for one day, in the order they happen. The short list is sunrise, sunset and nightfall, with candle
- * lighting before Shabbos or Yom Tov, and nightfall named havdalah at its end; [full] adds dawn and midday.
- *
- * Candle lighting shows on a weekday before a rest day. On a rest day followed by another (Yom Tov next to
- * Shabbos) the candles are lit from the earlier ones after nightfall, so neither time is listed for it.
- */
+// On a rest day followed by another, candles are lit from the earlier ones after nightfall, so neither time is
+// listed.
 fun zmanimRows(
     times: DayZmanim,
     today: CalendarDay,

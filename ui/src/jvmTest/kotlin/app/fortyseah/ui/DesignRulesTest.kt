@@ -5,11 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Screens use the shared design pieces and never set their own sizes, so they cannot drift apart: distances,
- * corners and sizes come from `theme/Tokens.kt`, lists from `parts/`, text sizes from the theme's typography. A
- * screen that writes a number of dp, sp or em, a divider of its own or a corner of its own fails here (ADR 0023).
- */
+// Screens never write a number of dp, sp or em, a divider or a corner of their own; those come from the shared
+// pieces (ADR 0023).
 class DesignRulesTest {
     private val root = File("src/commonMain/kotlin/app/fortyseah/ui")
 

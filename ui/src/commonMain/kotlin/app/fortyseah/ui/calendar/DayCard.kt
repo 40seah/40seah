@@ -90,11 +90,8 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-/**
- * The day card: opens at half height over the calendar with the date, one status line, any onahs with exact
- * times and the small round button (hidden on future days). Pulling up shows the day's entries, its times, and
- * the day count with recent intervals. Swiping sideways moves a day; swiping down closes it.
- */
+// Opens at half height; pulling up shows the day's entries, times and counts. Swipe sideways for another day, down
+// to close.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayCard(

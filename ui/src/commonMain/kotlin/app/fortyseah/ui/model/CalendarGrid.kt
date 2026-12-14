@@ -32,7 +32,6 @@ enum class Tint(
     ONAH(Res.string.calendar_key_onah, Palette::onahTint),
     ;
 
-    /** The tint's color in [p]. */
     fun rgb(p: Palette): Int = inPalette(p)
 }
 
@@ -93,7 +92,6 @@ fun bandEnds(
 /** Two shades closer than this share of a day (under two minutes) touch. */
 private const val SAME_MOMENT = 0.001f
 
-/** One square of the month grid. */
 data class DayCell(
     val date: LocalDate,
     /** False for the days of the previous and next month that fill the first and last weeks. */
@@ -168,12 +166,7 @@ fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
     return days.start.plusDays(-back)..days.endInclusive.plusDays(forward)
 }
 
-/**
- * The grid for a month whose own days are [days]: a civil month, or with [hebrew] a Hebrew month, which also
- * carries each Shabbos's [parsha]. [timeline] is the engine's, and must cover [gridRange]. Each period of
- * separation and each onah becomes a shade placed by its actual start and end times in [tz]. With [now], the
- * future is drawn as if the mikvah is on mikvah night (see [dayShades]).
- */
+// [timeline] must cover [gridRange]. Shades are placed by actual times in [tz]; with [now], see [dayShades].
 fun spanGrid(
     days: ClosedRange<LocalDate>,
     hebrew: Boolean,
@@ -208,12 +201,8 @@ fun spanGrid(
 }
 
 /**
- * The shades on [date]. Separation covers an onah that overlaps it, since it is the stronger state.
- *
- * With [now], the past is drawn from [timeline], what was entered, and the future from [projection], the same
- * entries with the next steps on time (a hefsek at its earliest; see AppModel), or from [timeline] without one.
- * Until a mikvah is entered, the engine keeps the time after mikvah night separated with no end; the future is
- * drawn as if the mikvah is on mikvah night, so that stretch ends at now. Days already past it stay amber.
+ * Separation covers an overlapping onah. With [now], the past comes from [timeline] and the future from
+ * [projection], drawn as if the mikvah is on mikvah night; days already past that night stay amber.
  */
 fun dayShades(
     date: LocalDate,

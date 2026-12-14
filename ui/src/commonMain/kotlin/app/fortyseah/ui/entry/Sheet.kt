@@ -41,11 +41,8 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * A full-screen sheet: the header with its close button and [title], a scrolling [body], and a [footer] pinned
- * under it, clear of the status bar, the camera cutout and the navigation bar. [onTap] gets a tap anywhere that no
- * control takes (the entry screen and the shailah card pause their countdown on it).
- */
+// [footer] is pinned clear of the system bars and cutout. [onTap] gets taps no control takes (to pause a
+// countdown).
 @Composable
 internal fun SheetPage(
     title: String,

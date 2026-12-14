@@ -468,5 +468,5 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
-- `SourceScan`, `kotlinFiles`, `code`: reads the project's own sources, for the tests that check how code is written (`DesignRulesTest`,
-  `UnusedImportsTest`, `HelpersDocTest`).
+- `SourceScan`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests that
+  check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`).

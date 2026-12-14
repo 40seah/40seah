@@ -10,11 +10,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlin.time.Duration.Companion.minutes
 
-/**
- * The stored form of [NotificationPrefs]: one JSON object in one per-phone settings row. Read field by field rather
- * than through a `@Serializable` class, so that one unreadable field falls back to its own default and the others
- * are kept.
- */
+// Read field by field, not through `@Serializable`, so one unreadable field falls back to its default alone.
 object NotificationPrefsCodec {
     fun encode(p: NotificationPrefs): JsonObject =
         buildJsonObject {

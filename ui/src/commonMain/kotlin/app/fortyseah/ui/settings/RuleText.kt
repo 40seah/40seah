@@ -14,16 +14,12 @@ import app.fortyseah.ui.res.value_on
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Rule texts are named after the rule: `rule_<key>` for a rule's title, `option_<value>` for a choice and
- * `preset_<key>` for a preset, with dots and dashes as underscores. A new rule or preset needs only its strings, in
- * English, Hebrew and Yiddish.
- */
+// `rule_<key>`, `option_<value>` and `preset_<key>`, with dots and dashes as underscores: a new rule needs only its
+// strings.
 private fun textNamed(name: String): StringResource =
     Res.allStringResources[name.replace('.', '_').replace('-', '_')]
         ?: throw IllegalArgumentException("No string $name")
 
-/** The title of a rule's card. */
 fun ruleTitle(key: String): StringResource = textNamed("rule_$key")
 
 /** The heading of one topic of the Custom page: `group_<topic>`. */
@@ -32,10 +28,8 @@ fun groupTitle(group: RuleGroup): StringResource = textNamed("group_${group.name
 /** The label of one option of a choice rule. */
 fun optionLabel(option: String): StringResource = textNamed("option_$option")
 
-/** A preset's name. */
 fun presetTitle(preset: PresetId): StringResource = textNamed("preset_${preset.key}")
 
-/** A preset's name, as shown. */
 @Composable
 fun presetName(preset: PresetId): String = stringResource(presetTitle(preset))
 

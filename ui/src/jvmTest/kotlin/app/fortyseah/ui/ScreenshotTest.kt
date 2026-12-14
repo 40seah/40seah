@@ -30,12 +30,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/**
- * Renders every ring state of the Today screen, light and dark, with the entry screen, in English and Hebrew.
- * The images go to ui/build/screenshots (uploaded by CI) for a person to look at; the checks below read pixels
- * of the ring so a wrong color or direction fails the build without comparing whole images, which differ from
- * one machine's fonts to the next.
- */
+// The checks read ring pixels rather than compare whole images, which differ with each machine's fonts.
 @OptIn(ExperimentalComposeUiApi::class)
 class ScreenshotTest : ScreenshotTests() {
     private val night = Instant.parse("2026-12-17T22:11:00Z")

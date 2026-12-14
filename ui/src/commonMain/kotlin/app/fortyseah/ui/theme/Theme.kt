@@ -59,11 +59,8 @@ fun FortySeahTheme(
 }
 
 /**
- * Draws [content] with the phone's font-size setting slowed and held: text grows past its normal size at [growth]
- * times the rate the setting asks for (a smaller setting is followed as it is), and never past [max] times the normal size. A cap is for the few layouts
- * whose width is fixed, such as seven calendar columns, where larger text would be cut off; a slower growth keeps
- * secondary text, such as a row's value, smaller than the text it goes with. Other text follows the setting all
- * the way.
+ * Text grows past normal at [growth] times the phone's setting, and never past [max] times normal: for fixed-width
+ * layouts such as the calendar's seven columns, and secondary text that must stay smaller.
  */
 @Composable
 fun CapFontScale(
@@ -98,12 +95,8 @@ private fun style(
     fontFeatureSettings = EQUAL_WIDTH_DIGITS,
 )
 
-/**
- * Six sizes for reading: 12, 14, 16, 18, 20 and 24. Nothing on screen is smaller than 12, the least that stays
- * above the size where reading slows down at a phone's distance (ADR 0018). One more, 32, is for the status word
- * on the Today screen alone, the one thing meant to be read at a glance (ADR 0020). Screens take a style from here
- * and never set a size of their own.
- */
+// Nothing below 12 (ADR 0018); 32 is for Today's status word alone (ADR 0020). Screens never set a size of their
+// own.
 private val typography =
     Typography(
         displaySmall = style(32, FontWeight.SemiBold, 40),

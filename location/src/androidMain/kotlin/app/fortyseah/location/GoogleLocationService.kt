@@ -15,10 +15,8 @@ import java.util.Locale
 import kotlin.coroutines.resume
 
 /**
- * Opt-in place lookup through Android's Geocoder, which sends the typed text or the coordinates to Google.
- * Used only when the user picks "Use Google" on the place lookup card. Google gives no time zone, so the time
- * zone comes from [offline], the city list; a result with no time zone there is left out.
- * Make one only where `Geocoder.isPresent()`.
+ * Opt-in: sends the typed text or coordinates to Google. Time zones come from [offline], and a result with none
+ * there is dropped. Make one only where `Geocoder.isPresent()`.
  */
 class GoogleLocationService(
     context: Context,

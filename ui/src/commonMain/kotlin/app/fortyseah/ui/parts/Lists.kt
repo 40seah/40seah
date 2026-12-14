@@ -51,11 +51,7 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 
-/*
- * The one list style of the app (design canvas, "Settings · less flat", option B): a section is a small heading
- * over a rounded card of rows, with a hairline between rows. Settings, the setting cards, the day card and every
- * other list are built from these, so they cannot drift apart.
- */
+// The one list style (design canvas, "Settings · less flat", option B): every list is built from these.
 
 /** A section: [title] (if any) over a card holding [content]'s rows, one under the other with a hairline between. */
 @Composable
@@ -173,11 +169,8 @@ private class RowsPolicy(
 }
 
 /**
- * A row in a section: an optional [icon] on its tile, the [title] with an optional [detail] line under it, and
- * [value] and, when [onClick] opens something ([opens]), a chevron; a row that acts at once has none. The value sits
- * at the end when it and the title each fit on one line, and under the title otherwise, so no word is broken. A row
- * with a switch or a radio button is built on [RowFrame] instead, so the whole row is the one control. A [strong]
- * value stands out in full ink, such as the next time to come.
+ * [value] sits at the end when it and the title each fit on one line, else under the title. A chevron shows only
+ * when [onClick] [opens] something. A switch or radio row uses [RowFrame], so the whole row is the control.
  */
 @Composable
 fun ListRow(
@@ -211,12 +204,8 @@ fun ListRow(
     }
 }
 
-/**
- * The frame every row shares: its height, padding, icon tile and text. [modifier] carries what tapping it does,
- * as a button, switch or radio button. [trailing], a value or buttons, sits at the end when it and the title each
- * fit on one line, and under the text otherwise, so it never squeezes the title into broken words. [end] is always
- * at the end, after everything: a chevron, a switch.
- */
+// [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
+// text; [end] (a chevron, a switch) is always last.
 @Composable
 fun RowFrame(
     title: String,

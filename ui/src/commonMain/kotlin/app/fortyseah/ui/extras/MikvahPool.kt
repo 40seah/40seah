@@ -61,11 +61,7 @@ private val LINKS =
         Res.string.about_issues to "$REPOSITORY/issues",
     )
 
-/**
- * The About card: the version, the project's pages and the license. Each tap on the version pours one seah into a
- * small pool, which appears with the first tap; at [SEAH] it ripples and says how much water that is. Nothing is
- * kept.
- */
+// Each tap on the version pours one seah into a small pool; at [SEAH] it ripples. Nothing is kept.
 @Composable
 fun AboutChoices(platform: Platform) {
     var seah by remember { mutableIntStateOf(0) }

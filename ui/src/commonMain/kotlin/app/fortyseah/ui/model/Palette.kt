@@ -2,11 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.rules.EntryType
 
-/**
- * The app's colors as 0xRRGGBB values, light and dark (spec, "Color scheme"). Each entry color hints at its
- * meaning, and the three main ones differ in lightness as well as hue. Dark mode keeps the hues at lower
- * lightness. [ContrastTest] checks every text pair against WCAG AA.
- */
+// Spec, "Color scheme": the three main colours differ in lightness as well as hue. [ContrastTest] checks WCAG AA.
 data class Palette(
     val background: Int,
     val surface: Int,

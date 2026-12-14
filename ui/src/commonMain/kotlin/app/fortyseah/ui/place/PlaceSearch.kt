@@ -25,11 +25,7 @@ import app.fortyseah.ui.res.place_use_current
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Search for a place by city or ZIP code, with Use current location on top when the phone can tell it. The
- * search goes through the user's chosen place lookup; with no city list and no phone lookup, it says where to get
- * the list.
- */
+// Goes through the user's chosen lookup; with neither a city list nor a phone lookup, says where to get the list.
 @Composable
 fun PlaceSearch(
     search: suspend (String) -> List<PlaceMatch>,

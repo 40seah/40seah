@@ -21,11 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/**
- * Renders the shailah screens (spec, "Shailah"): Today with the open-shailos chip, the list, the card and the
- * entry screen with a kind and an answer, in English and Hebrew, light and dark, to ui/build/screenshots. Drawing
- * them also checks that every text they use exists and every layout measures. The history is synthetic.
- */
+// Drawing the shailah screens also checks every text they use exists and every layout measures.
 class ShailahScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-06T16:00:00Z")
     private val clock = TestClock(now)

@@ -17,13 +17,8 @@ import java.io.File
 import kotlin.time.Instant
 
 /**
- * Android Auto Backup, opt-in, and only end to end encrypted. A backup carries one file: the change log (every
- * entry and shared setting change), never the database itself, so per-phone settings (notifications, discreet
- * wording, app lock, the phone's last place) stay on the phone, as do the city list and the alarms.
- *
- * Google's backup is encrypted with the phone's screen lock from Android 9. Where the transport says that
- * encryption is not on, nothing is backed up; a cable or phone-to-phone transfer is allowed, since it never
- * leaves the user's hands. On a new phone, the restored file is replayed into the database.
+ * Opt-in Auto Backup of the change log alone, only when end-to-end encrypted (or a device-to-device transfer).
+ * Per-phone settings, the city list and alarms stay on the phone; a new phone replays the log.
  */
 class FortySeahBackupAgent : BackupAgent() {
     /** The last-backup time before this run, put back if the run turns out to be over quota. */
@@ -129,12 +124,8 @@ class FortySeahBackupAgent : BackupAgent() {
                 .dataChanged()
         }
 
-        /**
-         * When the phone last ran a backup of the app to the user's account, and since when backup has been on; null
-         * while it is off. Android does not tell an app whether the upload that follows succeeded, so this is the
-         * last run, not a receipt. Backup turned on before the date was kept counts as on from the first time this
-         * is asked.
-         */
+        // Android never says whether the upload succeeded, so this is the last run, not a receipt. Null while backup is
+        // off.
         fun record(context: Context): BackupRecord? {
             if (!isOn(context)) return null
             val prefs = prefs(context)

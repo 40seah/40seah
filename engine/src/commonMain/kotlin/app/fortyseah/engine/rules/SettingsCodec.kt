@@ -27,11 +27,8 @@ enum class RuleGroup {
     KAVUA,
 }
 
-/**
- * One halachic rule: its stored key, where the Custom page lists it, how it is edited, and how its value is read
- * from and written into [HalachicSettings]. This is the only list of rules: the stored form, the cards, and the
- * names of their texts (`rule_<key>` and `option_<value>` in the string resources) all come from it.
- */
+// The only list of rules: the stored form, the cards and the `rule_<key>` and `option_<value>` text names all come
+// from it.
 class Rule internal constructor(
     val key: String,
     val group: RuleGroup,
@@ -39,7 +36,6 @@ class Rule internal constructor(
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
 ) {
-    /** The stored value in [settings]. */
     fun value(settings: HalachicSettings): String = read(settings)
 
     /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
@@ -50,16 +46,8 @@ class Rule internal constructor(
 }
 
 /**
- * The stored form of [HalachicSettings]: one string key and value per setting, so each setting is one row of the
- * settings table and one card in Settings. Keys never change meaning once released; a new rule adds a key.
- *
- * Decoding starts from the preset named by [PRESET]. A named preset is fixed, so stored values for its rules are
- * ignored; with Custom every stored value applies and a missing key keeps the value of the preset named by [BASE].
- *
- * To add a rule: add its field (with its default) to the rules class, then one line to [rules] below, in the
- * order the Custom page lists it, built from the section of its topic (its heading on the Custom page). Choice
- * options come from the enum's values; number ranges from the rules class's own constants. Then add the `rule_`
- * and `option_` strings in English, Hebrew and Yiddish. A new topic needs a `group_` string.
+ * One key per setting; keys never change meaning once released. A named preset ignores stored values; Custom
+ * applies them over [BASE]. To add a rule, see docs/HELPERS.md.
  */
 object SettingsCodec {
     const val PRESET = "preset"
@@ -165,7 +153,6 @@ object SettingsCodec {
             }, { r, v -> r.copy(kavuaActivation = v) }),
         )
 
-    /** The rule stored under [key]. */
     fun rule(key: String): Rule = rules.first { it.key == key }
 
     /**

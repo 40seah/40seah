@@ -152,11 +152,9 @@ private val twentyFourHour =
         minute()
     }
 
-/** The weekday's full name: "Friday". */
 @Composable
 fun weekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays)[day.isoDayNumber - 1]
 
-/** The weekday's short name: "Fri". */
 @Composable
 fun shortWeekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays_short)[day.isoDayNumber - 1]
 
@@ -201,7 +199,6 @@ fun hebrewMonthName(date: HebrewLocalDate): String =
 fun hebrewNumber(number: Int): String =
     if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(number) else number.toString()
 
-/** The name of an entry type: "Sighting". */
 @Composable
 fun typeName(type: EntryType): String = stringResource(typeNameResource(type))
 
@@ -405,7 +402,6 @@ fun kavuaText(pattern: KavuaPattern): String {
     return stringResource(Res.string.kavua_line, onahName(pattern.onah), what)
 }
 
-/** "Night onah" or "Day onah". */
 @Composable
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)

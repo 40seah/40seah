@@ -94,6 +94,9 @@ Keep the code DRY: one piece of knowledge lives in one place.
   separate; do not add a parameter or a layer for a caller that does not exist yet.
 - **Keep the list current.** A pull request that adds, renames or removes a shared helper updates
   [docs/HELPERS.md](docs/HELPERS.md); `HelpersDocTest` fails when a shared file's helper is missing from it.
+- **Comments only for what the code cannot say.** A comment explains something not obvious from the names and the
+  code, such as a halachic source or why a built-in was not used, in at most two lines. Longer explanations go in
+  `docs/` or an ADR; `CommentLengthTest` fails on a longer comment.
 
 ## Review checklist
 
@@ -106,11 +109,12 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
 3. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
    it. docs/HELPERS.md is up to date.
-4. **One design.** Screens use the shared tokens and pieces (above).
-5. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
+4. **No needless comments.** Every comment says something the code cannot, in at most two lines.
+5. **One design.** Screens use the shared tokens and pieces (above).
+6. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
    and Yiddish.
-6. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
-7. **Easy to review.** The description says where the real changes are: which files hold the logic.
+7. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
+8. **Easy to review.** The description says where the real changes are: which files hold the logic.
 
 ## Privacy and security rules
 

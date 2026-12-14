@@ -84,11 +84,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The Today screen: a small date line, the status word, the round button with its status ring (and a glow when
- * separated), and at most two lines of detail.
- * [state] is null when there is no place yet to work out times for; the button still records a sighting.
- */
+// [state] is null with no place to work out times for yet; the button still records a sighting.
 @Composable
 fun TodayScreen(
     state: TodayState?,
@@ -250,12 +246,8 @@ private fun StatusLineText(
     }
 }
 
-/**
- * The answer to the question the screen is opened for, large, in the color of the status. Permitted has a check
- * mark and, when an onah is due a day or more from now, how many days are left; separated is the word alone, and
- * the glow behind the button tells why. While a shailah asked when permitted waits, it says so, in neutral slate.
- * Permitted and separated differ in shape as well as color, for anyone who cannot tell crimson from green. Empty, with its height kept, until there is a place to work it out for.
- */
+// Permitted and separated differ in shape as well as colour, for anyone who cannot tell crimson from green. Empty,
+// keeping its height, until there is a place.
 @Composable
 private fun StatusWord(view: TodayView?) {
     val p = LocalPalette.current

@@ -5,11 +5,8 @@ package app.fortyseah.engine.place
  * the app both use this one function, so a name and a query match whenever they normalize the same.
  */
 object SearchKey {
-    /**
-     * Lowercase; drop accents written as separate marks (Hebrew vowel points included) and apostrophes, quotes
-     * and Hebrew geresh and gershayim; turn every other run of punctuation or space into one space.
-     * "Coeur d'Alene" gives "coeur dalene", "Wilkes-Barre" gives "wilkes barre", "ת״א" gives "תא".
-     */
+    // Drops accents, Hebrew points, apostrophes, quotes, geresh and gershayim; other punctuation runs become one space:
+    // "Coeur d'Alene" → "coeur dalene", "ת״א" → "תא".
     fun normalize(text: String): String {
         val out = StringBuilder(text.length)
         var pendingSpace = false

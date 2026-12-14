@@ -23,11 +23,8 @@ sealed interface TwilightRule {
     }
 }
 
-/**
- * The time-related rules of a preset: the local times. The onahs themselves run from sunrise to sunset and from
- * sunset to sunrise, with the night belonging to the next day (Code of Jewish Family Purity, pp. 25 and 63), at
- * sea level as printed calendars give them.
- */
+// Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
+// Purity, pp. 25, 63), at sea level as printed calendars give them.
 data class TimeRules(
     /**
      * Nightfall (tzais): end of bein hashmashos, the earliest time for mikvah night, and the end of Shabbos and Yom

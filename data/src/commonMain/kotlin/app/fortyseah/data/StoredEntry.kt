@@ -75,7 +75,6 @@ data class StoredEntry(
 
     private fun text(key: String): String? = payload[key]?.jsonPrimitive?.contentOrNull
 
-    /** The entry as the engine sees it. */
     fun toEngineEntry(): Entry =
         Entry(
             id = id,
@@ -157,11 +156,7 @@ enum class ShailahKind {
     val key: String get() = name.lowercase()
 }
 
-/**
- * Which bedikah a check-off is: one of the day's bedikos in the seven days, counted from 1 (named Morning and
- * Afternoon when there are two a day), or the one after an onah. Saved with the entry, so a check-off filled in
- * later lands in its place. Stored names never change meaning once released.
- */
+// Saved with the entry, so a check-off filled in later lands in its place. Stored names never change meaning.
 sealed interface BedikahSlot {
     val key: String
 

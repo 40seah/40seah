@@ -3,12 +3,8 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.time.TimeRules
 
 /**
- * The halachic rules where the poskim or communities differ. A preset is one bundle of these values; Custom is a copy
- * that the user can change, value by value, with their rav. See [SettingsCodec] for the stored form, one key per
- * setting. Every rule the booklet settles is fixed in code instead, with its page beside it (ADR 0031).
- *
- * Defaults are the Chassidish preset's: our reading of the Code of Jewish Family Purity, to be confirmed by a rav (ADRs
- * 0028 and 0031 have the page for each value).
+ * The rules where poskim or communities differ; rules the booklet settles are fixed in code (ADR 0031). Defaults
+ * are the Chassidish preset's, with the page for each value in ADRs 0028 and 0031.
  */
 data class HalachicSettings(
     val preset: PresetId = PresetId.CHASSIDISH,
@@ -60,7 +56,6 @@ enum class PresetId(
     }
 }
 
-/** The presets' values. */
 object Presets {
     /** Chassidish: the class defaults, gathered here so the preset reads as one list. Its source is ADR 0028. */
     val chassidish: HalachicSettings =

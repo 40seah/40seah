@@ -18,11 +18,7 @@ import app.fortyseah.ui.model.TodayView
 /** Whether the user turned animations off on the phone; the extras then hold still. */
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
-/**
- * The hidden countdown on Today (docs/adr, "Hidden extras"). Holding an empty part of the screen for [HOLD_MILLIS] arms it at
- * [START]; each tap after that counts one down, and the tap that reaches zero fires and disarms it. It lives only
- * in memory: nothing about it is ever stored, logged, exported or backed up.
- */
+// The hidden countdown on Today (ADR 0019). Lives only in memory: never stored, logged, exported or backed up.
 class SecretCountdown(
     private val start: Int = START,
 ) {

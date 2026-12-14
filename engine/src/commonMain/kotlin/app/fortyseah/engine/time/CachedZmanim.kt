@@ -5,13 +5,8 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 
-/**
- * Remembers results of another [Zmanim]. A day's zmanim take about half a millisecond on a laptop JVM, and the
- * engine asks for the same few days many times when it walks a history, so this keeps a timeline fast.
- *
- * Not thread-safe: use one per calculation or per thread. When a cache holds more than [capacity] entries it is
- * cleared, which keeps memory bounded without bookkeeping.
- */
+// The engine asks for the same days many times, at half a millisecond each. Not thread-safe; a full cache is
+// cleared, which bounds memory without bookkeeping.
 class CachedZmanim(
     private val zmanim: Zmanim,
     private val capacity: Int = 4096,

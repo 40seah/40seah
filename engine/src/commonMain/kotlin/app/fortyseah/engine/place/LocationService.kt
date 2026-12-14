@@ -2,12 +2,7 @@ package app.fortyseah.engine.place
 
 import kotlinx.datetime.TimeZone
 
-/**
- * Looks up places. The one interface every place lookup goes through, so the screens never know whether the
- * answer came from the offline city list or from Google or Apple.
- *
- * Coordinates stay the source of truth: a lookup only adds a label and a time zone to them.
- */
+/** Every place lookup goes through this, offline or Google or Apple. Coordinates stay the source of truth. */
 interface LocationService {
     /**
      * Coordinates to a place: the same coordinates with a label and time zone, or null when this
@@ -42,11 +37,7 @@ data class PlaceMatch(
     val detail: String?,
 )
 
-/**
- * The place for the phone's current position. Uses [service] for the label and time zone, and falls
- * back to the coordinates with the phone's own time zone, which the spec allows for current-location entries.
- * The label is then left empty, to be filled in when a lookup succeeds.
- */
+// Falls back to the bare coordinates and the phone's time zone, which the spec allows; the label fills in later.
 suspend fun currentPlace(
     latitude: Double,
     longitude: Double,
@@ -55,11 +46,8 @@ suspend fun currentPlace(
     service?.placeAt(latitude, longitude)
         ?: Place(latitude, longitude, service?.timeZoneAt(latitude, longitude) ?: phoneTimeZoneId())
 
-/**
- * Whether a fix at [latitude], [longitude] still counts as [known], the place last named: it has a label and lies
- * within [SAME_PLACE_KM]. Then the phone keeps [known], and neither reads the city list to name the fix nor works
- * the screens out again; zmanim move by seconds over that distance.
- */
+// Within [SAME_PLACE_KM] of a labelled [known] place, keep it rather than look the fix up again: zmanim move by
+// seconds over that distance.
 fun stillAt(
     known: Place?,
     latitude: Double,

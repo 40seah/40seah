@@ -338,7 +338,6 @@ private fun TypeChip(
     )
 }
 
-/** The pickers the entry's rows open. */
 private enum class Picker { DATE, CLOCK, PLACE, ANSWER, NOTE }
 
 @Composable

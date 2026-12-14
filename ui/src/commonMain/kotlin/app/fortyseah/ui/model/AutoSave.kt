@@ -5,11 +5,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The entry screen's auto-save countdown (spec, "Entry screen"). Submit counts down and saves at zero; a tap
- * anywhere else pauses it for good, after which only Submit saves; leaving the app while it runs saves at once.
- * The effective time never moves: it stays the time of the original press unless the user edits it.
- *
- * Immutable and driven by elapsed time, so tests need no clock. [total] is null when auto-save is off.
+ * The entry screen's countdown (spec, "Entry screen"): a tap pauses it for good, leaving the app saves at once.
+ * Driven by elapsed time, so tests need no clock. [total] is null when auto-save is off.
  */
 data class AutoSave(
     val total: Duration?,
@@ -17,7 +14,6 @@ data class AutoSave(
     val paused: Boolean = total == null,
     val saved: Boolean = false,
 ) {
-    /** Counting down now. */
     val running: Boolean get() = total != null && !paused && !saved
 
     /** Time left, or null when not counting. */

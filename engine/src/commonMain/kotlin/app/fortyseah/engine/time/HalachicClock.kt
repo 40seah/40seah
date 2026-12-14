@@ -52,15 +52,8 @@ data class RestWindow(
 }
 
 /**
- * Classifies instants at a place: day or night onah, Hebrew date, bein hashmashos; and finds Shabbos and
- * Yom Tov windows. Built on [Zmanim]; all rules come from [TimeRules]. The default constructor caches zmanim,
- * so an instance is not thread-safe: use one per calculation or per thread.
- *
- * Fallbacks, used only where the sun never reaches the position on that date and always flagged:
- * - no sunrise or sunset (polar day or night): 06:00 and 18:00 local clock time;
- * - sun never reaches nightfall's depression (summer far north): solar midnight, halfway between sunset and
- *   the next sunrise, as KosherJava defines it;
- * - no candle lighting: the fallback sunset less the candle-lighting minutes.
+ * Not thread-safe by default (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and
+ * 18:00 for sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
  */
 class HalachicClock(
     private val zmanim: Zmanim,
@@ -275,7 +268,6 @@ class HalachicClock(
     }
 }
 
-/** When one onah begins and ends. */
 data class OnahWindow(
     val start: Instant,
     val end: Instant,

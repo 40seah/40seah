@@ -92,11 +92,7 @@ interface AnswerActions {
     fun moveAnswer(step: Int) {}
 }
 
-/**
- * What an answer would change, in a line or two: "Counts as a sighting at 9:05 AM" and the new status from the
- * engine's [preview], "Nothing changes", or that it waits for the rav. Shown on the entry screen, the shailah
- * card and the open-shailos list's Niddah sheet. The engine runs only for Niddah, once per [key].
- */
+// What an answer would change, in a line or two. The engine runs only for Niddah, once per [key].
 @Composable
 internal fun answerEffect(
     outcome: ShailahOutcome,
@@ -146,11 +142,8 @@ private fun timeAndKind(shailah: StoredEntry): String {
     return shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
 }
 
-/**
- * The shailah card (spec, "Shailah card"): when it was asked, OK · continue or Niddah with what each changes, and
- * an optional note on the answer. Picking an answer starts the countdown; "Not yet" closes it. Opened from the
- * open-shailos list, arrows beside the date and a sideways swipe move to the previous or next open shailah.
- */
+// The shailah card (spec, "Shailah card"). Opened from the open-shailos list, arrows and a sideways swipe move
+// between open shailos.
 @Composable
 fun ShailahCard(
     draft: AnswerDraft,
@@ -211,11 +204,7 @@ fun ShailahCard(
     }
 }
 
-/**
- * A small slate pill for a shailah: "2 Shailos" on Today and a picked kind on the entry screen ([filled]),
- * "Shailah · 9:05 AM · pending" on the day card and a kind not picked (outlined). With [selected], it is one of
- * a set of choices for screen readers.
- */
+// [filled] for a count on Today or a picked kind; with [selected] it is one of a set of choices for screen readers.
 @Composable
 fun ShailahPill(
     text: String,
@@ -238,11 +227,8 @@ fun ShailahPill(
     )
 }
 
-/**
- * The open-shailos list (spec, "Open-shailos list"): like an inbox, oldest first. A swipe toward the end of the
- * line answers OK at once, with Undo; a swipe toward the start asks first, showing what Niddah would change.
- * Tapping a row opens its card.
- */
+// The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
+// showing what Niddah would change.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShailahListScreen(

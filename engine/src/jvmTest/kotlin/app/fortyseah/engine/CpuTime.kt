@@ -8,11 +8,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
 
-/**
- * The CPU time this thread spends in [block]. The speed tests use it instead of wall-clock time, because on a
- * shared CI machine other Gradle tasks running in parallel stretch wall-clock time without the code being any
- * slower. Falls back to wall-clock time where the JVM cannot measure thread CPU time.
- */
+// CPU time, not wall-clock: parallel tasks on a shared CI machine stretch wall-clock time. Falls back to wall-clock
+// where the JVM cannot measure thread CPU time.
 inline fun measureCpuTime(block: () -> Unit): Duration {
     val threads = ManagementFactory.getThreadMXBean()
     if (!threads.isCurrentThreadCpuTimeSupported) return measureTime(block)
@@ -21,15 +18,8 @@ inline fun measureCpuTime(block: () -> Unit): Duration {
     return (threads.currentThreadCpuTime - start).nanoseconds
 }
 
-/**
- * The fastest CPU time of [block], measured again and again until one run fits in [budget], or until [maxRuns]
- * runs or [timeBox] of wall-clock time are spent. Every speed test measures with this.
- *
- * A busy machine can only make a run slower, never faster: other Gradle tasks compete for the CPU and its caches,
- * and they starve the JIT's compiler threads, so early runs may still be unoptimized. One run within the budget
- * therefore shows the code meets it, while code that is really too slow never has a fast run and still fails.
- * A fixed number of samples, by contrast, fails whenever the machine stays busy for all of them.
- */
+// A busy machine only makes a run slower, so one run within budget proves the code meets it; too-slow code never
+// has one. Stops after [maxRuns] or [timeBox].
 inline fun fastestCpuTime(
     budget: Duration,
     maxRuns: Int = 200,
@@ -47,13 +37,8 @@ inline fun fastestCpuTime(
     return best
 }
 
-/**
- * [budget], scaled to this machine. Budgets were set on one development machine; CI runners differ in speed from one
- * run to the next, so an absolute number fails on a slower runner even when nothing changed. The scale is how much
- * slower this machine runs a fixed reference workload (floating-point math like the zmanim, small objects and
- * hash maps like the engine) than that machine did, and never below 1, so a faster machine keeps the budget as set.
- * A real slowdown of the code under test still fails, since the reference workload does not slow down with it.
- */
+// Budgets were set on one machine. The scale is how much slower this one runs a fixed reference workload, never
+// below 1; a real slowdown in the code still fails.
 fun scaledBudget(budget: Duration): Duration = budget * machineScale
 
 /** How much slower this machine is than the one the budgets were set on; measured once per test run. */

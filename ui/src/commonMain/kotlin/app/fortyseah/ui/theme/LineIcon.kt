@@ -13,11 +13,8 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * The app's line icons, drawn on a 24-unit grid with one stroke, so every icon has the same weight. Icons that
- * point along the reading direction ([mirrored]) flip in Hebrew and Yiddish. Nothing in an icon says what the
- * app is for.
- */
+// One stroke on a 24-unit grid, so every icon has the same weight; [mirrored] ones flip right to left. None says
+// what the app is for.
 enum class LineIcon(
     val path: String,
     val mirrored: Boolean = false,

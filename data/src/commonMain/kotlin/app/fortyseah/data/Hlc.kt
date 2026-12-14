@@ -1,10 +1,8 @@
 package app.fortyseah.data
 
 /**
- * A hybrid logical clock value: wall time in Unix milliseconds plus a counter. It orders changes correctly even
- * when a phone's clock is wrong, because a clock that has seen a later value never goes below it.
- *
- * The stored text has a fixed width (`001733000000000:00000`), so ordering the text orders the clocks.
+ * Hybrid logical clock: orders changes even when a phone's clock is wrong. The text has a fixed width
+ * (`001733000000000:00000`), so sorting the text sorts the clocks.
  */
 data class Hlc(
     val wallMillis: Long,

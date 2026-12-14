@@ -98,16 +98,8 @@ import kotlin.math.roundToInt
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * The calendar: one month to a page, printed on a sheet that is the same size every month, with the day number in
- * each square, shaded by actual time. Swiping sideways moves between months, and away from this month a Today
- * button on the sheet comes back to it. It opens [startMonth] months away from this one: the month of a day opened
- * from elsewhere. Tapping a day selects it and opens its card. With [hebrew] the months are Hebrew months, each
- * Shabbos carries its parsha; with [otherDates] each square also shows its date in the other calendar, small,
- * under its number.
- *
- * Pulling the sheet down, or tapping the handle on its top edge, uncovers the quick settings strip behind it
- * (see [QuickStrip]). With [hintStrip] the sheet dips once to show the strip is there, then calls
- * [onStripHinted].
+ * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down
+ * uncovers the [QuickStrip]; with [hintStrip] it dips once to show it, then calls [onStripHinted].
  */
 @Composable
 fun CalendarScreen(
@@ -235,12 +227,8 @@ private fun QuickStrip(
     }
 }
 
-/**
- * One month, as a page of a wall calendar: a handle, the heading, the weekdays, the weeks and the key. The sheet
- * fills the page whatever the month, and its weeks share the height between them, so a month of five weeks and
- * one of six end at the same place. [toToday] is null on the month that holds today, where there is nowhere to go
- * back to; [onHandle] opens or closes the quick settings strip.
- */
+// The weeks share the sheet's height, so five-week and six-week months end at the same place. [toToday] is null on
+// today's month.
 @Composable
 private fun MonthSheet(
     grid: MonthGrid,
@@ -393,11 +381,7 @@ private fun MonthSheet(
     }
 }
 
-/**
- * The two calendar icons, side by side in a pill: "12" for the Gregorian calendar and א for the Hebrew one. The
- * main calendar's icon is filled, the overlay's outlined, and an icon that is off plain, so the state reads by
- * shape, not by colour.
- */
+// Main filled, overlay outlined, off plain: the state reads by shape, not colour.
 @Composable
 private fun CalendarIcons(
     hebrew: Boolean,

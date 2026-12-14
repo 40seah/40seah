@@ -33,11 +33,8 @@ enum class KavuaKind(
     DILUG_YOM_HACHODESH("dilug-hachodesh"),
 }
 
-/**
- * A pattern in the sightings that looks like a veses kavua. Whether it is one is for the user and her rav: the
- * engine suggests it, and keeps it only once accepted (or, for the simple kinds under
- * [KavuaActivation.AUTOMATIC_SIMPLE], by itself unless ignored).
- */
+// Whether it is a vest kavua is for her and her rav: kept once accepted, or for simple kinds under
+// [KavuaActivation.AUTOMATIC_SIMPLE], unless ignored.
 data class KavuaPattern(
     val kind: KavuaKind,
     val onah: Onah,

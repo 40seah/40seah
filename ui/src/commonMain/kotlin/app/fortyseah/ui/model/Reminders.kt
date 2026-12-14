@@ -37,12 +37,8 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/**
- * The kinds of reminder, each with its own switch and how long before: for the bedikos, how long before sunset the
- * afternoon one goes (the others go at clock times).
- * [key] and [leadKey] are their names in the stored settings; [defaultLead] is how long before, until changed.
- * [title] names the switch and [leadTitle] the lead times under it.
- */
+// [key] and [leadKey] name it in the stored settings. A bedikah's lead is before sunset; the others go at clock
+// times.
 enum class ReminderKind(
     val key: String,
     val leadKey: String,
@@ -170,11 +166,8 @@ data class NotificationPrefs(
     }
 }
 
-/**
- * The rolling schedule: reminders from [now] for [days] days, at most [MAX_REMINDERS]. Nothing is ever scheduled
- * inside a Shabbos or Yom Tov window, since the phone is not checked then; instead one status notification goes
- * out before each window. Rebuilt whenever entries, settings, the place or the time zone change.
- */
+// Nothing goes inside a Shabbos or Yom Tov window, when the phone is not checked; one status notification goes
+// before each instead.
 object Reminders {
     const val DAYS: Int = 8
 

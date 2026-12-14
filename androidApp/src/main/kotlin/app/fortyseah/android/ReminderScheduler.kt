@@ -25,12 +25,8 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * The phone's side of the rolling reminder schedule. Every rebuild cancels the alarms it set last time and sets
- * the shared schedule's alarms afresh: exact for the hefsek deadline, within a few minutes for the rest. A daily
- * alarm rebuilds it again, so the schedule keeps rolling forward even when the app is not opened.
- *
- * Only alarm request codes are kept (in [PREFS]); the words of each notification ride in its alarm, so nothing
- * about the user is written anywhere new.
+ * Each rebuild replaces the last alarms, exact for the hefsek deadline; a daily alarm keeps it rolling. Only
+ * request codes are stored: each notification's words ride in its alarm, so nothing about the user is written.
  */
 object ReminderScheduler {
     const val ACTION_SHOW = "app.fortyseah.action.SHOW_REMINDER"

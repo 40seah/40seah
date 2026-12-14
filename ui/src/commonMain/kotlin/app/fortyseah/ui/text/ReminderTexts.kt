@@ -42,11 +42,8 @@ data class NotificationText(
     val public: String,
 )
 
-/**
- * The words of a [Reminder] in the user's language, outside any screen (the phone posts them later), with times on
- * the phone's 12 or 24 hour clock ([uses24HourClock]). Locked, a notification says only "Reminder", or "Shabbos" or
- * "Yom Tov" for the status; with discreet wording on, the unlocked text is the user's own wording too.
- */
+// Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with discreet wording on, the unlocked text
+// is the user's own too.
 suspend fun reminderText(
     reminder: Reminder,
     prefs: NotificationPrefs,
@@ -144,7 +141,6 @@ suspend fun reminderText(
 /** The name of the phone's notification channel: "Reminders", which says nothing about the app. */
 suspend fun reminderChannelName(): String = getString(Res.string.notify_channel)
 
-/** The Done button on a bedikah reminder. */
 suspend fun reminderDoneLabel(): String = getString(Res.string.notify_done)
 
 /** "4:12 PM", or "16:12" on the 24 hour clock. */

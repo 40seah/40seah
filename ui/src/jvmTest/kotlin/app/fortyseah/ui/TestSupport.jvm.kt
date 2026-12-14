@@ -26,11 +26,8 @@ import kotlin.test.BeforeTest
 import kotlin.time.Duration
 import androidx.compose.ui.text.intl.Locale as TextLocale
 
-/**
- * For tests that draw screens off screen. The images go to ui/build/screenshots (uploaded by CI) for a person to
- * look at. Each test starts in English; one may switch the language with [inLanguage], and it is put back after.
- * Hebrew is drawn on the 24 hour clock, as a phone in Israel shows it; English and Yiddish on the 12 hour clock.
- */
+// Images go to ui/build/screenshots, which CI uploads. Each test starts in English; Hebrew is drawn on the 24 hour
+// clock, as phones in Israel show it.
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests {
     private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }

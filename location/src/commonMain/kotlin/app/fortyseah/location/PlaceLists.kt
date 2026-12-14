@@ -1,11 +1,8 @@
 package app.fortyseah.location
 
 /**
- * The city list release this version of the app accepts. Changing it means publishing a new release with the
- * city list workflow (see tools/placelist/README.md) and copying the size and SHA-256 it prints here.
- *
- * The file is served from a fixed commit of the public repository 40seah/places, so phones can download it while
- * the code repository is private (GitHub serves a private repository's release files only to signed-in members).
+ * To change it, publish a release with the city list workflow (tools/placelist/README.md) and copy its size and
+ * SHA-256 here. Served from the public 40seah/places repository, so phones need no sign-in.
  */
 object PlaceLists {
     /** GeoNames data of 2026-12-12: 172,329 towns and cities and 41,488 US ZIP codes. */

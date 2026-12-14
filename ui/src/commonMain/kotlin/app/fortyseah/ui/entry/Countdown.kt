@@ -112,12 +112,8 @@ private fun CountdownTicker(
     }
 }
 
-/**
- * The countdown and what shows it: the hint over the save button and the button itself, whose fill shows the
- * countdown, filled in [type]'s color. It counts only while [enabled]. [hint] defaults to the countdown's own
- * ("Saving automatically…" or "Paused…", nothing when auto-save is off); [idleLabel] shows on the button when it is
- * not counting. A quiet [secondary] button goes under it (Delete, Not yet).
- */
+// The save button's fill shows the countdown, which runs only while [enabled]. [hint] defaults to the countdown's
+// own; a quiet [secondary] button goes under it.
 @Composable
 internal fun CountdownArea(
     autoSave: AutoSave,

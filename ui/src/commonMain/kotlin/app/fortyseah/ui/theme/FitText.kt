@@ -27,11 +27,7 @@ fun OneLine(
     modifier: Modifier = Modifier,
 ) = Fitted(text, style, color, Fit.ONE_LINE, modifier, maxLines = 1, softWrap = false)
 
-/**
- * [text], centred, that may wrap between words but never inside one: where a word would not fit the width at
- * [style]'s size, the whole text steps down through the theme's sizes, to the smallest at most. For a short label
- * in a fixed space, such as the round button's. Words are split at spaces only.
- */
+// Wraps only at spaces: where a word would not fit, the whole text steps down through the theme's sizes.
 @Composable
 fun WholeWords(
     text: String,

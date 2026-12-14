@@ -38,10 +38,8 @@ class PlaceIndex internal constructor(
     private val zipCodes: Column,
     private val zipNames: Column,
 ) {
-    /** Number of towns and cities. */
     val placeCount: Int get() = lat.size
 
-    /** Number of ZIP codes. */
     val zipCount: Int get() = zipLat.size
 
     /** Time zone IDs this phone's time zone database knows; others are treated as unknown. */
@@ -85,11 +83,8 @@ class PlaceIndex internal constructor(
         return Place(latitude, longitude, timeZones[tz[i]], if (far) null else label(i))
     }
 
-    /**
-     * Places matching a typed name or US ZIP code, best first. A name matches from its start ("bro" finds
-     * Brooklyn). Text after a comma, or a last word that names a state, province or country, narrows the
-     * results ("Springfield, IL", "springfield il"). Exact names come first, then larger places.
-     */
+    // Names match from their start. Text after a comma, or a last word naming a state or country, narrows ("springfield
+    // il"). Exact names first, then larger places.
     fun search(
         query: String,
         limit: Int = LocationService.DEFAULT_LIMIT,

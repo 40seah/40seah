@@ -24,6 +24,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   one definition instead.
 - When you add, rename or remove a shared helper, update docs/HELPERS.md in the same change.
 - Do not add layers, parameters or abstractions for callers that do not exist.
+- Comment only what the code cannot say, in at most two lines; never restate a name. `CommentLengthTest` checks
+  the length.
 
 ## One design
 

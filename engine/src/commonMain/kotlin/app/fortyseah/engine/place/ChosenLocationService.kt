@@ -12,18 +12,14 @@ enum class PlaceLookup(
     ;
 
     companion object {
-        /** The settings key for this choice. */
         const val SETTING_KEY: String = "place-lookup"
 
         fun of(key: String?): PlaceLookup = entries.firstOrNull { it.key == key } ?: OFFLINE
     }
 }
 
-/**
- * The location service the app uses: names and searches through the user's [choice], time zones always from
- * the offline list (Google's and Apple's geocoders give no time zone). When the phone's service has no answer,
- * for example with no network, the offline list answers instead.
- */
+// Names and searches through [choice], but time zones always come from the offline list (Google's and Apple's
+// geocoders give none), which also answers when the phone's service cannot.
 class ChosenLocationService(
     private val choice: PlaceLookup,
     private val offline: LocationService?,

@@ -124,7 +124,6 @@ class SettingsRepository internal constructor(
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */
     fun place(key: String): Place? = get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
 
-    /** Saves [place] under [key]. */
     fun putPlace(
         key: String,
         place: Place,
@@ -202,7 +201,6 @@ private class StoredKavuaDecision(
     @SerialName("cancels-onah-beinonis") val cancelsOnahBeinonis: Boolean? = null,
 )
 
-/** A place as a setting's value. */
 @Serializable
 private class StoredPlace(
     val lat: Double,

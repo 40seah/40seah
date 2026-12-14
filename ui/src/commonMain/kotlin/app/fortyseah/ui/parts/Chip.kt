@@ -34,12 +34,8 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 
-/**
- * The one chip of the app: a pill to pick from a few choices or to press. Off, it is outlined in [outline] with
- * text in [ink]; [filled], it takes [tint] with text in [onTint]. A [selected] chip is one of a set of choices for
- * screen readers (put the set in a `selectableGroup`), and is filled unless told otherwise; with [selected] null
- * the chip is a plain button. A [dot] in the tint, or an [icon] in the text's color, goes before the text.
- */
+// The one chip of the app. A [selected] chip belongs to a set of choices for screen readers (in a
+// `selectableGroup`); with [selected] null it is a plain button.
 @Composable
 fun Chip(
     text: String,
@@ -79,11 +75,7 @@ fun Chip(
     }
 }
 
-/**
- * A row of chips in a section, wrapping onto more lines, under an optional muted [title], such as how long before
- * a reminder. With [choices] the chips are one set of choices for screen readers; without, they are buttons.
- * [centered] puts them in the middle, as under Today's status.
- */
+// With [choices] the chips are one set of choices for screen readers; without, they are buttons.
 @Composable
 fun ChipsBlock(
     title: String?,

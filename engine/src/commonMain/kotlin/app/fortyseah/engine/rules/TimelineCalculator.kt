@@ -15,13 +15,8 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlin.time.Instant
 
-/**
- * Calculates a [Timeline] from entries. One instance per calculation: it caches zmanim and is not thread-safe.
- *
- * The whole history is always walked, because vestos and fixed patterns depend on earlier periods; only the
- * output is limited to the range asked for. Projected onahs use [place] (where the user is now) for their times,
- * since an onah begins at sunset where she is then. Entries use their own place.
- */
+// One per calculation (caches zmanim, not thread-safe). Walks the whole history, since vestos depend on earlier
+// periods; projected onahs take [place]'s times, entries their own.
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
     private val place: Place,
@@ -30,7 +25,6 @@ internal class TimelineCalculator(
     private val sep = settings.separation
     private val ves = settings.vestos
 
-    /** A classified entry. */
     private class Item(
         val entry: Entry,
         val moment: HalachicMoment,
@@ -377,12 +371,8 @@ internal class TimelineCalculator(
         pendingBeforeMikvah = mikvahNight
     }
 
-    /**
-     * Mikvah night is the evening of the civil date [evening]. When that night is Shabbos or Yom Tov, tevilah stays in
-     * its time (YD 197:2); when it is the night after one, she prepares before it, in daylight (Code of Jewish
-     * Family Purity, p. 41). Either way she prepares on the last weekday before the run of rest days, since nothing
-     * can be prepared in between. Not for a night on Yom Kippur, which is moved instead.
-     */
+    // Tevilah on Shabbos or Yom Tov night stays in its time (YD 197:2); either way she prepares on the last weekday
+    // before the rest days (Code of Jewish Family Purity, p. 41). Yom Kippur nights are moved instead.
     private fun preparation(
         evening: LocalDate,
         place: Place,
@@ -710,12 +700,8 @@ internal class TimelineCalculator(
         s: Source,
     ): Boolean = s.slot.onah == pattern.onah
 
-    /**
-     * Works out where [k] expects periods after it was set, and when enough misses set it aside. A miss counts once
-     * the kavua's onah passes with no period on it, so with one miss to go the kavua is set aside after its next
-     * onah unless a period is entered. A period on it brings a fixed interval or date back after one time, unless
-     * another kavua was set, at one of [replacedAt], in between (Code of Jewish Family Purity, pp. 74 to 75 and 81).
-     */
+    // A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
+    // after one time unless another kavua came between (Code of Jewish Family Purity, pp. 74-75, 81).
     private fun follow(
         k: SetKavua,
         kavuaSources: List<Source>,
@@ -1145,7 +1131,6 @@ internal class TimelineCalculator(
                 )
             }.filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
 
-    /** Flags an onah on mikvah night. */
     private fun flagOnahsOnMikvahNight(found: Map<OnahSlot, MutableList<Reason>>) {
         for (c in cycles) {
             val night = c.mikvahNight ?: continue
@@ -1155,11 +1140,8 @@ internal class TimelineCalculator(
         }
     }
 
-    /**
-     * The bedikah an onah with [reasons] calls for, the most any of them asks, or null for none (Code of Jewish Family
-     * Purity, pp. 68 to 69): onah beinonis on day 30 and a vest kavua need one before she is permitted (SA 184:9 with
-     * the Rema), an irregular vest (haflagah, yom hachodesh) only a reminder, and day 31 and an or zarua none.
-     */
+    // Code of Jewish Family Purity, pp. 68-69: day 30 and a vest kavua require one (SA 184:9, Rema); haflagah and
+    // yom hachodesh only remind; day 31 and or zarua need none.
     private fun bedikahAfter(reasons: List<Reason>): BedikahOnOnah? =
         reasons
             .mapNotNull {
@@ -1177,11 +1159,8 @@ internal class TimelineCalculator(
         /** The hefsek on the fifth day at the earliest (Code of Jewish Family Purity, p. 25). */
         const val MINIMUM_DAYS = 5
 
-        /**
-         * Past periods are often entered as sightings alone. A sighting this many days or more after a period began,
-         * with no hefsek or mikvah entered in between, starts a new period and is flagged as missing entries, rather
-         * than being read as part of a flow that lasted weeks.
-         */
+        // Past periods are often entered as sightings alone: one this long after a period began, with no hefsek or
+        // mikvah between, starts a new period flagged as missing entries.
         const val MISSING_ENTRIES_DAYS = 14
 
         /** Days 30 and 31 of onah beinonis, counting the day of the sighting (pp. 65 to 66). */

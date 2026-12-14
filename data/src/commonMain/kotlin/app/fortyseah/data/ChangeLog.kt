@@ -17,12 +17,8 @@ class ChangeLog internal constructor(
     internal fun size(): Long = queries.count().executeAsOne()
 
     /**
-     * Replays records from a backup or another phone, in one transaction. Each record is kept in this log, and
-     * its row is written only if it is newer than the row here (higher hlc, ties broken by device id). The
-     * result is the same in any order, and a record already seen changes nothing.
-     *
-     * [syncFormatVersion] is the format the records were written in; a different one is refused, so the user
-     * can be told to update instead of mixing formats.
+     * A row is written only if newer (higher hlc, ties by device id), so any order gives the same result. A different
+     * [syncFormatVersion] is refused, so the user is told to update.
      */
     fun apply(
         records: List<ChangeRecord>,

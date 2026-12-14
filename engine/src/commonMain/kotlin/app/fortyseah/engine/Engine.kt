@@ -21,14 +21,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-/**
- * Entry point of the halachic engine.
- *
- * The engine is pure Kotlin with no platform dependencies: it takes the user's entries and settings and
- * calculates everything else. Zmanim, Hebrew dates and Shabbos and Yom Tov windows are in
- * [app.fortyseah.engine.time]; the rules are in [app.fortyseah.engine.rules]. Every function is a pure function
- * of its arguments, so a history and its expected result make a test.
- */
+/** The halachic engine: pure functions from the user's entries and settings to everything else. */
 object Engine {
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -36,11 +29,8 @@ object Engine {
     /** How far back [status] looks for an onah still waiting for its bedikah. */
     const val LOOK_BACK_DAYS: Int = 35
 
-    /**
-     * Periods, onahs, cycles and flags for the civil dates [from] to [to] (inclusive) at [place], where the
-     * user is now. Projected onahs take their times from [place]; entries use their own. [clock] must follow
-     * [settings]; passing one that a caller keeps lets its cached zmanim serve the next run too.
-     */
+    // Projected onahs take their times from [place], where she is now; entries use their own. A [clock] the caller
+    // keeps (matching [settings]) lets its cached zmanim serve the next run.
     fun computeTimeline(
         entries: List<Entry>,
         settings: HalachicSettings,
@@ -128,11 +118,8 @@ object Engine {
         )
     }
 
-    /**
-     * Day 1 or day 7 of [cycle]'s seven days, on the Hebrew day [today] right after it, when it had no bedikah (Code
-     * of Jewish Family Purity, pp. 32 to 33). A bedikah counts for the Hebrew day it was done on; one held by a
-     * shailah still waiting for its answer counts too, as it is already a question for a rav.
-     */
+    // Code of Jewish Family Purity, pp. 32-33. A bedikah held by a pending shailah counts, being a question for a rav
+    // already.
     private fun missingBedikahDay(
         cycle: Cycle,
         entries: List<Entry>,

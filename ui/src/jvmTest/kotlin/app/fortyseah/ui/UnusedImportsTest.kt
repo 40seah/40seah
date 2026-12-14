@@ -4,12 +4,8 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * No source file in the project imports what it does not use: dead imports are boilerplate, and they hide which
- * helpers a file really depends on. ktlint no longer checks this, so this test does. Operators and delegates
- * (`plus` and the like) are used without their names, so they are not checked; delegates (`getValue`) only count
- * in a file that delegates with `by`.
- */
+// ktlint no longer checks unused imports. Operators are used without their names, and delegates count only in a
+// file that uses `by`.
 class UnusedImportsTest {
     private val root = File("..").canonicalFile
 
