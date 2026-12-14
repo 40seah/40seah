@@ -42,7 +42,7 @@ import kotlin.time.DurationUnit
  * Local notifications. iOS shows them while the app is closed but wakes it for none, so the whole schedule is set
  * ahead each time the app leaves the screen (ADR 0040).
  */
-internal object IosReminders : NSObject(), UNUserNotificationCenterDelegateProtocol {
+internal object IosReminders {
     private const val DONE = "done"
 
     /** iOS keeps only the 64 soonest; the rest are set again on a later rebuild. */
@@ -53,14 +53,17 @@ internal object IosReminders : NSObject(), UNUserNotificationCenterDelegateProto
     private val lock = Mutex()
     private lateinit var model: AppModel
 
+    // Kotlin/Native cannot make a singleton of an Objective-C class; iOS holds its delegate weakly.
+    private val events = NotificationEvents()
+
     /** Whether iOS lets the app notify; read again whenever the app comes to the front. */
     var allowed: Boolean = false
         private set
 
-    /** Before launch ends, so a Done tapped while the app was closed reaches [userNotificationCenter]. */
+    /** Before launch ends, so a Done tapped while the app was closed reaches [NotificationEvents]. */
     fun start(model: AppModel) {
         this.model = model
-        center.delegate = this
+        center.delegate = events
         refreshAllowed()
     }
 
@@ -163,35 +166,40 @@ internal object IosReminders : NSObject(), UNUserNotificationCenterDelegateProto
     private fun categoryOf(scheduled: ScheduledReminder): String =
         (if (scheduled.done == null) "reminder:" else "bedikah:") + scheduled.text.public
 
-    /** With the app open, a reminder shows as a banner as it would on any other screen. */
-    @ObjCSignatureOverride
-    override fun userNotificationCenter(
-        center: UNUserNotificationCenter,
-        willPresentNotification: UNNotification,
-        withCompletionHandler: (UNNotificationPresentationOptions) -> Unit,
-    ) {
-        withCompletionHandler(
-            UNNotificationPresentationOptionBanner or UNNotificationPresentationOptionList or
-                UNNotificationPresentationOptionSound,
-        )
-    }
+    /** The notification center's answers: a reminder shown while the app is open, or Done tapped. */
+    private class NotificationEvents :
+        NSObject(),
+        UNUserNotificationCenterDelegateProtocol {
+        /** With the app open, a reminder shows as a banner as it would on any other screen. */
+        @ObjCSignatureOverride
+        override fun userNotificationCenter(
+            center: UNUserNotificationCenter,
+            willPresentNotification: UNNotification,
+            withCompletionHandler: (UNNotificationPresentationOptions) -> Unit,
+        ) {
+            withCompletionHandler(
+                UNNotificationPresentationOptionBanner or UNNotificationPresentationOptionList or
+                    UNNotificationPresentationOptionSound,
+            )
+        }
 
-    /** Done on a bedikah reminder checks it off without opening the app. */
-    @ObjCSignatureOverride
-    override fun userNotificationCenter(
-        center: UNUserNotificationCenter,
-        didReceiveNotificationResponse: UNNotificationResponse,
-        withCompletionHandler: () -> Unit,
-    ) {
-        val request = didReceiveNotificationResponse.notification.request
-        scope.launch {
-            if (didReceiveNotificationResponse.actionIdentifier == DONE) {
-                model.checkOffReminder(request.content.userInfo)
-                center.removeDeliveredNotificationsWithIdentifiers(listOf(request.identifier))
-                // Before iOS is told the work is done: it may suspend the app straight after.
-                rebuildNow()
+        /** Done on a bedikah reminder checks it off without opening the app. */
+        @ObjCSignatureOverride
+        override fun userNotificationCenter(
+            center: UNUserNotificationCenter,
+            didReceiveNotificationResponse: UNNotificationResponse,
+            withCompletionHandler: () -> Unit,
+        ) {
+            val request = didReceiveNotificationResponse.notification.request
+            scope.launch {
+                if (didReceiveNotificationResponse.actionIdentifier == DONE) {
+                    model.checkOffReminder(request.content.userInfo)
+                    center.removeDeliveredNotificationsWithIdentifiers(listOf(request.identifier))
+                    // Before iOS is told the work is done: it may suspend the app straight after.
+                    rebuildNow()
+                }
+                withCompletionHandler()
             }
-            withCompletionHandler()
         }
     }
 }
