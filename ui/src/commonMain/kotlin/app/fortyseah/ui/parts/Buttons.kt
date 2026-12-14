@@ -138,7 +138,9 @@ private fun SignButton(
     ) { Text(sign, style = style, color = color(if (enabled) p.text else p.textDisabled)) }
 }
 
-/** An action shown as an icon alone, such as Back or Close, named aloud by [description]; [filled] sets it on a disc. */
+/**
+ * An action shown as an icon alone, such as Back or Close, named aloud by [description]; [filled] sets it on a disc.
+ */
 @Composable
 fun IconAction(
     icon: LineIcon,
@@ -160,22 +162,24 @@ fun IconAction(
 
 /**
  * A line of text that opens something else, with a chevron to show it can: on Today, a day ahead, the week's
- * bedikos, the open shailos. [strong] is the first line's full ink; [label] names the action aloud.
+ * bedikos, the open shailos. With no [onClick] it is the same line as plain text. [label] names the action aloud.
  */
 @Composable
 fun LinkLine(
     text: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     strong: Boolean = false,
     label: String? = null,
 ) {
     val p = LocalPalette.current
     Row(
-        Modifier
-            .clip(RoundedCornerShape(Corner.Small))
-            .press(onClick, label = label)
-            .heightIn(min = Sizes.Touch)
-            .padding(horizontal = Space.Small),
+        onClick?.let {
+            Modifier
+                .clip(RoundedCornerShape(Corner.Small))
+                .press(it, label = label)
+                .heightIn(min = Sizes.Touch)
+                .padding(horizontal = Space.Small)
+        } ?: Modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
@@ -186,6 +190,6 @@ fun LinkLine(
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f, false),
         )
-        LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
+        if (onClick != null) LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
     }
 }

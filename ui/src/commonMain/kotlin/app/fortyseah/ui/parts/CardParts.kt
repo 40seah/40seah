@@ -28,8 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
+import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
@@ -51,22 +53,7 @@ fun CardPage(
 ) {
     val p = LocalPalette.current
     Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Sizes.Row).padding(horizontal = Space.Tight),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                IconAction(LineIcon.BACK, stringResource(Res.string.back), onBack)
-            } else {
-                Spacer(Modifier.width(Space.Large))
-            }
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                color = color(p.text),
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        PageHeader(title, onBack)
         Column(
             Modifier
                 .weight(1f)
@@ -76,6 +63,40 @@ fun CardPage(
         if (bottom != null) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottom() }
         }
+    }
+}
+
+/**
+ * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
+ * title. With no [onClose] the title stands alone.
+ */
+@Composable
+fun PageHeader(
+    title: String,
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+) {
+    val type = MaterialTheme.typography
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (sheet) Sizes.Touch else Sizes.Row)
+            .then(if (sheet) Modifier else Modifier.padding(horizontal = Space.Tight)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when {
+            onClose == null -> Spacer(Modifier.width(Space.Large))
+            sheet -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
+            else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
+        }
+        Text(
+            title,
+            style = if (sheet) type.titleSmall else type.titleLarge,
+            color = color(LocalPalette.current.text),
+            textAlign = if (sheet) TextAlign.Center else null,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (sheet) Spacer(Modifier.width(Sizes.Touch))
     }
 }
 

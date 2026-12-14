@@ -1,6 +1,5 @@
 package app.fortyseah.ui.parts
 
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
@@ -32,13 +31,12 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -71,7 +69,7 @@ fun PullDown(
             )
         }
     val uncovered by remember(state) { derivedStateOf { state.offset > 0f } }
-    val settling = if (still) snap() else AnchoredDraggableDefaults.SnapAnimationSpec
+    val settling = motion(AnchoredDraggableDefaults.SnapAnimationSpec)
     if (hint) {
         LaunchedEffect(Unit) {
             if (!still) {
@@ -112,7 +110,7 @@ fun PullDown(
     }
 }
 
-/** The handle along the top of a [PullDown]'s page; tapping it opens or closes the strip. [description] is said aloud. */
+/** The handle along the top of a [PullDown]'s page, which opens or closes the strip; [description] is said aloud. */
 @Composable
 fun PullDownHandle(
     onClick: () -> Unit,
@@ -122,13 +120,12 @@ fun PullDownHandle(
         Modifier
             .fillMaxWidth()
             .height(Sizes.HandleArea)
-            .press(onClick)
-            .semantics { contentDescription = description },
+            .press(onClick, description = description),
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(Sizes.Handle).background(color(LocalPalette.current.border), CircleShape))
     }
 }
 
-/** How long the strip's first-run hint waits, and then half as long as it stays open. */
+/** How long the strip's first-run hint waits before it opens; it then stays open twice as long. */
 private const val HINT_MILLIS = 600L

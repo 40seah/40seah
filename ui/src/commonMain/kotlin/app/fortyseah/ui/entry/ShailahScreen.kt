@@ -1,6 +1,5 @@
 package app.fortyseah.ui.entry
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,25 +7,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.EntryType
@@ -45,6 +36,8 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.SheetPage
+import app.fortyseah.ui.parts.SwipeAction
+import app.fortyseah.ui.parts.SwipeRow
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
@@ -75,7 +68,6 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
-import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -207,13 +199,12 @@ fun ShailahCard(
     }
 }
 
-/** [filled] for a count on Today or a picked kind; with [selected] it is one of a set of choices for screen readers. */
+/** Filled when it is the picked kind; with [selected] it is one of a set of choices for screen readers. */
 @Composable
 fun ShailahPill(
     text: String,
     onClick: () -> Unit,
     selected: Boolean? = null,
-    filled: Boolean = selected == true,
     icon: LineIcon? = null,
 ) {
     val p = LocalPalette.current
@@ -221,7 +212,7 @@ fun ShailahPill(
         text,
         onClick,
         selected = selected,
-        filled = filled,
+        filled = selected == true,
         icon = icon,
         tint = color(p.shailah),
         onTint = color(p.onShailah),
@@ -234,7 +225,6 @@ fun ShailahPill(
  * The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
  * showing what Niddah would change.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShailahListScreen(
     shailahs: List<StoredEntry>,
@@ -313,58 +303,15 @@ private fun ShailahRow(
     onNiddah: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val ok = answerName(ShailahOutcome.CONTINUE)
-    val niddah = answerName(ShailahOutcome.NIDDAH)
-    // Material's own swipe, as people know it from the phone's other apps, with its own settings: a flick answers,
-    // and so does a row let go past half its width, or past 56 dp while still moving.
-    val state = rememberSwipeToDismissBoxState()
-    val scope = rememberCoroutineScope()
-    SwipeToDismissBox(
-        state = state,
-        backgroundContent = {
-            // The color and name of the answer show where the row has moved away from: the start of the line for OK.
-            val towardEnd = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) {
-                Box(Modifier.fillMaxSize().background(color(if (towardEnd) p.mikvah else p.sighting))) {
-                    Text(
-                        if (towardEnd) ok else niddah,
-                        color = color(if (towardEnd) p.onMikvah else p.onSighting),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier =
-                            Modifier
-                                .align(if (towardEnd) Alignment.CenterStart else Alignment.CenterEnd)
-                                .padding(horizontal = Space.Page),
-                    )
-                }
-            }
-        },
-        onDismiss = { direction ->
-            if (direction == SwipeToDismissBoxValue.StartToEnd) onOk() else onNiddah()
-            // The row never stays swiped away: an answer takes it off the list, and Niddah waits to be confirmed.
-            scope.launch { state.reset() }
-        },
-    ) {
-        // The row on the card's own white, sliding over the color of the answer it would give.
+    SwipeRow(
+        SwipeAction(answerName(ShailahOutcome.CONTINUE), p.mikvah, p.onMikvah, onOk),
+        SwipeAction(answerName(ShailahOutcome.NIDDAH), p.sighting, p.onSighting, onNiddah),
+    ) { modifier ->
         ListRow(
             shortDateText(shailah.at, shailah.place.timeZone),
             detail = timeAndKind(shailah),
             onClick = onOpen,
-            modifier =
-                Modifier
-                    .background(color(p.surface))
-                    .semantics {
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(ok) {
-                                    onOk()
-                                    true
-                                },
-                                CustomAccessibilityAction(niddah) {
-                                    onNiddah()
-                                    true
-                                },
-                            )
-                    },
+            modifier = modifier,
         )
     }
 }

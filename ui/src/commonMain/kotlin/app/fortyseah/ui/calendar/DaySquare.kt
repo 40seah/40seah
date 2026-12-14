@@ -20,7 +20,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,11 +62,8 @@ internal fun DaySquare(
     val description = shortDateText(cell.date)
     Box(
         modifier
-            .press(onClick)
-            .semantics {
-                contentDescription = description
-                selected = isSelected
-            },
+            .press(onClick, description = description)
+            .semantics { selected = isSelected },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {

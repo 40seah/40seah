@@ -24,7 +24,6 @@ import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.parts.TabBar
 import app.fortyseah.ui.parts.UndoBar
@@ -36,6 +35,7 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TodayScreen

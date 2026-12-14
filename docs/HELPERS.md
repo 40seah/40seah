@@ -47,6 +47,7 @@ A value or piece that is missing is added here, once.
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
+  - `Raised`: how high a card floating over the page casts its shadow.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     calendar's strip, handle, stacked sheets, day squares and key.
 
@@ -84,6 +85,12 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Modifier.swipeToMove`: a sideways swipe to the next or previous day or item, the right way round in either
   reading direction.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/theme/Motion.kt`
+
+- `LocalReduceMotion`: whether animations are off on the phone.
+- `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
+  whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Lists.kt`
 
 - `Section`: a titled card of rows. With no title, the card alone after a section's gap.
@@ -108,18 +115,25 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `ArrowButton`: ‹ or › beside a date.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
-- `LinkLine`: a short line of text with a chevron that opens something, such as "2 open shailos" or the next onah on
-  Today. `strong` puts it in full ink.
+- `LinkLine`: a short line of text with a chevron that opens something, such as "2 Shailos" or a day ahead on
+  Today. `strong` puts it in full ink; with no tap it is the same line as plain text.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 
-- `Modifier.press`: the one tap, with the app's single touch feedback, for anything that is not already a shared
-  button, chip or row (a day square, a calendar icon, the round button). Never call `clickable` in a screen.
+- `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
+  chip or row (a day square, a calendar icon, the round button), with an optional name said aloud. Never call
+  `clickable` in a screen.
+- `Modifier.holdOrTap`: a long hold and a tap on the same spot.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
 - `RoundButton`: the round main button on Today, its fill the next action, with an optional ring.
 - `StatusRing`: the ring around it, in segments for the status.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Swipe.kt`
+
+- `SwipeRow`, `SwipeAction`: a row that answers when swiped one way or the other, showing the answer's color and
+  name under it and offering both to screen readers (the open-shailos list).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Bars.kt`
 
@@ -143,6 +157,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `Note`: muted text that explains something on a card.
 - `Hint`: a small muted line beside what it explains, such as "Saving automatically".
+- `FloatingNote`: a short message on a card floating over the page, such as the celebration's line.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Fields.kt`
 
@@ -152,6 +167,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/CardParts.kt`
 
 - `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom.
+- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
@@ -362,11 +378,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
 
 - `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/extras/SecretCountdown.kt` _(selected)_
-
-- `LocalReduceMotion`: whether animations are off on the phone.
-- `holdOrTap`: a long hold and a tap on the same spot.
 
 ## Engine and storage
 

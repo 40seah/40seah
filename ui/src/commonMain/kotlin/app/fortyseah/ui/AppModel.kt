@@ -1644,7 +1644,7 @@ class AppModel(
     }
 
     /**
-     * Opens the card for the shailah [id]: from the Today pill, the day card or a row of the open-shailos list
+     * Opens the card for the shailah [id]: from Today's open-shailos line, the day card or a row of the open-shailos list
      * ([fromList]). A shailah answered before opens with its answer and note, to change them.
      */
     fun openAnswer(

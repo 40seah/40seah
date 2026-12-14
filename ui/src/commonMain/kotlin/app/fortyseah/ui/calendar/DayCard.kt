@@ -157,7 +157,6 @@ internal fun DayCardContent(
                                 timeText(s.at, s.place.timeZone),
                                 answerState(s.shailahOutcome),
                             ),
-                            filled = false,
                             onClick = { onOpenShailah(s.id) },
                         )
                     }

@@ -33,35 +33,41 @@ class DesignRulesTest {
             ).joinToString("|"),
         )
 
-    /** Taps, controls, sheets, bars and motion that only the shared pieces in parts/ and theme/ may build. */
+    /** What only the pieces in parts/ and theme/ import: taps, Material's controls, dialogs, sheets and bars. */
     private val ownPiece =
         Regex(
             listOf(
-                """\.(clickable|combinedClickable|toggleable|selectable)\(""",
-                """\b(IconButton|Switch|RadioButton|Checkbox|AlertDialog|ModalBottomSheet|NavigationBar|Snackbar)\(""",
-                """\b(Surface|TextButton|Button|OutlinedButton)\(""",
-                """\b(tween|spring|keyframes)\(""",
+                """^import androidx\.compose\.material3\.(?!(MaterialTheme|Text|Scaffold)$)\w+$""",
+                """^import androidx\.compose\.foundation\.(clickable|combinedClickable|selection\.\w+)$""",
+                """^import androidx\.compose\.foundation\.gestures\.detectTapGestures$""",
+                """^import androidx\.compose\.ui\.input\.pointer\.pointerInput$""",
             ).joinToString("|"),
         )
 
-    /** Each checked file outside [skip] with its lines that match [rule]; comments and strings are left out. */
+    /** Timings of their own; screens take theirs from the theme, and drawings keep their own. */
+    private val ownMotion = Regex("""^import androidx\.compose\.animation\.core\.(tween|spring|keyframes)$""")
+
+    /** Each checked file outside [skip] with how many of its lines match [rule]; comments and strings are left out. */
     private fun hits(
         rule: Regex,
         skip: (String) -> Boolean,
-    ): List<String> =
-        SourceScan
+    ): List<String> {
+        assertTrue(root.isDirectory, "run from the ui module: ${root.absolutePath}")
+        return SourceScan
             .kotlinFiles(root)
             .map { it.relativeTo(root).invariantSeparatorsPath to it }
-            .filterNot { (path, _) -> skip(path) || path in drawings }
+            .filterNot { (path, _) -> skip(path) }
             .mapNotNull { (path, file) ->
                 val count = SourceScan.code(file.readText(), strings = true).lines().count { rule.containsMatchIn(it) }
                 "$path: $count lines".takeIf { count > 0 }
             }.toList()
+    }
+
+    private fun shared(path: String) = path.startsWith("parts/") || path.startsWith("theme/")
 
     @Test
     fun screensUseTheSharedValues() {
-        assertTrue(root.isDirectory, "run from the ui module: ${root.absolutePath}")
-        val wrong = hits(ownValue) { it in definitions }
+        val wrong = hits(ownValue) { it in definitions || it in drawings }
         assertTrue(
             wrong.isEmpty(),
             "Use Space, Corner and Sizes from theme/Tokens.kt and the pieces in parts/ instead of your own numbers " +
@@ -72,7 +78,7 @@ class DesignRulesTest {
 
     @Test
     fun screensUseTheSharedPieces() {
-        val wrong = hits(ownPiece) { it.startsWith("parts/") || it.startsWith("theme/") }
+        val wrong = hits(ownPiece, ::shared) + hits(ownMotion) { shared(it) || it in drawings }
         assertTrue(
             wrong.isEmpty(),
             "Use press, the buttons, rows, sheets and bars in parts/ and the theme's motion instead of building " +

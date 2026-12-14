@@ -1,7 +1,6 @@
 package app.fortyseah.ui.today
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +31,8 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.extras.Celebration
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
-import app.fortyseah.ui.extras.holdOrTap
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.Ring
@@ -47,6 +44,7 @@ import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.UndoBar
+import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.date_line
@@ -67,6 +65,7 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.motion
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -108,7 +107,7 @@ fun TodayScreen(
         ),
     ) {
         Column(Modifier.fillMaxSize()) {
-            // The date, and the open-shailos chip in line with it at the other end. The row keeps the chip's
+            // The date, and the open-shailos line in line with it at the other end. The row keeps that line's
             // height with or without it, so the date never moves.
             Row(
                 Modifier
@@ -173,7 +172,12 @@ fun TodayScreen(
                     } else {
                         val tz = state.place.timeZone
                         state.view.lines.forEachIndexed { i, line ->
-                            StatusLine(statusText(line, tz), first = i == 0, line.day(tz), onShowDay)
+                            LinkLine(
+                                statusText(line, tz),
+                                line.day(tz)?.let { day -> { onShowDay(day) } },
+                                strong = i == 0,
+                                label = stringResource(Res.string.show_day),
+                            )
                         }
                         if (state.ticks.isNotEmpty()) {
                             ChipsBlock(null, choices = false, centered = true) {
@@ -199,28 +203,6 @@ fun TodayScreen(
         }
         if (celebrating) Celebration(onFinished = { celebrating = false })
     }
-}
-
-/** One line of detail under the button; a line that names a day ahead opens that day in the calendar. */
-@Composable
-private fun StatusLine(
-    text: String,
-    first: Boolean,
-    day: LocalDate?,
-    onShowDay: (LocalDate) -> Unit,
-) {
-    if (day !=
-        null
-    ) {
-        return LinkLine(text, { onShowDay(day) }, strong = first, label = stringResource(Res.string.show_day))
-    }
-    val p = LocalPalette.current
-    Text(
-        text,
-        style = MaterialTheme.typography.run { if (first) bodyMedium else bodySmall },
-        color = color(if (first) p.text else p.textMuted),
-        textAlign = TextAlign.Center,
-    )
 }
 
 /**
@@ -314,5 +296,5 @@ private const val GLOW_STRENGTH = 0.55f
 private fun toneColor(target: Color): Color =
     animateColorAsState(
         target,
-        if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.slowEffectsSpec(),
+        motion(MaterialTheme.motionScheme.slowEffectsSpec()),
     ).value

@@ -33,9 +33,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.model.MonthGrid
@@ -82,8 +80,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down
- * uncovers the date calendars it shows; with [hintStrip] it dips once to show it, then calls [onStripHinted].
+ * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down uncovers
+ * the 12 and א calendar icons; with [hintStrip] it dips once to show them, then calls [onStripHinted].
  */
 @Composable
 fun CalendarScreen(
@@ -320,8 +318,7 @@ private fun CalendarIcons(
                             otherDates -> Modifier.border(Sizes.Outline, color(p.text), shape)
                             else -> Modifier
                         },
-                    ).press({ onTap(isHebrew) })
-                    .semantics { contentDescription = "$name, $state" },
+                    ).press({ onTap(isHebrew) }, description = "$name, $state"),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
