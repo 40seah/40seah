@@ -1,9 +1,9 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicMoment
-import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -146,7 +146,7 @@ enum class BedikahOnOnah {
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
 data class VesesOnah(
     val slot: OnahSlot,
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     val start: Instant,
     val end: Instant,
     val reasons: List<Reason>,

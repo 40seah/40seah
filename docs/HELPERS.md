@@ -349,9 +349,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov, and the hefsek deadline.
 - `DayBoundaries`: a day's times, with `midday`.
 
-### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt` _(selected)_
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt`
 
-- `HebrewDate`, `monthLength`: a Hebrew date, and the days in its month that year (29 or 30), from KosherKotlin.
+- `monthLength`: the days in a KosherKotlin `HebrewLocalDate`'s month that year (29 or 30). Hebrew dates, months
+  and parshiyos are KosherKotlin's own types (ADR 0032).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 

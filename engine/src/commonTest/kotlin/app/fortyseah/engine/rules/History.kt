@@ -3,6 +3,7 @@ package app.fortyseah.engine.rules
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces
 import kotlinx.datetime.LocalDate
@@ -109,11 +110,11 @@ fun monthsLater(
     date: LocalDate,
     months: Int,
 ): LocalDate {
-    val day = testClock.hebrewDate(date).day
+    val day = testClock.hebrewDate(date).dayOfMonth
     var d = date
     repeat(months) {
         d = d.plusDays(testClock.hebrewDate(d).monthLength)
-        check(testClock.hebrewDate(d).day == day)
+        check(testClock.hebrewDate(d).dayOfMonth == day)
     }
     return d
 }
@@ -124,7 +125,7 @@ fun hebrewDay(
     from: LocalDate,
 ): LocalDate {
     var d = from
-    while (testClock.hebrewDate(d).day != day) d = d.plusDays(1)
+    while (testClock.hebrewDate(d).dayOfMonth != day) d = d.plusDays(1)
     return d
 }
 

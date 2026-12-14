@@ -1,5 +1,8 @@
 package app.fortyseah.engine.time
 
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,17 +18,17 @@ class HebrewCalendarTest {
     fun hebrewDatesOfKnownDays() {
         // Rosh Hashana 5787 (a leap year) is Shabbos, 12 September 2026.
         assertEquals(
-            HebrewDate(5787, HebrewMonth.TISHREI, 1, isLeapYear = true, monthLength = 30),
+            HebrewLocalDate(5787, HebrewMonth.TISHREI, 1),
             zmanim.hebrewDate(LocalDate(2026, 9, 12)),
         )
         // 15 Nisan 5786, first day of Pesach, is Thursday 2 April 2026.
         assertEquals(
-            HebrewDate(5786, HebrewMonth.NISAN, 15, isLeapYear = false, monthLength = 30),
+            HebrewLocalDate(5786, HebrewMonth.NISSAN, 15),
             zmanim.hebrewDate(LocalDate(2026, 4, 2)),
         )
         // 5784 was a leap year: Purim (14 Adar II) was 24 March 2024.
         assertEquals(
-            HebrewDate(5784, HebrewMonth.ADAR_II, 14, isLeapYear = true, monthLength = 29),
+            HebrewLocalDate(5784, HebrewMonth.ADAR_II, 14),
             zmanim.hebrewDate(LocalDate(2024, 3, 24)),
         )
     }
@@ -88,7 +91,7 @@ class HebrewCalendarTest {
     @Test
     fun parshaOnShabbosOnly() {
         // Shabbos 9 Tevet 5787 reads Vayigash; Friday has no reading of its own.
-        assertEquals(Parsha.VAYIGASH, zmanim.parsha(LocalDate(2026, 12, 19), inIsrael = false))
+        assertEquals(JewishCalendar.Parsha.VAYIGASH, zmanim.parsha(LocalDate(2026, 12, 19), inIsrael = false))
         assertNull(zmanim.parsha(LocalDate(2026, 12, 18), inIsrael = false))
         // Rosh Hashana 5787 falls on Shabbos: a Yom Tov reading, not a parsha.
         assertNull(zmanim.parsha(LocalDate(2026, 9, 12), inIsrael = false))

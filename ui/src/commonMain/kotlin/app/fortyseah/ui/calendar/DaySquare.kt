@@ -142,8 +142,9 @@ internal fun DaySquare(
             // Hebrew letters run a size larger than digits: several look alike when small (ה and ח, ו and ז).
             val (second, style) =
                 when {
+                    // The library's list starts with NONE, which a parsha here never is.
                     hebrew && parsha != null -> {
-                        stringArrayResource(Res.array.parshiyos)[parsha.ordinal] to
+                        stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1] to
                             type.labelSmall
                     }
 

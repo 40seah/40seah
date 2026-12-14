@@ -3,8 +3,6 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.time.HebrewDate
-import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.EntryScreen
@@ -18,6 +16,8 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.today.RoundButton
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.Bitmap
@@ -93,7 +93,7 @@ class ScreenshotTest : ScreenshotTests() {
         TodayState(
             view,
             DayOfWeek.FRIDAY,
-            HebrewDate(5787, HebrewMonth.TEVES, 1, isLeapYear = false, monthLength = 29),
+            HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,
         )
 

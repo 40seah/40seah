@@ -1,6 +1,7 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
@@ -20,7 +21,7 @@ data class HalachicMoment(
     val instant: Instant,
     val place: Place,
     /** The Hebrew date, which changes at sunset. */
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     /**
      * The civil date whose daytime belongs to [hebrewDate]. Each Hebrew day has exactly one such date, so the
      * engine counts Hebrew days by counting these dates.
@@ -208,7 +209,7 @@ class HalachicClock(
     }
 
     /** The Hebrew date whose daytime falls on the civil [date]. */
-    fun hebrewDate(date: LocalDate): HebrewDate = zmanim.hebrewDate(date)
+    fun hebrewDate(date: LocalDate): HebrewLocalDate = zmanim.hebrewDate(date)
 
     /**
      * Shabbos and Yom Tov windows at [place] that overlap the civil dates [from] to [to], inclusive.

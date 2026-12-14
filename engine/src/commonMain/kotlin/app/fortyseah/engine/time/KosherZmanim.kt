@@ -4,6 +4,7 @@ import app.fortyseah.engine.place.Place
 import com.kdroid.gematria.converter.toHebrewNumeral
 import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
 import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlinx.datetime.LocalDate
@@ -13,11 +14,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /**
- * [Zmanim] backed by KosherKotlin, the Kotlin Multiplatform port of KosherJava. This is the only file in the
- * engine that imports KosherKotlin. Stateless and safe to share: every call builds its own calendar objects.
- *
- * It uses KosherKotlin's plain `ZmanimCalendar`: building a `ComplexZmanimCalendar` costs about a thousand
- * times more, and every time needed here is available without it.
+ * [Zmanim] from KosherKotlin, on the plain `ZmanimCalendar`: a `ComplexZmanimCalendar` costs ~1000x more to build.
  */
 class KosherZmanim(
     private val rules: TimeRules = TimeRules(),
@@ -40,17 +37,13 @@ class KosherZmanim(
         )
     }
 
-    override fun hebrewDate(date: LocalDate): HebrewDate = JewishCalendar(date).toHebrewDate()
+    override fun hebrewDate(date: LocalDate): HebrewLocalDate = JewishCalendar(date).hebrewLocalDate
 
     /** The Torah reading on [date], when it is a Shabbos with one (not a Yom Tov), else null. */
     fun parsha(
         date: LocalDate,
         inIsrael: Boolean,
-    ): Parsha? {
-        val reading = JewishCalendar(date, inIsrael).parshah
-        if (reading == JewishCalendar.Parsha.NONE) return null
-        return Parsha.entries.firstOrNull { it.name == reading.name }
-    }
+    ): JewishCalendar.Parsha? = JewishCalendar(date, inIsrael).parshah.takeIf { it != JewishCalendar.Parsha.NONE }
 
     override fun calendarDay(
         date: LocalDate,
@@ -59,7 +52,7 @@ class KosherZmanim(
         val jewish = JewishCalendar(date, inIsrael)
         return CalendarDay(
             date = date,
-            hebrewDate = jewish.toHebrewDate(),
+            hebrewDate = jewish.hebrewLocalDate,
             yomTov = jewish.yomTovOrNull(),
             isTishaBav = jewish.isTishaBav,
         )
@@ -98,15 +91,6 @@ class KosherZmanim(
             localDateTime = LocalDateTime(date, LocalTime(12, 0))
         }
     }
-
-    private fun JewishCalendar.toHebrewDate(): HebrewDate =
-        HebrewDate(
-            year = jewishYear.toInt(),
-            month = HebrewMonth.of(jewishMonth.value),
-            day = jewishDayOfMonth,
-            isLeapYear = isJewishLeapYear,
-            monthLength = daysInJewishMonth,
-        )
 
     private fun JewishCalendar.yomTovOrNull(): YomTov? =
         when (yomTovIndex) {

@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
@@ -83,6 +82,7 @@ import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -463,8 +463,8 @@ private fun civilMonthYear(date: LocalDate): String =
 
 /** "Tevet 5787". */
 @Composable
-private fun hebrewMonthYear(date: HebrewDate): String =
-    stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), hebrewNumber(date.year))
+private fun hebrewMonthYear(date: HebrewLocalDate): String =
+    stringResource(Res.string.hebrew_month_year, hebrewMonthName(date), hebrewNumber(date.year.toInt()))
 
 /** "November – December 2026", or "December 2026 – January 2027" across a new year. */
 @Composable
@@ -496,15 +496,15 @@ private fun civilSpan(
 /** "Kislev – Tevet 5787", or one month when the civil month lies inside it. */
 @Composable
 private fun hebrewSpan(
-    first: HebrewDate,
-    last: HebrewDate,
+    first: HebrewLocalDate,
+    last: HebrewLocalDate,
 ): String {
     val a = hebrewMonthName(first)
     val b = hebrewMonthName(last)
     return if (a == b) {
         hebrewMonthYear(last)
     } else {
-        stringResource(Res.string.hebrew_months_span, a, b, hebrewNumber(last.year))
+        stringResource(Res.string.hebrew_months_span, a, b, hebrewNumber(last.year.toInt()))
     }
 }
 

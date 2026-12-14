@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.hebrewMonthDays
+import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -981,9 +982,9 @@ internal class TimelineCalculator(
         var stepStart = 0
         var step = 0
         for (j in ks.indices) {
-            val day = clock.hebrewDate(ks[j].slot.dayDate).day
+            val day = clock.hebrewDate(ks[j].slot.dayDate).dayOfMonth
             val prev = ks.getOrNull(j - 1)?.takeIf { it.segment == ks[j].segment }
-            val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).day }
+            val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).dayOfMonth }
             val sameDayNext = prev?.let { nextMonthDate(it.slot.dayDate) }
             val nextMonth = sameDayNext?.let { clock.hebrewDate(it) }
             val here = clock.hebrewDate(ks[j].slot.dayDate)
@@ -1017,13 +1018,13 @@ internal class TimelineCalculator(
             }
             if (stepRun >= m) {
                 val set = ks.subList(stepStart, stepStart + m)
-                record(KavuaKind.DILUG_YOM_HACHODESH, clock.hebrewDate(set.first().slot.dayDate).day, step, set)
+                record(KavuaKind.DILUG_YOM_HACHODESH, clock.hebrewDate(set.first().slot.dayDate).dayOfMonth, step, set)
             }
         }
 
         // Sirug: the same day every second month, with no sighting on it in the months between.
         for (a in ks) {
-            val day = clock.hebrewDate(a.slot.dayDate).day
+            val day = clock.hebrewDate(a.slot.dayDate).dayOfMonth
             val chain = mutableListOf(a)
             while (chain.size < m) {
                 val tail = chain.last()
@@ -1065,7 +1066,7 @@ internal class TimelineCalculator(
     /** The same day of the Hebrew month as [date], one month back; null when that month is too short. */
     private fun previousMonthDate(date: LocalDate?): LocalDate? {
         if (date == null) return null
-        val day = clock.hebrewDate(date).day
+        val day = clock.hebrewDate(date).dayOfMonth
         return dayOfMonth(hebrewMonthDays(date.plusDays(-day), clock::hebrewDate).start, day)
     }
 
@@ -1074,7 +1075,7 @@ internal class TimelineCalculator(
      * a 30th followed by three months of 29 days.
      */
     private fun nextMonthDate(date: LocalDate): LocalDate? {
-        val day = clock.hebrewDate(date).day
+        val day = clock.hebrewDate(date).dayOfMonth
         var first = nextMonthStart(date)
         repeat(3) {
             dayOfMonth(first, day)?.let { return it }
@@ -1089,7 +1090,7 @@ internal class TimelineCalculator(
      */
     private fun sameDateNextMonth(date: LocalDate): List<Pair<LocalDate, Boolean>> {
         val first = nextMonthStart(date)
-        dayOfMonth(first, clock.hebrewDate(date).day)?.let { return listOf(it to false) }
+        dayOfMonth(first, clock.hebrewDate(date).dayOfMonth)?.let { return listOf(it to false) }
         val firstOfFollowing = nextMonthStart(first)
         val the29th = firstOfFollowing.plusDays(-1) to true
         val the1st = firstOfFollowing to true

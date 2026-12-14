@@ -4,6 +4,8 @@ import app.fortyseah.engine.place.Place
 import com.kosherjava.zmanim.ComplexZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
@@ -74,14 +76,13 @@ class KosherJavaOracleTest {
                 val ours = seaLevel.calendarDay(date, inIsrael)
                 val theirs = JewishCalendar(date.toJavaLocalDate()).apply { setInIsrael(inIsrael) }
                 val expected =
-                    HebrewDate(
+                    HebrewLocalDate(
                         theirs.jewishYear,
-                        HebrewMonth.of(theirs.jewishMonth),
+                        HebrewMonth.getMonthForValue(theirs.jewishMonth),
                         theirs.jewishDayOfMonth,
-                        theirs.isJewishLeapYear,
-                        theirs.daysInJewishMonth,
                     )
                 if (ours.hebrewDate != expected) failures += "$date: ${ours.hebrewDate} vs $expected"
+                if (ours.hebrewDate.monthLength != theirs.daysInJewishMonth) failures += "$date: month length"
                 val where = "$date israel=$inIsrael"
                 if (ours.isRestDay != theirs.isAssurBemelacha) failures += "$where: rest day ${ours.isRestDay}"
                 val theirYomTov = theirs.yomTovOrNull()

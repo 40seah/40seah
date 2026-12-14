@@ -1,17 +1,12 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/**
- * Zmanim and the Hebrew calendar. The only door to the zmanim library, so the library can be swapped
- * or forked without touching the rest of the engine.
- *
- * A time is null when the sun does not reach that position on that date at that place (far north or south).
- * [HalachicClock] decides what to do then.
- */
+/** Zmanim and the Hebrew calendar. A time is null where the sun never reaches that position that day. */
 interface Zmanim {
     /** The times of the civil [date] at [place], in the place's time zone. */
     fun day(
@@ -20,7 +15,7 @@ interface Zmanim {
     ): DayZmanim
 
     /** The Hebrew date whose daytime falls on the civil [date]. */
-    fun hebrewDate(date: LocalDate): HebrewDate
+    fun hebrewDate(date: LocalDate): HebrewLocalDate
 
     /** Shabbos, Yom Tov and fast days on the civil [date]. */
     fun calendarDay(
@@ -58,7 +53,7 @@ enum class YomTov {
 /** What kind of day a civil date is, by its daytime. */
 data class CalendarDay(
     val date: LocalDate,
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     /** A Yom Tov on which melacha is forbidden, or null. Chol hamoed is null. */
     val yomTov: YomTov?,
     val isTishaBav: Boolean,

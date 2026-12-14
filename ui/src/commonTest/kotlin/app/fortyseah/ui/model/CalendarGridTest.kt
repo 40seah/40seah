@@ -5,10 +5,10 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.KosherZmanim
-import app.fortyseah.engine.time.Parsha
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -256,7 +256,7 @@ class CalendarGridTest {
         assertEquals(1, first.hebrewDay)
         assertTrue(first.inMonth)
         assertEquals(false, cells.first { it.date == LocalDate(2026, 12, 10) }.inMonth)
-        assertEquals(Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.parsha)
+        assertEquals(JewishCalendar.Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.parsha)
         assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.parsha)
         assertTrue(grid.hebrew)
     }

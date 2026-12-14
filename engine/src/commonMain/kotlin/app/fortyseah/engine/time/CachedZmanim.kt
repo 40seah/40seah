@@ -1,6 +1,8 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 
 /**
@@ -22,7 +24,8 @@ class CachedZmanim(
 
     private class MonthSpan(
         val firstEpochDay: Long,
-        val first: HebrewDate,
+        val first: HebrewLocalDate,
+        val length: Int = first.monthLength,
     )
 
     init {
@@ -38,14 +41,14 @@ class CachedZmanim(
      * Converting a date to the Hebrew calendar costs about a hundred times more than a day's zmanim, so this asks
      * the library once per Hebrew month and counts days within a month it has seen.
      */
-    override fun hebrewDate(date: LocalDate): HebrewDate {
+    override fun hebrewDate(date: LocalDate): HebrewLocalDate {
         val epochDay = date.toEpochDays()
-        months.firstOrNull { epochDay >= it.firstEpochDay && epochDay < it.firstEpochDay + it.first.monthLength }?.let {
-            return it.first.copy(day = (epochDay - it.firstEpochDay).toInt() + 1)
+        months.firstOrNull { epochDay >= it.firstEpochDay && epochDay < it.firstEpochDay + it.length }?.let {
+            return it.first.withDayOfMonth((epochDay - it.firstEpochDay).toInt() + 1)
         }
         val hebrew = zmanim.hebrewDate(date)
         if (months.size >= capacity) months.clear()
-        months += MonthSpan(hebrewMonthDays(date) { hebrew }.start.toEpochDays(), hebrew.copy(day = 1))
+        months += MonthSpan(hebrewMonthDays(date) { hebrew }.start.toEpochDays(), hebrew.withDayOfMonth(1))
         return hebrew
     }
 
@@ -63,15 +66,14 @@ class CachedZmanim(
     }
 
     private companion object {
-        val HOLIDAY_MONTHS = setOf(HebrewMonth.TISHREI, HebrewMonth.NISAN, HebrewMonth.SIVAN, HebrewMonth.AV)
+        val HOLIDAY_MONTHS = setOf(HebrewMonth.TISHREI, HebrewMonth.NISSAN, HebrewMonth.SIVAN, HebrewMonth.AV)
     }
 
     private inline fun <K, V> HashMap<K, V>.remember(
         key: K,
         compute: () -> V,
     ): V {
-        get(key)?.let { return it }
-        if (size >= capacity) clear()
-        return compute().also { put(key, it) }
+        if (size >= capacity && key !in this) clear()
+        return getOrPut(key, compute)
     }
 }

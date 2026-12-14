@@ -9,8 +9,6 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.engine.time.HebrewDate
-import app.fortyseah.engine.time.HebrewMonth
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.OnahReason
@@ -86,6 +84,8 @@ import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.res.weekdays
 import app.fortyseah.ui.res.weekdays_short
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -184,16 +184,16 @@ fun dateTimeText(
 
 /** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
 @Composable
-fun hebrewDateText(date: HebrewDate): String =
-    stringResource(Res.string.hebrew_date, hebrewNumber(date.day), hebrewMonthName(date))
+fun hebrewDateText(date: HebrewLocalDate): String =
+    stringResource(Res.string.hebrew_date, hebrewNumber(date.dayOfMonth), hebrewMonthName(date))
 
 /** A Hebrew month's name: "Tevet", with Adar of a leap year as Adar I. */
 @Composable
-fun hebrewMonthName(date: HebrewDate): String =
-    if (date.month == HebrewMonth.ADAR && date.isLeapYear) {
+fun hebrewMonthName(date: HebrewLocalDate): String =
+    if (date.month == HebrewMonth.ADAR && date.isJewishLeapYear) {
         stringResource(Res.string.adar_one)
     } else {
-        stringArrayResource(Res.array.hebrew_months)[date.month.number - 1]
+        stringArrayResource(Res.array.hebrew_months)[date.month.value - 1]
     }
 
 /** A day or year of a Hebrew date: in Hebrew letters where the language writes them so, else in digits. */
@@ -414,5 +414,5 @@ fun onahName(onah: Onah): String =
 @Composable
 fun dayTitleText(
     date: LocalDate,
-    hebrewDate: HebrewDate,
+    hebrewDate: HebrewLocalDate,
 ): String = stringResource(Res.string.day_title, shortDateText(date), hebrewDateText(hebrewDate))

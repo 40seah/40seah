@@ -37,7 +37,6 @@ import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.HebrewDate
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
@@ -98,6 +97,7 @@ import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.zmanim_other_city
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
@@ -296,7 +296,7 @@ enum class SetupStep {
 /** One day on the Zmanim tab. */
 data class ZmanimDay(
     val date: LocalDate,
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     val calendarDay: CalendarDay,
     val rows: List<ZmanRow>,
     val place: Place,
@@ -307,7 +307,7 @@ data class ZmanimDay(
 data class TodayState(
     val view: TodayView,
     val weekday: DayOfWeek,
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     val place: Place,
     /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
     val ticks: List<BedikahTick> = emptyList(),
@@ -368,7 +368,7 @@ data class EntryDraft(
 /** The day card's content for one civil date. */
 data class DayState(
     val date: LocalDate,
-    val hebrewDate: HebrewDate,
+    val hebrewDate: HebrewLocalDate,
     val status: StatusLine?,
     val onahs: List<OnahDetail>,
     val entries: List<StoredEntry>,
@@ -1054,7 +1054,7 @@ class AppModel(
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
-    fun hebrewDate(date: LocalDate): HebrewDate = halachicClock().hebrewDate(date)
+    fun hebrewDate(date: LocalDate): HebrewLocalDate = halachicClock().hebrewDate(date)
 
     /** The month grid for [month], or null with no place to work out times for. */
     fun month(
