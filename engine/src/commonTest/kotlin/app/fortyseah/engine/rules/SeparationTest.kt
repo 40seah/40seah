@@ -1,7 +1,10 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.customSeparation
+import app.fortyseah.testing.kinds
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -181,8 +184,8 @@ class SeparationTest {
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-07T15:00")
         val before = h.timeline("2027-01-01", "2027-03-01")
-        h.add(EntryType.BEDIKAH, "2027-01-08T08:00")
-        h.add(EntryType.BEDIKAH, "2027-01-08T17:00")
+        h.bedikah("2027-01-08T08:00")
+        h.bedikah("2027-01-08T17:00")
         assertEquals(before, h.timeline("2027-01-01", "2027-03-01"))
     }
 
@@ -263,9 +266,9 @@ class SeparationTest {
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00").missingBedikahDay)
         // Day 7 is Thursday 14 January. A bedikah after sunset counts for the next day.
-        h.add(EntryType.BEDIKAH, "2027-01-14T20:00")
+        h.bedikah("2027-01-14T20:00")
         assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
-        h.add(EntryType.BEDIKAH, "2027-01-14T15:00")
+        h.bedikah("2027-01-14T15:00")
         assertNull(h.status("2027-01-15T12:00").missingBedikahDay)
     }
 

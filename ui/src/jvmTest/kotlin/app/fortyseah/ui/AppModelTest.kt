@@ -8,6 +8,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.TickState
@@ -226,7 +227,7 @@ class AppModelTest {
         model.cancel()
         // The bedikah time a shailah about it opens at stays when its day changes, and tapping its own type again
         // changes nothing.
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         now = Instant.parse("2026-12-06T15:00:00Z")
         model.askAboutBedikah(model.bedikahDays(now).first())
         val asked = assertNotNull(model.entry.draft)
@@ -323,7 +324,7 @@ class AppModelTest {
 
     @Test
     fun aMikvahPressedInTheSevenDaysKeepsThePressTime() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         // Day 3 in the afternoon: not last night, which would make her permitted days early.
         now = Instant.parse("2026-12-06T19:00:00Z")
         model.press(Action.MIKVAH)
@@ -406,7 +407,7 @@ class AppModelTest {
 
     @Test
     fun bedikosAreCheckedOffFromTodayAndTheWeek() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         now = Instant.parse("2026-12-06T15:00:00Z")
         val ticks = todayTicks()
         assertEquals(listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(2)), ticks.map { it.slot })
@@ -459,7 +460,7 @@ class AppModelTest {
 
     @Test
     fun aTickAfterSunsetIsMarkedEverywhere() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         // Sunday 6 December in Brooklyn: the afternoon bedikah at 3 PM, before sunset, has no hint.
         now = Instant.parse("2026-12-06T20:00:00Z")
         model.tapBedikah(todayTicks()[1])
@@ -476,7 +477,7 @@ class AppModelTest {
 
     @Test
     fun theHefsekDayHasNoTicksAndABedikahFromTheEntryScreenFindsItsPlace() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         // The afternoon of the hefsek, Dec 3, is not one of the seven days.
         now = Instant.parse("2026-12-03T21:00:00Z")
         assertTrue(todayTicks().isEmpty())
@@ -493,7 +494,7 @@ class AppModelTest {
 
     @Test
     fun noBedikosToCheckOffOnceTheMikvahIsRecorded() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         // Mikvah night is Thursday Dec 10, day 7. Before nightfall that day's bedikos are still there to check off.
         now = Instant.parse("2026-12-10T20:00:00Z")
         assertEquals(2, todayTicks().size)
@@ -508,7 +509,7 @@ class AppModelTest {
 
     @Test
     fun aMikvahRecordedEarlyEndsTheSevenDaysBedikos() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         // Saved at 8 PM on Sunday Dec 6, day 3: Monday's Hebrew day has begun, so Sunday is the last with bedikos.
         store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-07T01:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-08T15:00:00Z")
@@ -519,7 +520,7 @@ class AppModelTest {
 
     @Test
     fun aMikvahAfterMidnightEndsTheSameHebrewDay() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         // Saved at 12:30 AM on Monday Dec 7: the same Hebrew day as one at 8 PM Sunday, with the same result.
         store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-07T05:30:00Z"), brooklyn)
         now = Instant.parse("2026-12-08T15:00:00Z")
@@ -528,7 +529,7 @@ class AppModelTest {
 
     @Test
     fun aShailahAboutABedikahHoldsItsTickUntilAnswered() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         now = Instant.parse("2026-12-05T15:00:00Z")
         val shailah =
             store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.BEDIKAH, slot = BedikahSlot.OfDay(1))
@@ -541,7 +542,7 @@ class AppModelTest {
     /** A sighting and a hefsek, so the seven days are running from Dec 4. */
     @Test
     fun aPendingShailahOpensItsCardAndTheCountdownSavesTheAnswer() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         val shailah =
             store.entries.add(
                 EntryType.SHAILAH,
@@ -586,7 +587,7 @@ class AppModelTest {
 
     @Test
     fun theCardSavesWhenItsCountdownEndsOrTheAppIsLeft() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         val first = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-05T16:00:00Z")
         model.openAnswer(first.id)
@@ -623,7 +624,7 @@ class AppModelTest {
 
     @Test
     fun severalOpenShailosOpenTheirListOldestFirst() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
         val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
         now = Instant.parse("2026-12-06T16:00:00Z")
@@ -669,7 +670,7 @@ class AppModelTest {
 
     @Test
     fun aShailahFromTheEntryScreenKeepsItsKindNoteAndAnswer() {
-        store.addSampleSeparation()
+        store.add(sampleSeparation())
         now = Instant.parse("2026-12-05T15:00:00Z")
         model.press(Action.MIKVAH)
         model.pickType(EntryType.SHAILAH)

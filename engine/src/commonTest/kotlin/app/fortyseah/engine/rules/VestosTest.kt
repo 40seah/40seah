@@ -2,9 +2,13 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.kinds
+import app.fortyseah.testing.monthsLater
+import app.fortyseah.testing.onah
+import app.fortyseah.testing.slots
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

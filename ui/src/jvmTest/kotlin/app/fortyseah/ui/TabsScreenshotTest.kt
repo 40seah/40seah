@@ -1,11 +1,11 @@
 package app.fortyseah.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -29,8 +29,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     private val platform = NoPlatform
 
     private fun model(): AppModel {
-        store.addSampleSeparation()
-        store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T01:00:00Z"), brooklyn)
+        store.add(sampleCycle())
         return AppModel(store, platform, clock).also {
             it.currentPlace = brooklyn
             it.setHomePlace(brooklyn)

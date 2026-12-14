@@ -28,9 +28,13 @@ class SettingsModelJvmTest {
     private val store = freshStore(clock)
     private val platform = NoPlatform
 
+    private fun model() = AppModel(store, platform, clock)
+
+    private fun modelInBrooklyn() = model().also { it.currentPlace = brooklyn }
+
     @Test
     fun firstRunGoesThroughEachStepOnce() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         // No language step where the language cannot be chosen apart from the phone's.
         assertEquals(SetupStep.PLACES, model.setup)
         assertFalse(model.hasOverlay)
@@ -46,7 +50,7 @@ class SettingsModelJvmTest {
         assertEquals(SetupStep.READY, model.setup)
         model.nextStep()
         assertNull(model.setup)
-        assertNull(AppModel(store, platform, clock).setup)
+        assertNull(model().setup)
     }
 
     @Test
@@ -71,12 +75,12 @@ class SettingsModelJvmTest {
     @Test
     fun anExistingHistorySkipsTheFirstRun() {
         store.entries.add(EntryType.SIGHTING, now, brooklyn)
-        assertNull(AppModel(store, platform, clock).setup)
+        assertNull(model().setup)
     }
 
     @Test
     fun cardsOpenAndBackClosesThemInOrder() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         repeat(4) { model.nextStep() }
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
@@ -92,7 +96,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun rulesChangeOnlyOnCustomAndCustomKeepsItsValues() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         assertFalse(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.choosePreset(PresetId.CUSTOM)
         assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
@@ -109,7 +113,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun resetSetsCustomBackToItsBase() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         model.choosePreset(PresetId.CUSTOM)
         assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.resetCustom()
@@ -118,7 +122,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun homeLocationIsUsedWithoutTheCurrentPlace() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         assertNull(model.place())
         model.setHomePlace(jerusalem)
         assertEquals(jerusalem, model.homePlace())
@@ -131,7 +135,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun simpleSettingsRoundTrip() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         assertEquals(10, model.autoSaveSeconds())
         model.setAutoSaveSeconds(0)
         assertEquals(0, model.autoSaveSeconds())
@@ -143,7 +147,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun pastPeriodsNotYetToMikvahStartSeparated() {
-        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val model = modelInBrooklyn()
         val periods =
             listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY), PastPeriod(LocalDate(2026, 11, 8), Onah.NIGHT))
         assertTrue(model.savePastPeriods(periods, wentToMikvah = false))
@@ -153,7 +157,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun pastPeriodsAfterTheMikvahStartPermitted() {
-        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val model = modelInBrooklyn()
         val periods =
             listOf(PastPeriod(LocalDate(2026, 11, 20), Onah.DAY), PastPeriod(LocalDate(2026, 10, 22), Onah.DAY))
         assertTrue(model.savePastPeriods(periods, wentToMikvah = true))
@@ -175,7 +179,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun pastPeriodsCloseEarlierOnesEvenWhenTheLatestIsOpen() {
-        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val model = modelInBrooklyn()
         val periods =
             listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY), PastPeriod(LocalDate(2026, 11, 8), Onah.NIGHT))
         assertTrue(model.savePastPeriods(periods, wentToMikvah = false))
@@ -192,7 +196,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun pastPeriodsSkipDatesAlreadySaved() {
-        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val model = modelInBrooklyn()
         model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY)), wentToMikvah = true)
         model.savePastPeriods(
             listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY), PastPeriod(LocalDate(2026, 10, 10), Onah.DAY)),
@@ -203,7 +207,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun calendarIconsCycleOffOverlayMain() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         assertFalse(model.flag(Flag.HEBREW_CALENDAR))
         model.tapCalendar(hebrew = false) // the main one, with no overlay: stays alone
         assertFalse(model.flag(Flag.OTHER_DATES))
@@ -220,21 +224,21 @@ class SettingsModelJvmTest {
 
     @Test
     fun theCalendarStripIsHintedOnce() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         assertFalse(model.flag(Flag.CALENDAR_STRIP_HINTED))
         model.setFlag(Flag.CALENDAR_STRIP_HINTED, true)
-        assertTrue(AppModel(store, platform, clock).flag(Flag.CALENDAR_STRIP_HINTED))
+        assertTrue(model().flag(Flag.CALENDAR_STRIP_HINTED))
     }
 
     @Test
     fun pastPeriodsNeedAPlace() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         assertFalse(model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 6), Onah.DAY)), false))
     }
 
     @Test
     fun zmanimForAFridayIncludeCandleLighting() {
-        val model = AppModel(store, platform, clock)
+        val model = model()
         val friday = model.zmanim(LocalDate(2026, 12, 11), brooklyn, full = false)
         assertEquals(
             listOf(Zman.SUNRISE, Zman.CANDLE_LIGHTING, Zman.SUNSET, Zman.NIGHTFALL),

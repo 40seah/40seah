@@ -1,48 +1,27 @@
 package app.fortyseah.ui.extras
 
-import app.fortyseah.engine.Engine
-import app.fortyseah.engine.rules.Entry
-import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.Presets
-import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.History
+import app.fortyseah.testing.sampleCycle
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.todayView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 
 /** The hidden countdown, and when the celebration may run. The history here is synthetic. */
 class HiddenExtrasTest {
-    private fun entry(
-        type: EntryType,
-        at: String,
-    ) = Instant.parse(at).let { Entry(id = "$type-$at", type = type, at = it, place = brooklyn) }
-
-    private val sighting = entry(EntryType.SIGHTING, "2026-11-29T15:00:00Z")
-    private val hefsek = entry(EntryType.HEFSEK, "2026-12-03T20:00:00Z")
-    private val mikvah = entry(EntryType.MIKVAH, "2026-12-11T01:00:00Z")
-
-    private fun allowedAt(
-        now: String,
-        vararg entries: Entry,
-    ): Boolean {
-        val at = Instant.parse(now)
-        return celebrationAllowed(
-            todayView(Engine.status(entries.toList(), Presets.chassidish, brooklyn, at), brooklyn, at),
-        )
-    }
-
     @Test
     fun itRunsOnlyWhilePermitted() {
-        assertTrue(allowedAt("2026-11-29T15:00:00Z"), "no entries")
-        assertFalse(allowedAt("2026-12-01T15:00:00Z", sighting), "niddah")
-        assertFalse(allowedAt("2026-12-06T15:00:00Z", sighting, hefsek), "seven days")
-        assertTrue(allowedAt("2026-12-14T15:00:00Z", sighting, hefsek, mikvah), "after mikvah")
-        assertFalse(allowedAt("2026-12-28T17:00:00Z", sighting, hefsek, mikvah), "onah beinonis")
-        val shailah = entry(EntryType.SHAILAH, "2026-12-14T14:00:00Z")
-        assertFalse(allowedAt("2026-12-14T15:00:00Z", sighting, hefsek, mikvah, shailah), "open shailah")
+        assertTrue(celebrationAllowed(History().todayView("2026-11-29T10:00")), "no entries")
+        assertFalse(celebrationAllowed(sampleSighting().todayView("2026-12-01T10:00")), "niddah")
+        assertFalse(celebrationAllowed(sampleSeparation().todayView("2026-12-06T10:00")), "seven days")
+        assertTrue(celebrationAllowed(sampleCycle().todayView("2026-12-14T10:00")), "after mikvah")
+        assertFalse(celebrationAllowed(sampleCycle().todayView("2026-12-28T12:00")), "onah beinonis")
+        val shailah = sampleCycle().apply { shailah("2026-12-14T09:00") }
+        assertFalse(celebrationAllowed(shailah.todayView("2026-12-14T10:00")), "open shailah")
         assertFalse(celebrationAllowed(null), "no place yet")
     }
 

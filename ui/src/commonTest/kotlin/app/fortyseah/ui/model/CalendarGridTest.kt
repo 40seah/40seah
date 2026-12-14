@@ -2,15 +2,18 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.sampleCycle
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateRange
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
@@ -27,22 +30,16 @@ class CalendarGridTest {
     private val settings = Presets.chassidish
     private val zmanim = KosherZmanim(settings.time)
 
-    private fun entry(
-        type: EntryType,
-        at: String,
-    ) = Entry("$type-$at", type, Instant.parse(at), brooklyn)
+    // The sample cycle: sighting Sunday 2026-11-29 at 10 AM, hefsek Thursday Dec 3 at 3 PM, mikvah Thursday Dec 10 at 8 PM.
+    private val entries = sampleCycle().entries
 
-    // Sighting Sunday 2026-11-29 at 10 AM; hefsek Thursday 2026-12-03 at 3 PM; mikvah Thursday 2026-12-10 at 8 PM.
-    private val entries =
-        listOf(
-            entry(EntryType.SIGHTING, "2026-11-29T15:00:00Z"),
-            entry(EntryType.HEFSEK, "2026-12-03T20:00:00Z"),
-            entry(EntryType.MIKVAH, "2026-12-11T01:00:00Z"),
-        )
+    private fun timeline(
+        list: List<Entry>,
+        range: LocalDateRange = gridRange(YearMonth(2026, 12).days),
+    ) = Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
 
     private fun grid(month: YearMonth): MonthGrid {
-        val range = gridRange(month.days)
-        val timeline = Engine.computeTimeline(entries, settings, brooklyn, range.start, range.endInclusive)
+        val timeline = timeline(entries, gridRange(month.days))
         return spanGrid(month.days, false, timeline, tz, LocalDate(2026, 12, 12), zmanim::hebrewDate, { null })
     }
 
@@ -105,11 +102,7 @@ class CalendarGridTest {
     @Test
     fun anOnahStaysTintedUntilItsBedikah() {
         // Onah beinonis, around day 30 from the sighting: the day after its last onah stays tinted until a bedikah.
-        val range = gridRange(YearMonth(2026, 12).days)
         val now = Instant.parse("2027-01-02T17:00:00Z")
-
-        fun timeline(list: List<Entry>) =
-            Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
 
         fun tints(
             list: List<Entry>,
@@ -119,16 +112,15 @@ class CalendarGridTest {
         val ended = last.end.toLocalDateTime(tz)
         val after = ended.date.plusDays(1)
         assertEquals(setOf(Tint.ONAH), tints(entries, after), "no bedikah yet: up to now")
-        val checked = entries + entry(EntryType.BEDIKAH, (last.end + 1.hours).toString())
+        val checked = sampleCycle().apply { bedikah("${(last.end + 1.hours).toLocalDateTime(tz)}") }.entries
         assertEquals(emptySet(), tints(checked, after), "the bedikah ends it")
     }
 
     @Test
     fun aShailahAskedWhilePermittedIsHatchedUpToNow() {
-        val list = entries + entry(EntryType.SHAILAH, "2026-12-15T15:00:00Z")
+        val list = sampleCycle().apply { shailah("2026-12-15T10:00") }.entries
         val month = YearMonth(2026, 12)
-        val range = gridRange(month.days)
-        val timeline = Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
+        val timeline = timeline(list)
         val now = Instant.parse("2026-12-16T17:00:00Z")
         val grid = spanGrid(month.days, false, timeline, tz, LocalDate(2026, 12, 16), zmanim::hebrewDate, { null }, now)
         val cells = grid.weeks.flatten().associateBy { it.date }
@@ -149,9 +141,9 @@ class CalendarGridTest {
 
     @Test
     fun dayCountsAndIntervals() {
-        val more = entries + entry(EntryType.SIGHTING, "2026-12-27T15:00:00Z")
+        val more = sampleCycle().apply { sighting("2026-12-27T10:00") }.entries
         val timeline =
-            Engine.computeTimeline(more, settings, brooklyn, LocalDate(2026, 11, 1), LocalDate(2027, 1, 10))
+            timeline(more, LocalDate(2026, 11, 1)..LocalDate(2027, 1, 10))
         val counts = assertNotNull(dayCounts(LocalDate(2026, 12, 29), timeline.cycles))
         assertEquals(3, counts.sinceSighting)
         assertEquals(LocalDate(2026, 12, 27), counts.sightingDate)
@@ -161,7 +153,7 @@ class CalendarGridTest {
     @Test
     fun whyNamesTheRuleAndTheSighting() {
         val timeline =
-            Engine.computeTimeline(entries, settings, brooklyn, LocalDate(2026, 12, 27), LocalDate(2026, 12, 29))
+            timeline(entries, LocalDate(2026, 12, 27)..LocalDate(2026, 12, 29))
         val dates = entries.associate { it.id to LocalDate(2026, 11, 29) }
         val onahs = onahsOn(LocalDate(2026, 12, 28), timeline.onahs, tz) { dates[it] }
         val why = onahs.flatMap { it.why }
@@ -171,10 +163,9 @@ class CalendarGridTest {
     @Test
     fun withNoMikvahEnteredTheFutureIsDrawnAsIfSheWent() {
         // The same cycle, but no mikvah entered: mikvah night was Thursday, Dec 10.
-        val noMikvah = entries.filter { it.type != EntryType.MIKVAH }
+        val noMikvah = sampleSeparation().entries
         val month = YearMonth(2026, 12)
-        val range = gridRange(month.days)
-        val timeline = Engine.computeTimeline(noMikvah, settings, brooklyn, range.start, range.endInclusive)
+        val timeline = timeline(noMikvah)
         val now = Instant.parse("2026-12-12T17:00:00Z")
 
         fun shades(
@@ -197,11 +188,10 @@ class CalendarGridTest {
     @Test
     fun theDaysAheadFollowTheProjectionAndThePastWhatWasEntered() {
         // A sighting Sunday, Nov 29 and nothing after; now is Tuesday, Dec 1.
-        val sighting = entries.take(1)
-        val projected = sighting + entry(EntryType.HEFSEK, "2026-12-03T20:00:00Z")
-        val range = gridRange(YearMonth(2026, 12).days)
-        val actual = Engine.computeTimeline(sighting, settings, brooklyn, range.start, range.endInclusive)
-        val projection = Engine.computeTimeline(projected, settings, brooklyn, range.start, range.endInclusive)
+        val sighting = sampleSighting().entries
+        val projected = sampleSeparation().entries
+        val actual = timeline(sighting)
+        val projection = timeline(projected)
         val now = Instant.parse("2026-12-01T17:00:00Z")
 
         fun tints(date: LocalDate) = dayShades(date, actual, tz, now, projection).map { it.tint }.toSet()
@@ -245,8 +235,7 @@ class CalendarGridTest {
     @Test
     fun aHebrewMonthGridCarriesHebrewDaysAndTheParsha() {
         val days = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
-        val range = gridRange(days)
-        val timeline = Engine.computeTimeline(entries, settings, brooklyn, range.start, range.endInclusive)
+        val timeline = timeline(entries, gridRange(days))
         val grid =
             spanGrid(days, true, timeline, tz, LocalDate(2026, 12, 12), zmanim::hebrewDate, {
                 zmanim.parsha(it, inIsrael = false)

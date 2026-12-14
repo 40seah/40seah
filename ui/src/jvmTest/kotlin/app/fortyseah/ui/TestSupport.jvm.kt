@@ -9,8 +9,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import app.fortyseah.data.LocalStore
-import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.History
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
@@ -25,7 +24,6 @@ import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.time.Duration
-import kotlin.time.Instant
 import androidx.compose.ui.text.intl.Locale as TextLocale
 
 /**
@@ -106,11 +104,8 @@ abstract class ScreenshotTests {
     }
 }
 
-/** The start of a synthetic history: a sighting on Nov 29, 2026 and a hefsek on Dec 3, in Brooklyn. */
-fun LocalStore.addSampleSeparation() {
-    entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-    entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
-}
+/** Saves each entry of a synthetic [history]. */
+fun LocalStore.add(history: History) = history.entries.forEach { entries.add(it.type, it.at, it.place) }
 
 /** Today as drawn in a test: nothing happens on a tap. */
 @Composable

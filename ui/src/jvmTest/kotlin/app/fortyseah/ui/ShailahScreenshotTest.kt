@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
@@ -32,7 +33,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
     private val model =
         AppModel(store, NoPlatform, clock).also {
             it.currentPlace = brooklyn
-            store.addSampleSeparation()
+            store.add(sampleSeparation())
             store.entries.add(
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-05T14:05:00Z"),

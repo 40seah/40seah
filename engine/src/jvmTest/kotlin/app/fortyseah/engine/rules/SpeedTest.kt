@@ -4,8 +4,8 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.fastestCpuTime
 import app.fortyseah.engine.scaledBudget
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -22,8 +22,8 @@ class SpeedTest {
             h.sighting("${date}T${(8 + n % 12).toString().padStart(2, '0')}:15")
             h.hefsek("${date.plusDays(5)}T14:00")
             for (d in 6..12) {
-                h.add(EntryType.BEDIKAH, "${date.plusDays(d)}T08:00")
-                h.add(EntryType.BEDIKAH, "${date.plusDays(d)}T15:00")
+                h.bedikah("${date.plusDays(d)}T08:00")
+                h.bedikah("${date.plusDays(d)}T15:00")
             }
             h.mikvah("${date.plusDays(12)}T21:00")
             date = date.plusDays(26 + n % 6)

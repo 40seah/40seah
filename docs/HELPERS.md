@@ -430,9 +430,10 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 
-### `engine/src/commonTest/kotlin/app/fortyseah/engine/rules/History.kt`
+### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
-- `History`: builds entries one line each.
+- `History`: builds entries one line each, in local time at a place.
+- `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn.
 - `monthsLater`, `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: Chassidish with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
@@ -454,16 +455,16 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `thorough`: whether the long loops run in full (on the JVM) or trimmed (on the iPhone simulator).
 
-### `data/src/commonTest/kotlin/app/fortyseah/data/Fixtures.kt`
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/HistoryViews.kt`
 
-- `at`: an instant from text.
+- `todayView`: the today screen's view of a `History` at a local time.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
   a language. Each test starts in English.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
-- `addSampleSeparation`: the sample history.
+- `add`: saves a synthetic `History` in a store.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

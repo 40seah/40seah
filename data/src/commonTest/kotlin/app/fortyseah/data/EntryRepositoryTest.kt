@@ -18,6 +18,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class EntryRepositoryTest {
     private val clock = TestClock()
@@ -26,7 +27,7 @@ class EntryRepositoryTest {
 
     @Test
     fun addsAnEntryWithEveryColumn() {
-        val e = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), jerusalem, note = "after shul")
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), jerusalem, note = "after shul")
         val read = entries.get(e.id)!!
         assertEquals(e, read)
         assertEquals(EntryType.SIGHTING, read.type)
@@ -41,9 +42,9 @@ class EntryRepositoryTest {
 
     @Test
     fun everyWriteAppendsOneRecordWithTheRowAfterIt() {
-        val e = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
         clock.advance(1.minutes)
-        val edited = entries.edit(e.id, at = at("2026-11-30T16:00:00Z"))
+        val edited = entries.edit(e.id, at = Instant.parse("2026-11-30T16:00:00Z"))
         entries.delete(e.id)
         entries.restore(e.id)
         val log = store.changeLog.all()
@@ -51,7 +52,7 @@ class EntryRepositoryTest {
         assertTrue(log.zipWithNext().all { (a, b) -> a.hlc < b.hlc })
         assertEquals(edited.version.hlc, log[1].hlc)
         val row = recordJson.decodeFromString(EntryRecord.serializer(), log[1].contents)
-        assertEquals(at("2026-11-30T16:00:00Z").toEpochMilliseconds(), row.effectiveEpoch)
+        assertEquals(Instant.parse("2026-11-30T16:00:00Z").toEpochMilliseconds(), row.effectiveEpoch)
         assertEquals(ChangeRecord.ENTRIES, log[1].table)
         assertEquals(e.id, log[1].rowId)
     }
@@ -59,7 +60,7 @@ class EntryRepositoryTest {
     @Test
     fun aRecordWithAnElevationStillReads() {
         // A record from before schema 2 still has its elevation, which is ignored (ADR 0031).
-        entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
         val contents =
             store.changeLog
                 .all()
@@ -74,9 +75,9 @@ class EntryRepositoryTest {
 
     @Test
     fun editOverwritesInPlaceAndKeepsCreationTime() {
-        val e = entries.add(EntryType.HEFSEK, at("2026-12-04T20:00:00Z"), brooklyn)
+        val e = entries.add(EntryType.HEFSEK, Instant.parse("2026-12-04T20:00:00Z"), brooklyn)
         clock.advance(5.minutes)
-        val edited = entries.edit(e.id, at = at("2026-12-04T20:30:00Z"), place = jerusalem)
+        val edited = entries.edit(e.id, at = Instant.parse("2026-12-04T20:30:00Z"), place = jerusalem)
         assertEquals(e.createdAt, edited.createdAt)
         assertEquals(clock.time, edited.updatedAt)
         assertTrue(edited.version > e.version)
@@ -85,15 +86,15 @@ class EntryRepositoryTest {
 
     @Test
     fun anEditThatChangesNothingLogsNothing() {
-        val e = entries.add(EntryType.MIKVAH, at("2026-12-10T23:00:00Z"), brooklyn)
+        val e = entries.add(EntryType.MIKVAH, Instant.parse("2026-12-10T23:00:00Z"), brooklyn)
         assertEquals(e, entries.edit(e.id, at = e.at))
         assertEquals(1, store.changeLog.size())
     }
 
     @Test
     fun deleteMovesToRecentlyDeletedAndRestoreBringsItBack() {
-        val a = entries.add(EntryType.SIGHTING, at("2026-11-01T15:00:00Z"), brooklyn)
-        val b = entries.add(EntryType.BEDIKAH, at("2026-11-02T15:00:00Z"), brooklyn)
+        val a = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T15:00:00Z"), brooklyn)
+        val b = entries.add(EntryType.BEDIKAH, Instant.parse("2026-11-02T15:00:00Z"), brooklyn)
         clock.advance(1.minutes)
         entries.delete(a.id)
         clock.advance(1.minutes)
@@ -110,14 +111,14 @@ class EntryRepositoryTest {
     @Test
     fun missingEntriesAndDuplicateIdsAreRefused() {
         assertFailsWith<IllegalArgumentException> { entries.delete("nope") }
-        val e = entries.add(EntryType.SIGHTING, at("2026-11-01T15:00:00Z"), brooklyn)
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T15:00:00Z"), brooklyn)
         assertFailsWith<IllegalArgumentException> { entries.add(EntryType.SIGHTING, e.at, brooklyn, id = e.id) }
         assertEquals(1, store.changeLog.size())
     }
 
     @Test
     fun shailahStartsPendingAndKeepsItsAnswer() {
-        val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, note = "bedikah day 2")
+        val s = entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T18:00:00Z"), brooklyn, note = "bedikah day 2")
         assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
         assertNull(s.payload["outcome"])
 
@@ -136,13 +137,13 @@ class EntryRepositoryTest {
 
     @Test
     fun onlyAShailahTakesAnAnswer() {
-        val e = entries.add(EntryType.SIGHTING, at("2026-12-06T18:00:00Z"), brooklyn)
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
         assertFailsWith<IllegalArgumentException> { entries.answerShailah(e.id, ShailahOutcome.NIDDAH) }
     }
 
     @Test
     fun changingAShailahToAnotherTypeDropsItsAnswer() {
-        val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn)
+        val s = entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
         entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
         val changed = entries.edit(s.id, type = EntryType.SIGHTING)
         assertEquals(ShailahOutcome.PENDING, changed.shailahOutcome)
@@ -150,7 +151,13 @@ class EntryRepositoryTest {
 
     @Test
     fun aShailahKeepsItsKindAndTheNoteOnItsAnswer() {
-        val s = entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, kind = ShailahKind.STAIN)
+        val s =
+            entries.add(
+                EntryType.SHAILAH,
+                Instant.parse("2026-12-06T18:00:00Z"),
+                brooklyn,
+                kind = ShailahKind.STAIN,
+            )
         assertEquals(ShailahKind.STAIN, s.shailahKind)
         assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
 
@@ -172,18 +179,29 @@ class EntryRepositoryTest {
 
     @Test
     fun aBedikahKeepsItsSlot() {
-        val b = entries.add(EntryType.BEDIKAH, at("2026-12-14T14:12:00Z"), brooklyn, slot = BedikahSlot.OfDay(1))
+        val b =
+            entries.add(
+                EntryType.BEDIKAH,
+                Instant.parse("2026-12-14T14:12:00Z"),
+                brooklyn,
+                slot = BedikahSlot.OfDay(1),
+            )
         assertEquals(BedikahSlot.OfDay(1), b.bedikahSlot)
         assertEquals(BedikahSlot.AfterOnah, entries.edit(b.id, slot = BedikahSlot.AfterOnah).bedikahSlot)
         // A name from a newer version reads as no slot.
         assertNull(b.copy(payload = JsonObject(mapOf("slot" to JsonPrimitive("noon")))).bedikahSlot)
-        assertNull(entries.add(EntryType.BEDIKAH, at("2026-12-14T20:00:00Z"), brooklyn).bedikahSlot)
+        assertNull(entries.add(EntryType.BEDIKAH, Instant.parse("2026-12-14T20:00:00Z"), brooklyn).bedikahSlot)
     }
 
     @Test
     fun aShailahCanBeSavedWithItsAnswer() {
         val s =
-            entries.add(EntryType.SHAILAH, at("2026-12-06T18:00:00Z"), brooklyn, outcome = ShailahOutcome.NIDDAH)
+            entries.add(
+                EntryType.SHAILAH,
+                Instant.parse("2026-12-06T18:00:00Z"),
+                brooklyn,
+                outcome = ShailahOutcome.NIDDAH,
+            )
         assertEquals(ShailahOutcome.NIDDAH, entries.get(s.id)!!.shailahOutcome)
         // Other types take neither a kind nor an answer.
         val e =
@@ -199,18 +217,18 @@ class EntryRepositoryTest {
 
     @Test
     fun notesCanBeCleared() {
-        val e = entries.add(EntryType.SIGHTING, at("2026-12-06T18:00:00Z"), brooklyn, note = "x")
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn, note = "x")
         assertNull(entries.edit(e.id, clearNote = true).note)
     }
 
     @Test
     fun theEngineSeesTheStoredHistory() {
-        entries.add(EntryType.SIGHTING, at("2026-11-01T16:00:00Z"), brooklyn)
-        entries.add(EntryType.HEFSEK, at("2026-11-05T20:00:00Z"), brooklyn)
-        val stray = entries.add(EntryType.SIGHTING, at("2026-11-07T16:00:00Z"), brooklyn)
+        entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
+        entries.add(EntryType.HEFSEK, Instant.parse("2026-11-05T20:00:00Z"), brooklyn)
+        val stray = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-07T16:00:00Z"), brooklyn)
         entries.delete(stray.id)
         val settings = store.settings.halachic()
-        val now = at("2026-11-08T12:00:00Z")
+        val now = Instant.parse("2026-11-08T12:00:00Z")
         val fromStore = Engine.status(entries.forEngine(), settings, brooklyn, now)
         val direct =
             Engine.status(
@@ -225,7 +243,7 @@ class EntryRepositoryTest {
 
     @Test
     fun aSightingCanBeMarkedAsNotCountingForVestosOrKavua() {
-        val e = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
         assertTrue(e.toEngineEntry().countsForVestos && e.toEngineEntry().countsForKavua)
         entries.setCounts(e.id, forVestos = false, forKavua = true)
         val off = entries.forEngine().single()
@@ -237,12 +255,12 @@ class EntryRepositoryTest {
 
     @Test
     fun theKeptListFollowsEveryWriteAndNothingThatFailed() {
-        val first = entries.add(EntryType.SIGHTING, at("2026-11-30T15:00:00Z"), brooklyn)
+        val first = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
         val kept = entries.active()
         assertTrue(kept === entries.active(), "read once until something is written")
         assertEquals(listOf(first.id), entries.forEngine().map { it.id })
 
-        val second = entries.add(EntryType.HEFSEK, at("2026-12-04T20:00:00Z"), brooklyn)
+        val second = entries.add(EntryType.HEFSEK, Instant.parse("2026-12-04T20:00:00Z"), brooklyn)
         assertEquals(listOf(first.id, second.id), entries.active().map { it.id })
         assertEquals(listOf(first.id, second.id), entries.forEngine().map { it.id })
 
@@ -251,7 +269,7 @@ class EntryRepositoryTest {
 
         // A write that fails rolls back, and the list read afterwards matches the database.
         assertFailsWith<IllegalArgumentException> {
-            entries.add(EntryType.MIKVAH, at("2026-12-10T23:00:00Z"), brooklyn, id = second.id)
+            entries.add(EntryType.MIKVAH, Instant.parse("2026-12-10T23:00:00Z"), brooklyn, id = second.id)
         }
         assertEquals(listOf(second.id), entries.active().map { it.id })
     }
