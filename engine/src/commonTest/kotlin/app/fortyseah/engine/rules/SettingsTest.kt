@@ -1,7 +1,7 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.testing.sampleValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -12,23 +12,23 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SettingsTest {
-    /** A value other than the Chassidish one for every rule, taken from the rule's own kind. */
+    /** A value other than the Chassidish one for every rule, taken from the rule's own options. */
     private val changed: Map<String, String> =
         SettingsCodec.rules.associate { rule ->
-            rule.key to sampleValues(rule.kind).first { it != rule.value(Presets.chassidish) }
+            rule.key to rule.options.first { it != rule.value(Presets.chassidish) }
         }
 
     @Test
     fun everyRuleHasItsOwnKeyAndEveryChoiceAtLeastTwoOptions() {
         assertEquals(SettingsCodec.names.size, SettingsCodec.names.toSet().size)
         assertEquals(SettingsCodec.names.drop(2).toSet(), changed.keys)
-        SettingsCodec.rules.forEach { (it.kind as? RuleKind.Choice)?.let { c -> assertTrue(c.options.size >= 2) } }
+        SettingsCodec.rules.forEach { assertTrue(it.options.size >= 2, it.key) }
     }
 
     @Test
     fun everyTopicOfTheCustomPageHasRulesAndKeysKeepTheirPart() {
         RuleGroup.entries.forEach { group -> assertTrue(SettingsCodec.rules.any { it.group == group }, "$group") }
-        SettingsCodec.rules.filter { it.group !in setOf(RuleGroup.TIMES, RuleGroup.SEPARATION) }.forEach {
+        SettingsCodec.rules.filter { it.group != RuleGroup.SEPARATION }.forEach {
             assertTrue(it.key.startsWith("vestos."), it.key)
         }
     }
@@ -41,13 +41,13 @@ class SettingsTest {
             mapOf(
                 "preset" to "chassidish",
                 "custom-base" to "chassidish",
-                "time.nightfall" to "minutes:72",
-                "time.candle-lighting-minutes" to "18",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "vestos.yom-hachodesh-missing-day" to "both-and-next-30th",
                 "vestos.kavua-activation" to "automatic-simple",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
+        // Its times are kept in the zmanim table (ADR 0040), where ZmanimTableTest pins their starting values.
+        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.chassidish.time)
     }
 
     @Test
@@ -107,9 +107,9 @@ class SettingsTest {
     }
 
     @Test
-    fun everySampleValueCanBeSetOnCustom() {
+    fun everyOptionCanBeSetOnCustom() {
         SettingsCodec.rules.forEach { rule ->
-            sampleValues(rule.kind).forEach { value ->
+            rule.options.forEach { value ->
                 val changed =
                     assertNotNull(SettingsCodec.change(Presets.custom(), rule.key, value), "${rule.key} = $value")
                 assertEquals(value, rule.value(changed))
@@ -119,15 +119,28 @@ class SettingsTest {
 
     @Test
     fun aNamedPresetAndBadValuesAreRefused() {
-        assertNull(SettingsCodec.change(Presets.chassidish, "time.candle-lighting-minutes", "20"))
+        val key = "separation.mikvah-night-after-rest-day"
+        assertNull(SettingsCodec.change(Presets.chassidish, key, "next-night"))
         val custom = Presets.custom()
-        assertNull(SettingsCodec.change(custom, "time.candle-lighting-minutes", "91"))
-        assertNull(SettingsCodec.change(custom, "time.nightfall", "minutes:abc"))
-        val changed =
-            assertNotNull(SettingsCodec.change(custom, "separation.mikvah-night-after-rest-day", "next-night"))
+        assertNull(SettingsCodec.change(custom, key, "maybe"))
+        val changed = assertNotNull(SettingsCodec.change(custom, key, "next-night"))
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, changed.separation.mikvahNightAfterRestDay)
-        val degrees = assertNotNull(SettingsCodec.change(custom, "time.nightfall", "degrees:8.5"))
-        assertEquals(TwilightRule.DegreesBelowHorizon(8.5), degrees.time.nightfall)
+    }
+
+    @Test
+    fun customStoresOnlyTheRulesSheEdited() {
+        val rows = { settings: HalachicSettings -> SettingsCodec.rows(settings).filterValues { it != null } }
+        assertEquals(mapOf(SettingsCodec.PRESET to "chassidish"), rows(Presets.chassidish))
+        assertEquals(
+            mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to "chassidish"),
+            rows(Presets.custom()),
+        )
+        val (key, value) = changed.entries.first()
+        val edited = assertNotNull(SettingsCodec.change(Presets.custom(), key, value))
+        assertEquals(value, rows(edited)[key])
+        assertEquals(3, rows(edited).size)
+        // Every rule has a row, so a rule set back to its base's value has its old row removed.
+        assertEquals(SettingsCodec.names.toSet(), SettingsCodec.rows(Presets.custom()).keys)
     }
 
     @Test
@@ -148,9 +161,6 @@ class SettingsTest {
                     "vestos.kavua-activation" to "maybe",
                 ),
             )
-        }
-        assertFailsWith<IllegalArgumentException> {
-            SettingsCodec.decode(mapOf("preset" to "custom", "time.candle-lighting-minutes" to "91"))
         }
         assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(mapOf("preset" to "nusach-x")) }
     }

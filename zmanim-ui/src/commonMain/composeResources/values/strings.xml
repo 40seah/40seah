@@ -17,8 +17,8 @@
     <string name="zmanim_fewer">Fewer times</string>
     <string name="zmanim_other_city">Another city</string>
     <string name="zmanim_back_here">My location</string>
-    <string name="zmanim_rule_minutes">Nightfall: %1$s minutes after sunset</string>
-    <string name="zmanim_rule_degrees">Nightfall: the sun %1$s° below the horizon</string>
+    <string name="zmanim_rule_minutes">%1$s minutes after sunset</string>
+    <string name="zmanim_rule_degrees">The sun %1$s° below the horizon</string>
     <string name="zmanim_options">Zmanim options</string>
     <string name="date_year">%1$s, %2$s</string>
     <string name="shabbos">Shabbos</string>
@@ -35,4 +35,27 @@
     <string name="place_search_hint">City or ZIP code</string>
     <string name="place_search_none">No places found</string>
     <string name="place_use_current">Use current location</string>
+
+    <!-- Twilight values -->
+    <string name="twilight_minutes">Minutes after sunset</string>
+    <string name="twilight_degrees">Degrees below the horizon</string>
+    <string name="twilight_minutes_value">%1$s minutes</string>
+    <string name="twilight_degrees_value">%1$s°</string>
+
+    <!-- Zmanim settings -->
+    <string name="zmanim_before_sunset">%1$s minutes before sunset</string>
+    <string name="zmanim_sea_level">At sea level</string>
+    <string name="zmanim_settings">Zmanim</string>
+    <string name="zmanim_settings_open">Zmanim settings</string>
+    <string name="zmanim_on_page">On the Zmanim page</string>
+    <string name="zmanim_sea_level_note">Sunrise and sunset are at sea level, as printed luchos give them.</string>
+    <string name="zmanim_tonight">Tonight: %1$s</string>
+    <string name="zmanim_this_friday">This Friday: %1$s</string>
+    <string name="zmanim_out_of_range">That value is out of range.</string>
+    <string name="zmanim_choose_shitos">Turn on each time your luach prints. Each shows its time today.</string>
+    <string name="zmanim_reset_list">Reset the list</string>
+    <string name="zmanim_reset_list_title">Reset the list?</string>
+    <string name="zmanim_reset_list_text">The Zmanim page shows its starting times again. Nightfall and candle lighting stay as they are.</string>
+    <string name="zmanim_reset_confirm">Reset</string>
+    <string name="zman_about_dawn">When the first light shows in the east, before sunrise.</string>
 </resources>

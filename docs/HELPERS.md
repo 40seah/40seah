@@ -265,6 +265,19 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
 - `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/text/Words.kt`
+
+- `named`: a module's text by name (`Res.allStringResources.named("rule_$key")`), dots and dashes read as
+  underscores, so a rule, preset or time named by its key needs only its strings.
+- `onOff`: "On" or "Off" under a switch's row.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/text/ZmanimTexts.kt`
+
+- `minutesText`: "18 minutes".
+- `measureText`: how a shita is measured, "16.1°" or "72 minutes".
+- `twilightText`: a twilight as a setting's value, "72 minutes" or "8.5°".
+- `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
 
 40seah's own names, built on the date and time text above.
@@ -294,8 +307,6 @@ These are for a notification's wording, outside any screen.
 - `optionLabel`: an option's label.
 - `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
   and as shown.
-- `ruleValueText`: a rule's value as the Custom page lists it.
-- `onOff`: "On" or "Off" under a switch's row.
 
 ## Shared definitions
 
@@ -362,9 +373,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/model/ZmanimList.kt` _(selected)_
 
-- `Zman`, `title`: the times the app names, in the order they happen, each with its name.
+- `Zman`, `title`: the times the calendar counts by, each with its name; a `LuachZman`'s `title` is `zman_<key>`.
+- `ZmanRow`, `How`: one row of the Zmanim tab, with how its time is found for the quiet line under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
-- `zmanimRows`: the Zmanim tab's rows for a day.
+- `zmanimRows`: the Zmanim tab's rows for a day: the calendar's times, then the luach times that are on, by the
+  clock.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
 
@@ -405,7 +418,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's or source's.
+- `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
 - `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
 - `languageName`: the language row's value.
 
@@ -427,6 +440,15 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
 
 - `ZmanRows`: a list of named times, the next one in full ink.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimSettings.kt` _(selected)_
+
+The Zmanim settings page (ADR 0040). It only shows: the app that hosts it saves each change and adds its own notes.
+
+- `ZmanimSettingsPage`: the calendar's times, then a row or switch for each luach time.
+- `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title.
+- `CalendarTimeRows`, `calendarTimeValues`: a row for each of the calendar's times, and their values by key; the
+  Custom page and the minhag pop-up use them too.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/PlaceSearch.kt` _(selected)_
 
@@ -462,7 +484,23 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/TimeRules.kt` _(selected)_
 
 - `encodeTwilight`, `decodeTwilight`: a twilight's stored form, "minutes:72" or "degrees:8.5".
+- `validOrNull`: a stored or typed value read, or null when it does not parse or fit (an `IllegalArgumentException`).
 - `storedTwilight`: that form from a unit and an amount as written, unchecked; the twilight editor's `encode` uses it.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Luach.kt`
+
+- `LuachZman`, `Shita`, `shitos`, `starting`, `measure`: the luach times, the ones shown that the calendar does not
+  count by, each with its shitos from KosherKotlin and how each is measured. A new time or shita is one entry here
+  and its strings.
+- `Measure`: degrees or minutes, for a shita's label.
+- `LuachTime`: one luach time on a day; `KosherZmanim.luach` gives them.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/ZmanimTable.kt`
+
+- `ZmanimTable`, `NIGHTFALL`, `CANDLE_LIGHTING`, `calendarKeys`: where each time's choice is stored, one row per
+  time under `zman.`, and only when it differs from the starting value; the calendar's rows are shared.
+- `timeRules`, `rows`: the calendar's times from their rows, and back.
+- `key`, `zmanOf`, `shitos`, `row`: a luach time's row, and the shitos it holds.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 
@@ -489,9 +527,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
 - `SettingsCodec`: a new halachic rule is one field with its default in the rules class, plus one line here, built
-  from its topic's section, in the order the Custom page lists it. Choice options come from the enum's values, number
-  ranges from the rules class's constants. Then add `rule_<key>` and `option_<value>` strings in all three languages;
-  a new topic also needs a `group_` string.
+  from its topic's section, in the order the Custom page lists it. Its options come from the enum's values. Then add
+  `rule_<key>` and `option_<value>` strings in all three languages; a new topic also needs a `group_` string. A time
+  is not a rule: it goes in the zmanim table.
+- `rows`: the rows that store settings; Custom keeps only the rules that differ from its base.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
@@ -504,7 +543,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
-- `halachic`, `storedRules`: the stored halachic rule values.
+- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times.
+- `calendarTimes`, `saveCalendarTimes`: the calendar's times, shared rows of the zmanim table.
+- `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src/javaMain` source set.
@@ -535,7 +576,6 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   tests.
 - `TestClock`: a clock the test moves by hand.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
-- `sampleValues`: values a rule of a given kind accepts, for tests that try every rule.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 

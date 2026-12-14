@@ -87,4 +87,8 @@
     <string name="month_year">%1$s %2$s</string>
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
+
+    <!-- Switches -->
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
 </resources>

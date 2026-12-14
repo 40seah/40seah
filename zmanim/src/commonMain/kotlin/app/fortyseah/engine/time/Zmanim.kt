@@ -24,14 +24,10 @@ interface Zmanim {
     ): CalendarDay
 }
 
-/** The times of one civil day at one place. */
+/** The times the calendar counts by, on one civil day at one place; the others are [LuachZman]s. */
 data class DayZmanim(
     val date: LocalDate,
-    /** Alos hashachar, the sun 16.1 degrees below the horizon before sunrise. */
-    val dawn: Instant?,
     val sunrise: Instant?,
-    /** Chatzos: the sun's transit, midway between sunrise and sunset. */
-    val midday: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */
     val nightfall: Instant?,

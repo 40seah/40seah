@@ -12,8 +12,10 @@ import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.RuleKind
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -22,7 +24,6 @@ import app.fortyseah.ui.Platform
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.model.TwilightValue
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.ConfirmDialog
@@ -32,7 +33,6 @@ import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.Stepper
 import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.scrollingPage
@@ -56,6 +56,7 @@ import app.fortyseah.ui.res.custom_reset
 import app.fortyseah.ui.res.custom_reset_confirm
 import app.fortyseah.ui.res.custom_reset_text
 import app.fortyseah.ui.res.custom_reset_title
+import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
 import app.fortyseah.ui.res.home_remove
@@ -76,8 +77,11 @@ import app.fortyseah.ui.res.language_system
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
+import app.fortyseah.ui.res.minhag_times_confirm
+import app.fortyseah.ui.res.minhag_times_line
+import app.fortyseah.ui.res.minhag_times_text
+import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.past_count
-import app.fortyseah.ui.res.rule_invalid
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_help
@@ -87,9 +91,19 @@ import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.tab_settings
-import app.fortyseah.ui.res.twilight_degrees
-import app.fortyseah.ui.res.twilight_minutes
+import app.fortyseah.ui.res.zman_custom_confirm
+import app.fortyseah.ui.res.zman_custom_text
+import app.fortyseah.ui.res.zman_custom_title
+import app.fortyseah.ui.res.zman_note_candle_lighting
+import app.fortyseah.ui.res.zman_note_nightfall
+import app.fortyseah.ui.res.zmanim_calendar_uses
 import app.fortyseah.ui.text.kavuaText
+import app.fortyseah.ui.text.onOff
+import app.fortyseah.ui.zmanim.CalendarTimeRows
+import app.fortyseah.ui.zmanim.ZmanimCard
+import app.fortyseah.ui.zmanim.ZmanimSettingsPage
+import app.fortyseah.ui.zmanim.calendarTimeValues
+import app.fortyseah.ui.zmanim.zmanimCardTitle
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -123,6 +137,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
+            Opens(CardKind.ZMANIM)
             val review = remember(revision) { model.kavuahs().suggestions.size }
             Opens(
                 CardKind.KAVUA,
@@ -217,6 +232,10 @@ fun cardTitle(card: Card): String =
             card.source?.let { stringResource(it.title) }.orEmpty()
         }
 
+        CardKind.ZMAN -> {
+            stringResource(zmanimCardTitle(card.rule.orEmpty()))
+        }
+
         else -> {
             card.kind.title
                 ?.let { stringResource(it) }
@@ -250,6 +269,21 @@ fun SettingCard(
 
             CardKind.RULE -> {
                 card.rule?.let { RuleEditor(model, it) }
+            }
+
+            CardKind.ZMANIM -> {
+                ZmanimSettingsPage(
+                    remember(model.revision) { model.halachic() }.time,
+                    remember(model.revision) { model.shitos() },
+                    stringResource(Res.string.zmanim_calendar_uses),
+                    onOpen = { model.open(Card(CardKind.ZMAN, it)) },
+                    onShitos = model::setShitos,
+                    onResetList = model::resetShitos,
+                )
+            }
+
+            CardKind.ZMAN -> {
+                card.rule?.let { ZmanCard(model, it) }
             }
 
             CardKind.HOME -> {
@@ -377,6 +411,7 @@ fun LanguageChoices(platform: Platform) {
 private fun MinhagCard(model: AppModel) {
     val settings = remember(model.revision) { model.halachic() }
     val custom = { model.open(Card(CardKind.CUSTOM)) }
+    var replacing by remember { mutableStateOf<PresetId?>(null) }
     Choices(
         PresetId.entries,
         settings.preset,
@@ -386,8 +421,27 @@ private fun MinhagCard(model: AppModel) {
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
-        model.choosePreset(preset)
-        if (preset == PresetId.CUSTOM) custom()
+        // A named minhag brings its own times: she first sees which of hers it replaces.
+        if (preset != PresetId.CUSTOM && Presets.of(preset).time != settings.time) {
+            replacing = preset
+        } else {
+            model.choosePreset(preset)
+            if (preset == PresetId.CUSTOM) custom()
+        }
+    }
+    replacing?.let { preset ->
+        val name = presetName(preset)
+        ConfirmDialog(
+            stringResource(Res.string.minhag_times_title),
+            (
+                listOf(stringResource(Res.string.minhag_times_text, name)) +
+                    timeChanges(settings.time, Presets.of(preset).time)
+            ).joinToString("\n"),
+            stringResource(Res.string.minhag_times_confirm),
+        ) { replace ->
+            replacing = null
+            if (replace) model.choosePreset(preset)
+        }
     }
     if (settings.isEditable) {
         Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
@@ -439,12 +493,15 @@ private fun RuleSections(
     model: AppModel,
     settings: HalachicSettings,
 ) {
+    Section(stringResource(Res.string.group_times)) {
+        CalendarTimeRows(settings.time, if (settings.isEditable) ({ model.open(Card(CardKind.ZMAN, it)) }) else null)
+    }
     SettingsCodec.rules.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) {
             rules.forEach { rule ->
                 ListRow(
                     stringResource(ruleTitle(rule.key)),
-                    value = ruleValueText(rule.kind, rule.value(settings)),
+                    value = stringResource(optionLabel(rule.value(settings))),
                     onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
                 )
             }
@@ -452,7 +509,60 @@ private fun RuleSections(
     }
 }
 
-/** One rule's card. Each change is saved at once; a refused value leaves the rule as it was and says why. */
+/** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
+@Composable
+private fun timeChanges(
+    from: TimeRules,
+    to: TimeRules,
+): List<String> {
+    val was = calendarTimeValues(from)
+    return calendarTimeValues(to)
+        .filter { (key, now) -> was[key] != now }
+        .map { (key, now) ->
+            stringResource(Res.string.minhag_times_line, stringResource(zmanimCardTitle(key)), now, was.getValue(key))
+        }
+}
+
+/**
+ * A card of the Zmanim settings page, with what its time means here. Changing a calendar time under a named minhag
+ * first asks to make it Custom, starting from that minhag.
+ */
+@Composable
+private fun ZmanCard(
+    model: AppModel,
+    key: String,
+) {
+    val settings = remember(model.revision) { model.halachic() }
+    var asking by remember { mutableStateOf<TimeRules?>(null) }
+    val note =
+        when (key) {
+            ZmanimTable.NIGHTFALL -> Res.string.zman_note_nightfall
+            ZmanimTable.CANDLE_LIGHTING -> Res.string.zman_note_candle_lighting
+            else -> null
+        }
+    ZmanimCard(
+        key,
+        settings.time,
+        remember(model.revision) { model.shitos() },
+        remember(model.revision) { model.place() },
+        model.now(),
+        note?.let { stringResource(it) },
+        onRules = { if (settings.isEditable) model.setCalendarTimes(it) else asking = it },
+        onShitos = model::setShitos,
+    )
+    asking?.let { rules ->
+        ConfirmDialog(
+            stringResource(Res.string.zman_custom_title),
+            stringResource(Res.string.zman_custom_text, presetName(settings.preset)),
+            stringResource(Res.string.zman_custom_confirm),
+        ) { change ->
+            asking = null
+            if (change) model.setCalendarTimes(rules)
+        }
+    }
+}
+
+/** One rule's card: its options, each saved at once, and its source. */
 @Composable
 private fun RuleEditor(
     model: AppModel,
@@ -460,42 +570,7 @@ private fun RuleEditor(
 ) {
     val settings = remember(model.revision) { model.halachic() }
     val rule = SettingsCodec.rule(key)
-    val value = rule.value(settings)
-    var refused by remember(key) { mutableStateOf(false) }
-    val set: (String) -> Unit = { refused = !model.setRule(key, it) }
-    when (val kind = rule.kind) {
-        is RuleKind.Number -> {
-            val n = value.toInt()
-            Stepper(
-                value = value,
-                canDown = n > kind.range.first,
-                canUp = n < kind.range.last,
-                onDown = { set((n - 1).toString()) },
-                onUp = { set((n + 1).toString()) },
-            )
-        }
-
-        is RuleKind.Choice -> {
-            Choices(kind.options, value, { stringResource(optionLabel(it)) }, onPick = set)
-        }
-
-        RuleKind.Twilight -> {
-            val t = TwilightValue.parse(value)
-            Choices(
-                listOf(false, true),
-                t.degrees,
-                { stringResource(if (it) Res.string.twilight_degrees else Res.string.twilight_minutes) },
-            ) { if (it != t.degrees) set(t.switchUnit().encode()) }
-            Stepper(
-                value = ruleValueText(kind, value),
-                canDown = true,
-                canUp = true,
-                onDown = { set(t.step(up = false).encode()) },
-                onUp = { set(t.step(up = true).encode()) },
-            )
-        }
-    }
-    if (refused) Note(stringResource(Res.string.rule_invalid))
+    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.setRule(key, it) }
     RuleSourceRow(model, key)
 }
 

@@ -154,7 +154,7 @@
     <string name="custom_based_on">באזירט אויף %1$s</string>
     <string name="custom_reset">צוריקשטעלן אויף %1$s</string>
     <string name="custom_reset_title">צוריקשטעלן אייגענע?</string>
-    <string name="custom_reset_text">יעדער כלל דא וועט צוריקגיין צו די ווערטן פון %1$s. אייערע ענדערונגען גייען פארלוירן.</string>
+    <string name="custom_reset_text">יעדער כלל דא, אויך צאת הכוכבים און ליכט צינדן, וועט צוריקגיין צו די ווערטן פון %1$s. אייערע ענדערונגען גייען פארלוירן.</string>
     <string name="custom_reset_confirm">צוריקשטעלן</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">נדה טעג און די זיבן טעג</string>
@@ -165,13 +165,6 @@
     <string name="section_places">ערטער</string>
     <string name="section_reminders">דערמאנונגען</string>
     <string name="section_privacy">פריוואטקייט און דאטן</string>
-    <string name="rule_invalid">די ווערט פאסט נישט מיט די אנדערע כללים.</string>
-    <string name="value_on">אן</string>
-    <string name="value_off">אויס</string>
-    <string name="twilight_minutes">מינוט נאך שקיעה</string>
-    <string name="twilight_degrees">גראד אונטערן האריזאנט</string>
-    <string name="twilight_minutes_value">%1$s מינוט</string>
-    <string name="twilight_degrees_value">%1$s°</string>
     <string name="settings_home">היים ארט</string>
     <string name="home_none">נישט באשטימט</string>
     <string name="home_explain">די זמנים ניצן דעם טעלעפאן’ס ארט ווען מען ווייסט אים, און אנדערש דעם ארט.</string>
@@ -205,8 +198,6 @@
     <string name="setup_places_title">ערטער</string>
 
     <!-- Rules -->
-    <string name="rule_time_nightfall">צאת הכוכבים</string>
-    <string name="rule_time_candle_lighting_minutes">ליכט צינדן, מינוט פאר שקיעה</string>
     <string name="rule_separation_mikvah_night_after_rest_day">טבילה־נאכט מוצאי שבת אדער יום טוב</string>
     <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
     <string name="option_next_night">אריבערשיבן צו דער קומענדיגער נאכט</string>
@@ -431,4 +422,15 @@
     <string name="source_missing_30th">געזען אום ל׳, און דער חודש דערנאך איז חסר</string>
     <string name="source_missing_30th_ruling">ווען זי זעט אום ל׳ פונעם חודש, און דער קומענדיגער חודש האט נאר 29 טעג, היט זי אפ יענעם חודש'ס כ״ט און דעם א׳ דערנאך (וואס זענען סיי ווי טאג 30 און 31), און פאר יום החודש דעם ל׳ פונעם נעקסטן חודש וואס האט א ל׳. זי היט אפ אלע דריי אפילו ווען זי זעט נאכאמאל אינמיטן חודש. למשל, נאך ל׳ ניסן: כ״ט אייר, א׳ סיון און ל׳ סיון. דאס איז דער דיפאלט; ביי אייגענע קען מען אפהיטן ווייניגער.</string>
     <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הוסתות, זייט צא, סעיף ה׳ און הערה ג׳. די הערה זאגט אז די פוסקים האבן עס נישט מכריע געווען: עיין ב״ח (סי׳ קפ״ט); דער לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) און דער פרי דעה (קפ״ט ס״ק י״ז) בלייבן בצריך עיון; און דער מהר״י שטייף (סי׳ רע״א) האלט אז מ'דארף נישט חושש זיין צום שפעטערן ל׳. עיין אויך ויען יוסף סי׳ כ׳. The Code of Jewish Family Purity רעדט נישט פון דעם פאל.</string>
+
+    <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
+    <string name="zman_note_nightfall">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="zman_note_candle_lighting">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="zman_custom_title">איבערגיין צו אייגענע?</string>
+    <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>
+    <string name="zman_custom_confirm">איבערגיין צו אייגענע</string>
+    <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
+    <string name="minhag_times_text">%1$s האט אירע אייגענע זמנים. ווען איר קלייבט עס, טוישט זיך:</string>
+    <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
+    <string name="minhag_times_confirm">אויסטוישן</string>
 </resources>

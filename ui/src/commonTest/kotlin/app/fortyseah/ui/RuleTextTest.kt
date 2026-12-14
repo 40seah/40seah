@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RuleGroup
-import app.fortyseah.engine.rules.RuleKind
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.groupTitle
@@ -18,7 +17,7 @@ class RuleTextTest {
     fun everyRuleAndOptionHasItsText() {
         SettingsCodec.rules.forEach { card ->
             assertEquals("rule_" + card.key.replace('.', '_').replace('-', '_'), ruleTitle(card.key).key)
-            (card.kind as? RuleKind.Choice)?.options?.forEach { option ->
+            card.options.forEach { option ->
                 assertEquals("option_" + option.replace('-', '_'), optionLabel(option).key)
             }
         }

@@ -6,14 +6,19 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.LuachZman
+import app.fortyseah.engine.time.Shita
+import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.engine.time.validOrNull
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonPrimitive
 
 /** Where a setting may go. */
 enum class SettingScope(
@@ -78,23 +83,60 @@ class SettingsRepository internal constructor(
         }
     }
 
+    /** Saves [value] for [key], or removes the row when it is null, so the starting value applies. */
+    private fun putOrRemove(
+        key: String,
+        value: JsonElement?,
+        scope: SettingScope = scopeOf(key),
+    ) = if (value == null) remove(key) else put(key, value, scope)
+
     /**
-     * The halachic settings the engine uses: the stored preset and, for Custom, every stored rule value, with the
-     * user's kavua decisions.
+     * The halachic settings the engine uses: the stored preset and, for Custom, the rules she edited, with the
+     * calendar's times from the zmanim table and the user's kavua decisions.
      */
-    fun halachic(): HalachicSettings = SettingsCodec.decode(storedRules()).copy(kavuaDecisions = kavuaDecisions())
+    fun halachic(): HalachicSettings =
+        SettingsCodec.decode(storedRules()).copy(time = calendarTimes(), kavuaDecisions = kavuaDecisions())
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */
     fun storedRules(): Map<String, String> =
-        SettingsCodec.names.mapNotNull { key -> get(key)?.jsonPrimitive?.contentOrNull?.let { key to it } }.toMap()
+        SettingsCodec.names.mapNotNull { key -> text(key)?.let { key to it } }.toMap()
 
-    /** Saves [settings] as one row per rule, writing only the rows whose value changed. */
+    /** The stored text of [key], or null when it has none or holds something else. */
+    private fun text(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull
+
+    /** Saves [settings] as their rows ([SettingsCodec.rows]), writing only the rows whose value changed. */
     fun saveHalachic(settings: HalachicSettings) {
         store.transaction {
-            SettingsCodec.encode(settings).forEach { (key, value) ->
-                put(key, JsonPrimitive(value), SettingScope.SHARED)
+            SettingsCodec.rows(settings).forEach { (key, value) ->
+                putOrRemove(key, value?.let(::JsonPrimitive), SettingScope.SHARED)
             }
         }
+    }
+
+    /** The calendar's two times, from the zmanim table. */
+    fun calendarTimes(): TimeRules = ZmanimTable.timeRules(::text)
+
+    fun saveCalendarTimes(rules: TimeRules) {
+        store.transaction {
+            ZmanimTable.rows(rules).forEach { (key, value) -> putOrRemove(key, value?.let(::JsonPrimitive)) }
+        }
+    }
+
+    /** The shitos on for each luach time on the Zmanim page; a row that is not a list is the starting list. */
+    fun shitos(): Map<LuachZman, List<Shita>> =
+        LuachZman.entries.associateWith { zman ->
+            val keys = (get(ZmanimTable.key(zman)) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            ZmanimTable.shitos(zman, keys)
+        }
+
+    fun saveShitos(
+        zman: LuachZman,
+        shitos: List<Shita>,
+    ) = putOrRemove(ZmanimTable.key(zman), ZmanimTable.row(zman, shitos)?.let { JsonArray(it.map(::JsonPrimitive)) })
+
+    /** Every luach time back to its starting shitos. */
+    fun resetShitos() {
+        store.transaction { LuachZman.entries.forEach { remove(ZmanimTable.key(it)) } }
     }
 
     /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */
@@ -186,9 +228,9 @@ class SettingsRepository internal constructor(
         /** Each kavua decision is stored under this prefix and the pattern's key. */
         const val KAVUA_PREFIX = "kavua."
 
-        /** Halachic rule keys and kavua decisions are shared; every other key stays on the phone. */
+        /** Halachic rule keys, the calendar's times and kavua decisions are shared; every other key stays here. */
         fun scopeOf(key: String): SettingScope {
-            val shared = key in SettingsCodec.names || key.startsWith(KAVUA_PREFIX)
+            val shared = key in SettingsCodec.names || key in ZmanimTable.calendarKeys || key.startsWith(KAVUA_PREFIX)
             return if (shared) SettingScope.SHARED else SettingScope.DEVICE
         }
     }
@@ -211,8 +253,4 @@ private class StoredPlace(
 
 /** This value read as a [T] and built into an [R]; null when it is not one this version can read. */
 private inline fun <reified T, R> JsonElement.readAs(build: (T) -> R?): R? =
-    try {
-        build(recordJson.decodeFromJsonElement<T>(this))
-    } catch (_: IllegalArgumentException) {
-        null
-    }
+    validOrNull { build(recordJson.decodeFromJsonElement<T>(this)) }

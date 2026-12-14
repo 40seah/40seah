@@ -45,6 +45,14 @@ fun decodeTwilight(value: String): TwilightRule {
     }
 }
 
+/** What [read] gives, or null when it throws [IllegalArgumentException]: a value that does not parse or fit. */
+inline fun <T> validOrNull(read: () -> T): T? =
+    try {
+        read()
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
 /**
  * Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
  * Purity, pp. 25, 63), at sea level as printed calendars give them.

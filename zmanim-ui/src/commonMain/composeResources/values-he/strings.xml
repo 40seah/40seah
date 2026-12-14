@@ -14,8 +14,8 @@
     <string name="zmanim_fewer">פחות זמנים</string>
     <string name="zmanim_other_city">עיר אחרת</string>
     <string name="zmanim_back_here">המיקום שלי</string>
-    <string name="zmanim_rule_minutes">צאת הכוכבים: %1$s דקות אחרי השקיעה</string>
-    <string name="zmanim_rule_degrees">צאת הכוכבים: השמש %1$s° מתחת לאופק</string>
+    <string name="zmanim_rule_minutes">%1$s דקות אחרי השקיעה</string>
+    <string name="zmanim_rule_degrees">השמש %1$s° מתחת לאופק</string>
     <string name="zmanim_options">אפשרויות זמנים</string>
     <string name="date_year">%1$s %2$s</string>
     <string name="shabbos">שבת</string>
@@ -32,4 +32,25 @@
     <string name="place_search_hint">עיר או מיקוד</string>
     <string name="place_search_none">לא נמצאו מקומות</string>
     <string name="place_use_current">שימוש במיקום הנוכחי</string>
+
+    <string name="twilight_minutes">דקות אחרי השקיעה</string>
+    <string name="twilight_degrees">מעלות מתחת לאופק</string>
+    <string name="twilight_minutes_value">%1$s דקות</string>
+    <string name="twilight_degrees_value">%1$s°</string>
+
+    <string name="zmanim_before_sunset">%1$s דקות לפני השקיעה</string>
+    <string name="zmanim_sea_level">בגובה פני הים</string>
+    <string name="zmanim_settings">זמנים</string>
+    <string name="zmanim_settings_open">הגדרות זמנים</string>
+    <string name="zmanim_on_page">בדף הזמנים</string>
+    <string name="zmanim_sea_level_note">הנץ החמה והשקיעה הם בגובה פני הים, כמו בלוחות המודפסים.</string>
+    <string name="zmanim_tonight">הלילה: %1$s</string>
+    <string name="zmanim_this_friday">ביום שישי הקרוב: %1$s</string>
+    <string name="zmanim_out_of_range">הערך הזה מחוץ לטווח.</string>
+    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום.</string>
+    <string name="zmanim_reset_list">איפוס הרשימה</string>
+    <string name="zmanim_reset_list_title">לאפס את הרשימה?</string>
+    <string name="zmanim_reset_list_text">דף הזמנים יציג שוב את הזמנים שבהתחלה. צאת הכוכבים והדלקת הנרות יישארו כמו שהם.</string>
+    <string name="zmanim_reset_confirm">איפוס</string>
+    <string name="zman_about_dawn">כשהאור הראשון נראה במזרח, לפני הנץ החמה.</string>
 </resources>

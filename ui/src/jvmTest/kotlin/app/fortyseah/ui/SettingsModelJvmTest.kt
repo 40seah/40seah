@@ -5,7 +5,12 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -13,6 +18,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
+import app.fortyseah.ui.model.title
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,7 +91,7 @@ class SettingsModelJvmTest {
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
-        model.open(Card(CardKind.RULE, "time.nightfall"))
+        model.open(Card(CardKind.ZMAN, ZmanimTable.NIGHTFALL))
         assertTrue(model.hasOverlay)
         model.back()
         assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
@@ -100,7 +106,7 @@ class SettingsModelJvmTest {
         assertFalse(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.choosePreset(PresetId.CUSTOM)
         assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
-        assertFalse(model.setRule("time.candle-lighting-minutes", "91"))
+        assertFalse(model.setRule("separation.mikvah-night-after-rest-day", "maybe"))
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CHASSIDISH)
         assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, model.halachic().separation.mikvahNightAfterRestDay)
@@ -241,9 +247,52 @@ class SettingsModelJvmTest {
         val model = model()
         val friday = model.zmanim(LocalDate(2026, 12, 11), brooklyn, full = false)
         assertEquals(
-            listOf(Zman.SUNRISE, Zman.CANDLE_LIGHTING, Zman.SUNSET, Zman.NIGHTFALL),
-            friday.rows.map { it.zman },
+            listOf(Zman.SUNRISE, Zman.CANDLE_LIGHTING, Zman.SUNSET, Zman.NIGHTFALL).map { it.title },
+            friday.rows.map { it.title },
         )
         assertNotNull(friday.rows.first().at)
+        // All times adds the luach times that are on, in the order of the clock.
+        model.setShitos(LuachZman.DAWN, LuachZman.DAWN.shitos)
+        val full = model.zmanim(LocalDate(2026, 12, 11), brooklyn, full = true).rows
+        assertEquals(listOf(LuachZman.DAWN.title, LuachZman.DAWN.title), full.take(2).map { it.title })
+        assertTrue(full.any { it.title == LuachZman.MIDDAY.title })
+    }
+
+    @Test
+    fun changingACalendarTimeUnderANamedMinhagMakesItCustomWithOnlyThatTime() {
+        val model = model()
+        val nightfall = TwilightRule.DegreesBelowHorizon(8.5)
+        model.setCalendarTimes(TimeRules(nightfall))
+        val settings = model.halachic()
+        assertEquals(Presets.custom(PresetId.CHASSIDISH).copy(time = TimeRules(nightfall)), settings)
+        // Custom's rules she never edited keep following the base, so no rule row is stored for them.
+        SettingsCodec.rules.forEach { assertNull(store.settings[it.key], it.key) }
+        // Under Custom the next change keeps the minhag as it is.
+        model.setCalendarTimes(TimeRules(nightfall, 40))
+        assertEquals(PresetId.CUSTOM, model.halachic().preset)
+        assertEquals(40, model.halachic().time.candleLightingMinutes)
+    }
+
+    @Test
+    fun choosingANamedMinhagOrResettingCustomBringsBackItsTimes() {
+        val model = model()
+        model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
+        model.choosePreset(PresetId.CHASSIDISH)
+        assertEquals(Presets.chassidish, model.halachic())
+        assertNull(store.settings[ZmanimTable.CANDLE_LIGHTING])
+        model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
+        model.resetCustom()
+        assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
+    }
+
+    @Test
+    fun theLuachListNeverTouchesTheMinhag() {
+        val model = model()
+        model.setShitos(LuachZman.MIDDAY, emptyList())
+        model.setShitos(LuachZman.DAWN, LuachZman.DAWN.shitos)
+        assertEquals(Presets.chassidish, model.halachic())
+        assertEquals(emptyList(), model.shitos().getValue(LuachZman.MIDDAY))
+        model.resetShitos()
+        assertEquals(LuachZman.entries.associateWith { it.starting }, model.shitos())
     }
 }

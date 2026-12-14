@@ -156,7 +156,7 @@
     <string name="custom_based_on">על בסיס %1$s</string>
     <string name="custom_reset">איפוס ל%1$s</string>
     <string name="custom_reset_title">לאפס את מותאם אישית?</string>
-    <string name="custom_reset_text">כל כלל כאן יחזור לערכים של %1$s. השינויים שלך יימחקו.</string>
+    <string name="custom_reset_text">כל כלל כאן, וגם צאת הכוכבים והדלקת הנרות, יחזור לערכים של %1$s. השינויים שלך יימחקו.</string>
     <string name="custom_reset_confirm">איפוס</string>
     <string name="group_times">זמנים</string>
     <string name="group_separation">ימי נדה ושבעת הימים</string>
@@ -167,13 +167,6 @@
     <string name="section_places">מקומות</string>
     <string name="section_reminders">תזכורות</string>
     <string name="section_privacy">פרטיות ונתונים</string>
-    <string name="rule_invalid">הערך הזה לא מתאים לשאר הכללים.</string>
-    <string name="value_on">פעיל</string>
-    <string name="value_off">כבוי</string>
-    <string name="twilight_minutes">דקות אחרי השקיעה</string>
-    <string name="twilight_degrees">מעלות מתחת לאופק</string>
-    <string name="twilight_minutes_value">%1$s דקות</string>
-    <string name="twilight_degrees_value">%1$s°</string>
     <string name="settings_home">מיקום הבית</string>
     <string name="home_none">לא נקבע</string>
     <string name="home_explain">הזמנים מחושבים לפי מיקום הטלפון כשהוא ידוע, ואחרת לפי המקום הזה.</string>
@@ -207,8 +200,6 @@
     <string name="setup_places_title">מקומות</string>
 
     <!-- Rules -->
-    <string name="rule_time_nightfall">צאת הכוכבים</string>
-    <string name="rule_time_candle_lighting_minutes">הדלקת נרות, דקות לפני השקיעה</string>
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
     <string name="option_prepare_before">נשאר; להכין לפני הדלקת נרות</string>
     <string name="option_next_night">לדחות ללילה הבא</string>
@@ -433,4 +424,15 @@
     <string name="source_missing_30th">ראתה ביום ל׳, והחודש שאחריו חסר</string>
     <string name="source_missing_30th_ruling">אם ראתה ביום ל׳ לחודש, ובחודש שלאחריו הוא חודש חסר ואין בו יום ל׳, חוששת לכ״ט ולא׳ שאחריו (שהם ממילא יום ל׳ ול״א), ומשום יום החודש ליום ל׳ בחודש הבא שיש בו יום ל׳. ואם ראתה עוד פעם באמצע החודש, חוששת לשלשתם. לדוגמה, אחרי ל׳ ניסן: כ״ט אייר, א׳ סיון ול׳ סיון. זו ברירת המחדל; במותאם אישית אפשר לחשוש לפחות.</string>
     <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הוסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
+
+    <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
+    <string name="zman_note_nightfall">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעת הימים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_note_candle_lighting">לפני שבת ויום טוב הפסק הטהרה צריך להיות עד אליו, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_custom_title">לעבור למותאם אישית?</string>
+    <string name="zman_custom_text">המנהג שלך יהפוך למותאם אישית, שמתחיל מחדש מ%1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>
+    <string name="zman_custom_confirm">מעבר למותאם אישית</string>
+    <string name="minhag_times_title">להחליף את הזמנים שלך?</string>
+    <string name="minhag_times_text">ל%1$s יש זמנים משלו. בחירה בו משנה:</string>
+    <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
+    <string name="minhag_times_confirm">החלפה</string>
 </resources>
