@@ -1,15 +1,7 @@
 package app.fortyseah.ui.calendar
 
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
-import androidx.compose.foundation.gestures.AnchoredDraggableState
-import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.anchoredDraggable
-import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,39 +17,31 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.PullDown
+import app.fortyseah.ui.parts.PullDownHandle
+import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_dates_shown
@@ -83,7 +67,6 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -92,14 +75,13 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 /** How many months either side of today the calendar can page to. */
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down
- * uncovers the [QuickStrip]; with [hintStrip] it dips once to show it, then calls [onStripHinted].
+ * One month a page on a sheet of fixed size; opens [startMonth] months from this one. Pulling the sheet down uncovers
+ * the 12 and א calendar icons; with [hintStrip] it dips once to show them, then calls [onStripHinted].
  */
 @Composable
 fun CalendarScreen(
@@ -120,55 +102,20 @@ fun CalendarScreen(
     val home = today.yearMonth
     CapFontScale(GRID_FONT_SCALE) {
         val scope = rememberCoroutineScope()
-        val still = LocalReduceMotion.current
-        val strip = with(LocalDensity.current) { Sizes.QuickStrip.toPx() }
-        // The sheet rests closed (false) or open (true), pulled down by the strip's height. Its offset is how far
-        // down it is, in pixels. Let go, it goes the way of a flick, or else to the nearer of the two.
-        val sheet =
-            remember(strip) {
-                AnchoredDraggableState(
-                    false,
-                    DraggableAnchors {
-                        false at 0f
-                        true at strip
-                    },
+        PullDown(
+            strip = {
+                OneLine(
+                    stringResource(Res.string.calendar_dates_shown),
+                    MaterialTheme.typography.labelLarge,
+                    color(LocalPalette.current.textMuted),
+                    Modifier.weight(1f),
                 )
-            }
-        val uncovered by remember(sheet) { derivedStateOf { sheet.offset > 0f } }
-        val settling = if (still) snap() else AnchoredDraggableDefaults.SnapAnimationSpec
-        if (hintStrip) {
-            LaunchedEffect(Unit) {
-                if (!still) {
-                    delay(STRIP_HINT_MILLIS)
-                    sheet.animateTo(true)
-                    delay(STRIP_HINT_MILLIS * 2)
-                    sheet.animateTo(false)
-                }
-                onStripHinted()
-            }
-        }
-        Column(
-            modifier.fillMaxSize().anchoredDraggable(
-                sheet,
-                Orientation.Vertical,
-                flingBehavior = AnchoredDraggableDefaults.flingBehavior(sheet, animationSpec = settling),
-            ),
-        ) {
-            if (uncovered) {
-                QuickStrip(
-                    hebrew,
-                    otherDates,
-                    onTapCalendar,
-                    // As tall as the sheet is pulled down, its content riding down with the sheet's top edge.
-                    Modifier
-                        .layout { measurable, constraints ->
-                            val content = measurable.measure(constraints)
-                            val height = sheet.offset.roundToInt()
-                            layout(content.width, height) { content.place(0, height - content.height) }
-                        }.clipToBounds()
-                        .graphicsLayer { alpha = sheet.offset / strip },
-                )
-            }
+                CalendarIcons(hebrew, otherDates, onTapCalendar)
+            },
+            modifier,
+            hintStrip,
+            onStripHinted,
+        ) { toggle ->
             key(hebrew) {
                 val pager =
                     rememberPagerState(
@@ -183,47 +130,11 @@ fun CalendarScreen(
                     if (grid != null) {
                         val toToday: (() -> Unit)? =
                             if (offset == 0) null else ({ scope.launch { pager.animateScrollToPage(MONTHS_EACH_WAY) } })
-                        MonthSheet(
-                            grid,
-                            selected,
-                            otherDates,
-                            onSelect,
-                            toToday,
-                            onHandle = { scope.launch { sheet.animateTo(sheet.offset < strip / 2, settling) } },
-                        )
+                        MonthSheet(grid, selected, otherDates, onSelect, toToday, onHandle = toggle)
                     }
                 }
             }
         }
-    }
-}
-
-/**
- * The quick settings behind the sheet, out of sight until the sheet is pulled down, so the calendar itself stays
- * clear. For now it holds the two calendar icons (see [CalendarIcons]); a later quick setting goes here too.
- */
-@Composable
-private fun QuickStrip(
-    hebrew: Boolean,
-    otherDates: Boolean,
-    onTapCalendar: (Boolean) -> Unit,
-    modifier: Modifier,
-) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(Sizes.QuickStrip)
-            .padding(start = Space.Section, end = Space.Medium, top = Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-    ) {
-        OneLine(
-            stringResource(Res.string.calendar_dates_shown),
-            MaterialTheme.typography.labelLarge,
-            color(LocalPalette.current.textMuted),
-            Modifier.weight(1f),
-        )
-        CalendarIcons(hebrew, otherDates, onTapCalendar)
     }
 }
 
@@ -265,17 +176,7 @@ private fun MonthSheet(
             .background(color(p.surface))
             .border(Sizes.Line, color(p.border), shape),
     ) {
-        val options = stringResource(Res.string.calendar_options)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(Sizes.HandleArea)
-                .clickable(role = Role.Button, onClick = onHandle)
-                .semantics { contentDescription = options },
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size(Sizes.Handle).background(color(p.border), CircleShape))
-        }
+        PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
         Row(
             Modifier
                 .fillMaxWidth()
@@ -417,8 +318,7 @@ private fun CalendarIcons(
                             otherDates -> Modifier.border(Sizes.Outline, color(p.text), shape)
                             else -> Modifier
                         },
-                    ).clickable(role = Role.Button) { onTap(isHebrew) }
-                    .semantics { contentDescription = "$name, $state" },
+                    ).press({ onTap(isHebrew) }, description = "$name, $state"),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -496,6 +396,3 @@ private fun hebrewSpan(
 
 /** The most the phone's font-size setting enlarges the month: beyond it two digits no longer fit a square. */
 private const val GRID_FONT_SCALE = 1.5f
-
-/** The pause before the sheet dips to show the strip the first time; it stays down twice as long. */
-private const val STRIP_HINT_MILLIS = 600L

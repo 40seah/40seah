@@ -18,6 +18,8 @@ import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
+import app.fortyseah.ui.parts.SwitchCard
+import app.fortyseah.ui.parts.TimeDialog
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
 import app.fortyseah.ui.res.discreet_on

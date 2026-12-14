@@ -1,9 +1,6 @@
-package app.fortyseah.ui.today
+package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,13 +8,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,9 +19,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,15 +54,12 @@ fun RoundButton(
     val description = stringResource(Res.string.record_action, label)
     val fill = color(p.fill(action.type))
     val rtl = layoutIsRtl()
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         if (ring != null) StatusRing(ring, rtl, Modifier.fillMaxSize())
         val inner = if (ring != null) diameter * INNER_SHARE else diameter
         Box(
             Modifier
                 .size(inner)
-                .scale(if (pressed) PRESSED_SCALE else 1f)
                 .shadow(elevation = 14.dp, shape = CircleShape, ambientColor = SHADOW, spotColor = SHADOW)
                 .clip(CircleShape)
                 .drawBehind {
@@ -93,8 +81,7 @@ fun RoundButton(
                             radius = size.width * 0.58f,
                         ),
                     )
-                }.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = description },
+                }.press(onClick, description = description),
             contentAlignment = Alignment.Center,
         ) {
             val small = diameter <= Sizes.SmallRoundButton
@@ -143,7 +130,6 @@ fun StatusRing(
 }
 
 private const val INNER_SHARE = 220f / 280f
-private const val PRESSED_SCALE = 0.97f
 private const val SMALL_LABEL_MAX_SCALE = 1.15f
 
 private val SHADOW = Color(0x331F1D24)

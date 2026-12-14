@@ -1,21 +1,15 @@
 package app.fortyseah.ui.today
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,12 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -38,12 +30,9 @@ import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
-import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.extras.Celebration
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
-import app.fortyseah.ui.extras.holdOrTap
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.Ring
@@ -51,34 +40,32 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.RoundButton
+import app.fortyseah.ui.parts.UndoBar
+import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.answered_line
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.date_line
-import app.fortyseah.ui.res.deleted_line
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
-import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.status_separated
-import app.fortyseah.ui.res.undo
-import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.statusText
-import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.text.weekdayText
-import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.motion
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -120,7 +107,7 @@ fun TodayScreen(
         ),
     ) {
         Column(Modifier.fillMaxSize()) {
-            // The date, and the open-shailos chip in line with it at the other end. The row keeps the chip's
+            // The date, and the open-shailos line in line with it at the other end. The row keeps that line's
             // height with or without it, so the date never moves.
             Row(
                 Modifier
@@ -139,10 +126,10 @@ fun TodayScreen(
                     modifier = Modifier.weight(1f),
                 )
                 if (openShailahs > 0) {
-                    ShailahPill(
+                    LinkLine(
                         pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-                        filled = true,
-                        onClick = onOpenShailahs,
+                        onOpenShailahs,
+                        strong = true,
                     )
                 }
             }
@@ -185,7 +172,12 @@ fun TodayScreen(
                     } else {
                         val tz = state.place.timeZone
                         state.view.lines.forEachIndexed { i, line ->
-                            StatusLineText(statusText(line, tz), first = i == 0, line.day(tz), onShowDay)
+                            LinkLine(
+                                statusText(line, tz),
+                                line.day(tz)?.let { day -> { onShowDay(day) } },
+                                strong = i == 0,
+                                label = stringResource(Res.string.show_day),
+                            )
                         }
                         if (state.ticks.isNotEmpty()) {
                             ChipsBlock(null, choices = false, centered = true) {
@@ -193,7 +185,7 @@ fun TodayScreen(
                             }
                             // The week sheet is for the seven days' bedikos, not the one after an onah.
                             if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
-                                QuietButton(stringResource(Res.string.bedikah_week), onWeek)
+                                LinkLine(stringResource(Res.string.bedikah_week), onWeek)
                             }
                         }
                     }
@@ -210,39 +202,6 @@ fun TodayScreen(
             )
         }
         if (celebrating) Celebration(onFinished = { celebrating = false })
-    }
-}
-
-/**
- * One line of detail under the button. A line that names a day ahead (the hefsek, mikvah night, the next onah)
- * opens that day in the calendar when tapped, with a small chevron to show it can be.
- */
-@Composable
-private fun StatusLineText(
-    text: String,
-    first: Boolean,
-    day: LocalDate?,
-    onShowDay: (LocalDate) -> Unit,
-) {
-    val p = LocalPalette.current
-    val ink = color(if (first) p.text else p.textMuted)
-    val style = MaterialTheme.typography.run { if (first) bodyMedium else bodySmall }
-    if (day == null) {
-        Text(text, style = style, color = ink, textAlign = TextAlign.Center)
-        return
-    }
-    val label = stringResource(Res.string.show_day)
-    Row(
-        Modifier
-            .clip(RoundedCornerShape(Corner.Small))
-            .clickable(role = Role.Button, onClickLabel = label) { onShowDay(day) }
-            .heightIn(min = Sizes.Touch)
-            .padding(horizontal = Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.Tight),
-    ) {
-        Text(text, style = style, color = ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, false))
-        LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
     }
 }
 
@@ -332,40 +291,10 @@ private const val GLOW_SOLID = 0.5f
 /** Light enough that the ring's track, which is the same tint, still shows on it. */
 private const val GLOW_STRENGTH = 0.55f
 
-private const val TONE_CHANGE_MILLIS = 600
-
-/** "Sighting · 2:14 PM   Undo" along the foot of the screen, for about 10 seconds after an entry saves. */
-@Composable
-fun BoxScope.UndoBar(
-    saved: JustSaved,
-    onUndo: () -> Unit,
-) {
-    val p = LocalPalette.current
-    Snackbar(
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(Space.Page)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-        action = { QuietButton(stringResource(Res.string.undo), onUndo, tint = color(p.snackbarAction)) },
-        shape = RoundedCornerShape(Corner.Card),
-        containerColor = color(p.snackbar),
-        contentColor = color(p.onSnackbar),
-    ) {
-        val answered = saved.answered
-        val what = typeName(saved.entry.type)
-        val time = timeText(saved.entry.at, saved.entry.place.timeZone)
-        Text(
-            if (answered != null) {
-                stringResource(Res.string.answered_line, what, time, answerName(answered.saved))
-            } else {
-                stringResource(if (saved.deleted) Res.string.deleted_line else Res.string.saved_line, what, time)
-            },
-        )
-    }
-}
-
 /** Moves to [target] as the status changes; at once when motion is reduced. */
 @Composable
 private fun toneColor(target: Color): Color =
-    animateColorAsState(target, if (LocalReduceMotion.current) snap() else tween(TONE_CHANGE_MILLIS)).value
+    animateColorAsState(
+        target,
+        motion(MaterialTheme.motionScheme.slowEffectsSpec()),
+    ).value

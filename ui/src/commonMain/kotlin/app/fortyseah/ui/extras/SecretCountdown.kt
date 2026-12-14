@@ -1,21 +1,10 @@
 package app.fortyseah.ui.extras
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.input.pointer.pointerInput
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.TodayView
-
-/** Whether the user turned animations off on the phone; the extras then hold still. */
-val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** The hidden countdown on Today (ADR 0019). Lives only in memory: never stored, logged, exported or backed up. */
 class SecretCountdown(
@@ -54,36 +43,3 @@ class SecretCountdown(
  * is the one with the green countdown ring.
  */
 fun celebrationAllowed(view: TodayView?): Boolean = view != null && view.ring is Ring.Countdown
-
-/**
- * Calls [onHold] when a finger rests on this element for [millis] without lifting, and [onTap] for a press that
- * lifts sooner. Presses a child element handles, such as a button's, never reach it.
- */
-fun Modifier.holdOrTap(
-    millis: Long,
-    onHold: () -> Unit,
-    onTap: () -> Unit,
-): Modifier =
-    composed {
-        val hold by rememberUpdatedState(onHold)
-        val tap by rememberUpdatedState(onTap)
-        pointerInput(millis) {
-            awaitEachGesture {
-                awaitFirstDown()
-                // true: lifted; false: the press was taken over or left; null: still down after [millis].
-                val lifted = withTimeoutOrNull(millis) { waitForUpOrCancellation() != null }
-                when (lifted) {
-                    true -> {
-                        tap()
-                    }
-
-                    false -> {}
-
-                    null -> {
-                        hold()
-                        waitForUpOrCancellation()
-                    }
-                }
-            }
-        }
-    }

@@ -1,4 +1,4 @@
-package app.fortyseah.ui.settings
+package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -28,17 +26,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import app.fortyseah.ui.parts.RowFrame
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.StepButton
-import app.fortyseah.ui.parts.scrollingPage
+import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.back
+import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
@@ -59,22 +53,7 @@ fun CardPage(
 ) {
     val p = LocalPalette.current
     Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Sizes.Row).padding(horizontal = Space.Tight),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                BackButton(onBack)
-            } else {
-                Spacer(Modifier.width(Space.Large))
-            }
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                color = color(p.text),
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        PageHeader(title, onBack)
         Column(
             Modifier
                 .weight(1f)
@@ -87,12 +66,37 @@ fun CardPage(
     }
 }
 
-/** Back: an arrow pointing against the reading direction. */
+/**
+ * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
+ * title. With no [onClose] the title stands alone.
+ */
 @Composable
-fun BackButton(onBack: () -> Unit) {
-    val label = stringResource(Res.string.back)
-    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = label }) {
-        LineIconView(LineIcon.BACK, color(LocalPalette.current.text), size = Sizes.ToolbarIcon)
+fun PageHeader(
+    title: String,
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+) {
+    val type = MaterialTheme.typography
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (sheet) Sizes.Touch else Sizes.Row)
+            .then(if (sheet) Modifier else Modifier.padding(horizontal = Space.Tight)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when {
+            onClose == null -> Spacer(Modifier.width(Space.Large))
+            sheet -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
+            else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
+        }
+        Text(
+            title,
+            style = if (sheet) type.titleSmall else type.titleLarge,
+            color = color(LocalPalette.current.text),
+            textAlign = if (sheet) TextAlign.Center else null,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (sheet) Spacer(Modifier.width(Sizes.Touch))
     }
 }
 

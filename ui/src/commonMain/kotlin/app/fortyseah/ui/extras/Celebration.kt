@@ -6,11 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -22,14 +17,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import app.fortyseah.ui.parts.FloatingNote
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.celebration
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -76,20 +68,7 @@ fun Celebration(
             val t = progress.value
             pieces.forEach { piece -> draw(piece, t, colors[piece.tint % colors.size]) }
         }
-        Surface(
-            color = color(p.surface),
-            contentColor = color(p.text),
-            shape = RoundedCornerShape(16.dp),
-            shadowElevation = 4.dp,
-            modifier = Modifier.align(Alignment.Center).padding(32.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        ) {
-            Text(
-                stringResource(Res.string.celebration),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-            )
-        }
+        FloatingNote(stringResource(Res.string.celebration), Modifier.align(Alignment.Center))
     }
 }
 

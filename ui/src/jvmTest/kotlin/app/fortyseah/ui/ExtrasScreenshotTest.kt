@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import app.fortyseah.ui.extras.Celebration
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.extras.MikvahPool
 import app.fortyseah.ui.extras.SEAH
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlin.test.Test

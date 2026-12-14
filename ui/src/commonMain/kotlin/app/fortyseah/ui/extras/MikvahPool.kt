@@ -44,8 +44,10 @@ import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.motion
 import org.jetbrains.compose.resources.stringResource
 
 /** The seah of water a mikvah needs, and the taps on the version that fill the pool. */
@@ -90,7 +92,7 @@ fun MikvahPool(seah: Int) {
     val full = seah >= SEAH
     val level by animateFloatAsState(
         seah.coerceAtMost(SEAH) / SEAH.toFloat(),
-        if (still) tween(0) else tween(250, easing = FastOutSlowInEasing),
+        motion(tween(250, easing = FastOutSlowInEasing)),
     )
     val ripple = remember { Animatable(0f) }
     LaunchedEffect(full) {

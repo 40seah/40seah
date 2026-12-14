@@ -4,13 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.LayoutDirection
@@ -31,8 +24,9 @@ import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
-import app.fortyseah.ui.extras.LocalReduceMotion
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.parts.TabBar
+import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -40,17 +34,14 @@ import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
-import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TodayScreen
-import app.fortyseah.ui.today.UndoBar
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -176,7 +167,7 @@ private fun Screens(
         else -> {
             Scaffold(
                 containerColor = color(p.background),
-                bottomBar = { BottomBar(model.tab, model::selectTab) },
+                bottomBar = { TabBar(model.tab, model::selectTab) },
             ) { padding ->
                 val modifier = Modifier.fillMaxSize().padding(padding)
                 when (model.tab) {
@@ -304,31 +295,5 @@ private fun NoPlaceYet(
     platform: Platform,
     modifier: Modifier,
 ) = TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, null, {}, modifier)
-
-@Composable
-private fun BottomBar(
-    selected: Tab,
-    onSelect: (Tab) -> Unit,
-) {
-    val p = LocalPalette.current
-    NavigationBar(containerColor = color(p.surface)) {
-        Tab.entries.forEach { tab ->
-            NavigationBarItem(
-                selected = tab == selected,
-                onClick = { onSelect(tab) },
-                icon = { LineIconView(tab.icon, LocalContentColor.current, size = Sizes.ToolbarIcon) },
-                label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
-                colors =
-                    NavigationBarItemDefaults.colors(
-                        selectedIconColor = color(p.text),
-                        selectedTextColor = color(p.text),
-                        unselectedIconColor = color(p.textMuted),
-                        unselectedTextColor = color(p.textMuted),
-                        indicatorColor = Color.Transparent,
-                    ),
-            )
-        }
-    }
-}
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds

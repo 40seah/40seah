@@ -24,8 +24,8 @@ list, the shailah on the day card, and Undo for every answer.
   row during the niddah days before a hefsek (when the button asks for a hefsek), where a question changes
   nothing, unless the entry already is one.
 - **The open-shailos list** is every shailah with no answer, oldest first, read from the entries (not the engine's
-  range). A small slate chip on Today ("2 Shailos") opens it; so does the round button when more than one is open.
-  With one open, the button opens its card. A swipe toward the end of the line (right in English, left in Hebrew
+  range). A small slate chip on Today ("2 Shailos"; a link line since ADR 0036) opens it; so does the round button
+  when more than one is open. With one open, the button opens its card. A swipe toward the end of the line (right in English, left in Hebrew
   and Yiddish, as the layout mirrors) answers OK at once; a swipe toward the start opens a short sheet with what
   Niddah would change, and Confirm. Both come with Undo, and screen readers get both as actions on the row. The
   list closes by itself with its last open shailah.

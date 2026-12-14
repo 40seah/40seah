@@ -1,7 +1,6 @@
 package app.fortyseah.ui.entry
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,13 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_paused
@@ -143,7 +142,7 @@ internal fun CountdownArea(
                 .height(Sizes.Button)
                 .clip(CircleShape)
                 .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
-                .clickable(enabled = enabled, role = Role.Button, onClick = actions::submit),
+                .press(actions::submit, enabled = enabled),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.

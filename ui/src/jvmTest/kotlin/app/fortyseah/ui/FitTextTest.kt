@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.use
 import app.fortyseah.ui.model.Action
+import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Fit
 import app.fortyseah.ui.theme.FortySeahTheme
@@ -19,7 +20,6 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.breaksInsideAWord
 import app.fortyseah.ui.theme.firstFitting
 import app.fortyseah.ui.theme.sizesDownFrom
-import app.fortyseah.ui.today.RoundButton
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

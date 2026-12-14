@@ -2,7 +2,6 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +55,7 @@ fun Chip(
         if (selected != null) {
             Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
         } else {
-            Modifier.clickable(role = Role.Button, onClick = onClick)
+            Modifier.press(onClick)
         }
     Surface(
         color = if (filled) tint else color(LocalPalette.current.surface),

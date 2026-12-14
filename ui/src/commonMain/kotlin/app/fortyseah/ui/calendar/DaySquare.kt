@@ -3,7 +3,6 @@ package app.fortyseah.ui.calendar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +20,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.bandEnds
+import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.text.shortDateText
@@ -63,11 +62,8 @@ internal fun DaySquare(
     val description = shortDateText(cell.date)
     Box(
         modifier
-            .clickable(onClick = onClick)
-            .semantics {
-                contentDescription = description
-                selected = isSelected
-            },
+            .press(onClick, description = description)
+            .semantics { selected = isSelected },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {

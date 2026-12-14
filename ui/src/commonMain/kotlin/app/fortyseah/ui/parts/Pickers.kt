@@ -1,10 +1,11 @@
-package app.fortyseah.ui.settings
+package app.fortyseah.ui.parts
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -23,10 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import app.fortyseah.ui.parts.LineField
-import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.cancel
 import app.fortyseah.ui.res.ok
@@ -106,7 +104,7 @@ fun <T> ChoiceDialog(
         confirmButton = { CancelButton { onDone(null) } },
         title = { Text(title) },
         text = {
-            Column {
+            Column(Modifier.selectableGroup()) {
                 choices.forEach { (value, label) ->
                     Text(
                         label,
@@ -117,8 +115,7 @@ fun <T> ChoiceDialog(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clickable(role = Role.RadioButton) { onDone(value) }
-                                .semantics { this.selected = value == selected }
+                                .selectable(value == selected, role = Role.RadioButton) { onDone(value) }
                                 .heightIn(min = Sizes.Touch)
                                 .wrapContentHeight(),
                     )
