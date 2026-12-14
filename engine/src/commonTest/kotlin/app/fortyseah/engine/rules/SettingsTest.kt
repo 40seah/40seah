@@ -46,8 +46,6 @@ class SettingsTest {
                 "preset" to "chassidish",
                 "time.nightfall" to "minutes:72",
                 "time.candle-lighting-minutes" to "18",
-                "time.yom-tov-days" to "by-place",
-                "separation.bedikos-per-day" to "2",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "vestos.yom-hachodesh-missing-day" to "both-and-next-30th",
                 "vestos.kavua-activation" to "automatic-simple",
@@ -104,7 +102,7 @@ class SettingsTest {
             )
         }
         assertFailsWith<IllegalArgumentException> {
-            SettingsCodec.decode(mapOf("preset" to "custom", "separation.bedikos-per-day" to "3"))
+            SettingsCodec.decode(mapOf("preset" to "custom", "time.candle-lighting-minutes" to "91"))
         }
         assertFailsWith<IllegalArgumentException> { SettingsCodec.decode(mapOf("preset" to "nusach-x")) }
     }

@@ -14,8 +14,13 @@ setting back with it.
 
 ## Decision
 
-- **Seven rules stay settings:** nightfall, candle-lighting minutes, Yom Tov days, bedikos a day, the mikvah night
-  after a rest day, yom hachodesh after a missing 30th, and how a vest kavua is activated.
+- **Five rules stay settings:** nightfall, candle-lighting minutes, the mikvah night after a rest day, yom hachodesh
+  after a missing 30th, and how a vest kavua is activated.
+- **Yom Tov goes by the place:** one day where the time zone is Israel's, two elsewhere, with no setting to force
+  either.
+- **Two bedikos a day, always:** morning and before sunset (YD 196:4; p. 31), named Morning and Afternoon. The number
+  is no setting: the bedikos are a record in their slots and change nothing, except that a day 1 or day 7 with none
+  is always warned of (pp. 32 to 33). This replaces [0030](0030-two-bedikos-a-day-at-most.md)'s 0 to 2.
 - **Nightfall and havdalah are one setting.** Nightfall ends bein hashmashos, sets mikvah night and ends Shabbos and
   Yom Tov (72 minutes by default, as the project already decided for both). The Zmanim tab names the nightfall row
   Havdalah on the day a Shabbos or Yom Tov ends.

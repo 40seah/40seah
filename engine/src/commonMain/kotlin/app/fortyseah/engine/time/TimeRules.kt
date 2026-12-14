@@ -23,14 +23,6 @@ sealed interface TwilightRule {
     }
 }
 
-/** Whether Yom Tov is kept for one day (Israel) or two. */
-enum class YomTovDays {
-    /** Israel when the place's time zone is Israel's, two days anywhere else. */
-    BY_PLACE,
-    ONE_DAY_ISRAEL,
-    TWO_DAYS_DIASPORA,
-}
-
 /**
  * The time-related rules of a preset: the local times. The onahs themselves run from sunrise to sunset and from
  * sunset to sunrise, with the night belonging to the next day (Code of Jewish Family Purity, pp. 25 and 63), at
@@ -44,7 +36,6 @@ data class TimeRules(
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(72),
     /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = 18,
-    val yomTovDays: YomTovDays = YomTovDays.BY_PLACE,
 ) {
     init {
         require(

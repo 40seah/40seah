@@ -2,7 +2,6 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.YomTovDays
 
 /** How a rule's card edits its value. */
 sealed interface RuleKind {
@@ -168,10 +167,6 @@ object SettingsCodec {
             time.number("candle-lighting-minutes", TimeRules.CANDLE_LIGHTING_MINUTES, {
                 it.candleLightingMinutes
             }, { r, v -> r.copy(candleLightingMinutes = v) }),
-            time.choice<YomTovDays>("yom-tov-days", { it.yomTovDays }, { r, v -> r.copy(yomTovDays = v) }),
-            sep.number("bedikos-per-day", SeparationRules.BEDIKOS_PER_DAY, {
-                it.bedikosPerDay
-            }, { r, v -> r.copy(bedikosPerDay = v) }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),

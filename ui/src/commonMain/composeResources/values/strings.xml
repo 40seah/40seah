@@ -324,11 +324,6 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">Nightfall</string>
     <string name="rule_time_candle_lighting_minutes">Candle lighting, minutes before sunset</string>
-    <string name="rule_time_yom_tov_days">Days of Yom Tov</string>
-    <string name="rule_separation_bedikos_per_day">Bedikos a day in the seven days</string>
-    <string name="option_by_place">By the place: one day in Israel, two elsewhere</string>
-    <string name="option_one_day_israel">One day, as in Israel</string>
-    <string name="option_two_days_diaspora">Two days</string>
 
     <!-- Notifications -->
     <string name="notify_channel">Reminders</string>
@@ -519,7 +514,6 @@
     <string name="status_prepare_yomtov">Mikvah night is on Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="slot_morning">Morning</string>
     <string name="slot_afternoon">Afternoon</string>
-    <string name="slot_number">Bedikah %1$s</string>
     <string name="slot_after_onah">After onah</string>
     <string name="notif_bedikah_lead">Afternoon bedikah, before sunset</string>
     <string name="notify_bedikah_sunset">Bedikah before sunset, %2$s · day %1$s of 7</string>

@@ -214,7 +214,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
 - `flag`, `setFlag`: an on/off setting kept per phone.
-- `bedikosPerDay`: how many bedikos a day the halachic settings ask for.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).
@@ -241,8 +240,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `BedikahTick`, `TickState`, `BedikahDay`: a bedikah to check off, whether it is done or asked about, and a day
   of them.
-- `daySlots`: a day's bedikos, as many as the custom has a day.
-- `sunsetSlot`: which of them goes before sunset: the second, the afternoon one.
+- `DAY_SLOTS`: a day's two bedikos, morning and afternoon.
+- `SUNSET_SLOT`: which of them goes before sunset: the second, the afternoon one.
 - `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
   a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
   still check off now (Today, the week sheet, a new entry).

@@ -185,15 +185,6 @@ class HalachicClockTest {
     }
 
     @Test
-    fun yomTovDaysCanBeForced() {
-        val diasporaInJerusalem = HalachicClock(TimeRules(yomTovDays = YomTovDays.TWO_DAYS_DIASPORA))
-        assertFalse(diasporaInJerusalem.inIsrael(TestPlaces.jerusalem))
-        assertTrue(HalachicClock(TimeRules(yomTovDays = YomTovDays.ONE_DAY_ISRAEL)).inIsrael(brooklyn))
-        assertTrue(clock.inIsrael(TestPlaces.jerusalem))
-        assertFalse(clock.inIsrael(brooklyn))
-    }
-
-    @Test
     fun roshHashanaOnShabbosAndSundayIsOneWindow() {
         val windows = clock.restWindows(LocalDate(2026, 9, 10), LocalDate(2026, 9, 14), TestPlaces.jerusalem)
         assertEquals(
@@ -207,6 +198,12 @@ class HalachicClockTest {
         // Asking only for the middle day still returns the whole three-day Pesach window.
         val windows = clock.restWindows(LocalDate(2026, 4, 3), LocalDate(2026, 4, 3), brooklyn)
         assertEquals(3, windows.single().days.size)
+    }
+
+    @Test
+    fun oneDayYomTovGoesByThePlace() {
+        assertTrue(clock.inIsrael(TestPlaces.jerusalem))
+        assertFalse(clock.inIsrael(brooklyn))
     }
 
     @Test

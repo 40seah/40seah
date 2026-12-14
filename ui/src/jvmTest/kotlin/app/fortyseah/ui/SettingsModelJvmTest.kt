@@ -96,7 +96,7 @@ class SettingsModelJvmTest {
         assertFalse(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.choosePreset(PresetId.CUSTOM)
         assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
-        assertFalse(model.setRule("separation.bedikos-per-day", "20"))
+        assertFalse(model.setRule("time.candle-lighting-minutes", "91"))
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
         model.choosePreset(PresetId.CHASSIDISH)
         assertEquals(MikvahNightAfterRestDay.PREPARE_BEFORE, model.halachic().separation.mikvahNightAfterRestDay)

@@ -47,6 +47,7 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
@@ -64,7 +65,6 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.dayCounts
-import app.fortyseah.ui.model.daySlots
 import app.fortyseah.ui.model.gridRange
 import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.hebrewMonthAt
@@ -315,8 +315,6 @@ data class TodayState(
     val place: Place,
     /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
     val ticks: List<BedikahTick> = emptyList(),
-    /** Bedikos a day, which names the ticks. */
-    val bedikosPerDay: Int = 0,
 )
 
 /** The entry being made: everything filled in from the button press, editable until it saves. */
@@ -387,7 +385,6 @@ data class DayState(
     val place: Place,
     /** The day's bedikos, on a day of the seven days; none on other days. */
     val bedikos: List<BedikahTick> = emptyList(),
-    val bedikosPerDay: Int = 0,
     /** Mikvah night is on Shabbos or Yom Tov, and this is the day to prepare for it. */
     val preparation: StatusLine.PrepareMikvah? = null,
     /** This is mikvah night and a shailah of its cycle is still open: it holds only if the answer is OK. */
@@ -909,10 +906,9 @@ class AppModel(
                 .lastOrNull { it.end <= now }
                 ?.end
         val moment = clock.classify(now, place)
-        val perDay = settings.separation.bedikosPerDay
-        val ticks = ticksAt(status, today, perDay, place, daily = bedikahTicksShown())
+        val ticks = ticksAt(status, today, place, daily = bedikahTicksShown())
         val view = todayView(status, place, now, lastOnahEnd)
-        return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks, perDay)
+        return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks)
     }
 
     /**
@@ -922,7 +918,6 @@ class AppModel(
     private fun ticksAt(
         status: Status,
         date: LocalDate,
-        perDay: Int,
         place: Place,
         daily: Boolean = true,
     ): List<BedikahTick> {
@@ -932,7 +927,7 @@ class AppModel(
             return bedikahTicks(listOf(BedikahSlot.AfterOnah), stored.filter { it.at >= afterOnah.start })
         }
         if (!daily || status.sevenDaysOn(date, place.timeZone) == null) return emptyList()
-        return dayTicks(date, perDay, stored)
+        return dayTicks(date, stored)
     }
 
     /**
@@ -941,12 +936,8 @@ class AppModel(
      */
     private fun dayTicks(
         date: LocalDate,
-        perDay: Int,
         stored: List<StoredEntry>,
-    ): List<BedikahTick> = bedikahTicks(daySlots(perDay), stored.on(date)) { sunset(it.date, it.place) }
-
-    /** How many bedikos a day the halachic settings ask for. */
-    fun bedikosPerDay(): Int = halachic().separation.bedikosPerDay
+    ): List<BedikahTick> = bedikahTicks(DAY_SLOTS, stored.on(date)) { sunset(it.date, it.place) }
 
     /** Whether the day's bedikah ticks show on Today during the seven days (the Bedikos card's switch). */
     fun bedikahTicksShown(): Boolean = !flag(BEDIKAH_TICKS_HIDDEN_KEY)
@@ -961,11 +952,10 @@ class AppModel(
         val today = now.toLocalDateTime(place.timeZone).date
         val cycle = status.sevenDaysOn(today, place.timeZone) ?: return emptyList()
         val stored = store.entries.active()
-        val perDay = settings.separation.bedikosPerDay
         return cycle.sevenDays
             .withIndex()
             .filter { it.value <= today }
-            .map { (i, date) -> BedikahDay(date, i + 1, dayTicks(date, perDay, stored), date == today) }
+            .map { (i, date) -> BedikahDay(date, i + 1, dayTicks(date, stored), date == today) }
     }
 
     fun openBedikahWeek() {
@@ -1013,7 +1003,7 @@ class AppModel(
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active())
             }
         if (!open) return
-        val at = bedikahTime(slot, day, place, now, settings.separation.bedikosPerDay)
+        val at = bedikahTime(slot, day, place, now)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
         revision++
@@ -1034,7 +1024,7 @@ class AppModel(
                 newDraft(
                     EntryType.SHAILAH,
                     day.date,
-                    slot?.let { bedikahTime(it, day.date, place, clock.now(), bedikosPerDay()) },
+                    slot?.let { bedikahTime(it, day.date, place, clock.now()) },
                 )
             }
         draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
@@ -1046,11 +1036,10 @@ class AppModel(
         day: LocalDate,
         place: Place,
         now: Instant,
-        perDay: Int,
     ): Instant {
         val tz = place.timeZone
         if (day == now.toLocalDateTime(tz).date || slot !is BedikahSlot.OfDay) return now
-        return notificationPrefs().bedikahAt(day, slot.number, perDay, sunset(day, place), tz)
+        return notificationPrefs().bedikahAt(day, slot.number, sunset(day, place), tz)
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
@@ -1245,7 +1234,6 @@ class AppModel(
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
         val timeline = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), halachicClock)
-        val perDay = settings.separation.bedikosPerDay
         val cycles = timeline.cycles
         val sevenDays = sevenDaysOn(date, cycles, tz)
         val onDate = stored.on(date)
@@ -1261,8 +1249,7 @@ class AppModel(
             isToday = date == today,
             action = view.action,
             place = place,
-            bedikos = if (sevenDays != null) dayTicks(date, perDay, onDate) else emptyList(),
-            bedikosPerDay = perDay,
+            bedikos = if (sevenDays != null) dayTicks(date, onDate) else emptyList(),
             preparation = cycles.firstNotNullOfOrNull { it.preparationOn(date) },
             mikvahHeld =
                 cycles.any { c ->
@@ -1631,7 +1618,7 @@ class AppModel(
         if (!d.aboutBedikah) return null
         val settings = halachic()
         val status = statusAt(d.at, place, settings)
-        return ticksAt(status, d.at.toLocalDateTime(place.timeZone).date, settings.separation.bedikosPerDay, place)
+        return ticksAt(status, d.at.toLocalDateTime(place.timeZone).date, place)
             .firstOrNull { it.state == TickState.OPEN }
             ?.slot
     }

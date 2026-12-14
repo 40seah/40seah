@@ -259,7 +259,6 @@ class SeparationTest {
         assertNull(h.status("2027-01-08T12:00").missingBedikahDay)
         assertEquals(1, h.status("2027-01-09T12:00").missingBedikahDay)
         assertNull(h.status("2027-01-10T12:00").missingBedikahDay, "only the day after")
-        assertNull(h.status("2027-01-09T12:00", customSeparation { it.copy(bedikosPerDay = 0) }).missingBedikahDay)
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00").missingBedikahDay)

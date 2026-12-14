@@ -85,23 +85,8 @@ enum class MikvahNightAfterRestDay {
  * is fixed in [TimelineCalculator] with its page; only what it leaves to a community or a rav is here.
  */
 data class SeparationRules(
-    /**
-     * Bedikos a day during the seven days, for reminders only: they never change a calculation. At most two, morning
-     * and before sunset (Shulchan Aruch, Yoreh De'ah 196:4; Code of Jewish Family Purity, p. 31); fewer only when a
-     * rav allows it.
-     */
-    val bedikosPerDay: Int = 2,
     val mikvahNightAfterRestDay: MikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
-) {
-    init {
-        require(bedikosPerDay in BEDIKOS_PER_DAY) { "Bedikos a day must be 0 to 2" }
-    }
-
-    /** The allowed values, checked here and offered by the settings cards. */
-    companion object {
-        val BEDIKOS_PER_DAY = 0..2
-    }
-}
+)
 
 /** Whether a veses kavua is set by itself or only when the user accepts it. */
 enum class KavuaActivation {

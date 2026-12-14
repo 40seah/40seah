@@ -128,7 +128,7 @@ data class NotificationPrefs(
     val off: Set<ReminderKind> = emptySet(),
     /** How long before, for each kind that has a lead time. */
     val leads: Map<ReminderKind, Duration> = DEFAULT_LEADS,
-    /** The clock time of the day's first bedikah. With two a day the second ([sunsetSlot]) goes before sunset. */
+    /** The clock time of the day's first bedikah. The second ([SUNSET_SLOT]) goes before sunset. */
     val bedikahTime: LocalTime = LocalTime(9, 0),
     /** Neutral wording on the unlocked phone too, with the user's own text. */
     val discreet: Boolean = false,
@@ -149,17 +149,16 @@ data class NotificationPrefs(
     ): NotificationPrefs = copy(leads = leads + (kind to lead))
 
     /**
-     * When bedikah [number] (from 1) of [perDay] on [date] is due: the second of two before that day's [sunset] by
-     * the bedikah lead, the first at [bedikahTime].
+     * When bedikah [number] (from 1) on [date] is due: the second before that day's [sunset] by the bedikah lead,
+     * the first at [bedikahTime].
      */
     fun bedikahAt(
         date: LocalDate,
         number: Int,
-        perDay: Int,
         sunset: Instant,
         tz: TimeZone,
     ): Instant =
-        if (number == sunsetSlot(perDay)) {
+        if (number == SUNSET_SLOT) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
             LocalDateTime(date, bedikahTime).toInstant(tz)
@@ -231,16 +230,15 @@ object Reminders {
         }
 
         if (prefs.on(ReminderKind.BEDIKAH)) {
-            val perDay = settings.separation.bedikosPerDay
             timeline.cycles.forEach { cycle ->
                 cycle.sevenDays.forEachIndexed { index, date ->
                     // Not once a sighting or the mikvah has ended the seven days.
                     if (sevenDaysOn(date, timeline.cycles, tz) != cycle) return@forEachIndexed
                     val sunset = clock.boundaries(date, place).sunset
-                    daySlots(perDay).forEach { slot ->
-                        val at = prefs.bedikahAt(date, slot.number, perDay, sunset, tz)
+                    DAY_SLOTS.forEach { slot ->
+                        val at = prefs.bedikahAt(date, slot.number, sunset, tz)
                         if ((date to slot) !in checkedOff) {
-                            val before = sunset.takeIf { slot.number == sunsetSlot(perDay) }
+                            val before = sunset.takeIf { slot.number == SUNSET_SLOT }
                             out += Reminder(ReminderKind.BEDIKAH, at, ReminderText.Bedikah(slot, index + 1, before))
                         }
                     }

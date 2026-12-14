@@ -201,7 +201,7 @@ fun TodayScreen(
                         }
                         if (state.ticks.isNotEmpty()) {
                             ChipsBlock(null, choices = false, centered = true) {
-                                state.ticks.forEach { BedikahChip(it, state.bedikosPerDay) { onTick(it) } }
+                                state.ticks.forEach { BedikahChip(it) { onTick(it) } }
                             }
                             // The week sheet is for the seven days' bedikos, not the one after an onah.
                             if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {

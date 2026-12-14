@@ -68,13 +68,8 @@ class HalachicClock(
     /** Uses KosherKotlin with the same [rules], cached. */
     constructor(rules: TimeRules = TimeRules()) : this(CachedZmanim(KosherZmanim(rules)), rules)
 
-    /** Whether [place] keeps one-day Yom Tov. */
-    fun inIsrael(place: Place): Boolean =
-        when (rules.yomTovDays) {
-            YomTovDays.ONE_DAY_ISRAEL -> true
-            YomTovDays.TWO_DAYS_DIASPORA -> false
-            YomTovDays.BY_PLACE -> place.tzId in Place.ISRAEL_TIME_ZONE_IDS
-        }
+    /** Whether [place] keeps one-day Yom Tov: when its time zone is Israel's. */
+    fun inIsrael(place: Place): Boolean = place.tzId in Place.ISRAEL_TIME_ZONE_IDS
 
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(

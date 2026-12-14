@@ -37,11 +37,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun BedikahChip(
     tick: BedikahTick,
-    perDay: Int,
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val name = slotName(tick.slot, perDay)
+    val name = slotName(tick.slot)
     Chip(
         text = tickValue(tick)?.let { stringResource(Res.string.saved_line, name, it) } ?: name,
         onClick = onClick,
@@ -87,7 +86,6 @@ fun tickValue(tick: BedikahTick): String? {
 @Composable
 fun BedikahWeekScreen(
     days: List<BedikahDay>,
-    perDay: Int,
     onTick: (LocalDate, BedikahTick) -> Unit,
     onAsk: (BedikahDay) -> Unit,
     onClose: () -> Unit,
@@ -105,7 +103,7 @@ fun BedikahWeekScreen(
                         stringResource(Res.string.bedikah_week_day, day.number.toString(), date),
                         choices = false,
                     ) {
-                        day.ticks.forEach { tick -> BedikahChip(tick, perDay) { onTick(day.date, tick) } }
+                        day.ticks.forEach { tick -> BedikahChip(tick) { onTick(day.date, tick) } }
                         // Not sure about one of the day's bedikos: a shailah about it.
                         ShailahPill(typeName(EntryType.SHAILAH), { onAsk(day) }, icon = LineIcon.QUESTION)
                     }

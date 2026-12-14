@@ -312,11 +312,6 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
     <string name="rule_time_candle_lighting_minutes">ליכט צינדן, מינוט פאר שקיעה</string>
-    <string name="rule_time_yom_tov_days">טעג יום טוב</string>
-    <string name="rule_separation_bedikos_per_day">בדיקות א טאג אין די זיבן טעג</string>
-    <string name="option_by_place">לויטן ארט: איין טאג אין ארץ ישראל, צוויי אין חוץ לארץ</string>
-    <string name="option_one_day_israel">איין טאג, ווי אין ארץ ישראל</string>
-    <string name="option_two_days_diaspora">צוויי טעג</string>
 
     <!-- Notifications -->
     <string name="notify_channel">דערמאנונגען</string>
@@ -507,7 +502,6 @@
     <string name="status_prepare_yomtov">טבילה נאכט איז יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
     <string name="slot_morning">פרימארגן</string>
     <string name="slot_afternoon">נאכמיטאג</string>
-    <string name="slot_number">בדיקה %1$s</string>
     <string name="slot_after_onah">נאך דער עונה</string>
     <string name="notif_bedikah_lead">נאכמיטאג בדיקה, פאר שקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>

@@ -45,9 +45,9 @@ class RuleCardsTest {
 
     @Test
     fun namedPresetAndBadValuesAreRefused() {
-        assertNull(RuleCards.change(Presets.chassidish, "separation.bedikos-per-day", "1"))
+        assertNull(RuleCards.change(Presets.chassidish, "time.candle-lighting-minutes", "20"))
         val custom = Presets.custom()
-        assertNull(RuleCards.change(custom, "separation.bedikos-per-day", "3"))
+        assertNull(RuleCards.change(custom, "time.candle-lighting-minutes", "91"))
         assertNull(RuleCards.change(custom, "time.nightfall", "minutes:abc"))
         val changed = assertNotNull(RuleCards.change(custom, "separation.mikvah-night-after-rest-day", "next-night"))
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, changed.separation.mikvahNightAfterRestDay)

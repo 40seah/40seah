@@ -219,7 +219,7 @@ internal fun DayCardContent(
                 Section(stringResource(Res.string.day_bedikos)) {
                     day.bedikos.forEach { tick ->
                         ListRow(
-                            slotName(tick.slot, day.bedikosPerDay),
+                            slotName(tick.slot),
                             value = tickValue(tick) ?: stringResource(Res.string.bedikah_not_checked),
                             // A day ahead cannot be checked off yet.
                             onClick = { onTick(tick) }.takeUnless { day.isFuture && tick.state == TickState.OPEN },

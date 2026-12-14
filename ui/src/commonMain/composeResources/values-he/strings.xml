@@ -314,11 +314,6 @@
     <!-- Rules -->
     <string name="rule_time_nightfall">צאת הכוכבים</string>
     <string name="rule_time_candle_lighting_minutes">הדלקת נרות, דקות לפני השקיעה</string>
-    <string name="rule_time_yom_tov_days">ימי יום טוב</string>
-    <string name="rule_separation_bedikos_per_day">בדיקות ביום בשבעת הימים</string>
-    <string name="option_by_place">לפי המקום: יום אחד בארץ ישראל, שניים בחו״ל</string>
-    <string name="option_one_day_israel">יום אחד, כבארץ ישראל</string>
-    <string name="option_two_days_diaspora">יומיים</string>
 
     <!-- Notifications -->
     <string name="notify_channel">תזכורות</string>
@@ -509,7 +504,6 @@
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="slot_morning">בוקר</string>
     <string name="slot_afternoon">אחר הצהריים</string>
-    <string name="slot_number">בדיקה %1$s</string>
     <string name="slot_after_onah">אחרי העונה</string>
     <string name="notif_bedikah_lead">בדיקת אחר הצהריים, לפני השקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה לפני השקיעה, %2$s · יום %1$s מתוך 7</string>
