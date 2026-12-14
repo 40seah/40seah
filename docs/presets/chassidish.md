@@ -39,6 +39,9 @@ Taharah.
 | The vest's own onah, or the night of day 30 | `separation.vest-onah-on-mikvah-night` | Mikvah night moves, with a note that a rav can be asked | BB 18:5 ("לא תלך לטבילה, ואע"פ שיתנהגו בפרישות"); Chavas Daas biurim 184:13; Sidrei Taharah 184:14; Binas Adam; Chasam Sofer YD 170, 179; Chochmas Adam 108:7 | Permitted: Knesses Yechezkel 33 |
 | The night of day 31 | `separation.day-31-on-mikvah-night` | Ask a rav; mikvah night stays | BB 18:6 | Agurah: lenient only in great need; Megged: more widely |
 
+A mikvah night moved for an onah may fall on Friday night or Yom Tov night, with no setting: she could not immerse
+earlier (BB 18:5), so the stringency for one who could have does not apply (Rema YD 197:2; ADR 0043).
+
 ## The edges of the onah
 
 | Rule | Key | Chassidish | Who holds it | Who holds otherwise |

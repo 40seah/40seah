@@ -42,6 +42,8 @@ class OnahRulesTest {
             FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
         )
 
+    private fun Timeline.onahNoteKinds() = flagKinds().filter { it in onahNotes }
+
     /** Each day of onah beinonis kept in the range, with its count. */
     private fun History.beinonis(
         from: String,
@@ -441,7 +443,7 @@ class OnahRulesTest {
         assertTrue(FlagKind.ONAH_ON_MIKVAH_NIGHT in t.flagKinds())
         assertNotNull(t.onah("night of 2027-01-31"))
         assertEquals(LocalDate(2027, 1, 31), t.mikvahNightDate())
-        assertTrue(result(OrZaruaOnMikvahNight.WAIVED).flagKinds().none { it in onahNotes })
+        assertTrue(result(OrZaruaOnMikvahNight.WAIVED).onahNoteKinds().isEmpty())
         assertTrue(
             FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH in result(OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH).flagKinds(),
         )
@@ -462,7 +464,7 @@ class OnahRulesTest {
         assertEquals(LocalDate(2027, 2, 1), moved.mikvahNightDate(), "to the night of day 31")
         assertEquals(
             listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, FlagKind.DAY_31_ON_MIKVAH_NIGHT),
-            moved.flagKinds().filter { it in onahNotes },
+            moved.onahNoteKinds(),
         )
         val waived = result(customSeparation { it.copy(day31OnMikvahNight = AskOrWaive.WAIVED) })
         assertTrue(FlagKind.DAY_31_ON_MIKVAH_NIGHT !in waived.flagKinds())
@@ -485,6 +487,21 @@ class OnahRulesTest {
             listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, FlagKind.MIKVAH_NIGHT_MOVED),
             t.flagKinds().filter { it == FlagKind.MIKVAH_NIGHT_MOVED || it in onahNotes },
         )
+    }
+
+    @Test
+    fun aMikvahNightMovedForAnOnahMayFallOnShabbosAndYomTov() {
+        // Day 30 is Friday 15 October 2027, erev Sukkos; the night it moves to is Shabbos and Yom Tov (Rema YD 197:2).
+        val h = History()
+        h.sighting("2027-09-16T10:00")
+        h.hefsek("2027-10-07T15:00")
+        val t = h.timeline("2027-10-06", "2027-10-20")
+        assertEquals(LocalDate(2027, 10, 15), t.mikvahNightDate())
+        assertEquals(
+            listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, FlagKind.DAY_31_ON_MIKVAH_NIGHT),
+            t.onahNoteKinds(),
+        )
+        assertEquals(MikvahPreparation(LocalDate(2027, 10, 15), yomTov = true), t.cycles.last().preparation)
     }
 
     @Test
