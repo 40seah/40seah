@@ -43,7 +43,7 @@ class AppModelTest {
             // Doubles every timeout, like a user who asked for more time to act.
             override fun accessibilityTimeout(millis: Long): Long = millis * 2
         }
-    private val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+    private val model = modelInBrooklyn(store, clock, platform)
 
     private fun todayTicks() = assertNotNull(model.today(now)).ticks
 
@@ -672,7 +672,7 @@ class AppModelTest {
         store.add(sampleSeparation())
         val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
         val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-12-06T16:00:00Z")
+        now = duringTheSevenDays
         model.openShailahList()
         assertTrue(model.shailahList)
         assertNull(model.answer.draft)

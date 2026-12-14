@@ -43,6 +43,7 @@ Common commands:
 ./gradlew :androidApp:installDebug      # build and install on a connected phone or emulator
 ./gradlew :desktopApp:run               # open the shared screens in a desktop window
 ./gradlew :ui:jvmTest                   # screen tests; screenshots land in ui/build/screenshots
+./gradlew :ui:recordClips               # the website's showcase clips, frame by frame, in ui/build/clips
 ./gradlew ktlintFormat                  # fix code style
 ```
 

@@ -573,9 +573,14 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
-  a language. Each test starts in English.
+  a language. Each test starts in English. `SCALE`, `PHONE_WIDTH` and `PHONE_HEIGHT` give the size drawn.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
+- `addSampleShailos`: the sample separation with two open shailos, for the shailah screens and clips.
+- `duringTheSevenDays`, `afterTheCycle`: moments of the sample history, in the seven days and permitted after it.
+- `modelInBrooklyn`: the app's model on a test clock, with the phone in Brooklyn.
+- `recordButton`: finds the round button that records an entry type, in any language.
+- `savePng`: saves a drawn image as a PNG file.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`

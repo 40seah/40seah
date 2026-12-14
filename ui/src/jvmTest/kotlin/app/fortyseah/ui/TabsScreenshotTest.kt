@@ -28,10 +28,7 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     private fun model(): AppModel {
         store.add(sampleCycle())
-        return AppModel(store, platform, clock).also {
-            it.currentPlace = brooklyn
-            it.setHomePlace(brooklyn)
-        }
+        return modelInBrooklyn(store, clock, platform).also { it.setHomePlace(brooklyn) }
     }
 
     private fun shots(

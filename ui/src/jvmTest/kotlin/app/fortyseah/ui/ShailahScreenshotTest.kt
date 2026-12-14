@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
@@ -23,26 +22,10 @@ import kotlin.time.Instant
 
 /** Drawing the shailah screens also checks every text they use exists and every layout measures. */
 class ShailahScreenshotTest : ScreenshotTests() {
-    private val now = Instant.parse("2026-12-06T16:00:00Z")
+    private val now = duringTheSevenDays
     private val clock = TestClock(now)
     private val store = freshStore(clock)
-    private val model =
-        AppModel(store, NoPlatform, clock).also {
-            it.currentPlace = brooklyn
-            store.add(sampleSeparation())
-            store.entries.add(
-                EntryType.SHAILAH,
-                Instant.parse("2026-12-05T14:05:00Z"),
-                brooklyn,
-                kind = ShailahKind.BEDIKAH,
-            )
-            store.entries.add(
-                EntryType.SHAILAH,
-                Instant.parse("2026-12-06T15:20:00Z"),
-                brooklyn,
-                kind = ShailahKind.STAIN,
-            )
-        }
+    private val model = modelInBrooklyn(store.apply { addSampleShailos() }, clock)
 
     private fun shots(
         suffix: String,

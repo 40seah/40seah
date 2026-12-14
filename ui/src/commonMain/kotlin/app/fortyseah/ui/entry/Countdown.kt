@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,7 +42,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
-import kotlin.time.TimeSource
+import kotlin.time.Duration.Companion.nanoseconds
 
 /** What a screen with an auto-save countdown does with it. */
 interface CountdownActions {
@@ -103,12 +104,13 @@ private fun CountdownTicker(
 ) {
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
-        var last = TimeSource.Monotonic.markNow()
+        // Frame time is the phone's clock on a phone, and the test clock in a test or a showcase recording.
+        var last = withFrameNanos { it }
         while (isActive) {
             delay(TICK_MS)
-            val mark = TimeSource.Monotonic.markNow()
-            onTick(mark - last)
-            last = mark
+            val frame = withFrameNanos { it }
+            onTick((frame - last).nanoseconds)
+            last = frame
         }
     }
 }
