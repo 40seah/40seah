@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Flag
 import app.fortyseah.ui.NoPlatform
 
 class MainActivity : ComponentActivity() {
@@ -24,13 +25,13 @@ class MainActivity : ComponentActivity() {
         platform = AndroidPlatform(this, { model.currentPlace }) { model.currentPlace = it }
         model.platform = platform
 
-        secure(model.appLock())
+        secure(model.flag(Flag.APP_LOCK))
 
         setContent {
             // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
             // button), a setting card, another city on the Zmanim tab, or a first-run step.
             BackHandler(model.hasOverlay, model::back)
-            val lockOn = remember(model.revision) { model.appLock() }
+            val lockOn = remember(model.revision) { model.flag(Flag.APP_LOCK) }
             LaunchedEffect(lockOn) { secure(lockOn) }
             App(model)
         }

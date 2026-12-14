@@ -453,7 +453,7 @@ class AppModelTest {
         assertEquals(count, store.entries.active().size)
 
         // Switched off, Today shows no ticks; the week stays.
-        model.setBedikahTicksShown(false)
+        model.setFlag(Flag.BEDIKAH_TICKS_HIDDEN, true)
         assertTrue(todayTicks().isEmpty())
     }
 

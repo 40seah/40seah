@@ -218,7 +218,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
-- `flag`, `setFlag`: an on/off setting kept per phone.
+- `Flag`, `flag`, `setFlag`: an on/off setting kept per phone. A new switch is one `Flag` entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
   entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
   night's).

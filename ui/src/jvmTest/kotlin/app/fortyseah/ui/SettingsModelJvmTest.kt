@@ -204,26 +204,26 @@ class SettingsModelJvmTest {
     @Test
     fun calendarIconsCycleOffOverlayMain() {
         val model = AppModel(store, platform, clock)
-        assertFalse(model.hebrewCalendar())
+        assertFalse(model.flag(Flag.HEBREW_CALENDAR))
         model.tapCalendar(hebrew = false) // the main one, with no overlay: stays alone
-        assertFalse(model.otherDates())
+        assertFalse(model.flag(Flag.OTHER_DATES))
         model.tapCalendar(hebrew = true) // off to overlay
-        assertFalse(model.hebrewCalendar())
-        assertTrue(model.otherDates())
+        assertFalse(model.flag(Flag.HEBREW_CALENDAR))
+        assertTrue(model.flag(Flag.OTHER_DATES))
         model.tapCalendar(hebrew = true) // overlay to main; Gregorian stays as the overlay
-        assertTrue(model.hebrewCalendar())
-        assertTrue(model.otherDates())
+        assertTrue(model.flag(Flag.HEBREW_CALENDAR))
+        assertTrue(model.flag(Flag.OTHER_DATES))
         model.tapCalendar(hebrew = true) // the main one again: the overlay goes off
-        assertTrue(model.hebrewCalendar())
-        assertFalse(model.otherDates())
+        assertTrue(model.flag(Flag.HEBREW_CALENDAR))
+        assertFalse(model.flag(Flag.OTHER_DATES))
     }
 
     @Test
     fun theCalendarStripIsHintedOnce() {
         val model = AppModel(store, platform, clock)
-        assertFalse(model.calendarStripHinted())
-        model.setCalendarStripHinted()
-        assertTrue(AppModel(store, platform, clock).calendarStripHinted())
+        assertFalse(model.flag(Flag.CALENDAR_STRIP_HINTED))
+        model.setFlag(Flag.CALENDAR_STRIP_HINTED, true)
+        assertTrue(AppModel(store, platform, clock).flag(Flag.CALENDAR_STRIP_HINTED))
     }
 
     @Test

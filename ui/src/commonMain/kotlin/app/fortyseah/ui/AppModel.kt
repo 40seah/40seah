@@ -118,6 +118,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.yearMonth
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -221,6 +222,17 @@ interface Platform {
 
 /** Stands in where the phone supplies nothing: every member keeps its default. */
 object NoPlatform : Platform
+
+/** An on/off setting kept on this phone, off until it is turned on. */
+enum class Flag(
+    val key: String,
+) {
+    APP_LOCK("app-lock"),
+    HEBREW_CALENDAR("calendar-hebrew"),
+    OTHER_DATES("calendar-other-dates"),
+    CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
+    BEDIKAH_TICKS_HIDDEN("bedikah-ticks-hidden"),
+}
 
 /** How restoring an export file ended. */
 enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
@@ -556,7 +568,7 @@ class AppModel(
 
     init {
         current = store.settings.place(LAST_PLACE_KEY)
-        locked = appLock()
+        locked = flag(Flag.APP_LOCK)
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
                 setup = firstStep()
@@ -621,8 +633,7 @@ class AppModel(
         val step = setup ?: return
         val next = steps().getOrNull(steps().indexOf(step) + 1)
         if (next == null) {
-            store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
-            revision++
+            put(SETUP_DONE_KEY, JsonPrimitive(true))
             // Reminders are on by default; Start is when the phone asks to allow them.
             platform.requestNotifications()
         }
@@ -698,14 +709,19 @@ class AppModel(
         return true
     }
 
-    /** A per-phone switch, off until it is turned on. */
-    private fun flag(key: String): Boolean = store.settings[key]?.jsonPrimitive?.booleanOrNull ?: false
+    fun flag(flag: Flag): Boolean = store.settings[flag.key]?.jsonPrimitive?.booleanOrNull ?: false
 
-    private fun setFlag(
-        key: String,
+    fun setFlag(
+        flag: Flag,
         on: Boolean,
+    ) = put(flag.key, JsonPrimitive(on))
+
+    /** Keeps a setting on this phone; screens that read it recompose. */
+    private fun put(
+        key: String,
+        value: JsonElement,
     ) {
-        store.settings.put(key, JsonPrimitive(on))
+        store.settings.put(key, value)
         revision++
     }
 
@@ -734,10 +750,7 @@ class AppModel(
     /** The auto-save countdown in whole seconds, 0 for off. */
     fun autoSaveSeconds(): Int = storedAutoSaveSeconds() ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
 
-    fun setAutoSaveSeconds(seconds: Int) {
-        store.settings.put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
-        revision++
-    }
+    fun setAutoSaveSeconds(seconds: Int) = put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
 
     /** The home location, used when the phone's location is not known. */
     fun homePlace(): Place? = store.settings.place(HOME_KEY)
@@ -750,19 +763,13 @@ class AppModel(
     fun placeLookup(): PlaceLookup =
         PlaceLookup.of(store.settings[PlaceLookup.SETTING_KEY]?.jsonPrimitive?.contentOrNull)
 
-    fun setPlaceLookup(lookup: PlaceLookup) {
-        store.settings.put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
-        revision++
-    }
+    fun setPlaceLookup(lookup: PlaceLookup) = put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
 
     /** The notification settings: per phone, never backed up. */
     fun notificationPrefs(): NotificationPrefs =
         store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
 
-    fun setNotificationPrefs(prefs: NotificationPrefs) {
-        store.settings.put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
-        revision++
-    }
+    fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
     /** The rolling reminder schedule from [now], or none with no place to work out times for. */
     fun reminders(now: Instant = clock.now()): List<Reminder> {
@@ -924,7 +931,7 @@ class AppModel(
                 .lastOrNull { it.end <= now }
                 ?.end
         val moment = clock.classify(now, place)
-        val ticks = ticksAt(status, today, place, daily = bedikahTicksShown())
+        val ticks = ticksAt(status, today, place, daily = !flag(Flag.BEDIKAH_TICKS_HIDDEN))
         val view = todayView(status, place, now, lastOnahEnd)
         return TodayState(view, today.dayOfWeek, moment.hebrewDate, place, ticks)
     }
@@ -956,11 +963,6 @@ class AppModel(
         date: LocalDate,
         stored: List<StoredEntry>,
     ): List<BedikahTick> = bedikahTicks(DAY_SLOTS, stored.on(date)) { sunset(it.date, it.place) }
-
-    /** Whether the day's bedikah ticks show on Today during the seven days (the Bedikos card's switch). */
-    fun bedikahTicksShown(): Boolean = !flag(BEDIKAH_TICKS_HIDDEN_KEY)
-
-    fun setBedikahTicksShown(on: Boolean) = setFlag(BEDIKAH_TICKS_HIDDEN_KEY, !on)
 
     /** The seven days so far, each with its bedikos, for the week sheet; empty outside the seven days. */
     fun bedikahDays(now: Instant = clock.now()): List<BedikahDay> {
@@ -1180,11 +1182,6 @@ class AppModel(
         }
     }
 
-    /** Whether the calendar shows Hebrew months instead of civil ones. */
-    fun hebrewCalendar(): Boolean = flag(HEBREW_CALENDAR_KEY)
-
-    fun setHebrewCalendar(on: Boolean) = setFlag(HEBREW_CALENDAR_KEY, on)
-
     /**
      * A tap on a calendar's icon in the calendar header ([hebrew] for the Hebrew one). The other calendar's icon
      * goes off, then overlay, then main, and the old main stays on as the overlay; the main one's icon turns the
@@ -1192,21 +1189,11 @@ class AppModel(
      */
     fun tapCalendar(hebrew: Boolean) {
         when {
-            hebrew == hebrewCalendar() -> setOtherDates(false)
-            otherDates() -> setHebrewCalendar(hebrew)
-            else -> setOtherDates(true)
+            hebrew == flag(Flag.HEBREW_CALENDAR) -> setFlag(Flag.OTHER_DATES, false)
+            flag(Flag.OTHER_DATES) -> setFlag(Flag.HEBREW_CALENDAR, hebrew)
+            else -> setFlag(Flag.OTHER_DATES, true)
         }
     }
-
-    /** Whether the calendar's sheet has dipped once to show the quick settings strip behind it. */
-    fun calendarStripHinted(): Boolean = flag(CALENDAR_STRIP_HINTED_KEY)
-
-    fun setCalendarStripHinted() = setFlag(CALENDAR_STRIP_HINTED_KEY, true)
-
-    /** Whether each calendar square also shows its date in the other calendar, small. */
-    fun otherDates(): Boolean = flag(OTHER_DATES_KEY)
-
-    fun setOtherDates(on: Boolean) = setFlag(OTHER_DATES_KEY, on)
 
     /**
      * The entries as if the next step happens on time, for drawing the days ahead: while a hefsek is due, one is
@@ -1559,17 +1546,12 @@ class AppModel(
         return ImportResult.DONE
     }
 
-    /** Whether the app asks for the fingerprint, face or screen lock when it opens. Per phone. */
-    fun appLock(): Boolean = flag(APP_LOCK_KEY)
-
-    fun setAppLock(on: Boolean) = setFlag(APP_LOCK_KEY, on)
-
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
         inFront = true
         expireUndo()
         val left = leftAt
-        if (appLock() && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
+        if (flag(Flag.APP_LOCK) && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
     }
 
     fun unlock() {
@@ -1834,11 +1816,6 @@ class AppModel(
         const val HOME_KEY = "home-place"
         const val LAST_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
-        const val APP_LOCK_KEY = "app-lock"
-        const val HEBREW_CALENDAR_KEY = "calendar-hebrew"
-        const val OTHER_DATES_KEY = "calendar-other-dates"
-        const val CALENDAR_STRIP_HINTED_KEY = "calendar-strip-hinted"
-        const val BEDIKAH_TICKS_HIDDEN_KEY = "bedikah-ticks-hidden"
 
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"

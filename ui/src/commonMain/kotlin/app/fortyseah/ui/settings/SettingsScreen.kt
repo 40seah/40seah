@@ -25,6 +25,7 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
+import app.fortyseah.ui.Flag
 import app.fortyseah.ui.PlaceListResult
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.extras.AboutChoices
@@ -129,10 +130,10 @@ fun SettingsScreen(
 
         Section(stringResource(Res.string.section_general)) {
             LanguageRow(platform, open(CardKind.LANGUAGE))
-            val hebrew = remember(revision) { model.hebrewCalendar() }
+            val hebrew = remember(revision) { model.flag(Flag.HEBREW_CALENDAR) }
             Opens(CardKind.CALENDAR, calendarName(hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
-            Opens(CardKind.BEDIKOS, onOff(remember(revision) { model.bedikahTicksShown() }))
+            Opens(CardKind.BEDIKOS, onOff(remember(revision) { !model.flag(Flag.BEDIKAH_TICKS_HIDDEN) }))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
@@ -154,7 +155,7 @@ fun SettingsScreen(
             Opens(CardKind.DISCREET, onOff(prefs.discreet))
         }
         Section(stringResource(Res.string.section_privacy)) {
-            Opens(CardKind.APP_LOCK, onOff(remember(revision) { model.appLock() }))
+            Opens(CardKind.APP_LOCK, onOff(remember(revision) { model.flag(Flag.APP_LOCK) }))
             if (platform.backupName != null) {
                 // While backup is on, the row says when it last ran; otherwise On or Off.
                 val record = remember(revision) { platform.backupRecord() }
@@ -683,16 +684,16 @@ private fun BedikosChoices(model: AppModel) {
     Note(stringResource(Res.string.bedikos_explain))
     SwitchCard(
         stringResource(Res.string.bedikos_on_today),
-        remember(model.revision) { model.bedikahTicksShown() },
-        model::setBedikahTicksShown,
+        remember(model.revision) { !model.flag(Flag.BEDIKAH_TICKS_HIDDEN) },
+        { model.setFlag(Flag.BEDIKAH_TICKS_HIDDEN, !it) },
     )
 }
 
 /** The Calendar card: civil or Hebrew months, and whether each square also shows the other calendar's date. */
 @Composable
 private fun CalendarChoices(model: AppModel) {
-    val hebrew = remember(model.revision) { model.hebrewCalendar() }
-    val other = remember(model.revision) { model.otherDates() }
-    Choices(listOf(false, true), hebrew, { calendarName(it) }, onPick = model::setHebrewCalendar)
-    SwitchCard(stringResource(Res.string.calendar_other_dates), other, model::setOtherDates)
+    val hebrew = remember(model.revision) { model.flag(Flag.HEBREW_CALENDAR) }
+    val other = remember(model.revision) { model.flag(Flag.OTHER_DATES) }
+    Choices(listOf(false, true), hebrew, { calendarName(it) }, onPick = { model.setFlag(Flag.HEBREW_CALENDAR, it) })
+    SwitchCard(stringResource(Res.string.calendar_other_dates), other, { model.setFlag(Flag.OTHER_DATES, it) })
 }
