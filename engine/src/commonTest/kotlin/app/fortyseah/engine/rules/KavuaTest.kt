@@ -4,6 +4,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.onah
@@ -113,7 +114,7 @@ class KavuaTest {
         val t = h.timeline("2027-04-20", "2027-04-30")
         assertEquals(
             listOf(FlagKind.KAVUA_OFF_PATTERN),
-            t.flags.map { it.kind }.filter {
+            t.flagKinds().filter {
                 it ==
                     FlagKind.KAVUA_OFF_PATTERN
             },

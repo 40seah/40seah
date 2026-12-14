@@ -21,7 +21,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   ],
   "expect": {
     "cycles": [{ "earliestHefsek": "2027-01-07", "day1": "2027-01-08", "day7": "2027-01-14", "restart": false }],
-    "onahs": { "night of 2027-01-31": ["or-zarua", "or-zarua"], "day of 2027-02-01": ["beinonis30", "hachodesh"] },
+    "onahs": { "night of 2027-01-31": ["beinonis30", "or-zarua"], "day of 2027-02-01": ["beinonis30", "hachodesh"] },
     "onahsComplete": true,
     "flags": ["bein-hashmashos-sighting"],
     "pendingShailahs": ["5"]
@@ -41,7 +41,8 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 - `range` is the civil dates (inclusive) whose results are checked.
 - Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields
   given checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
-  `beinonis30`, `beinonis31`, `haflagah<days>`, `hachodesh`, `hachodesh-moved`, `kavua-haflagah<days>`,
+  `beinonis30`, `beinonis31`, `haflagah<days>` (`haflagah<onahs>-onahs` when counted in onahs), `hachodesh`,
+  `hachodesh-moved`, `kavua-haflagah<days>`,
   `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds (`weekday`, `sirug`, `dilug-haflagah`,
   `dilug-hachodesh`), `hachodesh-carried` and `or-zarua` (one per vest it precedes). With `onahsComplete`, no other onah
   may appear in the range. `flags` lists every flag in the range, in time order.

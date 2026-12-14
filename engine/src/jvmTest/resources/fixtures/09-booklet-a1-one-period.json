@@ -1,6 +1,6 @@
 {
   "name": "Booklet A1: one period gives day 30, and the monthly date that is also day 31",
-  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix A, pp. 70 to 72 and 88 to 89. A period on 1 Nissan: 30 Nissan (day 30) and 1 Iyar (monthly, also day 31), then nothing. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix A, pp. 70 to 72 and 88 to 89. A period on 1 Nissan: 30 Nissan (day 30) and 1 Iyar (monthly, also day 31), then nothing. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. Where Bneh Beisecha differs from the booklet, this follows Bneh Beisecha (docs/presets/chassidish.md): the onah beinonis is the night and the day of days 30 and 31 (9:7).",
   "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
   "range": ["2027-04-09", "2027-07-04"],
   "entries": [
@@ -10,9 +10,9 @@
   ],
   "expect": {
     "onahs": {
-      "night of 2027-05-06": ["or-zarua"],
+      "night of 2027-05-06": ["beinonis30"],
       "day of 2027-05-07": ["beinonis30"],
-      "night of 2027-05-07": ["or-zarua", "or-zarua"],
+      "night of 2027-05-07": ["beinonis31", "or-zarua"],
       "day of 2027-05-08": ["beinonis31", "hachodesh"]
     },
     "onahsComplete": true

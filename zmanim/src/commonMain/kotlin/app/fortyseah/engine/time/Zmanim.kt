@@ -27,6 +27,8 @@ interface Zmanim {
 /** The times the calendar counts by, on one civil day at one place; the others are [LuachZman]s. */
 data class DayZmanim(
     val date: LocalDate,
+    /** Dawn, as the luach first gives it ([LuachZman.DAWN]), for those who keep the day onah from dawn. */
+    val dawn: Instant?,
     val sunrise: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */

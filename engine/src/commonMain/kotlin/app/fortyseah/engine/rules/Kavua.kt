@@ -49,6 +49,8 @@ data class KavuaPattern(
     val step: Int,
     /** The sightings that set it, oldest first. The first one never changes, so [key] stays the same. */
     val sightingIds: List<String>,
+    /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
+    val inOnahs: Boolean,
 ) {
     /** Names this pattern in a stored [KavuaDecision]. Never changes meaning once released. */
     val key: String
@@ -59,7 +61,7 @@ data class KavuaPattern(
                 "$step",
                 onah.name.lowercase(),
                 sightingIds.first(),
-            ).joinToString(":")
+            ).joinToString(":") + if (inOnahs) ":onahs" else ""
 }
 
 /** The user's answer to a suggested pattern. */

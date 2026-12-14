@@ -126,6 +126,10 @@ class TodayViewTest {
         val flags = listOf(Flag(FlagKind.MIKVAH_EARLY, at), Flag(FlagKind.ONAH_ON_MIKVAH_NIGHT, at + 5.days))
         assertEquals(Caution.MIKVAH_EARLY, Caution.of(flags))
         assertNull(Caution.of(listOf(Flag(FlagKind.MIKVAH_NIGHT_MOVED, at))))
+        // Moved for an onah onto the night of day 31: one line says both.
+        val moved = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, at)
+        assertEquals(Caution.MOVED_FOR_ONAH, Caution.of(listOf(moved)))
+        assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at))))
     }
 
     @Test

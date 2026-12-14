@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.TimeRules
@@ -339,7 +340,7 @@ fun SettingCard(
             }
 
             CardKind.SOURCE -> {
-                card.source?.let { SourceCard(it) }
+                card.source?.let { SourceCard(model, it) }
             }
 
             CardKind.EXPORT -> {
@@ -405,7 +406,7 @@ fun LanguageChoices(platform: Platform) {
 
 /**
  * The Minhag card: every preset, then the values of the one in use, read-only for a named preset. Picking Custom
- * opens its page; a named preset with other times first lists the times it replaces and asks (ADR 0040).
+ * opens its page; a named preset with other times first lists the times it replaces and asks (ADR 0042).
  */
 @Composable
 private fun MinhagCard(model: AppModel) {
@@ -489,17 +490,21 @@ private fun RuleSections(
         CalendarTimeRows(settings.time, if (settings.isEditable) ({ model.open(Card(CardKind.ZMAN, it)) }) else null)
     }
     SettingsCodec.rules.groupBy { it.group }.forEach { (group, rules) ->
-        Section(stringResource(groupTitle(group))) {
-            rules.forEach { rule ->
-                ListRow(
-                    stringResource(ruleTitle(rule.key)),
-                    value = stringResource(optionLabel(rule.value(settings))),
-                    onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
-                )
-            }
-        }
+        Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it) } }
     }
 }
+
+/** A rule with its value in [settings]; under Custom it opens the rule's card. */
+@Composable
+internal fun RuleRow(
+    model: AppModel,
+    settings: HalachicSettings,
+    rule: Rule,
+) = ListRow(
+    stringResource(ruleTitle(rule.key)),
+    value = stringResource(optionLabel(rule.value(settings))),
+    onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
+)
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
 @Composable

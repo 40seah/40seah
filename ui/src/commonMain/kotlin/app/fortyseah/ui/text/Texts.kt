@@ -17,8 +17,10 @@ import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
+import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
+import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
@@ -259,7 +261,10 @@ fun kavuaText(pattern: KavuaPattern): String {
     val what =
         when (pattern.kind) {
             KavuaKind.HAFLAGAH -> {
-                stringResource(Res.string.kavua_haflagah, pattern.value.toString())
+                stringResource(
+                    if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
+                    pattern.value.toString(),
+                )
             }
 
             KavuaKind.YOM_HACHODESH -> {
@@ -275,7 +280,11 @@ fun kavuaText(pattern: KavuaPattern): String {
             }
 
             KavuaKind.DILUG_HAFLAGAH -> {
-                stringResource(Res.string.kavua_dilug_haflagah, pattern.value.toString(), step)
+                stringResource(
+                    if (pattern.inOnahs) Res.string.kavua_dilug_haflagah_onahs else Res.string.kavua_dilug_haflagah,
+                    pattern.value.toString(),
+                    step,
+                )
             }
 
             KavuaKind.DILUG_YOM_HACHODESH -> {

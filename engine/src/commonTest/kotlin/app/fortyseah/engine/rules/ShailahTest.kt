@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
+import app.fortyseah.testing.flagKinds
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,7 +82,7 @@ class ShailahTest {
     fun aMikvahWhileAShailahIsPendingIsFlagged() {
         val h = sevenDaysWithShailah()
         h.mikvah("2027-01-14T20:00")
-        assertTrue(FlagKind.MIKVAH_WITH_SHAILAH_PENDING in h.timeline("2027-01-01", "2027-01-31").flags.map { it.kind })
+        assertTrue(FlagKind.MIKVAH_WITH_SHAILAH_PENDING in h.timeline("2027-01-01", "2027-01-31").flagKinds())
     }
 
     @Test

@@ -1,7 +1,7 @@
 package app.fortyseah.engine.time
 
 /**
- * A time the calendar counts by: one row of the zmanim table (ADR 0040), shared so it backs up and, later, reaches
+ * A time the calendar counts by: one row of the zmanim table (ADR 0042), shared so it backs up and, later, reaches
  * the other phone. The only list: the table, the settings page and the minhag's pop-ups all come from it.
  */
 enum class CalendarTime(
@@ -33,7 +33,7 @@ enum class CalendarTime(
 }
 
 /**
- * The zmanim table (ADR 0040): every time's choice as stored rows, by key. Only what was set is stored; a missing
+ * The zmanim table (ADR 0042): every time's choice as stored rows, by key. Only what was set is stored; a missing
  * row, or one this version cannot read, is the starting value, so a correction to it reaches everyone who keeps it.
  */
 object ZmanimTable {

@@ -19,6 +19,7 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
+import app.fortyseah.ui.settings.Source
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -98,6 +99,12 @@ class SettingsModelJvmTest {
         model.back()
         model.back()
         assertFalse(model.hasOverlay)
+        // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
+        val rule = Card(CardKind.RULE, "vestos.during-the-onah")
+        model.open(rule)
+        model.open(Card(CardKind.SOURCE, source = Source.DURING_THE_ONAH))
+        model.open(rule)
+        assertEquals(listOf(rule), model.cards)
     }
 
     @Test

@@ -1,6 +1,7 @@
 # 0031. Rules the booklet settles are fixed in code
 
-- Status: Accepted
+- Status: Accepted; amended by [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
+  [docs/presets/chassidish.md](../presets/chassidish.md)
 - Date: 2026-12-14
 
 ## Context
@@ -26,14 +27,15 @@ setting back with it.
   Havdalah on the day a Shabbos or Yom Tov ends.
 - **Patterns are always suggested.** The switch to stop suggesting vest kavua patterns is gone: turning it off could
   hide a kavua she must keep, and ignoring a pattern already silences it for good.
-- **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`):
+- **Fixed in code, with the page beside each constant** (`TimelineCalculator`'s companion, `HalachicClock`).
+  [0041](0041-presets-as-layers-bneh-beisecha.md) makes each onah and vestos rule below a setting again:
   - Onahs run sunrise to sunset and sunset to sunrise, at sea level (pp. 25 and 63). The night begins at sunset.
   - Five days before the hefsek (p. 25), and after a niddah answer to a shailah; the hefsek the same day after a restart
     in the seven days (pp. 33 to 34). The hefsek is due by sunset, or candle lighting before Shabbos or Yom Tov (pp. 26
     to 27).
   - A mikvah night on Yom Kippur or Tisha B'Av moves to the next night (p. 49).
   - A pending shailah keeps her separated until it is answered (p. 24). A shailah answered niddah sets no vestos: a
-    shailah is a stain, not the start of a flow (Bnei Beisecha, p. 91, par. 7; the owner's ruling of 14 December); a
+    shailah is a stain, not the start of a flow (Bneh Beisecha, p. 91, par. 7; the owner's ruling of 14 December); a
     missing bedikah on day 1 or 7 is always warned of; the missing-entries reminder comes after 14 days.
   - Onah beinonis on days 30 and 31, each in the sighting's onah, however long the cycles (pp. 65, 66 and 79). Haflagah
     in days, onset to onset (p. 66), kept until a longer interval passes (pp. 71 and 82). Yom hachodesh in the onah,
@@ -54,7 +56,7 @@ setting back with it.
   that follow (p. 80), which was off; and after a sighting on the 30th before a 29-day month, yom hachodesh keeps
   that month's 29th, the 1st after it and the 30th of the next month that has one, even after another period in
   between (`MissingMonthDay.BOTH_AND_NEXT_30TH`), which kept the 1st only. The booklet is silent on the 30th; this
-  follows Bnei Beisecha (p. 91 and note 3) as the cautious reading, and stays a setting because the poskim differ
+  follows Bneh Beisecha (p. 91 and note 3) as the cautious reading, and stays a setting because the poskim differ
   (Maharai Steif does not require the later 30th).
 - **Help, Sources.** Settings gains a Help section whose Sources card lists rulings where the poskim differ, each
   opening a card with the ruling and its source (`Source` in `ui/settings/Sources.kt`). A rule with a source links

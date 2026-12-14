@@ -9,8 +9,8 @@ import app.fortyseah.ui.text.named
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** `rule_<key>`, `option_<value>` and `preset_<key>`: a new rule needs only its strings. */
-private fun textNamed(name: String): StringResource = Res.allStringResources.named(name)
+/** `rule_<key>`, `option_<value>`, `preset_<key>` and `source_<name>`: a new rule needs only its strings. */
+internal fun textNamed(name: String): StringResource = Res.allStringResources.named(name)
 
 fun ruleTitle(key: String): StringResource = textNamed("rule_$key")
 

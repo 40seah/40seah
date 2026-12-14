@@ -50,6 +50,7 @@ import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
+import app.fortyseah.ui.res.onah_help
 import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.times_approximate
@@ -57,9 +58,11 @@ import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
+import app.fortyseah.ui.res.why_haflagah_onahs
 import app.fortyseah.ui.res.why_kavua
 import app.fortyseah.ui.res.why_kavua_date
 import app.fortyseah.ui.res.why_kavua_interval
+import app.fortyseah.ui.res.why_kavua_interval_onahs
 import app.fortyseah.ui.res.why_onah_beinonis
 import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
@@ -102,8 +105,9 @@ fun DayCard(
     onOpenEntry: (String) -> Unit = {},
     onOpenShailah: (String) -> Unit = {},
     onTick: (BedikahTick) -> Unit = {},
+    onOnahHelp: () -> Unit = {},
 ) {
-    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick) }
+    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick, onOnahHelp) }
 }
 
 /** What the day card shows, apart from the sheet it opens in. */
@@ -115,6 +119,7 @@ internal fun DayCardContent(
     onOpenEntry: (String) -> Unit,
     onOpenShailah: (String) -> Unit,
     onTick: (BedikahTick) -> Unit = {},
+    onOnahHelp: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     val rtl = layoutIsRtl()
@@ -182,7 +187,12 @@ internal fun DayCardContent(
                 )
             }
         }
-        if (day.onahs.isNotEmpty()) RowsCard { day.onahs.forEach { OnahRow(it, tz) } }
+        if (day.onahs.isNotEmpty()) {
+            RowsCard {
+                day.onahs.forEach { OnahRow(it, tz) }
+                ListRow(stringResource(Res.string.onah_help), onClick = onOnahHelp)
+            }
+        }
         day.preparation?.let { Note(statusText(it, tz)) }
         if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
 
@@ -307,7 +317,11 @@ private fun whyText(line: WhyLine): String =
         }
 
         is WhyLine.Haflagah -> {
-            stringResource(Res.string.why_haflagah, line.days.toString(), date(line.from))
+            stringResource(
+                if (line.inOnahs) Res.string.why_haflagah_onahs else Res.string.why_haflagah,
+                line.interval.toString(),
+                date(line.from),
+            )
         }
 
         is WhyLine.YomHachodesh -> {
@@ -326,7 +340,11 @@ private fun whyText(line: WhyLine): String =
         }
 
         is WhyLine.KavuaInterval -> {
-            stringResource(Res.string.why_kavua_interval, line.days.toString(), line.times.toString())
+            stringResource(
+                if (line.inOnahs) Res.string.why_kavua_interval_onahs else Res.string.why_kavua_interval,
+                line.interval.toString(),
+                line.times.toString(),
+            )
         }
 
         is WhyLine.KavuaDate -> {

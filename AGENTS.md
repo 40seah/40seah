@@ -48,9 +48,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 ## Halachic rules
 
-- A rule where the poskim or communities differ is a setting with a default; a rule the Code of Jewish Family Purity
-  settles is fixed in code, with its page beside it (ADR 0031). Do not change a Chassidish default without saying so
-  in the pull request, with its source; `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` fails if you do.
+- A rule where anyone holds otherwise is a setting, valued in every preset, with its row of sources in
+  `docs/presets/chassidish.md`; only what nobody disputes is fixed in code (ADR 0041). Do not change a Chassidish
+  value without saying so in the pull request, with its source;
+  `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` fails if you do.
 - A rule change needs a source and test cases. Fixtures are synthetic and say so; never commit a real history.
 - Other apps (for example Luach) may be read for behaviour, but their code is never copied: every contribution must
   be ours to license under the contributor agreement.

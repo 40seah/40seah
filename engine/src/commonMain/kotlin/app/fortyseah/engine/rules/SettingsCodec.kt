@@ -4,12 +4,17 @@ import app.fortyseah.engine.time.validOrNull
 
 /**
  * The topics of the Custom page, each a heading over its rules, in the order the page lists them. Its times are in
- * the zmanim table (ADR 0040).
+ * the zmanim table (ADR 0042).
  */
 enum class RuleGroup {
-    SEPARATION,
+    MIKVAH_NIGHT,
+    ONAH,
+    ONAH_BEINONIS,
+    OR_ZARUA,
+    HAFLAGAH,
     YOM_HACHODESH,
     KAVUA,
+    PREGNANCY_AND_BIRTH,
 }
 
 /**
@@ -69,25 +74,82 @@ object SettingsCodec {
     fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
 
     private val sep =
-        Section("separation", RuleGroup.SEPARATION, { it.separation }, { s, v: SeparationRules ->
+        Section("separation", RuleGroup.MIKVAH_NIGHT, { it.separation }, { s, v: SeparationRules ->
             s.copy(separation = v)
         })
     private val ves =
         Section("vestos", RuleGroup.KAVUA, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
+    private val onah = ves.under(RuleGroup.ONAH)
+    private val beinonis = ves.under(RuleGroup.ONAH_BEINONIS)
+    private val orZarua = ves.under(RuleGroup.OR_ZARUA)
+    private val haflagah = ves.under(RuleGroup.HAFLAGAH)
     private val hachodesh = ves.under(RuleGroup.YOM_HACHODESH)
+    private val life = ves.under(RuleGroup.PREGNANCY_AND_BIRTH)
+    private val onahTimes =
+        Section("time", RuleGroup.ONAH, { it.onahTimes }, { s, v: OnahTimes -> s.copy(onahTimes = v) })
 
-    /** Every rule, in the order the Custom page lists them. */
+    /** Every rule, in the order the Custom page lists them within its topics. */
     val rules: List<Rule> =
         listOf(
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
+            sep.choice<VestOnahOnMikvahNight>("vest-onah-on-mikvah-night", {
+                it.vestOnahOnMikvahNight
+            }, { r, v -> r.copy(vestOnahOnMikvahNight = v) }),
+            sep.choice<AskOrWaive>("day-31-on-mikvah-night", {
+                it.day31OnMikvahNight
+            }, { r, v -> r.copy(day31OnMikvahNight = v) }),
+            onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
+            onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
+            onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
+                it.beinHashmashosSighting
+            }, { r, v -> r.copy(beinHashmashosSighting = v) }),
+            onah.choice<OnahRestriction>("during-the-onah", {
+                it.onahRestriction
+            }, { r, v -> r.copy(onahRestriction = v) }),
+            beinonis.choice<BeinonisDays>("onah-beinonis-days", {
+                it.onahBeinonisDays
+            }, { r, v -> r.copy(onahBeinonisDays = v) }),
+            beinonis.choice<VestSpan>("onah-beinonis-length", {
+                it.onahBeinonisSpan
+            }, { r, v -> r.copy(onahBeinonisSpan = v) }),
+            beinonis.choice<LongCycles>("long-cycles", {
+                it.onahBeinonisLongCycles
+            }, { r, v -> r.copy(onahBeinonisLongCycles = v) }),
+            beinonis.choice<BeinonisBedikahDays>("beinonis-bedikah-days", {
+                it.beinonisBedikahDays
+            }, { r, v -> r.copy(beinonisBedikahDays = v) }),
+            beinonis.choice<BeinonisBedikah>("beinonis-bedikah", {
+                it.beinonisBedikah
+            }, { r, v -> r.copy(beinonisBedikah = v) }),
+            orZarua.choice<OrZaruaFor>("or-zarua-vestos", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
+            orZarua.choice<OrZaruaBeforeBeinonis>("or-zarua-before-beinonis", {
+                it.orZaruaBeforeBeinonis
+            }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }),
+            orZarua.choice<Kept>("or-zarua-carried-over", {
+                it.orZaruaCarriedOver
+            }, { r, v -> r.copy(orZaruaCarriedOver = v) }),
+            orZarua.choice<OrZaruaOnMikvahNight>("or-zarua-on-mikvah-night", {
+                it.orZaruaOnMikvahNight
+            }, { r, v -> r.copy(orZaruaOnMikvahNight = v) }),
+            haflagah.choice<HaflagahCount>("haflagah-counted", {
+                it.haflagahCount
+            }, { r, v -> r.copy(haflagahCount = v) }),
+            haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            hachodesh.choice<Kept>("yom-hachodesh-carried", {
+                it.yomHachodeshDuringFlow
+            }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
             hachodesh.choice<MissingMonthDay>("yom-hachodesh-missing-day", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
             ves.choice<KavuaActivation>("kavua-activation", {
                 it.kavuaActivation
             }, { r, v -> r.copy(kavuaActivation = v) }),
+            life.choice<PregnancyStops>("pregnancy-stops", {
+                it.pregnancyStops
+            }, { r, v -> r.copy(pregnancyStops = v) }),
+            life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
         )
 
     fun rule(key: String): Rule = rules.first { it.key == key }
