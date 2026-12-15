@@ -36,10 +36,12 @@ enum class Source(
     private val key get() = "source_${name.lowercase()}"
     val title: StringResource get() = textNamed(key)
 
-    /** The ruling as [settings] have it; none under another preset's base, until its rulings are written. */
-    fun ruling(settings: HalachicSettings): StringResource? = textKey(settings)?.let { textNamed("${it}_ruling") }
+    /** Whether [settings] have a ruling here: none under another preset's base, until its rulings are written. */
+    fun shown(settings: HalachicSettings): Boolean = textKey(settings) != null
 
-    fun citation(settings: HalachicSettings): StringResource? = textKey(settings)?.let { textNamed("${it}_citation") }
+    /** The ruling as [settings] have it, then its citation. */
+    fun notes(settings: HalachicSettings): List<StringResource> =
+        textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }.orEmpty()
 
     private fun textKey(settings: HalachicSettings): String? {
         val value = SettingsCodec.rule(rule).value(settings)
@@ -60,7 +62,7 @@ enum class Source(
 @Composable
 fun SourcesList(model: AppModel) {
     val settings = model.rememberHalachic()
-    val shown = Source.entries.filter { it.ruling(settings) != null }
+    val shown = Source.entries.filter { it.shown(settings) }
     if (shown.isNotEmpty()) Section(null) { shown.forEach { SourceRow(model, it, stringResource(it.title)) } }
 }
 
@@ -71,7 +73,7 @@ fun SourceCard(
     source: Source,
 ) {
     val settings = model.rememberHalachic()
-    listOfNotNull(source.ruling(settings), source.citation(settings)).forEach { Note(stringResource(it)) }
+    source.notes(settings).forEach { Note(stringResource(it)) }
     Section(null) { RuleRow(model, settings, SettingsCodec.rule(source.rule)) }
 }
 
@@ -89,6 +91,6 @@ fun RuleSourceRow(
     model: AppModel,
     key: String,
 ) {
-    val source = Source.ofRule(key)?.takeIf { it.ruling(model.rememberHalachic()) != null } ?: return
+    val source = Source.ofRule(key)?.takeIf { it.shown(model.rememberHalachic()) } ?: return
     Section(null) { SourceRow(model, source, stringResource(Res.string.source_label)) }
 }

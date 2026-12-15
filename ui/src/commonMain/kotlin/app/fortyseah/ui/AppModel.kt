@@ -21,6 +21,7 @@ import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
+import app.fortyseah.engine.rules.AfterBirth
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
@@ -1444,6 +1445,7 @@ class AppModel(
     ): EntryDraft {
         val place = place()
         val now = clock.now()
+        val status by lazy { place?.let { statusAt(now, it) } }
         val draft =
             EntryDraft(
                 type,
@@ -1451,11 +1453,11 @@ class AppModel(
                 place,
                 AutoSave(if (date == null) autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
-                hidden = hiddenTypes() + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                hidden = hiddenTypes { status } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
             )
         if (place == null || at != null) return draft
         // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
-        if (type == EntryType.MIKVAH && date == null && statusAt(now, place).kind == PeriodKind.SEVEN_DAYS) return draft
+        if (type == EntryType.MIKVAH && date == null && status?.kind == PeriodKind.SEVEN_DAYS) return draft
         return draft.movedTo(type, date ?: meantDay(type, now, place), place)
     }
 
@@ -1630,11 +1632,11 @@ class AppModel(
             )
     }
 
-    /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]). */
-    private fun hiddenTypes(): Set<EntryType> =
-        setOfNotNull(
-            EntryType.STOPPED_NURSING.takeUnless { place()?.let { statusAt(clock.now(), it).nursing } == true },
-        )
+    /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]) by the [status] now. */
+    private fun hiddenTypes(status: () -> Status? = { place()?.let { statusAt(clock.now(), it) } }): Set<EntryType> {
+        val nursing = halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && status()?.nursing == true
+        return setOfNotNull(EntryType.STOPPED_NURSING.takeUnless { nursing })
+    }
 
     /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */
     override fun deleteEditing() {

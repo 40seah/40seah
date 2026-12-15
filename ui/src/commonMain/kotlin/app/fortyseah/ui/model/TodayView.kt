@@ -143,7 +143,7 @@ val Ring.tone: Tone
             is Ring.Countdown -> Tone.PERMITTED
         }
 
-/** Which rule an onah comes from, for the short reason on Today: in order, a vest kavua first, then as a rav lists them. */
+/** The rule an onah comes from, for its short reason on Today, in order: a vest kavua, then as a rav lists them. */
 enum class OnahReason(
     val text: StringResource,
 ) {
@@ -466,19 +466,21 @@ internal fun fractionRemaining(
 internal fun mainReason(onah: VesesOnah): OnahReason? = onah.reasons.minOfOrNull { kindOf(it) }
 
 private fun kindOf(reason: Reason): OnahReason =
-    when {
-        reason.isKavua -> OnahReason.VESES_KAVUA
+    when (reason) {
+        is Reason.KavuaOnah -> OnahReason.VESES_KAVUA
 
-        reason is Reason.Haflagah -> OnahReason.HAFLAGAH
+        is Reason.OnahBeinonis -> OnahReason.ONAH_BEINONIS
 
-        reason is Reason.YomHachodesh -> OnahReason.YOM_HACHODESH
+        is Reason.Haflagah -> OnahReason.HAFLAGAH
 
-        reason is Reason.OrZarua -> OnahReason.OR_ZARUA
+        is Reason.YomHachodesh -> OnahReason.YOM_HACHODESH
 
-        reason is Reason.BedikahOnah -> OnahReason.BEDIKAH_ONAH
+        is Reason.OrZarua -> OnahReason.OR_ZARUA
 
-        // Onah beinonis; periods' reasons never name an onah.
-        else -> OnahReason.ONAH_BEINONIS
+        is Reason.BedikahOnah -> OnahReason.BEDIKAH_ONAH
+
+        // Periods' reasons never name an onah.
+        is Reason.FromEntry, is Reason.SevenDaysEnded, Reason.NoEntries -> OnahReason.ONAH_BEINONIS
     }
 
 private const val SEVEN = 7

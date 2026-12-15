@@ -565,8 +565,8 @@
     <string name="source_during_the_onah_citation">Bneh Beisecha 11:1; Shulchan Aruch Harav YD 184, s.k. 6; Shach 184:6. Hugging and kissing forbidden: Taz 184:3. Permitted: Beis Yosef.</string>
     <string name="source_during_the_onah_relations_only_ruling">During an onah only relations are forbidden. The harchakos of the niddah days are not needed.</string>
     <string name="source_during_the_onah_relations_only_citation">Shulchan Aruch YD 184:2 and Rema 184:10. Hugging and kissing forbidden: Taz 184:3.</string>
-    <string name="source_during_the_onah_affection_permitted_citation">Beis Yosef 184; Taharas Habayis 1, 2:2; Darchei Taharah 6:14; Kitzur Shulchan Aruch with Darchei Halachah 155, n. א. Forbidden: Taz 184:3.</string>
     <string name="source_during_the_onah_affection_permitted_ruling">During an onah they do not have relations and do not sleep in one bed. Hugging and kissing are permitted.</string>
+    <string name="source_during_the_onah_affection_permitted_citation">Beis Yosef 184; Taharas Habayis 1, 2:2; Darchei Taharah 6:14; Kitzur Shulchan Aruch with Darchei Halachah 155, n. א. Forbidden: Taz 184:3.</string>
 
     <!-- Zmanim and the minhag -->
     <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>

@@ -345,8 +345,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the Custom rule that
   can change it. A new source is one entry here, naming its rule, and its three `source_<name>` strings.
-- `ruling`, `citation`: a source's text as the rule's value has it; an option named in the entry has its own
-  `source_<name>_<option>_ruling` and `_citation`. The plain text is Chassidish's: other presets get none.
+- `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
+  option named in the entry has its own `source_<name>_<option>_ruling` and `_citation`. The plain text is
+  Chassidish's: other presets get none.
 - `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
@@ -537,7 +538,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins).
-- `isKavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
+- `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting before Shabbos or Yom Tov, on a `HalachicClock`.
 

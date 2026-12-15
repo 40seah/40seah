@@ -111,7 +111,10 @@ class History(
         settings: HalachicSettings = Presets.chassidish,
     ): Timeline = timeline(settings, LocalDate.parse(from), LocalDate.parse(to))
 
-    fun status(now: String): Status = Engine.status(entries, withDecisions(Presets.chassidish), place, at(now))
+    fun status(
+        now: String,
+        settings: HalachicSettings = Presets.chassidish,
+    ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(

@@ -205,12 +205,10 @@ class SephardiPresetsTest {
         hefsek(hefsekAt)
     }
 
-    /** Mikvah night on day 30 from 27 January, 25 February. */
-    private val dayThirtyOnMikvahNight get() = mikvahNightAfter("2027-02-15T10:00", "2027-02-18T16:00")
-
     @Test
     fun onDay30OrAHaflagahMikvahNightStaysForROvadiaYosef() {
-        val day30 = dayThirtyOnMikvahNight.timeline("2027-02-15", "2027-02-28", roy)
+        // Mikvah night on day 30 from 27 January, 25 February.
+        val day30 = mikvahNightAfter("2027-02-15T10:00", "2027-02-18T16:00").timeline("2027-02-15", "2027-02-28", roy)
         assertEquals(listOf("beinonis30"), day30.kinds("night of 2027-02-25"))
         assertEquals(LocalDate.parse("2027-02-25"), day30.mikvahNightDate())
         assertEquals(emptyList(), day30.flagKinds())
@@ -268,6 +266,19 @@ class SephardiPresetsTest {
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-08-18"))
         // Under the root it changes nothing: a sighting in the 24 months is an irregular period.
         assertEquals(emptyList(), h.timeline("2027-07-23", "2027-08-30", root).kavuahs)
+    }
+
+    @Test
+    fun sheCountsAsNursingFromTheBirthForTwentyFourMonthsOrUntilSheStops() {
+        val h = History().apply { add(EntryType.BIRTH, "2027-01-10T10:00") }
+        val nursing = { now: String -> h.status(now, roy).nursing }
+        assertEquals(
+            listOf(false, true, true, false),
+            listOf("2027-01-09T10:00", "2027-01-11T10:00", "2028-12-01T10:00", "2029-01-11T10:00").map(nursing),
+        )
+        assertEquals(false, h.status("2027-06-01T10:00", root).nursing, "only under WHILE_NURSING")
+        h.add(EntryType.STOPPED_NURSING, "2027-04-01T10:00")
+        assertEquals(listOf(true, false), listOf("2027-03-31T10:00", "2027-04-02T10:00").map(nursing))
     }
 
     @Test

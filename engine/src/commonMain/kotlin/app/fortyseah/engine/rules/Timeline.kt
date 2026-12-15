@@ -83,11 +83,11 @@ data class Period(
 
 /** Why a period or an onah is what it is: the "Why" on the day card. Every reason names its entries by id. */
 sealed interface Reason {
-    /** A vest kavua's own onah. */
-    val isKavua: Boolean get() = this is KavuaHaflagah || this is KavuaHachodesh || this is Kavua
-
     /** A vest kavua's own onah, or one kept before it. */
-    val ofKavua: Boolean get() = isKavua || (this is Before && of.isKavua)
+    val ofKavua: Boolean get() = this is KavuaOnah || (this is Before && of is KavuaOnah)
+
+    /** A vest kavua's own onah. */
+    sealed interface KavuaOnah : Reason
 
     /** An onah kept before the vest that [of] explains. */
     sealed interface Before : Reason {
@@ -150,18 +150,18 @@ sealed interface Reason {
         val from: OnahSlot,
         val sightingIds: List<String>,
         val inOnahs: Boolean,
-    ) : Reason
+    ) : KavuaOnah
 
     /** A fixed day of the Hebrew month, set by [sightingIds]. */
     data class KavuaHachodesh(
         val dayOfMonth: Int,
         val sightingIds: List<String>,
-    ) : Reason
+    ) : KavuaOnah
 
     /** Any other vest kavua: a day of the week, sirug, or dilug. */
     data class Kavua(
         val pattern: KavuaPattern,
-    ) : Reason
+    ) : KavuaOnah
 
     /** The onah before the vest that [of] explains. */
     data class OrZarua(
@@ -368,8 +368,8 @@ data class Timeline(
     val flags: List<Flag>,
     /** Vestos are paused from this instant (pregnancy, birth, miscarriage), or null. */
     val vestosPausedFrom: Instant?,
-    /** Under [AfterBirth.WHILE_NURSING], when the 24 months after the latest birth end, until "stopped nursing". */
-    val nursingUntil: Instant? = null,
+    /** Under [AfterBirth.WHILE_NURSING], from the latest birth until its 24 months end or "stopped nursing". */
+    val nursing: OpenEndRange<Instant>? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
     /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */

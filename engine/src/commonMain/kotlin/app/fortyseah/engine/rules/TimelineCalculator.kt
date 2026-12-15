@@ -94,8 +94,8 @@ internal class TimelineCalculator(
         val datesFrom: OnahSlot? get() = exemptUntil ?: kavuaUntil
     }
 
-    /** The end of the 24 months after the latest birth while she is still nursing ([AfterBirth.WHILE_NURSING]). */
-    private var nursingUntil: OnahSlot? = null
+    /** From the latest birth to the end of its months or "stopped nursing", by [AfterBirth.WHILE_NURSING]. */
+    private var nursing: OpenEndRange<OnahSlot>? = null
     private val periods = mutableListOf<Period>()
     private val cycles = mutableListOf<Cycle>()
     private val flags = mutableListOf<Flag>()
@@ -156,7 +156,7 @@ internal class TimelineCalculator(
             cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(i) > rangeStart },
             flags = flags.filter { it.at >= rangeStart && it.at < rangeEnd }.sortedBy { it.at },
             vestosPausedFrom = pausedFromInstant,
-            nursingUntil = nursingUntil?.window()?.start,
+            nursing = nursing?.run { start.window().start..<endExclusive.window().start },
             pendingShailahs =
                 pendingShailahs.map {
                     PendingShailah(it.id, it.at, pendingUntil(it))
@@ -192,11 +192,11 @@ internal class TimelineCalculator(
                 // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
                 if (openPause == null) pause(item, item.slot) else segment++
                 awaitingResume = true
-                // The 24 Hebrew months after a birth (SA 189:33): exempt, or a vest kavua set in them ends with them.
+                // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 if (e.type == EntryType.BIRTH) {
-                    val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(24), item.slot.onah)
+                    val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(AFTER_BIRTH_MONTHS), item.slot.onah)
                     if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
-                    nursingUntil = end.takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
+                    nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
                     if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
                 }
                 sighting(item, setsVestos = false)
@@ -263,7 +263,7 @@ internal class TimelineCalculator(
         if (ves.afterBirth != AfterBirth.WHILE_NURSING) return
         val pause = pauses.lastOrNull() ?: return
         pause.exemptUntil?.let { if (item.slot >= pause.from && item.slot < it) pause.exemptUntil = item.slot }
-        nursingUntil = null
+        nursing?.let { if (item.slot in it) nursing = it.start..<item.slot }
     }
 
     /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted from three months. */
@@ -284,14 +284,13 @@ internal class TimelineCalculator(
     private fun OnahSlot.window(): OnahWindow {
         var window = clock.onahWindow(dayDate, onah, place)
         val edges = times.edges
-        if (onah == Onah.DAY && edges.dayToNightfall) {
+        if (onah == Onah.DAY && (edges.dayFromDawn || edges.dayToNightfall)) {
             val day = clock.boundaries(dayDate, place)
-            val fromDawn = edges.dayFromDawn
             window =
                 OnahWindow(
-                    if (fromDawn) day.dawn else window.start,
-                    day.nightfall,
-                    window.isApproximate || (fromDawn && day.dawnIsApproximate),
+                    if (edges.dayFromDawn) day.dawn else window.start,
+                    if (edges.dayToNightfall) day.nightfall else window.end,
+                    window.isApproximate || (edges.dayFromDawn && day.dawnIsApproximate),
                 )
         }
         val short = TWELVE_HOURS - (window.end - window.start)
@@ -771,11 +770,10 @@ internal class TimelineCalculator(
         }
 
         // Kavuahs that repeat on the calendar: every expected date from the one that set them until uprooted.
-        val anyLead = leads.any { it > 0 }
         for (k in kavuahs.set) {
             for (slot in k.repeats) {
                 if (slot > last) break
-                val lead = if (anyLead) leads.getOrElse(sources.indexOfLast { it.slot < slot }) { 0 } else 0
+                val lead = leads.getOrElse(sources.indexOfLast { it.slot < slot }) { 0 }
                 add(slot, k.reason(0, slot), ::datesPaused, lead)
             }
         }
@@ -822,7 +820,7 @@ internal class TimelineCalculator(
         return reason is Reason.OnahBeinonis ||
             when (ves.orZaruaFor) {
                 OrZaruaFor.EVERY_VEST -> true
-                OrZaruaFor.KAVUA_ONLY -> reason.isKavua
+                OrZaruaFor.KAVUA_ONLY -> reason is Reason.KavuaOnah
                 OrZaruaFor.NONE -> false
             }
     }
@@ -1608,7 +1606,7 @@ internal class TimelineCalculator(
                 when (it) {
                     is Reason.OnahBeinonis -> BedikahOnOnah.REQUIRED.takeIf { _ -> beinonisBedikah(slot, it) }
                     is Reason.Haflagah, is Reason.YomHachodesh -> BedikahOnOnah.REMINDER_ONLY
-                    else -> BedikahOnOnah.REQUIRED.takeIf { _ -> it.isKavua }
+                    else -> BedikahOnOnah.REQUIRED.takeIf { _ -> it is Reason.KavuaOnah }
                 }
             }.maxOrNull()
 
@@ -1631,6 +1629,9 @@ internal class TimelineCalculator(
          * mikvah between, starts a new period flagged as missing entries.
          */
         const val MISSING_ENTRIES_DAYS = 14
+
+        /** The Hebrew months after a birth when vestos wait or a vest kavua set in them ends (SA 189:33). */
+        const val AFTER_BIRTH_MONTHS = 24
 
         /** A Hebrew month of 29 days. */
         const val SHORT_MONTH = 29

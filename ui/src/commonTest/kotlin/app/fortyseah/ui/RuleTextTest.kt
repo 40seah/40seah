@@ -16,6 +16,7 @@ import app.fortyseah.ui.text.named
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class RuleTextTest {
     @Test
@@ -40,10 +41,10 @@ class RuleTextTest {
             val custom = Presets.custom()
             SettingsCodec.rule(source.rule).options.forEach {
                 val settings = assertNotNull(SettingsCodec.change(custom, source.rule, it))
-                listOf(source.ruling(settings), source.citation(settings)).forEach(::assertNotNull)
+                assertEquals(2, source.notes(settings).size)
             }
         }
         // The help an onah's day card opens has its text under every preset.
-        PresetId.bases.forEach { assertNotNull(Source.DURING_THE_ONAH.ruling(Presets.of(it)), it.key) }
+        PresetId.bases.forEach { assertTrue(Source.DURING_THE_ONAH.shown(Presets.of(it)), it.key) }
     }
 }
