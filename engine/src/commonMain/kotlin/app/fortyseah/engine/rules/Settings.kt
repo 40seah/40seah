@@ -161,7 +161,6 @@ object Presets {
                 onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30,
                 yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.LATEST_ONLY,
                 onahRestriction = OnahRestriction.AFFECTION_PERMITTED,
-                besideKavua = BesideKavua.KAVUA_ONLY,
                 afterBirth = AfterBirth.WHILE_NURSING,
                 bedikahBlood = BedikahBlood.AFTER_THREE,
             )
@@ -173,9 +172,7 @@ object Presets {
             PresetId.MORDECHAI_ELIYAHU,
             {
                 it.copy(
-                    mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
                     vestOnahOnMikvahNight = VestOnahOnMikvahNight.ASK_RAV,
-                    tishaBavPutOff = TishaBavPutOff.ASK_RAV,
                     hefsekEarliestDay = HefsekEarliestDay.DAY_5,
                 )
             },
@@ -188,6 +185,7 @@ object Presets {
                 orZaruaOnMikvahNight = OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH,
                 onahRestriction = OnahRestriction.AFFECTION_PERMITTED,
                 afterBirth = AfterBirth.KAVUA_WITHIN_24_MONTHS,
+                bedikahBlood = BedikahBlood.NO_VEST,
                 beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAYS_60_AND_90,
             )
         }
@@ -379,7 +377,7 @@ enum class BeinonisBedikah(
     /** How many bedikos the onah needs before she is permitted. */
     val count: Int = 1,
 ) {
-    /** Once, in the day onah, before sunset. */
+    /** Once on each day kept, from its day onah on; best after sunset at its end (Bneh Beisecha 11 n. 10). */
     ONCE_IN_DAY_ONAH,
     EACH_ONAH,
 

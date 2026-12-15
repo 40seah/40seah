@@ -673,7 +673,7 @@ internal class TimelineCalculator(
 
             /**
              * Whether its own yom hachodesh or haflagah is kept on [slot]: not while a kavua it came on lasts, nor,
-             * by the setting, while one it came off lasts (THK 16:11). Where they have ended, as onah beinonis.
+             * by the setting, while one it came off lasts. Where they have ended, as onah beinonis.
              */
             fun ownVest(slot: OnahSlot) =
                 if (hitKavuahs.isNotEmpty()) {
@@ -1172,6 +1172,7 @@ internal class TimelineCalculator(
                 // beyond the 24 months after a birth, when a kavua of a date is kept again.
                 val horizon = listOfNotNull(known, pauses.lastOrNull()?.datesFrom).max().dayDate
                 repeat(MAX_REPEATS) {
+                    val prev = slot
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
                     val on = kavuaSources.any { it.slot == slot }
@@ -1195,8 +1196,10 @@ internal class TimelineCalculator(
 
                         duringLaterFlow(slot, after = k.setSlot) -> {}
 
-                        // She keeps the onah of the miss that sets it aside.
+                        // She keeps the onah of the miss that sets it aside: at once on its first date after the
+                        // 24 months after a birth (DT p. 94).
                         else -> {
+                            if (k.waitsAt(prev)) misses = KAVUA_TIMES - 1
                             miss(slot.plusOnahs(1))
                         }
                     }
