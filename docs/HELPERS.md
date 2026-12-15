@@ -496,7 +496,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
-- `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`.
+- `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and
+  `isRabbeinuTamBeinHashmashos`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Zmanim.kt` _(selected)_
 
@@ -622,7 +623,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
-- `History`: builds entries one line each, in local time at a place.
+- `History`: builds entries one line each, in local time at a place; `sightingAfterSunset` places one by sunset.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.

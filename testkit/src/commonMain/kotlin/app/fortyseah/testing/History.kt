@@ -25,6 +25,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Builds a list of entries for a test, one line per entry, in local time at [place]. */
@@ -44,12 +45,20 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
+    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah)
+
+    private fun add(
+        type: EntryType,
+        at: Instant,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
+        countsForVestos: Boolean = true,
+        aboutBedikah: Boolean = false,
     ): Entry {
         val entry =
             Entry(
                 "${type.name.lowercase()}-${entries.size + 1}",
                 type,
-                at(localDateTime),
+                at,
                 place,
                 outcome = outcome,
                 countsForVestos = countsForVestos,
@@ -63,6 +72,12 @@ class History(
         t: String,
         countsForVestos: Boolean = true,
     ) = add(EntryType.SIGHTING, t, countsForVestos = countsForVestos)
+
+    /** A sighting [minutes] after sunset on [date], at [place]. */
+    fun sightingAfterSunset(
+        date: LocalDate,
+        minutes: Int,
+    ) = add(EntryType.SIGHTING, testClock.boundaries(date, place).sunset + minutes.minutes)
 
     /** Sightings at the same local time on each of [dates] ("2027-01-03"). */
     fun sightings(

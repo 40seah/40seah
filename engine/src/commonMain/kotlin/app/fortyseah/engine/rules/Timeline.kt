@@ -261,7 +261,7 @@ data class MikvahPreparation(
 
 /** Something the engine does not decide, shown to the user as a question for a rav or a note. */
 enum class FlagKind {
-    /** A sighting between sunset and nightfall. */
+    /** A sighting in the bein hashmashos that [SightingAfterSunset] asks a rav about. */
     BEIN_HASHMASHOS_SIGHTING,
 
     /** A hefsek before the minimum days; the seven days do not start from it. */

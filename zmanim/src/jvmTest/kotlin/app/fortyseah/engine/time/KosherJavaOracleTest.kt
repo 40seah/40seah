@@ -28,6 +28,7 @@ class KosherJavaOracleTest {
     private val rules =
         TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
     private val seaLevel = KosherZmanim(rules)
+    private val seventyTwo = HalachicClock()
 
     private val everyShita = LuachZman.entries.associateWith { it.shitos }
 
@@ -112,7 +113,9 @@ class KosherJavaOracleTest {
         failures: MutableList<String>,
     ): Int {
         val ours = seaLevel.day(date, place)
-        val theirs = kosherJava(place, date)
+        val theirs = calendarAt(place, date)
+        // Rabbeinu Tam's bein hashmashos at the app's own 72-minute nightfall, where KosherJava has one.
+        val rabbeinuTam = theirs.bainHashmashosRT58Point5Minutes
         val luach =
             seaLevel.luach(date, place, everyShita).map {
                 val name = "${it.zman.key} ${it.shita.key}"
@@ -124,6 +127,11 @@ class KosherJavaOracleTest {
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
+                Triple(
+                    "bein hashmashos RT",
+                    rabbeinuTam?.let { seventyTwo.boundaries(date, place).rabbeinuTamBeinHashmashos },
+                    rabbeinuTam,
+                ),
             ) + luach
         for ((name, our, their) in pairs) {
             val expected: Instant? = their?.toKotlinInstant()
@@ -138,22 +146,8 @@ class KosherJavaOracleTest {
         return pairs.size
     }
 
-    @Test
-    fun rabbeinuTamsBeinHashmashosIsKosherJavasAtSeventyTwoMinutes() {
-        val clock = HalachicClock()
-        for (place in ORACLE_CITIES.filter { it.label in setOf("Brooklyn", "Jerusalem", "Melbourne") }) {
-            var date = LocalDate(2026, 1, 1)
-            while (date < LocalDate(2027, 1, 1)) {
-                val expected = kosherJava(place, date).bainHashmashosRT58Point5Minutes.toKotlinInstant()
-                val ours = clock.boundaries(date, place).rabbeinuTamBeinHashmashos
-                assertTrue((ours - expected).absoluteValue.inWholeMilliseconds <= 1_000, "${place.label} $date")
-                date = date.plusDays(7)
-            }
-        }
-    }
-
     /** KosherJava's calendar of [date] at [place], at sea level. */
-    private fun kosherJava(
+    private fun calendarAt(
         place: Place,
         date: LocalDate,
     ): ComplexZmanimCalendar {

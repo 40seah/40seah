@@ -52,6 +52,10 @@ class HalachicClockTest {
         // Rabbeinu Tam's from 58.5 of the 72 minutes.
         assertTrue(clock.classify(sunset + 59.minutes, brooklyn).isRabbeinuTamBeinHashmashos)
         assertFalse(clock.classify(sunset + 58.minutes, brooklyn).isRabbeinuTamBeinHashmashos)
+        // Scaled the same way for another nightfall: 90 minutes puts it at 73⅛.
+        val ninety =
+            HalachicClock(TimeRules(TwilightRule.MinutesAfterSunset(90))).boundaries(LocalDate(2026, 12, 10), brooklyn)
+        assertEquals(ninety.sunset + 73.125.minutes, ninety.rabbeinuTamBeinHashmashos)
 
         val justBefore = clock.classify(sunset - 1.minutes, brooklyn)
         assertEquals(Onah.DAY, justBefore.onah)

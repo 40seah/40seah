@@ -39,11 +39,14 @@ internal class TimelineCalculator(
         val slot = moment.slot
     }
 
-    /** In a bein hashmashos that asks a rav: Rabbeinu Tam's with [SightingAfterSunset.EARLIER_DAY], else all of it. */
+    /**
+     * In a bein hashmashos that asks a rav: with [SightingAfterSunset.EARLIER_DAY], Rabbeinu Tam's, or any on a
+     * guessed time; else all of it.
+     */
     private val Item.inDoubt: Boolean
         get() =
             if (sep.sightingAfterSunset == SightingAfterSunset.EARLIER_DAY) {
-                moment.isRabbeinuTamBeinHashmashos
+                moment.isRabbeinuTamBeinHashmashos || (moment.isBeinHashmashos && moment.isApproximate)
             } else {
                 moment.isBeinHashmashos
             }
@@ -366,8 +369,9 @@ internal class TimelineCalculator(
     ) {
         val e = item.entry
         cycle?.let { cycles += it }
-        // After sunset and before Rabbeinu Tam's bein hashmashos, the day before, by the setting (BB 14:3).
-        val firstDay = item.slot.dayDate.plusDays(if (item.moment.isBeinHashmashos && !item.inDoubt) -1 else 0)
+        // A sighting after sunset, before Rabbeinu Tam's bein hashmashos: the day before, for the five days (BB 14:3).
+        val dayBefore = !isRestart && e.type == EntryType.SIGHTING && item.moment.isBeinHashmashos && !item.inDoubt
+        val firstDay = item.slot.dayDate.plusDays(if (dayBefore) -1 else 0)
         // The hefsek on its earliest day by the setting, after a stain too; after a sighting in the seven days or
         // before the mikvah, the same day (Code of Jewish Family Purity, pp. 25 and 33 to 34).
         val earliest = if (isRestart) firstDay else firstDay.plusDays(sep.hefsekEarliestDay.day - 1)

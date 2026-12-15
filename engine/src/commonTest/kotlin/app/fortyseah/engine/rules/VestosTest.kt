@@ -17,7 +17,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.minutes
 
 /** Onah beinonis, haflagah, yom hachodesh, Or Zarua and simple vest kavua. */
 class VestosTest {
@@ -118,9 +117,7 @@ class VestosTest {
     @Test
     fun aBeinHashmashosSightingCountsFromTheNight() {
         // Bneh Beisecha 9:2 and Chochmas Adam 108:4; keeping vestos from both onahs is a setting.
-        val sunset = clock.boundaries(LocalDate(2027, 1, 3), brooklyn).sunset
-        val h = History()
-        h.entries += Entry("s", EntryType.SIGHTING, sunset + 10.minutes, brooklyn)
+        val h = History().apply { sightingAfterSunset(LocalDate(2027, 1, 3), 10) }
         val night = h.timeline("2027-01-30", "2027-02-03")
         assertTrue("beinonis30" in night.kinds("night of 2027-02-01"))
         assertTrue("beinonis30" !in night.kinds("day of 2027-02-01"))
