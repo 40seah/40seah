@@ -3,6 +3,7 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
@@ -143,18 +144,26 @@ class CalendarGridTest {
         val more = sampleCycle().apply { sighting("2026-12-27T10:00") }.entries
         val timeline =
             timeline(more, LocalDate(2026, 11, 1)..LocalDate(2027, 1, 10))
-        val counts = assertNotNull(dayCounts(LocalDate(2026, 12, 29), timeline.cycles, timeline.vestStarts))
+        val counts = assertNotNull(dayCounts(LocalDate(2026, 12, 29), timeline.vestStarts))
         assertEquals(3, counts.sinceSighting)
         assertEquals(LocalDate(2026, 12, 27), counts.sightingDate)
         // Both days counted, as the engine counts a haflagah (p. 65).
         assertEquals(listOf(29), counts.intervals)
+
+        // A stain answered niddah begins a period, but the count stays with the sighting, as onah beinonis does.
+        val stain = sampleCycle().apply { shailah("2026-12-20T10:00", ShailahOutcome.NIDDAH) }.entries
+        val counted = timeline(stain, LocalDate(2026, 11, 1)..LocalDate(2026, 12, 31))
+        assertEquals(
+            LocalDate(2026, 11, 29),
+            assertNotNull(dayCounts(LocalDate(2026, 12, 22), counted.vestStarts)).sightingDate,
+        )
 
         // A sighting in the seven days starts a period of its own for vestos.
         val restart = sampleSeparation().apply { sighting("2026-12-06T10:00") }.entries
         val again = timeline(restart, LocalDate(2026, 11, 1)..LocalDate(2026, 12, 10))
         assertEquals(
             listOf(8),
-            assertNotNull(dayCounts(LocalDate(2026, 12, 7), again.cycles, again.vestStarts)).intervals,
+            assertNotNull(dayCounts(LocalDate(2026, 12, 7), again.vestStarts)).intervals,
         )
     }
 

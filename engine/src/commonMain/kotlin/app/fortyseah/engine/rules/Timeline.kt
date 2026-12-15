@@ -14,16 +14,16 @@ import kotlin.time.Instant
 val HalachicMoment.slot: OnahSlot get() = OnahSlot(dayDate, onah)
 
 /**
- * The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting before Shabbos or Yom Tov (Code
- * of Jewish Family Purity, pp. 26 to 27).
+ * The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting when candles for Shabbos or Yom Tov
+ * are lit that day (Code of Jewish Family Purity, pp. 26 to 27).
  */
 fun HalachicClock.hefsekDeadline(
     date: LocalDate,
     place: Place,
 ): Instant {
     val day = boundaries(date, place)
-    val beforeRest = calendarDay(date.plusDays(1), place).isRestDay && !calendarDay(date, place).isRestDay
-    return if (beforeRest) day.candleLighting else day.sunset
+    val candles = calendarDay(date, place).lightsCandlesBefore(calendarDay(date.plusDays(1), place))
+    return if (candles) day.candleLighting else day.sunset
 }
 
 /**
@@ -329,7 +329,7 @@ enum class FlagKind {
     MIKVAH_NIGHT_MOVED,
 
     /**
-     * A sighting fell outside a veses kavua that cancels onah beinonis: the user is offered to keep onah beinonis
+     * A sighting fell outside a vest kavua that cancels onah beinonis: the user is offered to keep onah beinonis
      * again for it.
      */
     KAVUA_OFF_PATTERN,
@@ -374,7 +374,7 @@ data class Timeline(
     val pendingShailahs: List<PendingShailah> = emptyList(),
     /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
-    /** Every veses kavua that was set, in effect or uprooted, oldest first, whatever the range. */
+    /** Every vest kavua that was set, in effect or uprooted, oldest first, whatever the range. */
     val kavuahs: List<Kavua> = emptyList(),
     /** Every period that sets vestos, oldest first, whatever the range. */
     val vestStarts: List<VestStart> = emptyList(),

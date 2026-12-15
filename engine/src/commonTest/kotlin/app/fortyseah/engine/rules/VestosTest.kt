@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
-/** Onah beinonis, haflagah, yom hachodesh, Or Zarua and simple veses kavua. */
+/** Onah beinonis, haflagah, yom hachodesh, Or Zarua and simple vest kavua. */
 class VestosTest {
     private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn

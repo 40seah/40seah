@@ -236,7 +236,7 @@ sealed interface StatusLine {
         val day: Int,
     ) : StatusLine
 
-    /** A pattern looks like a veses kavua and waits for her answer, in Settings. */
+    /** A pattern looks like a vest kavua and waits for her answer, in Settings. */
     data object KavuaSuggested : StatusLine
 
     /** Something in the entries of this period she may need to fix or ask about. */

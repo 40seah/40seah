@@ -394,6 +394,26 @@ class SeparationTest {
     }
 
     @Test
+    fun onAYomTovBeforeShabbosTheHefsekIsByCandleLighting() {
+        // Pesach 2027 in Brooklyn: Thursday and Friday 22 and 23 April are Yom Tov, then Shabbos (pp. 26 to 27).
+        fun times(day: Int) = clock.boundaries(LocalDate(2027, 4, day), brooklyn)
+
+        fun deadline(day: Int) = clock.hefsekDeadline(LocalDate(2027, 4, day), brooklyn)
+        assertEquals(times(21).candleLighting, deadline(21))
+        assertEquals(times(22).sunset, deadline(22))
+        assertEquals(times(23).candleLighting, deadline(23))
+
+        // Once Friday's candles are lit, the next hefsek is on Shabbos.
+        val h = History().apply { sighting("2027-04-15T10:00") }
+        val friday = assertIs<NextEntry.Hefsek>(h.status("2027-04-23T12:00").next)
+        assertEquals(times(23).candleLighting, friday.deadlineToday)
+        assertTrue(h.at("2027-04-23T19:30") in times(23).candleLighting..times(23).sunset)
+        val lit = assertIs<NextEntry.Hefsek>(h.status("2027-04-23T19:30").next)
+        assertNull(lit.deadlineToday)
+        assertEquals(LocalDate(2027, 4, 24), lit.nextDate)
+    }
+
+    @Test
     fun aSightingWeeksAfterMikvahNightWithNoMikvahIsANewPeriodNotARestart() {
         // Most likely a mikvah not entered: the full minimum days, not a hefsek the same day.
         val h = History()

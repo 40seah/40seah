@@ -93,6 +93,9 @@ class ZmanimListTest {
         assertTrue(Zman.CANDLE_LIGHTING.title in titles(LocalDate(2027, 4, 21)))
         val thursday = titles(LocalDate(2027, 4, 22))
         assertTrue(Zman.CANDLE_LIGHTING.title !in thursday && Zman.HAVDALAH.title !in thursday)
+        // On Friday candles for Shabbos are lit before sunset, though it is Yom Tov.
+        val friday = titles(LocalDate(2027, 4, 23))
+        assertTrue(Zman.CANDLE_LIGHTING.title in friday && Zman.HAVDALAH.title !in friday)
         assertTrue(Zman.HAVDALAH.title in titles(LocalDate(2027, 4, 24)))
     }
 

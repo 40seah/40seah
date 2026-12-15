@@ -50,7 +50,7 @@ internal class TimelineCalculator(
         val origins: List<OnahSlot>,
         /** Sources in one segment are counted together for haflagah; a pause starts a new segment. */
         val segment: Int,
-        /** Looked at when finding a veses kavua. */
+        /** Looked at when finding a vest kavua. */
         val countsForKavua: Boolean,
         /** Seen while vestos are stopped: it counts only as an irregular period, whose own vestos are kept. */
         val whileStopped: Boolean,
@@ -738,7 +738,7 @@ internal class TimelineCalculator(
             }
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
-                val slot = afterInterval(s, s.slot, n) ?: continue
+                val slot = k.after(s, n) ?: continue
                 if (keep(slot)) add(slot, k.reason(n, s.slot), paused, lead)
             }
 
@@ -774,7 +774,8 @@ internal class TimelineCalculator(
             for (slot in k.repeats) {
                 if (slot > last) break
                 val lead = leads.getOrElse(sources.indexOfLast { it.slot < slot }) { 0 }
-                add(slot, k.reason(0, slot), ::datesPaused, lead)
+                // Not while it waits for the 24 months after a birth to end, nor after them if set within them.
+                add(slot, k.reason(0, slot), { datesPaused(it) || !k.inEffectAt(it) }, lead)
             }
         }
         return found
@@ -933,7 +934,7 @@ internal class TimelineCalculator(
         }
     }
 
-    // ---- Veses kavua -------------------------------------------------------------------------------------
+    // ---- Vest kavua -------------------------------------------------------------------------------------
 
     /** A pattern the engine keeps: accepted by the user, or set by itself. */
     private inner class SetKavua(
@@ -970,6 +971,15 @@ internal class TimelineCalculator(
         fun uprootedBy(slot: OnahSlot): Boolean = uprootedAt.let { it != null && it <= slot }
 
         fun inEffectAt(slot: OnahSlot): Boolean = slot >= setSlot && aside.none { slot in it } && !waitsAt(slot)
+
+        /**
+         * For intervals: the onah [interval] after [s], in the kavua's own onah, where every period on it must fall
+         * (Code of Jewish Family Purity, p. 80).
+         */
+        fun after(
+            s: Source,
+            interval: Int,
+        ): OnahSlot? = afterInterval(s, OnahSlot(s.slot.dayDate, pattern.onah), interval)
 
         fun setAside(from: OnahSlot) {
             aside += Stretch(from)
@@ -1045,7 +1055,7 @@ internal class TimelineCalculator(
                 val end = p.kavuaUntil ?: continue
                 if (k.setSlot >= p.from && k.setSlot < end && k.inEffectAt(end)) k.setAside(end)
             }
-            // The same veses already in effect (a broken run that started again) is not set twice.
+            // The same vest kavua already in effect (a broken run that started again) is not set twice.
             val twin = set.any { it.pattern.sameVesesAs(pattern) && it.inEffectAt(setSource.slot) }
             when {
                 twin -> {}
@@ -1075,12 +1085,6 @@ internal class TimelineCalculator(
     private fun KavuaPattern.sameVesesAs(other: KavuaPattern): Boolean =
         kind == other.kind && value == other.value && step == other.step && onah == other.onah &&
             kind != KavuaKind.DILUG_HAFLAGAH && kind != KavuaKind.DILUG_YOM_HACHODESH
-
-    /** Whether [s] falls in the pattern's onah: every period of a kavua must (Code of Jewish Family Purity, p. 80). */
-    private fun onahMatches(
-        pattern: KavuaPattern,
-        s: Source,
-    ): Boolean = s.slot.onah == pattern.onah
 
     /**
      * A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
@@ -1120,35 +1124,34 @@ internal class TimelineCalculator(
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
-                    val got = kavuaSources.intervalAt(j)
-                    val on = got == expected && onahMatches(p, s)
+                    // Compared by onah, not by day: a period in the onah before the kavua's has not reached it.
+                    val due = kavuaSources.previousOf(j)?.let { k.after(it, expected) }
+                    val on = s.slot == due
                     when {
                         k.uprootedAt != null -> {
                             if (on && comesBack(s.slot)) hit(s.slot) else continue
                         }
 
-                        got == null -> {}
+                        due == null -> {}
 
                         on -> {
                             hit(s.slot)
                             if (p.kind == KavuaKind.DILUG_HAFLAGAH) expected += p.step
                         }
 
-                        // A period before the kavua's day never reached it (p. 82).
-                        got < expected -> {}
+                        // A period before the kavua's onah never reached it (p. 82).
+                        s.slot < due -> {}
 
+                        // Missed when its onah passed.
                         else -> {
-                            // Missed when its onah passed.
-                            val previous = kavuaSources[j - 1]
-                            val passed = afterInterval(previous, previous.slot, expected)?.plusOnahs(1) ?: s.slot
-                            if (miss(minOf(passed, s.slot))) continue
+                            if (miss(due.plusOnahs(1))) continue
                         }
                     }
                     if (expected > 0) k.nextInterval[s.slot] = expected
                     last = s
                 }
                 // With one miss to go, its next onah passing with no period entered sets it aside.
-                val next = afterInterval(last, last.slot, expected)
+                val next = k.after(last, expected)
                 if (next != null && k.uprootedAt == null && !isPaused(next)) {
                     if (misses + 1 >= KAVUA_TIMES) k.setAside(next.plusOnahs(1))
                 }
@@ -1162,8 +1165,7 @@ internal class TimelineCalculator(
                 repeat(MAX_REPEATS) {
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
-                    val on =
-                        kavuaSources.firstOrNull { it.slot.dayDate == slot.dayDate && onahMatches(p, it) }?.slot
+                    val on = slot.takeIf { kavuaSources.any { s -> s.slot == it } }
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.

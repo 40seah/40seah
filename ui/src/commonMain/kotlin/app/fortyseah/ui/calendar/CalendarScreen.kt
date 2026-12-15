@@ -74,8 +74,9 @@ import org.jetbrains.compose.resources.stringResource
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * One month a page, opening on [selected]'s month; [month] gives the month an offset from today's. Its pull-down
- * holds the date picker and the 12 and א icons, dipping once to show them while [onStripHinted] is given.
+ * One month a page, opening on [selected]'s month; [month] gives the month an offset from today's, worked out again
+ * whenever [revision] changes. Its pull-down holds the date picker and the 12 and א icons, dipping once to show them
+ * while [onStripHinted] is given.
  */
 @Composable
 fun CalendarScreen(

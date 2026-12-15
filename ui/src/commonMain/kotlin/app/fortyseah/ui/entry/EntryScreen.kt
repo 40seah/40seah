@@ -96,7 +96,7 @@ interface EntryActions {
     /** Deletes the saved entry being changed. */
     fun deleteEditing()
 
-    /** For a saved sighting: whether it counts for vestos and toward a veses kavua. Saved with the entry. */
+    /** For a saved sighting: whether it counts for vestos and toward a vest kavua. Saved with the entry. */
     fun setCounts(
         forVestos: Boolean,
         forKavua: Boolean,
@@ -239,7 +239,8 @@ fun EntryScreen(
         // A shailah saved with its answer: what that answer changes, from the engine.
         val effect =
             if (draft.type == EntryType.SHAILAH && draft.outcome != ShailahOutcome.PENDING) {
-                answerEffect(draft.outcome, draft.at, tz, draft.at to draft.place) { preview(draft) }
+                val key = Triple(draft.at, draft.place, draft.kind)
+                answerEffect(draft.outcome, draft.at, tz, key) { preview(draft) }
                     .take(MAX_EFFECT_LINES)
             } else {
                 emptyList()

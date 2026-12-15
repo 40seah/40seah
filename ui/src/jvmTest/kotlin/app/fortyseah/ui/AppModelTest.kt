@@ -5,6 +5,7 @@ import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -742,6 +743,25 @@ class AppModelTest {
         assertTrue(model.openShailahs().isEmpty())
         assertFalse(model.shailahList)
         assertEquals(ShailahOutcome.NIDDAH, store.entries.get(earlier.id)?.shailahOutcome)
+    }
+
+    @Test
+    fun aDraftShailahAboutABedikahAnsweredOkPreviewsAsTheBedikah() {
+        // Day 30's onah has passed with no bedikah; a shailah about it answered OK is that bedikah.
+        store.add(
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                mikvah("2027-01-14T21:00")
+            },
+        )
+        now = Instant.parse("2027-02-02T02:30:00Z")
+        assertTrue(StatusLine.BedikahNeeded in assertNotNull(model.today(now)).view.lines)
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.SHAILAH)
+        model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.CONTINUE) }
+        val preview = assertNotNull(model.previewDraft(assertNotNull(model.entry.draft)))
+        assertFalse(StatusLine.BedikahNeeded in preview.lines)
     }
 
     @Test

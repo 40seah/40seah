@@ -85,17 +85,14 @@ object Engine {
                 }
 
                 period.kind == PeriodKind.NIDDAH -> {
+                    // After sunset the next day has begun; after candle lighting, today's hefsek is too late.
+                    val first = maxOf(cycle.earliestHefsekDate, dayDate)
+                    val deadline = clock.hefsekDeadline(first, place).takeIf { now < it }
                     NextEntry.Hefsek(
                         earliestDate = cycle.earliestHefsekDate,
                         earliestDeadline = cycle.earliestHefsekDeadline,
-                        // Until sunset: after it, the day of the next hefsek has begun.
-                        deadlineToday =
-                            if (dayDate == today && today >= cycle.earliestHefsekDate) {
-                                clock.hefsekDeadline(today, place)
-                            } else {
-                                null
-                            },
-                        nextDate = maxOf(cycle.earliestHefsekDate, dayDate),
+                        deadlineToday = deadline.takeIf { first == today },
+                        nextDate = if (deadline == null) first.plusDays(1) else first,
                     )
                 }
 

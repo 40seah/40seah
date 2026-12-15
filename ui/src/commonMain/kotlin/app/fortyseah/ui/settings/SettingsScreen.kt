@@ -563,8 +563,8 @@ private fun RuleEditor(
 }
 
 /**
- * The Veses kavua card: patterns to accept or ignore (never kept without a decision unless the rules say a simple
- * one sets by itself), then each veses kavua with its own onah beinonis switch.
+ * The Vest kavua card: patterns to accept or ignore (never kept without a decision unless the rules say a simple
+ * one sets by itself), then each vest kavua with its own onah beinonis switch.
  */
 @Composable
 private fun KavuaChoices(model: AppModel) {
@@ -595,7 +595,7 @@ private fun KavuaChoices(model: AppModel) {
                 stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic },
                 stringResource(Res.string.kavua_uprooted).takeIf { uprooted },
             )
-        // One card for each veses kavua in effect: what it is, its onah beinonis switch, and Stop.
+        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
             ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
             if (!uprooted) {

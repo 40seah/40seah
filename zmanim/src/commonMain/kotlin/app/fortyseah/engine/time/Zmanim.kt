@@ -63,6 +63,12 @@ data class CalendarDay(
 
     val isYomKippur: Boolean get() = yomTov == YomTov.YOM_KIPPUR
 
+    /**
+     * Whether candles for [next] are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After
+     * Shabbos, or from one day of Yom Tov into the next, they are lit after nightfall.
+     */
+    fun lightsCandlesBefore(next: CalendarDay): Boolean = next.isRestDay && (!isRestDay || next.isShabbos)
+
     /** Tisha B'Av put off from Shabbos to Sunday, the 10th of Av. */
     val isTishaBavPutOff: Boolean get() = isTishaBav && hebrewDate.dayOfMonth == PUT_OFF_DAY
 

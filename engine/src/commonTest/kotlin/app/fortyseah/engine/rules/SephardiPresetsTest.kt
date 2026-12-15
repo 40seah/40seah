@@ -1,10 +1,12 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
@@ -405,6 +407,26 @@ class SephardiPresetsTest {
         }
         assertEquals(emptyList(), kavua("2028-06-01", "2028-07-31"))
         assertEquals(1, kavua("2029-12-01", "2029-12-31").size)
+        // It waits as long once her periods come back, six months after the birth.
+        h.sighting("2028-05-01T10:00")
+        assertEquals(emptyList(), kavua("2028-05-02", "2028-12-31"))
+    }
+
+    @Test
+    fun aVestKavuaOfADateSetWhileNursingIsNotKeptAfterTwentyFourMonths() {
+        // A birth on 10 January 2027; the 10th of three months in a row before the 24 months end (DT p. 94).
+        val birth = LocalDate.parse("2027-01-10")
+        val end = birth.plusHebrewMonths(24)
+        val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
+        var day = hebrewDay(10, end.plusDays(-90))
+        repeat(3) {
+            h.sighting("${day}T10:00")
+            day = hebrewDay(10, day.plusDays(1))
+        }
+        val t = h.timeline(rme, end.plusDays(-1), day.plusDays(1))
+        assertEquals(KavuaKind.YOM_HACHODESH, t.kavuahs.single().pattern.kind)
+        assertTrue(day > end)
+        assertEquals(emptyList(), t.onahs.filter { "kavua-hachodesh10" in it.kinds() })
     }
 
     @Test

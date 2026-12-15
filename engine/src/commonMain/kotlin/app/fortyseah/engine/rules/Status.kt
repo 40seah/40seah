@@ -54,7 +54,7 @@ data class Status(
     val bedikahNeeded: VesesOnah? = null,
     /** Day 1 or day 7 of the seven days, on the day after it, when it had no bedikah recorded: a question for a rav. */
     val missingBedikahDay: Int? = null,
-    /** Patterns that look like a veses kavua, waiting for the user's answer. */
+    /** Patterns that look like a vest kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /**
      * The latest shailah waiting for the rav's answer. She is separated meanwhile, even when permitted (Code of
