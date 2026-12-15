@@ -79,7 +79,7 @@ data class ZmanimDay(
 
 /**
  * The calendar's times by [rules] and each [luach] time, in the order of the clock; a time the sun does not reach
- * that day comes last. On a rest day followed by another, candles are lit after nightfall, so neither is listed.
+ * that day comes last. Candle lighting is listed only when candles are lit before sunset.
  */
 fun zmanimRows(
     times: DayZmanim,
@@ -88,8 +88,8 @@ fun zmanimRows(
     today: CalendarDay,
     tomorrow: CalendarDay,
 ): List<ZmanRow> {
-    val candles = !today.isRestDay && tomorrow.isRestDay
-    val havdalah = today.isRestDay && !tomorrow.isRestDay
+    val candles = today.lightsCandlesBefore(tomorrow)
+    val havdalah = today.endsBefore(tomorrow)
     val night = if (havdalah) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))

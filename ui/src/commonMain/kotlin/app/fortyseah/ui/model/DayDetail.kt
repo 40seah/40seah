@@ -1,6 +1,5 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
@@ -73,9 +72,9 @@ data class OnahDetail(
     val approximate: Boolean,
 )
 
-/** Day counts on the day card: the day since the last sighting, and the intervals before it. */
+/** Day counts on the day card: the day since the last sighting that set vestos, and the intervals before it. */
 data class DayCounts(
-    /** Day n since the period began, counting its first day as 1. */
+    /** Day n since that sighting, counting its own day as 1. */
     val sinceSighting: Int,
     val sightingDate: LocalDate,
     /** The latest intervals between periods, newest first, in days. */
@@ -144,21 +143,16 @@ fun onahsOn(
         }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
 
 /**
- * The day count on [date] from the latest period that began on or before it, with the engine's intervals up to it.
- * [cycles] and [starts] are the whole history, oldest first. Null before the first period.
+ * The day count on [date] from the latest period that set vestos on or before it, as onah beinonis counts, with the
+ * engine's intervals up to it. [starts] is the whole history, oldest first. Null before the first such period.
  */
 fun dayCounts(
     date: LocalDate,
-    cycles: List<Cycle>,
     starts: List<VestStart>,
     maxIntervals: Int = 3,
 ): DayCounts? {
-    val last = cycles.lastOrNull { it.startSlot.dayDate <= date }?.startSlot?.dayDate ?: return null
-    val intervals =
-        starts
-            .filter { it.slot.dayDate <= date }
-            .asReversed()
-            .mapNotNull { it.interval }
-            .take(maxIntervals)
+    val before = starts.filter { it.slot.dayDate <= date }
+    val last = before.lastOrNull()?.slot?.dayDate ?: return null
+    val intervals = before.asReversed().mapNotNull { it.interval }.take(maxIntervals)
     return DayCounts(last.dayNumberOn(date), last, intervals)
 }

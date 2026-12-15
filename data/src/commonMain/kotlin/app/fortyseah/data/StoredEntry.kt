@@ -68,7 +68,7 @@ data class StoredEntry(
     /** False for a sighting a rav said sets no vestos. Stored only when false. */
     val countsForVestos: Boolean get() = !flag(IGNORE_VESTOS)
 
-    /** False for a sighting left out when looking for a veses kavua. Stored only when false. */
+    /** False for a sighting left out when looking for a vest kavua. Stored only when false. */
     val countsForKavua: Boolean get() = !flag(IGNORE_KAVUA)
 
     private fun flag(key: String): Boolean = text(key) == "true"

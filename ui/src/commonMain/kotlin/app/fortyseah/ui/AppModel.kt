@@ -357,7 +357,7 @@ data class EntryDraft(
     val ownTime: Instant? = null,
     /** The id of the saved entry being changed; null for a new entry. */
     val editing: String? = null,
-    /** For a saved sighting: whether it counts for vestos and toward a veses kavua (off only on the rav's word). */
+    /** For a saved sighting: whether it counts for vestos and toward a vest kavua (off only on the rav's word). */
     val countsForVestos: Boolean = true,
     val countsForKavua: Boolean = true,
     /** A note the user typed; blank is none. */
@@ -736,7 +736,7 @@ class AppModel(
 
     private fun storedAutoSaveSeconds(): Int? = store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
 
-    /** Patterns waiting for a decision, and the veses kavua in effect or uprooted, for the Veses kavua card. */
+    /** Patterns waiting for a decision, and the vest kavua in effect or uprooted, for the Vest kavua card. */
     fun kavuahs(now: Instant = clock.now()): KavuaState {
         val place = place() ?: return KavuaState()
         val today = now.toLocalDateTime(place.timeZone).date
@@ -1254,7 +1254,7 @@ class AppModel(
             onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
             entries = onDate.sortedBy { it.at },
             zmanim = zmanim,
-            counts = dayCounts(date, cycles, timeline.vestStarts),
+            counts = dayCounts(date, timeline.vestStarts),
             isFuture = date > today,
             isToday = date == today,
             action = view.action,
@@ -1786,7 +1786,7 @@ class AppModel(
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView? {
         val place = d.placeOr(place()) ?: return null
-        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place)
+        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place, aboutBedikah = d.aboutBedikah)
         val others = store.entries.forEngine().filter { it.id != d.editing }
         return preview(others + shailah, DRAFT_ID, d.outcome, place)
     }

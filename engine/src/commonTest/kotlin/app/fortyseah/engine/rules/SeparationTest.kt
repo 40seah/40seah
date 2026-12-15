@@ -1,6 +1,8 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.YomTov
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
@@ -391,6 +393,34 @@ class SeparationTest {
         val permitted = h.status("2027-01-20T12:00")
         assertIs<NextEntry.Sighting>(permitted.next)
         assertEquals("night of 2027-01-31", permitted.nextOnah?.slot.toString())
+    }
+
+    @Test
+    fun onAYomTovBeforeShabbosTheHefsekIsByCandleLighting() {
+        // Pesach 2027 in Brooklyn: Thursday and Friday 22 and 23 April are Yom Tov, then Shabbos (pp. 26 to 27).
+        fun times(day: Int) = clock.boundaries(LocalDate(2027, 4, day), brooklyn)
+
+        fun deadline(day: Int) = clock.hefsekDeadline(LocalDate(2027, 4, day), brooklyn)
+        assertEquals(times(21).candleLighting, deadline(21))
+        assertEquals(times(22).sunset, deadline(22))
+        assertEquals(times(23).candleLighting, deadline(23))
+
+        // Once Friday's candles are lit, the next hefsek is on Shabbos.
+        val h = History().apply { sighting("2027-04-15T10:00") }
+        val friday = assertIs<NextEntry.Hefsek>(h.status("2027-04-23T12:00").next)
+        assertEquals(times(23).candleLighting, friday.deadlineToday)
+        assertTrue(h.at("2027-04-23T19:30") in times(23).candleLighting..times(23).sunset)
+        val lit = assertIs<NextEntry.Hefsek>(h.status("2027-04-23T19:30").next)
+        assertNull(lit.deadlineToday)
+        assertEquals(LocalDate(2027, 4, 24), lit.nextDate)
+        h.hefsek("2027-04-23T19:30")
+        assertTrue(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING in h.timeline("2027-04-23", "2027-04-24").flagKinds())
+
+        // Shabbos 19 May 2029, the eve of Shavuos: candles are lit after nightfall, so the hefsek is by sunset.
+        val shabbos = LocalDate(2029, 5, 19)
+        assertEquals(null, clock.calendarDay(shabbos, brooklyn).yomTov)
+        assertEquals(YomTov.SHAVUOS, clock.calendarDay(shabbos.plusDays(1), brooklyn).yomTov)
+        assertEquals(clock.boundaries(shabbos, brooklyn).sunset, clock.hefsekDeadline(shabbos, brooklyn))
     }
 
     @Test

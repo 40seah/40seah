@@ -80,7 +80,7 @@ data class KavuaDecision(
     val cancelsOnahBeinonis: Boolean? = null,
 )
 
-/** A veses kavua in effect, or one that was and has been uprooted. */
+/** A vest kavua in effect, or one that was and has been uprooted. */
 data class Kavua(
     val pattern: KavuaPattern,
     /** Set by itself, with no decision from the user. */

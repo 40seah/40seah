@@ -127,7 +127,7 @@ class EntryRepository internal constructor(
     }
 
     /**
-     * Whether a sighting counts for vestos and for finding a veses kavua, as a rav may rule (for example, a
+     * Whether a sighting counts for vestos and for finding a vest kavua, as a rav may rule (for example, a
      * sighting from a medical cause). Both count unless set otherwise; only "does not count" is stored.
      */
     fun setCounts(

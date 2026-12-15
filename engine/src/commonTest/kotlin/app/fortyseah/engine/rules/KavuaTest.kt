@@ -17,7 +17,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Veses kavua as suggestions the user accepts or ignores, every kind, and the per-kavua onah beinonis switch. */
+/** Vest kavua as suggestions the user accepts or ignores, every kind, and the per-kavua onah beinonis switch. */
 class KavuaTest {
     private val confirmAll = customVestos { it.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL) }
 
@@ -300,6 +300,26 @@ class KavuaTest {
         val t = h.timeline("2027-10-04", "2027-10-31")
         assertEquals(listOf("kavua-haflagah20"), t.kinds("day of 2027-10-22"))
         assertNull(t.kavuahs.single().uprootedFrom)
+    }
+
+    @Test
+    fun aHaflagahKavuaIsKeptInItsOwnOnahAfterAPeriodInTheOther() {
+        // The kavua of 28 is by day; the next period comes in the night onah of day 28 (p. 80).
+        val h = every28Days().apply { sighting("2027-04-21T03:00") }
+        val t = h.timeline("2027-04-22", "2027-05-31")
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-05-18"))
+        // Her own haflagah of 28 from it stays in its own onah, beside the kavua, by the Chassidish setting.
+        assertEquals(listOf("haflagah28"), t.kinds("night of 2027-05-17").filterNot { it == "or-zarua" })
+    }
+
+    @Test
+    fun aPeriodInTheOnahBeforeTheKavuaIsNotAMiss() {
+        // Three periods, each in the night before the kavua's day onah, never reached it (p. 82).
+        val h = every28Days().apply { sightings("03:00", "2027-04-21", "2027-05-18", "2027-06-14") }
+        val t = h.timeline("2027-06-15", "2027-07-31")
+        assertNull(t.kavuahs.single().uprootedFrom)
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-07-11"))
+        assertTrue(t.onahs.none { onah -> onah.kinds().any { it.startsWith("beinonis") } })
     }
 
     /** A kavua on the 15th: 15 Sivan, 15 Tammuz and 15 Av 5787, by day. */

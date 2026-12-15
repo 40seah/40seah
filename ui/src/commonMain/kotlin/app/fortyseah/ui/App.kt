@@ -202,7 +202,8 @@ private fun Screens(
                             CalendarScreen(
                                 today = today,
                                 selected = model.calendarDay,
-                                revision = model.revision to model.currentPlace,
+                                // The time too: today's square and the shading up to now move on with it.
+                                revision = Triple(model.revision, model.currentPlace, now),
                                 month = { model.month(it, hebrew, now) },
                                 onSelect = { model.calendarDay = it },
                                 modifier = modifier,

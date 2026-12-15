@@ -1,10 +1,12 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
@@ -245,6 +247,16 @@ class SephardiPresetsTest {
         History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
 
     @Test
+    fun aFlowBesideAKavuaKeepsItsOwnVestosOnceTheKavuaIsSetAsideForROvadiaYosef() {
+        // A second stray flow, 33 days on: with one miss to go, the kavua's next onah, 23 June, is its last.
+        val h = kavuaThenAStrayFlow().apply { sighting("2027-05-27T10:00") }
+        val t = h.timeline("2027-05-28", "2027-07-10", roy)
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-06-23"))
+        assertTrue(t.onahs.any { "hachodesh" in it.kinds() }, "${t.slots()}")
+        assertTrue(t.onahs.any { "haflagah33" in it.kinds() }, "${t.slots()}")
+    }
+
+    @Test
     fun aFlowBesideAKavuaSetsNothingForROvadiaYosef() {
         // THK 16:11: only the kavua, 28 days from the stray flow.
         val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", roy)
@@ -405,6 +417,46 @@ class SephardiPresetsTest {
         }
         assertEquals(emptyList(), kavua("2028-06-01", "2028-07-31"))
         assertEquals(1, kavua("2029-12-01", "2029-12-31").size)
+        // It waits as long once her periods come back, six months after the birth.
+        h.sighting("2028-05-01T10:00")
+        assertEquals(emptyList(), kavua("2028-05-02", "2028-12-31"))
+        // A period on the 10th meanwhile is not on it, and keeps its own yom hachodesh.
+        val tenth = hebrewDay(10, LocalDate.parse("2028-06-01"))
+        h.sighting("${tenth}T10:00")
+        val next = hebrewDay(10, tenth.plusDays(1))
+        assertTrue("hachodesh" in h.timeline(rme, next, next).kinds("day of $next"))
+    }
+
+    @Test
+    fun aVestKavuaSetWhileNursingGivesWayToItsLastPeriodsOwnVestosAfterTwentyFourMonths() {
+        // A birth on 10 January 2027, then a kavua set shortly before the 24 months end (DT p. 94). After them, the
+        // last period on it keeps its own yom hachodesh or haflagah, as once a kavua is uprooted.
+        val birth = LocalDate.parse("2027-01-10")
+        val end = birth.plusHebrewMonths(24)
+
+        fun afterBirth() = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
+
+        // The 10th of three months in a row; the next 10th is after the end.
+        val dates = afterBirth()
+        var day = hebrewDay(10, end.plusDays(-90))
+        repeat(3) {
+            dates.sighting("${day}T10:00")
+            day = hebrewDay(10, day.plusDays(1))
+        }
+        assertTrue(day > end)
+        val byDate = dates.timeline(rme, end, day.plusDays(1))
+        assertEquals(listOf(KavuaKind.YOM_HACHODESH), byDate.kavuahs.map { it.pattern.kind })
+        val tenth = byDate.kinds("day of $day")
+        assertTrue("hachodesh" in tenth && "kavua-hachodesh10" !in tenth, "$tenth")
+
+        // Four periods 28 days apart, the last ten days before the end.
+        val intervals = afterBirth()
+        val last = end.plusDays(-10)
+        (3 downTo 0).forEach { intervals.sighting("${last.plusDays(-27 * it)}T10:00") }
+        val byInterval = intervals.timeline(rme, end, last.plusDays(30))
+        assertEquals(listOf(KavuaKind.HAFLAGAH), byInterval.kavuahs.map { it.pattern.kind })
+        val next = byInterval.kinds("day of ${last.plusDays(27)}")
+        assertTrue("haflagah28" in next && "kavua-haflagah28" !in next, "$next")
     }
 
     @Test

@@ -498,6 +498,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
 - `DayBoundaries`: a day's times, with `midday`.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Zmanim.kt` _(selected)_
+
+- `CalendarDay`, `lightsCandlesBefore`, `endsBefore`: what kind of day a date is; whether candles for the next day
+  are lit before sunset (on a weekday, or on Yom Tov before Shabbos), not after nightfall; and whether Shabbos or Yom
+  Tov ends with havdalah before a weekday.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt`
 
 - `monthLength`: the days in a KosherKotlin `HebrewLocalDate`'s month that year (29 or 30). Hebrew dates, months
@@ -540,7 +546,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   begins).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
-- `hefsekDeadline`: sunset, or candle lighting before Shabbos or Yom Tov, on a `HalachicClock`.
+- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
+  on a `HalachicClock`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
 
