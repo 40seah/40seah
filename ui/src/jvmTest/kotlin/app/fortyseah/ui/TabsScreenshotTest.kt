@@ -46,6 +46,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val name: String,
         val day: Int,
         val full: Boolean,
+        val dark: Boolean = false,
         val fontScale: Float = 1f,
         val tap: DpOffset? = null,
     )
@@ -77,13 +78,15 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("calendar-large-text-$suffix", rtl, fontScale = 2f) {
             CalendarScreen(today, null, 0, civil, {}, otherDates = true)
         }
-        // Today's page, one three days on (with the Today chip), and the pull-down opened at the largest text.
+        // Today's page, one three days on (with the Today chip), and the pull-down open at the largest text with All
+        // times on and Another city off, in both themes.
         listOf(
             ZmanimShot("zmanim", 0, full = false),
-            ZmanimShot("zmanim-full", 3, full = true),
-            ZmanimShot("zmanim-strip-large-text", 0, full = false, fontScale = 2f, tap = handle),
+            ZmanimShot("zmanim-full", 3, full = true, dark = true),
+            ZmanimShot("zmanim-strip-large-text", 0, full = true, fontScale = 2f, tap = handle),
+            ZmanimShot("zmanim-strip-large-text-dark", 0, full = true, dark = true, fontScale = 2f, tap = handle),
         ).forEach { shot ->
-            themed("${shot.name}-$suffix", rtl, dark = shot.full, fontScale = shot.fontScale, tap = shot.tap) {
+            themed("${shot.name}-$suffix", rtl, dark = shot.dark, fontScale = shot.fontScale, tap = shot.tap) {
                 ZmanimScreen(
                     brooklyn,
                     today.plusDays(shot.day),
@@ -133,27 +136,4 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun hebrewScreens() = inLanguage("he", ::shots)
-
-    /** Yiddish has the strip's longest words. */
-    @Test
-    fun yiddishStrip() =
-        inLanguage("yi") { suffix, rtl ->
-            val model = model()
-            themed("zmanim-strip-large-text-$suffix", rtl, fontScale = 2f, tap = handle) {
-                ZmanimScreen(
-                    brooklyn,
-                    null,
-                    0,
-                    { model.zmanim(it, brooklyn, false) },
-                    now,
-                    false,
-                    false,
-                    {},
-                    {},
-                    {},
-                    {},
-                    {},
-                )
-            }
-        }
 }

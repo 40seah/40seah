@@ -11,9 +11,7 @@
     <string name="zman_havdalah">הבדלה</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">אלע זמנים</string>
-    <string name="zmanim_fewer">ווייניקער זמנים</string>
     <string name="zmanim_other_city">אן אנדער שטאט</string>
-    <string name="zmanim_back_here">מיין ארט</string>
     <string name="zmanim_rule_minutes">%1$s נאך שקיעה</string>
     <string name="zmanim_rule_degrees">די זון %1$s אונטערן האריזאנט</string>
     <string name="zmanim_options">זמנים־אפציעס</string>

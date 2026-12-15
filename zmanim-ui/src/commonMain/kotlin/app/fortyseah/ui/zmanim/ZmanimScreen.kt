@@ -14,10 +14,10 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.model.ZmanRow
 import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.nextZman
-import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.GoToDate
 import app.fortyseah.ui.parts.HomePager
 import app.fortyseah.ui.parts.IconAction
+import app.fortyseah.ui.parts.IconToggle
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.PagerHeading
@@ -46,8 +46,6 @@ import app.fortyseah.zmanim.ui.res.yomtov_succos
 import app.fortyseah.zmanim.ui.res.yomtov_yom_kippur
 import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.res.zmanim_all
-import app.fortyseah.zmanim.ui.res.zmanim_back_here
-import app.fortyseah.zmanim.ui.res.zmanim_fewer
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings_open
@@ -85,12 +83,11 @@ fun ZmanimScreen(
         key(place.timeZone) { rememberHomePager(remember { shownDay?.let(today::daysUntil) ?: 0 }, DAYS_EACH_WAY) }
     PullDown(
         strip = {
-            Chip(
-                stringResource(if (otherCity) Res.string.zmanim_back_here else Res.string.zmanim_other_city),
-                if (otherCity) onBackHere else onOtherCity,
-            )
-            Chip(stringResource(if (full) Res.string.zmanim_fewer else Res.string.zmanim_all), onToggleFull)
             Spacer(Modifier.weight(1f))
+            IconToggle(LineIcon.GLOBE, stringResource(Res.string.zmanim_other_city), otherCity) {
+                if (it) onOtherCity() else onBackHere()
+            }
+            IconToggle(LineIcon.CLOCK, stringResource(Res.string.zmanim_all), full) { onToggleFull() }
             val shown = { today.plusDays(pager.shown) }
             GoToDate(
                 shown,

@@ -11,9 +11,7 @@
     <string name="zman_havdalah">הבדלה</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">כל הזמנים</string>
-    <string name="zmanim_fewer">פחות זמנים</string>
     <string name="zmanim_other_city">עיר אחרת</string>
-    <string name="zmanim_back_here">המיקום שלי</string>
     <string name="zmanim_rule_minutes">%1$s אחרי השקיעה</string>
     <string name="zmanim_rule_degrees">השמש %1$s מתחת לאופק</string>
     <string name="zmanim_options">אפשרויות זמנים</string>
