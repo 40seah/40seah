@@ -243,18 +243,21 @@ enum class MikvahNightAfterRestDay {
 }
 
 /** When mikvah night falls in a vest's own onah, or on the night of day 30. */
-enum class VestOnahOnMikvahNight {
+enum class VestOnahOnMikvahNight(
+    val note: FlagKind,
+    val kavuaOnly: Boolean = false,
+) {
     /** It moves to the next night without one, with a note that a rav can be asked. */
-    MOVES,
+    MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT),
 
     /** She immerses, and they stay apart that night. */
-    STAYS_APART,
+    STAYS_APART(FlagKind.VEST_ON_MIKVAH_NIGHT),
 
     /** On a vest kavua she immerses and they stay apart; on any other vest and on day 30 it stays as usual. */
-    KAVUA_APART_OTHERS_STAY,
+    KAVUA_APART_OTHERS_STAY(FlagKind.VEST_ON_MIKVAH_NIGHT, kavuaOnly = true),
 
     /** It stays, with a note to ask a rav. */
-    ASK_RAV,
+    ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV),
 }
 
 /** The earliest day of the hefsek, counting the day of the onset as day 1. */

@@ -1563,21 +1563,10 @@ internal class TimelineCalculator(
                     OrZaruaOnMikvahNight.KEPT, OrZaruaOnMikvahNight.WAIVED -> null
                 }
             // A vest's onah that stays on mikvah night: apart that night, or a rav is asked, by the setting.
-            val blocking = reasons.filter(::blocksMikvahNight)
             val onVest =
-                when (sep.vestOnahOnMikvahNight) {
-                    VestOnahOnMikvahNight.MOVES, VestOnahOnMikvahNight.STAYS_APART -> {
-                        FlagKind.VEST_ON_MIKVAH_NIGHT
-                    }
-
-                    VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY -> {
-                        FlagKind.VEST_ON_MIKVAH_NIGHT.takeIf { blocking.any { it.ofKavua } }
-                    }
-
-                    VestOnahOnMikvahNight.ASK_RAV -> {
-                        FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV
-                    }
-                }?.takeIf { blocking.isNotEmpty() }
+                sep.vestOnahOnMikvahNight.run {
+                    note.takeIf { reasons.any { blocksMikvahNight(it) && (!kavuaOnly || it.ofKavua) } }
+                }
             val kinds =
                 if (onVest != null) {
                     listOf(onVest)
