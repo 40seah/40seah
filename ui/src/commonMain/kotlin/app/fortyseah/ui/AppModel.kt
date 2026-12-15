@@ -21,7 +21,6 @@ import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
-import app.fortyseah.engine.rules.AfterBirth
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
@@ -46,7 +45,6 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
-import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.Counting
 import app.fortyseah.ui.entry.DraftCountdown
@@ -377,10 +375,8 @@ data class EntryDraft(
     /** The type chips: the main ones, and the rest once More… is open. */
     val types: List<EntryType>
         get() =
-            (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty()).filter {
-                it !in hidden ||
-                    it == type
-            }
+            (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty())
+                .filter { it !in hidden || it == type }
 
     /** A hefsek or mikvah: of a day or night, with no time of its own ([EntryChoices.dayOnly]). */
     val dayOnly: Boolean get() = type in EntryChoices.dayOnly
@@ -966,13 +962,8 @@ class AppModel(
         val stored = store.entries.active()
         val afterOnah = status.bedikahNeeded
         if (afterOnah != null) {
-            return bedikahTicks(
-                List(afterOnah.bedikos) { BedikahSlot.AfterOnah },
-                stored.filter {
-                    it.at >=
-                        afterOnah.start
-                },
-            )
+            val since = stored.filter { it.at >= afterOnah.start }
+            return bedikahTicks(List(afterOnah.bedikos) { BedikahSlot.AfterOnah }, since)
         }
         if (!daily || status.sevenDaysOn(date, place.timeZone) == null) return emptyList()
         return dayTicks(date, stored)
@@ -1639,18 +1630,11 @@ class AppModel(
             )
     }
 
-    /** Stopped nursing, unless a birth under [AfterBirth.WHILE_NURSING] is in its 24 months with none entered since. */
-    private fun hiddenTypes(): Set<EntryType> {
-        val last =
-            store.entries
-                .active()
-                .filter { it.type == EntryType.BIRTH || it.type == EntryType.STOPPED_NURSING }
-                .maxByOrNull { it.at }
-        val offered =
-            halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && last?.type == EntryType.BIRTH &&
-                clock.now().toLocalDateTime(last.place.timeZone).date < last.date.plusHebrewMonths(AfterBirth.MONTHS)
-        return if (offered) emptySet() else setOf(EntryType.STOPPED_NURSING)
-    }
+    /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]). */
+    private fun hiddenTypes(): Set<EntryType> =
+        setOfNotNull(
+            EntryType.STOPPED_NURSING.takeUnless { place()?.let { statusAt(clock.now(), it).nursing } == true },
+        )
 
     /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */
     override fun deleteEditing() {

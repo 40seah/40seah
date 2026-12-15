@@ -219,9 +219,9 @@ fun Reason.code(): String =
 
 fun VesesOnah.kinds(): List<String> = reasons.map { it.code() }
 
-/** The onahs kept for a vest of their own, leaving out those kept only as an Or Zarua onah. */
+/** The onahs kept for a vest of their own, leaving out those kept only before a vest. */
 fun Timeline.vestSlots(): List<String> =
-    onahs.filter { onah -> onah.reasons.any { it !is Reason.OrZarua } }.map { it.slot.toString() }
+    onahs.filter { onah -> onah.reasons.any { it !is Reason.Before } }.map { it.slot.toString() }
 
 /** The kinds of the flags, in time order. */
 fun Timeline.flagKinds(): List<FlagKind> = flags.map { it.kind }

@@ -8,7 +8,6 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.model.OnahReason
 import app.fortyseah.ui.model.SUNSET_SLOT
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.res.Res
@@ -26,12 +25,6 @@ import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
-import app.fortyseah.ui.res.reason_bedikah_onah
-import app.fortyseah.ui.res.reason_haflagah
-import app.fortyseah.ui.res.reason_onah_beinonis
-import app.fortyseah.ui.res.reason_or_zarua
-import app.fortyseah.ui.res.reason_veses_kavua
-import app.fortyseah.ui.res.reason_yom_hachodesh
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_stain
@@ -130,19 +123,6 @@ fun answerName(outcome: ShailahOutcome): String =
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.shailah_pending) else answerName(outcome)
 
-@Composable
-private fun reasonText(reason: OnahReason): String =
-    stringResource(
-        when (reason) {
-            OnahReason.ONAH_BEINONIS -> Res.string.reason_onah_beinonis
-            OnahReason.HAFLAGAH -> Res.string.reason_haflagah
-            OnahReason.YOM_HACHODESH -> Res.string.reason_yom_hachodesh
-            OnahReason.VESES_KAVUA -> Res.string.reason_veses_kavua
-            OnahReason.OR_ZARUA -> Res.string.reason_or_zarua
-            OnahReason.BEDIKAH_ONAH -> Res.string.reason_bedikah_onah
-        },
-    )
-
 /** One status line in the user's language. */
 @Composable
 fun statusText(
@@ -200,7 +180,7 @@ fun statusText(
             if (line.reason == null) {
                 stringResource(Res.string.status_onah_times, start, end)
             } else {
-                stringResource(Res.string.status_onah_times_reason, start, end, reasonText(line.reason))
+                stringResource(Res.string.status_onah_times_reason, start, end, stringResource(line.reason.text))
             }
         }
 

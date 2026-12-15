@@ -87,9 +87,12 @@ sealed interface Reason {
     val isKavua: Boolean get() = this is KavuaHaflagah || this is KavuaHachodesh || this is Kavua
 
     /** A vest kavua's own onah, or one kept before it. */
-    val ofKavua: Boolean
-        get() =
-            isKavua || (this is OrZarua && of.isKavua) || (this is BedikahOnah && of.isKavua)
+    val ofKavua: Boolean get() = isKavua || (this is Before && of.isKavua)
+
+    /** An onah kept before the vest that [of] explains. */
+    sealed interface Before : Reason {
+        val of: Reason
+    }
 
     /** A period began with this entry: a sighting, birth or miscarriage, a hefsek, or a mikvah. */
     data class FromEntry(
@@ -155,20 +158,20 @@ sealed interface Reason {
         val sightingIds: List<String>,
     ) : Reason
 
-    /** Any other veses kavua: a day of the week, sirug, or dilug. */
+    /** Any other vest kavua: a day of the week, sirug, or dilug. */
     data class Kavua(
         val pattern: KavuaPattern,
     ) : Reason
 
-    /** The onah before the veses that [of] explains. */
+    /** The onah before the vest that [of] explains. */
     data class OrZarua(
-        val of: Reason,
-    ) : Reason
+        override val of: Reason,
+    ) : Before
 
-    /** An onah before the veses that [of] explains, kept since bedikos found blood that long before her periods. */
+    /** An onah before the vest that [of] explains, kept since bedikos found blood that long before her periods. */
     data class BedikahOnah(
-        val of: Reason,
-    ) : Reason
+        override val of: Reason,
+    ) : Before
 }
 
 /** What a bedikah after the onah of a vest does. */
@@ -298,7 +301,7 @@ enum class FlagKind {
     /** A vest's own onah, or the night of day 30, falls on mikvah night, which stays: ask a rav (DTH 6:19). */
     VEST_ON_MIKVAH_NIGHT_ASK_RAV,
 
-    /** Mikvah night falls on a Tisha B'Av put off from Shabbos, and stays: ask a rav (DT p. 171). */
+    /** Mikvah night falls on a Tisha B'Av put off from Shabbos, and stays: ask a rav (DT p. קעא). */
     TISHA_BAV_ON_MIKVAH_NIGHT,
 
     /** Mikvah night moved off a vest's own onah or the night of day 30; a rav can be asked (Bneh Beisecha 18:5). */
@@ -365,6 +368,8 @@ data class Timeline(
     val flags: List<Flag>,
     /** Vestos are paused from this instant (pregnancy, birth, miscarriage), or null. */
     val vestosPausedFrom: Instant?,
+    /** Under [AfterBirth.WHILE_NURSING], when the 24 months after the latest birth end, until "stopped nursing". */
+    val nursingUntil: Instant? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
     /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */

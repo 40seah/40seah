@@ -95,8 +95,9 @@ page images in Otzar HaChochma, one row per rule, and decided the open questions
   the option the preset has, and that a child's row says **override** exactly where it differs from the root.
 - The new presets keep the app's nightfall (72 minutes) and candle lighting (18 minutes); their lists do not name
   other times.
-- The Sources cards under Help still give the Chassidish rulings, except the onah card under `RELATIONS_ONLY`. Cards
-  for the other presets' rulings are later work.
+- The Sources cards under Help give their rulings only for Chassidish and Custom from it. Under another preset a card
+  shows only where its rule's value has its own text (the onah card under `RELATIONS_ONLY` or `AFFECTION_PERMITTED`);
+  the rest are hidden until their rulings are written.
 - Under `START_AND_END`, Today shows two bedikos to check off after the onah, and the onah ends once both are
   recorded from its start. No reminder yet asks for the one at its start.
 - Not built: an Or Zarua option for a woman who sees sometimes by day and sometimes by night (DT pp. נח to ס, to be

@@ -64,7 +64,7 @@
     <string name="reason_yom_hachodesh">יום החודש</string>
     <string name="reason_veses_kavua">וסת קבוע</string>
     <string name="reason_or_zarua">אור זרוע</string>
-    <string name="reason_bedikah_onah">עונת הבדיקה</string>
+    <string name="reason_bedikah_onah">די עונה פריער, צוליב די בדיקות</string>
     <string name="location_needed">די זמנים דארפן אייער ארט.</string>
     <string name="location_allow">ניצן מיין ארט</string>
 
@@ -552,8 +552,10 @@
     <string name="source_during_the_onah">וואס איז אסור אין אן עונה</string>
     <string name="source_during_the_onah_ruling">אין אן עונה, אויך אין דער עונת אור זרוע, איז אסור תשמיש, מען שלאפט נישט אין איין בעט, און מען היט זיך פון שחוק וקלות ראש. די איבעריגע הרחקות פון די נדה טעג דארף מען נישט.</string>
     <string name="source_during_the_onah_citation">בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. חיבוק ונישוק אסור: ט״ז קפד, ג. מותר: בית יוסף.</string>
-    <string name="source_during_the_onah_relations_only_ruling">אין אן עונה, אויך אין דער עונת אור זרוע, איז נאר תשמיש אסור. די הרחקות פון די נדה טעג דארף מען נישט.</string>
+    <string name="source_during_the_onah_relations_only_ruling">אין אן עונה איז נאר תשמיש אסור. די הרחקות פון די נדה טעג דארף מען נישט.</string>
     <string name="source_during_the_onah_relations_only_citation">שו״ע יו״ד קפד, ב; רמ״א קפד, י. חיבוק ונישוק אסור: ט״ז קפד, ג.</string>
+    <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע מיט דרכי הלכה קנה, הערה א. אסור: ט״ז קפד, ג.</string>
+    <string name="source_during_the_onah_affection_permitted_ruling">אין אן עונה איז אסור תשמיש, און מען שלאפט נישט אין איין בעט. חיבוק ונישוק איז מותר.</string>
 
     <string name="zman_nightfall_note">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_candle_lighting_note">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>

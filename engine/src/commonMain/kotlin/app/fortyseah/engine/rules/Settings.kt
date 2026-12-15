@@ -4,7 +4,7 @@ import app.fortyseah.engine.time.TimeRules
 
 /**
  * The rules where poskim or communities differ, each with no default, so every root preset names every value (ADR
- * 0041). Their sources are in docs/presets/chassidish.md.
+ * 0041). Their sources are in the files under docs/presets/.
  */
 data class HalachicSettings(
     val preset: PresetId,
@@ -34,11 +34,13 @@ data class HalachicSettings(
  */
 enum class PresetId(
     val key: String,
+    /** The root preset a child is a `copy()` of, with its overrides (ADR 0041); null for a root. */
+    val root: PresetId? = null,
 ) {
     CHASSIDISH("chassidish"),
     SHULCHAN_ARUCH("shulchan-aruch"),
-    OVADIA_YOSEF("ovadia-yosef"),
-    MORDECHAI_ELIYAHU("mordechai-eliyahu"),
+    OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
+    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH),
     CUSTOM("custom"),
     ;
 
@@ -151,7 +153,7 @@ object Presets {
 
     /** R. Ovadia Yosef: the root with the overrides in docs/presets/ovadia-yosef.md. */
     val ovadiaYosef: HalachicSettings =
-        shulchanAruch.child(
+        child(
             PresetId.OVADIA_YOSEF,
             { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY) },
         ) {
@@ -167,7 +169,7 @@ object Presets {
 
     /** R. Mordechai Eliyahu: the root with the overrides in docs/presets/mordechai-eliyahu.md. */
     val mordechaiEliyahu: HalachicSettings =
-        shulchanAruch.child(
+        child(
             PresetId.MORDECHAI_ELIYAHU,
             {
                 it.copy(
@@ -190,13 +192,15 @@ object Presets {
             )
         }
 
-    /** A child preset [id]: this root with only its overrides, so no root value is repeated (ADR 0041). */
-    private fun HalachicSettings.child(
+    /** The child preset [id]: its root's values with only the [separation] and [vestos] it overrides (ADR 0041). */
+    private fun child(
         id: PresetId,
         separation: (SeparationRules) -> SeparationRules,
         vestos: (VestosRules) -> VestosRules,
     ): HalachicSettings =
-        copy(preset = id, base = id, separation = separation(this.separation), vestos = vestos(this.vestos))
+        of(checkNotNull(id.root)).let {
+            it.copy(preset = id, base = id, separation = separation(it.separation), vestos = vestos(it.vestos))
+        }
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
     fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =
@@ -461,12 +465,6 @@ enum class AfterBirth(
 
     /** For 24 months a vest kavua can be set that holds only within them; then her vest from before returns. */
     KAVUA_WITHIN_24_MONTHS,
-    ;
-
-    companion object {
-        /** The Hebrew months after a birth that these options speak of. */
-        const val MONTHS = 24
-    }
 }
 
 /** The date of an earlier flow, once a new flow has come. */
@@ -549,14 +547,19 @@ data class VestosRules(
 )
 
 /** Where an onah's separation begins and ends. */
-enum class OnahEdges {
+enum class OnahEdges(
+    /** The day onah begins at dawn rather than sunrise. */
+    val dayFromDawn: Boolean = false,
+    /** The day onah ends at nightfall rather than sunset. */
+    val dayToNightfall: Boolean = false,
+) {
     SUNRISE_AND_SUNSET,
 
     /** The day onah from dawn to nightfall, the night onah from sunset to sunrise: stringent both ways. */
-    DAWN_AND_NIGHTFALL,
+    DAWN_AND_NIGHTFALL(dayFromDawn = true, dayToNightfall = true),
 
     /** The day onah from sunrise to nightfall, the night onah from sunset to sunrise. */
-    SUNRISE_TO_NIGHTFALL,
+    SUNRISE_TO_NIGHTFALL(dayToNightfall = true),
 }
 
 /** The times an onah is kept, where the poskim differ; the times themselves are in the zmanim table. */

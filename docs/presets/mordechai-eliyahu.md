@@ -48,6 +48,7 @@ all three dates. It was not re-read in December 2026 and is not modelled; see
 | After Shabbos or Yom Tov | `separation.mikvah-night-after-rest-day` | Stays; she prepares on the eve (`PREPARE_BEFORE`) **override** | DT p. קמה [154] ("אשה שצריכה לטבול במוצאי שבת ... תחפוף בערב שבת, ותשמור עצמה עד מוצאי שבת"); DTH p. 200 (OCR only); Rema 199:4 | She prepares that night: SA 199:4; ROY TH 3, Tevilah ד |
 | The vest's own onah, or day 30 | `separation.vest-onah-on-mikvah-night` | Mikvah night stays, with a note to ask a rav (`ASK_RAV`) **override** | DTH 6:19, p. 98 [96] ("יש המתירים אותה לבעלה ויש האוסרים, לכן במקרה כזה תשאל האשה שאלת חכם"); DT p. סב (part F, image); for every vest (DTH Q&A יב, "ברור שהוא הדין לכל", OCR only) | Moves: SA 184:2 (the root's choice); BB 18:5. Immerses and stays apart on a vest kavua, stays on others: ROY |
 | The night of day 31 | `separation.day-31-on-mikvah-night` | Waived (`WAIVED`); moot, as day 31 is not kept | KDH 155 n. ד | For one who keeps day 31, only a bedikah (part F) |
+| The night of a Tisha B'Av put off from Shabbos to Sunday | `separation.tisha-bav-put-off` | Mikvah night stays, with a note to ask a rav (`ASK_RAV`) **override** | DT p. קעא [180] ("ט' באב, שחל בשבת ונדחה ליום ראשון, יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים") | Moves: the root; ROY YT 195 n. רט |
 
 ## The edges of the onah
 
@@ -106,4 +107,3 @@ Uprooting a vest kavua needs a bedikah at its time (DT p. ע [79]: "אבל אם 
 | Bedikos in the seven days | fixed in code | Lechatchilah twice a day; bedieved day 1 and day 7, once each, the last before sunset; the hefsek does not count; only one in all seven: ask a chacham | DT pp. קלד to קלה [143 to 144] | The same in the root and ROY |
 | Hefsek time and moch dachuk | fixed in code | About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah; moch dachuk through bein hashmashos (about 18 minutes) | DT pp. קכז, קלא [136, 140] | The same in the root and ROY, with ROY's bedieved margins |
 | Yom Kippur or Tisha B'Av | fixed in code | Moves to the next night | DT p. קעא [180] ("אין לאשה לטבול בליל תשעה באב ובליל יום הכיפורים") | |
-| The night of a Tisha B'Av put off from Shabbos to Sunday | `separation.tisha-bav-put-off` | Mikvah night stays, with a note to ask a rav (`ASK_RAV`) **override** | DT p. קעא [180] ("ט' באב, שחל בשבת ונדחה ליום ראשון, יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים") | Moves: the root; ROY YT 195 n. רט |

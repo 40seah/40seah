@@ -94,6 +94,8 @@ internal class TimelineCalculator(
         val datesFrom: OnahSlot? get() = exemptUntil ?: kavuaUntil
     }
 
+    /** The end of the 24 months after the latest birth while she is still nursing ([AfterBirth.WHILE_NURSING]). */
+    private var nursingUntil: OnahSlot? = null
     private val periods = mutableListOf<Period>()
     private val cycles = mutableListOf<Cycle>()
     private val flags = mutableListOf<Flag>()
@@ -154,6 +156,7 @@ internal class TimelineCalculator(
             cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(i) > rangeStart },
             flags = flags.filter { it.at >= rangeStart && it.at < rangeEnd }.sortedBy { it.at },
             vestosPausedFrom = pausedFromInstant,
+            nursingUntil = nursingUntil?.window()?.start,
             pendingShailahs =
                 pendingShailahs.map {
                     PendingShailah(it.id, it.at, pendingUntil(it))
@@ -191,8 +194,9 @@ internal class TimelineCalculator(
                 awaitingResume = true
                 // The 24 Hebrew months after a birth (SA 189:33): exempt, or a vest kavua set in them ends with them.
                 if (e.type == EntryType.BIRTH) {
-                    val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(AfterBirth.MONTHS), item.slot.onah)
+                    val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(24), item.slot.onah)
                     if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
+                    nursingUntil = end.takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
                     if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
                 }
                 sighting(item, setsVestos = false)
@@ -259,6 +263,7 @@ internal class TimelineCalculator(
         if (ves.afterBirth != AfterBirth.WHILE_NURSING) return
         val pause = pauses.lastOrNull() ?: return
         pause.exemptUntil?.let { if (item.slot >= pause.from && item.slot < it) pause.exemptUntil = item.slot }
+        nursingUntil = null
     }
 
     /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted from three months. */
@@ -278,14 +283,16 @@ internal class TimelineCalculator(
     /** The times of an onah, where the user is now, widened by [OnahTimes]. */
     private fun OnahSlot.window(): OnahWindow {
         var window = clock.onahWindow(dayDate, onah, place)
-        if (onah == Onah.DAY && times.edges != OnahEdges.SUNRISE_AND_SUNSET) {
+        val edges = times.edges
+        if (onah == Onah.DAY && edges.dayToNightfall) {
             val day = clock.boundaries(dayDate, place)
+            val fromDawn = edges.dayFromDawn
             window =
-                if (times.edges == OnahEdges.DAWN_AND_NIGHTFALL) {
-                    OnahWindow(day.dawn, day.nightfall, window.isApproximate || day.dawnIsApproximate)
-                } else {
-                    window.copy(end = day.nightfall)
-                }
+                OnahWindow(
+                    if (fromDawn) day.dawn else window.start,
+                    day.nightfall,
+                    window.isApproximate || (fromDawn && day.dawnIsApproximate),
+                )
         }
         val short = TWELVE_HOURS - (window.end - window.start)
         if (times.twelveHours == Kept.NOT_KEPT || !short.isPositive()) return window
@@ -488,7 +495,7 @@ internal class TimelineCalculator(
         }
     }
 
-    /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. 171). */
+    /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
     private fun tishaBavStays(night: CalendarDay): Boolean =
         night.isTishaBavPutOff && sep.tishaBavPutOff == TishaBavPutOff.ASK_RAV
 
@@ -654,7 +661,7 @@ internal class TimelineCalculator(
         for ((i, s) in sources.withIndex()) {
             // Vestos that belong to the latest period end when the next period begins; blood on a bedikah keeps its
             // own through the flow that follows it (THK 2:8).
-            val until = sources.drop(i + 1).firstOrNull { !s.fromBedikah || it.cycle != s.cycle }?.slot
+            val until = sources.subList(i + 1, sources.size).firstOrNull { !s.fromBedikah || it.cycle != s.cycle }?.slot
 
             fun keep(slot: OnahSlot) = until == null || slot <= until
 
@@ -714,8 +721,8 @@ internal class TimelineCalculator(
             val haflagahs =
                 when {
                     s.fromBedikah -> listOfNotNull(interval)
-                    interval == null || s.slot in onKavua -> intervals.clear().let { emptySet() }
-                    else -> intervals.add(interval).let { intervals.kept }
+                    interval == null || s.slot in onKavua -> emptySet<Int>().also { intervals.clear() }
+                    else -> intervals.apply { add(interval) }.kept
                 }
             val fixed =
                 inEffect
@@ -764,10 +771,11 @@ internal class TimelineCalculator(
         }
 
         // Kavuahs that repeat on the calendar: every expected date from the one that set them until uprooted.
+        val anyLead = leads.any { it > 0 }
         for (k in kavuahs.set) {
             for (slot in k.repeats) {
                 if (slot > last) break
-                val lead = sources.indices.lastOrNull { sources[it].slot < slot }?.let { leads[it] } ?: 0
+                val lead = if (anyLead) leads.getOrElse(sources.indexOfLast { it.slot < slot }) { 0 } else 0
                 add(slot, k.reason(0, slot), ::datesPaused, lead)
             }
         }
@@ -1508,8 +1516,8 @@ internal class TimelineCalculator(
                     }
                 // An onah before the range still belongs to it while its bedikah is awaited, as she is separated.
                 if (window.end <= rangeStart && !needsBedikah) return@mapNotNull null
-                // An Or Zarua onah that is also a veses of its own lists the veses first.
-                val ordered = reasons.sortedBy { if (it is Reason.OrZarua) 1 else 0 }
+                // An onah kept before a vest that is also a vest of its own lists that vest first.
+                val ordered = reasons.sortedBy { it is Reason.Before }
                 VesesOnah(
                     slot = slot,
                     hebrewDate = clock.hebrewDate(slot.dayDate),
@@ -1535,15 +1543,6 @@ internal class TimelineCalculator(
             else -> true
         }
 
-    /** Whether [reason] keeps them apart on mikvah night, by [SeparationRules.vestOnahOnMikvahNight]. */
-    private fun apartOnMikvahNight(reason: Reason): Boolean =
-        blocksMikvahNight(reason) &&
-            when (sep.vestOnahOnMikvahNight) {
-                VestOnahOnMikvahNight.MOVES, VestOnahOnMikvahNight.STAYS_APART -> true
-                VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY -> reason.ofKavua
-                VestOnahOnMikvahNight.ASK_RAV -> false
-            }
-
     /** The nights a vest's own onah keeps her from immersing on, from the mikvah night still ahead, if any. */
     private fun blockedNights(kavuahs: KavuaResult): Set<OnahSlot> {
         val ahead = cycles.lastOrNull()?.takeIf { it.mikvahAt == null && !it.endedBySighting }?.mikvahNightSlot
@@ -1565,13 +1564,25 @@ internal class TimelineCalculator(
                     OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH -> FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH
                     OrZaruaOnMikvahNight.KEPT, OrZaruaOnMikvahNight.WAIVED -> null
                 }
+            // A vest's onah that stays on mikvah night: apart that night, or a rav is asked, by the setting.
+            val blocking = reasons.filter(::blocksMikvahNight)
+            val onVest =
+                when (sep.vestOnahOnMikvahNight) {
+                    VestOnahOnMikvahNight.MOVES, VestOnahOnMikvahNight.STAYS_APART -> {
+                        FlagKind.VEST_ON_MIKVAH_NIGHT
+                    }
+
+                    VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY -> {
+                        FlagKind.VEST_ON_MIKVAH_NIGHT.takeIf { blocking.any { it.ofKavua } }
+                    }
+
+                    VestOnahOnMikvahNight.ASK_RAV -> {
+                        FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV
+                    }
+                }?.takeIf { blocking.isNotEmpty() }
             val kinds =
-                if (reasons.any(::apartOnMikvahNight)) {
-                    listOf(FlagKind.VEST_ON_MIKVAH_NIGHT)
-                } else if (sep.vestOnahOnMikvahNight == VestOnahOnMikvahNight.ASK_RAV &&
-                    reasons.any(::blocksMikvahNight)
-                ) {
-                    listOf(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV)
+                if (onVest != null) {
+                    listOf(onVest)
                 } else {
                     listOfNotNull(
                         FlagKind.DAY_31_ON_MIKVAH_NIGHT.takeIf {

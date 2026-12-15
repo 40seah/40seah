@@ -35,7 +35,7 @@ sealed interface WhyLine {
         val carried: Boolean = false,
     ) : WhyLine
 
-    /** Any other veses kavua: a day of the week, sirug or dilug. */
+    /** Any other vest kavua: a day of the week, sirug or dilug. */
     data class Kavua(
         val pattern: KavuaPattern,
     ) : WhyLine
@@ -53,12 +53,12 @@ sealed interface WhyLine {
         val times: Int,
     ) : WhyLine
 
-    /** Or Zarua: the onah before the veses that [of] explains. */
+    /** Or Zarua: the onah before the vest that [of] explains. */
     data class OrZarua(
         val of: WhyLine,
     ) : WhyLine
 
-    /** An onah before the veses that [of] explains, kept since bedikos found blood that long before her periods. */
+    /** An onah before the vest that [of] explains, kept since bedikos found blood that long before her periods. */
     data class BedikahOnah(
         val of: WhyLine,
     ) : WhyLine

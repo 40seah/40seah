@@ -1,6 +1,8 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
@@ -16,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * A ruling where the poskim differ, with its source, under Help, Sources, in order: `source_<name>`, `_ruling` and
- * `_citation`. [rule] is the Custom rule that changes it; its options in [ownText] have `source_<name>_<option>`.
+ * `_citation`, as Chassidish has it. [rule] is the Custom rule that changes it; options in [ownText] have their own.
  */
 enum class Source(
     val rule: String,
@@ -27,19 +29,26 @@ enum class Source(
     BEINONIS_BEDIKAH("vestos.beinonis-bedikah-days"),
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
-    DURING_THE_ONAH("vestos.during-the-onah", "relations-only"),
+    DURING_THE_ONAH("vestos.during-the-onah", "relations-only", "affection-permitted"),
     MISSING_30TH("vestos.missing-30th"),
     ;
 
     private val key get() = "source_${name.lowercase()}"
     val title: StringResource get() = textNamed(key)
 
-    /** The ruling as the rule's [value] has it. */
-    fun ruling(value: String): StringResource = textNamed("${textKey(value)}_ruling")
+    /** The ruling as [settings] have it; none under another preset's base, until its rulings are written. */
+    fun ruling(settings: HalachicSettings): StringResource? = textKey(settings)?.let { textNamed("${it}_ruling") }
 
-    fun citation(value: String): StringResource = textNamed("${textKey(value)}_citation")
+    fun citation(settings: HalachicSettings): StringResource? = textKey(settings)?.let { textNamed("${it}_citation") }
 
-    private fun textKey(value: String) = if (value in ownText) "${key}_$value" else key
+    private fun textKey(settings: HalachicSettings): String? {
+        val value = SettingsCodec.rule(rule).value(settings)
+        return when {
+            value in ownText -> "${key}_$value"
+            settings.base == PresetId.CHASSIDISH -> key
+            else -> null
+        }
+    }
 
     companion object {
         /** The source of the Custom rule [key], if it has one. */
@@ -47,10 +56,12 @@ enum class Source(
     }
 }
 
-/** Help, Sources: one row per source, each opening its own card. */
+/** Help, Sources: one row per source that has its ruling under the current settings, each opening its own card. */
 @Composable
 fun SourcesList(model: AppModel) {
-    Section(null) { Source.entries.forEach { SourceRow(model, it, stringResource(it.title)) } }
+    val settings = model.rememberHalachic()
+    val shown = Source.entries.filter { it.ruling(settings) != null }
+    if (shown.isNotEmpty()) Section(null) { shown.forEach { SourceRow(model, it, stringResource(it.title)) } }
 }
 
 /** One source's card: the ruling as the app keeps it, where it comes from, then the value its rule has now. */
@@ -60,11 +71,8 @@ fun SourceCard(
     source: Source,
 ) {
     val settings = model.rememberHalachic()
-    val rule = SettingsCodec.rule(source.rule)
-    val value = rule.value(settings)
-    Note(stringResource(source.ruling(value)))
-    Note(stringResource(source.citation(value)))
-    Section(null) { RuleRow(model, settings, rule) }
+    listOfNotNull(source.ruling(settings), source.citation(settings)).forEach { Note(stringResource(it)) }
+    Section(null) { RuleRow(model, settings, SettingsCodec.rule(source.rule)) }
 }
 
 /** A row that opens [source]'s card, titled [title]. */
@@ -81,6 +89,6 @@ fun RuleSourceRow(
     model: AppModel,
     key: String,
 ) {
-    val source = Source.ofRule(key) ?: return
+    val source = Source.ofRule(key)?.takeIf { it.ruling(model.rememberHalachic()) != null } ?: return
     Section(null) { SourceRow(model, source, stringResource(Res.string.source_label)) }
 }
