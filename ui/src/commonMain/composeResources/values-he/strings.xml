@@ -216,7 +216,7 @@
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
     <string name="option_prepare_before">נשאר; להכין לפני הדלקת נרות</string>
     <string name="option_next_night">לדחות ללילה הבא</string>
-    <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש כשאין תאריך כזה בחודש</string>
+    <string name="rule_vestos_missing_30th">יום החודש כשאין תאריך כזה בחודש</string>
     <string name="option_both_and_next_30th">כ״ט, א׳ ול׳ שאחריו</string>
     <string name="option_both">גם ה־29 וגם ה־1</string>
     <string name="option_first_of_following_month">היום שאחריו, ראש חודש</string>
@@ -266,7 +266,7 @@
     <string name="option_every_vest">כל וסת</string>
     <string name="option_kavua_only">וסת קבוע בלבד</string>
     <string name="option_none">אף אחד</string>
-    <string name="rule_vestos_or_zarua_before_beinonis">העונה שלפני העונה הבינונית</string>
+    <string name="rule_vestos_onah_before_beinonis">העונה שלפני העונה הבינונית</string>
     <string name="option_never">אינו נוהג</string>
     <string name="option_after_night_onset">נוהג אחרי ראייה בלילה</string>
     <string name="option_always">תמיד נוהג</string>
@@ -281,7 +281,7 @@
     <string name="option_at_most_three_shorter">נוהגת לכל היותר שלוש הפלגות קצרות</string>
     <string name="option_uprooted">נעקרת בקצרה</string>
     <string name="rule_vestos_yom_hachodesh_carried">יום החודש שחל בזמן ראייה מאוחרת, חודש אחר כך</string>
-    <string name="rule_vestos_pregnancy_stops">הווסתות פוסקים בהריון</string>
+    <string name="rule_vestos_in_pregnancy">הווסתות פוסקים בהריון</string>
     <string name="option_at_three_months">משלושה חודשים</string>
     <string name="option_when_entered">מהיום שנרשם</string>
     <string name="rule_vestos_kavua_after_birth">וסת קבוע תוך כ״ד חודש מלידה</string>

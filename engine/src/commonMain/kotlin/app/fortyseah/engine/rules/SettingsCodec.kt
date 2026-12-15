@@ -124,7 +124,7 @@ object SettingsCodec {
                 it.beinonisBedikah
             }, { r, v -> r.copy(beinonisBedikah = v) }),
             orZarua.choice<OrZaruaFor>("or-zarua-vestos", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
-            orZarua.choice<OrZaruaBeforeBeinonis>("or-zarua-before-beinonis", {
+            orZarua.choice<OrZaruaBeforeBeinonis>("onah-before-beinonis", {
                 it.orZaruaBeforeBeinonis
             }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }),
             orZarua.choice<Kept>("or-zarua-carried-over", {
@@ -140,13 +140,13 @@ object SettingsCodec {
             hachodesh.choice<Kept>("yom-hachodesh-carried", {
                 it.yomHachodeshDuringFlow
             }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
-            hachodesh.choice<MissingMonthDay>("yom-hachodesh-missing-day", {
+            hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
             ves.choice<KavuaActivation>("kavua-activation", {
                 it.kavuaActivation
             }, { r, v -> r.copy(kavuaActivation = v) }),
-            life.choice<PregnancyStops>("pregnancy-stops", {
+            life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),

@@ -225,7 +225,7 @@
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
     <string name="option_next_night">Move to the next night</string>
-    <string name="rule_vestos_yom_hachodesh_missing_day">Yom hachodesh when the month lacks the date</string>
+    <string name="rule_vestos_missing_30th">Yom hachodesh when the month lacks the date</string>
     <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
     <string name="option_both">Both the 29th and the 1st</string>
     <string name="option_first_of_following_month">The next day, Rosh Chodesh</string>
@@ -275,7 +275,7 @@
     <string name="option_every_vest">Every vest</string>
     <string name="option_kavua_only">A vest kavua only</string>
     <string name="option_none">None</string>
-    <string name="rule_vestos_or_zarua_before_beinonis">The onah before onah beinonis</string>
+    <string name="rule_vestos_onah_before_beinonis">The onah before onah beinonis</string>
     <string name="option_never">Not kept</string>
     <string name="option_after_night_onset">Kept after a night sighting</string>
     <string name="option_always">Always kept</string>
@@ -290,7 +290,7 @@
     <string name="option_at_most_three_shorter">Kept for at most three shorter intervals</string>
     <string name="option_uprooted">Uprooted by the shorter one</string>
     <string name="rule_vestos_yom_hachodesh_carried">A yom hachodesh that fell during a later flow, a month on</string>
-    <string name="rule_vestos_pregnancy_stops">Vestos stop in pregnancy</string>
+    <string name="rule_vestos_in_pregnancy">Vestos stop in pregnancy</string>
     <string name="option_at_three_months">From three months</string>
     <string name="option_when_entered">From the day it is entered</string>
     <string name="rule_vestos_kavua_after_birth">A vest kavua within 24 months of a birth</string>

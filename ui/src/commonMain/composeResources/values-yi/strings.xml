@@ -214,7 +214,7 @@
     <string name="rule_separation_mikvah_night_after_rest_day">טבילה־נאכט מוצאי שבת אדער יום טוב</string>
     <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
     <string name="option_next_night">אריבערשיבן צו דער קומענדיגער נאכט</string>
-    <string name="rule_vestos_yom_hachodesh_missing_day">יום החודש ווען דער חודש האט נישט די דאטע</string>
+    <string name="rule_vestos_missing_30th">יום החודש ווען דער חודש האט נישט די דאטע</string>
     <string name="option_both_and_next_30th">כ״ט, א׳ און דער נעקסטער ל׳</string>
     <string name="option_both">סיי דער 29סטער סיי דער 1סטער</string>
     <string name="option_first_of_following_month">דער טאג נאכדעם, ראש חודש</string>
@@ -264,7 +264,7 @@
     <string name="option_every_vest">יעדער וסת</string>
     <string name="option_kavua_only">נאר א וסת קבוע</string>
     <string name="option_none">קיינער</string>
-    <string name="rule_vestos_or_zarua_before_beinonis">די עונה פאר דער עונה בינונית</string>
+    <string name="rule_vestos_onah_before_beinonis">די עונה פאר דער עונה בינונית</string>
     <string name="option_never">מען היט נישט אפ</string>
     <string name="option_after_night_onset">מען היט אפ נאך א ראיה ביינאכט</string>
     <string name="option_always">מען היט שטענדיג אפ</string>
@@ -279,7 +279,7 @@
     <string name="option_at_most_three_shorter">מען היט אפ ביז דריי קורצערע הפלגות</string>
     <string name="option_uprooted">נעקר דורך דער קורצערער</string>
     <string name="rule_vestos_yom_hachodesh_carried">א יום החודש וואס איז געפאלן בעת א שפעטערער ראיה, א חודש שפעטער</string>
-    <string name="rule_vestos_pregnancy_stops">די וסתות הערן אויף ביי הריון</string>
+    <string name="rule_vestos_in_pregnancy">די וסתות הערן אויף ביי הריון</string>
     <string name="option_at_three_months">פון דריי חדשים</string>
     <string name="option_when_entered">פונעם טאג וואס מען שרייבט עס איין</string>
     <string name="rule_vestos_kavua_after_birth">א וסת קבוע אין די כ״ד חדשים נאך א לידה</string>
