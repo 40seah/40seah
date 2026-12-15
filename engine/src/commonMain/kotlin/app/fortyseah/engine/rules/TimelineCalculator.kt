@@ -523,9 +523,7 @@ internal class TimelineCalculator(
         evening: LocalDate,
         place: Place,
     ): CalendarDay? =
-        clock.calendarDay(evening, place).takeIf {
-            it.isRestDay && !clock.calendarDay(evening.plusDays(1), place).isRestDay
-        }
+        clock.calendarDay(evening, place).takeIf { it.endsBefore(clock.calendarDay(evening.plusDays(1), place)) }
 
     private fun mikvah(item: Item) {
         val e = item.entry
@@ -671,6 +669,10 @@ internal class TimelineCalculator(
             if (!s.fromBedikah) longCycles.add(sources.daysAt(i))
             val inEffect = if (s.whileStopped) emptyList() else kavuahs.set.filter { it.inEffectAt(s.slot) }
             val cancelling = inEffect.filter { it.cancelsOnahBeinonis }
+            // A period on a kavua sets only the kavua while it lasts; where it has ended, its own vestos are kept.
+            val hitKavuahs = kavuahs.set.filter { s.slot in it.hits }
+
+            fun ownVest(slot: OnahSlot) = hitKavuahs.none { it.inEffectAt(slot) }
             // A flow off a vest kavua sets nothing of its own beside it, by the setting (THK 16:11).
             val besideKavua =
                 cancelling.isEmpty() || s.slot in onKavua || ves.besideKavua == BesideKavua.STRAY_KEPT
@@ -720,34 +722,37 @@ internal class TimelineCalculator(
             val haflagahs =
                 when {
                     s.fromBedikah -> listOfNotNull(interval)
-                    interval == null || s.slot in onKavua -> emptySet<Int>().also { intervals.clear() }
+                    interval == null -> emptySet<Int>().also { intervals.clear() }
+                    hitKavuahs.isNotEmpty() -> setOf(interval).also { intervals.clear() }
                     else -> intervals.apply { add(interval) }.kept
                 }
-            val fixed =
-                inEffect
-                    .filter { it.pattern.kind == KavuaKind.HAFLAGAH }
-                    .map { it.pattern.value }
-                    .toSet()
+
+            /** Whether a haflagah kavua of [n] in effect on [slot] keeps it, so the interval is not kept twice. */
+            fun fixed(
+                n: Int,
+                slot: OnahSlot,
+            ) = inEffect.any { it.pattern.kind == KavuaKind.HAFLAGAH && it.pattern.value == n && it.inEffectAt(slot) }
             for (n in haflagahs.sorted().takeIf { besideKavua }.orEmpty()) {
-                if (n in fixed) continue
                 for (o in if (inOnahs) listOf(s.slot) else s.origins) {
                     val slot = afterInterval(s, o, n) ?: continue
                     val reason = Reason.Haflagah(s.id, o, n, inOnahs)
-                    if (keep(slot)) add(slot, reason, paused, lead, carriedOver = n != interval)
+                    if (keep(slot) && ownVest(slot) && !fixed(n, slot)) {
+                        add(slot, reason, paused, lead, carriedOver = n != interval)
+                    }
                 }
             }
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
                 val slot = k.after(s, n) ?: continue
-                if (keep(slot)) add(slot, k.reason(n, s.slot), paused, lead)
+                if (keep(slot) && k.inEffectAt(slot)) add(slot, k.reason(n, s.slot), paused, lead)
             }
 
             // Yom hachodesh: kept whether or not another period comes first, by the setting, unless one comes on a
             // vest kavua; not while long cycles keep the haflagah alone (DT p. 76).
             fun keepHachodesh(slot: OnahSlot) =
-                onKavua.none { it > s.slot && it < slot } &&
+                ownVest(slot) && onKavua.none { it > s.slot && it < slot } &&
                     (ves.yomHachodeshAfterNewFlow == YomHachodeshAfterNewFlow.KEPT_ONCE || keep(slot))
-            if (s.slot !in onKavua && besideKavua && !longCycles.haflagahOnly) {
+            if (besideKavua && !longCycles.haflagahOnly) {
                 for (o in s.origins) {
                     for ((target, moved) in sameDateNextMonth(o.dayDate)) {
                         val slot = OnahSlot(target, o.onah)
@@ -1124,7 +1129,6 @@ internal class TimelineCalculator(
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
-                    // Compared by onah, not by day: a period in the onah before the kavua's has not reached it.
                     val due = kavuaSources.previousOf(j)?.let { k.after(it, expected) }
                     val on = s.slot == due
                     when {
@@ -1139,7 +1143,7 @@ internal class TimelineCalculator(
                             if (p.kind == KavuaKind.DILUG_HAFLAGAH) expected += p.step
                         }
 
-                        // A period before the kavua's onah never reached it (p. 82).
+                        // A period before the kavua's onah, even on its day, never reached it (p. 82).
                         s.slot < due -> {}
 
                         // Missed when its onah passed.
@@ -1165,16 +1169,16 @@ internal class TimelineCalculator(
                 repeat(MAX_REPEATS) {
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
-                    val on = slot.takeIf { kavuaSources.any { s -> s.slot == it } }
+                    val on = kavuaSources.any { it.slot == slot }
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.
                             if (slot > known) return
-                            if (on != null && comesBack(on)) hit(on) else return@repeat
+                            if (on && comesBack(slot)) hit(slot) else return@repeat
                         }
 
-                        on != null -> {
-                            hit(on)
+                        on -> {
+                            hit(slot)
                         }
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a

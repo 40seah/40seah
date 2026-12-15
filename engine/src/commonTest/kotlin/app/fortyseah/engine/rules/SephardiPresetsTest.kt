@@ -413,20 +413,35 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun aVestKavuaOfADateSetWhileNursingIsNotKeptAfterTwentyFourMonths() {
-        // A birth on 10 January 2027; the 10th of three months in a row before the 24 months end (DT p. 94).
+    fun aVestKavuaSetWhileNursingGivesWayToItsLastPeriodsOwnVestosAfterTwentyFourMonths() {
+        // A birth on 10 January 2027, then a kavua set shortly before the 24 months end (DT p. 94). After them, the
+        // last period on it keeps its own yom hachodesh or haflagah, as once a kavua is uprooted.
         val birth = LocalDate.parse("2027-01-10")
         val end = birth.plusHebrewMonths(24)
-        val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
+
+        fun afterBirth() = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
+
+        // The 10th of three months in a row; the next 10th is after the end.
+        val dates = afterBirth()
         var day = hebrewDay(10, end.plusDays(-90))
         repeat(3) {
-            h.sighting("${day}T10:00")
+            dates.sighting("${day}T10:00")
             day = hebrewDay(10, day.plusDays(1))
         }
-        val t = h.timeline(rme, end.plusDays(-1), day.plusDays(1))
-        assertEquals(KavuaKind.YOM_HACHODESH, t.kavuahs.single().pattern.kind)
         assertTrue(day > end)
-        assertEquals(emptyList(), t.onahs.filter { "kavua-hachodesh10" in it.kinds() })
+        val byDate = dates.timeline(rme, end, day.plusDays(1))
+        assertEquals(listOf(KavuaKind.YOM_HACHODESH), byDate.kavuahs.map { it.pattern.kind })
+        val tenth = byDate.kinds("day of $day")
+        assertTrue("hachodesh" in tenth && "kavua-hachodesh10" !in tenth, "$tenth")
+
+        // Four periods 28 days apart, the last ten days before the end.
+        val intervals = afterBirth()
+        val last = end.plusDays(-10)
+        (3 downTo 0).forEach { intervals.sighting("${last.plusDays(-27 * it)}T10:00") }
+        val byInterval = intervals.timeline(rme, end, last.plusDays(30))
+        assertEquals(listOf(KavuaKind.HAFLAGAH), byInterval.kavuahs.map { it.pattern.kind })
+        val next = byInterval.kinds("day of ${last.plusDays(27)}")
+        assertTrue("haflagah28" in next && "kavua-haflagah28" !in next, "$next")
     }
 
     @Test

@@ -69,6 +69,9 @@ data class CalendarDay(
      */
     fun lightsCandlesBefore(next: CalendarDay): Boolean = next.isRestDay && (!isRestDay || next.isShabbos)
 
+    /** Whether Shabbos or Yom Tov ends tonight, with havdalah, before [next], a weekday. */
+    fun endsBefore(next: CalendarDay): Boolean = isRestDay && !next.isRestDay
+
     /** Tisha B'Av put off from Shabbos to Sunday, the 10th of Av. */
     val isTishaBavPutOff: Boolean get() = isTishaBav && hebrewDate.dayOfMonth == PUT_OFF_DAY
 

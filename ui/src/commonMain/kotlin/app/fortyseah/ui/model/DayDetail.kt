@@ -72,9 +72,9 @@ data class OnahDetail(
     val approximate: Boolean,
 )
 
-/** Day counts on the day card: the day since the last sighting, and the intervals before it. */
+/** Day counts on the day card: the day since the last sighting that set vestos, and the intervals before it. */
 data class DayCounts(
-    /** Day n since the period began, counting its first day as 1. */
+    /** Day n since that sighting, counting its own day as 1. */
     val sinceSighting: Int,
     val sightingDate: LocalDate,
     /** The latest intervals between periods, newest first, in days. */

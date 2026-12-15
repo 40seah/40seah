@@ -89,7 +89,7 @@ fun zmanimRows(
     tomorrow: CalendarDay,
 ): List<ZmanRow> {
     val candles = today.lightsCandlesBefore(tomorrow)
-    val havdalah = today.isRestDay && !tomorrow.isRestDay
+    val havdalah = today.endsBefore(tomorrow)
     val night = if (havdalah) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))

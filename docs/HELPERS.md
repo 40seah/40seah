@@ -500,8 +500,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Zmanim.kt` _(selected)_
 
-- `CalendarDay`, `lightsCandlesBefore`: what kind of day a date is, and whether candles for the next day are lit
-  before sunset (on a weekday, or on Yom Tov before Shabbos), not after nightfall.
+- `CalendarDay`, `lightsCandlesBefore`, `endsBefore`: what kind of day a date is; whether candles for the next day
+  are lit before sunset (on a weekday, or on Yom Tov before Shabbos), not after nightfall; and whether Shabbos or Yom
+  Tov ends with havdalah before a weekday.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt`
 

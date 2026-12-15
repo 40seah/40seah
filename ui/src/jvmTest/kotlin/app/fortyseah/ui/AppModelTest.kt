@@ -747,15 +747,9 @@ class AppModelTest {
 
     @Test
     fun aDraftShailahAboutABedikahAnsweredOkPreviewsAsTheBedikah() {
-        // Day 30's onah has passed with no bedikah; a shailah about it answered OK is that bedikah.
-        store.add(
-            History().apply {
-                sighting("2027-01-03T10:00")
-                hefsek("2027-01-07T15:00")
-                mikvah("2027-01-14T21:00")
-            },
-        )
-        now = Instant.parse("2027-02-02T02:30:00Z")
+        // Day 31's onah has passed with no bedikah; a shailah about it answered OK is that bedikah.
+        store.add(History().apply { cycle("2027-01-03T10:00") })
+        now = Instant.parse("2027-02-03T02:30:00Z")
         assertTrue(StatusLine.BedikahNeeded in assertNotNull(model.today(now)).view.lines)
         model.press(Action.SIGHTING)
         model.pickType(EntryType.SHAILAH)

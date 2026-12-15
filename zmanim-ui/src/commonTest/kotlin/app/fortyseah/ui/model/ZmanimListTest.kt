@@ -6,6 +6,7 @@ import app.fortyseah.engine.time.Measure
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
 import kotlinx.datetime.LocalDate
@@ -24,7 +25,7 @@ class ZmanimListTest {
         date: LocalDate,
         luach: Map<LuachZman, List<Shita>> = emptyMap(),
     ): List<ZmanRow> {
-        val next = LocalDate.fromEpochDays(date.toEpochDays() + 1)
+        val next = date.plusDays(1)
         return zmanimRows(
             zmanim.day(date, brooklyn),
             rules,
@@ -96,6 +97,11 @@ class ZmanimListTest {
         // On Friday candles for Shabbos are lit before sunset, though it is Yom Tov.
         val friday = titles(LocalDate(2027, 4, 23))
         assertTrue(Zman.CANDLE_LIGHTING.title in friday && Zman.HAVDALAH.title !in friday)
+        // On Shabbos before Yom Tov, candles are lit after nightfall.
+        val shabbos =
+            generateSequence(LocalDate(2027, 1, 2)) { it.plusDays(7) }
+                .first { zmanim.calendarDay(it.plusDays(1), false).yomTov != null }
+        assertTrue(Zman.CANDLE_LIGHTING.title !in titles(shabbos))
         assertTrue(Zman.HAVDALAH.title in titles(LocalDate(2027, 4, 24)))
     }
 

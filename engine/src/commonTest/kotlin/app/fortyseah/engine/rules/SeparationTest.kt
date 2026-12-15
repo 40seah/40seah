@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
@@ -411,6 +412,14 @@ class SeparationTest {
         val lit = assertIs<NextEntry.Hefsek>(h.status("2027-04-23T19:30").next)
         assertNull(lit.deadlineToday)
         assertEquals(LocalDate(2027, 4, 24), lit.nextDate)
+        h.hefsek("2027-04-23T19:30")
+        assertTrue(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING in h.timeline("2027-04-23", "2027-04-24").flagKinds())
+
+        // On Shabbos before Yom Tov, candles are lit after nightfall: the hefsek is by sunset.
+        val shabbos =
+            generateSequence(LocalDate(2027, 1, 2)) { it.plusDays(7) }
+                .first { clock.calendarDay(it.plusDays(1), brooklyn).yomTov != null }
+        assertEquals(clock.boundaries(shabbos, brooklyn).sunset, clock.hefsekDeadline(shabbos, brooklyn))
     }
 
     @Test
