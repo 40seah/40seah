@@ -1171,6 +1171,8 @@ internal class TimelineCalculator(
                 // Enough to reach past any range asked for: a year of months or weeks beyond the last entry, or
                 // beyond the 24 months after a birth, when a kavua of a date is kept again.
                 val horizon = listOfNotNull(known, pauses.lastOrNull()?.datesFrom).max().dayDate
+                // Its first date after it waited for the 24 months after a birth: missed, it is gone (DT p. 94).
+                var firstAfterWait = false
                 repeat(MAX_REPEATS) {
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
@@ -1183,10 +1185,13 @@ internal class TimelineCalculator(
                         }
 
                         // Nothing on it counts while it waits for the 24 months after a birth to end (DT p. 94).
-                        k.waitsAt(slot) -> {}
+                        k.waitsAt(slot) -> {
+                            firstAfterWait = true
+                        }
 
                         on -> {
                             hit(slot)
+                            firstAfterWait = false
                         }
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
@@ -1197,7 +1202,9 @@ internal class TimelineCalculator(
 
                         // She keeps the onah of the miss that sets it aside.
                         else -> {
+                            if (firstAfterWait) misses = KAVUA_TIMES - 1
                             miss(slot.plusOnahs(1))
+                            firstAfterWait = false
                         }
                     }
                     k.repeats += slot

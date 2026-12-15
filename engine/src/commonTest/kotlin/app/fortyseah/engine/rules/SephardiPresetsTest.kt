@@ -17,6 +17,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -47,7 +48,6 @@ class SephardiPresetsTest {
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
                 "vestos.during-the-onah",
-                "vestos.beside-kavua",
                 "vestos.kavua-after-birth",
                 "vestos.bedikah-blood",
             ),
@@ -56,9 +56,7 @@ class SephardiPresetsTest {
         assertEquals(
             setOf(
                 "separation.hefsek-earliest-day",
-                "separation.mikvah-night-after-rest-day",
                 "separation.vest-onah-on-mikvah-night",
-                "separation.tisha-bav-put-off",
                 "vestos.onah-before-beinonis",
                 "vestos.long-cycles",
                 "vestos.beinonis-bedikah",
@@ -66,6 +64,7 @@ class SephardiPresetsTest {
                 "vestos.or-zarua-on-mikvah-night",
                 "vestos.during-the-onah",
                 "vestos.kavua-after-birth",
+                "vestos.bedikah-blood",
                 "vestos.beinonis-in-early-pregnancy",
             ),
             overrides(rme),
@@ -123,12 +122,15 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun bloodOnABedikahIsTheOnsetForTheRoot() {
-        // A bedikah finds blood on 3 Jan and the flow comes on 4 Jan: day 30 counts from the bedikah (SA 190:54).
+    fun bloodOnABedikahIsTheOnsetForTheRootAndSetsNoVestForRMordechaiEliyahu() {
+        // A bedikah finds blood on 3 Jan and the flow comes on 4 Jan: day 30 counts from the bedikah (SA 190:54), but
+        // from the flow for R. Mordechai Eliyahu (DT pp. 36 to 37).
         val h = History().apply { bloodOnBedikah("2027-01-03T10:00").also { sighting("2027-01-04T08:00") } }
         assertEquals(listOf("day of 2027-02-01"), h.timeline("2027-01-30", "2027-02-05", root).slots())
-        val noVest = customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(bedikahBlood = BedikahBlood.NO_VEST) }
-        assertEquals(listOf("day of 2027-02-02"), h.timeline("2027-01-30", "2027-02-05", noVest).slots())
+        assertEquals(
+            listOf("night of 2027-02-01", "day of 2027-02-02"),
+            h.timeline("2027-01-30", "2027-02-05", rme).slots(),
+        )
     }
 
     @Test
@@ -152,13 +154,15 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun theRootPreparesForAMikvahNightAfterShabbosThatNight() {
-        // Mikvah night on Motzaei Shabbos, 16 Jan: no preparation on the eve (SA 199:4); the Rema's way prepares on
-        // Friday.
-        val h = History().apply { sighting("2027-01-06T10:00").also { hefsek("2027-01-09T15:00") } }
-        val t = h.timeline("2027-01-09", "2027-01-17", root)
-        assertEquals(LocalDate.parse("2027-01-16"), t.mikvahNightDate())
-        assertNull(t.cycles.single().preparation)
+    fun theRootAndRMordechaiEliyahuPrepareForAMikvahNightAfterShabbosThatNight() {
+        // Mikvah night on Motzaei Shabbos, 16 Jan: no preparation on the eve (SA 199:4; DT p. 153); the Rema's way
+        // prepares on Friday.
+        val h = History().apply { sighting("2027-01-05T10:00").also { hefsek("2027-01-09T15:00") } }
+        listOf(root, rme).forEach { settings ->
+            val t = h.timeline("2027-01-09", "2027-01-17", settings)
+            assertEquals(LocalDate.parse("2027-01-16"), t.mikvahNightDate())
+            assertNull(t.cycles.single().preparation)
+        }
         val before =
             customSeparation(PresetId.SHULCHAN_ARUCH) {
                 it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE)
@@ -246,20 +250,23 @@ class SephardiPresetsTest {
     private fun kavuaThenAStrayFlow() =
         History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
 
+    /** Custom: only the kavua is kept beside a stray flow (THK 16:11, as one may read it). */
+    private val kavuaOnly = customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(besideKavua = BesideKavua.KAVUA_ONLY) }
+
     @Test
-    fun aFlowBesideAKavuaKeepsItsOwnVestosOnceTheKavuaIsSetAsideForROvadiaYosef() {
+    fun withKavuaOnlyAFlowBesideAKavuaKeepsItsOwnVestosOnceTheKavuaIsSetAside() {
         // A second stray flow, 33 days on: with one miss to go, the kavua's next onah, 23 June, is its last.
         val h = kavuaThenAStrayFlow().apply { sighting("2027-05-27T10:00") }
-        val t = h.timeline("2027-05-28", "2027-07-10", roy)
+        val t = h.timeline("2027-05-28", "2027-07-10", kavuaOnly)
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-06-23"))
         assertTrue(t.onahs.any { "hachodesh" in it.kinds() }, "${t.slots()}")
         assertTrue(t.onahs.any { "haflagah33" in it.kinds() }, "${t.slots()}")
     }
 
     @Test
-    fun aFlowBesideAKavuaSetsNothingForROvadiaYosef() {
-        // THK 16:11: only the kavua, 28 days from the stray flow.
-        val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", roy)
+    fun withKavuaOnlyAFlowBesideAKavuaSetsNothing() {
+        // Only the kavua, 28 days from the stray flow.
+        val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", kavuaOnly)
         assertEquals(listOf("day of 2027-05-22"), t.slots())
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-05-22"))
     }
@@ -360,11 +367,13 @@ class SephardiPresetsTest {
 
     @Test
     fun aFlowBesideAKavuaKeepsItsDateAndHaflagah() {
-        // DTH 7:8, as the root; onah beinonis is not kept while the kavua stands.
-        val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", rme)
-        assertEquals(listOf("hachodesh"), t.kinds("day of 2027-05-25"))
-        assertEquals(listOf("haflagah32"), t.kinds("day of 2027-05-26"))
-        assertTrue(t.onahs.none { "beinonis30" in it.kinds() })
+        // SA 189:14 and DTH 7:8, as the root; onah beinonis is not kept while the kavua stands.
+        listOf(roy, rme).forEach { settings ->
+            val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", settings)
+            assertEquals(listOf("hachodesh"), t.kinds("day of 2027-05-25"))
+            assertEquals(listOf("haflagah32"), t.kinds("day of 2027-05-26"))
+            assertTrue(t.onahs.none { "beinonis30" in it.kinds() })
+        }
     }
 
     @Test
@@ -416,7 +425,6 @@ class SephardiPresetsTest {
             h.timeline(from, to, rme).onahs.filter { "kavua-hachodesh10" in it.kinds() }
         }
         assertEquals(emptyList(), kavua("2028-06-01", "2028-07-31"))
-        assertEquals(1, kavua("2029-12-01", "2029-12-31").size)
         // It waits as long once her periods come back, six months after the birth.
         h.sighting("2028-05-01T10:00")
         assertEquals(emptyList(), kavua("2028-05-02", "2028-12-31"))
@@ -425,6 +433,42 @@ class SephardiPresetsTest {
         h.sighting("${tenth}T10:00")
         val next = hebrewDay(10, tenth.plusDays(1))
         assertTrue("hachodesh" in h.timeline(rme, next, next).kinds("day of $next"))
+    }
+
+    @Test
+    fun afterTwentyFourMonthsADateKavuaFromBeforeThePregnancyStaysOnlyIfSheSeesOnItsFirstDate() {
+        // DT p. 94: the 10th is kept on its first date after the 24 months, and stays kavua only if she sees then.
+        val h =
+            History().apply {
+                sightings("10:00", "2027-01-18", "2027-02-17", "2027-03-19")
+                add(EntryType.PREGNANCY, "2027-04-01T10:00")
+                add(EntryType.BIRTH, "2027-11-01T10:00")
+            }
+        val first = hebrewDay(10, LocalDate.parse("2027-11-01").plusHebrewMonths(24))
+        val second = hebrewDay(10, first.plusDays(1))
+        val kept = { day: LocalDate -> "kavua-hachodesh10" in h.timeline(rme, day, day).kinds("day of $day") }
+        assertTrue(kept(first))
+        assertFalse(kept(second), "she did not see on the first")
+        h.sighting("${first}T10:00")
+        assertTrue(kept(second), "she saw on the first")
+    }
+
+    @Test
+    fun afterTwentyFourMonthsAHaflagahKavuaFromBeforeThePregnancyIsKeptFromTheFirstPeriodAfterThem() {
+        // A haflagah of 28 set before the pregnancy (DT p. 94): not from a period within the 24 months, only from one
+        // after them.
+        val end = LocalDate.parse("2027-11-01").plusHebrewMonths(24)
+        val h =
+            History().apply {
+                sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25")
+                add(EntryType.PREGNANCY, "2027-04-20T10:00")
+                add(EntryType.BIRTH, "2027-11-01T10:00")
+                sighting("${end.plusDays(-10)}T10:00")
+            }
+        val kept = { day: LocalDate -> "kavua-haflagah28" in h.timeline(rme, day, day).kinds("day of $day") }
+        assertFalse(kept(end.plusDays(17)), "from the period within the 24 months")
+        h.sighting("${end.plusDays(5)}T10:00")
+        assertTrue(kept(end.plusDays(32)), "from the first period after them")
     }
 
     @Test
@@ -482,14 +526,14 @@ class SephardiPresetsTest {
     }
 
     @Test
-    fun mikvahNightOnATishaBavPutOffStaysWithANote() {
+    fun mikvahNightOnATishaBavPutOffMovesUnlessCustomAsksARav() {
         // 9 Av 5789 is Shabbos, 21 July 2029; the fast is on Sunday. Motzaei Shabbos is mikvah night.
         val h = History().apply { sighting("2029-07-10T10:00").also { hefsek("2029-07-14T15:00") } }
-        val stays = h.timeline("2029-07-14", "2029-07-25", rme)
+        assertEquals(LocalDate.parse("2029-07-22"), h.timeline("2029-07-14", "2029-07-25", rme).mikvahNightDate())
+        val ask = customSeparation(PresetId.MORDECHAI_ELIYAHU) { it.copy(tishaBavPutOff = TishaBavPutOff.ASK_RAV) }
+        val stays = h.timeline("2029-07-14", "2029-07-25", ask)
         assertEquals(LocalDate.parse("2029-07-21"), stays.mikvahNightDate())
         assertEquals(listOf(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT), stays.flagKinds())
-        val moves = customSeparation(PresetId.MORDECHAI_ELIYAHU) { it.copy(tishaBavPutOff = TishaBavPutOff.MOVES) }
-        assertEquals(LocalDate.parse("2029-07-22"), h.timeline("2029-07-14", "2029-07-25", moves).mikvahNightDate())
     }
 
     // ---- Options for Custom -----------------------------------------------------------------------------

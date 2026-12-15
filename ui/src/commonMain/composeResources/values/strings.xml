@@ -278,7 +278,7 @@
     <string name="option_two_days_away">Not after three cycles two days or more from day 30</string>
     <string name="rule_vestos_beinonis_bedikah_days">A bedikah after onah beinonis</string>
     <string name="rule_vestos_beinonis_bedikah">When that bedikah is done</string>
-    <string name="option_once_in_day_onah">Once each day, in the day onah, before sunset</string>
+    <string name="option_once_in_day_onah">Once each day, best after sunset at its end</string>
     <string name="option_each_onah">Once in each onah</string>
     <string name="rule_vestos_or_zarua_vestos">Vestos with an Or Zarua onah before them</string>
     <string name="option_every_vest">Every vest</string>
@@ -552,8 +552,8 @@
     <string name="source_day_29_ruling">The day onah before day 30 is not kept, even after a night sighting. This is the default; Custom can keep it after a night sighting, or always.</string>
     <string name="source_day_29_citation">Bneh Beisecha 9:8, which brings both views; not kept, as R. Y. C. M. Friedman rules; Divrei Yatziv YD 72. Kept after a night sighting: Bneh Beisecha 9, note 10; Sugah Bashoshanim 31:3. Always kept: Agurah B’ohalecha 189:1.</string>
     <string name="source_beinonis_bedikah">A bedikah on days 30 and 31</string>
-    <string name="source_beinonis_bedikah_ruling">After onah beinonis she does a bedikah on day 30 and on day 31, once each day, in the day onah, before sunset. They stay apart until it is done. This is the default; Custom can ask for one in each onah, or on day 30 alone.</string>
-    <string name="source_beinonis_bedikah_citation">Bneh Beisecha 11:1 and 11:12; Shulchan Aruch YD 189:4; Shulchan Aruch Harav YD 189, s.k. 1.</string>
+    <string name="source_beinonis_bedikah_ruling">After onah beinonis she does a bedikah on day 30 and on day 31, at least once each day, best after sunset at the end of the day. They stay apart until it is done. Bneh Beisecha gives the full order as five bedikos over the two days, and at the least one, in the onah she saw in. This is the default; Custom can ask for one in each onah, or on day 30 alone.</string>
+    <string name="source_beinonis_bedikah_citation">Bneh Beisecha 11:1, 11:3 (the full order), 11:4, 11:12, and 11 n. 10; Shulchan Aruch YD 189:4.</string>
     <string name="source_bein_hashmashos">A sighting between sunset and nightfall</string>
     <string name="source_bein_hashmashos_ruling">For counting vestos, a sighting after sunset is a night sighting. This is the default; Custom can keep vestos from both onahs.</string>
     <string name="source_bein_hashmashos_citation">Bneh Beisecha 9:2; Chochmas Adam 108:4.</string>
@@ -561,7 +561,7 @@
     <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, she immerses on the next night that has no such onah; a rav can be asked. When the night of day 31 or an Or Zarua onah falls on it, mikvah night stays and she asks her rav. This is the default; Custom can keep mikvah night with the couple apart that night. A moved mikvah night may fall on Friday night or Yom Tov night, since she could not immerse earlier; she prepares before candle lighting.</string>
     <string name="source_mikvah_night_onah_citation">Bneh Beisecha 18:5 and 18:6, and 11:13; Chavas Daas 184, biurim 13; Sidrei Taharah 184, s.k. 14; Binas Adam; Chasam Sofer YD 170 and 179; Chochmas Adam 108:7. Knesses Yechezkel 33 permits immersing that night. On Friday night or Yom Tov night: Rema YD 197:2.</string>
     <string name="source_during_the_onah">What an onah forbids</string>
-    <string name="source_during_the_onah_ruling">During an onah, the Or Zarua onah too, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. The other harchakos of the niddah days are not needed.</string>
+    <string name="source_during_the_onah_ruling">During an onah, the Or Zarua onah too, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. By default, hugging and kissing are not forbidden, but one who refrains from them is blessed. The other harchakos of the niddah days are not needed.</string>
     <string name="source_during_the_onah_citation">Bneh Beisecha 11:1; Shulchan Aruch Harav YD 184, s.k. 6; Shach 184:6. Hugging and kissing forbidden: Taz 184:3. Permitted: Beis Yosef.</string>
     <string name="source_during_the_onah_relations_only_ruling">During an onah only relations are forbidden. The harchakos of the niddah days are not needed.</string>
     <string name="source_during_the_onah_relations_only_citation">Shulchan Aruch YD 184:2 and Rema 184:10. Hugging and kissing forbidden: Taz 184:3.</string>
