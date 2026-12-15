@@ -113,6 +113,7 @@ object Engine {
             nextOnah = timeline.onahs.firstOrNull { it.start > now },
             next = next,
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
+            nursing = timeline.nursing?.contains(now) == true,
             bedikahNeeded =
                 timeline.onahs
                     .filter { it.awaitsBedikah(now) && it.start >= period.start }

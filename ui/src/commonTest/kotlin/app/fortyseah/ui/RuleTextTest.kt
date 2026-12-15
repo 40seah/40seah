@@ -1,6 +1,7 @@
 package app.fortyseah.ui
 
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
@@ -35,9 +36,15 @@ class RuleTextTest {
     @Test
     fun everySourceLinksToARuleThatExists() {
         Source.entries.forEach { source ->
-            assertTrue(SettingsCodec.rules.any { it.key == source.rule }, source.rule)
-            // Each throws when its string is missing.
-            listOf(source.title, source.ruling, source.citation).forEach(::assertNotNull)
+            // Each throws when its rule or string is missing. From Chassidish, every option has its text.
+            assertNotNull(source.title)
+            val custom = Presets.custom()
+            SettingsCodec.rule(source.rule).options.forEach {
+                val settings = assertNotNull(SettingsCodec.change(custom, source.rule, it))
+                assertEquals(2, source.notes(settings).size)
+            }
         }
+        // The help an onah's day card opens has its text under every preset.
+        PresetId.bases.forEach { assertTrue(Source.DURING_THE_ONAH.shown(Presets.of(it)), it.key) }
     }
 }

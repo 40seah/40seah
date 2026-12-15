@@ -21,6 +21,7 @@ import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
+import app.fortyseah.engine.rules.AfterBirth
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
@@ -367,14 +368,16 @@ data class EntryDraft(
     /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
     val slot: BedikahSlot? = null,
     /**
-     * Shailah is offered on the type row. Not during the niddah days before a hefsek, when a question changes
-     * nothing, unless the entry already is one.
+     * Types not offered unless the entry already is one: Shailah in the niddah days before a hefsek, when a question
+     * changes nothing; Stopped nursing except after a birth whose 24 months it can still change.
      */
-    val shailahOffered: Boolean = true,
+    val hidden: Set<EntryType> = emptySet(),
 ) : Counting<EntryDraft> {
-    /** The type chips on the first row, from the stage. */
-    val mainTypes: List<EntryType>
-        get() = EntryChoices.main.filter { it != EntryType.SHAILAH || shailahOffered || type == EntryType.SHAILAH }
+    /** The type chips: the main ones, and the rest once More… is open. */
+    val types: List<EntryType>
+        get() =
+            (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty())
+                .filter { it !in hidden || it == type }
 
     /** A hefsek or mikvah: of a day or night, with no time of its own ([EntryChoices.dayOnly]). */
     val dayOnly: Boolean get() = type in EntryChoices.dayOnly
@@ -960,7 +963,8 @@ class AppModel(
         val stored = store.entries.active()
         val afterOnah = status.bedikahNeeded
         if (afterOnah != null) {
-            return bedikahTicks(listOf(BedikahSlot.AfterOnah), stored.filter { it.at >= afterOnah.start })
+            val since = stored.filter { it.at >= afterOnah.start }
+            return bedikahTicks(List(afterOnah.bedikos) { BedikahSlot.AfterOnah }, since)
         }
         if (!daily || status.sevenDaysOn(date, place.timeZone) == null) return emptyList()
         return dayTicks(date, stored)
@@ -1441,6 +1445,7 @@ class AppModel(
     ): EntryDraft {
         val place = place()
         val now = clock.now()
+        val status by lazy { place?.let { statusAt(now, it) } }
         val draft =
             EntryDraft(
                 type,
@@ -1448,11 +1453,11 @@ class AppModel(
                 place,
                 AutoSave(if (date == null) autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
-                shailahOffered = type != EntryType.HEFSEK,
+                hidden = hiddenTypes { status } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
             )
         if (place == null || at != null) return draft
         // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
-        if (type == EntryType.MIKVAH && date == null && statusAt(now, place).kind == PeriodKind.SEVEN_DAYS) return draft
+        if (type == EntryType.MIKVAH && date == null && status?.kind == PeriodKind.SEVEN_DAYS) return draft
         return draft.movedTo(type, date ?: meantDay(type, now, place), place)
     }
 
@@ -1623,7 +1628,14 @@ class AppModel(
                 kind = e.shailahKind,
                 outcome = e.shailahOutcome,
                 slot = e.bedikahSlot,
+                hidden = hiddenTypes(),
             )
+    }
+
+    /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]) by the [status] now. */
+    private fun hiddenTypes(status: () -> Status? = { place()?.let { statusAt(clock.now(), it) } }): Set<EntryType> {
+        val nursing = halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && status()?.nursing == true
+        return setOfNotNull(EntryType.STOPPED_NURSING.takeUnless { nursing })
     }
 
     /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */

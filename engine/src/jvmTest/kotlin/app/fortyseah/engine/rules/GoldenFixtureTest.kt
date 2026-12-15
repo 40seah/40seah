@@ -58,6 +58,7 @@ class GoldenFixtureTest {
                     outcome = ShailahOutcome.valueOf((o["outcome"]?.jsonPrimitive?.content ?: "pending").uppercase()),
                     countsForVestos = o["countsForVestos"]?.jsonPrimitive?.boolean ?: true,
                     countsForKavua = o["countsForKavua"]?.jsonPrimitive?.boolean ?: true,
+                    aboutBedikah = o["aboutBedikah"]?.jsonPrimitive?.boolean ?: false,
                 )
             }
         val decisions =

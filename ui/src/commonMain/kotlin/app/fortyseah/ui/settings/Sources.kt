@@ -1,6 +1,8 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
@@ -15,25 +17,40 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A ruling the app follows where the poskim differ, with where it comes from, listed under Help, Sources, in this
- * order. Its text is `source_<name>` with `_ruling` and `_citation`; [rule] is the Custom rule that changes it.
+ * A ruling where the poskim differ, with its source, under Help, Sources, in order: `source_<name>`, `_ruling` and
+ * `_citation`, as Chassidish has it. [rule] is the Custom rule that changes it; options in [ownText] have their own.
  */
 enum class Source(
     val rule: String,
+    private vararg val ownText: String,
 ) {
     WHOLE_DAYS("vestos.onah-beinonis-length"),
     DAY_29("vestos.onah-before-beinonis"),
     BEINONIS_BEDIKAH("vestos.beinonis-bedikah-days"),
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
-    DURING_THE_ONAH("vestos.during-the-onah"),
+    DURING_THE_ONAH("vestos.during-the-onah", "relations-only", "affection-permitted"),
     MISSING_30TH("vestos.missing-30th"),
     ;
 
     private val key get() = "source_${name.lowercase()}"
     val title: StringResource get() = textNamed(key)
-    val ruling: StringResource get() = textNamed("${key}_ruling")
-    val citation: StringResource get() = textNamed("${key}_citation")
+
+    /** Whether [settings] have a ruling here: none under another preset's base, until its rulings are written. */
+    fun shown(settings: HalachicSettings): Boolean = textKey(settings) != null
+
+    /** The ruling as [settings] have it, then its citation. */
+    fun notes(settings: HalachicSettings): List<StringResource> =
+        textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }.orEmpty()
+
+    private fun textKey(settings: HalachicSettings): String? {
+        val value = SettingsCodec.rule(rule).value(settings)
+        return when {
+            value in ownText -> "${key}_$value"
+            settings.base == PresetId.CHASSIDISH -> key
+            else -> null
+        }
+    }
 
     companion object {
         /** The source of the Custom rule [key], if it has one. */
@@ -41,10 +58,12 @@ enum class Source(
     }
 }
 
-/** Help, Sources: one row per source, each opening its own card. */
+/** Help, Sources: one row per source that has its ruling under the current settings, each opening its own card. */
 @Composable
 fun SourcesList(model: AppModel) {
-    Section(null) { Source.entries.forEach { SourceRow(model, it, stringResource(it.title)) } }
+    val settings = model.rememberHalachic()
+    val shown = Source.entries.filter { it.shown(settings) }
+    if (shown.isNotEmpty()) Section(null) { shown.forEach { SourceRow(model, it, stringResource(it.title)) } }
 }
 
 /** One source's card: the ruling as the app keeps it, where it comes from, then the value its rule has now. */
@@ -53,9 +72,9 @@ fun SourceCard(
     model: AppModel,
     source: Source,
 ) {
-    Note(stringResource(source.ruling))
-    Note(stringResource(source.citation))
-    Section(null) { RuleRow(model, model.rememberHalachic(), SettingsCodec.rule(source.rule)) }
+    val settings = model.rememberHalachic()
+    source.notes(settings).forEach { Note(stringResource(it)) }
+    Section(null) { RuleRow(model, settings, SettingsCodec.rule(source.rule)) }
 }
 
 /** A row that opens [source]'s card, titled [title]. */
@@ -72,6 +91,6 @@ fun RuleSourceRow(
     model: AppModel,
     key: String,
 ) {
-    val source = Source.ofRule(key) ?: return
+    val source = Source.ofRule(key)?.takeIf { it.shown(model.rememberHalachic()) } ?: return
     Section(null) { SourceRow(model, source, stringResource(Res.string.source_label)) }
 }

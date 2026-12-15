@@ -45,6 +45,8 @@ data class Status(
     val next: NextEntry,
     /** Vestos are paused (pregnancy, birth, miscarriage). */
     val vestosPaused: Boolean,
+    /** In the 24 months after a birth, under [AfterBirth.WHILE_NURSING], with no "stopped nursing" entered yet. */
+    val nursing: Boolean = false,
     /**
      * An onah that has ended, calls for a bedikah and has none recorded: a required one before any reminder, then the
      * latest. With [BedikahOnOnah.REQUIRED] (its [VesesOnah.bedikah]) she stays separated until one is.

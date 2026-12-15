@@ -19,6 +19,7 @@
     <string name="type_pregnancy">Pregnancy</string>
     <string name="type_birth">Birth</string>
     <string name="type_miscarriage">Miscarriage</string>
+    <string name="type_stopped_nursing">Stopped nursing</string>
     <string name="type_more">More…</string>
     <string name="record_action">Record %1$s</string>
     <string name="show_day">Show this day in the calendar</string>
@@ -60,6 +61,8 @@
     <string name="status_caution_or_zarua_bedikah">The Or Zarua onah falls on mikvah night · a bedikah before the mikvah</string>
     <string name="status_caution_day_31_on_mikvah_night">The night of day 31 falls on mikvah night · ask your rav</string>
     <string name="status_caution_vest_on_mikvah_night">An onah falls on mikvah night · stay apart that night</string>
+    <string name="status_caution_vest_on_mikvah_night_ask_rav">An onah falls on mikvah night · ask your rav</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on Tisha B’Av put off to Sunday · ask your rav</string>
     <string name="status_caution_moved_for_onah">Mikvah night moved to the next night for an onah · a rav can be asked</string>
     <string name="status_caution_moved_onto_day_31">Mikvah night moved for an onah, onto the night of day 31 · ask your rav</string>
     <string name="status_caution_missing_entries">A hefsek or mikvah may be missing before this sighting</string>
@@ -68,6 +71,7 @@
     <string name="reason_yom_hachodesh">yom hachodesh</string>
     <string name="reason_veses_kavua">vest kavua</string>
     <string name="reason_or_zarua">Or Zarua</string>
+    <string name="reason_bedikah_onah">the onah before, for the bedikos</string>
     <string name="location_needed">Times need your location.</string>
     <string name="location_allow">Use my location</string>
 
@@ -143,6 +147,7 @@
     <string name="onah_help">What an onah forbids</string>
     <string name="why_kavua_date">Vest kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
     <string name="why_or_zarua">Or Zarua, the onah before · %1$s</string>
+    <string name="why_bedikah_onah">The onah before, as bedikos found blood that long before her periods · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
     <string name="calendar_key_niddah">Niddah</string>
     <string name="calendar_key_seven_days">Seven days</string>
@@ -166,6 +171,9 @@
     <string name="settings_minhag">Minhag</string>
     <string name="settings_custom">Custom</string>
     <string name="preset_chassidish">Chassidish</string>
+    <string name="preset_shulchan_aruch">Shulchan Aruch</string>
+    <string name="preset_ovadia_yosef">Sephardi (R. Ovadia Yosef)</string>
+    <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
     <string name="preset_custom">Custom: your own values</string>
     <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
     <string name="custom_base">Start from</string>
@@ -175,6 +183,7 @@
     <string name="custom_reset_title">Reset Custom?</string>
     <string name="custom_reset_text">Every rule here, nightfall and candle lighting too, goes back to the values of %1$s. Your changes are lost.</string>
     <string name="custom_reset_confirm">Reset</string>
+    <string name="group_hefsek">Hefsek</string>
     <string name="group_times">Times</string>
     <string name="group_yom_hachodesh">Yom hachodesh</string>
     <string name="group_kavua">Vest kavua</string>
@@ -296,6 +305,32 @@
     <string name="rule_vestos_kavua_after_birth">A vest kavua within 24 months of a birth</string>
     <string name="option_exempt_24_months">Not set; a period then is irregular</string>
     <string name="option_resume_with_first_period">Set as usual from the first period</string>
+    <string name="rule_separation_hefsek_earliest_day">The earliest day of the hefsek</string>
+    <string name="option_day_5">Day 5 from the sighting</string>
+    <string name="option_day_4">Day 4 from the sighting</string>
+    <string name="rule_separation_tisha_bav_put_off">Mikvah night on Tisha B’Av put off to Sunday</string>
+    <string name="option_prepare_that_night">It stays; prepare that night</string>
+    <string name="option_kavua_apart_others_stay">It stays; apart that night only for a vest kavua</string>
+    <string name="rule_vestos_bedikah_blood">Blood found on a bedikah</string>
+    <string name="option_no_vest">Sets no vest</string>
+    <string name="option_as_a_sighting">Vestos from the bedikah, as from a sighting</string>
+    <string name="option_after_three">After it comes before three periods, the onah before each vest</string>
+    <string name="option_keep_that_onah">Its own onah too; after three times, the onah before each vest</string>
+    <string name="rule_vestos_yom_hachodesh_after_new_flow">The date of an earlier sighting, after a new one</string>
+    <string name="option_kept_once">Still kept, once</string>
+    <string name="option_latest_only">Only the latest sighting’s date</string>
+    <string name="rule_vestos_beside_kavua">A sighting off a vest kavua</string>
+    <string name="option_stray_kept">Its date and haflagah are kept too</string>
+    <string name="rule_vestos_beinonis_in_early_pregnancy">Onah beinonis early in a pregnancy, when no period comes</string>
+    <string name="option_days_60_and_90">Days 30, 60 and 90</string>
+    <string name="option_after_three_past_30">Not after three cycles from day 31 on</string>
+    <string name="option_three_away_haflagah_only">After three cycles two days or more from day 30, only the haflagah</string>
+    <string name="option_once_near_end">Once, near the end of the onah kept</string>
+    <string name="option_start_and_end">At the start and at the end of the onah kept</string>
+    <string name="option_relations_only">Permitted; only relations are forbidden</string>
+    <string name="option_while_nursing">Not set while nursing; as usual once she stops</string>
+    <string name="option_kavua_within_24_months">Set, but only until the 24 months end</string>
+    <string name="option_sunrise_to_nightfall">The day onah from sunrise to nightfall</string>
 
     <!-- Notifications -->
     <string name="notify_channel">Reminders</string>
@@ -528,6 +563,10 @@
     <string name="source_during_the_onah">What an onah forbids</string>
     <string name="source_during_the_onah_ruling">During an onah, the Or Zarua onah too, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. The other harchakos of the niddah days are not needed.</string>
     <string name="source_during_the_onah_citation">Bneh Beisecha 11:1; Shulchan Aruch Harav YD 184, s.k. 6; Shach 184:6. Hugging and kissing forbidden: Taz 184:3. Permitted: Beis Yosef.</string>
+    <string name="source_during_the_onah_relations_only_ruling">During an onah only relations are forbidden. The harchakos of the niddah days are not needed.</string>
+    <string name="source_during_the_onah_relations_only_citation">Shulchan Aruch YD 184:2 and Rema 184:10. Hugging and kissing forbidden: Taz 184:3.</string>
+    <string name="source_during_the_onah_affection_permitted_ruling">During an onah they do not have relations and do not sleep in one bed. Hugging and kissing are permitted.</string>
+    <string name="source_during_the_onah_affection_permitted_citation">Beis Yosef 184; Taharas Habayis 1, 2:2; Darchei Taharah 6:14; Kitzur Shulchan Aruch with Darchei Halachah 155, n. א. Forbidden: Taz 184:3.</string>
 
     <!-- Zmanim and the minhag -->
     <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>

@@ -29,11 +29,12 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 }
 ```
 
-- `settings` is optional; without it the Chassidish preset applies. Keys are those of `SettingsCodec`, and
-  any value other than the preset's needs `"preset": "custom"`.
+- `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset (`shulchan-aruch`,
+  `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of `SettingsCodec`, and any value other than the preset's
+  needs `"preset": "custom"`.
 - Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
-  `birth`, `miscarriage`, `shailah` (with `outcome` `pending`, `continue` or `niddah`). An entry's `id` defaults to
-  its position, counting from 1.
+  `birth`, `miscarriage`, `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and
+  `"aboutBedikah": true` for a shailah about a bedikah). An entry's `id` defaults to its position, counting from 1.
 - An entry can carry `"countsForVestos": false` (a sighting a rav said sets no vestos) or `"countsForKavua": false`.
 - `kavuaDecisions` (optional) lists the user's answers to suggested patterns: `{ "key": "<pattern key>", "choice":
   "accepted" or "ignored", "cancelsOnahBeinonis": true or false }`. A key is `kind:value:step:onah:<id of the first
@@ -44,7 +45,8 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   `beinonis30`, `beinonis31`, `haflagah<days>` (`haflagah<onahs>-onahs` when counted in onahs), `hachodesh`,
   `hachodesh-moved`, `kavua-haflagah<days>`,
   `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds (`weekday`, `sirug`, `dilug-haflagah`,
-  `dilug-hachodesh`), `hachodesh-carried` and `or-zarua` (one per vest it precedes). With `onahsComplete`, no other onah
+  `dilug-hachodesh`), `hachodesh-carried`, `or-zarua` (one per vest it precedes) and `bedikah-onah` (an onah kept
+  before a vest because bedikos found blood then). With `onahsComplete`, no other onah
   may appear in the range. `flags` lists every flag in the range, in time order.
   `kavuahs` and `kavuaSuggestions` list pattern keys; `mikvahNight` is the civil date of the last cycle's mikvah
   night.

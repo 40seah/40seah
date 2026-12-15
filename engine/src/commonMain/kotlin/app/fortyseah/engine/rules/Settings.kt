@@ -4,7 +4,7 @@ import app.fortyseah.engine.time.TimeRules
 
 /**
  * The rules where poskim or communities differ, each with no default, so every root preset names every value (ADR
- * 0041). Their sources are in docs/presets/chassidish.md.
+ * 0041). Their sources are in the files under docs/presets/.
  */
 data class HalachicSettings(
     val preset: PresetId,
@@ -29,13 +29,18 @@ data class HalachicSettings(
 }
 
 /**
- * The presets the user can choose. More (Sephardi, Chabad, Belz) are added as more values with their tests; each new
- * one is offered as a preset and as a base for Custom without any other change.
+ * The presets the user can choose. More (Chabad, Belz) are added as more values with their tests; each new one is
+ * offered as a preset and as a base for Custom without any other change.
  */
 enum class PresetId(
     val key: String,
+    /** The root preset a child is a `copy()` of, with its overrides (ADR 0041); null for a root. */
+    val root: PresetId? = null,
 ) {
     CHASSIDISH("chassidish"),
+    SHULCHAN_ARUCH("shulchan-aruch"),
+    OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
+    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH),
     CUSTOM("custom"),
     ;
 
@@ -67,6 +72,8 @@ object Presets {
                     mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
                     vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES,
                     day31OnMikvahNight = AskOrWaive.ASK_RAV,
+                    tishaBavPutOff = TishaBavPutOff.MOVES,
+                    hefsekEarliestDay = HefsekEarliestDay.DAY_5,
                 ),
             vestos =
                 VestosRules(
@@ -88,6 +95,10 @@ object Presets {
                     pregnancyStops = PregnancyStops.AT_THREE_MONTHS,
                     afterBirth = AfterBirth.EXEMPT_24_MONTHS,
                     kavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE,
+                    yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.KEPT_ONCE,
+                    besideKavua = BesideKavua.STRAY_KEPT,
+                    bedikahBlood = BedikahBlood.NO_VEST,
+                    beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAY_30,
                 ),
             onahTimes =
                 OnahTimes(
@@ -95,6 +106,101 @@ object Presets {
                     twelveHours = Kept.NOT_KEPT,
                 ),
         )
+
+    /** The Shulchan Aruch with the Beis Yosef, the root of the Sephardi presets (docs/presets/shulchan-aruch.md). */
+    val shulchanAruch: HalachicSettings =
+        HalachicSettings(
+            preset = PresetId.SHULCHAN_ARUCH,
+            separation =
+                SeparationRules(
+                    mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_THAT_NIGHT,
+                    vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES,
+                    day31OnMikvahNight = AskOrWaive.WAIVED,
+                    tishaBavPutOff = TishaBavPutOff.MOVES,
+                    hefsekEarliestDay = HefsekEarliestDay.DAY_4,
+                ),
+            vestos =
+                VestosRules(
+                    onahBeinonisDays = BeinonisDays.DAY_30,
+                    onahBeinonisSpan = VestSpan.SIGHTING_ONAH,
+                    orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER,
+                    onahBeinonisLongCycles = LongCycles.ALWAYS_KEPT,
+                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30,
+                    beinonisBedikah = BeinonisBedikah.ONCE_NEAR_END,
+                    orZaruaFor = OrZaruaFor.NONE,
+                    orZaruaCarriedOver = Kept.NOT_KEPT,
+                    orZaruaOnMikvahNight = OrZaruaOnMikvahNight.WAIVED,
+                    beinHashmashosSighting = BeinHashmashosSighting.NIGHT_ONLY,
+                    haflagahCount = HaflagahCount.DAYS_ONSET_TO_ONSET,
+                    haflagahKept = HaflagahKept.UPROOTED,
+                    yomHachodeshDuringFlow = Kept.NOT_KEPT,
+                    yomHachodeshMissingDay = MissingMonthDay.FIRST_OF_FOLLOWING_MONTH,
+                    onahRestriction = OnahRestriction.RELATIONS_ONLY,
+                    pregnancyStops = PregnancyStops.AT_THREE_MONTHS,
+                    afterBirth = AfterBirth.EXEMPT_24_MONTHS,
+                    kavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE,
+                    yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.KEPT_ONCE,
+                    besideKavua = BesideKavua.STRAY_KEPT,
+                    bedikahBlood = BedikahBlood.AS_A_SIGHTING,
+                    beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAY_30,
+                ),
+            onahTimes =
+                OnahTimes(
+                    edges = OnahEdges.SUNRISE_AND_SUNSET,
+                    twelveHours = Kept.NOT_KEPT,
+                ),
+        )
+
+    /** R. Ovadia Yosef: the root with the overrides in docs/presets/ovadia-yosef.md. */
+    val ovadiaYosef: HalachicSettings =
+        child(
+            PresetId.OVADIA_YOSEF,
+            { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY) },
+        ) {
+            it.copy(
+                onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30,
+                yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.LATEST_ONLY,
+                onahRestriction = OnahRestriction.AFFECTION_PERMITTED,
+                besideKavua = BesideKavua.KAVUA_ONLY,
+                afterBirth = AfterBirth.WHILE_NURSING,
+                bedikahBlood = BedikahBlood.AFTER_THREE,
+            )
+        }
+
+    /** R. Mordechai Eliyahu: the root with the overrides in docs/presets/mordechai-eliyahu.md. */
+    val mordechaiEliyahu: HalachicSettings =
+        child(
+            PresetId.MORDECHAI_ELIYAHU,
+            {
+                it.copy(
+                    mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
+                    vestOnahOnMikvahNight = VestOnahOnMikvahNight.ASK_RAV,
+                    tishaBavPutOff = TishaBavPutOff.ASK_RAV,
+                    hefsekEarliestDay = HefsekEarliestDay.DAY_5,
+                )
+            },
+        ) {
+            it.copy(
+                orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS,
+                onahBeinonisLongCycles = LongCycles.THREE_AWAY_HAFLAGAH_ONLY,
+                beinonisBedikah = BeinonisBedikah.START_AND_END,
+                orZaruaFor = OrZaruaFor.KAVUA_ONLY,
+                orZaruaOnMikvahNight = OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH,
+                onahRestriction = OnahRestriction.AFFECTION_PERMITTED,
+                afterBirth = AfterBirth.KAVUA_WITHIN_24_MONTHS,
+                beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAYS_60_AND_90,
+            )
+        }
+
+    /** The child preset [id]: its root's values with only the [separation] and [vestos] it overrides (ADR 0041). */
+    private fun child(
+        id: PresetId,
+        separation: (SeparationRules) -> SeparationRules,
+        vestos: (VestosRules) -> VestosRules,
+    ): HalachicSettings =
+        of(checkNotNull(id.root)).let {
+            it.copy(preset = id, base = id, separation = separation(it.separation), vestos = vestos(it.vestos))
+        }
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
     fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =
@@ -104,6 +210,9 @@ object Presets {
     fun of(id: PresetId): HalachicSettings =
         when (id) {
             PresetId.CHASSIDISH -> chassidish
+            PresetId.SHULCHAN_ARUCH -> shulchanAruch
+            PresetId.OVADIA_YOSEF -> ovadiaYosef
+            PresetId.MORDECHAI_ELIYAHU -> mordechaiEliyahu
             PresetId.CUSTOM -> custom()
         }
 }
@@ -126,17 +235,49 @@ enum class MikvahNightAfterRestDay {
     /** It stays, and she prepares on the eve of Shabbos or Yom Tov, in daylight. */
     PREPARE_BEFORE,
 
+    /** It stays, and she washes and combs that night, after Shabbos or Yom Tov. */
+    PREPARE_THAT_NIGHT,
+
     /** Some communities move it to the next night, with a note on the day. */
     NEXT_NIGHT,
 }
 
 /** When mikvah night falls in a vest's own onah, or on the night of day 30. */
-enum class VestOnahOnMikvahNight {
+enum class VestOnahOnMikvahNight(
+    val note: FlagKind,
+    val kavuaOnly: Boolean = false,
+) {
     /** It moves to the next night without one, with a note that a rav can be asked. */
-    MOVES,
+    MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT),
 
     /** She immerses, and they stay apart that night. */
-    STAYS_APART,
+    STAYS_APART(FlagKind.VEST_ON_MIKVAH_NIGHT),
+
+    /** On a vest kavua she immerses and they stay apart; on any other vest and on day 30 it stays as usual. */
+    KAVUA_APART_OTHERS_STAY(FlagKind.VEST_ON_MIKVAH_NIGHT, kavuaOnly = true),
+
+    /** It stays, with a note to ask a rav. */
+    ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV),
+}
+
+/** The earliest day of the hefsek, counting the day of the onset as day 1. */
+enum class HefsekEarliestDay(
+    val day: Int,
+) {
+    /** The hefsek on day 5, the seven days from day 6. */
+    DAY_5(5),
+
+    /** The hefsek on day 4, the seven days from day 5. */
+    DAY_4(4),
+}
+
+/** Mikvah night on the night of a Tisha B'Av put off from Shabbos to Sunday. */
+enum class TishaBavPutOff {
+    /** It moves to the next night, as on any Tisha B'Av. */
+    MOVES,
+
+    /** It stays, with a note to ask a rav. */
+    ASK_RAV,
 }
 
 /** Rules for the niddah days, the hefsek, the seven days and the mikvah that the poskim differ on. */
@@ -145,6 +286,8 @@ data class SeparationRules(
     val vestOnahOnMikvahNight: VestOnahOnMikvahNight,
     /** The night of day 31 on mikvah night. */
     val day31OnMikvahNight: AskOrWaive,
+    val tishaBavPutOff: TishaBavPutOff,
+    val hefsekEarliestDay: HefsekEarliestDay,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */
@@ -215,8 +358,14 @@ enum class LongCycles {
     /** After three periods in a row that began after day 31, until three in a row begin on day 31 or earlier. */
     AFTER_THREE_LONG,
 
+    /** After three periods in a row that began on day 31 or later, until three in a row begin by day 30. */
+    AFTER_THREE_PAST_30,
+
     /** When her last three periods all began two or more days away from day 30, on the same side. */
     TWO_DAYS_AWAY,
+
+    /** As [TWO_DAYS_AWAY], and yom hachodesh is not kept either: only the haflagah. */
+    THREE_AWAY_HAFLAGAH_ONLY,
 }
 
 /** Which days of onah beinonis need a bedikah. */
@@ -226,10 +375,19 @@ enum class BeinonisBedikahDays {
 }
 
 /** When the bedikah on a day of onah beinonis is done. */
-enum class BeinonisBedikah {
+enum class BeinonisBedikah(
+    /** How many bedikos the onah needs before she is permitted. */
+    val count: Int = 1,
+) {
     /** Once, in the day onah, before sunset. */
     ONCE_IN_DAY_ONAH,
     EACH_ONAH,
+
+    /** Once, near the end of the onah kept. */
+    ONCE_NEAR_END,
+
+    /** Twice, at the start and at the end of the onah kept. */
+    START_AND_END(count = 2),
 }
 
 /** For which vestos, other than onah beinonis ([OrZaruaBeforeBeinonis]), the onah before is kept too. */
@@ -278,8 +436,10 @@ enum class HaflagahKept {
     UPROOTED,
 }
 
-/** What an onah forbids beside relations, one bed and light talk; it changes only the help card. */
+/** What an onah forbids beside relations; it changes only the help card. */
 enum class OnahRestriction {
+    /** Relations alone are forbidden: not one bed, light talk or other closeness. */
+    RELATIONS_ONLY,
     AFFECTION_A_STRINGENCY,
     AFFECTION_FORBIDDEN,
     AFFECTION_PERMITTED,
@@ -293,12 +453,71 @@ enum class PregnancyStops {
 }
 
 /** Vestos after a birth. */
-enum class AfterBirth {
+enum class AfterBirth(
+    /** A sighting in the 24 months counts as an irregular period, and sets no vest kavua. */
+    val exempt: Boolean = false,
+) {
     /** No vest kavua for 24 months; a sighting then counts as an irregular period. */
-    EXEMPT_24_MONTHS,
+    EXEMPT_24_MONTHS(exempt = true),
 
     /** They resume with the first period after the birth. */
     RESUME_WITH_FIRST_PERIOD,
+
+    /** As [EXEMPT_24_MONTHS] while she nurses; from a "stopped nursing" entry, ordinary vestos. */
+    WHILE_NURSING(exempt = true),
+
+    /** For 24 months a vest kavua can be set that holds only within them; then her vest from before returns. */
+    KAVUA_WITHIN_24_MONTHS,
+}
+
+/** The date of an earlier flow, once a new flow has come. */
+enum class YomHachodeshAfterNewFlow {
+    /** It is still kept, once. */
+    KEPT_ONCE,
+
+    /** Only the latest flow's date is kept. */
+    LATEST_ONLY,
+}
+
+/** A flow off a vest kavua, while the kavua stands. */
+enum class BesideKavua {
+    /** Its date and haflagah are kept beside the kavua; onah beinonis is not. */
+    STRAY_KEPT,
+
+    /** Only the kavua is kept until it is uprooted. */
+    KAVUA_ONLY,
+}
+
+/** Blood found on a bedikah: a shailah about a bedikah answered niddah. */
+enum class BedikahBlood(
+    /** It sets vestos of its own. */
+    val setsVestos: Boolean = false,
+    /** After three periods that a bedikah found blood one or two onahs before, those onahs before each vest are kept. */
+    val keepsOnahsBefore: Boolean = false,
+) {
+    /** It sets no vest. */
+    NO_VEST,
+
+    /** It is the onset, like a sighting; a flow that follows belongs to the same period. */
+    AS_A_SIGHTING(setsVestos = true),
+
+    /** Once it sets no vest; after three periods that one came before, the onahs before each vest are kept. */
+    AFTER_THREE(keepsOnahsBefore = true),
+
+    /** As [AFTER_THREE], and its onah is kept even once, for its date and haflagah; a flow after it sets its own. */
+    KEEP_THAT_ONAH(setsVestos = true, keepsOnahsBefore = true),
+}
+
+/** Onah beinonis in the first three months of a pregnancy, when no period comes. */
+enum class EarlyPregnancyBeinonis(
+    /** The days kept beside onah beinonis's own, counting the last period's day as day 1. */
+    vararg val alsoDays: Int,
+) {
+    /** Only the days of onah beinonis. */
+    DAY_30,
+
+    /** Also days 60 and 90, until vestos stop at three months. */
+    DAYS_60_AND_90(60, 90),
 }
 
 /** Rules for vestos: the onahs on which a period is expected. */
@@ -324,14 +543,26 @@ data class VestosRules(
     val afterBirth: AfterBirth,
     /** How a vest kavua is set; patterns it does not set by itself are always offered to accept or ignore. */
     val kavuaActivation: KavuaActivation,
+    val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,
+    val besideKavua: BesideKavua,
+    val bedikahBlood: BedikahBlood,
+    val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,
 )
 
 /** Where an onah's separation begins and ends. */
-enum class OnahEdges {
+enum class OnahEdges(
+    /** The day onah begins at dawn rather than sunrise. */
+    val dayFromDawn: Boolean = false,
+    /** The day onah ends at nightfall rather than sunset. */
+    val dayToNightfall: Boolean = false,
+) {
     SUNRISE_AND_SUNSET,
 
     /** The day onah from dawn to nightfall, the night onah from sunset to sunrise: stringent both ways. */
-    DAWN_AND_NIGHTFALL,
+    DAWN_AND_NIGHTFALL(dayFromDawn = true, dayToNightfall = true),
+
+    /** The day onah from sunrise to nightfall, the night onah from sunset to sunrise. */
+    SUNRISE_TO_NIGHTFALL(dayToNightfall = true),
 }
 
 /** The times an onah is kept, where the poskim differ; the times themselves are in the zmanim table. */

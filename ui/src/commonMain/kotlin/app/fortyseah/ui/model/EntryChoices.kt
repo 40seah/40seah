@@ -8,7 +8,14 @@ import kotlin.math.roundToLong
 /** The type chips on the entry screen, in order. Shailah is a main type; the rest wait under More…. */
 object EntryChoices {
     val main: List<EntryType> = listOf(EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH, EntryType.SHAILAH)
-    val more: List<EntryType> = listOf(EntryType.BEDIKAH, EntryType.PREGNANCY, EntryType.BIRTH, EntryType.MISCARRIAGE)
+    val more: List<EntryType> =
+        listOf(
+            EntryType.BEDIKAH,
+            EntryType.PREGNANCY,
+            EntryType.BIRTH,
+            EntryType.MISCARRIAGE,
+            EntryType.STOPPED_NURSING,
+        )
 
     /** Entries of a day, not a moment: saved at their usual time (AppModel.usualTime), with no time row. */
     val dayOnly: Set<EntryType> = setOf(EntryType.HEFSEK, EntryType.MIKVAH)

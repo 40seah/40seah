@@ -15,6 +15,12 @@ import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.dayNumberOn
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.reason_bedikah_onah
+import app.fortyseah.ui.res.reason_haflagah
+import app.fortyseah.ui.res.reason_onah_beinonis
+import app.fortyseah.ui.res.reason_or_zarua
+import app.fortyseah.ui.res.reason_veses_kavua
+import app.fortyseah.ui.res.reason_yom_hachodesh
 import app.fortyseah.ui.res.status_caution_bein_hashmashos
 import app.fortyseah.ui.res.status_caution_day_31_on_mikvah_night
 import app.fortyseah.ui.res.status_caution_hefsek_again
@@ -26,7 +32,9 @@ import app.fortyseah.ui.res.status_caution_moved_for_onah
 import app.fortyseah.ui.res.status_caution_moved_onto_day_31
 import app.fortyseah.ui.res.status_caution_onah_on_mikvah_night
 import app.fortyseah.ui.res.status_caution_or_zarua_bedikah
+import app.fortyseah.ui.res.status_caution_tisha_bav_on_mikvah_night
 import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night
+import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night_ask_rav
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -70,6 +78,11 @@ enum class Caution(
     ONAH_ON_MIKVAH_NIGHT(Res.string.status_caution_onah_on_mikvah_night, FlagKind.ONAH_ON_MIKVAH_NIGHT),
     OR_ZARUA_BEDIKAH(Res.string.status_caution_or_zarua_bedikah, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
     VEST_ON_MIKVAH_NIGHT(Res.string.status_caution_vest_on_mikvah_night, FlagKind.VEST_ON_MIKVAH_NIGHT),
+    VEST_ON_MIKVAH_NIGHT_ASK_RAV(
+        Res.string.status_caution_vest_on_mikvah_night_ask_rav,
+        FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
+    ),
+    TISHA_BAV_ON_MIKVAH_NIGHT(Res.string.status_caution_tisha_bav_on_mikvah_night, FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT),
     MOVED_FOR_ONAH(Res.string.status_caution_moved_for_onah, FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     HEFSEK_TOO_EARLY(Res.string.status_caution_hefsek_too_early, FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(Res.string.status_caution_bein_hashmashos, FlagKind.BEIN_HASHMASHOS_SIGHTING),
@@ -130,13 +143,16 @@ val Ring.tone: Tone
             is Ring.Countdown -> Tone.PERMITTED
         }
 
-/** Which rule an onah comes from, for the short reason on the Today screen. */
-enum class OnahReason {
-    ONAH_BEINONIS,
-    HAFLAGAH,
-    YOM_HACHODESH,
-    VESES_KAVUA,
-    OR_ZARUA,
+/** The rule an onah comes from, for its short reason on Today, in order: a vest kavua, then as a rav lists them. */
+enum class OnahReason(
+    val text: StringResource,
+) {
+    VESES_KAVUA(Res.string.reason_veses_kavua),
+    ONAH_BEINONIS(Res.string.reason_onah_beinonis),
+    HAFLAGAH(Res.string.reason_haflagah),
+    YOM_HACHODESH(Res.string.reason_yom_hachodesh),
+    OR_ZARUA(Res.string.reason_or_zarua),
+    BEDIKAH_ONAH(Res.string.reason_bedikah_onah),
 }
 
 /**
@@ -446,34 +462,26 @@ internal fun fractionRemaining(
     return (left.toFloat() / total).coerceIn(0f, 1f)
 }
 
-/** The reason to name on the Today screen: a fixed veses first, then the others in the order a rav lists them. */
-internal fun mainReason(onah: VesesOnah): OnahReason? =
-    onah.reasons.map { kindOf(it) }.minByOrNull { REASON_ORDER.indexOf(it) }
+/** The reason to name on the Today screen, the first of [OnahReason]'s order. */
+internal fun mainReason(onah: VesesOnah): OnahReason? = onah.reasons.minOfOrNull { kindOf(it) }
 
 private fun kindOf(reason: Reason): OnahReason =
     when (reason) {
+        is Reason.KavuaOnah -> OnahReason.VESES_KAVUA
+
         is Reason.OnahBeinonis -> OnahReason.ONAH_BEINONIS
 
         is Reason.Haflagah -> OnahReason.HAFLAGAH
 
         is Reason.YomHachodesh -> OnahReason.YOM_HACHODESH
 
-        is Reason.KavuaHaflagah, is Reason.KavuaHachodesh, is Reason.Kavua -> OnahReason.VESES_KAVUA
-
         is Reason.OrZarua -> OnahReason.OR_ZARUA
+
+        is Reason.BedikahOnah -> OnahReason.BEDIKAH_ONAH
 
         // Periods' reasons never name an onah.
         is Reason.FromEntry, is Reason.SevenDaysEnded, Reason.NoEntries -> OnahReason.ONAH_BEINONIS
     }
-
-private val REASON_ORDER =
-    listOf(
-        OnahReason.VESES_KAVUA,
-        OnahReason.ONAH_BEINONIS,
-        OnahReason.HAFLAGAH,
-        OnahReason.YOM_HACHODESH,
-        OnahReason.OR_ZARUA,
-    )
 
 private const val SEVEN = 7
 private const val DEFAULT_NIDDAH_SEGMENTS = 5

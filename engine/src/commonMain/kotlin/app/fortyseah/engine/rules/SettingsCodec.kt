@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.validOrNull
  * the zmanim table (ADR 0042).
  */
 enum class RuleGroup {
+    HEFSEK,
     MIKVAH_NIGHT,
     ONAH,
     ONAH_BEINONIS,
@@ -77,6 +78,7 @@ object SettingsCodec {
         Section("separation", RuleGroup.MIKVAH_NIGHT, { it.separation }, { s, v: SeparationRules ->
             s.copy(separation = v)
         })
+    private val hefsek = sep.under(RuleGroup.HEFSEK)
     private val ves =
         Section("vestos", RuleGroup.KAVUA, { it.vestos }, { s, v: VestosRules -> s.copy(vestos = v) })
     private val onah = ves.under(RuleGroup.ONAH)
@@ -91,6 +93,9 @@ object SettingsCodec {
     /** Every rule, in the order the Custom page lists them within its topics. */
     val rules: List<Rule> =
         listOf(
+            hefsek.choice<HefsekEarliestDay>("hefsek-earliest-day", {
+                it.hefsekEarliestDay
+            }, { r, v -> r.copy(hefsekEarliestDay = v) }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
@@ -100,11 +105,15 @@ object SettingsCodec {
             sep.choice<AskOrWaive>("day-31-on-mikvah-night", {
                 it.day31OnMikvahNight
             }, { r, v -> r.copy(day31OnMikvahNight = v) }),
+            sep.choice<TishaBavPutOff>("tisha-bav-put-off", {
+                it.tishaBavPutOff
+            }, { r, v -> r.copy(tishaBavPutOff = v) }),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
             onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
                 it.beinHashmashosSighting
             }, { r, v -> r.copy(beinHashmashosSighting = v) }),
+            onah.choice<BedikahBlood>("bedikah-blood", { it.bedikahBlood }, { r, v -> r.copy(bedikahBlood = v) }),
             onah.choice<OnahRestriction>("during-the-onah", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),
@@ -137,6 +146,9 @@ object SettingsCodec {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
+                it.yomHachodeshAfterNewFlow
+            }, { r, v -> r.copy(yomHachodeshAfterNewFlow = v) }),
             hachodesh.choice<Kept>("yom-hachodesh-carried", {
                 it.yomHachodeshDuringFlow
             }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
@@ -146,9 +158,13 @@ object SettingsCodec {
             ves.choice<KavuaActivation>("kavua-activation", {
                 it.kavuaActivation
             }, { r, v -> r.copy(kavuaActivation = v) }),
+            ves.choice<BesideKavua>("beside-kavua", { it.besideKavua }, { r, v -> r.copy(besideKavua = v) }),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
+            life.choice<EarlyPregnancyBeinonis>("beinonis-in-early-pregnancy", {
+                it.beinonisInEarlyPregnancy
+            }, { r, v -> r.copy(beinonisInEarlyPregnancy = v) }),
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
         )
 

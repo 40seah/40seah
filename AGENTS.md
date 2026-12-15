@@ -48,8 +48,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 ## Halachic rules
 
-- A rule where anyone holds otherwise is a setting, valued in every preset, with its row of sources in
-  `docs/presets/chassidish.md`; only what nobody disputes is fixed in code (ADR 0041). Do not change a Chassidish
+- A rule where anyone holds otherwise is a setting, valued in every preset, with its row of sources in each
+  file under `docs/presets/`; only what nobody disputes is fixed in code (ADR 0041). Do not change a Chassidish
   value without saying so in the pull request, with its source;
   `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` fails if you do.
 - A rule change needs a source and test cases. Fixtures are synthetic and say so; never commit a real history.
