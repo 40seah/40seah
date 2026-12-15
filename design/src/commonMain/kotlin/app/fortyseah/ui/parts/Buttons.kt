@@ -1,5 +1,6 @@
 package app.fortyseah.ui.parts
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -151,14 +153,46 @@ fun IconAction(
     val p = LocalPalette.current
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(Sizes.Touch).semantics { contentDescription = description },
+        modifier = iconButton(description),
         colors =
             IconButtonDefaults.iconButtonColors(
                 containerColor = if (filled) color(p.surfaceMuted) else Color.Transparent,
                 contentColor = color(p.text),
             ),
-    ) { LineIconView(icon, LocalContentColor.current, size = Sizes.ToolbarIcon) }
+    ) { ButtonIcon(icon) }
 }
+
+/**
+ * An on/off setting shown as an icon alone: in full ink (inverted) while [checked], outlined while off, so it never
+ * looks like an [IconAction] beside it. Screen readers say [description] and whether it is on.
+ */
+@Composable
+fun IconToggle(
+    icon: LineIcon,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val p = LocalPalette.current
+    IconToggleButton(
+        checked,
+        onCheckedChange,
+        iconButton(description).then(
+            if (checked) Modifier else Modifier.border(Sizes.Outline, color(p.border), CircleShape),
+        ),
+        colors =
+            IconButtonDefaults.iconToggleButtonColors(
+                contentColor = color(p.text),
+                checkedContainerColor = color(p.text),
+                checkedContentColor = color(p.background),
+            ),
+    ) { ButtonIcon(icon) }
+}
+
+private fun iconButton(description: String) = Modifier.size(Sizes.Touch).semantics { contentDescription = description }
+
+@Composable
+private fun ButtonIcon(icon: LineIcon) = LineIconView(icon, LocalContentColor.current, size = Sizes.ToolbarIcon)
 
 /**
  * A line of text that opens something else, with a chevron to show it can, such as a day ahead on Today. With no

@@ -14,9 +14,7 @@
     <string name="zman_havdalah">Havdalah</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">All times</string>
-    <string name="zmanim_fewer">Fewer times</string>
     <string name="zmanim_other_city">Another city</string>
-    <string name="zmanim_back_here">My location</string>
     <string name="zmanim_rule_minutes">%1$s after sunset</string>
     <string name="zmanim_rule_degrees">The sun %1$s below the horizon</string>
     <string name="zmanim_options">Zmanim options</string>

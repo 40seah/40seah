@@ -109,6 +109,19 @@ abstract class ScreenshotTests {
         shots(tag, isRtl(TextLocale(tag)))
     }
 
+    /** Taps [at] with a finger, then draws frames until what it set going has settled. */
+    private fun ImageComposeScene.tapAndSettle(
+        at: DpOffset,
+        density: Density,
+    ): Image {
+        render()
+        val px = with(density) { Offset(at.x.toPx(), at.y.toPx()) }
+        sendPointerEvent(PointerEventType.Press, px, type = PointerType.Touch)
+        sendPointerEvent(PointerEventType.Release, px, type = PointerType.Touch)
+        // Two seconds of frames at 60 a second: long enough for any of the app's motion to settle.
+        return (1..120).map { render(it * 16_666_667L) }.last()
+    }
+
     protected companion object {
         /** Pixels per dp in the images. */
         const val SCALE = 2
@@ -126,20 +139,6 @@ fun <T> composed(
     val kept = mutableListOf<T>()
     ImageComposeScene(width, height, density) { FortySeahTheme(false) { content { kept += it } } }.use { it.render() }
     return kept.last()
-}
-
-/** Taps [at] with a finger in a scene at [density], then draws frames until what it set going has settled. */
-@OptIn(ExperimentalComposeUiApi::class)
-fun ImageComposeScene.tapAndSettle(
-    at: DpOffset,
-    density: Density,
-): Image {
-    render()
-    val px = with(density) { Offset(at.x.toPx(), at.y.toPx()) }
-    sendPointerEvent(PointerEventType.Press, px, type = PointerType.Touch)
-    sendPointerEvent(PointerEventType.Release, px, type = PointerType.Touch)
-    // Two seconds of frames at 60 a second: long enough for any of the app's motion to settle.
-    return (1..120).map { render(it * 16_666_667L) }.last()
 }
 
 fun LocalStore.add(history: History) =

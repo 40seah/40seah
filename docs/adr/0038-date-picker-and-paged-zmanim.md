@@ -29,7 +29,7 @@ was mocked up as well; the owner chose one picker for both pages over it.
   calendar pages through can be picked, so a pick never lands short of its day.
 - **The zmanim page.** Each day is a page, swiped like the calendar's months, at least ten years each way. Far
   from this year, the heading adds the year. Another city keeps the day on show, in that city's own today. The arrows
-  are gone. The pull-down holds Another city or My location, All times or Fewer times, and the same picker, and
+  are gone. The pull-down holds the same picker and, as icons, Another city and All times, and
   dips once on first use to show it, like the calendar's. The heading is the calendar's: the date over the Hebrew
   date (and Shabbos or the Yom Tov), with the Today chip at its end when away from today.
 - **Shared pieces.** `HomePager` (`parts/Pager.kt`) holds the paging from a home page for both pages,
@@ -38,9 +38,8 @@ was mocked up as well; the owner chose one picker for both pages over it.
   part in nested scrolling, which foundation's `anchoredDraggable` does not do itself (Material does it only inside
   its own sheets): a list that scrolls inside it closes the strip before it scrolls up, and opens it when pulled
   down past its top. A release mid-pull settles as a direct drag does, through the same built-in fling.
-- **A strip that fits.** The strip is a `FlowRow`: at a narrow width or large text its pieces wrap onto more lines,
-  and the page opens as far as the strip measures, never cutting a piece off. So that it can be measured before it
-  opens, it is laid out while closed, hidden from screen readers and from focus.
+- **A strip of icons.** What acts in the strip is an icon, as in the calendar's; chips with words were cut off or
+  pushed to a second line at large text. An on/off icon (`IconToggle`) is in full ink when on, outlined when off.
 
 ## Consequences
 

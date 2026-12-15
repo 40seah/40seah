@@ -99,7 +99,7 @@ object Sizes {
     /** The ring that marks today on the calendar. */
     val Mark = 2.dp
 
-    /** A pull-down strip's least height, one line's; a strip that wraps opens as far as it measures. */
+    /** A pull-down's strip of quick settings: how far the page comes down to show it. */
     val QuickStrip = 68.dp
 
     /** The bar on the sheet's top edge that opens the strip, and the strip of the edge it can be tapped in. */
