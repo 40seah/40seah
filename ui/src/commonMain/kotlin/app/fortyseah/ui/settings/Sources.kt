@@ -15,25 +15,31 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A ruling the app follows where the poskim differ, with where it comes from, listed under Help, Sources, in this
- * order. Its text is `source_<name>` with `_ruling` and `_citation`; [rule] is the Custom rule that changes it.
+ * A ruling where the poskim differ, with its source, under Help, Sources, in order: `source_<name>`, `_ruling` and
+ * `_citation`. [rule] is the Custom rule that changes it; its options in [ownText] have `source_<name>_<option>`.
  */
 enum class Source(
     val rule: String,
+    private vararg val ownText: String,
 ) {
     WHOLE_DAYS("vestos.onah-beinonis-length"),
     DAY_29("vestos.onah-before-beinonis"),
     BEINONIS_BEDIKAH("vestos.beinonis-bedikah-days"),
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
-    DURING_THE_ONAH("vestos.during-the-onah"),
+    DURING_THE_ONAH("vestos.during-the-onah", "relations-only"),
     MISSING_30TH("vestos.missing-30th"),
     ;
 
     private val key get() = "source_${name.lowercase()}"
     val title: StringResource get() = textNamed(key)
-    val ruling: StringResource get() = textNamed("${key}_ruling")
-    val citation: StringResource get() = textNamed("${key}_citation")
+
+    /** The ruling as the rule's [value] has it. */
+    fun ruling(value: String): StringResource = textNamed("${textKey(value)}_ruling")
+
+    fun citation(value: String): StringResource = textNamed("${textKey(value)}_citation")
+
+    private fun textKey(value: String) = if (value in ownText) "${key}_$value" else key
 
     companion object {
         /** The source of the Custom rule [key], if it has one. */
@@ -53,9 +59,12 @@ fun SourceCard(
     model: AppModel,
     source: Source,
 ) {
-    Note(stringResource(source.ruling))
-    Note(stringResource(source.citation))
-    Section(null) { RuleRow(model, model.rememberHalachic(), SettingsCodec.rule(source.rule)) }
+    val settings = model.rememberHalachic()
+    val rule = SettingsCodec.rule(source.rule)
+    val value = rule.value(settings)
+    Note(stringResource(source.ruling(value)))
+    Note(stringResource(source.citation(value)))
+    Section(null) { RuleRow(model, settings, rule) }
 }
 
 /** A row that opens [source]'s card, titled [title]. */

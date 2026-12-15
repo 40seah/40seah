@@ -56,6 +56,7 @@ import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.why
+import app.fortyseah.ui.res.why_bedikah_onah
 import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
 import app.fortyseah.ui.res.why_haflagah_onahs
@@ -353,5 +354,9 @@ private fun whyText(line: WhyLine): String =
 
         is WhyLine.OrZarua -> {
             stringResource(Res.string.why_or_zarua, whyText(line.of))
+        }
+
+        is WhyLine.BedikahOnah -> {
+            stringResource(Res.string.why_bedikah_onah, whyText(line.of))
         }
     }

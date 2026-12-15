@@ -17,7 +17,6 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.DAY_SLOTS
-import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.fill
 import app.fortyseah.ui.model.onFill
@@ -165,8 +164,7 @@ fun EntryScreen(
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
-                val types = if (draft.showMore) draft.mainTypes + EntryChoices.more else draft.mainTypes
-                types.forEach { type -> TypeChip(type, type == draft.type) { actions.pickType(type) } }
+                draft.types.forEach { type -> TypeChip(type, type == draft.type) { actions.pickType(type) } }
                 if (!draft.showMore) {
                     // More… opens more types rather than being one of them: a quiet gray button.
                     Chip(stringResource(Res.string.type_more), actions::showMore, tint = color(p.textMuted), dot = true)

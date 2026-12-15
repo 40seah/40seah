@@ -329,6 +329,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
 - `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
   and whether it is of a day with no time of its own.
+- `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
@@ -344,6 +345,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the Custom rule that
   can change it. A new source is one entry here, naming its rule, and its three `source_<name>` strings.
+- `ruling`, `citation`: a source's text as the rule's value has it; an option named in the entry has its own
+  `source_<name>_<option>_ruling` and `_citation`.
 - `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
@@ -366,8 +369,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
   a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
   still check off now (Today, the week sheet, a new entry).
-- `bedikahTicks`: the ticks of some slots, from the entries that fill them; given each entry's sunset, it marks one
-  checked off after it.
+- `bedikahTicks`: the ticks of some slots, from the entries that fill them; a slot listed twice takes its entries in
+  turn. Given each entry's sunset, it marks one checked off after it.
 - `handledBedikos`: the bedikos checked off or asked about, which need no reminder.
 - `on`: the entries of one date.
 
@@ -534,6 +537,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins).
+- `isKavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it.
 - `hefsekDeadline`: sunset, or candle lighting before Shabbos or Yom Tov, on a `HalachicClock`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
@@ -612,7 +616,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `History`: builds entries one line each, in local time at a place.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
-- `customVestos`, `customSeparation`: Chassidish with one topic changed.
+- `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.

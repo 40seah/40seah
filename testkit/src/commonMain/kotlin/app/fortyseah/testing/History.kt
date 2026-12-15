@@ -9,6 +9,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
@@ -147,13 +148,17 @@ fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
     return d
 }
 
-/** Custom settings: Chassidish with the vestos rules changed by [change]. */
-fun customVestos(change: (VestosRules) -> VestosRules): HalachicSettings =
-    Presets.custom().let { it.copy(vestos = change(it.vestos)) }
+/** Custom settings: [base], Chassidish unless given, with the vestos rules changed by [change]. */
+fun customVestos(
+    base: PresetId = PresetId.DEFAULT,
+    change: (VestosRules) -> VestosRules,
+): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
-/** Custom settings: Chassidish with the separation rules changed by [change]. */
-fun customSeparation(change: (SeparationRules) -> SeparationRules): HalachicSettings =
-    Presets.custom().let { it.copy(separation = change(it.separation)) }
+/** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
+fun customSeparation(
+    base: PresetId = PresetId.DEFAULT,
+    change: (SeparationRules) -> SeparationRules,
+): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
 
 /** Onah slots as readable strings, such as "night of 2027-01-31" or "day of 2027-02-01". */
 fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }
@@ -193,6 +198,10 @@ fun Reason.code(): String =
 
         is Reason.OrZarua -> {
             "or-zarua"
+        }
+
+        is Reason.BedikahOnah -> {
+            "bedikah-onah"
         }
 
         is Reason.FromEntry -> {

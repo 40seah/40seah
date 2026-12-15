@@ -62,4 +62,11 @@ data class CalendarDay(
     val isRestDay: Boolean get() = isShabbos || yomTov != null
 
     val isYomKippur: Boolean get() = yomTov == YomTov.YOM_KIPPUR
+
+    /** Tisha B'Av put off from Shabbos to Sunday, the 10th of Av. */
+    val isTishaBavPutOff: Boolean get() = isTishaBav && hebrewDate.dayOfMonth == PUT_OFF_DAY
+
+    private companion object {
+        const val PUT_OFF_DAY = 10
+    }
 }

@@ -13,6 +13,7 @@
     <string name="type_pregnancy">הריון</string>
     <string name="type_birth">לידה</string>
     <string name="type_miscarriage">הפלה</string>
+    <string name="type_stopped_nursing">הפסקת הנקה</string>
     <string name="type_more">עוד…</string>
     <string name="record_action">רישום %1$s</string>
     <string name="show_day">הצגת היום בלוח השנה</string>
@@ -54,6 +55,8 @@
     <string name="status_caution_or_zarua_bedikah">עונת אור זרוע חלה בליל הטבילה · בדיקה לפני הטבילה</string>
     <string name="status_caution_day_31_on_mikvah_night">ליל יום ל״א חל בליל הטבילה · יש לשאול רב</string>
     <string name="status_caution_vest_on_mikvah_night">עונה חלה בליל הטבילה · פרישה באותו לילה</string>
+    <string name="status_caution_vest_on_mikvah_night_ask_rav">עונה חלה בליל הטבילה · יש לשאול רב</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">ליל הטבילה חל בתשעה באב נדחה · יש לשאול רב</string>
     <string name="status_caution_moved_for_onah">ליל הטבילה נדחה ללילה הבא בגלל עונה · אפשר לשאול רב</string>
     <string name="status_caution_moved_onto_day_31">ליל הטבילה נדחה בגלל עונה, לליל יום ל״א · יש לשאול רב</string>
     <string name="status_caution_missing_entries">ייתכן שחסרים הפסק טהרה או טבילה לפני ראייה זו</string>
@@ -62,6 +65,7 @@
     <string name="reason_yom_hachodesh">יום החודש</string>
     <string name="reason_veses_kavua">וסת קבוע</string>
     <string name="reason_or_zarua">אור זרוע</string>
+    <string name="reason_bedikah_onah">עונת הבדיקה</string>
     <string name="location_needed">לחישוב הזמנים צריך מיקום.</string>
     <string name="location_allow">שימוש במיקום שלי</string>
 
@@ -134,6 +138,7 @@
     <string name="onah_help">מה אסור בעונה</string>
     <string name="why_kavua_date">וסת קבוע: יום %1$s בחודש העברי, נקבע ב־%2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, העונה שלפני · %1$s</string>
+    <string name="why_bedikah_onah">העונה שלפני, כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
     <string name="calendar_key_niddah">נידה</string>
     <string name="calendar_key_seven_days">שבעת הימים</string>
@@ -157,6 +162,9 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">מותאם אישית</string>
     <string name="preset_chassidish">חסידי</string>
+    <string name="preset_shulchan_aruch">שולחן ערוך</string>
+    <string name="preset_ovadia_yosef">ספרדי (הרב עובדיה יוסף)</string>
+    <string name="preset_mordechai_eliyahu">ספרדי (הרב מרדכי אליהו)</string>
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
     <string name="custom_locked">כדי לשנות כלל יש לבחור במותאם אישית. כדאי לשאול את הרב לפני כל שינוי.</string>
     <string name="custom_base">נקודת התחלה</string>
@@ -166,6 +174,7 @@
     <string name="custom_reset_title">לאפס את מותאם אישית?</string>
     <string name="custom_reset_text">כל כלל כאן, וגם צאת הכוכבים והדלקת הנרות, יחזור לערכים של %1$s. השינויים שלך יימחקו.</string>
     <string name="custom_reset_confirm">איפוס</string>
+    <string name="group_hefsek">הפסק טהרה</string>
     <string name="group_times">זמנים</string>
     <string name="group_yom_hachodesh">יום החודש</string>
     <string name="group_kavua">וסת קבוע</string>
@@ -287,6 +296,32 @@
     <string name="rule_vestos_kavua_after_birth">וסת קבוע תוך כ״ד חודש מלידה</string>
     <string name="option_exempt_24_months">אינו נקבע; ראייה אז היא שלא בווסת</string>
     <string name="option_resume_with_first_period">נקבע כרגיל מהראייה הראשונה</string>
+    <string name="rule_separation_hefsek_earliest_day">היום המוקדם להפסק טהרה</string>
+    <string name="option_day_5">יום ה׳ מהראייה</string>
+    <string name="option_day_4">יום ד׳ מהראייה</string>
+    <string name="rule_separation_tisha_bav_put_off">ליל הטבילה בתשעה באב נדחה</string>
+    <string name="option_prepare_that_night">נשאר; להכין באותו לילה</string>
+    <string name="option_kavua_apart_others_stay">נשאר; פורשים באותו לילה רק בווסת קבוע</string>
+    <string name="rule_vestos_bedikah_blood">דם שנמצא בבדיקה</string>
+    <string name="option_no_vest">אינו קובע וסת</string>
+    <string name="option_as_a_sighting">וסתות מהבדיקה, כמו מראייה</string>
+    <string name="option_after_three">אחרי שקרה לפני שלוש ראיות, העונה שלפני כל וסת</string>
+    <string name="option_keep_that_onah">גם עונתה; אחרי שלוש פעמים, העונה שלפני כל וסת</string>
+    <string name="rule_vestos_yom_hachodesh_after_new_flow">יום החודש של ראייה קודמת, אחרי ראייה חדשה</string>
+    <string name="option_kept_once">עדיין חוששת, פעם אחת</string>
+    <string name="option_latest_only">רק יום החודש של הראייה האחרונה</string>
+    <string name="rule_vestos_beside_kavua">ראייה שלא בווסת הקבוע</string>
+    <string name="option_stray_kept">חוששת גם ליום החודש ולהפלגה שלה</string>
+    <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית בתחילת הריון, כשאין ראייה</string>
+    <string name="option_days_60_and_90">ימים ל׳, ס׳ וצ׳</string>
+    <string name="option_after_three_past_30">לא אחרי שלושה מחזורים מיום ל״א ואילך</string>
+    <string name="option_three_away_haflagah_only">אחרי שלושה מחזורים שרחוקים יומיים או יותר מיום ל׳, רק ההפלגה</string>
+    <string name="option_once_near_end">פעם אחת, סמוך לסוף העונה</string>
+    <string name="option_start_and_end">בתחילת העונה ובסופה</string>
+    <string name="option_relations_only">מותר; רק תשמיש אסור</string>
+    <string name="option_while_nursing">אינו נקבע בזמן ההנקה; כרגיל משהפסיקה</string>
+    <string name="option_kavua_within_24_months">נקבע, אך רק עד סוף כ״ד חודש</string>
+    <string name="option_sunrise_to_nightfall">עונת היום מהנץ עד צאת הכוכבים</string>
 
     <!-- Notifications -->
     <string name="notify_channel">תזכורות</string>
@@ -519,6 +554,8 @@
     <string name="source_during_the_onah">מה אסור בעונה</string>
     <string name="source_during_the_onah_ruling">בעונה, וגם בעונת אור זרוע, אין משמשים, אין ישנים במיטה אחת, ונמנעים משחוק וקלות ראש. שאר ההרחקות של ימי הנדה אינן צריכות.</string>
     <string name="source_during_the_onah_citation">בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. חיבוק ונישוק אסורים: ט״ז קפד, ג. מותרים: בית יוסף.</string>
+    <string name="source_during_the_onah_relations_only_ruling">בעונה, וגם בעונת אור זרוע, אסור רק תשמיש. ההרחקות של ימי הנדה אינן צריכות.</string>
+    <string name="source_during_the_onah_relations_only_citation">שו״ע יו״ד קפד, ב; רמ״א קפד, י. חיבוק ונישוק אסורים: ט״ז קפד, ג.</string>
 
     <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעת הימים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב הפסק הטהרה צריך להיות עד אליו, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>

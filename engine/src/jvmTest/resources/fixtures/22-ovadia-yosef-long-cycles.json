@@ -1,0 +1,21 @@
+{
+  "name": "R. Ovadia Yosef: three cycles from day 31 set day 30 aside",
+  "notes": "Synthetic. Intervals of 31, 33 and 32 days: after the third, day 30 is not kept; the haflagah and the date are.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "ovadia-yosef" },
+  "range": ["2027-04-05", "2027-05-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-01T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-03-04T10:00" },
+    { "type": "sighting", "at": "2027-04-04T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-05-03": ["hachodesh"],
+      "day of 2027-05-05": ["haflagah32"]
+    },
+    "onahsComplete": true,
+    "flags": []
+  }
+}

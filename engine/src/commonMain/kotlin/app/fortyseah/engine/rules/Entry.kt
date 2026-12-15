@@ -15,6 +15,9 @@ enum class EntryType {
     BIRTH,
     MISCARRIAGE,
 
+    /** She stopped nursing after a birth: ordinary vestos from here, by [AfterBirth.WHILE_NURSING]. */
+    STOPPED_NURSING,
+
     /**
      * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
      * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
@@ -52,7 +55,7 @@ data class Entry(
     val countsForVestos: Boolean = true,
     /** False for a sighting that sets its own vestos but is left out when looking for a veses kavua. */
     val countsForKavua: Boolean = true,
-    /** Only read for [EntryType.SHAILAH]: it is about a bedikah, so answered OK it counts as that bedikah. */
+    /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
 )
 

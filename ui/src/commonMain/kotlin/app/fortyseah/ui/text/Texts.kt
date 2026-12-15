@@ -26,6 +26,7 @@ import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
+import app.fortyseah.ui.res.reason_bedikah_onah
 import app.fortyseah.ui.res.reason_haflagah
 import app.fortyseah.ui.res.reason_onah_beinonis
 import app.fortyseah.ui.res.reason_or_zarua
@@ -72,6 +73,7 @@ import app.fortyseah.ui.res.type_miscarriage
 import app.fortyseah.ui.res.type_pregnancy
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
+import app.fortyseah.ui.res.type_stopped_nursing
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -89,6 +91,7 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.PREGNANCY -> Res.string.type_pregnancy
         EntryType.BIRTH -> Res.string.type_birth
         EntryType.MISCARRIAGE -> Res.string.type_miscarriage
+        EntryType.STOPPED_NURSING -> Res.string.type_stopped_nursing
     }
 
 /** What a shailah is about: "Stain". */
@@ -136,6 +139,7 @@ private fun reasonText(reason: OnahReason): String =
             OnahReason.YOM_HACHODESH -> Res.string.reason_yom_hachodesh
             OnahReason.VESES_KAVUA -> Res.string.reason_veses_kavua
             OnahReason.OR_ZARUA -> Res.string.reason_or_zarua
+            OnahReason.BEDIKAH_ONAH -> Res.string.reason_bedikah_onah
         },
     )
 

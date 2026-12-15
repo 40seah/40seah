@@ -1,0 +1,29 @@
+{
+  "name": "Shulchan Aruch: blood found on a bedikah begins the period",
+  "notes": "Synthetic. A bedikah on the night of 29 January finds blood (a shailah about it answered niddah), and a flow follows the next morning. The bedikah is the onset, by night, and the flow belongs to the same period.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "shulchan-aruch" },
+  "range": ["2027-01-29", "2027-03-05"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-06T16:00" },
+    { "type": "mikvah", "at": "2027-01-13T20:00" },
+    { "type": "shailah", "at": "2027-01-29T23:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "sighting", "at": "2027-01-30T10:00" },
+    { "type": "hefsek", "at": "2027-02-02T16:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2027-02-02" }
+    ],
+    "onahs": {
+      "day of 2027-02-01": ["hachodesh"],
+      "night of 2027-02-25": ["haflagah28"],
+      "night of 2027-02-27": ["beinonis30"],
+      "night of 2027-02-28": ["hachodesh"]
+    },
+    "onahsComplete": true,
+    "flags": [],
+    "mikvahNight": "2027-02-09"
+  }
+}

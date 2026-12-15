@@ -1,0 +1,466 @@
+package app.fortyseah.engine.rules
+
+import app.fortyseah.engine.time.plusHebrewMonths
+import app.fortyseah.testing.History
+import app.fortyseah.testing.customSeparation
+import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.kinds
+import app.fortyseah.testing.mikvahNightDate
+import app.fortyseah.testing.onah
+import app.fortyseah.testing.slots
+import app.fortyseah.testing.vestSlots
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * The Shulchan Aruch root, R. Ovadia Yosef and R. Mordechai Eliyahu (ADR 0044), each override and each new option,
+ * on synthetic histories in Brooklyn. Sources are in docs/presets.
+ */
+class SephardiPresetsTest {
+    private val root = Presets.shulchanAruch
+    private val roy = Presets.ovadiaYosef
+    private val rme = Presets.mordechaiEliyahu
+
+    private fun History.bloodOnBedikah(t: String) =
+        add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
+    @Test
+    fun theChildrenRepeatNoRootValueAndChangeOnlyTheirOverrides() {
+        val rootRules = SettingsCodec.encode(root) - SettingsCodec.PRESET - SettingsCodec.BASE
+
+        fun overrides(child: HalachicSettings) =
+            (SettingsCodec.encode(child) - SettingsCodec.PRESET - SettingsCodec.BASE)
+                .filter { (key, value) -> rootRules[key] != value }
+                .keys
+        assertEquals(
+            setOf(
+                "separation.vest-onah-on-mikvah-night",
+                "vestos.long-cycles",
+                "vestos.yom-hachodesh-after-new-flow",
+                "vestos.during-the-onah",
+                "vestos.beside-kavua",
+                "vestos.kavua-after-birth",
+                "vestos.bedikah-blood",
+            ),
+            overrides(roy),
+        )
+        assertEquals(
+            setOf(
+                "separation.hefsek-earliest-day",
+                "separation.mikvah-night-after-rest-day",
+                "separation.vest-onah-on-mikvah-night",
+                "separation.tisha-bav-put-off",
+                "vestos.onah-before-beinonis",
+                "vestos.long-cycles",
+                "vestos.beinonis-bedikah",
+                "vestos.or-zarua-vestos",
+                "vestos.or-zarua-on-mikvah-night",
+                "vestos.during-the-onah",
+                "vestos.kavua-after-birth",
+                "vestos.beinonis-in-early-pregnancy",
+            ),
+            overrides(rme),
+        )
+        listOf(root, roy, rme).forEach { preset ->
+            assertEquals(preset.preset, preset.base)
+            assertEquals(preset, SettingsCodec.decode(mapOf(SettingsCodec.PRESET to preset.preset.key)))
+        }
+    }
+
+    // ---- The Shulchan Aruch root -------------------------------------------------------------------------
+
+    @Test
+    fun aNightOnsetKeepsOnlyTheNightOfDay30() {
+        // Night of 3 Jan (the Hebrew day of 4 Jan): day 30 is 2 Feb; no Or Zarua onah, no day 31 (SA 189:1, 184:2).
+        val t = History().apply { sighting("2027-01-03T22:00") }.timeline("2027-01-25", "2027-02-10", root)
+        assertEquals(listOf("night of 2027-02-01"), t.slots())
+        assertEquals(listOf("beinonis30", "hachodesh"), t.kinds("night of 2027-02-01"))
+    }
+
+    @Test
+    fun aShorterCycleUprootsALongerInterval() {
+        // Intervals of 31, then 26: the root keeps only the 26 (Shach 189:31); Chassidish keeps the 31 as well.
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-02-02", "2027-02-27") }
+        assertEquals(listOf("haflagah26"), h.timeline("2027-03-01", "2027-04-10", root).kinds("day of 2027-03-24"))
+        assertEquals(listOf("hachodesh"), h.timeline("2027-03-01", "2027-04-10", root).kinds("day of 2027-03-29"))
+        assertTrue("haflagah31" in h.timeline("2027-03-01", "2027-04-10").kinds("day of 2027-03-29"))
+    }
+
+    @Test
+    fun theDateOfAnEarlierFlowIsStillKeptOnceAfterANewFlow() {
+        // 24 Tevet, then a flow on 16 Shevat: 24 Shevat (1 Feb) is still kept by the root (Rema 189:13), not by R.
+        // Ovadia Yosef, who keeps only the latest date (YT 189:2).
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-25") }
+        assertEquals(listOf("hachodesh"), h.timeline("2027-01-26", "2027-03-01", root).kinds("day of 2027-02-01"))
+        assertEquals(emptyList(), h.timeline("2027-01-26", "2027-03-01", roy).kinds("day of 2027-02-01"))
+        assertEquals(listOf("hachodesh"), h.timeline("2027-01-26", "2027-03-01", roy).kinds("day of 2027-02-24"))
+    }
+
+    @Test
+    fun theHefsekIsOnDay4ForTheRootAndROvadiaYosefAndDay5ForRMordechaiEliyahu() {
+        val h = History().apply { sighting("2027-01-03T22:00") }
+
+        fun earliest(settings: HalachicSettings) =
+            h
+                .timeline("2027-01-04", "2027-01-04", settings)
+                .cycles
+                .single()
+                .earliestHefsekDate
+        assertEquals(LocalDate.parse("2027-01-07"), earliest(root))
+        assertEquals(LocalDate.parse("2027-01-07"), earliest(roy))
+        assertEquals(LocalDate.parse("2027-01-08"), earliest(rme))
+        assertEquals(LocalDate.parse("2027-01-08"), earliest(Presets.chassidish))
+    }
+
+    @Test
+    fun bloodOnABedikahIsTheOnsetForTheRoot() {
+        // A bedikah finds blood on 3 Jan and the flow comes on 4 Jan: day 30 counts from the bedikah (SA 190:54).
+        val h = History().apply { bloodOnBedikah("2027-01-03T10:00").also { sighting("2027-01-04T08:00") } }
+        assertEquals(listOf("day of 2027-02-01"), h.timeline("2027-01-30", "2027-02-05", root).slots())
+        val noVest = customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(bedikahBlood = BedikahBlood.NO_VEST) }
+        assertEquals(listOf("day of 2027-02-02"), h.timeline("2027-01-30", "2027-02-05", noVest).slots())
+    }
+
+    @Test
+    fun theOnahBeinonisBedikahIsOnceInTheOnahKept() {
+        // One bedikah on the day of day 30 permits her under the root; R. Mordechai Eliyahu needs two (DTH 6:8).
+        val h =
+            History().apply {
+                sighting("2027-01-04T10:00")
+                hefsek("2027-01-08T16:00")
+                mikvah("2027-01-15T20:30")
+                bedikah("2027-02-02T08:00")
+            }
+        val once = assertNotNull(h.timeline("2027-02-01", "2027-02-03", root).onah("day of 2027-02-02"))
+        assertEquals(1, once.bedikos)
+        assertNotNull(once.heldUntil)
+        val twice = assertNotNull(h.timeline("2027-02-01", "2027-02-03", rme).onah("day of 2027-02-02"))
+        assertEquals(2, twice.bedikos)
+        assertNull(twice.heldUntil, "one bedikah of two")
+        h.bedikah("2027-02-02T16:00")
+        assertNotNull(h.timeline("2027-02-01", "2027-02-03", rme).onah("day of 2027-02-02")?.heldUntil)
+    }
+
+    @Test
+    fun theRootPreparesForAMikvahNightAfterShabbosThatNight() {
+        // Mikvah night on Motzaei Shabbos, 16 Jan: no preparation on the eve (SA 199:4); the Rema's way prepares on
+        // Friday.
+        val h = History().apply { sighting("2027-01-06T10:00").also { hefsek("2027-01-09T15:00") } }
+        val t = h.timeline("2027-01-09", "2027-01-17", root)
+        assertEquals(LocalDate.parse("2027-01-16"), t.mikvahNightDate())
+        assertNull(t.cycles.single().preparation)
+        val before =
+            customSeparation(PresetId.SHULCHAN_ARUCH) {
+                it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE)
+            }
+        assertEquals(
+            LocalDate.parse("2027-01-15"),
+            h
+                .timeline("2027-01-09", "2027-01-17", before)
+                .cycles
+                .single()
+                .preparation
+                ?.date,
+        )
+    }
+
+    // ---- R. Ovadia Yosef --------------------------------------------------------------------------------
+
+    @Test
+    fun threeCyclesFromDay31SetDay30Aside() {
+        // Intervals of 31, 33 and 32: R. Ovadia Yosef keeps no day 30 (YT 189:1); the root still does.
+        val h = History().apply { sightings("10:00", "2027-01-01", "2027-01-31", "2027-03-04", "2027-04-04") }
+        assertEquals(listOf("hachodesh"), h.timeline("2027-04-05", "2027-05-10", roy).kinds("day of 2027-05-03"))
+        assertEquals(
+            listOf("beinonis30", "hachodesh"),
+            h.timeline("2027-04-05", "2027-05-10", root).kinds("day of 2027-05-03"),
+        )
+        // The older option counts from day 32, so an interval of 31 keeps day 30.
+        val fromDay32 =
+            customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(onahBeinonisLongCycles = LongCycles.AFTER_THREE_LONG) }
+        assertTrue("beinonis30" in h.timeline("2027-04-05", "2027-05-10", fromDay32).kinds("day of 2027-05-03"))
+    }
+
+    /** Flows on 3 and 27 January, then one that does not count for vestos, its mikvah night on day 30. */
+    private fun dayThirtyOnMikvahNight() =
+        History().apply {
+            sighting("2027-01-03T22:00")
+            sighting("2027-01-27T22:00")
+            hefsek("2027-02-01T16:00")
+            mikvah("2027-02-08T20:30")
+            sighting("2027-02-15T10:00", countsForVestos = false)
+            hefsek("2027-02-18T16:00")
+        }
+
+    /** As above, the last flow on [flow] and its mikvah night on 20 February, a haflagah of 25. */
+    private fun haflagahOnMikvahNight(flow: String) =
+        History().apply {
+            sighting("2027-01-03T22:00")
+            sighting("2027-01-27T22:00")
+            hefsek("2027-02-01T16:00")
+            mikvah("2027-02-08T20:30")
+            sighting(flow, countsForVestos = false)
+            hefsek("2027-02-13T16:00")
+        }
+
+    @Test
+    fun onDay30OrAHaflagahMikvahNightStaysForROvadiaYosef() {
+        val day30 = dayThirtyOnMikvahNight().timeline("2027-02-15", "2027-02-28", roy)
+        assertEquals(listOf("beinonis30"), day30.kinds("night of 2027-02-25"))
+        assertEquals(LocalDate.parse("2027-02-25"), day30.mikvahNightDate())
+        assertEquals(emptyList(), day30.flagKinds())
+        val haflagah = haflagahOnMikvahNight("2027-02-10T10:00").timeline("2027-02-15", "2027-02-28", roy)
+        assertEquals(listOf("haflagah25"), haflagah.kinds("night of 2027-02-20"))
+        assertEquals(LocalDate.parse("2027-02-20"), haflagah.mikvahNightDate())
+        assertEquals(emptyList(), haflagah.flagKinds())
+        // The root moves it (SA 184:2, the root's choice).
+        val moved = haflagahOnMikvahNight("2027-02-10T10:00").timeline("2027-02-15", "2027-02-28", root)
+        assertEquals(LocalDate.parse("2027-02-21"), moved.mikvahNightDate())
+        assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.flagKinds())
+    }
+
+    @Test
+    fun onAVestKavuaSheImmersesAndTheyStayApart() {
+        // A vest kavua of 10 Nisan, by night (three nights of 10 Shevat, Adar I and Adar II); mikvah night on it.
+        val h =
+            History().apply {
+                sightings("22:00", "2027-01-17", "2027-02-16", "2027-03-18")
+                sighting("2027-04-06T10:00")
+                hefsek("2027-04-09T16:00")
+            }
+        val t = h.timeline("2027-04-10", "2027-04-20", roy)
+        assertEquals(listOf("kavua-hachodesh10"), t.kinds("night of 2027-04-16"))
+        assertEquals(LocalDate.parse("2027-04-16"), t.mikvahNightDate())
+        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), t.flagKinds())
+        assertEquals(LocalDate.parse("2027-04-17"), h.timeline("2027-04-10", "2027-04-20", root).mikvahNightDate())
+    }
+
+    /** Four sightings 28 days apart: a haflagah of 28 set on 25 March, then a flow 32 days later. */
+    private fun kavuaThenAStrayFlow() =
+        History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
+
+    @Test
+    fun aFlowBesideAKavuaSetsNothingForROvadiaYosef() {
+        // THK 16:11: only the kavua, 28 days from the stray flow.
+        val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", roy)
+        assertEquals(listOf("day of 2027-05-22"), t.slots())
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-05-22"))
+    }
+
+    @Test
+    fun withinTwentyFourMonthsStoppedNursingLetsAVestKavuaBeSet() {
+        val h =
+            History().apply {
+                add(EntryType.BIRTH, "2027-01-10T10:00")
+                sightings("10:00", "2027-05-02", "2027-05-29", "2027-06-25", "2027-07-22")
+            }
+        assertEquals(emptyList(), h.timeline("2027-07-23", "2027-08-30", roy).kavuahs, "still nursing")
+        h.add(EntryType.STOPPED_NURSING, "2027-04-01T10:00")
+        val t = h.timeline("2027-07-23", "2027-08-30", roy)
+        assertEquals(listOf(KavuaKind.HAFLAGAH to 28), t.kavuahs.map { it.pattern.kind to it.pattern.value })
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-08-18"))
+        // Under the root it changes nothing: a sighting in the 24 months is an irregular period.
+        assertEquals(emptyList(), h.timeline("2027-07-23", "2027-08-30", root).kavuahs)
+    }
+
+    @Test
+    fun afterThreePeriodsThatABedikahFoundBloodBeforeTheOnahBeforeEachVestIsKept() {
+        // Each flow comes the morning after a bedikah found blood the night before (THK 2:8).
+        val h =
+            History().apply {
+                listOf("2027-01-02" to "2027-01-03", "2027-01-29" to "2027-01-30", "2027-02-25" to "2027-02-26")
+                    .forEach { (bedikah, flow) ->
+                        bloodOnBedikah("${bedikah}T22:00")
+                        sighting("${flow}T10:00")
+                    }
+            }
+        val t = h.timeline("2027-03-20", "2027-04-05", roy)
+        assertEquals(listOf("bedikah-onah"), t.kinds("night of 2027-03-24"))
+        assertEquals(listOf("haflagah28"), t.kinds("day of 2027-03-25"))
+        assertEquals(listOf("bedikah-onah"), t.kinds("night of 2027-03-26"))
+        assertEquals(listOf("beinonis30"), t.kinds("day of 2027-03-27"))
+        // Once, the bedikah sets nothing of its own.
+        val once = History().apply { bloodOnBedikah("2027-01-02T22:00").also { sighting("2027-01-03T10:00") } }
+        assertEquals(listOf("day of 2027-02-01"), once.timeline("2027-01-25", "2027-02-10", roy).vestSlots())
+        // Three periods in a row without one end it (inferred from SA 189:2).
+        listOf("2027-03-25", "2027-04-22", "2027-05-20").forEach { h.sighting("${it}T10:00") }
+        assertTrue(h.timeline("2027-06-01", "2027-07-01", roy).onahs.none { "bedikah-onah" in it.kinds() })
+    }
+
+    @Test
+    fun keepThatOnahKeepsTheBedikahsDateAndHaflagahBesideTheFlows() {
+        // Custom: a bedikah finds blood the night before a flow 28 days after the last. Both are kept once for their
+        // date and haflagah; only the flow keeps onah beinonis.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                bloodOnBedikah("2027-01-29T22:00")
+                sighting("2027-01-30T10:00")
+            }
+        val keep = customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(bedikahBlood = BedikahBlood.KEEP_THAT_ONAH) }
+        val t = h.timeline("2027-02-20", "2027-03-05", keep)
+        assertEquals(listOf("haflagah28"), t.kinds("night of 2027-02-25"))
+        assertEquals(listOf("haflagah28"), t.kinds("day of 2027-02-26"))
+        assertEquals(listOf("beinonis30"), t.kinds("day of 2027-02-28"))
+        assertEquals(listOf("hachodesh"), t.kinds("night of 2027-02-28"))
+        assertEquals(listOf("hachodesh"), t.kinds("day of 2027-03-01"))
+    }
+
+    // ---- R. Mordechai Eliyahu ---------------------------------------------------------------------------
+
+    @Test
+    fun theOnahBeforeOnahBeinonisIsKeptAfterEitherOnset() {
+        val day = History().apply { sighting("2027-01-04T10:00") }.timeline("2027-01-25", "2027-02-10", rme)
+        assertEquals(listOf("night of 2027-02-01", "day of 2027-02-02"), day.slots())
+        assertEquals(listOf("or-zarua"), day.kinds("night of 2027-02-01"))
+        val night = History().apply { sighting("2027-01-03T22:00") }.timeline("2027-01-25", "2027-02-10", rme)
+        assertEquals(listOf("day of 2027-02-01", "night of 2027-02-01"), night.slots())
+        assertEquals(listOf("or-zarua"), night.kinds("day of 2027-02-01"))
+    }
+
+    @Test
+    fun theOrZaruaOnahIsKeptOnlyBeforeAVestKavua() {
+        // No Or Zarua onah before a haflagah or a date; before the kavua's, it is kept (DT p. 67).
+        val t = kavuaThenAStrayFlow().timeline("2027-04-20", "2027-06-30", rme)
+        assertEquals(listOf("or-zarua"), t.kinds("night of 2027-05-21"))
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-05-22"))
+        assertNull(t.onah("night of 2027-05-24"))
+        assertNull(t.onah("night of 2027-05-25"))
+    }
+
+    @Test
+    fun aFlowBesideAKavuaKeepsItsDateAndHaflagah() {
+        // DTH 7:8, as the root; onah beinonis is not kept while the kavua stands.
+        val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", rme)
+        assertEquals(listOf("hachodesh"), t.kinds("day of 2027-05-25"))
+        assertEquals(listOf("haflagah32"), t.kinds("day of 2027-05-26"))
+        assertTrue(t.onahs.none { "beinonis30" in it.kinds() })
+    }
+
+    @Test
+    fun theSameStrayFlowSetsTheSameUnderChassidishAsBefore() {
+        // What the engine did before this setting, which Chassidish keeps: the stray flow's date and haflagah.
+        val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30")
+        assertEquals(
+            listOf("day of 2027-05-22", "day of 2027-05-25", "day of 2027-05-26"),
+            t.vestSlots(),
+        )
+        assertEquals(listOf("hachodesh"), t.kinds("day of 2027-05-25"))
+        assertEquals(listOf("haflagah32"), t.kinds("day of 2027-05-26"))
+    }
+
+    @Test
+    fun threeCyclesOf32OrMoreDropDay30AndTheDateButKeepTheHaflagah() {
+        val h = History().apply { sightings("10:00", "2027-01-01", "2027-02-01", "2027-03-05", "2027-04-07") }
+        assertEquals(listOf("day of 2027-05-10"), h.timeline("2027-04-08", "2027-05-12", rme).slots())
+        assertEquals(listOf("haflagah34"), h.timeline("2027-04-08", "2027-05-12", rme).kinds("day of 2027-05-10"))
+        // Day 31 is inside the range he keeps all three dates for (DT p. 76).
+        val inside = History().apply { sightings("10:00", "2027-01-01", "2027-01-31", "2027-03-04", "2027-04-04") }
+        assertTrue("beinonis30" in inside.timeline("2027-04-05", "2027-05-10", rme).kinds("day of 2027-05-03"))
+    }
+
+    @Test
+    fun aVestKavuaSetWhileNursingEndsAtTwentyFourMonths() {
+        val h =
+            History().apply {
+                add(EntryType.BIRTH, "2027-01-10T10:00")
+                sightings("10:00", "2027-05-02", "2027-05-29", "2027-06-25", "2027-07-22")
+            }
+        val kavua = h.timeline("2027-07-23", "2027-08-30", rme).kavuahs.single()
+        assertEquals(KavuaKind.HAFLAGAH to 28, kavua.pattern.kind to kavua.pattern.value)
+        val end = LocalDate.parse("2027-01-10").plusHebrewMonths(24)
+        assertEquals(end, assertNotNull(kavua.uprootedFrom).toLocalDateTime(TimeZone.of("America/New_York")).date)
+    }
+
+    @Test
+    fun aVestKavuaFromBeforeThePregnancyWaitsUntilTwentyFourMonthsAfterTheBirth() {
+        // A vest kavua of 10 of the month, by day; a pregnancy, then a birth on 1 Nov 2027 (DT p. 94).
+        val h =
+            History().apply {
+                sightings("10:00", "2027-01-18", "2027-02-17", "2027-03-19")
+                add(EntryType.PREGNANCY, "2027-04-01T10:00")
+                add(EntryType.BIRTH, "2027-11-01T10:00")
+            }
+        val kavua = { from: String, to: String ->
+            h.timeline(from, to, rme).onahs.filter {
+                "kavua-hachodesh10" in
+                    it.kinds()
+            }
+        }
+        assertEquals(emptyList(), kavua("2028-06-01", "2028-07-31"))
+        assertEquals(1, kavua("2029-12-01", "2029-12-31").size)
+    }
+
+    @Test
+    fun days60And90AreKeptInEarlyPregnancy() {
+        val h =
+            History().apply {
+                sighting("2027-01-04T10:00")
+                hefsek("2027-01-08T16:00")
+                mikvah("2027-01-15T20:30")
+                add(EntryType.PREGNANCY, "2027-02-20T12:00")
+            }
+        val t = h.timeline("2027-01-30", "2027-04-30", rme)
+        assertEquals(listOf("beinonis60"), t.kinds("day of 2027-03-04"))
+        assertEquals(listOf("beinonis90"), t.kinds("day of 2027-04-03"))
+        assertEquals(listOf("day of 2027-02-02"), h.timeline("2027-01-30", "2027-04-30", root).slots())
+    }
+
+    @Test
+    fun mikvahNightOnAVestShowsTheAskARavNote() {
+        val t = haflagahOnMikvahNight("2027-02-09T10:00").timeline("2027-02-15", "2027-02-28", rme)
+        assertEquals(LocalDate.parse("2027-02-20"), t.mikvahNightDate())
+        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV), t.flagKinds())
+    }
+
+    @Test
+    fun mikvahNightOnATishaBavPutOffStaysWithANote() {
+        // 9 Av 5789 is Shabbos, 21 July 2029; the fast is on Sunday. Motzaei Shabbos is mikvah night.
+        val h = History().apply { sighting("2029-07-10T10:00").also { hefsek("2029-07-14T15:00") } }
+        val stays = h.timeline("2029-07-14", "2029-07-25", rme)
+        assertEquals(LocalDate.parse("2029-07-21"), stays.mikvahNightDate())
+        assertEquals(listOf(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT), stays.flagKinds())
+        val moves = customSeparation(PresetId.MORDECHAI_ELIYAHU) { it.copy(tishaBavPutOff = TishaBavPutOff.MOVES) }
+        assertEquals(LocalDate.parse("2029-07-22"), h.timeline("2029-07-14", "2029-07-25", moves).mikvahNightDate())
+    }
+
+    // ---- Options for Custom -----------------------------------------------------------------------------
+
+    @Test
+    fun sunriseToNightfallEndsTheDayOnahAtNightfall() {
+        val h = History().apply { sighting("2027-01-04T10:00") }
+        val edges =
+            Presets.custom(PresetId.SHULCHAN_ARUCH).let {
+                it.copy(onahTimes = it.onahTimes.copy(edges = OnahEdges.SUNRISE_TO_NIGHTFALL))
+            }
+        val plain = assertNotNull(h.timeline("2027-02-02", "2027-02-02", root).onah("day of 2027-02-02"))
+        val late = assertNotNull(h.timeline("2027-02-02", "2027-02-02", edges).onah("day of 2027-02-02"))
+        assertEquals(plain.start, late.start)
+        assertEquals(72, (late.end - plain.end).inWholeMinutes)
+    }
+
+    @Test
+    fun kavuaApartOthersStayAndAskRavCanBeChosenOnChassidish() {
+        val apart = customSeparation { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY) }
+        val ask = customSeparation { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.ASK_RAV) }
+        val h =
+            dayThirtyOnMikvahNight().apply {
+                entries[entries.lastIndex] =
+                    entries.last().copy(at = at("2027-02-19T16:00"))
+            }
+        assertEquals(
+            emptyList(),
+            h.timeline("2027-02-15", "2027-02-28", apart).flagKinds().filter {
+                it.name.startsWith("VEST")
+            },
+        )
+        assertTrue(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV in h.timeline("2027-02-15", "2027-02-28", ask).flagKinds())
+    }
+}

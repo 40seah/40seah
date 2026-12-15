@@ -1,0 +1,31 @@
+{
+  "name": "R. Mordechai Eliyahu: the onah before onah beinonis, and the Or Zarua onah only before a vest kavua",
+  "notes": "Synthetic. After a day onset the night before day 30 is kept, and the haflagah and the date have no Or Zarua onah. The hefsek is on day 5.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-eliyahu" },
+  "range": ["2027-01-01", "2027-03-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "sighting", "at": "2027-01-30T22:00" },
+    { "type": "hefsek", "at": "2027-02-04T16:00" },
+    { "type": "mikvah", "at": "2027-02-11T20:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2027-01-07" },
+      { "earliestHefsek": "2027-02-04" }
+    ],
+    "onahs": {
+      "day of 2027-02-01": ["hachodesh"],
+      "night of 2027-02-27": ["haflagah29"],
+      "day of 2027-02-28": ["or-zarua"],
+      "night of 2027-02-28": ["beinonis30"],
+      "night of 2027-03-01": ["hachodesh"]
+    },
+    "onahsComplete": true,
+    "flags": [],
+    "mikvahNight": "2027-02-11"
+  }
+}

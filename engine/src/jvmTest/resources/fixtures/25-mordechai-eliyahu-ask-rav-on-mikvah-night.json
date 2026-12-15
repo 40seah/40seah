@@ -1,0 +1,29 @@
+{
+  "name": "R. Mordechai Eliyahu: mikvah night on a vest's onah stays, with a note to ask a rav",
+  "notes": "Synthetic. Flows on the nights of 3 and 27 January set a haflagah of 25. A flow that does not count for vestos puts mikvah night on the night of that haflagah: it stays, and Today asks her to ask a rav.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-eliyahu" },
+  "range": ["2027-02-09", "2027-02-28"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T22:00" },
+    { "type": "sighting", "at": "2027-01-27T22:00" },
+    { "type": "hefsek", "at": "2027-02-01T16:00" },
+    { "type": "mikvah", "at": "2027-02-08T20:30" },
+    { "type": "sighting", "at": "2027-02-09T10:00", "countsForVestos": false },
+    { "type": "hefsek", "at": "2027-02-13T16:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2027-02-13" }
+    ],
+    "onahs": {
+      "night of 2027-02-20": ["haflagah25"],
+      "day of 2027-02-25": ["or-zarua"],
+      "night of 2027-02-25": ["beinonis30"],
+      "night of 2027-02-26": ["hachodesh"]
+    },
+    "onahsComplete": true,
+    "flags": ["vest-on-mikvah-night-ask-rav"],
+    "mikvahNight": "2027-02-20"
+  }
+}

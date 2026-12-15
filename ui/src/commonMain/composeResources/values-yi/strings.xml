@@ -13,6 +13,7 @@
     <string name="type_pregnancy">הריון</string>
     <string name="type_birth">לידה</string>
     <string name="type_miscarriage">הפלה</string>
+    <string name="type_stopped_nursing">אויפגעהערט צו זייגן</string>
     <string name="type_more">מער…</string>
     <string name="record_action">פארשרייבן %1$s</string>
     <string name="show_day">ווייזן דעם טאג אין קאלענדאר</string>
@@ -53,6 +54,8 @@
     <string name="status_caution_or_zarua_bedikah">די עונת אור זרוע פאלט אויף ליל טבילה · א בדיקה פאר דער טבילה</string>
     <string name="status_caution_day_31_on_mikvah_night">די נאכט פון טאג ל״א פאלט אויף ליל טבילה · פרעגט א רב</string>
     <string name="status_caution_vest_on_mikvah_night">אן עונה פאלט אויף ליל טבילה · מען האלט זיך אפ יענע נאכט</string>
+    <string name="status_caution_vest_on_mikvah_night_ask_rav">אן עונה פאלט אויף ליל טבילה · פרעגט א רב</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">ליל טבילה פאלט אויף תשעה באב נדחה · פרעגט א רב</string>
     <string name="status_caution_moved_for_onah">ליל טבילה איז אריבער צו דער קומענדיגער נאכט צוליב אן עונה · מען קען פרעגן א רב</string>
     <string name="status_caution_moved_onto_day_31">ליל טבילה איז אריבער צוליב אן עונה, אויף דער נאכט פון טאג ל״א · פרעגט א רב</string>
     <string name="status_caution_missing_entries">עס קען פעלן א הפסק טהרה אדער טבילה פאר דער ראיה</string>
@@ -61,6 +64,7 @@
     <string name="reason_yom_hachodesh">יום החודש</string>
     <string name="reason_veses_kavua">וסת קבוע</string>
     <string name="reason_or_zarua">אור זרוע</string>
+    <string name="reason_bedikah_onah">עונת הבדיקה</string>
     <string name="location_needed">די זמנים דארפן אייער ארט.</string>
     <string name="location_allow">ניצן מיין ארט</string>
 
@@ -132,6 +136,7 @@
     <string name="onah_help">וואס איז אסור אין אן עונה</string>
     <string name="why_kavua_date">וסת קבוע: טאג %1$s אין העברעישן חודש, באשטימט דורך %2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
+    <string name="why_bedikah_onah">די עונה פריער, ווייל בדיקות האבן געפונען בלוט אזוי פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">די זיבן טעג</string>
@@ -155,6 +160,9 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">אייגענע</string>
     <string name="preset_chassidish">חסידיש</string>
+    <string name="preset_shulchan_aruch">שולחן ערוך</string>
+    <string name="preset_ovadia_yosef">ספרדיש (ר׳ עובדיה יוסף)</string>
+    <string name="preset_mordechai_eliyahu">ספרדיש (ר׳ מרדכי אליהו)</string>
     <string name="preset_custom">אייגענע: אייערע ווערטן</string>
     <string name="custom_locked">קלייבט אייגענע כדי צו טוישן א כלל. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="custom_base">אנהייבן פון</string>
@@ -164,6 +172,7 @@
     <string name="custom_reset_title">צוריקשטעלן אייגענע?</string>
     <string name="custom_reset_text">יעדער כלל דא, אויך צאת הכוכבים און ליכט צינדן, וועט צוריקגיין צו די ווערטן פון %1$s. אייערע ענדערונגען גייען פארלוירן.</string>
     <string name="custom_reset_confirm">צוריקשטעלן</string>
+    <string name="group_hefsek">הפסק טהרה</string>
     <string name="group_times">זמנים</string>
     <string name="group_yom_hachodesh">יום החודש</string>
     <string name="group_kavua">וסת קבוע</string>
@@ -285,6 +294,32 @@
     <string name="rule_vestos_kavua_after_birth">א וסת קבוע אין די כ״ד חדשים נאך א לידה</string>
     <string name="option_exempt_24_months">ווערט נישט קבוע; א ראיה דעמאלט איז שלא בווסת</string>
     <string name="option_resume_with_first_period">ווערט קבוע ווי געווענליך פון דער ערשטער ראיה</string>
+    <string name="rule_separation_hefsek_earliest_day">דער פריסטער טאג פאר א הפסק טהרה</string>
+    <string name="option_day_5">טאג ה׳ פון דער ראיה</string>
+    <string name="option_day_4">טאג ד׳ פון דער ראיה</string>
+    <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף תשעה באב נדחה</string>
+    <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
+    <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>
+    <string name="rule_vestos_bedikah_blood">בלוט געפונען ביי א בדיקה</string>
+    <string name="option_no_vest">מאכט נישט קיין וסת</string>
+    <string name="option_as_a_sighting">וסתות פון דער בדיקה, ווי פון א ראיה</string>
+    <string name="option_after_three">נאכדעם וואס עס איז געווען פאר דריי ראיות, די עונה פאר יעדן וסת</string>
+    <string name="option_keep_that_onah">אויך איר אייגענע עונה; נאך דריי מאל, די עונה פאר יעדן וסת</string>
+    <string name="rule_vestos_yom_hachodesh_after_new_flow">דער יום החודש פון א פריערדיגער ראיה, נאך א נייער</string>
+    <string name="option_kept_once">מען היט עס נאך אפ, איינמאל</string>
+    <string name="option_latest_only">נאר דער יום החודש פון דער לעצטער ראיה</string>
+    <string name="rule_vestos_beside_kavua">א ראיה נישט אויף דעם וסת קבוע</string>
+    <string name="option_stray_kept">מען היט אויך אפ איר יום החודש און הפלגה</string>
+    <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית אין אנהייב הריון, ווען עס קומט נישט קיין ראיה</string>
+    <string name="option_days_60_and_90">טעג ל׳, ס׳ און צ׳</string>
+    <string name="option_after_three_past_30">נישט נאך דריי מחזורים פון טאג ל״א און ווייטער</string>
+    <string name="option_three_away_haflagah_only">נאך דריי מחזורים צוויי טעג אדער מער ווייט פון טאג ל׳, נאר די הפלגה</string>
+    <string name="option_once_near_end">איינמאל, נאענט צום סוף פון דער עונה</string>
+    <string name="option_start_and_end">אין אנהייב און אין סוף פון דער עונה</string>
+    <string name="option_relations_only">מותר; נאר תשמיש איז אסור</string>
+    <string name="option_while_nursing">ווערט נישט קבוע בשעת זי זייגט; ווי געווענליך ווען זי הערט אויף</string>
+    <string name="option_kavua_within_24_months">ווערט קבוע, אבער נאר ביזן סוף פון די כ״ד חדשים</string>
+    <string name="option_sunrise_to_nightfall">די עונת היום פון נץ ביז צאת הכוכבים</string>
 
     <!-- Notifications -->
     <string name="notify_channel">דערמאנונגען</string>
@@ -517,6 +552,8 @@
     <string name="source_during_the_onah">וואס איז אסור אין אן עונה</string>
     <string name="source_during_the_onah_ruling">אין אן עונה, אויך אין דער עונת אור זרוע, איז אסור תשמיש, מען שלאפט נישט אין איין בעט, און מען היט זיך פון שחוק וקלות ראש. די איבעריגע הרחקות פון די נדה טעג דארף מען נישט.</string>
     <string name="source_during_the_onah_citation">בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. חיבוק ונישוק אסור: ט״ז קפד, ג. מותר: בית יוסף.</string>
+    <string name="source_during_the_onah_relations_only_ruling">אין אן עונה, אויך אין דער עונת אור זרוע, איז נאר תשמיש אסור. די הרחקות פון די נדה טעג דארף מען נישט.</string>
+    <string name="source_during_the_onah_relations_only_citation">שו״ע יו״ד קפד, ב; רמ״א קפד, י. חיבוק ונישוק אסור: ט״ז קפד, ג.</string>
 
     <string name="zman_nightfall_note">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_candle_lighting_note">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>

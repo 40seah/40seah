@@ -15,7 +15,6 @@ import app.fortyseah.ui.text.named
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 class RuleTextTest {
     @Test
@@ -35,9 +34,11 @@ class RuleTextTest {
     @Test
     fun everySourceLinksToARuleThatExists() {
         Source.entries.forEach { source ->
-            assertTrue(SettingsCodec.rules.any { it.key == source.rule }, source.rule)
-            // Each throws when its string is missing.
-            listOf(source.title, source.ruling, source.citation).forEach(::assertNotNull)
+            // Each throws when its rule or string is missing.
+            assertNotNull(source.title)
+            SettingsCodec.rule(source.rule).options.forEach {
+                listOf(source.ruling(it), source.citation(it)).forEach(::assertNotNull)
+            }
         }
     }
 }

@@ -26,7 +26,9 @@ import app.fortyseah.ui.res.status_caution_moved_for_onah
 import app.fortyseah.ui.res.status_caution_moved_onto_day_31
 import app.fortyseah.ui.res.status_caution_onah_on_mikvah_night
 import app.fortyseah.ui.res.status_caution_or_zarua_bedikah
+import app.fortyseah.ui.res.status_caution_tisha_bav_on_mikvah_night
 import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night
+import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night_ask_rav
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -70,6 +72,11 @@ enum class Caution(
     ONAH_ON_MIKVAH_NIGHT(Res.string.status_caution_onah_on_mikvah_night, FlagKind.ONAH_ON_MIKVAH_NIGHT),
     OR_ZARUA_BEDIKAH(Res.string.status_caution_or_zarua_bedikah, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
     VEST_ON_MIKVAH_NIGHT(Res.string.status_caution_vest_on_mikvah_night, FlagKind.VEST_ON_MIKVAH_NIGHT),
+    VEST_ON_MIKVAH_NIGHT_ASK_RAV(
+        Res.string.status_caution_vest_on_mikvah_night_ask_rav,
+        FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
+    ),
+    TISHA_BAV_ON_MIKVAH_NIGHT(Res.string.status_caution_tisha_bav_on_mikvah_night, FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT),
     MOVED_FOR_ONAH(Res.string.status_caution_moved_for_onah, FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     HEFSEK_TOO_EARLY(Res.string.status_caution_hefsek_too_early, FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(Res.string.status_caution_bein_hashmashos, FlagKind.BEIN_HASHMASHOS_SIGHTING),
@@ -137,6 +144,7 @@ enum class OnahReason {
     YOM_HACHODESH,
     VESES_KAVUA,
     OR_ZARUA,
+    BEDIKAH_ONAH,
 }
 
 /**
@@ -462,6 +470,8 @@ private fun kindOf(reason: Reason): OnahReason =
 
         is Reason.OrZarua -> OnahReason.OR_ZARUA
 
+        is Reason.BedikahOnah -> OnahReason.BEDIKAH_ONAH
+
         // Periods' reasons never name an onah.
         is Reason.FromEntry, is Reason.SevenDaysEnded, Reason.NoEntries -> OnahReason.ONAH_BEINONIS
     }
@@ -473,6 +483,7 @@ private val REASON_ORDER =
         OnahReason.HAFLAGAH,
         OnahReason.YOM_HACHODESH,
         OnahReason.OR_ZARUA,
+        OnahReason.BEDIKAH_ONAH,
     )
 
 private const val SEVEN = 7

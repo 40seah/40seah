@@ -72,20 +72,22 @@ fun Status.sevenDaysOn(
 ): Cycle? = cycle?.takeIf { kind != PeriodKind.PERMITTED }?.let { sevenDaysOn(date, listOf(it), tz) }
 
 /**
- * [entries] are already narrowed to the day, or to the time since the onah began. A shailah holds its slot until
- * answered OK; a Niddah answer leaves it open. With [sunsetOf], a bedikah after its day's sunset is marked.
+ * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A
+ * shailah holds its slot until answered OK. With [sunsetOf], a bedikah after its day's sunset is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,
     entries: List<StoredEntry>,
     sunsetOf: ((StoredEntry) -> Instant)? = null,
 ): List<BedikahTick> =
-    slots.map { slot ->
+    slots.mapIndexed { i, slot ->
+        val turn = slots.subList(0, i).count { it == slot }
         val mine = entries.filter { it.bedikahSlot == slot }
-        mine.firstOrNull { it.checksOff }?.let {
+        val done = mine.filter { it.checksOff }
+        done.getOrNull(turn)?.let {
             BedikahTick(slot, TickState.DONE, it, afterSunset = sunsetOf?.let { s -> it.at >= s(it) } == true)
         }
-            ?: mine.firstOrNull { it.asksAboutBedikah }?.let {
+            ?: mine.filter { it.asksAboutBedikah }.getOrNull(turn - done.size)?.let {
                 BedikahTick(slot, TickState.QUESTION, it)
             }
             ?: BedikahTick(slot, TickState.OPEN)

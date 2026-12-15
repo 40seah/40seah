@@ -2,7 +2,7 @@
 
 - Status: Accepted; amends [0027](0027-booklet-bedikah-and-shailah-rules.md),
   [0028](0028-chassidish-preset.md) and [0031](0031-booklet-rules-fixed-in-code.md); amended by
-  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md)
+  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md) and [0044](0044-shulchan-aruch-and-sephardi-presets.md)
 - Date: 2026-12-14
 
 ## Context

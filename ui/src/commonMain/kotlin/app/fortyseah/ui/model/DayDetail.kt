@@ -57,6 +57,11 @@ sealed interface WhyLine {
     data class OrZarua(
         val of: WhyLine,
     ) : WhyLine
+
+    /** An onah before the veses that [of] explains, kept since bedikos found blood that long before her periods. */
+    data class BedikahOnah(
+        val of: WhyLine,
+    ) : WhyLine
 }
 
 /** An onah on the day card, with its exact times and every reason for it. */
@@ -114,6 +119,10 @@ private fun whyLine(
 
         is Reason.OrZarua -> {
             whyLine(reason.of, entryDate)?.let { WhyLine.OrZarua(it) }
+        }
+
+        is Reason.BedikahOnah -> {
+            whyLine(reason.of, entryDate)?.let { WhyLine.BedikahOnah(it) }
         }
 
         is Reason.FromEntry, is Reason.SevenDaysEnded, Reason.NoEntries -> {

@@ -3,11 +3,13 @@ package app.fortyseah.ui
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Action
@@ -444,6 +446,35 @@ class AppModelTest {
     }
 
     @Test
+    fun twoBedikosAfterAnOnahAreTwoTicksTakenInTurn() {
+        // Under R. Mordechai Eliyahu, onah beinonis on Dec 28 calls for a bedikah at its start and at its end.
+        model.choosePreset(PresetId.MORDECHAI_ELIYAHU)
+        store.add(sampleCycle())
+        now = Instant.parse("2026-12-29T03:00:00Z")
+        assertEquals(List(2) { BedikahSlot.AfterOnah }, todayTicks().map { it.slot })
+        model.tapBedikah(todayTicks().first())
+        assertEquals(listOf(TickState.DONE, TickState.OPEN), todayTicks().map { it.state })
+        model.tapBedikah(todayTicks().last())
+        assertTrue(todayTicks().none { it.slot == BedikahSlot.AfterOnah })
+    }
+
+    @Test
+    fun stoppedNursingIsOfferedAfterABirthUnderROvadiaYosef() {
+        store.entries.add(EntryType.BIRTH, Instant.parse("2026-11-20T15:00:00Z"), brooklyn)
+
+        fun offered(): Boolean {
+            model.press(Action.SIGHTING)
+            model.showMore()
+            return (EntryType.STOPPED_NURSING in assertNotNull(model.entry.draft).types).also { model.cancel() }
+        }
+        assertFalse(offered())
+        model.choosePreset(PresetId.OVADIA_YOSEF)
+        assertTrue(offered())
+        store.entries.add(EntryType.STOPPED_NURSING, Instant.parse("2026-11-25T15:00:00Z"), brooklyn)
+        assertFalse(offered())
+    }
+
+    @Test
     fun bedikosAreCheckedOffFromTodayAndTheWeek() {
         store.add(sampleSeparation())
         now = Instant.parse("2026-12-06T15:00:00Z")
@@ -748,10 +779,10 @@ class AppModelTest {
         now = Instant.parse("2026-11-30T15:00:00Z")
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
         model.press(Action.HEFSEK)
-        assertFalse(EntryType.SHAILAH in assertNotNull(model.entry.draft).mainTypes)
+        assertFalse(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
         model.cancel()
         model.press(Action.SIGHTING)
-        assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).mainTypes)
+        assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
     }
 
     @Test

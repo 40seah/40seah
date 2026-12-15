@@ -1,0 +1,31 @@
+{
+  "name": "R. Ovadia Yosef: only the latest date, and mikvah night on day 30 stays",
+  "notes": "Synthetic. After the flow of 27 January, the date of the flow of 3 January is not kept. A flow that does not count for vestos puts mikvah night on day 30 from 27 January; it stays, with no note.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "ovadia-yosef" },
+  "range": ["2027-01-27", "2027-03-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T22:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "sighting", "at": "2027-01-27T22:00" },
+    { "type": "hefsek", "at": "2027-02-01T16:00" },
+    { "type": "mikvah", "at": "2027-02-08T20:30" },
+    { "type": "sighting", "at": "2027-02-15T10:00", "countsForVestos": false },
+    { "type": "hefsek", "at": "2027-02-18T16:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2027-01-31" },
+      { "earliestHefsek": "2027-02-18" }
+    ],
+    "onahs": {
+      "night of 2027-02-20": ["haflagah25"],
+      "night of 2027-02-25": ["beinonis30"],
+      "night of 2027-02-26": ["hachodesh"]
+    },
+    "onahsComplete": true,
+    "flags": [],
+    "mikvahNight": "2027-02-25"
+  }
+}

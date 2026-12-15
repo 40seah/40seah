@@ -1,0 +1,25 @@
+{
+  "name": "R. Mordechai Eliyahu: days 60 and 90 early in a pregnancy",
+  "notes": "Synthetic. A pregnancy entered after the mikvah, and no period after it: onah beinonis on day 30, and on days 60 and 90 too.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-eliyahu" },
+  "range": ["2027-01-04", "2027-04-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "pregnancy", "at": "2027-01-25T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-01-31": ["or-zarua"],
+      "day of 2027-02-01": ["beinonis30", "hachodesh"],
+      "night of 2027-03-02": ["or-zarua"],
+      "day of 2027-03-03": ["beinonis60"],
+      "night of 2027-04-01": ["or-zarua"],
+      "day of 2027-04-02": ["beinonis90"]
+    },
+    "onahsComplete": true,
+    "flags": ["predictions-paused"]
+  }
+}
