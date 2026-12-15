@@ -224,6 +224,8 @@ data class Cycle(
     val startSlot: OnahSlot,
     /** Began with a sighting during the seven days or before the mikvah. */
     val isRestart: Boolean,
+    /** Day 1 of the days before the hefsek: [startSlot]'s, or the day before by [SightingAfterSunset]. */
+    val firstDay: LocalDate,
     /** The first civil date a hefsek can be done, and the deadline on that date. */
     val earliestHefsekDate: LocalDate,
     val earliestHefsekDeadline: Instant,

@@ -496,7 +496,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
-- `DayBoundaries`: a day's times, with `midday`.
+- `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Zmanim.kt` _(selected)_
 

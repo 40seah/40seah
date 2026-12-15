@@ -39,6 +39,15 @@ internal class TimelineCalculator(
         val slot = moment.slot
     }
 
+    /** In a bein hashmashos that asks a rav: Rabbeinu Tam's with [SightingAfterSunset.EARLIER_DAY], else all of it. */
+    private val Item.inDoubt: Boolean
+        get() =
+            if (sep.sightingAfterSunset == SightingAfterSunset.EARLIER_DAY) {
+                moment.isRabbeinuTamBeinHashmashos
+            } else {
+                moment.isBeinHashmashos
+            }
+
     /** The onah of the last period entered: what comes after it is known only if nothing more is entered. */
     private val known: OnahSlot get() = sources.last().slot
 
@@ -307,9 +316,7 @@ internal class TimelineCalculator(
         setsVestos: Boolean,
     ) {
         val e = item.entry
-        if (e.type == EntryType.SIGHTING && item.moment.isBeinHashmashos) {
-            flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
-        }
+        if (e.type == EntryType.SIGHTING && item.inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
         when (state) {
             PeriodKind.PERMITTED -> {
                 startCycle(item, isRestart = false, setsVestos = setsVestos)
@@ -359,16 +366,11 @@ internal class TimelineCalculator(
     ) {
         val e = item.entry
         cycle?.let { cycles += it }
-        // A sighting in bein hashmashos counts its days from the later of the two days it could belong to.
-        val countFrom =
-            if (item.moment.isBeinHashmashos && item.moment.onah == Onah.DAY) {
-                item.slot.dayDate.plusDays(1)
-            } else {
-                item.slot.dayDate
-            }
+        // After sunset and before Rabbeinu Tam's bein hashmashos, the day before, by the setting (BB 14:3).
+        val firstDay = item.slot.dayDate.plusDays(if (item.moment.isBeinHashmashos && !item.inDoubt) -1 else 0)
         // The hefsek on its earliest day by the setting, after a stain too; after a sighting in the seven days or
         // before the mikvah, the same day (Code of Jewish Family Purity, pp. 25 and 33 to 34).
-        val earliest = if (isRestart) countFrom else countFrom.plusDays(sep.hefsekEarliestDay.day - 1)
+        val earliest = if (isRestart) firstDay else firstDay.plusDays(sep.hefsekEarliestDay.day - 1)
         cycle =
             Cycle(
                 startEntryId = e.id,
@@ -376,6 +378,7 @@ internal class TimelineCalculator(
                 start = e.at,
                 startSlot = item.slot,
                 isRestart = isRestart,
+                firstDay = firstDay,
                 earliestHefsekDate = earliest,
                 earliestHefsekDeadline = clock.hefsekDeadline(earliest, e.place),
             )

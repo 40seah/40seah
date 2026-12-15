@@ -446,7 +446,7 @@ private fun mikvahLines(
 
 /** Segments in the niddah ring: one per day from the sighting's day to the earliest hefsek day. */
 internal fun hefsekSegments(cycle: Cycle): Int =
-    cycle.startSlot.dayDate
+    cycle.firstDay
         .dayNumberOn(cycle.earliestHefsekDate)
         .coerceIn(1, MAX_NIDDAH_SEGMENTS)
 

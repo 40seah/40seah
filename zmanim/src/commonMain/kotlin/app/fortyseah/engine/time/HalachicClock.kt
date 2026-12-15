@@ -31,6 +31,8 @@ data class HalachicMoment(
     val onah: Onah,
     /** Between sunset and nightfall, when it is unclear whether it is day or night. */
     val isBeinHashmashos: Boolean,
+    /** In Rabbeinu Tam's bein hashmashos, the end of that time: [DayBoundaries.rabbeinuTamBeinHashmashos]. */
+    val isRabbeinuTamBeinHashmashos: Boolean,
     /**
      * True when the sun does not reach a needed position on this date at this place (far north or south),
      * so a fallback time was used. The user sees a flag rather than a silent guess.
@@ -152,14 +154,16 @@ class HalachicClock(
                 approximate = approximate || boundaries(hebrewDayDate, place).isApproximate
             }
         }
-        val beinHashmashos = yesterday.isBeinHashmashos(instant) || today.isBeinHashmashos(instant)
+
+        fun either(test: DayBoundaries.(Instant) -> Boolean) = yesterday.test(instant) || today.test(instant)
         return HalachicMoment(
             instant = instant,
             place = place,
             hebrewDate = zmanim.hebrewDate(hebrewDayDate),
             dayDate = hebrewDayDate,
             onah = onah,
-            isBeinHashmashos = beinHashmashos,
+            isBeinHashmashos = either { isBeinHashmashos(it) },
+            isRabbeinuTamBeinHashmashos = either { it >= rabbeinuTamBeinHashmashos && it < nightfall },
             isApproximate = approximate,
         )
     }
@@ -283,4 +287,10 @@ data class DayBoundaries(
 
     /** Between sunset and nightfall of this date. */
     fun isBeinHashmashos(instant: Instant): Boolean = instant >= sunset && instant < nightfall
+
+    /**
+     * Rabbeinu Tam's bein hashmashos begins 3¼ of the 4 mil from sunset to nightfall: KosherKotlin's
+     * `bainHashmashosRT58Point5Minutes` at 72 minutes, which it has for no other nightfall.
+     */
+    val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * 13 / 16
 }

@@ -48,6 +48,10 @@ class HalachicClockTest {
         assertEquals(sunset, window(justAfter).start)
         assertEquals(KosherZmanim().hebrewDate(LocalDate(2026, 12, 11)), justAfter.hebrewDate)
         assertTrue(justAfter.isBeinHashmashos)
+        assertFalse(justAfter.isRabbeinuTamBeinHashmashos)
+        // Rabbeinu Tam's from 58.5 of the 72 minutes.
+        assertTrue(clock.classify(sunset + 59.minutes, brooklyn).isRabbeinuTamBeinHashmashos)
+        assertFalse(clock.classify(sunset + 58.minutes, brooklyn).isRabbeinuTamBeinHashmashos)
 
         val justBefore = clock.classify(sunset - 1.minutes, brooklyn)
         assertEquals(Onah.DAY, justBefore.onah)

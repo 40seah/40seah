@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
@@ -356,13 +357,28 @@ class SeparationTest {
         )
     }
 
-    @Test
-    fun aBeinHashmashosSightingIsFlagged() {
+    /** The earliest hefsek date and the flags of a sighting [minutes] after sunset on Sunday 3 January 2027. */
+    private fun afterSunset(
+        minutes: Int,
+        settings: HalachicSettings = Presets.chassidish,
+    ): Pair<LocalDate, List<FlagKind>> {
         val h = History()
         val sunset = clock.boundaries(LocalDate(2027, 1, 3), brooklyn).sunset
-        h.entries += Entry("s", EntryType.SIGHTING, sunset + kotlin.time.Duration.parse("10m"), brooklyn)
-        val t = h.timeline("2027-01-01", "2027-03-01")
-        assertEquals(FlagKind.BEIN_HASHMASHOS_SIGHTING, t.flags.first().kind)
+        h.entries += Entry("s", EntryType.SIGHTING, sunset + minutes.minutes, brooklyn)
+        val t = h.timeline("2027-01-01", "2027-01-20", settings)
+        return t.cycles.single().earliestHefsekDate to t.flagKinds()
+    }
+
+    @Test
+    fun aSightingAfterSunsetCountsTheDayBeforeUntilRabbeinuTamsBeinHashmashos() {
+        // BB 14:3: until Rabbeinu Tam's bein hashmashos, 58.5 minutes after sunset, it counts as Sunday; in it, a rav
+        // is asked and Monday counts.
+        assertEquals(LocalDate(2027, 1, 7) to emptyList(), afterSunset(50))
+        assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(65))
+        assertEquals(LocalDate(2027, 1, 8) to emptyList(), afterSunset(80))
+        // The later day from sunset, with a rav asked until nightfall.
+        val later = customSeparation { it.copy(sightingAfterSunset = SightingAfterSunset.LATER_DAY) }
+        assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(10, later))
     }
 
     @Test

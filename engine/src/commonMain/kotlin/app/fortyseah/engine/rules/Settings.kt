@@ -74,6 +74,7 @@ object Presets {
                     day31OnMikvahNight = AskOrWaive.ASK_RAV,
                     tishaBavPutOff = TishaBavPutOff.MOVES,
                     hefsekEarliestDay = HefsekEarliestDay.DAY_5,
+                    sightingAfterSunset = SightingAfterSunset.EARLIER_DAY,
                 ),
             vestos =
                 VestosRules(
@@ -118,6 +119,7 @@ object Presets {
                     day31OnMikvahNight = AskOrWaive.WAIVED,
                     tishaBavPutOff = TishaBavPutOff.MOVES,
                     hefsekEarliestDay = HefsekEarliestDay.DAY_4,
+                    sightingAfterSunset = SightingAfterSunset.LATER_DAY,
                 ),
             vestos =
                 VestosRules(
@@ -269,6 +271,15 @@ enum class HefsekEarliestDay(
     DAY_4(4),
 }
 
+/** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
+enum class SightingAfterSunset {
+    /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after, with a note to ask a rav. */
+    EARLIER_DAY,
+
+    /** The day after. */
+    LATER_DAY,
+}
+
 /** Mikvah night on the night of a Tisha B'Av put off from Shabbos to Sunday. */
 enum class TishaBavPutOff {
     /** It moves to the next night, as on any Tisha B'Av. */
@@ -286,6 +297,7 @@ data class SeparationRules(
     val day31OnMikvahNight: AskOrWaive,
     val tishaBavPutOff: TishaBavPutOff,
     val hefsekEarliestDay: HefsekEarliestDay,
+    val sightingAfterSunset: SightingAfterSunset,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */
