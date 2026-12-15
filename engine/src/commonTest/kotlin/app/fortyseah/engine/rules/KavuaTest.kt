@@ -308,7 +308,8 @@ class KavuaTest {
         val h = every28Days().apply { sighting("2027-04-21T03:00") }
         val t = h.timeline("2027-04-22", "2027-05-31")
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-05-18"))
-        assertTrue("kavua-haflagah28" !in t.kinds("night of 2027-05-17"))
+        // Her own haflagah of 28 from it stays in its own onah, beside the kavua, by the Chassidish setting.
+        assertEquals(listOf("haflagah28"), t.kinds("night of 2027-05-17").filterNot { it == "or-zarua" })
     }
 
     @Test

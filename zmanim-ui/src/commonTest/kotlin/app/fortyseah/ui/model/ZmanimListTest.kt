@@ -97,11 +97,8 @@ class ZmanimListTest {
         // On Friday candles for Shabbos are lit before sunset, though it is Yom Tov.
         val friday = titles(LocalDate(2027, 4, 23))
         assertTrue(Zman.CANDLE_LIGHTING.title in friday && Zman.HAVDALAH.title !in friday)
-        // On Shabbos before Yom Tov, candles are lit after nightfall.
-        val shabbos =
-            generateSequence(LocalDate(2027, 1, 2)) { it.plusDays(7) }
-                .first { zmanim.calendarDay(it.plusDays(1), false).yomTov != null }
-        assertTrue(Zman.CANDLE_LIGHTING.title !in titles(shabbos))
+        // On Shabbos 19 May 2029, the eve of Shavuos, candles are lit after nightfall.
+        assertTrue(Zman.CANDLE_LIGHTING.title !in titles(LocalDate(2029, 5, 19)))
         assertTrue(Zman.HAVDALAH.title in titles(LocalDate(2027, 4, 24)))
     }
 

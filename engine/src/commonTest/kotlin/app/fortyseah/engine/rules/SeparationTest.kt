@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.YomTov
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
@@ -415,10 +416,10 @@ class SeparationTest {
         h.hefsek("2027-04-23T19:30")
         assertTrue(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING in h.timeline("2027-04-23", "2027-04-24").flagKinds())
 
-        // On Shabbos before Yom Tov, candles are lit after nightfall: the hefsek is by sunset.
-        val shabbos =
-            generateSequence(LocalDate(2027, 1, 2)) { it.plusDays(7) }
-                .first { clock.calendarDay(it.plusDays(1), brooklyn).yomTov != null }
+        // Shabbos 19 May 2029, the eve of Shavuos: candles are lit after nightfall, so the hefsek is by sunset.
+        val shabbos = LocalDate(2029, 5, 19)
+        assertEquals(null, clock.calendarDay(shabbos, brooklyn).yomTov)
+        assertEquals(YomTov.SHAVUOS, clock.calendarDay(shabbos.plusDays(1), brooklyn).yomTov)
         assertEquals(clock.boundaries(shabbos, brooklyn).sunset, clock.hefsekDeadline(shabbos, brooklyn))
     }
 

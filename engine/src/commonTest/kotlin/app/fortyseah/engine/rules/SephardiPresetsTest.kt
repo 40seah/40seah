@@ -247,6 +247,16 @@ class SephardiPresetsTest {
         History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
 
     @Test
+    fun aFlowBesideAKavuaKeepsItsOwnVestosOnceTheKavuaIsSetAsideForROvadiaYosef() {
+        // A second stray flow, 33 days on: with one miss to go, the kavua's next onah, 23 June, is its last.
+        val h = kavuaThenAStrayFlow().apply { sighting("2027-05-27T10:00") }
+        val t = h.timeline("2027-05-28", "2027-07-10", roy)
+        assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-06-23"))
+        assertTrue(t.onahs.any { "hachodesh" in it.kinds() }, "${t.slots()}")
+        assertTrue(t.onahs.any { "haflagah33" in it.kinds() }, "${t.slots()}")
+    }
+
+    @Test
     fun aFlowBesideAKavuaSetsNothingForROvadiaYosef() {
         // THK 16:11: only the kavua, 28 days from the stray flow.
         val t = kavuaThenAStrayFlow().timeline("2027-04-26", "2027-06-30", roy)
@@ -410,6 +420,11 @@ class SephardiPresetsTest {
         // It waits as long once her periods come back, six months after the birth.
         h.sighting("2028-05-01T10:00")
         assertEquals(emptyList(), kavua("2028-05-02", "2028-12-31"))
+        // A period on the 10th meanwhile is not on it, and keeps its own yom hachodesh.
+        val tenth = hebrewDay(10, LocalDate.parse("2028-06-01"))
+        h.sighting("${tenth}T10:00")
+        val next = hebrewDay(10, tenth.plusDays(1))
+        assertTrue("hachodesh" in h.timeline(rme, next, next).kinds("day of $next"))
     }
 
     @Test
