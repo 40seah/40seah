@@ -673,7 +673,7 @@ internal class TimelineCalculator(
 
             /**
              * Whether its own yom hachodesh or haflagah is kept on [slot]: not while a kavua it came on lasts, nor,
-             * by the setting, while one it came off lasts (THK 16:11). Where they have ended, as onah beinonis.
+             * by the setting, while one it came off lasts. Where they have ended, as onah beinonis.
              */
             fun ownVest(slot: OnahSlot) =
                 if (hitKavuahs.isNotEmpty()) {
@@ -1171,9 +1171,8 @@ internal class TimelineCalculator(
                 // Enough to reach past any range asked for: a year of months or weeks beyond the last entry, or
                 // beyond the 24 months after a birth, when a kavua of a date is kept again.
                 val horizon = listOfNotNull(known, pauses.lastOrNull()?.datesFrom).max().dayDate
-                // Its first date after it waited for the 24 months after a birth: missed, it is gone (DT p. 94).
-                var firstAfterWait = false
                 repeat(MAX_REPEATS) {
+                    val prev = slot
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
                     val on = kavuaSources.any { it.slot == slot }
@@ -1185,13 +1184,10 @@ internal class TimelineCalculator(
                         }
 
                         // Nothing on it counts while it waits for the 24 months after a birth to end (DT p. 94).
-                        k.waitsAt(slot) -> {
-                            firstAfterWait = true
-                        }
+                        k.waitsAt(slot) -> {}
 
                         on -> {
                             hit(slot)
-                            firstAfterWait = false
                         }
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
@@ -1200,11 +1196,11 @@ internal class TimelineCalculator(
 
                         duringLaterFlow(slot, after = k.setSlot) -> {}
 
-                        // She keeps the onah of the miss that sets it aside.
+                        // She keeps the onah of the miss that sets it aside: at once on its first date after the
+                        // 24 months after a birth (DT p. 94).
                         else -> {
-                            if (firstAfterWait) misses = KAVUA_TIMES - 1
+                            if (k.waitsAt(prev)) misses = KAVUA_TIMES - 1
                             miss(slot.plusOnahs(1))
-                            firstAfterWait = false
                         }
                     }
                     k.repeats += slot

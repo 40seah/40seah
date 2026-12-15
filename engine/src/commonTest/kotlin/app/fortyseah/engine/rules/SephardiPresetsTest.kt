@@ -26,6 +26,8 @@ import kotlin.test.assertTrue
  * The Shulchan Aruch root, R. Ovadia Yosef and R. Mordechai Eliyahu (ADR 0044), each override and each new option,
  * on synthetic histories in Brooklyn. Sources are in docs/presets.
  */
+private const val DATE_KAVUA = "kavua-hachodesh10"
+
 class SephardiPresetsTest {
     private val root = Presets.shulchanAruch
     private val roy = Presets.ovadiaYosef
@@ -127,10 +129,7 @@ class SephardiPresetsTest {
         // from the flow for R. Mordechai Eliyahu (DT pp. 36 to 37).
         val h = History().apply { bloodOnBedikah("2027-01-03T10:00").also { sighting("2027-01-04T08:00") } }
         assertEquals(listOf("day of 2027-02-01"), h.timeline("2027-01-30", "2027-02-05", root).slots())
-        assertEquals(
-            listOf("night of 2027-02-01", "day of 2027-02-02"),
-            h.timeline("2027-01-30", "2027-02-05", rme).slots(),
-        )
+        assertEquals(listOf("day of 2027-02-02"), h.timeline("2027-01-30", "2027-02-05", rme).vestSlots())
     }
 
     @Test
@@ -250,7 +249,7 @@ class SephardiPresetsTest {
     private fun kavuaThenAStrayFlow() =
         History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
 
-    /** Custom: only the kavua is kept beside a stray flow (THK 16:11, as one may read it). */
+    /** Custom: only the kavua is kept beside a stray flow (as one may read THK 16:11, a general statement). */
     private val kavuaOnly = customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(besideKavua = BesideKavua.KAVUA_ONLY) }
 
     @Test
@@ -412,17 +411,27 @@ class SephardiPresetsTest {
         assertEquals(end, assertNotNull(kavua.uprootedFrom).toLocalDateTime(TimeZone.of("America/New_York")).date)
     }
 
+    private val birth = LocalDate.parse("2027-11-01")
+    private val endOfTwentyFourMonths = birth.plusHebrewMonths(24)
+
+    /** A vest kavua of 10 of the month, by day; a pregnancy, then a birth on 1 Nov 2027 (DT p. 94). */
+    private fun dateKavuaThenABirth() =
+        History().apply {
+            sightings("10:00", "2027-01-18", "2027-02-17", "2027-03-19")
+            add(EntryType.PREGNANCY, "2027-04-01T10:00")
+            add(EntryType.BIRTH, "${birth}T10:00")
+        }
+
+    private fun History.keeps(
+        kind: String,
+        day: LocalDate,
+    ) = kind in timeline(rme, day, day).kinds("day of $day")
+
     @Test
     fun aVestKavuaFromBeforeThePregnancyWaitsUntilTwentyFourMonthsAfterTheBirth() {
-        // A vest kavua of 10 of the month, by day; a pregnancy, then a birth on 1 Nov 2027 (DT p. 94).
-        val h =
-            History().apply {
-                sightings("10:00", "2027-01-18", "2027-02-17", "2027-03-19")
-                add(EntryType.PREGNANCY, "2027-04-01T10:00")
-                add(EntryType.BIRTH, "2027-11-01T10:00")
-            }
+        val h = dateKavuaThenABirth()
         val kavua = { from: String, to: String ->
-            h.timeline(from, to, rme).onahs.filter { "kavua-hachodesh10" in it.kinds() }
+            h.timeline(from, to, rme).onahs.filter { DATE_KAVUA in it.kinds() }
         }
         assertEquals(emptyList(), kavua("2028-06-01", "2028-07-31"))
         // It waits as long once her periods come back, six months after the birth.
@@ -431,44 +440,47 @@ class SephardiPresetsTest {
         // A period on the 10th meanwhile is not on it, and keeps its own yom hachodesh.
         val tenth = hebrewDay(10, LocalDate.parse("2028-06-01"))
         h.sighting("${tenth}T10:00")
-        val next = hebrewDay(10, tenth.plusDays(1))
-        assertTrue("hachodesh" in h.timeline(rme, next, next).kinds("day of $next"))
+        assertTrue(h.keeps("hachodesh", hebrewDay(10, tenth.plusDays(1))))
     }
 
     @Test
     fun afterTwentyFourMonthsADateKavuaFromBeforeThePregnancyStaysOnlyIfSheSeesOnItsFirstDate() {
         // DT p. 94: the 10th is kept on its first date after the 24 months, and stays kavua only if she sees then.
-        val h =
-            History().apply {
-                sightings("10:00", "2027-01-18", "2027-02-17", "2027-03-19")
-                add(EntryType.PREGNANCY, "2027-04-01T10:00")
-                add(EntryType.BIRTH, "2027-11-01T10:00")
-            }
-        val first = hebrewDay(10, LocalDate.parse("2027-11-01").plusHebrewMonths(24))
+        val h = dateKavuaThenABirth()
+        val first = hebrewDay(10, endOfTwentyFourMonths)
         val second = hebrewDay(10, first.plusDays(1))
-        val kept = { day: LocalDate -> "kavua-hachodesh10" in h.timeline(rme, day, day).kinds("day of $day") }
-        assertTrue(kept(first))
-        assertFalse(kept(second), "she did not see on the first")
+        assertTrue(h.keeps(DATE_KAVUA, first))
+        assertFalse(h.keeps(DATE_KAVUA, second), "she did not see on the first")
         h.sighting("${first}T10:00")
-        assertTrue(kept(second), "she saw on the first")
+        assertTrue(h.keeps(DATE_KAVUA, second), "she saw on the first")
+    }
+
+    @Test
+    fun afterTwentyFourMonthsADateKavuaWhoseFirstDateFallsInAFlowIsMissedAsUsual() {
+        // A flow from two days before its first date: that date is not tested, so the next miss is only the first.
+        val h = dateKavuaThenABirth()
+        val first = hebrewDay(10, endOfTwentyFourMonths)
+        h.sighting("${first.plusDays(-2)}T10:00")
+        val second = hebrewDay(10, first.plusDays(1))
+        assertTrue(h.keeps(DATE_KAVUA, second))
+        assertTrue(h.keeps(DATE_KAVUA, hebrewDay(10, second.plusDays(1))))
     }
 
     @Test
     fun afterTwentyFourMonthsAHaflagahKavuaFromBeforeThePregnancyIsKeptFromTheFirstPeriodAfterThem() {
         // A haflagah of 28 set before the pregnancy (DT p. 94): not from a period within the 24 months, only from one
         // after them.
-        val end = LocalDate.parse("2027-11-01").plusHebrewMonths(24)
+        val end = endOfTwentyFourMonths
         val h =
             History().apply {
                 sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25")
                 add(EntryType.PREGNANCY, "2027-04-20T10:00")
-                add(EntryType.BIRTH, "2027-11-01T10:00")
+                add(EntryType.BIRTH, "${birth}T10:00")
                 sighting("${end.plusDays(-10)}T10:00")
             }
-        val kept = { day: LocalDate -> "kavua-haflagah28" in h.timeline(rme, day, day).kinds("day of $day") }
-        assertFalse(kept(end.plusDays(17)), "from the period within the 24 months")
+        assertFalse(h.keeps("kavua-haflagah28", end.plusDays(17)), "from the period within the 24 months")
         h.sighting("${end.plusDays(5)}T10:00")
-        assertTrue(kept(end.plusDays(32)), "from the first period after them")
+        assertTrue(h.keeps("kavua-haflagah28", end.plusDays(32)), "from the first period after them")
     }
 
     @Test

@@ -1,6 +1,6 @@
 # 0046. Preset values corrected by the source check, and a date kavua's return after the 24 months
 
-- Status: Accepted
+- Status: Accepted; amends [0044](0044-shulchan-aruch-and-sephardi-presets.md)
 - Date: 2026-12-15
 
 ## Context
@@ -25,7 +25,8 @@ and the owner decided those on 15 December 2026.
   flow.
 - Under `AfterBirth.KAVUA_WITHIN_24_MONTHS`, a vest kavua of a date from before the pregnancy is kept on its first
   date after the 24 months and stays kavua only if she sees then (DT p. פה). A miss there sets it aside at once,
-  not after three. A vest kavua of an interval was already kept only from the first period after them.
+  not after three; when that date falls in a flow and is not tested, later misses count as usual. A vest kavua of
+  an interval was already kept only from the first period after them.
 - The Chassidish onah beinonis bedikah (`BeinonisBedikah.ONCE_IN_DAY_ONAH`) keeps its value. The engine already
   counts any bedikah from the start of the day onah on, after sunset included, which fits BB 11:3 and 11 n. י; only
   its wording, "before sunset", was wrong, and now says at least once each day, best after sunset at its end.
