@@ -22,12 +22,12 @@ enum class Source(
     val rule: String,
 ) {
     WHOLE_DAYS("vestos.onah-beinonis-length"),
-    DAY_29("vestos.or-zarua-before-beinonis"),
+    DAY_29("vestos.onah-before-beinonis"),
     BEINONIS_BEDIKAH("vestos.beinonis-bedikah-days"),
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
     DURING_THE_ONAH("vestos.during-the-onah"),
-    MISSING_30TH("vestos.yom-hachodesh-missing-day"),
+    MISSING_30TH("vestos.missing-30th"),
     ;
 
     private val key get() = "source_${name.lowercase()}"

@@ -64,15 +64,15 @@ class SettingsTest {
                 "vestos.beinonis-bedikah-days" to "days-30-and-31",
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
                 "vestos.or-zarua-vestos" to "every-vest",
-                "vestos.or-zarua-before-beinonis" to "never",
+                "vestos.onah-before-beinonis" to "never",
                 "vestos.or-zarua-carried-over" to "kept",
                 "vestos.or-zarua-on-mikvah-night" to "ask-rav",
                 "vestos.haflagah-counted" to "days-onset-to-onset",
                 "vestos.longer-interval" to "until-passed",
                 "vestos.yom-hachodesh-carried" to "kept",
-                "vestos.yom-hachodesh-missing-day" to "both-and-next-30th",
+                "vestos.missing-30th" to "both-and-next-30th",
                 "vestos.kavua-activation" to "automatic-simple",
-                "vestos.pregnancy-stops" to "at-three-months",
+                "vestos.in-pregnancy" to "at-three-months",
                 "vestos.kavua-after-birth" to "exempt-24-months",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
@@ -179,6 +179,80 @@ class SettingsTest {
         assertEquals(Presets.chassidish, decoded)
         assertFalse(decoded.isEditable)
         assertTrue(Presets.custom().isEditable)
+    }
+
+    @Test
+    fun rowsABuildFromBefore0031WroteAreNotReadAsCustom() {
+        // Every row a 13 December build stored under Chassidish (synthetic: no history), with Custom then chosen.
+        val old =
+            """
+            time.nightfall=minutes:72
+            time.havdalah=minutes:72
+            time.candle-lighting-minutes=18
+            time.night-begins=sunset
+            time.day-onah-starts=sunrise
+            time.day-onah-ends=night-start
+            time.night-onah-ends=sunrise
+            time.twelve-hour-onah=false
+            time.yom-tov-days=by-place
+            time.use-elevation=false
+            separation.minimum-days=5
+            separation.minimum-days-after-restart=1
+            separation.minimum-days-after-shailah=5
+            separation.hefsek-deadline=sunset-or-candle-lighting
+            separation.bedikos-per-day=2
+            separation.mikvah-night-on-fast=next-night
+            separation.mikvah-night-after-rest-day=prepare-before
+            separation.separated-while-shailah-pending=true
+            separation.warn-missing-bedikah=true
+            separation.missing-entries-after-days=14
+            separation.shailah-niddah-sets-vestos=false
+            vestos.onah-beinonis=true
+            vestos.onah-beinonis-day-30=true
+            vestos.onah-beinonis-day-31=true
+            vestos.onah-beinonis-on-date=false
+            vestos.onah-beinonis-span=onah
+            vestos.onah-beinonis-day-31-span=onah
+            vestos.onah-beinonis-long-cycles=never
+            vestos.haflagah=true
+            vestos.haflagah-count=days-onset-to-onset
+            vestos.haflagah-kept=until-passed
+            vestos.yom-hachodesh=true
+            vestos.yom-hachodesh-span=onah
+            vestos.yom-hachodesh-missing-day=first-of-following-month
+            vestos.yom-hachodesh-during-flow=carried
+            vestos.or-zarua=true
+            vestos.or-zarua-for=every-veses
+            vestos.or-zarua-before-beinonis=true
+            vestos.or-zarua-on-day-31=true
+            vestos.or-zarua-waived-on-mikvah-night=false
+            vestos.veses-kavua=true
+            vestos.kavua-activation=automatic-simple
+            vestos.suggest-kavua=true
+            vestos.kavua-matches=3
+            vestos.kavua-uproot-misses=3
+            vestos.kavua-same-onah=true
+            vestos.kavua-first-sighting-same-onah=false
+            vestos.dilug-crosses-month=true
+            vestos.kavua-early-period-is-miss=false
+            vestos.kavua-returns-after-one=true
+            vestos.other-vestos-with-kavua=false
+            vestos.onah-beinonis-with-kavua=false
+            vestos.bein-hashmashos-sighting=both-onahs
+            vestos.sighting-in-seven-days-sets-vestos=true
+            vestos.skip-days-after-sighting=0
+            vestos.bedikah-on-onah=required
+            vestos.bedikah-on-irregular=reminder-only
+            vestos.bedikah-on-day-31=false
+            vestos.pregnancy-stops=at-three-months
+            vestos.after-birth=exempt-24-months
+            vestos.no-kavua-within-24-months-of-birth=true
+            vestos.sighting-while-stopped=irregular-vestos
+            vestos.onah-restriction=relations-and-affection
+            """.trimIndent().lines().associate {
+                it.substringBefore('=') to it.substringAfter('=')
+            }
+        assertEquals(Presets.custom(), SettingsCodec.decode(old + (SettingsCodec.PRESET to "custom")))
     }
 
     @Test
