@@ -68,7 +68,7 @@ object Engine {
         val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null
 
         val niddahDay =
-            if (inCycle && period.kind == PeriodKind.NIDDAH) cycle.startSlot.dayDate.dayNumberOn(dayDate) else null
+            if (inCycle && period.kind == PeriodKind.NIDDAH) cycle.firstDay.dayNumberOn(dayDate) else null
         val sevenDaysDay =
             if (inCycle && period.kind == PeriodKind.SEVEN_DAYS) {
                 val days = cycle.sevenDays

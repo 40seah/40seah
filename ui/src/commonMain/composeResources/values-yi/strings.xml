@@ -297,6 +297,9 @@
     <string name="rule_separation_hefsek_earliest_day">דער פריסטער טאג פאר א הפסק טהרה</string>
     <string name="option_day_5">טאג ה׳ פון דער ראיה</string>
     <string name="option_day_4">טאג ד׳ פון דער ראיה</string>
+    <string name="rule_separation_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק</string>
+    <string name="option_earlier_day">דער טאג פריער, ביז רבינו תם׳ס בין השמשות</string>
+    <string name="option_later_day">דער טאג דערנאך</string>
     <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף תשעה באב נדחה</string>
     <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
     <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>
@@ -546,6 +549,9 @@
     <string name="source_bein_hashmashos">א ראיה צווישן שקיעה און צאת הכוכבים</string>
     <string name="source_bein_hashmashos_ruling">צום חשבון פון די וסתות איז א ראיה נאך שקיעה א ראיה ביינאכט. דאס איז דער דיפאלט; ביי אייגענע קען מען אפהיטן וסתות פון ביידע עונות.</string>
     <string name="source_bein_hashmashos_citation">בנה ביתך ט, ב; חכמת אדם קח, ד.</string>
+    <string name="source_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק</string>
+    <string name="source_sighting_after_sunset_ruling">צום חשבון פון די פינף טעג פארן הפסק ווערט א ראיה נאך שקיעה און פאר רבינו תם׳ס בין השמשות גערעכנט ווי דער טאג פריער. אין בין השמשות אליין, ביז צאת הכוכבים, פרעגט מען א רב, און ביז דער רב ענטפערט רעכנט מען דעם טאג דערנאך. צום חשבון פון די וסתות איז עס א ראיה ביינאכט. דאס איז דער דיפאלט; ביי אייגענע קען מען עס רעכענען פארן טאג דערנאך פון שקיעה אן, ווי די מחמירים.</string>
+    <string name="source_sighting_after_sunset_citation">בנה ביתך יד, ג און הערות ו, ו* און ז; אבני צדק פה; שערי טוהר טז, א.</string>
     <string name="source_mikvah_night_onah">ליל טבילה אויף אן עונה</string>
     <string name="source_mikvah_night_onah_ruling">ווען דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, פאלט אויף ליל טבילה, טובל׳ט זי די קומענדיגע נאכט וואס האט נישט אזא עונה; מען קען פרעגן א רב. ווען די נאכט פון טאג ל״א אדער אן עונת אור זרוע פאלט דערויף, בלייבט ליל טבילה און מען פרעגט א רב. דאס איז דער דיפאלט; ביי אייגענע קען ליל טבילה בלייבן און מען האלט זיך אפ יענע נאכט. אן אפגעלייגטע ליל טבילה מעג פאלן פרייטאג צו נאכט, ווייל זי האט נישט געקענט טובל זיין פריער; זי גרייט זיך צו פאר ליכט צינדן. יום טוב צו נאכט פרעגט מען א רב.</string>
     <string name="source_mikvah_night_onah_citation">בנה ביתך יח, ה; יח, ו; יא, יג; חוות דעת קפד, ביאורים יג; סדרי טהרה קפד, ס״ק יד; בינת אדם; חתם סופר יו״ד קע, קעט; חכמת אדם קח, ז. כנסת יחזקאל לג איז מתיר צו טובל זיין יענע נאכט. פרייטאג צו נאכט: בנה ביתך יח, ד און הערה יא*; רמ״א יו״ד קצז, ב. יום טוב צו נאכט: בנה ביתך יח, הערה יב.</string>

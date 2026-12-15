@@ -28,6 +28,7 @@ class KosherJavaOracleTest {
     private val rules =
         TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
     private val seaLevel = KosherZmanim(rules)
+    private val seventyTwo = HalachicClock()
 
     private val everyShita = LuachZman.entries.associateWith { it.shitos }
 
@@ -112,17 +113,9 @@ class KosherJavaOracleTest {
         failures: MutableList<String>,
     ): Int {
         val ours = seaLevel.day(date, place)
-        val zone = TimeZone.getTimeZone(place.tzId)
-        val theirs =
-            ComplexZmanimCalendar(
-                GeoLocation(place.label, place.latitude, place.longitude, 0.0, zone),
-            ).apply {
-                calendar =
-                    GregorianCalendar(zone).apply {
-                        clear()
-                        set(date.year, date.month.ordinal, date.day, 12, 0)
-                    }
-            }
+        val theirs = calendarAt(place, date)
+        // Rabbeinu Tam's bein hashmashos at the app's own 72-minute nightfall, where KosherJava has one.
+        val rabbeinuTam = theirs.bainHashmashosRT58Point5Minutes
         val luach =
             seaLevel.luach(date, place, everyShita).map {
                 val name = "${it.zman.key} ${it.shita.key}"
@@ -134,6 +127,11 @@ class KosherJavaOracleTest {
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
+                Triple(
+                    "bein hashmashos RT",
+                    rabbeinuTam?.let { seventyTwo.boundaries(date, place).rabbeinuTamBeinHashmashos },
+                    rabbeinuTam,
+                ),
             ) + luach
         for ((name, our, their) in pairs) {
             val expected: Instant? = their?.toKotlinInstant()
@@ -146,6 +144,21 @@ class KosherJavaOracleTest {
             if (!ok) failures += "${place.label} $date $name: ours $our, KosherJava $expected"
         }
         return pairs.size
+    }
+
+    /** KosherJava's calendar of [date] at [place], at sea level. */
+    private fun calendarAt(
+        place: Place,
+        date: LocalDate,
+    ): ComplexZmanimCalendar {
+        val zone = TimeZone.getTimeZone(place.tzId)
+        return ComplexZmanimCalendar(GeoLocation(place.label, place.latitude, place.longitude, 0.0, zone)).apply {
+            calendar =
+                GregorianCalendar(zone).apply {
+                    clear()
+                    set(date.year, date.month.ordinal, date.day, 12, 0)
+                }
+        }
     }
 
     private fun Date.toKotlinInstant(): Instant = Instant.fromEpochMilliseconds(time)

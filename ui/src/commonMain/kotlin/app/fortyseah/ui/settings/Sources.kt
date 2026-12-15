@@ -28,6 +28,7 @@ enum class Source(
     DAY_29("vestos.onah-before-beinonis"),
     BEINONIS_BEDIKAH("vestos.beinonis-bedikah-days"),
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
+    SIGHTING_AFTER_SUNSET("separation.sighting-after-sunset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
     DURING_THE_ONAH("vestos.during-the-onah", "relations-only", "affection-permitted"),
     MISSING_30TH("vestos.missing-30th"),

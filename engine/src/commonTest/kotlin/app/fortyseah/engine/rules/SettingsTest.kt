@@ -52,6 +52,7 @@ class SettingsTest {
                 "preset" to "chassidish",
                 "custom-base" to "chassidish",
                 "separation.hefsek-earliest-day" to "day-5",
+                "separation.sighting-after-sunset" to "earlier-day",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.vest-onah-on-mikvah-night" to "moves",
                 "separation.day-31-on-mikvah-night" to "ask-rav",

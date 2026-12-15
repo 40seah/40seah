@@ -356,13 +356,51 @@ class SeparationTest {
         )
     }
 
+    /** The earliest hefsek date and the flags of a sighting [minutes] after sunset on [date]. */
+    private fun afterSunset(
+        minutes: Int,
+        settings: HalachicSettings = Presets.chassidish,
+        h: History = History(),
+        date: LocalDate = LocalDate(2027, 1, 3),
+    ): Pair<LocalDate, List<FlagKind>> {
+        h.sightingAfterSunset(date, minutes)
+        val t = h.timeline(settings, date.plusDays(-1), date.plusDays(20))
+        return t.cycles.last().earliestHefsekDate to t.flagKinds()
+    }
+
     @Test
-    fun aBeinHashmashosSightingIsFlagged() {
-        val h = History()
-        val sunset = clock.boundaries(LocalDate(2027, 1, 3), brooklyn).sunset
-        h.entries += Entry("s", EntryType.SIGHTING, sunset + kotlin.time.Duration.parse("10m"), brooklyn)
-        val t = h.timeline("2027-01-01", "2027-03-01")
-        assertEquals(FlagKind.BEIN_HASHMASHOS_SIGHTING, t.flags.first().kind)
+    fun aSightingAfterSunsetCountsTheDayBeforeUntilRabbeinuTamsBeinHashmashos() {
+        // BB 14:3: until Rabbeinu Tam's bein hashmashos, 58.5 minutes after sunset, it counts as Sunday; in it, a rav
+        // is asked and Monday counts.
+        assertEquals(LocalDate(2027, 1, 7) to emptyList(), afterSunset(50))
+        assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(65))
+        assertEquals(LocalDate(2027, 1, 8) to emptyList(), afterSunset(80))
+        // The later day from sunset, with a rav asked until nightfall.
+        val later = customSeparation { it.copy(sightingAfterSunset = SightingAfterSunset.LATER_DAY) }
+        assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(10, later))
+    }
+
+    @Test
+    fun theDayBeforeIsDayOneOfTheNiddahDays() {
+        val h = History().apply { sightingAfterSunset(LocalDate(2027, 1, 3), 30) }
+        assertEquals(2, h.status("2027-01-04T12:00").niddahDay)
+    }
+
+    @Test
+    fun aSightingAfterSunsetInTheSevenDaysKeepsItsOwnDay() {
+        // No five days after a sighting in the seven days (BB 14:4): the hefsek from the next day, which is day 1.
+        val h = History().apply { sighting("2026-12-20T10:00").also { hefsek("2026-12-24T15:00") } }
+        assertEquals(LocalDate(2026, 12, 28), afterSunset(30, h = h, date = LocalDate(2026, 12, 27)).first)
+        assertEquals(1, h.status("2026-12-28T12:00").niddahDay)
+    }
+
+    @Test
+    fun onAGuessedSunsetTheDayAfterCountsAndARavIsAsked() {
+        // Midsummer in Tromsø: the sun does not set, so sunset is the 18:00 fallback.
+        val h = History(TestPlaces.tromso)
+        val (earliest, flags) = afterSunset(30, h = h, date = LocalDate(2027, 6, 20))
+        assertEquals(LocalDate(2027, 6, 25), earliest)
+        assertTrue(FlagKind.BEIN_HASHMASHOS_SIGHTING in flags)
     }
 
     @Test

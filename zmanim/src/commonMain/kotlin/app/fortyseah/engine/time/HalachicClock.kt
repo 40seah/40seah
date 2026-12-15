@@ -31,6 +31,8 @@ data class HalachicMoment(
     val onah: Onah,
     /** Between sunset and nightfall, when it is unclear whether it is day or night. */
     val isBeinHashmashos: Boolean,
+    /** From [DayBoundaries.rabbeinuTamBeinHashmashos] to nightfall: the last part of [isBeinHashmashos]. */
+    val isRabbeinuTamBeinHashmashos: Boolean,
     /**
      * True when the sun does not reach a needed position on this date at this place (far north or south),
      * so a fallback time was used. The user sees a flag rather than a silent guess.
@@ -152,14 +154,16 @@ class HalachicClock(
                 approximate = approximate || boundaries(hebrewDayDate, place).isApproximate
             }
         }
-        val beinHashmashos = yesterday.isBeinHashmashos(instant) || today.isBeinHashmashos(instant)
+
+        fun either(test: DayBoundaries.(Instant) -> Boolean) = yesterday.test(instant) || today.test(instant)
         return HalachicMoment(
             instant = instant,
             place = place,
             hebrewDate = zmanim.hebrewDate(hebrewDayDate),
             dayDate = hebrewDayDate,
             onah = onah,
-            isBeinHashmashos = beinHashmashos,
+            isBeinHashmashos = either { isBeinHashmashos(it) },
+            isRabbeinuTamBeinHashmashos = either { isRabbeinuTamBeinHashmashos(it) },
             isApproximate = approximate,
         )
     }
@@ -282,5 +286,13 @@ data class DayBoundaries(
     val midday: Instant get() = sunrise + (sunset - sunrise) / 2
 
     /** Between sunset and nightfall of this date. */
-    fun isBeinHashmashos(instant: Instant): Boolean = instant >= sunset && instant < nightfall
+    fun isBeinHashmashos(instant: Instant): Boolean = instant in sunset..<nightfall
+
+    /**
+     * Rabbeinu Tam's bein hashmashos: 3¼ of the 4 mil to nightfall, 58.5 minutes at 72 as KosherJava has it; its
+     * `ComplexZmanimCalendar` costs ~1000x more. The app scales it the same way for any other nightfall (ADR 0047).
+     */
+    val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * 13 / 16
+
+    fun isRabbeinuTamBeinHashmashos(instant: Instant): Boolean = instant in rabbeinuTamBeinHashmashos..<nightfall
 }
