@@ -20,6 +20,7 @@ services:
     environment:
       REPO_ROOT: ${REPO_ROOT}
       WORKTREE: ${WORKTREE}
+      PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ${REPO_ROOT}:${REPO_ROOT}
       - gradle:/cache
