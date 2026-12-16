@@ -7,12 +7,13 @@ name: CI
 on:
   push:
     branches: ["**"] # not tags: a tag points at a commit that already ran
-    # A push of only these files starts no run, except the docs tests read (docs/HELPERS.md and docs/presets, which
-    # ui/build.gradle.kts lists as test inputs). Later patterns win.
+    # A push of only these files starts no run (docker/ is a developer tool CI never runs), except the docs tests
+    # read: docs/HELPERS.md and docs/presets, which ui/build.gradle.kts lists as test inputs. Later patterns win.
     paths: &built
       - "**"
       - ".github/**"
       - "!docs/**"
+      - "!docker/**"
       - "!**/*.md"
       - "!.gitignore"
       - "!LICENSE"
@@ -76,7 +77,7 @@ jobs:
         run: |
           ios=false; oracle=sample; publish=false
           # The files the trigger's paths list above leaves out, and the docs that tests read.
-          not_built='^docs/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
+          not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
           # Per job, the files that cannot change its result. A job runs when any other file changed, so a path these
           # lists do not know runs every job.
