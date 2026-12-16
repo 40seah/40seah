@@ -36,9 +36,10 @@ so the bar for privacy and correctness is high.
 1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
    except releases.
 2. Run Gradle and the app only through `docker/dev.sh`, never on the host (see
-   [docker/README.md](docker/README.md)). Run `docker/dev.sh quick` before each push: ktlint and every test that
-   runs on the JVM (zmanim and place lookup, the engine, storage and the screens). `docker/dev.sh gradle
-   ktlintFormat` fixes most style problems. `docker/dev.sh gradle check` adds Android lint and the license check.
+   [docker/README.md](docker/README.md)); the iPhone app is the exception and builds on a Mac (README.md). Run
+   `docker/dev.sh quick` before each push: ktlint and every test that runs on the JVM (zmanim and place lookup,
+   the engine, storage and the screens). `docker/dev.sh gradle ktlintFormat` fixes most style problems.
+   `docker/dev.sh gradle check` adds Android lint and the license check.
    The pre-push hook (turn it on once per clone with `git config core.hooksPath .githooks`) still runs
    `./gradlew quick` on the host; skip it with `git push --no-verify` after `docker/dev.sh quick` has passed.
 3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece

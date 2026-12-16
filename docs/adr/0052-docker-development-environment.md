@@ -1,6 +1,6 @@
 # 0052. Gradle and the app run only in Docker, through docker/dev.sh
 
-- Status: Accepted
+- Status: Accepted, amended by [0055](0055-iphone-builds-on-a-mac.md)
 - Date: 2026-12-16
 
 ## Context
