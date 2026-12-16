@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tour <label> [--lang en|he|yi]: first run and six screens per language into build/docker/tour/<label>/<lang>/.
+# Screenshots the first run and six screens per language into build/docker/tour/<label>/<lang>/.
 # All data is synthetic: three made-up start dates and a place search, never a real history.
 set -euo pipefail
 

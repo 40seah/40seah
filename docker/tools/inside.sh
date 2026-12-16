@@ -280,14 +280,15 @@ case $cmd in
     ;;
   compare) compare_tours "$@" ;;
   app)
-    case ${1:-} in
-      reset) adb shell pm clear "$APP_ID" >/dev/null
-        adb shell cmd locale set-app-locales "$APP_ID" --locales "${2:?usage: app reset <en|he|yi>}" >/dev/null
+    case ${1:-}:${2:-} in
+      reset:en | reset:he | reset:yi)
+        adb shell pm clear "$APP_ID" >/dev/null
+        adb shell cmd locale set-app-locales "$APP_ID" --locales "$2" >/dev/null
         adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
-      *) echo "usage: app reset <en|he|yi>" >&2; exit 2 ;;
+      *) echo "usage: app reset en|he|yi" >&2; exit 2 ;;
     esac
     ;;
-  tour) TOUR_DIR=$(tour_dir "${1:?usage: tour <label> [--lang en|he|yi]}") "$WORKTREE/docker/tools/tour.sh" "$@" ;;
+  tour) TOUR_DIR=$(tour_dir "${1:-}") "$WORKTREE/docker/tools/tour.sh" "$@" ;;
   date) set_date "${1:-}" ;;
   shot)
     name=${1:?usage: shot <name>}
