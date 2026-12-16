@@ -41,9 +41,11 @@ emulator_stop() {
   emulator_forget
 }
 
-# Runs under the global lock: installs the image once, then starts the emulator on a free port pair.
+# Runs under the global lock, so two worktrees never download the image at once.
+install_image() { [ -d "$ANDROID_HOME/${SYSTEM_IMAGE//;//}" ] || sdkmanager "$SYSTEM_IMAGE"; }
+
+# Runs under the global lock: starts the emulator on a free port pair.
 launch_emulator() {
-  [ -d "$ANDROID_HOME/${SYSTEM_IMAGE//;//}" ] || sdkmanager "$SYSTEM_IMAGE"
   local port
   port=$(free_port)
   # 9>&- stops the emulator inheriting the lock, which would block other worktrees while it runs.
@@ -75,6 +77,8 @@ emulator_start() {
   fi
   emulator_stop
   unset ANDROID_SERIAL
+  # avdmanager needs the image on disk to create the phone.
+  (flock 9; install_image) 9>/cache/emulator-ports.lock
   if ! avdmanager list avd -c | grep -qx dev; then
     avdmanager create avd -n dev -k "$SYSTEM_IMAGE" -d pixel_7 <<<no
     # The default 800 MB data partition is too small to install the app, and 1.5 GB of RAM too little to run it.
