@@ -104,8 +104,9 @@ abstract class ScreenshotTests {
         tag: String,
         shots: (suffix: String, rtl: Boolean) -> Unit,
     ) {
-        Locale.setDefault(Locale.forLanguageTag(tag))
-        shots(tag, !ComponentOrientation.getOrientation(Locale.forLanguageTag(tag)).isLeftToRight)
+        val locale = Locale.forLanguageTag(tag)
+        Locale.setDefault(locale)
+        shots(tag, !ComponentOrientation.getOrientation(locale).isLeftToRight)
     }
 
     /** Taps [at] with a finger, then draws frames until what it set going has settled. */

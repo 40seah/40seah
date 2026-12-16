@@ -14,7 +14,8 @@ class LanguageFoldersTest {
                 .map { it.groupValues[1] }
                 .filter { it != "en" }
                 .toList()
+        assertTrue(offered.isNotEmpty(), "locales_config.xml offers no language but English")
         val missing = offered.filterNot { File(SourceScan.root, "design/src/androidMain/res/values-$it").isDirectory }
-        assertTrue(offered.isNotEmpty() && missing.isEmpty(), "add design/src/androidMain/res/values-<lang>: $missing")
+        assertTrue(missing.isEmpty(), "add design/src/androidMain/res/values-<lang>: $missing")
     }
 }
