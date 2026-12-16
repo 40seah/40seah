@@ -248,12 +248,13 @@ case $cmd in
     shift $(($# > 0))
     case $sub in
       ls | tap | pos | type) python3 "$WORKTREE/docker/tools/ui.py" "$sub" "$@" ;;
+      at) adb shell input tap "$@" ;;
       swipe) adb shell input swipe "$@" ;;
       back) adb shell input keyevent KEYCODE_BACK ;;
       home) adb shell input keyevent KEYCODE_HOME ;;
       lock) adb shell input keyevent KEYCODE_SLEEP ;;
       unlock) ui_unlock ;;
-      *) echo "usage: ui ls|tap|pos|type|swipe|back|home|lock|unlock" >&2; exit 2 ;;
+      *) echo "usage: ui ls|tap|pos|type|at|swipe|back|home|lock|unlock" >&2; exit 2 ;;
     esac
     ;;
   phone)
@@ -278,7 +279,15 @@ case $cmd in
     esac
     ;;
   compare) compare_tours "$@" ;;
-  tour) "$WORKTREE/docker/tools/tour.sh" "$@" ;;
+  app)
+    case ${1:-} in
+      reset) adb shell pm clear "$APP_ID" >/dev/null
+        adb shell cmd locale set-app-locales "$APP_ID" --locales "${2:?usage: app reset <en|he|yi>}" >/dev/null
+        adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
+      *) echo "usage: app reset <en|he|yi>" >&2; exit 2 ;;
+    esac
+    ;;
+  tour) TOUR_DIR=$(tour_dir "${1:?usage: tour <label> [--lang en|he|yi]}") "$WORKTREE/docker/tools/tour.sh" "$@" ;;
   date) set_date "${1:-}" ;;
   shot)
     name=${1:?usage: shot <name>}
