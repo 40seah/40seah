@@ -41,12 +41,16 @@ so the bar for privacy and correctness is high.
    `./gradlew ktlintFormat` fixes most style problems. `./gradlew check` adds Android lint and the license
    check.
 3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
-   of work in one push: every push to a branch starts a run and cancels the one before it.
+   of work in one push: every push to a branch starts a run and cancels the one before it (except on `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
+5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` on `develop`, then the owner
+   merges `develop` to `main`. CI tags the commit `v<versionName>` and publishes a GitHub release with the signed
+   APK and the Play bundle (ADR 0049). It never changes the version; if that tag exists, the release job fails
+   and publishes nothing.
 
 ## What runs where
 
-| Check | Before a push (`quick`) | CI, every push | CI, merges to develop and nightly |
+| Check | Before a push (`quick`) | CI, every push | CI, merges and nightly |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
 | JVM tests (zmanim, engine, data, design, zmanim-ui, ui, city list tool) | yes | yes | yes |
@@ -55,6 +59,7 @@ so the bar for privacy and correctness is high.
 | Android lint, license check | | yes | yes |
 | Debug app build, iOS code compiles | | yes | yes |
 | Release build with R8 | | | yes |
+| Signed release, tag and GitHub release | | | merges to `main` only |
 | iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code changes | yes |
 
 CI keeps two caches that every branch reads and writes: downloads (Gradle, libraries, Kotlin/Native) and Gradle's
@@ -121,8 +126,10 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
-- No secrets or release signing keys in the repository, ever. Release signing happens outside CI. The only
-  keystore allowed is the public Android debug key, which signs test builds and nothing users install.
+- No secrets or release signing keys in the repository, ever. The upload key lives only in the GitHub
+  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0049). The only
+  keystore allowed in the repository is the public Android debug key, which signs test builds and nothing users
+  install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).
 
 ## Wording
