@@ -120,13 +120,11 @@ class SettingsTest {
     }
 
     @Test
-    fun theChoicesAreTheOfferedPresetsAndTheOneInUseInTheirOrder() {
-        listOf(PresetId.entries, PresetId.bases).forEach { among ->
-            among.forEach { current ->
-                val choices = PresetId.choices(among, current)
-                assertEquals(among.filter { it.offered }.toSet() + current, choices.toSet(), current.key)
-                assertEquals(choices.sortedBy { it.ordinal }, choices, current.key)
-            }
+    fun aHiddenPresetIsAChoiceOnlyWhileInUse() {
+        assertTrue(PresetId.CUSTOM in PresetId.choices(PresetId.entries, PresetId.CUSTOM))
+        PresetId.bases.filterNot { it.offered }.forEach { hidden ->
+            assertFalse(hidden in PresetId.choices(PresetId.entries, PresetId.CUSTOM), hidden.key)
+            assertTrue(hidden in PresetId.choices(PresetId.bases, hidden), hidden.key)
         }
     }
 

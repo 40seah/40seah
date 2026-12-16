@@ -47,10 +47,10 @@ enum class PresetId(
     ;
 
     companion object {
-        /** The preset of a new phone, and Custom's base when none is stored. */
+        /** The preset of a new phone, and the base of a stored Custom that has none. */
         val DEFAULT = CHASSIDISH
 
-        /** The named presets: Custom can start from any of them, and lists those in [choices]. */
+        /** The named presets, which Custom can start from; its page offers [choices] of them. */
         val bases: List<PresetId> get() = entries - CUSTOM
 
         /** The presets of [among] that are offered, and [current] even if hidden, so a phone on it sees it marked. */

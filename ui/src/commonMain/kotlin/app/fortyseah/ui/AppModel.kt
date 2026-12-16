@@ -662,18 +662,21 @@ class AppModel(
     private var kept: KeptClock? = null
 
     /**
-     * Picks a preset, with its times (ADR 0042). Custom returns to the rules last saved for it, or else starts from the
-     * minhag in use (ADR 0048), and keeps the times in use: hers do not come back once a named preset replaced them.
+     * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
+     * the minhag in use (ADR 0048), and keeps the times in use: hers do not come back once a named preset replaced them.
      */
     fun choosePreset(id: PresetId) {
         val chosen =
             if (id == PresetId.CUSTOM) {
-                val stored = store.settings.storedRules() + (SettingsCodec.PRESET to PresetId.CUSTOM.key)
-                if (SettingsCodec.BASE in stored) {
-                    SettingsCodec.decode(stored).copy(time = halachic().time)
-                } else {
-                    Presets.custom(halachic().base)
-                }
+                val current = halachic()
+                val stored = store.settings.storedRules()
+                val start =
+                    if (SettingsCodec.rules.any { it.key in stored }) {
+                        SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
+                    } else {
+                        Presets.custom(current.base)
+                    }
+                start.copy(time = current.time)
             } else {
                 Presets.of(id)
             }

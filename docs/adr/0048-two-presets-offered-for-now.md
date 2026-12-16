@@ -17,8 +17,8 @@ simplify both while keeping the engine whole, since some of it may come back in 
   and tests stay, and a phone, backup or export that holds one still works and shows it marked. Once she leaves a
   hidden preset it is no longer listed; the app is not yet released, so only test phones can hold one.
 - The list of rules is only on Custom's page. The Minhag card no longer shows a named preset's values.
-- So that seeing the rules changes none of them, choosing Custom with no Custom saved before starts from the minhag
-  in use, not from Chassidish. A Custom saved before still returns as she left it (ADR 0041).
+- So that seeing the rules changes none of them, choosing Custom starts from the minhag in use, not from
+  Chassidish, unless she edited a rule in Custom before: then that Custom returns as she left it (ADR 0041).
 - The day card no longer has the row to "What an onah forbids" (0041, point 6). Its card stays under Help, Sources.
 
 ## Consequences
