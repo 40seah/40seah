@@ -21,19 +21,18 @@ import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.text.LocalUses24HourClock
-import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
+import java.awt.ComponentOrientation
 import java.io.File
 import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.time.Duration
-import androidx.compose.ui.text.intl.Locale as TextLocale
 
 /**
  * Images go to ui/build/screenshots, which CI uploads. Each test starts in English; Hebrew is drawn on the 24 hour
@@ -105,8 +104,9 @@ abstract class ScreenshotTests {
         tag: String,
         shots: (suffix: String, rtl: Boolean) -> Unit,
     ) {
-        Locale.setDefault(Locale.forLanguageTag(tag))
-        shots(tag, isRtl(TextLocale(tag)))
+        val locale = Locale.forLanguageTag(tag)
+        Locale.setDefault(locale)
+        shots(tag, !ComponentOrientation.getOrientation(locale).isLeftToRight)
     }
 
     /** Taps [at] with a finger, then draws frames until what it set going has settled. */

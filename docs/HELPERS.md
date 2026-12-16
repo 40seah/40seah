@@ -271,7 +271,6 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
-- `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/text/Words.kt`
 

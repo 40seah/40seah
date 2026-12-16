@@ -46,13 +46,14 @@ class DesignRulesTest {
     /** Timings of their own; screens take theirs from the theme, and drawings keep their own. */
     private val ownMotion = Regex("""^import androidx\.compose\.animation\.core\.(tween|spring|keyframes)$""")
 
-    /** Each checked file outside [skip] with how many of its lines match [rule]; comments and strings are left out. */
+    /** Each file under [roots] outside [skip], with how many lines match [rule]; comments and strings left out. */
     private fun hits(
         rule: Regex,
+        roots: List<File> = SourceScan.screenFolders,
         skip: (String) -> Boolean,
     ): List<String> =
-        SourceScan.screenFolders.flatMap { root ->
-            assertTrue(root.isDirectory, "a module with screens is gone: ${root.absolutePath}")
+        roots.flatMap { root ->
+            assertTrue(root.isDirectory, "a checked folder is gone: ${root.absolutePath}")
             SourceScan
                 .kotlinFiles(root)
                 .map { SourceScan.path(it, root) to it }
@@ -79,11 +80,25 @@ class DesignRulesTest {
 
     @Test
     fun screensUseTheSharedPieces() {
-        val wrong = hits(ownPiece, ::shared) + hits(ownMotion) { shared(it) || it in drawings }
+        val wrong = hits(ownPiece, skip = ::shared) + hits(ownMotion) { shared(it) || it in drawings }
         assertTrue(
             wrong.isEmpty(),
             "Use press, the buttons, rows, sheets and bars in parts/ and the theme's motion instead of building " +
                 "your own (docs/HELPERS.md, ADR 0036):\n" +
+                wrong.joinToString("\n"),
+        )
+    }
+
+    /** Every module and app, platform source sets too; only tests set the direction, to draw each language. */
+    @Test
+    fun screensLeaveTheLayoutDirectionToThePlatform() {
+        val tests = Regex("""(^|/)src/\w*[Tt]est/""")
+        val override = Regex("""\bLocalLayoutDirection\s+provides""")
+        val wrong = hits(override, listOf(SourceScan.root)) { tests.containsMatchIn(it) }
+        assertTrue(
+            wrong.isEmpty(),
+            "The platform sets right to left from the app's language; no app code may override it " +
+                "(ADR 0014):\n" +
                 wrong.joinToString("\n"),
         )
     }

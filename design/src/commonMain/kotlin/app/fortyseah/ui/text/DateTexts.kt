@@ -2,7 +2,6 @@ package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.text.intl.Locale
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.adar_one
 import app.fortyseah.design.res.am
@@ -42,9 +41,6 @@ fun appLanguageOf(code: String): String =
         "ji", "yi" -> "yi"
         else -> "en"
     }
-
-/** Whether the language in use is written right to left: Hebrew and Yiddish. */
-fun isRtl(locale: Locale): Boolean = appLanguageOf(locale.language) != "en"
 
 /** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */
 val LocalUses24HourClock = staticCompositionLocalOf { false }

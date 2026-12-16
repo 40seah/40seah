@@ -14,9 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.unit.LayoutDirection
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
@@ -31,7 +28,6 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
-import app.fortyseah.ui.text.isRtl
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
@@ -46,18 +42,16 @@ import kotlin.time.Duration.Companion.minutes
 
 /**
  * Root of the shared screens, used by the Android, iOS and desktop apps. The language follows the phone's, and
- * Hebrew and Yiddish lay out right to left on every platform.
+ * the platform lays Hebrew and Yiddish out right to left (ADR 0014).
  */
 @Composable
 fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
-    val direction = if (isRtl(LocalLocale.current)) LayoutDirection.Rtl else LayoutDirection.Ltr
     // The phone's clock setting can change while another app is in front, so it is read again on the way back.
     val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
     CompositionLocalProvider(
-        LocalLayoutDirection provides direction,
         LocalReduceMotion provides model.platform.reduceMotion,
         LocalUses24HourClock provides uses24HourClock,
     ) {

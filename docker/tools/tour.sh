@@ -12,14 +12,14 @@ ui() { "$INSIDE" ui "$@"; }
 step() { ui tap "$1" >/dev/null; sleep "${2:-1.5}"; }
 # Positional taps cannot fail on their own, so each is followed by a check that the expected text is on screen.
 expect() { ui pos "$1" >/dev/null || { echo "tour $lang: $1 is not on screen after $2" >&2; exit 1; }; }
-# Only Hebrew has its own date picker; Yiddish gets the English one, left to right and month first.
+# Hebrew and Yiddish lay the date picker out right to left and take the day first; English takes the month first.
 add_past_date() {
   local year=$1 month=$2 day=$3 toggle_x=918
-  [ "$lang" != he ] || toggle_x=$((1080 - toggle_x))
+  [ "$lang" = en ] || toggle_x=$((1080 - toggle_x))
   step @past_add
   ui at "$toggle_x" 709 # the text input toggle has no text of its own
   sleep 1
-  if [ "$lang" = he ]; then ui type "$day$month$year"; else ui type "$month$day$year"; fi
+  if [ "$lang" = en ]; then ui type "$month$day$year"; else ui type "$day$month$year"; fi
   sleep 0.5
   step @past_add
 }
