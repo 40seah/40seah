@@ -21,8 +21,10 @@ runs:
       with:
         path: ${{ env.CI_BUILD_PATHS }}
         key: ${{ env.CI_BUILD_KEY }}
+    # Only after a successful build: a failed one may have downloaded part of what is needed, and a saved key is not
+    # saved again until a version changes, so every later run would download the rest.
     - name: Save downloads
-      if: ${{ !cancelled() && env.CI_DOWNLOADS_KEY != '' && env.CI_DOWNLOADS_HIT != 'true' }}
+      if: ${{ success() && env.CI_DOWNLOADS_KEY != '' && env.CI_DOWNLOADS_HIT != 'true' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ env.CI_DOWNLOADS_PATHS }}

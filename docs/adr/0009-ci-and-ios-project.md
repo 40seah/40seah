@@ -43,6 +43,9 @@ Actions minutes are now free, so CI is tuned for waiting time, not minutes:
   cold. macOS stays one job: GitHub is short of arm64 macOS runners, and cancels a job that gets none within about
   15 minutes ("not acquired by Runner of type hosted"), so a second job is a second chance to fail. Such a run is
   re-run by hand.
+- Downloads are saved only after a successful build, and build outputs under a key per run attempt. The first
+  run after the CI split failed early on `develop`, saved a nearly empty download cache that no later run could
+  replace, and blocked its own re-run from saving its build outputs.
 - Each job restores only its own caches, and saves only the build cache entries it read or wrote. Before, the
   build cache kept every entry of the past week (1.4 GB, about 3% of it used by any one run), the repository's caches
   passed GitHub's 10 GB limit, and the macOS caches were evicted before they were used again.

@@ -193,7 +193,7 @@ jobs:
           name: linux-reports-${{ matrix.platform }}
           path: "**/build/reports/"
           retention-days: 7
-      # A failed run saves too, so the push that fixes it starts from what this one built.
+      # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
       - if: ${{ !cancelled() }}
         uses: ./.github/actions/save
 
@@ -230,7 +230,7 @@ jobs:
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
-      # A failed run saves too, so the push that fixes it starts from what this one built.
+      # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
       - if: ${{ !cancelled() }}
         uses: ./.github/actions/save
 
