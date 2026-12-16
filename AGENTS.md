@@ -37,8 +37,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 ## Workflow
 
 - Branch from `develop` and open pull requests against `develop`. Never push or merge to `main`.
-- Run Gradle and the app only through `docker/dev.sh`, never on the host. Run `docker/dev.sh quick` before pushing,
-  and push finished work in one push: every push starts a CI run.
+- Run Gradle and the app only through `docker/dev.sh`, never on the host, except the iPhone app, which builds on a
+  Mac (README.md). Run `docker/dev.sh quick` before pushing, and push finished work in one push: every push starts
+  a CI run.
 - Before calling a pull request ready, have it reviewed against the
   [review checklist](CONTRIBUTING.md#review-checklist) by a reviewer who sees only the diff and the repository, not
   the author's reasoning: run the `review-pr` skill (and `review-halacha` for a rule change) in a fresh agent given

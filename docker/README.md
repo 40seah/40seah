@@ -1,7 +1,7 @@
 # Develop in Docker
 
-Gradle and the app run in a container, never on the host. `docker/dev.sh` is the only entry point. Nothing else
-calls `docker compose`.
+Gradle and the app run in a container, never on the host, except the iPhone app, which needs a Mac (README.md).
+`docker/dev.sh` is the only entry point. Nothing else calls `docker compose`.
 
 ## What you need
 

@@ -54,11 +54,37 @@ the debug APK as a downloadable artifact, `40seah-debug-<run>`. Its version in S
 
 ## Building for iOS
 
-iOS needs a Mac with Xcode. Linux machines skip the iOS targets, and CI builds them on a macOS runner.
+iOS needs a Mac with Xcode and JDK 21, the one place the build runs outside Docker: Xcode runs Gradle to compile
+the shared code. Linux machines skip the iOS targets, and CI builds them on a macOS runner.
 
 ```sh
 brew install xcodegen
+brew install --cask temurin@21
 cd iosApp && xcodegen generate && open iosApp.xcodeproj
+```
+
+`xcodegen generate` rebuilds the project, so pick your team again under Signing & Capabilities after it.
+
+The first time, create the app in App Store Connect (Apps › New App) with the bundle ID `app.fortyseah`, and in
+Xcode choose your team under Signing & Capabilities with "Automatically manage signing" on. To send a build to
+TestFlight:
+
+1. Raise `CURRENT_PROJECT_VERSION` in `iosApp/project.yml` (every upload needs a new build number), and keep
+   `MARKETING_VERSION` equal to Android's `versionName`.
+2. In Xcode, choose "Any iOS Device (arm64)", then Product › Archive.
+3. In the Organizer, Distribute App › App Store Connect › Upload, with automatic signing.
+4. When App Store Connect has processed it, answer the export-compliance question. The app's only encryption is
+   CryptoKit's AES-GCM, built into iOS, for its export file; the answer is the owner's (ADR 0055).
+5. Add the build to a TestFlight group.
+
+The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's placeholder ring drawn
+at 1024 px with no transparency. To draw it again, from the repository root, with ImageMagick
+(`brew install imagemagick`):
+
+```sh
+magick -size 1024x1024 xc:'#F7F4F1' -fill none -stroke '#6E6A86' -strokewidth 85.33 \
+  -draw "circle 512,512 768,512" -alpha off -depth 8 -define png:color-type=2 -strip \
+  iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 ```
 
 ## Branches
