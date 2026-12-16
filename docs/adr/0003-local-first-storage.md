@@ -13,4 +13,4 @@ Store only what the user entered, in SQLite through SQLDelight. Each entry has a
 
 ## Consequences
 
-No server holds user data. A change to a rule recalculates history instead of migrating stored results.
+No server can read user data: partner sharing passes sealed changes through a relay that cannot open them (ADR 0051). A change to a rule recalculates history instead of migrating stored results.

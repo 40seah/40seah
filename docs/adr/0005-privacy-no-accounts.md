@@ -13,4 +13,4 @@ No sign-in, accounts, email or personal information leaves the phone. No analyti
 
 ## Consequences
 
-Some convenience is lost (no cloud account, no server-side recovery). Spouse sync, after the MVP, uses an encrypted relay with in-person QR pairing.
+Some convenience is lost (no cloud account, no server-side recovery). Partner sharing, after the MVP, uses an end-to-end encrypted relay with in-person QR pairing (ADR 0051).

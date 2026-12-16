@@ -6,7 +6,8 @@
 ## Context
 
 M9 makes the data safe to lose a phone over and safe to hand a phone to someone: an opt-in system backup, an
-export file the user keeps, and an opt-in app lock. The spec rules out accounts, sign-in and any server of ours.
+export file the user keeps, and an opt-in app lock. The spec rules out accounts, sign-in and any server that can
+read her data (ADR 0051).
 
 ## Decision
 

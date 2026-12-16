@@ -5,7 +5,7 @@
 
 ## Context
 
-M3 stores what the user enters (ADR 0003) in a form that can be backed up, restored, moved to a new phone and, after the MVP, synced between spouses. Phones' clocks can be wrong, and two phones can change the same row while apart.
+M3 stores what the user enters (ADR 0003) in a form that can be backed up, restored, moved to a new phone and, after the MVP, shared between partners (ADR 0051). Phones' clocks can be wrong, and two phones can change the same row while apart.
 
 ## Decision
 
@@ -15,10 +15,10 @@ M3 stores what the user enters (ADR 0003) in a form that can be backed up, resto
   - `elevation_m` (default 0) is stored with the coordinates, because the "use elevation" zmanim setting needs it to recalculate an old entry the same way.
 - A shailah's answer lives in `payload` as `outcome` (`continue` or `niddah`; absent means pending), next to an optional `note`. Changing an entry away from shailah drops the answer.
 - `settings` holds one row per setting with a JSON value and a scope. Halachic rule keys (`SettingsCodec.names`) are `shared`; everything else is `device` and is never logged, so it never reaches a backup record or the other phone.
-- Every write runs in one transaction that takes a new hybrid logical clock value, writes the row, appends a change record (table, row id, hlc, device id, the whole row as JSON) and saves the clock in `meta`. A write that changes nothing logs nothing.
+- Every write runs in one transaction that takes a new hybrid logical clock value, writes the row, appends a change record (table, row id, hlc, device id, the whole row as JSON) and saves the clock in `meta`. A write that changes nothing logs nothing, except a change of minhag, which logs the whole rule set under one clock value (ADR 0051).
 - The clock value is text of fixed width (`001733000000000:00000`), so text order is clock order. It never goes backward on a phone and moves past any value it replays.
 - Replaying records (`ChangeLog.apply`) is last-writer-wins per row: higher hlc, ties broken by device id. The result is the same in any order and when replayed twice, and a batch is all or nothing. Records in another `sync_format_version` are refused.
-- Deleting sets `deleted`; "Recently deleted" lists those rows, newest first, and restore clears the flag. Rows are never purged.
+- Deleting sets `deleted`; "Recently deleted" lists those rows, newest first, and restore clears the flag. Rows are never purged, except a phone's unshared rows when a couple keeps only the other phone's calendar at pairing (ADR 0051).
 - `meta` records `schema_version`, `sync_format_version`, a random `device_id` made on first open (it names no person) and the last clock value.
 - Migrations: SQLDelight's `verifyMigrations` checks `.sqm` files against the schema snapshots in `data/src/commonMain/sqldelight/databases`, and `MigrationTest` migrates every released schema, frozen in test code, with data in it. Both run in `check` on Linux, and the test also runs on the iPhone simulator in CI.
 
