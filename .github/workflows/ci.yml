@@ -207,13 +207,13 @@ jobs:
           if [ -n "$missing" ]; then exit 1; fi
           version=$(jq -er '.elements[0].versionName' apk/release/output-metadata.json)
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
-            --jq '.[].ref | ltrimstr("refs/tags/") | select(test("^v[0-9]+(\\.[0-9]+)*$"))')
+            --jq '.[].ref | ltrimstr("refs/tags/")')
           if grep -qFx "v$version" <<< "$tags"; then
             echo "::error title=Release::Tag v$version already exists. Bump versionName and versionCode on develop first."
             exit 1
           fi
-          # Notes start at the last app release, not at a city list release made since.
-          previous=$(sort -V <<< "$tags" | tail -1)
+          # Notes start at the last numbered release, not at a city list release or release candidate since.
+          previous=$({ grep -E '^v[0-9]+(\.[0-9]+)*$' <<< "$tags" || true; } | sort -V | tail -1)
           keystore="$RUNNER_TEMP/upload.keystore"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           apk="40seah-$version.apk"
@@ -228,7 +228,8 @@ jobs:
             -keypass:env RELEASE_KEY_PASSWORD bundle/release/androidApp-release.aab "$RELEASE_KEY_ALIAS"
           "$build_tools/apksigner" verify "$apk"
           # jarsigner -verify exits 0 on an unsigned file too, so its verdict line is checked.
-          jarsigner -verify "$aab" | grep -qxF "jar verified."
+          verdict=$(jarsigner -verify "$aab")
+          grep -qxF "jar verified." <<< "$verdict"
           # A pre-release until the app is public (ADR 0050).
           gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "40seah $version" --prerelease --generate-notes ${previous:+--notes-start-tag "$previous"}
