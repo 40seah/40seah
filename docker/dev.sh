@@ -8,7 +8,7 @@ REPO_ROOT=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-com
 WORKTREE_NAME=$(basename "$WORKTREE")
 HOST_UID=$(id -u)
 HOST_GID=$(id -g)
-IMAGE_KEY=$(sha256sum "$here/Dockerfile" | cut -d' ' -f1)-$HOST_UID-$HOST_GID
+IMAGE_KEY=$(cat "$here/Dockerfile" "$here/tools/fetch.sh" | sha256sum | cut -d' ' -f1)-$HOST_UID-$HOST_GID
 KVM_GID=$([ -e /dev/kvm ] && stat -c %g /dev/kvm || true)
 export WORKTREE WORKTREE_NAME REPO_ROOT HOST_UID HOST_GID IMAGE_KEY KVM_GID
 
@@ -20,21 +20,15 @@ dev() { compose -p "fortyseah-$WORKTREE_NAME" "$@"; }
 shared() { compose -p fortyseah-shared --profile shared "$@"; }
 running() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ]; }
 
-build_image() { dev build dev; }
-
 cmd=${1:-shell}
 [ $# -gt 0 ] && shift
-if [ "$cmd" = image ]; then
-  build_image
+if [ "$cmd" = down ]; then
+  dev down
   exit
 fi
 
 current=$(docker image inspect -f '{{index .Config.Labels "fortyseah.image-key"}}' fortyseah-dev:local 2>/dev/null || true)
-# A rebuilt image needs a fresh container, or this one keeps running the old one.
-if [ "$current" != "$IMAGE_KEY" ]; then
-  build_image
-  dev rm -sf dev
-fi
+if [ "$cmd" = image ] || [ "$current" != "$IMAGE_KEY" ]; then dev build dev; fi
 # Another worktree may start the shared container first, and its fixed name makes ours fail.
 if ! running fortyseah-net && ! shared up -d net; then
   for _ in $(seq 30); do
@@ -43,11 +37,11 @@ if ! running fortyseah-net && ! shared up -d net; then
   done
   running fortyseah-net
 fi
-running "fortyseah-$WORKTREE_NAME-dev-1" || dev up -d dev
+for volume in fortyseah-gradle fortyseah-sdk-images; do docker volume create "$volume" >/dev/null; done
+# Compose recreates the container only when its image or settings changed, which also stops its emulator.
+dev --progress quiet up -d dev
 
 case $cmd in
-  up) ;;
-  down) dev down ;;
-  shell) dev exec -w "$WORKTREE" dev bash "$@" ;;
-  *) dev exec -w "$WORKTREE" dev "$here/tools/inside.sh" "$cmd" "$@" ;;
+  up | image) ;;
+  *) dev exec dev "$here/tools/inside.sh" "$cmd" "$@" ;;
 esac

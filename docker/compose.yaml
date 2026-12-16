@@ -1,12 +1,16 @@
+x-base: &base
+  image: fortyseah-dev:local
+  init: true
 services:
   net:
-    image: fortyseah-dev:local
+    <<: *base
     container_name: fortyseah-net
     profiles: [shared]
-    init: true
-    command: sleep infinity
+    # The one adb server for every worktree lives here, so removing a worktree's container never stops it.
+    # The loop restarts a server that a client killed, since the container must outlive every joined one.
+    command: sh -c 'while :; do adb nodaemon server; sleep 1; done'
   dev:
-    image: fortyseah-dev:local
+    <<: *base
     build:
       context: .
       args:
@@ -14,21 +18,27 @@ services:
         HOST_GID: ${HOST_GID}
         IMAGE_STAMP: ${IMAGE_KEY}
     network_mode: "container:fortyseah-net"
-    init: true
     command: sleep infinity
     working_dir: ${WORKTREE}
     environment:
       REPO_ROOT: ${REPO_ROOT}
       WORKTREE: ${WORKTREE}
       PYTHONDONTWRITEBYTECODE: "1"
+      # Every container reaches the others' Gradle daemons, so each keeps its own registry of them.
+      GRADLE_OPTS: -Dorg.gradle.daemon.registry.base=/state/gradle-daemon
+    # Emptied on every start, so the emulator's run files never outlive the emulator they describe.
+    tmpfs: /run/phone
     volumes:
       - ${REPO_ROOT}:${REPO_ROOT}
       - gradle:/cache
       - sdk-images:/opt/android-sdk/system-images
       - state:/state
+# dev.sh makes the shared caches, since a volume made by one worktree's project draws a warning from every other.
 volumes:
   gradle:
     name: fortyseah-gradle
+    external: true
   sdk-images:
     name: fortyseah-sdk-images
+    external: true
   state:
