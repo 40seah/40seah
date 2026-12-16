@@ -27,3 +27,8 @@ M0 to M4 used about half the month's free minutes in two days, mostly on macOS. 
   tests or the library versions change; other runs compare a sample (`FORTYSEAH_ORACLE`).
 - Skips CI for changes only to `docs/` and Markdown files.
 - Times the speed tests in thread CPU time, so parallel tasks on the runner cannot fail them.
+
+## Update, 2026-12-16: releases
+
+A push to `main` now also signs and publishes a release from a separate job, the only one whose token may write
+(ADR 0050). Every other job keeps the read-only token.

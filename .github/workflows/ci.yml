@@ -15,13 +15,14 @@ on:
     - cron: "0 7 * * *" # 2 AM in New York
   workflow_dispatch:
 
-# Read-only token: CI only builds and tests.
+# Read-only token by default; only the release job may write (ADR 0050).
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A release run on main that has started always finishes, so it never leaves a release half published.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false
@@ -34,6 +35,7 @@ jobs:
       active: ${{ steps.filter.outputs.active }}
       ios: ${{ steps.filter.outputs.ios }}
       oracle: ${{ steps.filter.outputs.oracle }}
+      publish: ${{ steps.filter.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,7 +50,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           REF: ${{ github.ref }}
         run: |
-          active=true; ios=false; oracle=sample
+          active=true; ios=false; oracle=sample; publish=false
           # Merges: anything that reaches the iPhone build (JVM-only tests never do).
           ios_paths='^(zmanim|engine|data|design|zmanim-ui|ui|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
           # Pull requests: iOS-specific code only, the iPhone app and the iOS source sets.
@@ -68,14 +70,15 @@ jobs:
               changed=$(git diff --name-only "$base" HEAD | grep -v '/src/jvmTest/' || true)
               all_changed=$(git diff --name-only "$base" HEAD || true)
               if echo "$all_changed" | grep -qE "$zmanim_paths"; then oracle=full; fi
+              if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then publish=true; fi
               if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
                 if echo "$changed" | grep -qE "$ios_paths"; then ios=true; fi
               elif [ "$EVENT" = "pull_request" ] && [ "$DRAFT" != "true" ] && [ "$ACTION" != "synchronize" ]; then
                 if echo "$changed" | grep -qE "$ios_pr_paths"; then ios=true; fi
               fi ;;
           esac
-          echo "active=$active ios=$ios oracle=$oracle"
-          { echo "active=$active"; echo "ios=$ios"; echo "oracle=$oracle"; } >> "$GITHUB_OUTPUT"
+          echo "active=$active ios=$ios oracle=$oracle publish=$publish"
+          { echo "active=$active"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux (Android, desktop, tests, lint)
@@ -89,6 +92,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+        with:
+          cache: ${{ needs.changes.outputs.publish != 'true' }}
       # One Gradle run, so the build is configured once and every task shares the same workers.
       # The release build (R8) takes about a minute and rarely breaks alone, so branches skip it: it runs on
       # merges to develop and main, nightly, by hand, and on pull requests from forks.
@@ -97,9 +102,11 @@ jobs:
           # "full" nightly and when zmanim code changes; a sample otherwise (KosherJavaOracleTest).
           FORTYSEAH_ORACLE: ${{ needs.changes.outputs.oracle }}
           RELEASE: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
+          PUBLISH: ${{ needs.changes.outputs.publish }}
         run: |
           tasks="check :androidApp:assembleDebug"
           if [ "$RELEASE" = "true" ]; then tasks="$tasks :androidApp:assembleRelease"; fi
+          if [ "$PUBLISH" = "true" ]; then tasks="$tasks :androidApp:bundleRelease"; fi
           ./gradlew $tasks --continue --init-script gradle/ci.init.gradle.kts
       - name: List the slowest tests
         if: always()
@@ -110,6 +117,17 @@ jobs:
           name: 40seah-debug-${{ github.run_number }}
           path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 14
+      - name: Upload the unsigned release for the release job
+        if: needs.changes.outputs.publish == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-unsigned
+          path: |
+            androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+            androidApp/build/outputs/apk/release/output-metadata.json
+            androidApp/build/outputs/bundle/release/androidApp-release.aab
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload screenshots of the shared screens
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -156,3 +174,62 @@ jobs:
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+
+  release:
+    name: Sign and publish the release
+    needs: [changes, linux]
+    if: needs.changes.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # A push to main signs the release build and publishes it (ADR 0050). The upload key is kept in this
+    # environment, which only main may use, and the job runs none of the repository's code.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-unsigned
+      - name: Sign, tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          for name in ${!RELEASE_@}; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Release::The secret $name is missing from the release environment."
+              missing=true
+            fi
+          done
+          if [ -n "$missing" ]; then exit 1; fi
+          version=$(jq -er '.elements[0].versionName' apk/release/output-metadata.json)
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[].ref | ltrimstr("refs/tags/")')
+          if grep -qFx "v$version" <<< "$tags"; then
+            echo "::error title=Release::Tag v$version already exists. Bump versionName and versionCode on develop first."
+            exit 1
+          fi
+          # Notes start at the last numbered release, not at a city list release or release candidate since.
+          previous=$({ grep -E '^v[0-9]+(\.[0-9]+)*$' <<< "$tags" || true; } | sort -V | tail -1)
+          keystore="$RUNNER_TEMP/upload.keystore"
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          apk="40seah-$version.apk"
+          aab="40seah-$version.aab"
+          # apksigner (from the runner's newest build tools) for the APK; Google documents jarsigner for app
+          # bundles, which apksigner cannot sign.
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --ks-pass env:RELEASE_KEYSTORE_PASSWORD --key-pass env:RELEASE_KEY_PASSWORD \
+            --out "$apk" apk/release/androidApp-release-unsigned.apk
+          jarsigner -signedjar "$aab" -keystore "$keystore" -storepass:env RELEASE_KEYSTORE_PASSWORD \
+            -keypass:env RELEASE_KEY_PASSWORD bundle/release/androidApp-release.aab "$RELEASE_KEY_ALIAS"
+          "$build_tools/apksigner" verify "$apk"
+          # jarsigner -verify exits 0 on an unsigned file too, so its verdict line is checked.
+          verdict=$(jarsigner -verify "$aab")
+          grep -qxF "jar verified." <<< "$verdict"
+          # A pre-release until the app is public (ADR 0050).
+          gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "40seah $version" --prerelease --generate-notes ${previous:+--notes-start-tag "$previous"}
