@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release builds drop unused resources; keeping this one keeps Hebrew and Yiddish (values/languages.xml). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/design_language_tag" />

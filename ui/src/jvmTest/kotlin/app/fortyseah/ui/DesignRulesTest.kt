@@ -88,12 +88,21 @@ class DesignRulesTest {
         )
     }
 
+    /** Every module and app, platform source sets too; only tests set the direction, to draw each language. */
     @Test
     fun screensLeaveTheLayoutDirectionToThePlatform() {
-        val wrong = hits(Regex("""\bLocalLayoutDirection\s+provides\b""")) { false }
+        val override = Regex("""\bLocalLayoutDirection\s+provides""")
+        val wrong =
+            SourceScan
+                .kotlinFiles(SourceScan.root)
+                .map { SourceScan.path(it) to it }
+                .filterNot { (path, _) -> "Test/" in path }
+                .filter { (_, file) -> override.containsMatchIn(SourceScan.code(file.readText(), strings = true)) }
+                .map { (path, _) -> path }
+                .toList()
         assertTrue(
             wrong.isEmpty(),
-            "The platform sets right to left from the app's language; shared code must not override it " +
+            "The platform sets right to left from the app's language; no app code may override it " +
                 "(ADR 0014):\n" +
                 wrong.joinToString("\n"),
         )

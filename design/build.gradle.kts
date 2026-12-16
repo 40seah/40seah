@@ -9,8 +9,6 @@ plugins {
 kotlin {
     android {
         namespace = "app.fortyseah.design"
-        // Only for the language folders in src/androidMain/res, which every app built on this module needs.
-        androidResources { enable = true }
     }
 
     sourceSets {

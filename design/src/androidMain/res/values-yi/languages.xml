@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- See values/languages.xml. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="language_tag" tools:ignore="UnusedResources">yi</string>
+    <string name="design_language_tag" tools:ignore="UnusedResources">yi</string>
 </resources>
