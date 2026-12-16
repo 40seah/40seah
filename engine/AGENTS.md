@@ -1,0 +1,36 @@
+# engine: halachic rules
+
+These rules add to the root AGENTS.md, which applies here too.
+
+Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048.
+`SettingsTest`, `PresetsDocTest` and `GoldenFixtureTest` check part of this. To change a rule, use the
+`rule-change` skill.
+
+## What may change, and how
+
+- Never change a rule's value, a default or what the engine computes without a source (sefer, siman, seif or page)
+  and test cases in the same change. If you have no source, stop and ask. Never pick a value yourself.
+- A rule where anyone holds otherwise is a setting in `SettingsCodec.rules`, valued in every root preset, with its
+  row of sources in every file under `docs/presets/`. Only what nobody disputes is fixed in code, with its source
+  in a comment beside the constant.
+- Never change a Chassidish value silently. If you must, say so at the top of the pull request with the source,
+  and update `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` in the same change.
+- Every rule change needs review by the project's rav. Say so in the pull request; never call it ready without it.
+
+## How the engine is written
+
+- `Engine.computeTimeline` stays one pure function of entries, settings and place: no clock, no I/O, no platform
+  call, no stored result. A rule change recalculates history; it never migrates stored results.
+- The engine flags a case it cannot decide (a pending shailah, bein hashmashos, a missing entry). It never guesses.
+- Rule classes have no default values, so a new rule fails to compile until every root preset gives it one. Never
+  add a default to make it compile. A child preset is its parent's `copy()` with overrides.
+- A settings key is never reused when its values change meaning. Make a new key; the old one is read as unknown.
+- Onahs are named by Hebrew day and onah (`OnahSlot`). Never count them in civil days or hours.
+- Hebrew dates, months and parshiyos are KosherKotlin's own types, used directly (ADR 0032). Never wrap them in
+  types of your own.
+
+## Tests
+
+- Golden fixtures in `engine/src/jvmTest/resources/fixtures` follow its README. They are synthetic and say so in
+  `notes`. Never commit a real history, a real person's dates, a name or a note.
+- A test takes its time from `TestClock` or a fixed instant, never from the wall clock.

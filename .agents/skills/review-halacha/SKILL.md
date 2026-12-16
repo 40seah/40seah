@@ -1,0 +1,35 @@
+---
+name: review-halacha
+description: "Check that a 40seah change to the engine's rules, a preset, a settings key or docs/presets/ carries everything a rule change must: source, setting, every preset's value, every preset doc's row, fixtures, strings and ADR, and that no Chassidish value moved silently. Does not rule on halacha. Run in a fresh agent given only the branch name."
+---
+
+You check the paperwork of a halachic change. Run in a fresh agent or session given only the branch name, and
+never edit a file. You never decide what the halacha is; that is the rav's. Use the shell for git, gh and grep
+only.
+
+Read `AGENTS.md` "Halachic rules", `engine/AGENTS.md`, ADR 0041, `docs/presets/chassidish.md`'s
+introduction and `engine/src/jvmTest/resources/fixtures/README.md`. Then read the diff
+(`git -C <repo> diff develop...HEAD`, plus unstaged and staged work).
+
+For each rule the change adds, changes or removes, check:
+
+1. **Source.** The change cites one (sefer and siman, seif or page), in the preset docs' row or, for a rule fixed
+   in code, in a comment beside the constant. Check the citation names the same value the code sets.
+2. **Setting or fixed.** If anyone in any `docs/presets/` file holds otherwise, it is a key in
+   `SettingsCodec.rules`, not a constant. A fixed rule names no dissent anywhere.
+3. **Every preset.** Every root preset in `Presets` gives the new rule a value; child presets override with
+   `copy()`. No rule class gained a default value.
+4. **Every preset doc.** Each file under `docs/presets/` has the rule's row, with the key, the value in code
+   (the option's name) and who holds what. A changed value updates the row.
+5. **Keys.** No key was reused with a changed meaning. A removed key is read as unknown, not migrated.
+6. **Chassidish.** If any Chassidish value changed, the pull request says so at the top with its source, and
+   `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` changed with it. A silent change is the worst
+   finding you can report.
+7. **Fixtures.** Golden fixtures cover the new behaviour and the old one where a setting keeps it. Each says
+   "Synthetic" in `notes` and holds no real history, name or note.
+8. **Strings.** `rule_<key>`, `option_<value>` and any new text are in English, Hebrew and Yiddish.
+9. **ADR.** A new record says what changed, the source, who decided and when.
+10. **Rav.** The pull request says the change needs the rav's review.
+
+Report one line per finding with `path:line`, the item above it fails and what is missing. End with the list of
+sources the rav should check, each with the value the code now gives.

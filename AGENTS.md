@@ -17,7 +17,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 ## Keep it DRY
 
 - Before writing a dialog, formatter, settings accessor, conversion or test fixture, search the codebase for an
-  existing helper and use it. Start with [docs/HELPERS.md](docs/HELPERS.md).
+  existing helper and use it. Start with [docs/HELPERS.md](docs/HELPERS.md), or the `find-helper` skill.
 - If you are about to write the same few lines a second time, extract a helper and use it in both places in the
   same change. Never paste a block and edit it.
 - When a new rule, setting or type would need edits to several parallel lists or `when` blocks, put the data on
@@ -41,7 +41,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   and push finished work in one push: every push starts a CI run.
 - Before calling a pull request ready, have it reviewed against the
   [review checklist](CONTRIBUTING.md#review-checklist) by a reviewer who sees only the diff and the repository, not
-  the author's reasoning.
+  the author's reasoning: run the `review-pr` skill (and `review-halacha` for a rule change) in a fresh agent given
+  only the branch name, and fix every finding.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Never call the seven days "clean". Nothing visible on a locked phone may say what the app is for.
 - In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset". Resource keys and code names keep their current spelling.
@@ -56,3 +57,23 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 - A rule change needs a source and test cases. Fixtures are synthetic and say so; never commit a real history.
 - Other apps (for example Luach) may be read for behaviour, but their code is never copied: every contribution must
   be ours to license under the contributor agreement.
+
+## Rules for each part
+
+Each module, and `docs/adr` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in
+the shared rule files under `docs/rules/` that it needs. Read it before you change a file there; some tools load it
+on their own. Two rule files apply everywhere:
+
+- Tests, in every module: @docs/rules/tests.md
+- Privacy, permissions, dependencies and build files: @docs/rules/privacy.md
+
+## Skills
+
+The project's skills are in `.agents/skills/`, in the Agent Skills format; `.claude/skills` links to the same
+folder. Use them:
+
+- `find-helper` before writing a helper, a piece of a screen, a formatter or a fixture.
+- `rule-change` for any change to a halachic rule, setting or preset.
+- `new-adr` for a decision record.
+- `see-the-app` to look at a visible change in the app.
+- `review-pr`, and `review-halacha` for a rule change, before a pull request is ready.
