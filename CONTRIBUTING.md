@@ -53,7 +53,7 @@ so the bar for privacy and correctness is high.
 | Check | Before a push (`quick`) | CI, every push | CI, merges and nightly |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (zmanim, engine, data, design, zmanim-ui, ui, city list tool) | yes | yes | yes |
+| JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | full nightly |
 | Database migration check | yes | yes | yes |
 | Android lint, license check | | yes | yes |
@@ -94,7 +94,7 @@ Keep the code DRY: one piece of knowledge lives in one place.
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
   `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in `zmanim`,
-  `design` or `zmanim-ui`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  `design`, `zmanim-ui` or `diagnostics`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay

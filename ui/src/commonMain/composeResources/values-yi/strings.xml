@@ -382,9 +382,6 @@
     <string name="export_short">כאטש 8 אותיות.</string>
     <string name="export_mismatch">די צוויי פאסווערטער זענען אנדערש.</string>
     <string name="export_save">היט אפ טעקע</string>
-    <string name="export_working">ארבעט…</string>
-    <string name="export_saved">אפגעהיטן.</string>
-    <string name="export_failed">די טעקע איז נישט אפגעהיטן געווארן.</string>
     <string name="import_title">צוריקשטעלן פון א טעקע</string>
     <string name="import_explain">לייגט צו די רעקארדס פון דער טעקע צו די וואס אויף דעם טעלעפאן. ווו ביידע האבן דעם זעלבן רעקארד, בלייבט די נייערע ענדערונג.</string>
     <string name="import_choose">קלייב טעקע</string>

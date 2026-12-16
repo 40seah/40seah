@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 15, 2026
+Last updated: December 16, 2026
 
 This policy covers the 40seah app for Android (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
@@ -8,8 +8,9 @@ in this repository.
 
 ## In short
 
-- What you enter stays on your phone. The 40seah project runs no server and never receives your data.
-- There are no accounts, no sign-in, no ads, no analytics and no crash reporting.
+- What you enter stays on your phone. The 40seah project runs no server and never receives your data, unless you
+  send it a problem report yourself.
+- There are no accounts, no sign-in, no ads, no analytics and no automatic crash reporting.
 - Two optional features, both off until you turn them on, send data to Google: place lookup by Google, and the
   phone's own backup. Both are described below.
 
@@ -38,6 +39,12 @@ Each of these is off unless you turn it on.
 - **Backup.** If you turn on backup, your entries and rule settings are included in Android's own backup to your
   Google account, and only when that backup is end-to-end encrypted with your phone's screen lock. Phones that
   cannot encrypt their backup are not backed up. The 40seah project cannot read these backups.
+- **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what happens
+  in the app, including crashes, and offers to save a problem report. The report holds your entries with their exact
+  times and places and their notes (deleted entries and earlier versions too), your settings, what the app worked out
+  from them, that log, what you write about the problem, the app's version and language, and the phone's model and
+  system. The app does not send it: it saves the file where you pick, and you decide whether to send it and to whom.
+  Turning debug mode off deletes the log.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
   only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
 
@@ -49,14 +56,16 @@ your fingerprint or face.
 
 ## Sharing and selling
 
-The 40seah project does not collect, share or sell your data. It has no data of yours to share.
+The 40seah project does not collect, share or sell your data. A problem report you choose to send it is used only to
+look into that problem.
 
 ## Keeping and deleting your data
 
-Your data stays on your phone until you delete it. You can delete single entries in the app. Clearing the app's
-storage in Android's settings, or uninstalling the app, deletes everything it kept on the phone. A backup in your
-Google account is managed, and can be deleted, in your Google account's backup settings. Export files are yours to
-keep or delete.
+Your data stays on your phone until you delete it. You can delete single entries in the app. Clearing the app's storage
+in Android's settings, or uninstalling the app, deletes everything it kept on the phone. A backup in your Google account
+is managed, and can be deleted, in your Google account's backup settings. Export files are yours to keep or delete. A
+problem report you send the 40seah project is kept only until the root cause of the problem is found, then deleted; to
+have yours deleted sooner, ask.
 
 ## Children
 

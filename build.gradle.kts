@@ -45,6 +45,16 @@ subprojects {
             dependsOn("jvmTest")
         }
         configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+            // The desktop JVM and Android share java.*, so code for both is written once, in javaMain.
+            @OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class)
+            applyDefaultHierarchyTemplate {
+                common {
+                    group("java") {
+                        withJvm()
+                        withCompilations { it.target.name == "android" }
+                    }
+                }
+            }
             jvm()
             iosArm64()
             iosSimulatorArm64()

@@ -384,9 +384,6 @@
     <string name="export_short">לפחות 8 תווים.</string>
     <string name="export_mismatch">שתי הסיסמאות שונות.</string>
     <string name="export_save">שמירת קובץ</string>
-    <string name="export_working">עובד…</string>
-    <string name="export_saved">נשמר.</string>
-    <string name="export_failed">הקובץ לא נשמר.</string>
     <string name="import_title">שחזור מקובץ</string>
     <string name="import_explain">מוסיף את הרישומים שבקובץ לאלה שבטלפון הזה. כשאותו רישום נמצא בשניהם, השינוי החדש יותר נשאר.</string>
     <string name="import_choose">בחירת קובץ</string>

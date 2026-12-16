@@ -52,7 +52,7 @@ jobs:
         run: |
           active=true; ios=false; oracle=sample; publish=false
           # Merges: anything that reaches the iPhone build (JVM-only tests never do).
-          ios_paths='^(zmanim|engine|data|design|zmanim-ui|ui|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
+          ios_paths='^(zmanim|engine|data|design|zmanim-ui|ui|diagnostics|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
           # Pull requests: iOS-specific code only, the iPhone app and the iOS source sets.
           ios_pr_paths='^iosApp/|/src/ios[A-Za-z]*/'
           # Paths whose change can move a zman or a Hebrew date: run the full KosherJava comparison.
@@ -156,11 +156,12 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Show Xcode version
         run: xcodebuild -version
-      # Zmanim, engine and data are where iOS can differ (time zones, the SQLite driver); the app build below
-      # compiles the screens.
+      # Zmanim, engine, data and diagnostics are where iOS can differ (time zones, the SQLite driver, files and
+      # the crash hook); the app build below compiles the screens.
       - name: Shared tests on the iPhone simulator
         run: >-
           ./gradlew :zmanim:iosSimulatorArm64Test :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
+          :diagnostics:iosSimulatorArm64Test
           --init-script gradle/ci.init.gradle.kts
       - name: List the slowest tests
         if: always()

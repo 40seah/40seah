@@ -3,8 +3,10 @@ package app.fortyseah.ui
 import androidx.compose.ui.window.ComposeUIViewController
 import app.fortyseah.data.AesGcm
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.folderOutOfBackup
 import app.fortyseah.data.openDriver
 import app.fortyseah.data.useAesGcm
+import app.fortyseah.diagnostics.DebugLog
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -32,6 +34,8 @@ private val model by lazy { AppModel(LocalStore(openDriver())) }
  * reminders' answers, which iOS sends only to a handler set before launch ends.
  */
 fun startApp(aesGcm: AesGcm) {
+    // Beside the database, out of the phone's backup, so debug mode stays on this phone.
+    folderOutOfBackup()?.let { DebugLog.start(it) }
     useAesGcm(aesGcm)
     IosReminders.start(model)
 }

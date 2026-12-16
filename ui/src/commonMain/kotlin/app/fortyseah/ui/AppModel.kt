@@ -15,6 +15,9 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.exportCipher
+import app.fortyseah.diagnostics.DebugLog
+import app.fortyseah.diagnostics.Report
+import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.ChosenLocationService
 import app.fortyseah.engine.place.LocationService
@@ -46,6 +49,7 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.time.utcDate
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.Counting
 import app.fortyseah.ui.entry.DraftCountdown
@@ -78,6 +82,7 @@ import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.on
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.preparationOn
+import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
@@ -135,7 +140,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
+
+/** The app's name in file names and reports; also the export file's extension. */
+private const val APP_NAME = "40seah"
 
 /** What each phone supplies to the shared screens. */
 interface Platform {
@@ -305,6 +314,9 @@ enum class CardKind(
     SOURCES(Res.string.settings_sources, LineIcon.QUESTION),
     SOURCE(null),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
+
+    /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
+    REPORT(DiagnosticsRes.string.report_problem, LineIcon.EXPORT),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
@@ -544,6 +556,7 @@ class AppModel(
 
     /** The user picked [tab] in the bottom bar. */
     fun selectTab(tab: Tab) {
+        DebugLog.note("tab $tab")
         this.tab = tab
         fromToday = false
     }
@@ -607,6 +620,7 @@ class AppModel(
 
     /** Opens [card] on top; one already open, such as a rule from its own source, is gone back to instead. */
     fun open(card: Card) {
+        DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
         val open = cards.indexOf(card)
         cards = if (open >= 0) cards.take(open + 1) else cards + card
     }
@@ -1504,8 +1518,12 @@ class AppModel(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
 
+    /** A problem report as of now (ADR 0049), with exact places and times. */
+    suspend fun report(): Report =
+        clock.now().let { Report(APP_NAME, platform.appVersion, problemSections(store, place(), it), made = it) }
+
     /** A name for the export that says nothing about what the app is for. */
-    fun exportName(): String = "40seah-${clock.now().toString().take(10)}.40seah"
+    fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"
 
     /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
     suspend fun importFile(
@@ -1525,6 +1543,7 @@ class AppModel(
             }
         try {
             RecordsFile.apply(store, text)
+            DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW
         } catch (e: IllegalArgumentException) {

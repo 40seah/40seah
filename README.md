@@ -19,6 +19,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 | `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
 | `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `zmanim`. |
 | `zmanim-ui` | The zmanim page, place search and the city list file. Shared like `zmanim`. |
+| `diagnostics` | Bug reports for testers: debug mode, its log and a report the tester saves. Shared like `zmanim`. |
 | `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
