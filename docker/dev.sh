@@ -13,7 +13,8 @@ KVM_GID=$([ -e /dev/kvm ] && stat -c %g /dev/kvm || true)
 export WORKTREE WORKTREE_NAME REPO_ROOT HOST_UID HOST_GID IMAGE_KEY KVM_GID
 
 files=(-f "$here/compose.yaml")
-[ -e /dev/kvm ] && files+=(-f "$here/compose.kvm.yaml")
+# KVM_OFF=1 is a test hook that starts the container as if the host had no /dev/kvm.
+[ -e /dev/kvm ] && [ -z "${KVM_OFF:-}" ] && files+=(-f "$here/compose.kvm.yaml")
 compose() { docker compose "${files[@]}" "$@"; }
 dev() { compose -p "fortyseah-$WORKTREE_NAME" "$@"; }
 shared() { compose -p fortyseah-shared --profile shared "$@"; }
@@ -47,6 +48,6 @@ running "fortyseah-$WORKTREE_NAME-dev-1" || dev up -d dev
 case $cmd in
   up) ;;
   down) dev down ;;
-  shell) dev exec -w "$WORKTREE" dev bash ;;
+  shell) dev exec -w "$WORKTREE" dev bash "$@" ;;
   *) dev exec -w "$WORKTREE" dev "$here/tools/inside.sh" "$cmd" "$@" ;;
 esac
