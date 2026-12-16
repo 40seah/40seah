@@ -45,10 +45,11 @@ so the bar for privacy and correctness is high.
    of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
    and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
-5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` on `develop`, then the owner
-   merges `develop` to `main`. CI tags the commit `v<versionName>` and publishes a GitHub release with the signed
-   APK and the Play bundle (ADR 0050). It never changes the version; if that tag exists, the release job fails
-   and publishes nothing.
+5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` and add the version's section
+   to `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
+   CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
+   changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
+   section is missing, the release job fails and publishes nothing.
 
 ## What runs where
 
@@ -61,7 +62,8 @@ so the bar for privacy and correctness is high.
 | Android lint, license check | | yes | yes |
 | Debug app build, iOS code compiles | | when their code changes | when their code changes |
 | Release build with R8 | | | yes |
-| Signed release, tag and GitHub release | | | merges to `main` only |
+| Pull request into `main` comes from `develop` (required) | | pull requests into `main` | |
+| Signed release, tag and GitHub release, then the release recorded in `develop` | | | merges to `main` only |
 | iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code or CI changes | when code that reaches the iPhone changes |
 
 The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the

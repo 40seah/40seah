@@ -1,0 +1,22 @@
+# Changelog
+
+What changed in each release of 40seah, newest first. Each version's section, headed `## <versionName>` and
+nothing else, is that release's notes on GitHub; add it on `develop` before releasing (CONTRIBUTING.md). Write each
+item on one line, since GitHub shows every line break in release notes.
+
+## 0.1.1
+
+### Added
+
+- For testers: a Debug mode switch under Settings, Advanced. While it is on, the app keeps a short log on the phone, and "Report a problem" saves a report file to send by hand. The report holds the calendar data, so the page says so before saving. The app sends nothing itself.
+
+### Changed
+
+- Yiddish now reads right to left on Android, as Hebrew does. Before, the Yiddish text was laid out left to right.
+- The Minhag card offers Chassidish, Sephardi (R. Ovadia Yosef) and Custom. Shulchan Aruch and R. Mordechai Eliyahu are no longer offered for now; a phone already using one keeps it until it changes to another minhag.
+- The list of rules is now only on Custom's page, and choosing Custom starts from the minhag in use, unless Custom was edited before, in which case it returns as it was left.
+- The day card no longer has the "What an onah forbids" row. The same text is under Help, Sources.
+
+## 0.1.0
+
+Initial release, for testing.
