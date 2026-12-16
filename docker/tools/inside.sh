@@ -286,7 +286,9 @@ case $cmd in
   shell) exec bash "$@" ;;
   gradle) ./gradlew "$@" ;;
   quick) ./gradlew quick "$@" ;;
-  ci) ./gradlew check :androidApp:assembleDebug "$@" ;;
+  # The three Linux jobs of CI together (.github/workflows/ci.yml): JVM, Android and iOS code.
+  ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug compileKotlinIosSimulatorArm64 \
+    compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
   screenshots) ./gradlew :ui:jvmTest "$@" && echo "Images are in ui/build/screenshots/" ;;
   emulator)
     case ${1:-} in
