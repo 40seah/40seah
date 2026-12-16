@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the fast checks before a push, so a style slip or a failing test never costs a CI run.
+# Refuses a push to main, and runs the fast checks before a push, so a slip never costs a CI run.
 # Turn it on once per clone:  git config core.hooksPath .githooks
 # Skip it for one push:       git push --no-verify
 # A push that only deletes branches, or that changes only docs, has nothing to check.
@@ -7,7 +7,11 @@ set -e
 cd "$(git rev-parse --show-toplevel)"
 zero=0000000000000000000000000000000000000000
 needed=false
-while read -r _local_ref local_sha _remote_ref remote_sha; do
+while read -r _local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = refs/heads/main ]; then
+        echo "pre-push: nothing is pushed to main (ADR 0008); open a pull request against develop" >&2
+        exit 1
+    fi
     [ "$local_sha" = "$zero" ] && continue
     if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
         base=$(git merge-base "$local_sha" origin/develop 2>/dev/null || true)
