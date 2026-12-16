@@ -1,0 +1,109 @@
+# Develop in Docker
+
+Gradle and the app run in a container, never on the host. `docker/dev.sh` is the only entry point. Nothing else
+calls `docker compose`.
+
+## What you need
+
+- Linux on x86_64, with Docker (Compose v2).
+- `/dev/kvm`, and your user in the `kvm` group, for the emulator. Without KVM the Gradle commands still work and the
+  emulator commands stop with a message.
+- Network access for the first build (several GB of tools and dependencies) and for the tour's place search.
+
+No JDK or Android SDK is needed on the host. Files the container writes into your worktree belong to your own
+user. Screenshots, recordings, tours and logs go under `build/docker/` in the worktree, which Git ignores.
+
+## Commands
+
+Run them from any folder of a worktree as `docker/dev.sh <command>`. Every command first builds the image if the
+Dockerfile changed and starts this worktree's container. Compose recreates the container when its image or
+`compose.yaml` changed, which also stops its emulator.
+
+| Command | Does |
+|---|---|
+| `image` | builds the image, then starts the container on it |
+| `up` / `down` | starts (or brings up to date) or removes this worktree's container |
+| `shell` | opens a shell in the container (the default with no command) |
+| `gradle <args>` | runs `./gradlew <args>` in the worktree |
+| `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
+| `ci` | what CI's three Linux jobs run together: JVM, Android and iOS code (see `.github/workflows/ci.yml`) |
+| `screenshots` | the JVM screenshot tests; images land in `ui/build/screenshots/` |
+| `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
+| `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
+| `install` | `:androidApp:installDebug`, then starts the app |
+| `app reset en\|he\|yi` | clears the app's data, sets its language and grants the notification permission |
+| `ui ls` | lists what is on screen, with positions and whether each can be tapped |
+| `ui tap <text> [n]` | taps the nth element with that text or description |
+| `ui pos <text> [n]` | prints the position of that element, and fails if it is not on screen |
+| `ui type <text>` | types text |
+| `ui at <x> <y>` | taps a position, for elements that have no text |
+| `ui swipe <x1> <y1> <x2> <y2> [ms]` | swipes |
+| `ui back` / `home` | presses Back or Home |
+| `ui lock` / `unlock` | locks the phone; unlocks it and enters the PIN when one is set |
+| `phone pin on` / `off` | sets the test PIN (1234) or clears it |
+| `phone lockscreen all\|private\|hidden` | what notifications show on the lock screen |
+| `date "YYYY-MM-DD HH:MM"` | sets the phone's clock and restarts the app |
+| `shot <name>` | screenshot with a store-style status bar, to `build/docker/shots/<name>.png` |
+| `record start <name>` / `stop` | records the screen to `build/docker/recordings/<name>.mp4` |
+| `tour <label> [--lang en\|he\|yi]` | screenshots the main screens, in all three languages unless `--lang` picks one |
+| `compare <before> <after>` | puts the screens of two tours side by side |
+| `logcat` | the app's log |
+
+Notes:
+
+- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app` and `tour`) only reach
+  this worktree's emulator, and stop with a message when it is not running.
+- `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
+  in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
+- `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops
+  under software graphics. The emulator, platform-tools and system image versions are pinned, with checksums, in
+  the Dockerfile.
+- The test phone has no PIN until you run `phone pin on`. Android hides notification text on the lock screen only
+  when a PIN is set and `phone lockscreen` is `hidden` or `private`.
+- `shot`, `record` and `tour` names use only letters, digits, `-` and `_`. Android ends a recording after 180 seconds. `record stop`
+  also writes one frame per second to `recordings/<name>/` and a contact sheet, `recordings/<name>.png`.
+- `compare` takes `<label>` for a tour in this worktree, or `<worktree>:<label>` for one in another checkout of
+  the repository. `<worktree>` is that checkout's folder name as `git worktree list` shows it, the main checkout
+  included: `40seah:before` for a clone in `~/github/40seah`.
+- `compare` writes one image per screen to `build/docker/compare/<before>-<after>/`, with `_` for `:` (so
+  `40seah_before-after/`), and prints that folder. It fails when either tour is missing. A screen found in only
+  one tour, or at different sizes, is listed in `missing.txt` in that folder.
+
+## Reviewing a UI change
+
+The tour enters synthetic data (three made-up start dates and a place search). It takes about 5 minutes for three
+languages and 1.5 minutes with `--lang en`.
+
+```sh
+# in the main checkout, on develop (its folder here is 40seah)
+docker/dev.sh emulator start && docker/dev.sh install && docker/dev.sh tour before
+# in the branch's worktree
+docker/dev.sh emulator start && docker/dev.sh install && docker/dev.sh tour after
+docker/dev.sh compare 40seah:before after
+```
+
+Then read one image per screen and language from `build/docker/compare/40seah_before-after/`. Hebrew and Yiddish are laid out right to
+left, so check those too. For one-off checks, use `ui`, `shot` and `record`, and read a recording through its
+frames.
+
+## Several worktrees
+
+Each worktree has its own container, emulator, phone and Gradle daemons (project `fortyseah-<worktree folder>`).
+They share one network container, `fortyseah-net`, so the emulators pick free ports on their own and Gradle's
+cache locks work across them. Nothing is published on host ports.
+
+The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
+`fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
+a change to the platform-tools pin, run `down` in every worktree, then `docker rm -f fortyseah-net`.
+
+## Where things live
+
+- `build/docker/` in the worktree: `shots/`, `recordings/`, `tour/<label>/<lang>/`, `compare/`, `logs/`.
+- Docker volumes `fortyseah-gradle` (Gradle and Kotlin/Native caches) and `fortyseah-sdk-images` (emulator system
+  images) are shared by every worktree; `dev.sh` creates them. Each worktree also has a `<project>_state` volume with its phone and
+  emulator state.
+- To delete the shared caches, stop every worktree's container with `down`, then run
+  `docker volume rm fortyseah-gradle fortyseah-sdk-images`. The next build downloads them again.
+- To delete one worktree's phone, run `docker/dev.sh emulator wipe`, or remove its `<project>_state` volume after
+  `down`.
+- Python writes no bytecode in the container, so no `__pycache__` appears in the worktree.

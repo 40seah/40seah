@@ -1,0 +1,4 @@
+services:
+  dev:
+    devices: [/dev/kvm]
+    group_add: ["${KVM_GID}"]
