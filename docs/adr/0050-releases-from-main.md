@@ -18,9 +18,8 @@ the upload key, which Play can replace if it leaks.
 - A separate `release` job, which runs only after that job passes, signs both with the upload key (apksigner for
   the APK, jarsigner for the bundle, as Google documents), checks both signatures, tags the commit
   `v<versionName>` and publishes a GitHub pre-release with both files (pre-releases until the app is public, like
-  `v0.1.0`). Its generated notes start at the previous `v*`
-  tag, so a city list release in between does not cut them short. It runs none of the repository's code, and it
-  is the only job with write access.
+  `v0.1.0`). Its generated notes start at the previous `v*` tag, so a city list release in between does not cut
+  them short. It runs none of the repository's code, and it is the only job with write access.
 - The upload key lives only in the GitHub environment `release`, whose deployment branches are limited to `main`,
   as four secrets: `RELEASE_KEYSTORE_BASE64` (the keystore file, base64), `RELEASE_KEYSTORE_PASSWORD`,
   `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. GitHub, not the workflow file, keeps it from other branches. The
