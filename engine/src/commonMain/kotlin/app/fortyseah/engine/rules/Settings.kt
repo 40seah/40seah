@@ -36,11 +36,13 @@ enum class PresetId(
     val key: String,
     /** The root preset a child is a `copy()` of, with its overrides (ADR 0041); null for a root. */
     val root: PresetId? = null,
+    /** Whether the Minhag card and Custom's "Start from" list it; a hidden one still works on a phone that has it. */
+    val offered: Boolean = true,
 ) {
     CHASSIDISH("chassidish"),
-    SHULCHAN_ARUCH("shulchan-aruch"),
+    SHULCHAN_ARUCH("shulchan-aruch", offered = false),
     OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
-    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH),
+    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH, offered = false),
     CUSTOM("custom"),
     ;
 

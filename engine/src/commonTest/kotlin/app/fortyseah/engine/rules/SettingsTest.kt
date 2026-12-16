@@ -120,6 +120,14 @@ class SettingsTest {
     }
 
     @Test
+    fun onlyChassidishOvadiaYosefAndCustomAreOfferedForNow() {
+        assertEquals(
+            listOf(PresetId.CHASSIDISH, PresetId.OVADIA_YOSEF, PresetId.CUSTOM),
+            PresetId.entries.filter { it.offered },
+        )
+    }
+
+    @Test
     fun customStartsFromEveryNamedPresetAndKeepsItsBase() {
         assertEquals(PresetId.entries - PresetId.CUSTOM, PresetId.bases)
         PresetId.bases.forEach { base ->

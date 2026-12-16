@@ -50,7 +50,6 @@ import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
-import app.fortyseah.ui.res.onah_help
 import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.times_approximate
@@ -106,9 +105,8 @@ fun DayCard(
     onOpenEntry: (String) -> Unit = {},
     onOpenShailah: (String) -> Unit = {},
     onTick: (BedikahTick) -> Unit = {},
-    onOnahHelp: () -> Unit = {},
 ) {
-    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick, onOnahHelp) }
+    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick) }
 }
 
 /** What the day card shows, apart from the sheet it opens in. */
@@ -120,7 +118,6 @@ internal fun DayCardContent(
     onOpenEntry: (String) -> Unit,
     onOpenShailah: (String) -> Unit,
     onTick: (BedikahTick) -> Unit = {},
-    onOnahHelp: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     val rtl = layoutIsRtl()
@@ -189,10 +186,7 @@ internal fun DayCardContent(
             }
         }
         if (day.onahs.isNotEmpty()) {
-            RowsCard {
-                day.onahs.forEach { OnahRow(it, tz) }
-                ListRow(stringResource(Res.string.onah_help), onClick = onOnahHelp)
-            }
+            RowsCard { day.onahs.forEach { OnahRow(it, tz) } }
         }
         day.preparation?.let { Note(statusText(it, tz)) }
         if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
