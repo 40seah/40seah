@@ -1,0 +1,33 @@
+services:
+  net:
+    image: fortyseah-dev:local
+    container_name: fortyseah-net
+    profiles: [shared]
+    init: true
+    command: sleep infinity
+  dev:
+    image: fortyseah-dev:local
+    build:
+      context: .
+      args:
+        HOST_UID: ${HOST_UID}
+        HOST_GID: ${HOST_GID}
+        IMAGE_STAMP: ${IMAGE_KEY}
+    network_mode: "container:fortyseah-net"
+    init: true
+    command: sleep infinity
+    working_dir: ${WORKTREE}
+    environment:
+      REPO_ROOT: ${REPO_ROOT}
+      WORKTREE: ${WORKTREE}
+    volumes:
+      - ${REPO_ROOT}:${REPO_ROOT}
+      - gradle:/cache
+      - sdk-images:/opt/android-sdk/system-images
+      - state:/state
+volumes:
+  gradle:
+    name: fortyseah-gradle
+  sdk-images:
+    name: fortyseah-sdk-images
+  state:
