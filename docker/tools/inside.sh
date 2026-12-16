@@ -278,6 +278,7 @@ case $cmd in
     esac
     ;;
   compare) compare_tours "$@" ;;
+  tour) "$WORKTREE/docker/tools/tour.sh" "$@" ;;
   date) set_date "${1:-}" ;;
   shot)
     name=${1:?usage: shot <name>}
