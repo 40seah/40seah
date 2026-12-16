@@ -118,6 +118,79 @@ demo_bar() {
   " >/dev/null
 }
 
+REC_FILE=/state/record
+REC_DIR=$WORKTREE/build/docker/recordings
+
+record_running() { [ -s "$REC_FILE" ] && kill -0 "$(cut -d' ' -f1 "$REC_FILE")" 2>/dev/null; }
+
+record_start() {
+  local name=${1:?usage: record start <name>}
+  if record_running; then
+    echo "already recording $(cut -d' ' -f2 "$REC_FILE"); run record stop first" >&2
+    return 1
+  fi
+  mkdir -p "$REC_DIR"
+  setsid adb shell screenrecord --bit-rate 8000000 "/sdcard/$name.mp4" </dev/null >/dev/null 2>&1 &
+  echo "$! $name" >"$REC_FILE"
+}
+
+# The phone's recorder only finishes the file on SIGINT, which is sent to it, not to the adb client.
+record_stop() {
+  if [ ! -s "$REC_FILE" ]; then
+    echo "no recording is running" >&2
+    return 1
+  fi
+  local pid name frames
+  read -r pid name <"$REC_FILE"
+  adb shell pkill -INT screenrecord || true
+  for _ in $(seq 60); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+  rm -f "$REC_FILE"
+  adb pull "/sdcard/$name.mp4" "$REC_DIR/$name.mp4" >/dev/null
+  adb shell rm "/sdcard/$name.mp4"
+  rm -rf "${REC_DIR:?}/$name"
+  mkdir -p "$REC_DIR/$name"
+  ffmpeg -loglevel error -y -i "$REC_DIR/$name.mp4" -vf fps=1 "$REC_DIR/$name/%03d.png" || true
+  frames=$(find "$REC_DIR/$name" -name '*.png' | wc -l)
+  if [ "$frames" = 0 ]; then
+    echo "$name.mp4 is under a second long, so it has no frames" >&2
+    return 1
+  fi
+  ffmpeg -loglevel error -y -i "$REC_DIR/$name.mp4" -vf "fps=1,scale=270:-1,tile=6x$(((frames + 5) / 6))" \
+    -frames:v 1 "$REC_DIR/$name.png"
+  echo "$REC_DIR/$name.mp4 ($frames frames, contact sheet $REC_DIR/$name.png)"
+}
+
+# A label is <label> in this worktree or <worktree>:<label> in another one.
+tour_dir() {
+  case $1 in
+    *:*) echo "$REPO_ROOT/.worktree/${1%%:*}/build/docker/tour/${1#*:}" ;;
+    *) echo "$WORKTREE/build/docker/tour/$1" ;;
+  esac
+}
+tour_files() { find "$1" -name '*.png' -printf '%P\n' 2>/dev/null | LC_ALL=C sort; }
+
+compare_tours() {
+  local before after out rel
+  before=$(tour_dir "${1:?usage: compare <before> <after>}")
+  after=$(tour_dir "${2:?usage: compare <before> <after>}")
+  if [ ! -d "$before" ] && [ ! -d "$after" ]; then
+    echo "no tour at $before or $after" >&2
+    return 1
+  fi
+  out=$WORKTREE/build/docker/compare/${1//:/_}-${2//:/_}
+  rm -rf "$out"
+  mkdir -p "$out"
+  while read -r rel; do
+    ffmpeg -nostdin -loglevel error -y -i "$before/$rel" -i "$after/$rel" \
+      -filter_complex '[0]pad=iw+24:ih:0:0:white[l];[l][1]hstack' "$out/${rel//\//-}"
+  done < <(LC_ALL=C comm -12 <(tour_files "$before") <(tour_files "$after"))
+  {
+    LC_ALL=C comm -23 <(tour_files "$before") <(tour_files "$after") | sed "s|^|only in $1: |"
+    LC_ALL=C comm -13 <(tour_files "$before") <(tour_files "$after") | sed "s|^|only in $2: |"
+  } >"$out/missing.txt"
+  echo "$out"
+}
+
 ui_unlock() {
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell wm dismiss-keyguard
@@ -188,6 +261,16 @@ case $cmd in
       *) echo "usage: phone pin on|off | phone lockscreen all|private|hidden" >&2; exit 2 ;;
     esac
     ;;
+  record)
+    sub=${1:-}
+    shift $(($# > 0))
+    case $sub in
+      start) record_start "$@" ;;
+      stop) record_stop ;;
+      *) echo "usage: record start <name> | record stop" >&2; exit 2 ;;
+    esac
+    ;;
+  compare) compare_tours "$@" ;;
   date) set_date "${1:-}" ;;
   shot)
     name=${1:?usage: shot <name>}
