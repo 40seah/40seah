@@ -4,17 +4,27 @@ set -euo pipefail
 
 cd "$WORKTREE"
 APP_ID=app.fortyseah
-# API 37.0 is listed, but its system server crash-loops under swiftshader, so this stays on 35.
-SYSTEM_IMAGE="system-images;android-35;google_apis;x86_64"
-SERIAL_FILE=/state/serial
-LOG_DIR=$WORKTREE/build/docker/logs
-# Every adb call, including Gradle's installDebug, targets this worktree's emulator.
-if [ -s "$SERIAL_FILE" ]; then ANDROID_SERIAL=$(cat "$SERIAL_FILE"); export ANDROID_SERIAL; fi
+PIN=1234
+# compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
+SERIAL_FILE=/run/phone/serial
+PID_FILE=/run/phone/emulator.pid
+REC_FILE=/run/phone/record
+PIN_FILE=/state/pin
+out_dir() { echo "${2:-$WORKTREE}/build/docker/$1"; }
+LOG_DIR=$(out_dir logs)
+SHOT_DIR=$(out_dir shots)
+REC_DIR=$(out_dir recordings)
+
+usage() { echo "usage: $*" >&2; exit 2; }
+# Names become file names and part of a phone shell command, so only these characters pass.
+check_name() { [[ $1 =~ ^[A-Za-z0-9_-]+$ ]] || usage "$2 (names use only letters, digits, _ and -)"; }
 
 # A server adb starts must not inherit the lock descriptors (8 and 9), or it holds them after we exit.
 adb() { command adb "$@" 8>&- 9>&-; }
 listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && adb shell pm path android >/dev/null 2>&1; }
+# Every worktree takes this lock to pick emulator ports and to install the system image.
+with_port_lock() { (flock 9; "$@") 9>/cache/emulator-ports.lock; }
 
 # Needs the global lock held: picks the lowest even console port whose pair is free.
 free_port() {
@@ -26,23 +36,41 @@ free_port() {
   return 1
 }
 
-PID_FILE=/state/emulator.pid
-
 emulator_alive() { [ -s "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; }
-emulator_forget() { rm -f "$SERIAL_FILE" "$PID_FILE"; }
+
+# Every adb call, Gradle's installDebug included, then targets this worktree's emulator and no other.
+need_phone() {
+  emulator_alive || { echo "no emulator in this worktree: run docker/dev.sh emulator start" >&2; exit 1; }
+  ANDROID_SERIAL=$(cat "$SERIAL_FILE")
+  export ANDROID_SERIAL
+}
 
 # Kills this worktree's emulator by pid, so a stale serial never reaches another worktree's device.
 emulator_stop() {
   if emulator_alive; then
+    need_phone
     adb emu kill >/dev/null 2>&1 || true
     for _ in $(seq 30); do emulator_alive || break; sleep 1; done
     ! emulator_alive || kill -9 "$(cat "$PID_FILE")"
   fi
-  emulator_forget
+  # The emulator's own locks name its pid, which a process in a new container can reuse.
+  rm -f "$SERIAL_FILE" "$PID_FILE" "$REC_FILE" "$ANDROID_AVD_HOME"/dev.avd/*.lock
 }
 
-# Runs under the global lock, so two worktrees never download the image at once.
-install_image() { [ -d "$ANDROID_HOME/${SYSTEM_IMAGE//;//}" ] || sdkmanager "$SYSTEM_IMAGE"; }
+emulator_fail() {
+  tail -n 20 "$LOG_DIR/emulator.log"
+  emulator_stop
+  exit 1
+}
+
+# Runs under the global lock; the stamp names the pinned zip, so an image of another revision is replaced.
+install_image() {
+  local dir=$ANDROID_HOME/${SYSTEM_IMAGE//;//}
+  [ "$(cat "$dir/pinned" 2>/dev/null)" != "$SYSTEM_IMAGE_SHA256" ] || return 0
+  rm -rf "$dir"
+  fetch.sh "$SYSTEM_IMAGE_ZIP" "$SYSTEM_IMAGE_SHA256" "${dir%/*}"
+  echo "$SYSTEM_IMAGE_SHA256" >"$dir/pinned"
+}
 
 # Runs under the global lock: starts the emulator on a free port pair.
 launch_emulator() {
@@ -68,43 +96,34 @@ emulator_start() {
   fi
   mkdir -p "$LOG_DIR"
   # One start at a time per worktree; a second call waits, then finds the emulator running.
-  exec 8>/state/emulator.lock
+  exec 8>/run/phone/emulator.lock
   flock 8
-  if [ -s "$SERIAL_FILE" ]; then ANDROID_SERIAL=$(cat "$SERIAL_FILE"); export ANDROID_SERIAL; fi
-  if emulator_alive && booted; then
-    echo "emulator $ANDROID_SERIAL is already running"
-    return
+  if emulator_alive; then
+    need_phone
+    if booted; then
+      echo "emulator $ANDROID_SERIAL is already running"
+      return
+    fi
   fi
   emulator_stop
-  unset ANDROID_SERIAL
   # avdmanager needs the image on disk to create the phone.
-  (flock 9; install_image) 9>/cache/emulator-ports.lock
+  with_port_lock install_image
   if ! avdmanager list avd -c | grep -qx dev; then
     avdmanager create avd -n dev -k "$SYSTEM_IMAGE" -d pixel_7 <<<no
     # The default 800 MB data partition is too small to install the app, and 1.5 GB of RAM too little to run it.
     sed -i 's/^disk.dataPartition.size=.*/disk.dataPartition.size=4G/; s/^hw.ramSize=.*/hw.ramSize=2048M/' \
       "$ANDROID_AVD_HOME/dev.avd/config.ini"
   fi
-  if ! (flock 9; launch_emulator) 9>/cache/emulator-ports.lock; then
-    tail -n 20 "$LOG_DIR/emulator.log"
-    emulator_stop
-    exit 1
-  fi
-  ANDROID_SERIAL=$(cat "$SERIAL_FILE"); export ANDROID_SERIAL
+  with_port_lock launch_emulator || emulator_fail
+  need_phone
   local deadline=$((SECONDS + 180))
   until booted; do
-    if [ $SECONDS -ge $deadline ] || ! emulator_alive; then
-      tail -n 20 "$LOG_DIR/emulator.log"
-      emulator_stop
-      exit 1
-    fi
+    if [ $SECONDS -ge $deadline ] || ! emulator_alive; then emulator_fail; fi
     sleep 2
   done
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
-PIN_FILE=/state/pin
-SHOT_DIR=$WORKTREE/build/docker/shots
 launch_app() { adb shell am start -n "$APP_ID/$APP_ID.android.MainActivity" >/dev/null; }
 
 # Status bar as in store screenshots: the phone's own time, full battery and signal, no notifications.
@@ -122,14 +141,20 @@ demo_bar() {
   " >/dev/null
 }
 
-REC_FILE=/state/record
-REC_DIR=$WORKTREE/build/docker/recordings
+take_shot() {
+  check_name "${1:-}" "shot <name>"
+  mkdir -p "$SHOT_DIR"
+  demo_bar
+  sleep 1
+  adb exec-out screencap -p >"$SHOT_DIR/$1.png"
+  echo "$SHOT_DIR/$1.png"
+}
 
 record_running() { [ -s "$REC_FILE" ] && kill -0 "$(cut -d' ' -f1 "$REC_FILE")" 2>/dev/null; }
 
 record_start() {
-  local name=${1:?usage: record start <name>}
-  [[ $name =~ ^[A-Za-z0-9_-]+$ ]] || { echo "recording names use only letters, digits, _ and -" >&2; return 2; }
+  local name=${1:-}
+  check_name "$name" "record start <name>"
   if [ -s "$REC_FILE" ]; then
     record_running || echo "the phone ends a recording after 180 s, so it has already stopped" >&2
     echo "recording $(cut -d' ' -f2 "$REC_FILE") is open; run record stop to save it" >&2
@@ -168,36 +193,57 @@ record_stop() {
   echo "$REC_DIR/$name.mp4 ($frames frames, contact sheet $REC_DIR/$name.png)"
 }
 
-# A label is <label> in this worktree or <worktree>:<label> in another one.
+# <worktree> is the folder name of any checkout of this repository, the main one included.
+worktree_root() {
+  local key path
+  while read -r key path; do
+    [ "$key" = worktree ] && [ "${path##*/}" = "$1" ] && { echo "$path"; return; }
+  done < <(git worktree list --porcelain)
+  echo "no checkout named $1 in git worktree list" >&2
+  return 1
+}
+
+# A label is <label> in this worktree or <worktree>:<label> in another checkout.
 tour_dir() {
-  case $1 in
-    *:*) echo "$REPO_ROOT/.worktree/${1%%:*}/build/docker/tour/${1#*:}" ;;
-    *) echo "$WORKTREE/build/docker/tour/$1" ;;
-  esac
+  local root=$WORKTREE
+  [[ $1 != *:* ]] || root=$(worktree_root "${1%%:*}") || return 1
+  out_dir "tour/${1#*:}" "$root"
 }
 tour_files() { find "$1" -name '*.png' -printf '%P\n' 2>/dev/null | LC_ALL=C sort; }
 
+tour_run() {
+  local usage="tour <label> [--lang en|he|yi]" dir
+  check_name "${1:-}" "$usage"
+  [ $# = 1 ] || [[ $#:$2:${3:-} =~ ^3:--lang:(en|he|yi)$ ]] || usage "$usage"
+  dir=$(tour_dir "$1")
+  if [ $# = 3 ]; then set -- "$3"; else set -- en he yi; fi
+  TOUR_DIR=$dir "$WORKTREE/docker/tools/tour.sh" "$@"
+}
+
 compare_tours() {
-  local before after out rel dir
-  before=$(tour_dir "${1:?usage: compare <before> <after>}")
-  after=$(tour_dir "${2:?usage: compare <before> <after>}")
-  for dir in "$before" "$after"; do
+  local usage="compare <before> <after>" label dir dirs=() out rel
+  [ $# = 2 ] || usage "$usage"
+  for label in "$@"; do
+    check_name "${label#*:}" "$usage"
+    dir=$(tour_dir "$label")
     [ -d "$dir" ] || { echo "no tour at $dir" >&2; return 1; }
+    dirs+=("$dir")
   done
-  out=$WORKTREE/build/docker/compare/${1//:/_}-${2//:/_}
+  out=$(out_dir "compare/${1//:/_}-${2//:/_}")
   rm -rf "$out"
   mkdir -p "$out"
-  tour_files "$before" >"$out/before.lst"
-  tour_files "$after" >"$out/after.lst"
+  tour_files "${dirs[0]}" >"$out/before.lst"
+  tour_files "${dirs[1]}" >"$out/after.lst"
   : >"$out/missing.txt"
   while read -r rel; do
     # hstack needs equal heights, so a pair that differs is listed instead of aborting the run.
-    ffmpeg -nostdin -loglevel error -y -i "$before/$rel" -i "$after/$rel" \
+    ffmpeg -nostdin -loglevel error -y -i "${dirs[0]}/$rel" -i "${dirs[1]}/$rel" \
       -filter_complex '[0]pad=iw+24:ih:0:0:white[l];[l][1]hstack' "$out/${rel//\//-}" ||
       { rm -f "$out/${rel//\//-}"; echo "cannot join, sizes differ: $rel" >>"$out/missing.txt"; }
   done < <(LC_ALL=C comm -12 "$out/before.lst" "$out/after.lst")
-  LC_ALL=C comm -23 "$out/before.lst" "$out/after.lst" | sed "s|^|only in $1: |" >>"$out/missing.txt"
-  LC_ALL=C comm -13 "$out/before.lst" "$out/after.lst" | sed "s|^|only in $2: |" >>"$out/missing.txt"
+  # comm -3 indents the screens found only in <after> with a tab.
+  LC_ALL=C comm -3 "$out/before.lst" "$out/after.lst" |
+    sed "s|^\t|only in $2: |; t; s|^|only in $1: |" >>"$out/missing.txt"
   rm "$out/before.lst" "$out/after.lst"
   echo "$out"
 }
@@ -214,10 +260,7 @@ ui_unlock() {
 
 # Sets the phone's clock (toybox date wants MMDDhhmmYYYY.ss) and restarts the app on it.
 set_date() {
-  [[ ${1:-} =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})\ ([0-9]{2}):([0-9]{2})$ ]] || {
-    echo 'usage: date "YYYY-MM-DD HH:MM"' >&2
-    return 2
-  }
+  [[ ${1:-} =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})\ ([0-9]{2}):([0-9]{2})$ ]] || usage 'date "YYYY-MM-DD HH:MM"'
   adb root >/dev/null
   adb wait-for-device
   adb shell settings put global auto_time 0
@@ -226,10 +269,21 @@ set_date() {
   launch_app
 }
 
-cmd=${1:?usage: inside.sh <command> [args]}
-shift
+# phone_lockscreen <show notifications> <show their text>, each 1 or 0.
+phone_lockscreen() {
+  adb shell "settings put secure lock_screen_show_notifications $1
+    settings put secure lock_screen_allow_private_notifications $2"
+}
+
+cmd=${1:-shell}
+shift $(($# > 0))
 
 case $cmd in
+  install | logcat | ui | phone | date | shot | record | app | tour) need_phone ;;
+esac
+
+case $cmd in
+  shell) exec bash "$@" ;;
   gradle) ./gradlew "$@" ;;
   quick) ./gradlew quick "$@" ;;
   ci) ./gradlew check :androidApp:assembleDebug "$@" ;;
@@ -239,7 +293,7 @@ case $cmd in
       start) emulator_start ;;
       stop) emulator_stop ;;
       wipe) emulator_stop; avdmanager delete avd -n dev 2>/dev/null || true ;;
-      *) echo "usage: emulator start|stop|wipe" >&2; exit 2 ;;
+      *) usage "emulator start|stop|wipe" ;;
     esac
     ;;
   install)
@@ -258,28 +312,24 @@ case $cmd in
       home) adb shell input keyevent KEYCODE_HOME ;;
       lock) adb shell input keyevent KEYCODE_SLEEP ;;
       unlock) ui_unlock ;;
-      *) echo "usage: ui ls|tap|pos|type|at|swipe|back|home|lock|unlock" >&2; exit 2 ;;
+      *) usage "ui ls|tap|pos|type|at|swipe|back|home|lock|unlock" ;;
     esac
     ;;
   phone)
     case ${1:-}:${2:-} in
-      pin:on) adb shell locksettings set-pin 1234 && echo 1234 >"$PIN_FILE" ;;
-      pin:off) adb shell locksettings clear --old 1234 && rm -f "$PIN_FILE" ;;
-      lockscreen:all) adb shell settings put secure lock_screen_show_notifications 1
-        adb shell settings put secure lock_screen_allow_private_notifications 1 ;;
-      lockscreen:private) adb shell settings put secure lock_screen_show_notifications 1
-        adb shell settings put secure lock_screen_allow_private_notifications 0 ;;
-      lockscreen:hidden) adb shell settings put secure lock_screen_show_notifications 0 ;;
-      *) echo "usage: phone pin on|off | phone lockscreen all|private|hidden" >&2; exit 2 ;;
+      pin:on) adb shell locksettings set-pin "$PIN" && echo "$PIN" >"$PIN_FILE" ;;
+      pin:off) adb shell locksettings clear --old "$PIN" && rm -f "$PIN_FILE" ;;
+      lockscreen:all) phone_lockscreen 1 1 ;;
+      lockscreen:private) phone_lockscreen 1 0 ;;
+      lockscreen:hidden) phone_lockscreen 0 0 ;;
+      *) usage "phone pin on|off | phone lockscreen all|private|hidden" ;;
     esac
     ;;
   record)
-    sub=${1:-}
-    shift $(($# > 0))
-    case $sub in
-      start) record_start "$@" ;;
+    case ${1:-} in
+      start) record_start "${2:-}" ;;
       stop) record_stop ;;
-      *) echo "usage: record start <name> | record stop" >&2; exit 2 ;;
+      *) usage "record start <name> | record stop" ;;
     esac
     ;;
   compare) compare_tours "$@" ;;
@@ -289,19 +339,12 @@ case $cmd in
         adb shell pm clear "$APP_ID" >/dev/null
         adb shell cmd locale set-app-locales "$APP_ID" --locales "$2" >/dev/null
         adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
-      *) echo "usage: app reset en|he|yi" >&2; exit 2 ;;
+      *) usage "app reset en|he|yi" ;;
     esac
     ;;
-  tour) TOUR_DIR=$(tour_dir "${1:-}") "$WORKTREE/docker/tools/tour.sh" "$@" ;;
+  tour) tour_run "$@" ;;
   date) set_date "${1:-}" ;;
-  shot)
-    name=${1:?usage: shot <name>}
-    mkdir -p "$SHOT_DIR"
-    demo_bar
-    sleep 1
-    adb exec-out screencap -p >"$SHOT_DIR/$name.png"
-    echo "$SHOT_DIR/$name.png"
-    ;;
+  shot) take_shot "${1:-}" ;;
   selftest)
     shellcheck docker/dev.sh docker/tools/*.sh
     # Python exits 5 when no tests ran, so only run it once a test file exists.
@@ -309,5 +352,5 @@ case $cmd in
       python3 -m unittest discover -s docker/tools
     fi
     ;;
-  *) echo "unknown command: $cmd" >&2; exit 2 ;;
+  *) usage "docker/dev.sh <command> [args], with the commands listed in docker/README.md" ;;
 esac
