@@ -34,7 +34,14 @@ if [ "$current" != "$IMAGE_KEY" ]; then
   build_image
   dev rm -sf dev
 fi
-running fortyseah-net || shared up -d net
+# Another worktree may start the shared container first, and its fixed name makes ours fail.
+if ! running fortyseah-net && ! shared up -d net; then
+  for _ in $(seq 30); do
+    if running fortyseah-net; then break; fi
+    sleep 1
+  done
+  running fortyseah-net
+fi
 running "fortyseah-$WORKTREE_NAME-dev-1" || dev up -d dev
 
 case $cmd in
