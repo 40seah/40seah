@@ -48,11 +48,16 @@ jobs:
       github.event_name != 'pull_request' || github.event.action != 'synchronize' ||
       github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
+    # Read-only, to find the pull request a debug build is named for.
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       linux: ${{ steps.filter.outputs.linux }}
       ios: ${{ steps.filter.outputs.ios }}
       oracle: ${{ steps.filter.outputs.oracle }}
       publish: ${{ steps.filter.outputs.publish }}
+      pr: ${{ steps.filter.outputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,6 +71,8 @@ jobs:
           BEFORE: ${{ github.event.before }}
           BASE_REF: ${{ github.base_ref }}
           REF: ${{ github.ref }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           ios=false; oracle=sample; publish=false
           # The files the trigger's paths list above leaves out, and the docs that tests read.
@@ -105,8 +112,10 @@ jobs:
           # macOS compiles every iOS source set, so Linux checks that iOS code compiles only when macOS does not run.
           if [ "$ios" != true ] && outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"
-          echo "linux=$linux ios=$ios oracle=$oracle publish=$publish"
-          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
+          # A push carries no pull request number: find the one the commit belongs to, if any (a merge finds its own).
+          pr=${PR:-$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)}
+          echo "linux=$linux ios=$ios oracle=$oracle publish=$publish pr=$pr"
+          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; echo "pr=$pr"; } >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux (${{ matrix.platform }})
@@ -136,6 +145,8 @@ jobs:
           FORTYSEAH_ORACLE: ${{ needs.changes.outputs.oracle }}
           RELEASE: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
           PUBLISH: ${{ needs.changes.outputs.publish }}
+          # Names the debug build (androidApp/build.gradle.kts).
+          FORTYSEAH_PR: ${{ needs.changes.outputs.pr }}
         run: |
           case "$PLATFORM" in
             jvm) tasks=(quick :desktopApp:check) ;;

@@ -45,6 +45,9 @@ Actions minutes are now free, so CI is tuned for waiting time, not minutes:
   build cache kept every entry of the past week (1.4 GB, about 3% of it used by any one run), the repository's caches
   passed GitHub's 10 GB limit, and the macOS caches were evicted before they were used again.
 - The configuration cache is kept with the build cache, so unchanged build files are not configured again.
+- A CI debug build is named for its pull request and run (`0.1.0+pr71.57`), or its run and commit before a pull
+  request exists. The name is set lazily: read while configuring, the run number voided the configuration cache on
+  every run.
 - Simulator test runs are cached like JVM ones (the Kotlin plugin leaves them out), keyed on the test binary and
   the runner image, so a macOS run tests again only the modules whose code, or whose dependencies' code, changed.
 - The nightly run is gone. The KosherJava comparison is deterministic, and every change that can move its result
