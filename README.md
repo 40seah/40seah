@@ -31,27 +31,26 @@ Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
 
 ## Building on Linux
 
-You need JDK 21 and the Android SDK. The simplest route is Android Studio, which installs the SDK for you.
-
-1. Install JDK 21 (`sudo apt install openjdk-21-jdk` on Ubuntu, or the Temurin build).
-2. Install [Android Studio](https://developer.android.com/studio) and open this folder. It downloads the SDK
-   and writes its path to `local.properties` (which is not committed).
-3. For the emulator, enable KVM: `sudo apt install qemu-kvm && sudo adduser $USER kvm`, then log out and in.
-
-Common commands:
+Gradle and the Android emulator run in a container, so the host needs only Docker, and KVM for the emulator. Run
+everything through `docker/dev.sh`, never `./gradlew` on the host. [`docker/README.md`](docker/README.md) lists
+every command.
 
 ```sh
-./gradlew check                         # unit tests, Android lint, ktlint, dependency license check
-./gradlew :androidApp:installDebug      # build and install on a connected phone or emulator
-./gradlew :desktopApp:run               # open the shared screens in a desktop window
-./gradlew :ui:jvmTest                   # screen tests; screenshots land in ui/build/screenshots
-./gradlew ktlintFormat                  # fix code style
+docker/dev.sh gradle check              # unit tests, Android lint, ktlint, dependency license check
+docker/dev.sh quick                     # ktlint and the JVM tests; run before every push
+docker/dev.sh emulator start            # boot a headless phone
+docker/dev.sh install                   # build and install on that phone, and start the app
+docker/dev.sh screenshots               # screen tests; screenshots land in ui/build/screenshots
+docker/dev.sh gradle ktlintFormat       # fix code style
 ```
 
-To install on your own phone: turn on Developer options and USB debugging, connect it, and run
-`./gradlew :androidApp:installDebug`. Every CI run also attaches the debug APK as a downloadable artifact,
-`40seah-debug-<run>`. Its version in Settings › About reads `0.1.0+<run>.<commit>`, so you can see which build
-a phone has.
+To see the app, `docker/dev.sh shot <name>` saves a screenshot to `build/docker/shots/`, and `docker/dev.sh tour
+<label>` screenshots the main screens in English, Hebrew and Yiddish.
+
+To install on your own phone, build the debug APK with `docker/dev.sh gradle :androidApp:assembleDebug` and
+install `androidApp/build/outputs/apk/debug/androidApp-debug.apk` with `adb install`. Every CI run also attaches
+the debug APK as a downloadable artifact, `40seah-debug-<run>`. Its version in Settings › About reads
+`0.1.0+<run>.<commit>`, so you can see which build a phone has.
 
 ## Building for iOS
 
