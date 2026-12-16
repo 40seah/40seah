@@ -562,7 +562,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
-- `PresetId.shown`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
+- `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 

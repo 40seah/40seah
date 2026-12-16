@@ -422,7 +422,7 @@ private fun MinhagCard(model: AppModel) {
             model::choosePreset,
         )
     Choices(
-        PresetId.shown(PresetId.entries, settings.preset),
+        PresetId.choices(PresetId.entries, settings.preset),
         settings.preset,
         { presetName(it) },
         note = { preset ->
@@ -458,7 +458,7 @@ private fun CustomPage(model: AppModel) {
         )
     val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
     Choices(
-        PresetId.shown(PresetId.bases, settings.base),
+        PresetId.choices(PresetId.bases, settings.base),
         settings.base,
         { presetName(it) },
         title = stringResource(Res.string.custom_base),

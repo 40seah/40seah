@@ -122,6 +122,14 @@ class SettingsModelJvmTest {
     }
 
     @Test
+    fun aFirstCustomStartsFromTheMinhagInUse() {
+        val model = model()
+        model.choosePreset(PresetId.OVADIA_YOSEF)
+        model.choosePreset(PresetId.CUSTOM)
+        assertEquals(Presets.custom(PresetId.OVADIA_YOSEF), model.halachic())
+    }
+
+    @Test
     fun resetSetsCustomBackToItsBase() {
         val model = model()
         model.choosePreset(PresetId.CUSTOM)

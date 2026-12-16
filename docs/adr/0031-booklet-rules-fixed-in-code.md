@@ -1,7 +1,8 @@
 # 0031. Rules the booklet settles are fixed in code
 
 - Status: Accepted; amended by [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
-  [docs/presets/chassidish.md](../presets/chassidish.md)
+  [docs/presets/chassidish.md](../presets/chassidish.md), and by [0048](0048-two-presets-offered-for-now.md), which
+  lists the rules only on Custom's page
 - Date: 2026-12-14
 
 ## Context

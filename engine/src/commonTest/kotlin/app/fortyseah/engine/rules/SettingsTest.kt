@@ -120,14 +120,13 @@ class SettingsTest {
     }
 
     @Test
-    fun onlyChassidishOvadiaYosefAndCustomAreOfferedButAHiddenOneInUseIsShown() {
-        assertEquals(
-            listOf(PresetId.CHASSIDISH, PresetId.OVADIA_YOSEF, PresetId.CUSTOM),
-            PresetId.shown(PresetId.entries, PresetId.CHASSIDISH),
-        )
-        listOf(PresetId.SHULCHAN_ARUCH, PresetId.MORDECHAI_ELIYAHU).forEach { hidden ->
-            val shown = PresetId.shown(PresetId.bases, hidden)
-            assertEquals(setOf(PresetId.CHASSIDISH, hidden, PresetId.OVADIA_YOSEF), shown.toSet())
+    fun theChoicesAreTheOfferedPresetsAndTheOneInUseInTheirOrder() {
+        listOf(PresetId.entries, PresetId.bases).forEach { among ->
+            among.forEach { current ->
+                val choices = PresetId.choices(among, current)
+                assertEquals(among.filter { it.offered }.toSet() + current, choices.toSet(), current.key)
+                assertEquals(choices.sortedBy { it.ordinal }, choices, current.key)
+            }
         }
     }
 

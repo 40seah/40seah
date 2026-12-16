@@ -30,7 +30,7 @@ data class HalachicSettings(
 
 /**
  * The presets the user can choose. More (Chabad, Belz) are added as more values with their tests; each new one is
- * offered as a preset and as a base for Custom without any other change.
+ * listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
  */
 enum class PresetId(
     val key: String,
@@ -50,11 +50,11 @@ enum class PresetId(
         /** The preset of a new phone, and Custom's base when none is stored. */
         val DEFAULT = CHASSIDISH
 
-        /** The named presets, which Custom can start from. */
+        /** The named presets: Custom can start from any of them, and lists those in [choices]. */
         val bases: List<PresetId> get() = entries - CUSTOM
 
         /** The presets of [among] that are offered, and [current] even if hidden, so a phone on it sees it marked. */
-        fun shown(
+        fun choices(
             among: List<PresetId>,
             current: PresetId,
         ): List<PresetId> = among.filter { it.offered || it == current }
