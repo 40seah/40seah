@@ -61,11 +61,11 @@ look into that problem.
 
 ## Keeping and deleting your data
 
-Your data stays on your phone until you delete it. You can delete single entries in the app. Clearing the app's
-storage in Android's settings, or uninstalling the app, deletes everything it kept on the phone. A backup in your
-Google account is managed, and can be deleted, in your Google account's backup settings. Export files are yours to
-keep or delete. A problem report you send the 40seah project is kept only until the problem is looked into,
-then deleted; to have yours deleted sooner, ask.
+Your data stays on your phone until you delete it. You can delete single entries in the app. Clearing the app's storage
+in Android's settings, or uninstalling the app, deletes everything it kept on the phone. A backup in your Google account
+is managed, and can be deleted, in your Google account's backup settings. Export files are yours to keep or delete. A
+problem report you send the 40seah project is kept only until the root cause of the problem is found, then deleted; to
+have yours deleted sooner, ask.
 
 ## Children
 

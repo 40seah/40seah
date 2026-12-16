@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocale
@@ -17,7 +16,6 @@ import app.fortyseah.diagnostics.res.report_contains
 import app.fortyseah.diagnostics.res.report_failed
 import app.fortyseah.diagnostics.res.report_preparing
 import app.fortyseah.diagnostics.res.report_save
-import app.fortyseah.diagnostics.res.report_show
 import app.fortyseah.diagnostics.res.report_what
 import app.fortyseah.diagnostics.res.report_what_hint
 import app.fortyseah.diagnostics.res.settings_advanced
@@ -26,7 +24,6 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.SaveFile
 import app.fortyseah.ui.parts.SaveFileButton
 import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.ToggleRow
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
@@ -62,7 +59,6 @@ fun ReportPage(
     saveFile: SaveFile,
 ) {
     var explanation by rememberSaveable { mutableStateOf("") }
-    var showing by rememberSaveable { mutableStateOf(false) }
     // Null while it is being made.
     val built by produceState<Result<Report>?>(null) {
         value =
@@ -86,7 +82,9 @@ fun ReportPage(
     ) { explanation = it }
     val ready = built?.getOrElse { return Note(stringResource(Res.string.report_failed)) }
     if (ready == null) return Note(stringResource(Res.string.report_preparing))
-    val text = remember(ready, explanation, language) { ready.text(explanation, language) }
-    SwitchCard(stringResource(Res.string.report_show), showing, { showing = it }) { Note(text) }
-    SaveFileButton(stringResource(Res.string.report_save), { ready.fileName to text.encodeToByteArray() }, saveFile)
+    SaveFileButton(
+        stringResource(Res.string.report_save),
+        { ready.fileName to ready.text(explanation, language).encodeToByteArray() },
+        saveFile,
+    )
 }
