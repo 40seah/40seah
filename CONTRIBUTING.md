@@ -65,8 +65,8 @@ so the bar for privacy and correctness is high.
 | iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code or CI changes | when code that reaches the iPhone changes |
 
 The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
-desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux when the macOS
-job does not run). Changes only to docs and Markdown start no run, except `docs/HELPERS.md` and `docs/presets/`,
+desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux). Changes only
+to docs, Markdown and the `docker/` developer tools start no run, except `docs/HELPERS.md` and `docs/presets/`,
 which tests read. Each job keeps two caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
 (Gradle's build and configuration caches). A module whose inputs did not change is not compiled, linted or tested
 again (on the iPhone simulator too), so a run costs about what the change touches, and each job saves only the

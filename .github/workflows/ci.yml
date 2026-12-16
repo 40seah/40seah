@@ -7,12 +7,13 @@ name: CI
 on:
   push:
     branches: ["**"] # not tags: a tag points at a commit that already ran
-    # A push of only these files starts no run, except the docs tests read (docs/HELPERS.md and docs/presets, which
-    # ui/build.gradle.kts lists as test inputs). Later patterns win.
+    # A push of only these files starts no run (docker/ is a developer tool CI never runs), except the docs tests
+    # read: docs/HELPERS.md and docs/presets, which ui/build.gradle.kts lists as test inputs. Later patterns win.
     paths: &built
       - "**"
       - ".github/**"
       - "!docs/**"
+      - "!docker/**"
       - "!**/*.md"
       - "!.gitignore"
       - "!LICENSE"
@@ -76,7 +77,7 @@ jobs:
         run: |
           ios=false; oracle=sample; publish=false
           # The files the trigger's paths list above leaves out, and the docs that tests read.
-          not_built='^docs/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
+          not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
           # Per job, the files that cannot change its result. A job runs when any other file changed, so a path these
           # lists do not know runs every job.
@@ -109,8 +110,8 @@ jobs:
           if outside "$skip_jvm" || touches "$tested_docs"; then platforms+=('"jvm"'); fi
           # A release is built by the Android job.
           if outside "$skip_android" || [ "$publish" = true ]; then platforms+=('"android"'); fi
-          # macOS compiles every iOS source set, so Linux checks that iOS code compiles only when macOS does not run.
-          if [ "$ios" != true ] && outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
+          # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
+          if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"
           # A push carries no pull request number: find the one the commit belongs to, if any (a merge finds its own).
           pr=${PR:-$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)}
@@ -193,7 +194,7 @@ jobs:
           name: linux-reports-${{ matrix.platform }}
           path: "**/build/reports/"
           retention-days: 7
-      # A failed run saves too, so the push that fixes it starts from what this one built.
+      # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
       - if: ${{ !cancelled() }}
         uses: ./.github/actions/save
 
@@ -201,8 +202,8 @@ jobs:
     name: macOS (iOS framework, simulator tests, app)
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    # One job, not two side by side: this repository gets one macOS runner at a time, and a second job left waiting
-    # for one is cancelled after 15 minutes.
+    # One job, not two side by side: GitHub is short of arm64 macOS runners, and a job not given one within about 15
+    # minutes is cancelled ("not acquired by Runner"), so each extra job is another chance to fail. Re-run it then.
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -230,7 +231,7 @@ jobs:
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
-      # A failed run saves too, so the push that fixes it starts from what this one built.
+      # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
       - if: ${{ !cancelled() }}
         uses: ./.github/actions/save
 

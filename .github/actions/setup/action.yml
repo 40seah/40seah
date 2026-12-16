@@ -37,7 +37,7 @@ runs:
           echo "CI_DOWNLOADS_KEY=downloads-$PREFIX-$VERSIONS"
           echo "CI_DOWNLOADS_PREFIX=downloads-$PREFIX-"
           printf 'CI_DOWNLOADS_PATHS<<EOF\n~/.gradle/caches\n~/.gradle/wrapper\n~/.konan\nEOF\n'
-          echo "CI_BUILD_KEY=build-$PREFIX-$GITHUB_SHA"
+          echo "CI_BUILD_KEY=build-$PREFIX-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT"
           echo "CI_BUILD_PREFIX=build-$PREFIX-"
           printf 'CI_BUILD_PATHS<<EOF\n~/.gradle/ci-build-cache\n.gradle/configuration-cache\nEOF\n'
         } >> "$GITHUB_ENV"
