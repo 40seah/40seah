@@ -26,15 +26,16 @@ and no crash reporting (CONTRIBUTING.md, PRIVACY.md), and the owner ruled out an
   whole report.
 - The report is one text file (docs/FILE-FORMATS.md): the app version, phone model and system, language, the
   description, every setting, every record (the same records an export holds, so deleted entries and earlier versions of
-  each too), what the engine works out at the phone's place (status, periods, onahs with their reasons, cycles, flags,
-  kavuos) from the first entry to 60 days ahead, and the log.
+  each too), what the engine works out at the phone's place (the status and every list in its timeline) from the first
+  entry to 60 days ahead, and the log.
 - Places and times are exact, as on the phone, so "Worked out" is what the phone showed and a case near sunset can be
   reproduced. Moving them would also need a hook into the records that knows entry types.
 - The report's text is in English, whatever the app's language, so that whoever reads it can; the language is named in
   it. Only the page around it is translated. Its preview shows the file as it is, the engine's own code names included
   (such as a reason's class name in "Worked out"), since it is for whoever looks into the problem.
 - The app sends nothing. The report is saved with the platform's own file picker, the one export uses, and the tester
-  sends the file however they choose. Nothing is left in the app's own folders.
+  sends the file however they choose. Nothing stays in the app's own folders: on the iPhone the picker's copy is removed
+  once it closes.
 - The report names no one, as the app has no accounts; the phone ID in the records is a random one. Notes go as written.
 
 ## Consequences

@@ -74,15 +74,18 @@ fun MainButton(
     ) { Text(label, style = MaterialTheme.typography.titleMedium) }
 }
 
+/** The platform's way to save a file where the person picks: its name, its bytes, and true once it is written. */
+typealias SaveFile = (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit
+
 /**
  * The main button, after fields, that saves a file where the person picks through [saveFile] (the platform's), then
- * says whether it was saved. [file] makes the file's name and bytes.
+ * says whether it was saved. [file] makes the file's name and bytes; it must not throw.
  */
 @Composable
 fun SaveFileButton(
     label: String,
     file: suspend () -> Pair<String, ByteArray>,
-    saveFile: (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit,
+    saveFile: SaveFile,
     enabled: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()

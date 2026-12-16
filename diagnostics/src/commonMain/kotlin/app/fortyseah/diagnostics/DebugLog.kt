@@ -61,7 +61,7 @@ object DebugLog {
         safely(Unit) {
             write(path, "${Clock.System.now()}  $text\n", append = true)
             written += text.count { it == '\n' } + 1
-            if (written > 2 * KEEP) {
+            if (written >= 2 * KEEP) {
                 val kept = read(path).takeLast(KEEP)
                 write(path, kept.joinToString("\n", postfix = "\n"), append = false)
                 written = kept.size

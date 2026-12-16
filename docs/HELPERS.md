@@ -21,10 +21,10 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   a full heading here.
 
 The shared modules hold what 40seah and the zmanim app both use, with no niddah rule or text in them (ADR 0039,
-`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date
-and time text) and `zmanim-ui` (the zmanim page and place search). Their packages are still `app.fortyseah.engine`
-and `app.fortyseah.ui`, so a moved helper is imported as before. Put a new helper in the lowest module that can
-hold it.
+`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date and
+time text), `zmanim-ui` (the zmanim page and place search) and `diagnostics` (bug reports for testers). Their packages
+are still `app.fortyseah.engine` and `app.fortyseah.ui` (and `app.fortyseah.diagnostics`), so a moved helper is
+imported as before. Put a new helper in the lowest module that can hold it.
 
 ## Design pieces
 
@@ -115,8 +115,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
 - `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
-- `SaveFileButton`: the main button that saves a file through the platform's `saveFile`, then says whether it was
-  saved, such as an export or a problem report.
+- `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
+  whether it was saved, such as an export or a problem report.
 - `MainButtonOrSkip`: the same, with a quiet Skip under it.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".

@@ -52,10 +52,11 @@ private fun workedOut(
 ): String {
     val today = now.toLocalDateTime(place.timeZone).date
     val first = entries.minOfOrNull { it.at }?.toLocalDateTime(place.timeZone)?.date ?: today
-    // One clock for both runs, so each day's zmanim are worked out once.
+    // A clock of its own, as the app's is not shared across threads; both runs use it, so zmanim are worked out once.
     val clock = HalachicClock(settings.time)
     val timeline = Engine.computeTimeline(entries, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
     val status = Engine.status(entries, settings, place, now, clock)
+    // Every list in Timeline, so a new one is added here too.
     val items =
         listOf(
             "Period" to timeline.periods,
@@ -65,6 +66,7 @@ private fun workedOut(
             "Vest kavua" to timeline.kavuahs,
             "Kavua suggestion" to timeline.kavuaSuggestions,
             "Pending shailah" to timeline.pendingShailahs,
+            "Vest start" to timeline.vestStarts,
         ).flatMap { (name, list) -> list.map { "$name: $it" } }
     val paused = listOf("Vestos paused from: ${timeline.vestosPausedFrom}", "Nursing: ${timeline.nursing}")
     return (listOf("Now: $now", "Rules: $settings", "Status: $status") + paused + items).joinToString("\n")

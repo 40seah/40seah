@@ -29,15 +29,10 @@ class Report(
         explanation: String,
         language: String,
     ): String =
-        listOf(
+        (
             listOf(
-                ReportSection(
-                    "Report",
-                    "App: $app $version\nPhone: ${phoneLine()}\nLanguage: $language\nMade: $made",
-                ),
+                ReportSection("Report", "App: $app $version\nPhone: ${phoneLine()}\nLanguage: $language\nMade: $made"),
                 ReportSection("What happened", explanation.trim()),
-            ),
-            sections,
-            listOf(ReportSection("Debug log", log.joinToString("\n"))),
-        ).flatten().joinToString("\n\n") { "== ${it.title}\n${it.text}" }
+            ) + sections + ReportSection("Debug log", log.joinToString("\n"))
+        ).joinToString("\n\n") { "== ${it.title}\n${it.text}" }
 }

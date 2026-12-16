@@ -39,12 +39,12 @@ Each of these is off unless you turn it on.
 - **Backup.** If you turn on backup, your entries and rule settings are included in Android's own backup to your
   Google account, and only when that backup is end-to-end encrypted with your phone's screen lock. Phones that
   cannot encrypt their backup are not backed up. The 40seah project cannot read these backups.
-- **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what
-  happens in the app, including crashes, and offers to save a problem report. The report holds your entries with
-  their exact times and places and their notes (deleted entries and earlier versions too), your settings, what the
-  app worked out from them, that log, the app's version and the phone's model and system. The app does not send it:
-  it saves the file where you pick, and you decide whether to send it and to whom. Turning debug mode off deletes the
-  log.
+- **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what happens
+  in the app, including crashes, and offers to save a problem report. The report holds your entries with their exact
+  times and places and their notes (deleted entries and earlier versions too), your settings, what the app worked out
+  from them, that log, what you write about the problem, the app's version and language, and the phone's model and
+  system. The app does not send it: it saves the file where you pick, and you decide whether to send it and to whom.
+  Turning debug mode off deletes the log.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
   only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
 
