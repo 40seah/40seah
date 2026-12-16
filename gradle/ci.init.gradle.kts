@@ -1,5 +1,5 @@
-// CI only (passed with --init-script): keeps the build cache where the workflow saves it, and lists the slowest
-// tasks at the end of the build and in the job summary, so a slow step shows up in the run that caused it.
+// CI only (put in init.d by .github/actions/setup): keeps the build cache where the workflow saves it, and lists the
+// slowest tasks at the end of the build and in the job summary, so a slow step shows up in the run that caused it.
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.build.event.BuildEventsListenerRegistry

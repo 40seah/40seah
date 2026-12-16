@@ -25,7 +25,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The city list tool is JVM code, so it starts from the CI JVM job's caches and leaves them as they are.
       - uses: ./.github/actions/setup
+        with:
+          id: jvm
       - name: Download GeoNames data
         run: |
           mkdir -p build/geonames && cd build/geonames
@@ -42,7 +45,7 @@ jobs:
       - name: Build places.bin
         id: build
         run: |
-          ./gradlew :tools:placelist:run --init-script gradle/ci.init.gradle.kts \
+          ./gradlew :tools:placelist:run \
             --args="--cities build/geonames/cities1000.txt,build/geonames/IL.txt,build/geonames/PS.txt \
             --countries build/geonames/countryInfo.txt --admin1 build/geonames/admin1CodesASCII.txt \
             --zips build/geonames/US.txt --source 'GeoNames (geonames.org) $(date -u +%F), CC BY 4.0' \

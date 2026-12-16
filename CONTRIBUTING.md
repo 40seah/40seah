@@ -41,7 +41,8 @@ so the bar for privacy and correctness is high.
    `./gradlew ktlintFormat` fixes most style problems. `./gradlew check` adds Android lint and the license
    check.
 3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
-   of work in one push: every push to a branch starts a run and cancels the one before it (except on `main`).
+   of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
+   and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
 5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` on `develop`, then the owner
    merges `develop` to `main`. CI tags the commit `v<versionName>` and publishes a GitHub release with the signed
@@ -50,23 +51,27 @@ so the bar for privacy and correctness is high.
 
 ## What runs where
 
-| Check | Before a push (`quick`) | CI, every push | CI, merges and nightly |
+| Check | Before a push (`quick`) | CI, every push | CI, merges to `develop` and `main` |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
 | JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
-| KosherJava comparison | sample | sample, full when zmanim code changes | full nightly |
+| KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
 | Android lint, license check | | yes | yes |
-| Debug app build, iOS code compiles | | yes | yes |
+| Debug app build, iOS code compiles | | when their code changes | when their code changes |
 | Release build with R8 | | | yes |
 | Signed release, tag and GitHub release | | | merges to `main` only |
-| iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code changes | yes |
+| iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code or CI changes | when code that reaches the iPhone changes |
 
-CI keeps two caches that every branch reads and writes: downloads (Gradle, libraries, Kotlin/Native) and Gradle's
-build cache. A module whose inputs did not change is not compiled, linted or tested again, so a run costs about
-what the change touches. A release run on `main` uses neither cache, so the release is built from clean. Each run
-lists its slowest tasks and tests in the job summary; if a test shows up there for no good reason, make it faster
-or move it to the nightly run.
+The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
+desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux when the macOS
+job does not run). Changes only to docs and Markdown start no run, except `docs/HELPERS.md` and `docs/presets/`,
+which tests read. Each job keeps two caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
+(Gradle's build and configuration caches). A module whose inputs did not change is not compiled, linted or tested
+again (on the iPhone simulator too), so a run costs about what the change touches, and each job saves only the
+build cache entries it used. A release run on `main` uses neither cache, so the release is built from clean. Each
+run lists its slowest tasks and tests in the job summary; if a test shows up there for no good reason, make it
+faster or run its long form only with `FORTYSEAH_ORACLE=full` or on the JVM (`thorough`).
 
 ## One design
 
