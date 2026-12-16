@@ -31,4 +31,4 @@ M0 to M4 used about half the month's free minutes in two days, mostly on macOS. 
 ## Update, 2026-12-16: releases
 
 A push to `main` now also signs and publishes a release from a separate job, the only one whose token may write
-(ADR 0049). Every other job keeps the read-only token.
+(ADR 0050). Every other job keeps the read-only token.

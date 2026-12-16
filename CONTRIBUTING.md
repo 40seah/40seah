@@ -45,7 +45,7 @@ so the bar for privacy and correctness is high.
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
 5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` on `develop`, then the owner
    merges `develop` to `main`. CI tags the commit `v<versionName>` and publishes a GitHub release with the signed
-   APK and the Play bundle (ADR 0049). It never changes the version; if that tag exists, the release job fails
+   APK and the Play bundle (ADR 0050). It never changes the version; if that tag exists, the release job fails
    and publishes nothing.
 
 ## What runs where
@@ -64,8 +64,9 @@ so the bar for privacy and correctness is high.
 
 CI keeps two caches that every branch reads and writes: downloads (Gradle, libraries, Kotlin/Native) and Gradle's
 build cache. A module whose inputs did not change is not compiled, linted or tested again, so a run costs about
-what the change touches. Each run lists its slowest tasks and tests in the job summary; if a test shows up there
-for no good reason, make it faster or move it to the nightly run.
+what the change touches. A release run on `main` uses neither cache, so the release is built from clean. Each run
+lists its slowest tasks and tests in the job summary; if a test shows up there for no good reason, make it faster
+or move it to the nightly run.
 
 ## One design
 
@@ -127,7 +128,7 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
 - No secrets or release signing keys in the repository, ever. The upload key lives only in the GitHub
-  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0049). The only
+  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0050). The only
   keystore allowed in the repository is the public Android debug key, which signs test builds and nothing users
   install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).

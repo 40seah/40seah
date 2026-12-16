@@ -15,7 +15,7 @@ on:
     - cron: "0 7 * * *" # 2 AM in New York
   workflow_dispatch:
 
-# Read-only token by default; only the release job may write (ADR 0049).
+# Read-only token by default; only the release job may write (ADR 0050).
 permissions:
   contents: read
 
@@ -92,6 +92,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+        with:
+          cache: ${{ needs.changes.outputs.publish != 'true' }}
       # One Gradle run, so the build is configured once and every task shares the same workers.
       # The release build (R8) takes about a minute and rarely breaks alone, so branches skip it: it runs on
       # merges to develop and main, nightly, by hand, and on pull requests from forks.
@@ -179,7 +181,7 @@ jobs:
     if: needs.changes.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # A push to main signs the release build and publishes it (ADR 0049). The upload key is kept in this
+    # A push to main signs the release build and publishes it (ADR 0050). The upload key is kept in this
     # environment, which only main may use, and the job runs none of the repository's code.
     environment: release
     permissions:
@@ -204,12 +206,14 @@ jobs:
           done
           if [ -n "$missing" ]; then exit 1; fi
           version=$(jq -er '.elements[0].versionName' apk/release/output-metadata.json)
-          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version" \
-            --jq "map(select(.ref == \"refs/tags/v$version\")) | length")
-          if [ "$tags" != 0 ]; then
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[].ref | ltrimstr("refs/tags/") | select(test("^v[0-9]+(\\.[0-9]+)*$"))')
+          if grep -qFx "v$version" <<< "$tags"; then
             echo "::error title=Release::Tag v$version already exists. Bump versionName and versionCode on develop first."
             exit 1
           fi
+          # Notes start at the last app release, not at a city list release made since.
+          previous=$(sort -V <<< "$tags" | tail -1)
           keystore="$RUNNER_TEMP/upload.keystore"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           apk="40seah-$version.apk"
@@ -222,5 +226,9 @@ jobs:
             --out "$apk" apk/release/androidApp-release-unsigned.apk
           jarsigner -signedjar "$aab" -keystore "$keystore" -storepass:env RELEASE_KEYSTORE_PASSWORD \
             -keypass:env RELEASE_KEY_PASSWORD bundle/release/androidApp-release.aab "$RELEASE_KEY_ALIAS"
+          "$build_tools/apksigner" verify "$apk"
+          # jarsigner -verify exits 0 on an unsigned file too, so its verdict line is checked.
+          jarsigner -verify "$aab" | grep -qxF "jar verified."
+          # A pre-release until the app is public (ADR 0050).
           gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "40seah $version" --generate-notes
+            --title "40seah $version" --prerelease --generate-notes ${previous:+--notes-start-tag "$previous"}

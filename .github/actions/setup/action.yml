@@ -1,6 +1,11 @@
 name: Set up the build
 description: Java, a checked Gradle wrapper, and caches that every branch can read and write.
 
+inputs:
+  cache:
+    description: Restore and save the downloads and build-output caches. A release builds without them (ADR 0050).
+    default: "true"
+
 # Why not gradle/actions/setup-gradle: its open-source ("basic") cache only restores on an exact match of the build
 # files' hash and only saves on the default branch, so in practice every run started cold and downloaded Gradle,
 # every library and Kotlin/Native again. These two caches fall back to the newest earlier one instead.
@@ -16,6 +21,7 @@ runs:
     # Downloads: the Gradle distribution, plugins and libraries, and the Kotlin/Native compiler. Saved again only
     # when a version changes; until then the newest earlier cache is restored and the build downloads the difference.
     - name: Restore downloads
+      if: inputs.cache == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -29,6 +35,7 @@ runs:
     # Build outputs (Gradle's build cache, moved here by gradle/ci.init.gradle.kts): compiled modules, lint and test
     # results. A module whose inputs did not change is not compiled or tested again. Small, so saved every run.
     - name: Restore build outputs
+      if: inputs.cache == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.gradle/ci-build-cache
