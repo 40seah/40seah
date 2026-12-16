@@ -1,6 +1,6 @@
 # 0008. Branching: work on develop, never on main
 
-- Status: Accepted
+- Status: Accepted, amended by [0054](0054-releases-squashed-from-develop.md)
 - Date: 2026-12-11
 
 ## Context

@@ -1,0 +1,25 @@
+name: Release source
+
+# Only develop is merged into main, so main never holds work develop lacks (ADR 0054). A required check on main; its
+# own workflow, with no paths filter and no job condition, so it is never skipped.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  source:
+    name: Release from develop
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check that the pull request comes from develop
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ] || [ "$HEAD_REF" != develop ]; then
+            echo "::error title=Release::Only develop is merged into main (ADR 0054), not $HEAD_REPO:$HEAD_REF."
+            exit 1
+          fi

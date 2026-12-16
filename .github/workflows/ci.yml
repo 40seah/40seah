@@ -26,7 +26,7 @@ on:
     paths: *built
   workflow_dispatch:
 
-# Read-only token by default; only the release job may write (ADR 0050).
+# Read-only token by default; only the release job and develop-sync may write (ADRs 0050 and 0054).
 permissions:
   contents: read
 
@@ -246,11 +246,14 @@ jobs:
     environment: release
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-unsigned
       - name: Sign, tag and publish
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -272,8 +275,16 @@ jobs:
             echo "::error title=Release::Tag v$version already exists. Bump versionName and versionCode on develop first."
             exit 1
           fi
-          # Notes start at the last numbered release, not at a city list release or release candidate since.
-          previous=$({ grep -E '^v[0-9]+(\.[0-9]+)*$' <<< "$tags" || true; } | sort -V | tail -1)
+          # The release notes are the version's section of CHANGELOG.md at this commit, read without a checkout.
+          notes="$RUNNER_TEMP/notes.md"
+          changelog=$(gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA")
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' \
+            <<< "$changelog" > "$notes"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error title=Release::CHANGELOG.md has no section \"## $version\". Add it on develop first."
+            exit 1
+          fi
           keystore="$RUNNER_TEMP/upload.keystore"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           apk="40seah-$version.apk"
@@ -292,4 +303,43 @@ jobs:
           grep -qxF "jar verified." <<< "$verdict"
           # A pre-release until the app is public (ADR 0050).
           gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "40seah $version" --prerelease --generate-notes ${previous:+--notes-start-tag "$previous"}
+            --title "40seah $version" --prerelease --notes-file "$notes"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  develop-sync:
+    name: Record the release in develop
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # main's squash commit holds only what develop has, so recording it as merged into develop changes no file and
+    # shows the next release pull request only what is new (ADR 0054). Apart from signing, so it can be re-run.
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check that main holds only develop's work, then record it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          fail() { echo "::error title=Release::v$VERSION is published, but develop was not updated: $1"; exit 1; }
+          merged='map(select(.merge_commit_sha == env.GITHUB_SHA))[0]'
+          read -r repo ref head < <(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq "$merged | \"\\(.head.repo.full_name) \\(.head.ref) \\(.head.sha)\"")
+          if [ "$repo" != "$GITHUB_REPOSITORY" ] || [ "$ref" != develop ]; then
+            fail "main's commit came from $repo:$ref."
+          fi
+          git diff --quiet "$head" "$GITHUB_SHA" || fail "main's commit differs from develop's $head."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for _ in 1 2 3; do
+            if ! git fetch origin develop || ! git checkout -B develop origin/develop; then sleep 5; continue; fi
+            git merge-base --is-ancestor "$head" develop || fail "develop no longer holds $head."
+            git merge -s ours --no-edit -m "Record release v$VERSION from main in develop" "$GITHUB_SHA" &&
+              git push origin develop && exit 0
+            sleep 5
+          done
+          fail "pushing to develop failed three times. Re-run this job."
