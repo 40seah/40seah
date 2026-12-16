@@ -160,12 +160,12 @@ case $cmd in
     ;;
   install)
     ./gradlew :androidApp:installDebug "$@"
-    adb shell am start -n "$APP_ID/$APP_ID.android.MainActivity" >/dev/null
+    launch_app
     ;;
   logcat) adb logcat --pid="$(adb shell pidof "$APP_ID" | tr -d '\r')" "$@" ;;
   ui)
-    sub=${1:?usage: ui ls|tap|pos|type|swipe|back|home|lock|unlock}
-    shift
+    sub=${1:-}
+    shift $(($# > 0))
     case $sub in
       ls | tap | pos | type) python3 "$WORKTREE/docker/tools/ui.py" "$sub" "$@" ;;
       swipe) adb shell input swipe "$@" ;;
