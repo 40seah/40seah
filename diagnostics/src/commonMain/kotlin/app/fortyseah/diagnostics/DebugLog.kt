@@ -21,6 +21,9 @@ object DebugLog {
 
     private var file: Path? = null
 
+    /** Deletes what a report left on the phone, at launch and when debug mode is turned off. */
+    private var cleanUp: () -> Unit = {}
+
     /** Lines written since the file was last cut back to [KEEP]. */
     private var written = 0
 
@@ -31,8 +34,16 @@ object DebugLog {
     /** Whether [start] gave the log a folder, so debug mode can be offered. */
     val available: Boolean get() = file != null
 
-    /** Finds the log in [folder], kept between runs of the app, and notes crashes from now on. Call once at launch. */
-    fun start(folder: String) {
+    /**
+     * Finds the log in [folder], kept between runs of the app, and notes crashes from now on. Call once at launch;
+     * [cleanUp] deletes the platform's copy of the last report.
+     */
+    fun start(
+        folder: String,
+        cleanUp: () -> Unit = {},
+    ) {
+        this.cleanUp = cleanUp
+        cleanUp()
         val dir = Path(folder)
         SystemFileSystem.createDirectories(dir)
         if (file == null) onCrash { note("crash: " + it.stackTraceToString()) }
@@ -45,7 +56,13 @@ object DebugLog {
     /** Turns debug mode on with an empty log, or off, deleting the log. */
     fun turn(on: Boolean) {
         val path = file ?: return
-        if (on) SystemFileSystem.sink(path, append = true).close() else SystemFileSystem.delete(path, mustExist = false)
+        if (on == this.on) return
+        if (on) {
+            SystemFileSystem.sink(path).close()
+        } else {
+            SystemFileSystem.delete(path, mustExist = false)
+            cleanUp()
+        }
         written = 0
         this.on = on
     }

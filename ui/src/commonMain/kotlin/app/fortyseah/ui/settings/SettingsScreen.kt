@@ -171,7 +171,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_help)) { Opens(CardKind.SOURCES) }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
-        AdvancedSection(platform.mail?.let { open(CardKind.REPORT) })
+        AdvancedSection(platform.mail?.let { { Opens(CardKind.REPORT) } })
     }
 }
 

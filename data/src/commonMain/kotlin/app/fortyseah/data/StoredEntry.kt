@@ -123,7 +123,7 @@ data class StoredEntry(
                 id = r.id,
                 type = entryTypeOf(r.type),
                 at = Instant.fromEpochMilliseconds(r.effectiveEpoch),
-                place = Place(r.lat, r.lng, r.tzId, r.placeLabel),
+                place = r.place,
                 createdAt = Instant.fromEpochMilliseconds(r.createdEpoch),
                 updatedAt = Instant.fromEpochMilliseconds(r.updatedEpoch),
                 version = Version(Hlc.parse(r.hlc), r.deviceId),

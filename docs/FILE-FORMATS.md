@@ -1,6 +1,7 @@
 # File formats
 
-The two binary files the app reads and writes. A change to either raises its version byte.
+The two binary files the app reads and writes, and the text file of a problem report. A change to a binary file
+raises its version byte.
 
 ## Offline city list (`PlaceFile`, version 1)
 
@@ -29,3 +30,17 @@ u32 iteration count, 16-byte salt, 12-byte nonce, AES-256-GCM ciphertext and tag
 ```
 
 The whole header is the associated data, so changing any of it fails the tag.
+
+## Problem report (`Report`, text)
+
+A UTF-8 text file a tester emails (ADR 0049), named `<app>-report-<date>.txt`. Each section starts with a line `==`
+and its title, then its text, with a blank line between sections:
+
+```
+== Report           App and version, phone, language, when it was made
+== What happened    the tester's own words
+== <app sections>   40seah: Settings (key = value), Records (the RecordsFile JSON), Worked out
+== Debug log        the log's lines, oldest first
+```
+
+Section titles and the app's sections are in English, whatever the app's language: the file is for the developer.

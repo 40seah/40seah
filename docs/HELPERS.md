@@ -341,6 +341,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
 - `report`: a tester's problem report as of now (ADR 0049).
+- `mail`: on `Platform`, the phone's email app with a message filled in, or null where there is none.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
@@ -591,12 +592,13 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   times.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
-- `all`: every setting kept, this phone's own too, for a problem report.
+- `all`, `placeOf`: every setting kept, this phone's own too, for a problem report, and a stored value read as a
+  place.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/RecordsFile.kt` _(selected)_
 
 - `write`: every entry and shared setting as a records file, for export, or with each entry's place moved (to its
-  nearest city, for a problem report).
+  nearest town, for a problem report).
 
 Code for both the desktop JVM and Android (java.\*) goes in a module's `javaMain` source set, which every
 multiplatform module has (root `build.gradle.kts`).
@@ -604,6 +606,10 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
 - `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
+
+### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
+
+- `privateFolder`: the database's folder on the iPhone, out of the phone's backup; debug mode's log is kept there too.
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/NSDataBytes.kt`
 
@@ -626,8 +632,8 @@ base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app a
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
 
 - `DebugLog`, `KEEP`, `available`, `start`, `turn`, `note`, `lines`: debug mode and its log on the phone, the last
-  lines kept and deleted when it is turned off, with crashes noted. Each app calls `start` once at launch and `note`
-  for what is worth knowing; never write a place in it.
+  lines kept and deleted when it is turned off (with the last report's file), with crashes noted. Each app calls
+  `start` once at launch and `note` for what is worth knowing; never write a place in it.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
@@ -637,17 +643,20 @@ base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app a
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/ui/diagnostics/ReportScreens.kt`
 
-- `AdvancedSection`: Settings' last section, the Debug mode switch and Report a problem.
+- `AdvancedSection`: Settings' last section, the Debug mode switch and, while it is on, the app's row to Report a
+  problem.
 - `ReportPage`: the report's page, what it holds and the email.
 
 ### `diagnostics/src/androidMain/kotlin/app/fortyseah/diagnostics/ReportMails.kt`
 
 - `openMail`, `ReportFiles`: opens an email app on Android with the report attached, through a FileProvider.
+- `startDebugLog`: starts `DebugLog` on Android, outside the backed-up files, deleting the last report's file.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 
 - `REPORT_ADDRESS`: where testers' reports go.
-- `problemSections`: 40seah's sections of a report, each place moved to its nearest city unless asked.
+- `problemSections`: 40seah's sections of a report, each place moved to its nearest town unless asked, for what is
+  worked out too.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/PlaceIndex.kt` _(selected)_
 

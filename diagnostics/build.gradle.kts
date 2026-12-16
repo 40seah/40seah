@@ -16,7 +16,6 @@ kotlin {
         commonMain.dependencies {
             api(project(":design"))
             implementation(libs.kotlinx.io.core)
-            implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core)

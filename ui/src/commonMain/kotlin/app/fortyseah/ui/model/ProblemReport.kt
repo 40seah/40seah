@@ -7,6 +7,7 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.place.BundledPlaces
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,7 @@ private const val REPORT_AHEAD_DAYS = 60
 
 /**
  * 40seah's sections of a problem report (ADR 0049): every setting, every record, and what the engine works out at
- * [now]. Each place goes to its nearest city unless [exactPlaces]; the results stay as worked out on the phone.
+ * [now]. Unless [exactPlaces], each place goes to its nearest town first, for the results too.
  */
 internal suspend fun problemSections(
     store: LocalStore,
@@ -30,18 +31,17 @@ internal suspend fun problemSections(
     now: Instant,
     exactPlaces: Boolean,
 ): List<ReportSection> {
-    val towns = BundledPlaces.index()
-    val move: (Place) -> Place = if (exactPlaces) ({ it }) else towns::townNear
+    val move: (Place) -> Place = if (exactPlaces) ({ it }) else BundledPlaces.index()::townNear
     val settings =
         store.settings.all().map { (key, value) ->
-            "$key = ${store.settings.place(key)?.let(move) ?: value}"
+            "$key = ${store.settings.placeOf(value)?.let(move) ?: value}"
         }
     val records = RecordsFile.write(store, move)
-    val entries = store.entries.forEngine()
+    val entries = store.entries.forEngine().map { it.copy(place = move(it.place)) }
     val halachic = store.settings.halachic()
     val results =
-        place?.let {
-            withContext(Dispatchers.Default) { "Place: ${move(it)}\n" + workedOut(entries, halachic, it, now) }
+        place?.let(move)?.let {
+            withContext(Dispatchers.Default) { "Place: $it\n" + workedOut(entries, halachic, it, now) }
         }
     return listOf(
         ReportSection("Settings", settings.joinToString("\n")),
@@ -59,7 +59,10 @@ private fun workedOut(
 ): String {
     val today = now.toLocalDateTime(place.timeZone).date
     val first = entries.minOfOrNull { it.at }?.toLocalDateTime(place.timeZone)?.date ?: today
-    val timeline = Engine.computeTimeline(entries, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS))
+    // One clock for both runs, so each day's zmanim are worked out once.
+    val clock = HalachicClock(settings.time)
+    val timeline = Engine.computeTimeline(entries, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
+    val status = Engine.status(entries, settings, place, now, clock)
     val items =
         listOf(
             "Period" to timeline.periods,
@@ -70,6 +73,6 @@ private fun workedOut(
             "Kavua suggestion" to timeline.kavuaSuggestions,
             "Pending shailah" to timeline.pendingShailahs,
         ).flatMap { (name, list) -> list.map { "$name: $it" } }
-    return (listOf("Now: $now", "Rules: $settings", "Status: ${Engine.status(entries, settings, place, now)}") + items)
-        .joinToString("\n")
+    val paused = listOf("Vestos paused from: ${timeline.vestosPausedFrom}", "Nursing: ${timeline.nursing}")
+    return (listOf("Now: $now", "Rules: $settings", "Status: $status") + paused + items).joinToString("\n")
 }

@@ -160,7 +160,11 @@ class SettingsRepository internal constructor(
     }
 
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */
-    fun place(key: String): Place? = get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
+    fun place(key: String): Place? = get(key)?.let(::placeOf)
+
+    /** A stored value read as a place; null when it is not one this version can read. */
+    fun placeOf(value: JsonElement): Place? =
+        value.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
 
     fun putPlace(
         key: String,

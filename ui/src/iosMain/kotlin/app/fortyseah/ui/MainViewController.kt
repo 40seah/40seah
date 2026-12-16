@@ -4,14 +4,12 @@ import androidx.compose.ui.window.ComposeUIViewController
 import app.fortyseah.data.AesGcm
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
+import app.fortyseah.data.privateFolder
 import app.fortyseah.data.useAesGcm
 import app.fortyseah.diagnostics.DebugLog
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
-import platform.Foundation.NSSearchPathForDirectoriesInDomains
-import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
@@ -36,10 +34,8 @@ private val model by lazy { AppModel(LocalStore(openDriver())) }
  * reminders' answers, which iOS sends only to a handler set before launch ends.
  */
 fun startApp(aesGcm: AesGcm) {
-    // Caches is never backed up, so debug mode stays on this phone.
-    NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).firstOrNull()?.let {
-        DebugLog.start(it as String)
-    }
+    // Beside the database, out of the phone's backup, so debug mode stays on this phone.
+    privateFolder()?.let { DebugLog.start(it) }
     useAesGcm(aesGcm)
     IosReminders.start(model)
 }

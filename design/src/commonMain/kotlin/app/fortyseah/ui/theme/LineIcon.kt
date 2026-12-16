@@ -38,6 +38,7 @@ enum class LineIcon(
     LOCK("M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3"),
     CLOUD("M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"),
     EXPORT("M12 3v12M8 7l4-4 4 4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"),
+    MAIL("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 7l9 6 9-6"),
     TRASH("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
     INFO(circle(12f, 12f, 9f) + "M12 11v6M12 7.5v0.01"),
     FORWARD("M9 5l7 7-7 7", mirrored = true),

@@ -12,6 +12,7 @@ import app.fortyseah.data.ExportFileException
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.exportCipher
@@ -317,7 +318,7 @@ enum class CardKind(
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
-    REPORT(DiagnosticsRes.string.report_problem),
+    REPORT(DiagnosticsRes.string.report_problem, LineIcon.MAIL),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
@@ -528,7 +529,7 @@ class AppModel(
 
     private var lastSaved: JustSaved? by mutableStateOf(null)
 
-    /** Noted in debug mode's log without its place, which a report sends only to the city. */
+    /** Each change is noted in debug mode's log, without the place. */
     var justSaved: JustSaved?
         get() = lastSaved
         private set(value) {
@@ -702,22 +703,17 @@ class AppModel(
             } else {
                 Presets.of(id)
             }
-        store.settings.saveHalachic(chosen)
-        revision++
+        changeSettings("preset $id") { it.saveHalachic(chosen) }
     }
 
     /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
-    fun startCustomFrom(base: PresetId) {
-        store.settings.saveHalachic(Presets.custom(base))
-        revision++
-    }
+    fun startCustomFrom(base: PresetId) = changeSettings("custom from $base") { it.saveHalachic(Presets.custom(base)) }
 
     /** Sets the calendar's times; under a named minhag, she has confirmed that it becomes Custom, starting from it. */
     fun setCalendarTimes(rules: TimeRules) {
         val settings = halachic()
         val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
-        store.settings.saveHalachic(custom.copy(time = rules))
-        revision++
+        changeSettings("times $rules") { it.saveHalachic(custom.copy(time = rules)) }
     }
 
     /** The shitos on for each luach time, kept on this phone. */
@@ -726,15 +722,9 @@ class AppModel(
     fun setShitos(
         zman: LuachZman,
         shitos: List<Shita>,
-    ) {
-        store.settings.saveShitos(zman, shitos)
-        revision++
-    }
+    ) = changeSettings("shitos $zman = $shitos") { it.saveShitos(zman, shitos) }
 
-    fun resetShitos() {
-        store.settings.resetShitos()
-        revision++
-    }
+    fun resetShitos() = changeSettings("shitos reset") { it.resetShitos() }
 
     /** Sets one rule of Custom. False when it is refused: under a named preset, or an option this version lacks. */
     fun setRule(
@@ -742,8 +732,7 @@ class AppModel(
         value: String,
     ): Boolean {
         val changed = SettingsCodec.change(halachic(), key, value) ?: return false
-        store.settings.saveHalachic(changed)
-        revision++
+        changeSettings("rule $key = $value") { it.saveHalachic(changed) }
         return true
     }
 
@@ -758,9 +747,15 @@ class AppModel(
     private fun put(
         key: String,
         value: JsonElement,
+    ) = changeSettings("$key = $value") { it.put(key, value) }
+
+    /** Changes the settings, noted in debug mode's log as [what], which never names a place; screens recompose. */
+    private fun changeSettings(
+        what: String,
+        change: (SettingsRepository) -> Unit,
     ) {
-        DebugLog.note("setting $key = $value")
-        store.settings.put(key, value)
+        DebugLog.note("setting $what")
+        change(store.settings)
         revision++
     }
 
@@ -781,9 +776,8 @@ class AppModel(
         pattern: KavuaPattern,
         choice: KavuaChoice?,
         cancelsOnahBeinonis: Boolean? = null,
-    ) {
-        store.settings.decideKavua(pattern.key, choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) })
-        revision++
+    ) = changeSettings("kavua ${pattern.key} = $choice") { settings ->
+        settings.decideKavua(pattern.key, choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) })
     }
 
     /** The auto-save countdown in whole seconds, 0 for off. */
@@ -794,10 +788,10 @@ class AppModel(
     /** The home location, used when the phone's location is not known. */
     fun homePlace(): Place? = store.settings.place(HOME_KEY)
 
-    fun setHomePlace(place: Place?) {
-        if (place == null) store.settings.remove(HOME_KEY) else store.settings.putPlace(HOME_KEY, place)
-        revision++
-    }
+    fun setHomePlace(place: Place?) =
+        changeSettings("home ${if (place == null) "removed" else "set"}") {
+            if (place == null) it.remove(HOME_KEY) else it.putPlace(HOME_KEY, place)
+        }
 
     fun placeLookup(): PlaceLookup =
         PlaceLookup.of(store.settings[PlaceLookup.SETTING_KEY]?.jsonPrimitive?.contentOrNull)

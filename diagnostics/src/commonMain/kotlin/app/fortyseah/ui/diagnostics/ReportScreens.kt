@@ -20,18 +20,18 @@ import app.fortyseah.diagnostics.res.debug_mode_note
 import app.fortyseah.diagnostics.res.report_contains
 import app.fortyseah.diagnostics.res.report_exact
 import app.fortyseah.diagnostics.res.report_exact_note
+import app.fortyseah.diagnostics.res.report_failed
 import app.fortyseah.diagnostics.res.report_hide
 import app.fortyseah.diagnostics.res.report_no_email
 import app.fortyseah.diagnostics.res.report_preparing
-import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.diagnostics.res.report_send
 import app.fortyseah.diagnostics.res.report_show
 import app.fortyseah.diagnostics.res.report_to
 import app.fortyseah.diagnostics.res.report_what
 import app.fortyseah.diagnostics.res.report_what_hint
 import app.fortyseah.diagnostics.res.settings_advanced
+import app.fortyseah.ui.parts.ActionRow
 import app.fortyseah.ui.parts.LineField
-import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
@@ -41,11 +41,11 @@ import app.fortyseah.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Settings' last section: the Debug mode switch and, while it is on, Report a problem, which [onReport] opens; null
- * where the phone cannot email a report. Shown only once the app has started [DebugLog].
+ * Settings' last section: the Debug mode switch and, while it is on, the app's [reportRow] that opens Report a
+ * problem; null where the phone cannot email a report. Shown only once the app has started [DebugLog].
  */
 @Composable
-fun AdvancedSection(onReport: (() -> Unit)?) {
+fun AdvancedSection(reportRow: (@Composable () -> Unit)?) {
     if (!DebugLog.available) return
     Section(stringResource(Res.string.settings_advanced)) {
         ToggleRow(
@@ -54,13 +54,13 @@ fun AdvancedSection(onReport: (() -> Unit)?) {
             DebugLog::turn,
             note = stringResource(Res.string.debug_mode_note),
         )
-        if (DebugLog.on && onReport != null) ListRow(stringResource(Res.string.report_problem), onClick = onReport)
+        if (DebugLog.on) reportRow?.invoke()
     }
 }
 
 /**
- * Report a problem: what the report holds, the person's own words, and an email to [to] with the report attached, which
- * they send from their own email app ([mail], false with none). [report] builds it, with exact places only if asked.
+ * Report a problem: what the report holds, the person's own words, and an email to [to] with it attached, which they
+ * send from their own email app ([mail], false with none). [report] builds it, with exact places only if asked.
  */
 @Composable
 fun ReportPage(
@@ -72,11 +72,17 @@ fun ReportPage(
     var exact by rememberSaveable { mutableStateOf(false) }
     var showing by rememberSaveable { mutableStateOf(false) }
     var noEmail by rememberSaveable { mutableStateOf(false) }
-    var built by remember { mutableStateOf<Report?>(null) }
+    // Null while it is being made; a failure when a record cannot be read.
+    var built by remember { mutableStateOf<Result<Report>?>(null) }
     val language = LocalLocale.current.toLanguageTag()
     LaunchedEffect(exact) {
         built = null
-        built = report(exact)
+        built =
+            try {
+                Result.success(report(exact))
+            } catch (e: IllegalArgumentException) {
+                Result.failure(e)
+            }
     }
 
     Note(stringResource(Res.string.report_contains))
@@ -93,20 +99,11 @@ fun ReportPage(
         { exact = it },
         stringResource(Res.string.report_exact_note),
     )
-    Section(null) {
-        ListRow(
-            stringResource(if (showing) Res.string.report_hide else Res.string.report_show),
-            onClick = { showing = !showing },
-            opens = false,
-        )
-    }
-    val ready = built
-    if (ready == null) {
-        Note(stringResource(Res.string.report_preparing))
-        return
-    }
+    ActionRow(stringResource(if (showing) Res.string.report_hide else Res.string.report_show)) { showing = !showing }
+    val ready = built?.getOrElse { return Note(stringResource(Res.string.report_failed, it.message.orEmpty())) }
+    if (ready == null) return Note(stringResource(Res.string.report_preparing))
     if (showing) Note(ready.text(explanation, language))
-    Spacer(Modifier.height(Space.Section))
+    Spacer(Modifier.height(Space.Small))
     MainButton(stringResource(Res.string.report_send), { noEmail = !mail(ready.mail(to, explanation, language)) })
     if (noEmail) Note(stringResource(Res.string.report_no_email))
 }

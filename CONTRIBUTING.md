@@ -49,7 +49,7 @@ so the bar for privacy and correctness is high.
 | Check | Before a push (`quick`) | CI, every push | CI, merges to develop and nightly |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (zmanim, engine, data, design, zmanim-ui, ui, city list tool) | yes | yes | yes |
+| JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | full nightly |
 | Database migration check | yes | yes | yes |
 | Android lint, license check | | yes | yes |

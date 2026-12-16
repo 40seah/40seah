@@ -11,14 +11,19 @@ import java.io.File
 /** Hands a report's file to the email app, which may read only that file (res/xml/diagnostics_report_files.xml). */
 class ReportFiles : FileProvider()
 
+/** Where the last report's file waits for the email app, in the cache the phone may clear. */
+private val Context.reports: File get() = File(cacheDir, "reports")
+
+/** Starts [DebugLog] outside the backed-up files, so debug mode stays on this phone; the last report goes. */
+fun Context.startDebugLog() = DebugLog.start(noBackupFilesDir.path) { reports.deleteRecursively() }
+
 /**
  * Opens an email app with [mail] filled in and its file attached; the person sends it, or not. False when the phone
  * has no email app. Only email apps are offered, as the report goes to one address.
  */
 fun Context.openMail(mail: ReportMail): Boolean {
-    // The last report's file goes first: one at a time is kept, in the cache the phone may clear.
-    val folder = File(cacheDir, "reports").apply { deleteRecursively() }
-    val file = File(folder.apply { mkdirs() }, mail.fileName).apply { writeText(mail.attachment) }
+    reports.deleteRecursively()
+    val file = File(reports.apply { mkdirs() }, mail.fileName).apply { writeText(mail.attachment) }
     val uri = FileProvider.getUriForFile(this, "$packageName.reports", file)
     val send =
         Intent(Intent.ACTION_SEND).apply {

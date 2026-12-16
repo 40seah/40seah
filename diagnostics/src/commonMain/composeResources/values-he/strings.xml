@@ -4,15 +4,16 @@
     <string name="debug_mode">מצב ניפוי באגים</string>
     <string name="debug_mode_note">לבודקים: שומר בטלפון יומן של מה שקורה באפליקציה. כיבוי המצב מוחק את היומן.</string>
     <string name="report_problem">דיווח על בעיה</string>
-    <string name="report_contains">הדיווח הזה מכיל את נתוני הלוח שלך: הרישומים וההערות שבהם, ההגדרות, מה שהאפליקציה חישבה מהם, ויומן ניפוי הבאגים. השם שלך לא נמצא בו. האפליקציה לא שולחת דבר בעצמה: אפליקציית הדוא״ל שלך נפתחת עם הדיווח מצורף, ואת מחליטה אם לשלוח אותו.</string>
+    <string name="report_contains">הדיווח הזה מכיל את נתוני הלוח שלך: הרישומים וההערות שבהם, ההגדרות, מה שהאפליקציה חישבה מהם, ויומן ניפוי הבאגים. האפליקציה לא מוסיפה שם, אבל ההערות נשלחות כפי שנכתבו, והדוא״ל מראה את הכתובת שלך. האפליקציה לא שולחת דבר בעצמה: אפליקציית הדוא״ל נפתחת עם הדיווח מצורף, וההחלטה אם לשלוח היא שלך.</string>
     <string name="report_to">הוא ממוען אל %1$s.</string>
     <string name="report_what">מה השתבש?</string>
     <string name="report_what_hint">מה עשית, מה ציפית שיקרה, ומה האפליקציה הראתה</string>
     <string name="report_exact">לכלול מיקומים מדויקים</string>
-    <string name="report_exact_note">כשזה כבוי, כל מקום מוחלף בעיר הקרובה אליו. כדאי להדליק רק אם ביקשו ממך.</string>
+    <string name="report_exact_note">כשזה כבוי, כל מקום מוחלף בעיר או בשכונה הקרובה אליו, והזמנים מחושבים שם. כדאי להדליק רק אם ביקשו זאת.</string>
     <string name="report_show">הצגת מה שיישלח</string>
     <string name="report_hide">הסתרת הדיווח</string>
     <string name="report_preparing">מכין את הדיווח…</string>
     <string name="report_send">שליחת הדיווח בדוא״ל</string>
     <string name="report_no_email">לא נמצאה בטלפון אפליקציית דוא״ל.</string>
+    <string name="report_failed">לא ניתן היה להכין את הדיווח: %1$s</string>
 </resources>
