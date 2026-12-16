@@ -20,7 +20,7 @@ import kotlin.time.Instant
 
 /**
  * Checks KosherKotlin against KosherJava 2.5.0, the release it ports (ADR 0010), to the second. The full run takes
- * half a minute, so it runs nightly and with `FORTYSEAH_ORACLE=full`; others compare a sample.
+ * half a minute, so it runs with `FORTYSEAH_ORACLE=full`, set by CI when zmanim code changes; others compare a sample.
  */
 class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"

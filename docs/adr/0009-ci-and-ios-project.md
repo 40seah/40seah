@@ -32,3 +32,33 @@ M0 to M4 used about half the month's free minutes in two days, mostly on macOS. 
 
 A push to `main` now also signs and publishes a release from a separate job, the only one whose token may write
 (ADR 0050). Every other job keeps the read-only token.
+
+## Update, 2026-12-16: the repository is public
+
+Actions minutes are now free, so CI is tuned for waiting time, not minutes:
+
+- The Linux build runs as three jobs side by side, JVM, Android and iOS code, whose task lists together are
+  `check` and the app builds. The iOS-code job runs only when the macOS job does not, since macOS compiles the
+  same code. macOS stays one job: the repository gets one macOS runner at a time, and when the simulator tests and
+  the app build ran as two jobs, the second waited for a runner until GitHub cancelled it after 15 minutes.
+- Each job restores only its own caches, and saves only the build cache entries it read or wrote. Before, the
+  build cache kept every entry of the past week (1.4 GB, about 3% of it used by any one run), the repository's caches
+  passed GitHub's 10 GB limit, and the macOS caches were evicted before they were used again.
+- The configuration cache is kept with the build cache, so unchanged build files are not configured again.
+- A CI debug build is named for its pull request and run (`0.1.0+pr71.57`), or its run and commit before a pull
+  request exists. The name is set lazily: read while configuring, the run number voided the configuration cache on
+  every run.
+- Simulator test runs are cached like JVM ones (the Kotlin plugin leaves them out), keyed on the test binary and
+  the runner image, so a macOS run tests again only the modules whose code, or whose dependencies' code, changed.
+- The nightly run is gone. The KosherJava comparison is deterministic, and every change that can move its result
+  (zmanim code, its build file, the library versions) already runs it in full.
+- `develop` finishes every run it starts (of merges waiting behind it, only the newest runs), so merges save the
+  caches branches start from instead of cancelling each other.
+- Each Linux job runs only when a file it reads changed: the workflow lists, per job, the files that cannot change
+  its result, so a path it does not know runs every job. macOS on a merge uses the iOS job's list.
+- Changes only to docs and Markdown start no run, except `docs/HELPERS.md` and `docs/presets/`, which tests read;
+  `docs/presets/` is now also an input of `ui`'s JVM tests, so editing it runs `PresetsDocTest` again.
+- A pull request's later pushes start no run of their own, and neither do `.gitignore`, `LICENSE` or Dependabot's
+  settings.
+- `Place.timeZone` is looked up once per place: on iOS each `TimeZone.of` reads and parses the zone's file, which
+  made one simulator test take 106 seconds and every zman on an iPhone slower.

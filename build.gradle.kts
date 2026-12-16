@@ -44,6 +44,12 @@ subprojects {
             description = "This module's JVM tests, for the project's quick check."
             dependsOn("jvmTest")
         }
+        // The plugin never caches simulator test runs, so every macOS run repeated every module's tests. An unchanged
+        // test binary on the same runner image (its Xcode and simulators) gives the same results.
+        tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
+            inputs.property("runnerImage", providers.environmentVariable("ImageVersion").orElse("local"))
+            outputs.cacheIf { true }
+        }
         configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
             // The desktop JVM and Android share java.*, so code for both is written once, in javaMain.
             @OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class)

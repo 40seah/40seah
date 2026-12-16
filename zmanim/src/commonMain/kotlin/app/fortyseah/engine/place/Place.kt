@@ -16,7 +16,8 @@ data class Place(
         require(isValidTimeZoneId(tzId)) { "Not a known IANA time zone ID: $tzId" }
     }
 
-    val timeZone: TimeZone get() = TimeZone.of(ON_ISRAELS_CLOCK[tzId] ?: tzId)
+    // Kept, not looked up per call: on iOS each TimeZone.of reads and parses the zone's file again.
+    val timeZone: TimeZone by lazy { TimeZone.of(ON_ISRAELS_CLOCK[tzId] ?: tzId) }
 
     companion object {
         /** Time zone IDs in Eretz Yisrael, for one-day Yom Tov; Asia/Hebron is the West Bank's (ADR 0033). */
