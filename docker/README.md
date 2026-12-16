@@ -88,9 +88,11 @@ frames.
 
 ## Several worktrees
 
-Each worktree has its own container, emulator, phone and Gradle daemons (project `fortyseah-<worktree folder>`).
-They share one network container, `fortyseah-net`, so the emulators pick free ports on their own and Gradle's
-cache locks work across them. Nothing is published on host ports.
+Each worktree has its own container, emulator, phone and Gradle daemons, in the Compose project
+`fortyseah-<worktree folder>`: lowercased, with every character but letters, digits, `-` and `_` turned into `-`
+(`release-0.1.1` becomes `fortyseah-release-0-1-1`, so `a.b` and `a-b` would share one). They share one network
+container, `fortyseah-net`, so the emulators pick free ports on their own and Gradle's cache locks work across
+them. Nothing is published on host ports.
 
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After

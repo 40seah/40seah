@@ -5,18 +5,25 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 WORKTREE=$(git -C "$here" rev-parse --show-toplevel)
 REPO_ROOT=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")
-WORKTREE_NAME=$(basename "$WORKTREE")
+# Compose takes only lowercase letters, digits, "-" and "_" in a project name, so release-0.1.1 is release-0-1-1.
+name=${WORKTREE##*/}
+name=${name,,}
+PROJECT=fortyseah-${name//[^a-z0-9_-]/-}
+if [ "$PROJECT" = fortyseah-shared ]; then
+  echo "Rename this worktree's folder: \"shared\" is the network container's project." >&2
+  exit 2
+fi
 HOST_UID=$(id -u)
 HOST_GID=$(id -g)
 IMAGE_KEY=$(cat "$here/Dockerfile" "$here/tools/fetch.sh" | sha256sum | cut -d' ' -f1)-$HOST_UID-$HOST_GID
 KVM_GID=$([ -e /dev/kvm ] && stat -c %g /dev/kvm || true)
-export WORKTREE WORKTREE_NAME REPO_ROOT HOST_UID HOST_GID IMAGE_KEY KVM_GID
+export WORKTREE REPO_ROOT HOST_UID HOST_GID IMAGE_KEY KVM_GID
 
 files=(-f "$here/compose.yaml")
 # KVM_OFF=1 is a test hook that starts the container as if the host had no /dev/kvm.
 [ -e /dev/kvm ] && [ -z "${KVM_OFF:-}" ] && files+=(-f "$here/compose.kvm.yaml")
 compose() { docker compose "${files[@]}" "$@"; }
-dev() { compose -p "fortyseah-$WORKTREE_NAME" "$@"; }
+dev() { compose -p "$PROJECT" "$@"; }
 shared() { compose -p fortyseah-shared --profile shared "$@"; }
 running() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" = true ]; }
 
