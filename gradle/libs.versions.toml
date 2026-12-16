@@ -24,8 +24,6 @@ sqldelight = "2.4.1"
 kotlinx-coroutines = "1.11.0"
 # Files on every platform: debug mode's log on the phone.
 kotlinx-io = "0.9.3"
-# FileProvider, which hands a bug report's file to the email app.
-androidx-core = "1.19.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
@@ -46,7 +44,6 @@ sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", versi
 sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
-androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 [plugins]

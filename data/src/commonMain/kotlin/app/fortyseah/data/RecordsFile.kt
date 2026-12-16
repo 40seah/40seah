@@ -5,20 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file. */
 object RecordsFile {
-    /** [store]'s records; with [change], each entry passed through it, such as to its nearest town for a report. */
-    fun write(
-        store: LocalStore,
-        change: ((StoredEntry) -> StoredEntry)? = null,
-    ): String {
-        val records = store.changeLog.all()
-        return write(change?.let { f -> records.map { it.changed(f) } } ?: records, LocalStore.SYNC_FORMAT_VERSION)
-    }
-
-    private fun ChangeRecord.changed(change: (StoredEntry) -> StoredEntry): ChangeRecord {
-        if (table != ChangeRecord.ENTRIES) return this
-        val entry = StoredEntry.fromRecord(recordJson.decodeFromString(EntryRecord.serializer(), contents))
-        return copy(contents = recordJson.encodeToString(EntryRecord.serializer(), change(entry).toRecord()))
-    }
+    fun write(store: LocalStore): String = write(store.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION)
 
     fun write(
         records: List<ChangeRecord>,

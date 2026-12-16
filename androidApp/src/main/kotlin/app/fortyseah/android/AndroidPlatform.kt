@@ -28,8 +28,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import app.fortyseah.data.ExportFile
-import app.fortyseah.diagnostics.ReportMail
-import app.fortyseah.diagnostics.openMail
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.ui.Platform
@@ -97,8 +95,6 @@ class AndroidPlatform(
     }
 
     override val canRequestLocation: Boolean get() = true
-
-    override val mail: (ReportMail) -> Boolean get() = activity::openMail
 
     override val appVersion: String
         get() =

@@ -21,9 +21,6 @@ object DebugLog {
 
     private var file: Path? = null
 
-    /** Deletes what a report left on the phone, when debug mode is turned off. */
-    private var cleanUp: () -> Unit = {}
-
     /** Lines written since the file was last cut back to [KEEP]. */
     private var written = 0
 
@@ -34,57 +31,58 @@ object DebugLog {
     /** Whether [start] gave the log a folder, so debug mode can be offered. */
     val available: Boolean get() = file != null
 
-    /**
-     * Finds the log in [folder], kept between runs of the app, and notes crashes from now on. Call once at launch;
-     * [cleanUp] deletes the platform's copy of the last report, which an email app may still be reading at launch.
-     */
-    fun start(
-        folder: String,
-        cleanUp: () -> Unit = {},
-    ) {
-        this.cleanUp = cleanUp
-        val dir = Path(folder)
-        SystemFileSystem.createDirectories(dir)
-        if (file == null) onCrash { note("crash: " + it.stackTraceToString()) }
-        val path = Path(dir, FILE_NAME)
-        file = path
-        on = SystemFileSystem.exists(path)
-        written = if (on) read(path).size else 0
+    /** Finds the log in [folder], kept between runs of the app, and notes crashes from now on. Call once at launch. */
+    fun start(folder: String) {
+        val first = file == null
+        safely(Unit) {
+            SystemFileSystem.createDirectories(Path(folder))
+            val path = Path(folder, FILE_NAME)
+            file = path
+            on = SystemFileSystem.exists(path)
+            written = if (on) read(path).size else 0
+        }
+        if (first && file != null) onCrash { note("crash: " + it.stackTraceToString()) }
     }
 
     /** Turns debug mode on with an empty log, or off, deleting the log. */
     fun turn(on: Boolean) {
         val path = file ?: return
         if (on == this.on) return
-        if (on) {
-            SystemFileSystem.sink(path).close()
-        } else {
-            SystemFileSystem.delete(path, mustExist = false)
-            cleanUp()
-        }
         written = 0
         this.on = on
+        safely(
+            Unit,
+        ) { if (on) SystemFileSystem.sink(path).close() else SystemFileSystem.delete(path, mustExist = false) }
     }
 
     /** Adds a line, with the time, while debug mode is on. */
     fun note(text: String) {
         val path = file?.takeIf { on } ?: return
-        write(path, "${Clock.System.now()}  $text\n", append = true)
-        written += text.count { it == '\n' } + 1
-        if (written > 2 * KEEP) {
-            val kept = lines()
-            write(path, kept.joinToString("\n", postfix = "\n"), append = false)
-            written = kept.size
+        safely(Unit) {
+            write(path, "${Clock.System.now()}  $text\n", append = true)
+            written += text.count { it == '\n' } + 1
+            if (written > 2 * KEEP) {
+                val kept = read(path).takeLast(KEEP)
+                write(path, kept.joinToString("\n", postfix = "\n"), append = false)
+                written = kept.size
+            }
         }
     }
 
     /** The log's last [KEEP] lines, oldest first; none while debug mode is off. */
-    fun lines(): List<String> =
-        file
-            ?.takeIf { on }
-            ?.let(::read)
-            ?.takeLast(KEEP)
-            .orEmpty()
+    fun lines(): List<String> = file?.takeIf { on }?.let { safely(emptyList()) { read(it).takeLast(KEEP) } }.orEmpty()
+
+    /** Runs a step on the log's file; any failure turns debug mode off rather than reaching the app. */
+    private inline fun <T> safely(
+        failed: T,
+        step: () -> T,
+    ): T =
+        try {
+            step()
+        } catch (e: Exception) {
+            on = false
+            failed
+        }
 
     private fun read(path: Path): List<String> =
         SystemFileSystem

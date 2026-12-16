@@ -10,25 +10,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
-import app.fortyseah.diagnostics.ReportMail
 import app.fortyseah.diagnostics.res.Res
 import app.fortyseah.diagnostics.res.debug_mode
 import app.fortyseah.diagnostics.res.debug_mode_note
 import app.fortyseah.diagnostics.res.report_contains
-import app.fortyseah.diagnostics.res.report_exact
-import app.fortyseah.diagnostics.res.report_exact_note
 import app.fortyseah.diagnostics.res.report_failed
-import app.fortyseah.diagnostics.res.report_no_email
 import app.fortyseah.diagnostics.res.report_preparing
-import app.fortyseah.diagnostics.res.report_send
+import app.fortyseah.diagnostics.res.report_save
 import app.fortyseah.diagnostics.res.report_show
-import app.fortyseah.diagnostics.res.report_to
 import app.fortyseah.diagnostics.res.report_what
 import app.fortyseah.diagnostics.res.report_what_hint
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.ui.parts.LineField
-import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.SaveFileButton
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.ToggleRow
@@ -37,10 +32,13 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Settings' last section: the Debug mode switch and, while it is on, the app's [reportRow] that opens Report a
- * problem; null where the phone cannot email a report. Shown only once the app has started [DebugLog].
+ * problem, where the phone [canReport] (can save a file). Shown only once the app has started [DebugLog].
  */
 @Composable
-fun AdvancedSection(reportRow: (@Composable () -> Unit)?) {
+fun AdvancedSection(
+    canReport: Boolean,
+    reportRow: @Composable () -> Unit,
+) {
     if (!DebugLog.available) return
     Section(stringResource(Res.string.settings_advanced)) {
         ToggleRow(
@@ -49,30 +47,26 @@ fun AdvancedSection(reportRow: (@Composable () -> Unit)?) {
             DebugLog::turn,
             note = stringResource(Res.string.debug_mode_note),
         )
-        if (DebugLog.on) reportRow?.invoke()
+        if (DebugLog.on && canReport) reportRow()
     }
 }
 
 /**
- * Report a problem: what the report holds, the person's own words, and an email to [to] with it attached, which they
- * send from their own email app ([mail], false with none). [report] builds it, with exact places only if asked.
+ * Report a problem: what the report holds, the person's own words, and the report saved as a file where they pick
+ * ([saveFile], the platform's), for them to send. [report] builds it.
  */
 @Composable
 fun ReportPage(
-    to: String,
-    report: suspend (exactPlaces: Boolean) -> Report,
-    mail: (ReportMail) -> Boolean,
+    report: suspend () -> Report,
+    saveFile: (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit,
 ) {
     var explanation by rememberSaveable { mutableStateOf("") }
-    var exact by rememberSaveable { mutableStateOf(false) }
     var showing by rememberSaveable { mutableStateOf(false) }
-    var noEmail by rememberSaveable { mutableStateOf(false) }
     // Null while it is being made.
-    val built by produceState<Result<Report>?>(null, exact) {
-        value = null
+    val built by produceState<Result<Report>?>(null) {
         value =
             try {
-                Result.success(report(exact))
+                Result.success(report())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -83,28 +77,20 @@ fun ReportPage(
     val language = LocalLocale.current.toLanguageTag()
 
     Note(stringResource(Res.string.report_contains))
-    Note(stringResource(Res.string.report_to, to))
     LineField(
         explanation,
         stringResource(Res.string.report_what),
         stringResource(Res.string.report_what_hint),
         oneLine = false,
     ) { explanation = it }
-    SwitchCard(
-        stringResource(Res.string.report_exact),
-        exact,
-        { exact = it },
-        stringResource(Res.string.report_exact_note),
-    )
     val ready = built?.getOrElse { return Note(stringResource(Res.string.report_failed)) }
     if (ready == null) return Note(stringResource(Res.string.report_preparing))
     SwitchCard(stringResource(Res.string.report_show), showing, { showing = it }) {
         Note(remember(ready, explanation, language) { ready.text(explanation, language) })
     }
-    MainButton(
-        stringResource(Res.string.report_send),
-        { noEmail = !mail(ready.mail(to, explanation, language)) },
-        afterFields = true,
+    SaveFileButton(
+        stringResource(Res.string.report_save),
+        { ready.fileName to ready.text(explanation, language).encodeToByteArray() },
+        saveFile,
     )
-    if (noEmail) Note(stringResource(Res.string.report_no_email))
 }

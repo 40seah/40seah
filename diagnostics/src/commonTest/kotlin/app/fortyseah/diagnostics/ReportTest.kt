@@ -23,16 +23,6 @@ class ReportTest {
         assertTrue("App: app 1.2.3" in text && "Language: he" in text)
         assertTrue("== What happened\nThe day was wrong\n" in text)
         assertTrue(text.endsWith("== Debug log\nfirst\nsecond"))
-    }
-
-    @Test
-    fun theMailIsAddressedWithTheBasicsInItsBodyAndTheReportAttached() {
-        val mail = report.mail("bugs@example.org", "It froze", "yi")
-        assertEquals("bugs@example.org", mail.to)
-        assertEquals("app problem report 1.2.3", mail.subject)
-        assertEquals("app-report-2026-12-16.txt", mail.fileName)
-        assertTrue(mail.body.startsWith("It froze\n\nApp: app 1.2.3"))
-        assertEquals(report.text("It froze", "yi"), mail.attachment)
-        assertTrue(report.mail("bugs@example.org", " ", "en").body.startsWith("App: "))
+        assertEquals("app-report-2026-12-16.txt", report.fileName)
     }
 }

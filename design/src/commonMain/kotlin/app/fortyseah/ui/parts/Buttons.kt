@@ -22,6 +22,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +38,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.decrease
+import app.fortyseah.design.res.file_not_saved
+import app.fortyseah.design.res.file_saved
+import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.increase
 import app.fortyseah.design.res.setup_skip
 import app.fortyseah.ui.theme.Corner
@@ -41,6 +50,7 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** The main button at the bottom of a card, a sheet or a first-run step; [afterFields] leaves a gap above it. */
@@ -62,6 +72,37 @@ fun MainButton(
                 .height(Sizes.Button),
         colors = ButtonDefaults.buttonColors(containerColor = color(p.text), contentColor = color(p.background)),
     ) { Text(label, style = MaterialTheme.typography.titleMedium) }
+}
+
+/**
+ * The main button, after fields, that saves a file where the person picks through [saveFile] (the platform's), then
+ * says whether it was saved. [file] makes the file's name and bytes.
+ */
+@Composable
+fun SaveFileButton(
+    label: String,
+    file: suspend () -> Pair<String, ByteArray>,
+    saveFile: (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit,
+    enabled: Boolean = true,
+) {
+    val scope = rememberCoroutineScope()
+    var working by remember { mutableStateOf(false) }
+    var saved by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    MainButton(label, {
+        working = true
+        saved = null
+        scope.launch {
+            val (name, bytes) = file()
+            saveFile(name, bytes) {
+                working = false
+                saved = it
+            }
+        }
+    }, enabled && !working, afterFields = true)
+    when {
+        working -> Note(stringResource(Res.string.file_working))
+        saved != null -> Note(stringResource(if (saved == true) Res.string.file_saved else Res.string.file_not_saved))
+    }
 }
 
 /** The main button with Skip under it, when [onSkip] is given. */

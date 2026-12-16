@@ -1,6 +1,5 @@
 package app.fortyseah.data
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.Presets
@@ -91,20 +90,6 @@ class ReplayTest {
             RecordsFile.apply(target, RecordsFile.write(source.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION + 1))
         }
     }
-
-    @Test
-    fun aReportsRecordsChangeEveryEntryAndKeepTheRest() {
-        val source = busyStore()
-        val city = Place(40.7, -74.0, "Asia/Jerusalem", "City")
-        val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
-        RecordsFile.apply(target, RecordsFile.write(source) { it.copy(place = city) })
-        val entries = target.entries.allRecords()
-        assertEquals(source.entries.allRecords().map { it.withPlace(city) }, entries)
-        assertEquals(source.settings.sharedRecords(), target.settings.sharedRecords())
-    }
-
-    private fun EntryRecord.withPlace(p: Place) =
-        copy(lat = p.latitude, lng = p.longitude, placeLabel = p.label, tzId = p.tzId)
 
     @Test
     fun perPhoneSettingsNeverLeaveThePhone() {

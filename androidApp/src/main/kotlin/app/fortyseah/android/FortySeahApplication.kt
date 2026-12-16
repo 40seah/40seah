@@ -3,7 +3,7 @@ package app.fortyseah.android
 import android.app.Application
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
-import app.fortyseah.diagnostics.startDebugLog
+import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.ui.AppModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +24,8 @@ class FortySeahApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        startDebugLog()
+        // Outside the backed-up files, so debug mode stays on this phone.
+        DebugLog.start(noBackupFilesDir.path)
     }
 
     /** Rebuilds the reminder schedule without waiting for it. */

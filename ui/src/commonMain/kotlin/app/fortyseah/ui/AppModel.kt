@@ -12,13 +12,11 @@ import app.fortyseah.data.ExportFileException
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.exportCipher
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
-import app.fortyseah.diagnostics.ReportMail
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.ChosenLocationService
@@ -142,7 +140,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlin.time.measureTimedValue
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -227,9 +224,6 @@ interface Platform {
 
     /** Whether the phone itself shows the time on the 24 hour clock ("16:29"), as its own clock does. */
     val uses24HourClock: Boolean get() = false
-
-    /** Opens the phone's email app with a message filled in, for the person to send; false with none. Null: no email. */
-    val mail: ((ReportMail) -> Boolean)? get() = null
 
     /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
     val canLock: Boolean get() = false
@@ -322,7 +316,7 @@ enum class CardKind(
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
-    REPORT(DiagnosticsRes.string.report_problem, LineIcon.MAIL),
+    REPORT(DiagnosticsRes.string.report_problem, LineIcon.EXPORT),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
@@ -700,17 +694,22 @@ class AppModel(
             } else {
                 Presets.of(id)
             }
-        changeSettings("preset $id") { it.saveHalachic(chosen) }
+        store.settings.saveHalachic(chosen)
+        revision++
     }
 
     /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
-    fun startCustomFrom(base: PresetId) = changeSettings("custom from $base") { it.saveHalachic(Presets.custom(base)) }
+    fun startCustomFrom(base: PresetId) {
+        store.settings.saveHalachic(Presets.custom(base))
+        revision++
+    }
 
     /** Sets the calendar's times; under a named minhag, she has confirmed that it becomes Custom, starting from it. */
     fun setCalendarTimes(rules: TimeRules) {
         val settings = halachic()
         val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
-        changeSettings("times $rules") { it.saveHalachic(custom.copy(time = rules)) }
+        store.settings.saveHalachic(custom.copy(time = rules))
+        revision++
     }
 
     /** The shitos on for each luach time, kept on this phone. */
@@ -719,9 +718,15 @@ class AppModel(
     fun setShitos(
         zman: LuachZman,
         shitos: List<Shita>,
-    ) = changeSettings("shitos $zman = $shitos") { it.saveShitos(zman, shitos) }
+    ) {
+        store.settings.saveShitos(zman, shitos)
+        revision++
+    }
 
-    fun resetShitos() = changeSettings("shitos reset") { it.resetShitos() }
+    fun resetShitos() {
+        store.settings.resetShitos()
+        revision++
+    }
 
     /** Sets one rule of Custom. False when it is refused: under a named preset, or an option this version lacks. */
     fun setRule(
@@ -729,7 +734,8 @@ class AppModel(
         value: String,
     ): Boolean {
         val changed = SettingsCodec.change(halachic(), key, value) ?: return false
-        changeSettings("rule $key = $value") { it.saveHalachic(changed) }
+        store.settings.saveHalachic(changed)
+        revision++
         return true
     }
 
@@ -744,19 +750,8 @@ class AppModel(
     private fun put(
         key: String,
         value: JsonElement,
-    ) = changeSettings("$key = $value") { it.put(key, value) }
-
-    /** Notes a written entry in debug mode's log by its type, id and state, never its place, time or note. */
-    private fun StoredEntry.logged(): StoredEntry =
-        also { DebugLog.note("entry $type $id, deleted $deleted, answer $shailahOutcome") }
-
-    /** Changes the settings, noted in debug mode's log as [what], which never names a place; screens recompose. */
-    private fun changeSettings(
-        what: String,
-        change: (SettingsRepository) -> Unit,
     ) {
-        DebugLog.note("setting $what")
-        change(store.settings)
+        store.settings.put(key, value)
         revision++
     }
 
@@ -777,8 +772,9 @@ class AppModel(
         pattern: KavuaPattern,
         choice: KavuaChoice?,
         cancelsOnahBeinonis: Boolean? = null,
-    ) = changeSettings("kavua ${pattern.key} = $choice") { settings ->
-        settings.decideKavua(pattern.key, choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) })
+    ) {
+        store.settings.decideKavua(pattern.key, choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) })
+        revision++
     }
 
     /** The auto-save countdown in whole seconds, 0 for off. */
@@ -789,10 +785,10 @@ class AppModel(
     /** The home location, used when the phone's location is not known. */
     fun homePlace(): Place? = store.settings.place(HOME_KEY)
 
-    fun setHomePlace(place: Place?) =
-        changeSettings("home ${if (place == null) "removed" else "set"}") {
-            if (place == null) it.remove(HOME_KEY) else it.putPlace(HOME_KEY, place)
-        }
+    fun setHomePlace(place: Place?) {
+        if (place == null) store.settings.remove(HOME_KEY) else store.settings.putPlace(HOME_KEY, place)
+        revision++
+    }
 
     fun placeLookup(): PlaceLookup =
         PlaceLookup.of(store.settings[PlaceLookup.SETTING_KEY]?.jsonPrimitive?.contentOrNull)
@@ -851,7 +847,7 @@ class AppModel(
                 .map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }
                 .filter { it < now }
                 .sorted()
-        times.forEach { store.entries.add(EntryType.SIGHTING, it, place).logged() }
+        times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
         val sightings =
             store.entries
                 .forEngine()
@@ -890,8 +886,8 @@ class AppModel(
         val hefsekAt = minOf(hefsek, limit - 2.minutes)
         val mikvahAt = mikvahAfter(upTo(hefsekAt), hefsekAt, settings, place, clock) ?: return
         if (fitsOnly && mikvahAt >= limit) return
-        store.entries.add(EntryType.HEFSEK, hefsekAt, place).logged()
-        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place).logged()
+        store.entries.add(EntryType.HEFSEK, hefsekAt, place)
+        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
     }
 
     private fun hefsekEntry(
@@ -960,8 +956,7 @@ class AppModel(
         val settings = halachic()
         // One clock for both runs, so the zmanim of the history's days are worked out once.
         val clock = halachicClock(settings)
-        val (status, took) = measureTimedValue { Engine.status(entries, settings, place, now, clock) }
-        DebugLog.note("status ${status.kind} in $took")
+        val status = Engine.status(entries, settings, place, now, clock)
         val today = now.toLocalDateTime(place.timeZone).date
         val lastOnahEnd =
             Engine
@@ -1065,7 +1060,7 @@ class AppModel(
             }
         if (!open) return
         val at = bedikahTime(slot, day, place, now)
-        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot).logged()
+        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
         revision++
     }
@@ -1523,19 +1518,9 @@ class AppModel(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
 
-    /**
-     * A problem report as of now (ADR 0049): unless [exactPlaces], each place moved to its nearest town and each
-     * entry's time cut to the minute.
-     */
-    suspend fun report(exactPlaces: Boolean): Report =
-        clock.now().let {
-            Report(
-                APP_NAME,
-                platform.appVersion,
-                problemSections(store, place(), it, exactPlaces),
-                made = it,
-            )
-        }
+    /** A problem report as of now (ADR 0049), with exact places and times. */
+    suspend fun report(): Report =
+        clock.now().let { Report(APP_NAME, platform.appVersion, problemSections(store, place(), it), made = it) }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"
@@ -1605,10 +1590,10 @@ class AppModel(
                 kind = d.kind,
                 slot = d.slot,
             )
-            store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua).logged()
+            store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
             val shailah = store.entries.get(d.editing)?.takeIf { it.type == EntryType.SHAILAH }
             if (shailah != null && shailah.shailahOutcome != d.outcome) {
-                store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote).logged()
+                store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote)
             }
             entry.draft = null
             justSaved = null
@@ -1617,16 +1602,7 @@ class AppModel(
         }
         val slot = d.slot ?: likelySlot(d, place)
         val saved =
-            store.entries.add(
-                d.type,
-                d.at,
-                place,
-                note = d.note,
-                kind = d.kind,
-                outcome = d.outcome,
-                slot = slot,
-            )
-        saved.logged()
+            store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         entry.draft = null
         justSaved = JustSaved(saved, clock.now())
         revision++
@@ -1656,7 +1632,7 @@ class AppModel(
             before != null -> store.entries.answerShailah(s.entry.id, before.outcome, before.note)
             s.deleted -> store.entries.restore(s.entry.id)
             else -> store.entries.delete(s.entry.id)
-        }.logged()
+        }
         justSaved = null
         revision++
     }
@@ -1692,7 +1668,7 @@ class AppModel(
     override fun deleteEditing() {
         val d = entry.draft ?: return
         val id = d.editing ?: return
-        val e = store.entries.delete(id).logged()
+        val e = store.entries.delete(id)
         entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
         revision++
@@ -1702,7 +1678,7 @@ class AppModel(
     fun recentlyDeleted(): List<StoredEntry> = store.entries.recentlyDeleted()
 
     fun restore(id: String) {
-        store.entries.restore(id).logged()
+        store.entries.restore(id)
         revision++
     }
 
@@ -1813,7 +1789,7 @@ class AppModel(
         note: String?,
     ) {
         val before = store.entries.get(id) ?: return
-        val saved = store.entries.answerShailah(id, outcome, note).logged()
+        val saved = store.entries.answerShailah(id, outcome, note)
         if (saved != before) {
             justSaved =
                 JustSaved(

@@ -115,6 +115,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
 - `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
+- `SaveFileButton`: the main button that saves a file through the platform's `saveFile`, then says whether it was
+  saved, such as an export or a problem report.
 - `MainButtonOrSkip`: the same, with a quiet Skip under it.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
@@ -341,7 +343,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
 - `report`: a tester's problem report as of now (ADR 0049).
-- `mail`: on `Platform`, the phone's email app with a message filled in, or null where there is none.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
@@ -477,8 +478,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
 
-- `BundledPlaces`, `index`, `service`: the city list that ships in the app, read once, as its index or as a place
-  lookup. Never read the file another way.
+- `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/LocationFixes.kt`
 
@@ -593,15 +593,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   times.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
-- `all`, `placeOf`: every setting kept, this phone's own too, for a problem report, and a stored value read as a
-  place.
+- `all`: every setting kept, this phone's own too, for a problem report.
 
-### `data/src/commonMain/kotlin/app/fortyseah/data/RecordsFile.kt` _(selected)_
-
-- `write`: every entry and shared setting as a records file, for export, or with each entry's place moved (to its
-  nearest town, for a problem report).
-
-Code for both the desktop JVM and Android (java.\*) goes in a module's `javaMain` source set, which every
+Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
 multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
@@ -628,43 +622,30 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## Bug reports
 
-The `diagnostics` module: debug mode, its log and a problem report emailed by the tester, shared by every app on this
-base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the report.
+The `diagnostics` module: debug mode, its log and a problem report the tester saves and sends, shared by every app
+on this base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the
+report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
 
 - `DebugLog`, `KEEP`, `on`, `available`, `start`, `turn`, `note`, `lines`: debug mode (`on`, read as state) and its
-  log on the phone, the last lines kept and deleted when it is turned off (with the last report's file), with
-  crashes noted. Each app calls `start` once at launch and `note` for what is worth knowing; never write a place or
-  a time of an entry in it.
+  log on the phone, the last lines kept and deleted when it is turned off, with crashes noted. Each app calls
+  `start` once at launch and `note` for what is worth knowing, never what the report's records already hold.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
-- `Report`, `text`, `mail`: a problem report as one text file, and the email that carries it.
+- `Report`, `text`, `fileName`: a problem report as one text file, and the name it is saved under.
 - `ReportSection`: a part of a report from the app.
-- `ReportMail`: an email for the person to send from their own email app.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/ui/diagnostics/ReportScreens.kt`
 
 - `AdvancedSection`: Settings' last section, the Debug mode switch and, while it is on, the app's row to Report a
   problem.
-- `ReportPage`: the report's page, what it holds and the email.
-
-### `diagnostics/src/androidMain/kotlin/app/fortyseah/diagnostics/ReportMails.kt`
-
-- `openMail`, `ReportFiles`: opens an email app on Android with the report attached, through a FileProvider.
-- `startDebugLog`: starts `DebugLog` on Android, outside the backed-up files; turning it off deletes the last report's
-  file.
+- `ReportPage`: the report's page: what it holds, the tester's own words, and saving it as a file.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 
-- `REPORT_ADDRESS`: where testers' reports go.
-- `problemSections`: 40seah's sections of a report, each place moved to its nearest town and each entry's time cut to
-  the minute unless asked, for what is worked out too.
-
-### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/PlaceIndex.kt` _(selected)_
-
-- `townNear`: a place moved to its nearest town, as a problem report sends it.
+- `problemSections`: 40seah's sections of a report: settings, records and what is worked out, as the phone has them.
 
 ## Test fixtures
 

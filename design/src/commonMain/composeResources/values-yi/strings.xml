@@ -87,4 +87,7 @@
 
     <string name="value_on">אן</string>
     <string name="value_off">אויס</string>
+    <string name="file_working">ארבעט…</string>
+    <string name="file_saved">אפגעהיטן.</string>
+    <string name="file_not_saved">די טעקע איז נישט אפגעהיטן געווארן.</string>
 </resources>

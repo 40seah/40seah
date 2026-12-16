@@ -23,7 +23,6 @@ import app.fortyseah.ui.diagnostics.AdvancedSection
 import app.fortyseah.ui.diagnostics.ReportPage
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.model.REPORT_ADDRESS
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.parts.ActionRow
@@ -171,7 +170,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_help)) { Opens(CardKind.SOURCES) }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
-        AdvancedSection(platform.mail?.let { { Opens(CardKind.REPORT) } })
+        AdvancedSection(platform.canPickFiles) { Opens(CardKind.REPORT) }
     }
 }
 
@@ -355,7 +354,7 @@ fun SettingCard(
             }
 
             CardKind.REPORT -> {
-                platform.mail?.let { ReportPage(REPORT_ADDRESS, model::report, it) }
+                ReportPage(model::report, platform::saveFile)
             }
 
             CardKind.ZMANIM_CITY -> {

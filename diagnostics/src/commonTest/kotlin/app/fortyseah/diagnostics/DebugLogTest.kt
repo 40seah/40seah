@@ -46,4 +46,23 @@ class DebugLogTest {
         assertFalse(SystemFileSystem.exists(file))
         assertEquals(emptyList(), DebugLog.lines())
     }
+
+    @Test
+    fun aFileThatFailsTurnsDebugModeOffAndNeverThrows() {
+        DebugLog.turn(true)
+        SystemFileSystem.delete(file)
+        SystemFileSystem.createDirectories(file) // A folder where the log's file should be.
+        DebugLog.note("lost")
+        assertFalse(DebugLog.on)
+        assertEquals(emptyList(), DebugLog.lines())
+        DebugLog.turn(true)
+        assertFalse(DebugLog.on)
+        val blocker = Path(folder, "a-file")
+        SystemFileSystem.sink(blocker).close()
+        DebugLog.start(Path(blocker, "log").toString())
+        DebugLog.start(folder.toString())
+        assertFalse(DebugLog.on)
+        SystemFileSystem.delete(file)
+        SystemFileSystem.delete(blocker)
+    }
 }

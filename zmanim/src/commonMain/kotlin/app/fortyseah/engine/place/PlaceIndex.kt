@@ -7,7 +7,6 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.round
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -82,16 +81,6 @@ class PlaceIndex internal constructor(
         if (i < 0 || !knownZone[tz[i]]) return null
         val far = distanceKm(latitude, longitude, lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE) > labelWithinKm
         return Place(latitude, longitude, timeZones[tz[i]], if (far) null else label(i))
-    }
-
-    /**
-     * [place] moved to the nearest town and named after it, keeping its time zone, so a problem report never holds the
-     * exact place. With an empty index, its coordinates are rounded to the whole degree instead.
-     */
-    fun townNear(place: Place): Place {
-        val i = nearest(place.latitude, place.longitude)
-        if (i < 0) return Place(round(place.latitude), round(place.longitude), place.tzId)
-        return town(i, place.tzId)
     }
 
     /**
@@ -188,7 +177,8 @@ class PlaceIndex internal constructor(
     }
 
     private fun match(i: Int): PlaceMatch {
-        val place = town(i)
+        val place =
+            Place(lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE, timeZones[tz[i]], label(i))
         val a = admin1[i]
         val countryName = countryNames[country[i]]
         val detail = if (a == PlaceFile.NONE) countryName else "${admin1Names[a]}, $countryName"
@@ -196,11 +186,6 @@ class PlaceIndex internal constructor(
     }
 
     private fun label(i: Int): String = labelFor(names[i], country[i], admin1[i])
-
-    private fun town(
-        i: Int,
-        tzId: String = timeZones[tz[i]],
-    ) = Place(lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE, tzId, label(i))
 
     /**
      * "Brooklyn, NY" in the US and Canada, where people write the state code; the town alone in Israel and the West

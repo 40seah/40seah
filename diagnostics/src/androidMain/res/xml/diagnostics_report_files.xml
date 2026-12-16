@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The one folder a bug report's file is written to before the email app reads it (reports in ReportMails.kt). -->
-<paths>
-    <cache-path name="reports" path="reports/" />
-</paths>

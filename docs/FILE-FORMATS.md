@@ -33,8 +33,8 @@ The whole header is the associated data, so changing any of it fails the tag.
 
 ## Problem report (`Report`, text)
 
-A UTF-8 text file a tester emails (ADR 0049), named `<app>-report-<date>.txt`. Each section starts with a line `==`
-and its title, then its text, with a blank line between sections:
+A UTF-8 text file a tester saves and sends (ADR 0049), named `<app>-report-<date>.txt`. Each section starts with a
+line `==` and its title, then its text, with a blank line between sections:
 
 ```
 == Report           App and version, phone, language, when it was made
@@ -44,6 +44,3 @@ and its title, then its text, with a blank line between sections:
 ```
 
 Section titles and the app's sections are in English, whatever the app's language: the file is for the developer.
-Unless the tester asks for exact places, each place in Settings and Records is its nearest town, and each entry's time
-(`effective_epoch`) is cut to the minute; Worked out is worked out from those. The save times and version stamps stay
-exact.

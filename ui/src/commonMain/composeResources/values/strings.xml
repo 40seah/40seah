@@ -393,9 +393,6 @@
     <string name="export_short">At least 8 characters.</string>
     <string name="export_mismatch">The two passphrases are different.</string>
     <string name="export_save">Save file</string>
-    <string name="export_working">Working…</string>
-    <string name="export_saved">Saved.</string>
-    <string name="export_failed">The file was not saved.</string>
     <string name="import_title">Restore from a file</string>
     <string name="import_explain">Adds the entries in the file to the ones on this phone. Where both have the same entry, the newer change stays.</string>
     <string name="import_choose">Choose file</string>

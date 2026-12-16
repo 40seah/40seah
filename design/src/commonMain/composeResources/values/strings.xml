@@ -91,4 +91,7 @@
     <!-- Switches -->
     <string name="value_on">On</string>
     <string name="value_off">Off</string>
+    <string name="file_working">Working…</string>
+    <string name="file_saved">Saved.</string>
+    <string name="file_not_saved">The file was not saved.</string>
 </resources>
