@@ -109,8 +109,8 @@ jobs:
           if outside "$skip_jvm" || touches "$tested_docs"; then platforms+=('"jvm"'); fi
           # A release is built by the Android job.
           if outside "$skip_android" || [ "$publish" = true ]; then platforms+=('"android"'); fi
-          # macOS compiles every iOS source set, so Linux checks that iOS code compiles only when macOS does not run.
-          if [ "$ios" != true ] && outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
+          # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
+          if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"
           # A push carries no pull request number: find the one the commit belongs to, if any (a merge finds its own).
           pr=${PR:-$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)}
@@ -201,8 +201,8 @@ jobs:
     name: macOS (iOS framework, simulator tests, app)
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    # One job, not two side by side: this repository gets one macOS runner at a time, and a second job left waiting
-    # for one is cancelled after 15 minutes.
+    # One job, not two side by side: GitHub is short of arm64 macOS runners, and a job not given one within about 15
+    # minutes is cancelled ("not acquired by Runner"), so each extra job is another chance to fail. Re-run it then.
     runs-on: macos-latest
     timeout-minutes: 45
     steps:

@@ -38,9 +38,11 @@ A push to `main` now also signs and publishes a release from a separate job, the
 Actions minutes are now free, so CI is tuned for waiting time, not minutes:
 
 - The Linux build runs as three jobs side by side, JVM, Android and iOS code, whose task lists together are
-  `check` and the app builds. The iOS-code job runs only when the macOS job does not, since macOS compiles the
-  same code. macOS stays one job: the repository gets one macOS runner at a time, and when the simulator tests and
-  the app build ran as two jobs, the second waited for a runner until GitHub cancelled it after 15 minutes.
+  `check` and the app builds. The iOS-code job runs on merges too, beside macOS, which compiles the same code: it
+  costs no waiting time, and otherwise `develop` would never save its cache and every new branch would start it
+  cold. macOS stays one job: GitHub is short of arm64 macOS runners, and cancels a job that gets none within about
+  15 minutes ("not acquired by Runner of type hosted"), so a second job is a second chance to fail. Such a run is
+  re-run by hand.
 - Each job restores only its own caches, and saves only the build cache entries it read or wrote. Before, the
   build cache kept every entry of the past week (1.4 GB, about 3% of it used by any one run), the repository's caches
   passed GitHub's 10 GB limit, and the macOS caches were evicted before they were used again.
