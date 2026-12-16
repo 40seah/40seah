@@ -1,9 +1,9 @@
 name: CI
 
 # The repository is public, so runner minutes are free and only waiting time counts: the Linux build runs as three
-# jobs side by side (JVM, Android, iOS code), each only when a file it reads changed, and macOS tests and builds the
-# app side by side. macOS runs on merges to develop and main when code that reaches the iPhone changed, on a pull
-# request only when iOS-specific code or CI changed (once, when opened or marked ready), and always by hand.
+# jobs side by side (JVM, Android, iOS code), each only when a file it reads changed. One macOS job runs the
+# simulator tests and builds the app: on merges to develop and main when code that reaches the iPhone changed, on a
+# pull request only when iOS-specific code or CI changed (once, when opened or marked ready), and always by hand.
 on:
   push:
     branches: ["**"] # not tags: a tag points at a commit that already ran
@@ -187,40 +187,34 @@ jobs:
         uses: ./.github/actions/save
 
   ios:
-    name: macOS (${{ matrix.part }})
+    name: macOS (iOS framework, simulator tests, app)
     needs: changes
     if: needs.changes.outputs.ios == 'true'
+    # One job, not two side by side: this repository gets one macOS runner at a time, and a second job left waiting
+    # for one is cancelled after 15 minutes.
     runs-on: macos-latest
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        # The simulator tests and the app build share no step, so they run side by side.
-        part: [tests, app]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with:
-          id: ${{ matrix.part }}
+          id: ios
       - name: Show Xcode version
         run: xcodebuild -version
       # Zmanim, engine, data and diagnostics are where iOS can differ (time zones, the SQLite driver, files and
-      # the crash hook); the app build compiles the screens.
+      # the crash hook); the app build below compiles the screens.
       - name: Shared tests on the iPhone simulator
-        if: matrix.part == 'tests'
         run: >-
           ./gradlew :zmanim:iosSimulatorArm64Test :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
           :diagnostics:iosSimulatorArm64Test
       - name: List the slowest tests
-        if: always() && matrix.part == 'tests'
+        if: always()
         run: python3 .github/scripts/slowest-tests.py
       - name: Generate the Xcode project
-        if: matrix.part == 'app'
         run: |
           brew install xcodegen
           cd iosApp && xcodegen generate
       - name: Build the simulator app
-        if: matrix.part == 'app'
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \

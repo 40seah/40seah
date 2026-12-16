@@ -39,7 +39,8 @@ Actions minutes are now free, so CI is tuned for waiting time, not minutes:
 
 - The Linux build runs as three jobs side by side, JVM, Android and iOS code, whose task lists together are
   `check` and the app builds. The iOS-code job runs only when the macOS job does not, since macOS compiles the
-  same code. The macOS simulator tests and the app build run as two jobs side by side.
+  same code. macOS stays one job: the repository gets one macOS runner at a time, and when the simulator tests and
+  the app build ran as two jobs, the second waited for a runner until GitHub cancelled it after 15 minutes.
 - Each job restores only its own caches, and saves only the build cache entries it read or wrote. Before, the
   build cache kept every entry of the past week (1.4 GB, about 3% of it used by any one run), the repository's caches
   passed GitHub's 10 GB limit, and the macOS caches were evicted before they were used again.
