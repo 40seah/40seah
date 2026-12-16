@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android takes an app's working language from the languages its own Android resources have, so these folders
+  declare Hebrew and Yiddish. Without them Android has no Yiddish, runs the app in English and lays it out left to
+  right. The app's text is in Compose resources; this value is never read.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="language_tag" tools:ignore="UnusedResources">en</string>
+</resources>
