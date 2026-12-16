@@ -99,6 +99,49 @@ emulator_start() {
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
+PIN_FILE=/state/pin
+SHOT_DIR=$WORKTREE/build/docker/shots
+launch_app() { adb shell am start -n "$APP_ID/$APP_ID.android.MainActivity" >/dev/null; }
+
+# Status bar as in store screenshots: the phone's own time, full battery and signal, no notifications.
+demo_bar() {
+  local d="am broadcast -a com.android.systemui.demo -e command"
+  adb shell settings put global sysui_demo_allowed 1
+  adb shell "
+    $d enter
+    $d clock -e hhmm $(adb shell date +%H%M | tr -d '\r')
+    $d notifications -e visible false
+    $d battery -e level 100 -e plugged false
+    $d network -e wifi show -e level 4 -e fully true
+    $d network -e mobile show -e level 4 -e datatype none -e fully true
+    $d status -e location hide -e volume hide -e bluetooth hide -e alarm hide -e sync hide -e mute hide
+  " >/dev/null
+}
+
+ui_unlock() {
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell wm dismiss-keyguard
+  if [ -s "$PIN_FILE" ]; then
+    sleep 1
+    adb shell input text "$(cat "$PIN_FILE")"
+    adb shell input keyevent KEYCODE_ENTER
+  fi
+}
+
+# Sets the phone's clock (toybox date wants MMDDhhmmYYYY.ss) and restarts the app on it.
+set_date() {
+  [[ ${1:-} =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})\ ([0-9]{2}):([0-9]{2})$ ]] || {
+    echo 'usage: date "YYYY-MM-DD HH:MM"' >&2
+    return 2
+  }
+  adb root >/dev/null
+  adb wait-for-device
+  adb shell settings put global auto_time 0
+  adb shell date "${BASH_REMATCH[2]}${BASH_REMATCH[3]}${BASH_REMATCH[4]}${BASH_REMATCH[5]}${BASH_REMATCH[1]}.00" >/dev/null
+  adb shell am force-stop "$APP_ID"
+  launch_app
+}
+
 cmd=${1:?usage: inside.sh <command> [args]}
 shift
 
@@ -120,6 +163,40 @@ case $cmd in
     adb shell am start -n "$APP_ID/$APP_ID.android.MainActivity" >/dev/null
     ;;
   logcat) adb logcat --pid="$(adb shell pidof "$APP_ID" | tr -d '\r')" "$@" ;;
+  ui)
+    sub=${1:?usage: ui ls|tap|pos|type|swipe|back|home|lock|unlock}
+    shift
+    case $sub in
+      ls | tap | pos | type) python3 "$WORKTREE/docker/tools/ui.py" "$sub" "$@" ;;
+      swipe) adb shell input swipe "$@" ;;
+      back) adb shell input keyevent KEYCODE_BACK ;;
+      home) adb shell input keyevent KEYCODE_HOME ;;
+      lock) adb shell input keyevent KEYCODE_SLEEP ;;
+      unlock) ui_unlock ;;
+      *) echo "usage: ui ls|tap|pos|type|swipe|back|home|lock|unlock" >&2; exit 2 ;;
+    esac
+    ;;
+  phone)
+    case ${1:-}:${2:-} in
+      pin:on) adb shell locksettings set-pin 1234 && echo 1234 >"$PIN_FILE" ;;
+      pin:off) adb shell locksettings clear --old 1234 && rm -f "$PIN_FILE" ;;
+      lockscreen:all) adb shell settings put secure lock_screen_show_notifications 1
+        adb shell settings put secure lock_screen_allow_private_notifications 1 ;;
+      lockscreen:private) adb shell settings put secure lock_screen_show_notifications 1
+        adb shell settings put secure lock_screen_allow_private_notifications 0 ;;
+      lockscreen:hidden) adb shell settings put secure lock_screen_show_notifications 0 ;;
+      *) echo "usage: phone pin on|off | phone lockscreen all|private|hidden" >&2; exit 2 ;;
+    esac
+    ;;
+  date) set_date "${1:-}" ;;
+  shot)
+    name=${1:?usage: shot <name>}
+    mkdir -p "$SHOT_DIR"
+    demo_bar
+    sleep 1
+    adb exec-out screencap -p >"$SHOT_DIR/$name.png"
+    echo "$SHOT_DIR/$name.png"
+    ;;
   selftest)
     shellcheck docker/dev.sh docker/tools/*.sh
     # Python exits 5 when no tests ran, so only run it once a test file exists.
