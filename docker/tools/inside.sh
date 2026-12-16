@@ -170,13 +170,12 @@ tour_dir() {
 tour_files() { find "$1" -name '*.png' -printf '%P\n' 2>/dev/null | LC_ALL=C sort; }
 
 compare_tours() {
-  local before after out rel
+  local before after out rel dir
   before=$(tour_dir "${1:?usage: compare <before> <after>}")
   after=$(tour_dir "${2:?usage: compare <before> <after>}")
-  if [ ! -d "$before" ] && [ ! -d "$after" ]; then
-    echo "no tour at $before or $after" >&2
-    return 1
-  fi
+  for dir in "$before" "$after"; do
+    [ -d "$dir" ] || { echo "no tour at $dir" >&2; return 1; }
+  done
   out=$WORKTREE/build/docker/compare/${1//:/_}-${2//:/_}
   rm -rf "$out"
   mkdir -p "$out"
