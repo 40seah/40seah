@@ -88,6 +88,17 @@ class DesignRulesTest {
         )
     }
 
+    @Test
+    fun screensLeaveTheLayoutDirectionToThePlatform() {
+        val wrong = hits(Regex("""\bLocalLayoutDirection\s+provides\b""")) { false }
+        assertTrue(
+            wrong.isEmpty(),
+            "The platform sets right to left from the app's language; shared code must not override it " +
+                "(ADR 0014):\n" +
+                wrong.joinToString("\n"),
+        )
+    }
+
     /** Adding a file to the exemptions is a change to this number, which a reviewer sees. */
     @Test
     fun theExemptionsAreFew() {
