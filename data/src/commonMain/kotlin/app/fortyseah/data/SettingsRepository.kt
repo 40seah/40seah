@@ -48,6 +48,10 @@ class SettingsRepository internal constructor(
             ?.takeUnless { it.deleted }
             ?.let { recordJson.parseToJsonElement(it.value_) }
 
+    /** Every setting kept, this phone's own too, by key: for a problem report. */
+    fun all(): Map<String, JsonElement> =
+        queries.active().executeAsList().associate { it.key to recordJson.parseToJsonElement(it.value_) }
+
     /** Saves [value] for [key]. Writing the value already stored changes nothing and logs nothing. */
     fun put(
         key: String,

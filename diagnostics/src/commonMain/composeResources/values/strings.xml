@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The text of bug reports for testers, in English. Hebrew is in values-he and Yiddish in values-yi, both right to
+  left. No text here may name what an app is for: every app built on this base shows it.
+-->
+<resources>
+    <string name="settings_advanced">Advanced</string>
+    <string name="debug_mode">Debug mode</string>
+    <string name="debug_mode_note">For testers: keeps a log on this phone of what happens in the app. Turning it off deletes the log.</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="report_contains">This report contains your calendar data: your entries and their notes, your settings, what the app worked out from them, and the debug log. It does not have your name. The app sends nothing by itself: your email app opens with the report attached, and you decide whether to send it.</string>
+    <string name="report_to">It is addressed to %1$s.</string>
+    <string name="report_what">What went wrong?</string>
+    <string name="report_what_hint">What you did, what you expected, and what the app showed</string>
+    <string name="report_exact">Include exact locations</string>
+    <string name="report_exact_note">Off, each place is replaced by its nearest city. Turn it on only if you are asked to.</string>
+    <string name="report_show">Show what will be sent</string>
+    <string name="report_hide">Hide the report</string>
+    <string name="report_preparing">Preparing the report…</string>
+    <string name="report_send">Email the report</string>
+    <string name="report_no_email">No email app was found on this phone.</string>
+</resources>

@@ -101,6 +101,12 @@ class PlaceIndexTest {
     }
 
     @Test
+    fun movesAPlaceToTheNearestTownKeepingItsTimeZone() {
+        val town = index.townNear(Place(40.6350, -73.9900, "America/Chicago"))
+        assertEquals(Place(40.63399, -73.99681, "America/Chicago", "Borough Park, NY"), town)
+    }
+
+    @Test
     fun leavesTheLabelOutWhenTheNearestTownIsFar() {
         val atSea = assertNotNull(index.placeAt(36.0, -60.0))
         assertNull(atSea.label)

@@ -7,6 +7,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.round
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -81,6 +82,16 @@ class PlaceIndex internal constructor(
         if (i < 0 || !knownZone[tz[i]]) return null
         val far = distanceKm(latitude, longitude, lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE) > labelWithinKm
         return Place(latitude, longitude, timeZones[tz[i]], if (far) null else label(i))
+    }
+
+    /**
+     * [place] moved to the nearest town and named after it, keeping its time zone: where it is to the city, as a bug
+     * report sends it. With no towns, its coordinates rounded to the degree.
+     */
+    fun townNear(place: Place): Place {
+        val i = nearest(place.latitude, place.longitude)
+        if (i < 0) return Place(round(place.latitude), round(place.longitude), place.tzId)
+        return Place(lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE, place.tzId, label(i))
     }
 
     /**

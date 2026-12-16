@@ -3,6 +3,7 @@ package app.fortyseah.android
 import android.app.Application
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
+import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.ui.AppModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,12 @@ class FortySeahApplication : Application() {
     val model: AppModel by lazy { AppModel(store) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Outside the backed-up files, so debug mode stays on this phone.
+    override fun onCreate() {
+        super.onCreate()
+        DebugLog.start(noBackupFilesDir.path)
+    }
 
     /** Rebuilds the reminder schedule without waiting for it. */
     fun rebuildReminders() {

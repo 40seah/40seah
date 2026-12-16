@@ -6,6 +6,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
+import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.engine.place.Place
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
@@ -16,6 +17,7 @@ import java.io.File
  * yi switches language.
  */
 fun main() {
+    DebugLog.start(File(System.getProperty("user.home"), ".fortyseah-desktop").path)
     val store = LocalStore(openDriver(File(System.getProperty("user.home"), ".fortyseah-desktop.db").absolutePath))
     val model = AppModel(store).apply { currentPlace = placeFromEnvironment() }
     application {

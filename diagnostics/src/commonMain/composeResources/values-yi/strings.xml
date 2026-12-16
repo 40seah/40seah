@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="settings_advanced">פארגעשריטן</string>
+    <string name="debug_mode">דיבאג מאדע</string>
+    <string name="debug_mode_note">פאר טעסטערס: היט אפ אויפן טעלעפאן א לאג פון וואס עס טוט זיך אין דער אפליקאציע. אויסלעשן עס מעקט אויס דעם לאג.</string>
+    <string name="report_problem">מעלדן א פראבלעם</string>
+    <string name="report_contains">דער באריכט האט אייערע קאלענדאר דאטן: אייערע רעקארדס מיט זייערע נאטיצן, אייערע איינשטעלונגען, וואס די אפליקאציע האט אויסגערעכנט פון זיי, און דעם דיבאג לאג. אייער נאמען איז נישט דערין. די אפליקאציע שיקט גארנישט אליין: אייער אימעיל אפליקאציע עפנט זיך מיטן באריכט צוגעלייגט, און איר באשליסט צי צו שיקן.</string>
+    <string name="report_to">ער איז אדרעסירט צו %1$s.</string>
+    <string name="report_what">וואס איז נישט געגאנגען גוט?</string>
+    <string name="report_what_hint">וואס איר האט געטון, וואס איר האט ערווארט, און וואס די אפליקאציע האט געוויזן</string>
+    <string name="report_exact">ארייננעמען גענויע ערטער</string>
+    <string name="report_exact_note">ווען אויסגעלאשן, ווערט יעדער ארט פארביטן מיט דער נאענטסטער שטאט. צינדט עס נאר אן אויב מען בעט אייך.</string>
+    <string name="report_show">ווייזן וואס וועט געשיקט ווערן</string>
+    <string name="report_hide">באהאלטן דעם באריכט</string>
+    <string name="report_preparing">גרייט צו דעם באריכט…</string>
+    <string name="report_send">שיקן דעם באריכט אין אימעיל</string>
+    <string name="report_no_email">מען האט נישט געפונען קיין אימעיל אפליקאציע אויף דעם טעלעפאן.</string>
+</resources>

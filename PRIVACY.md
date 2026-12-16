@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 15, 2026
+Last updated: December 16, 2026
 
 This policy covers the 40seah app for Android (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
@@ -8,7 +8,8 @@ in this repository.
 
 ## In short
 
-- What you enter stays on your phone. The 40seah project runs no server and never receives your data.
+- What you enter stays on your phone. The 40seah project runs no server and never receives your data, unless you
+  email it a problem report yourself.
 - There are no accounts, no sign-in, no ads, no analytics and no crash reporting.
 - Two optional features, both off until you turn them on, send data to Google: place lookup by Google, and the
   phone's own backup. Both are described below.
@@ -38,6 +39,11 @@ Each of these is off unless you turn it on.
 - **Backup.** If you turn on backup, your entries and rule settings are included in Android's own backup to your
   Google account, and only when that backup is end-to-end encrypted with your phone's screen lock. Phones that
   cannot encrypt their backup are not backed up. The 40seah project cannot read these backups.
+- **Problem reports.** Under Settings, Advanced, testers can turn on debug mode, which keeps a log on the phone of
+  what happens in the app, and send a problem report. The report holds your entries, settings, what the app worked
+  out from them and that log, with each place replaced by its nearest city unless you choose otherwise. The app
+  does not send it: your email app opens with the report attached, addressed to the 40seah project, and you decide
+  whether to send it. Turning debug mode off deletes the log.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
   only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
 
@@ -49,7 +55,8 @@ your fingerprint or face.
 
 ## Sharing and selling
 
-The 40seah project does not collect, share or sell your data. It has no data of yours to share.
+The 40seah project does not collect, share or sell your data. A problem report you choose to email is used only to
+look into that problem.
 
 ## Keeping and deleting your data
 

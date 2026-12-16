@@ -15,6 +15,10 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.exportCipher
+import app.fortyseah.diagnostics.DebugLog
+import app.fortyseah.diagnostics.Report
+import app.fortyseah.diagnostics.ReportMail
+import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.ChosenLocationService
 import app.fortyseah.engine.place.LocationService
@@ -78,6 +82,7 @@ import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.on
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.preparationOn
+import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
@@ -135,6 +140,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlin.time.measureTimedValue
+import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** What each phone supplies to the shared screens. */
@@ -215,6 +222,9 @@ interface Platform {
 
     /** Whether the phone itself shows the time on the 24 hour clock ("16:29"), as its own clock does. */
     val uses24HourClock: Boolean get() = false
+
+    /** Opens the phone's email app with a message filled in, for the person to send; false with none. Null: no email. */
+    val mail: ((ReportMail) -> Boolean)? get() = null
 
     /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
     val canLock: Boolean get() = false
@@ -305,6 +315,9 @@ enum class CardKind(
     SOURCES(Res.string.settings_sources, LineIcon.QUESTION),
     SOURCE(null),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
+
+    /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
+    REPORT(DiagnosticsRes.string.report_problem),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
@@ -513,8 +526,15 @@ class AppModel(
     var bedikahWeek: Boolean by mutableStateOf(false)
         private set
 
-    var justSaved: JustSaved? by mutableStateOf(null)
-        private set
+    private var lastSaved: JustSaved? by mutableStateOf(null)
+
+    /** Noted in debug mode's log without its place, which a report sends only to the city. */
+    var justSaved: JustSaved?
+        get() = lastSaved
+        private set(value) {
+            value?.run { DebugLog.note("${entry.type} ${entry.id} at ${entry.at}: deleted $deleted, answer $answered") }
+            lastSaved = value
+        }
 
     /** Open setting cards, the top one last. */
     var cards: List<Card> by mutableStateOf(emptyList())
@@ -544,6 +564,7 @@ class AppModel(
 
     /** The user picked [tab] in the bottom bar. */
     fun selectTab(tab: Tab) {
+        DebugLog.note("tab $tab")
         this.tab = tab
         fromToday = false
     }
@@ -607,6 +628,7 @@ class AppModel(
 
     /** Opens [card] on top; one already open, such as a rule from its own source, is gone back to instead. */
     fun open(card: Card) {
+        DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
         val open = cards.indexOf(card)
         cards = if (open >= 0) cards.take(open + 1) else cards + card
     }
@@ -737,6 +759,7 @@ class AppModel(
         key: String,
         value: JsonElement,
     ) {
+        DebugLog.note("setting $key = $value")
         store.settings.put(key, value)
         revision++
     }
@@ -942,7 +965,8 @@ class AppModel(
         val settings = halachic()
         // One clock for both runs, so the zmanim of the history's days are worked out once.
         val clock = halachicClock(settings)
-        val status = Engine.status(entries, settings, place, now, clock)
+        val (status, took) = measureTimedValue { Engine.status(entries, settings, place, now, clock) }
+        DebugLog.note("status ${status.kind} in $took")
         val today = now.toLocalDateTime(place.timeZone).date
         val lastOnahEnd =
             Engine
@@ -1503,6 +1527,17 @@ class AppModel(
         val text = RecordsFile.write(store)
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
+
+    /** A problem report as of now (ADR 0049): each place moved to its nearest city unless [exactPlaces]. */
+    suspend fun report(exactPlaces: Boolean): Report =
+        clock.now().let {
+            Report(
+                "40seah",
+                platform.appVersion,
+                problemSections(store, place(), it, exactPlaces),
+                made = it,
+            )
+        }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "40seah-${clock.now().toString().take(10)}.40seah"

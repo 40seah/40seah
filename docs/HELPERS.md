@@ -340,6 +340,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
+- `report`: a tester's problem report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
@@ -475,7 +476,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
 
-- `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
+- `BundledPlaces`, `index`, `service`: the city list that ships in the app, read once, as its index or as a place
+  lookup. Never read the file another way.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/LocationFixes.kt`
 
@@ -589,8 +591,15 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   times.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
+- `all`: every setting kept, this phone's own too, for a problem report.
 
-Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src/javaMain` source set.
+### `data/src/commonMain/kotlin/app/fortyseah/data/RecordsFile.kt` _(selected)_
+
+- `write`: every entry and shared setting as a records file, for export, or with each entry's place moved (to its
+  nearest city, for a problem report).
+
+Code for both the desktop JVM and Android (java.\*) goes in a module's `javaMain` source set, which every
+multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
@@ -608,6 +617,41 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 
 - `phoneUses24HourClock`: whether the phone itself shows the 24 hour clock, whatever language the app is in. For a
   screen, `LocalUses24HourClock` carries it; a notification asks this directly.
+
+## Bug reports
+
+The `diagnostics` module: debug mode, its log and a problem report emailed by the tester, shared by every app on this
+base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the report.
+
+### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
+
+- `DebugLog`, `KEEP`, `available`, `start`, `turn`, `note`, `lines`: debug mode and its log on the phone, the last
+  lines kept and deleted when it is turned off, with crashes noted. Each app calls `start` once at launch and `note`
+  for what is worth knowing; never write a place in it.
+
+### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
+
+- `Report`, `text`, `mail`: a problem report as one text file, and the email that carries it.
+- `ReportSection`: a part of a report from the app.
+- `ReportMail`: an email for the person to send from their own email app.
+
+### `diagnostics/src/commonMain/kotlin/app/fortyseah/ui/diagnostics/ReportScreens.kt`
+
+- `AdvancedSection`: Settings' last section, the Debug mode switch and Report a problem.
+- `ReportPage`: the report's page, what it holds and the email.
+
+### `diagnostics/src/androidMain/kotlin/app/fortyseah/diagnostics/ReportMails.kt`
+
+- `openMail`, `ReportFiles`: opens an email app on Android with the report attached, through a FileProvider.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
+
+- `REPORT_ADDRESS`: where testers' reports go.
+- `problemSections`: 40seah's sections of a report, each place moved to its nearest city unless asked.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/PlaceIndex.kt` _(selected)_
+
+- `townNear`: a place moved to its nearest town, as a problem report sends it.
 
 ## Test fixtures
 

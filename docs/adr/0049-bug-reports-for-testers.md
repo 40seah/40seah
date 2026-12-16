@@ -1,0 +1,38 @@
+# 0049. Bug reports for testers, emailed by the tester
+
+- Status: Accepted
+- Date: 2026-12-16
+
+## Context
+
+The app is going out to testers, and the owner needs to look into what they report, including a calculation they
+think is wrong. That cannot be reproduced without their entries and settings. The app has no server, no accounts
+and no crash reporting (CONTRIBUTING.md, PRIVACY.md), and the owner ruled out any server for this.
+
+## Decision
+
+- A new shared module, `:diagnostics`, holds debug mode, its log and the report, with no niddah rule or text, so
+  every app built on this base gets bug reports by adding its own sections ("40seah module layout and future
+  apps", the module plan).
+- Settings ends with an Advanced section: a Debug mode switch, off by default and kept per phone. While it is on, a
+  log in the app's own folder, outside any backup, keeps the last 500 lines (tabs, cards, settings changed, entries
+  saved, the status run's time, crashes). Turning it off deletes the log. A crash is noted through the platform's
+  own hook (`Thread.setDefaultUncaughtExceptionHandler`, Kotlin/Native's `setUnhandledExceptionHook`).
+- Report a problem shows only while debug mode is on. Its page says plainly that the report holds the person's
+  calendar data, takes their own description, and can show the whole report before it goes.
+- The report is one text file: the app version, phone model and system, language, the description, every setting,
+  every record (the same records an export holds), what the engine works out (status, periods, onahs with their
+  reasons, cycles, flags, kavuos) from the first entry to 60 days ahead, and the log.
+- Places go to the nearest city from the bundled list (`PlaceIndex.townNear`), in the records and the settings; the
+  results stay as the phone worked them out. "Include exact locations", off by default, is for a case near sunset.
+  The log never holds a place.
+- The app sends nothing. It opens the phone's email app addressed to bugs@40seah.org, with the description and the
+  basics in the body and the file attached through a FileProvider; the tester sends it or not. Only email apps are
+  offered. On the iPhone the Report row waits for an email step of its own; debug mode and the log already work.
+- The report names no one, as the app has no accounts; the phone ID in the records is a random one. The email shows
+  the sender's address, which a tester can avoid by sending from another address.
+
+## Consequences
+
+The privacy policy names the report among what can leave the phone, and only by the person's own hand. The desktop
+app can later load a report's records into an empty store to step through a tester's case.

@@ -25,6 +25,8 @@ kotlin {
             api(project(":data"))
             // The shared screens and, through them, the design pieces and Compose.
             api(project(":zmanim-ui"))
+            // Debug mode and bug reports, which 40seah fills with its own sections.
+            api(project(":diagnostics"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
