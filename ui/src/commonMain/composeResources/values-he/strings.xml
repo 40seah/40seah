@@ -135,7 +135,6 @@
     <string name="why_kavua_interval">וסת קבוע: כל %1$s ימים, נקבע ב־%2$s ראיות</string>
     <string name="why_haflagah_onahs">הפלגה: %1$s עונות מההפסק שאחרי הראייה ב־%2$s</string>
     <string name="why_kavua_interval_onahs">וסת קבוע: כל %1$s עונות, נקבע ב־%2$s ראיות</string>
-    <string name="onah_help">מה אסור בעונה</string>
     <string name="why_kavua_date">וסת קבוע: יום %1$s בחודש העברי, נקבע ב־%2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">העונה שלפני, כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
@@ -166,7 +165,6 @@
     <string name="preset_ovadia_yosef">ספרדי (הרב עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדי (הרב מרדכי אליהו)</string>
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
-    <string name="custom_locked">כדי לשנות כלל יש לבחור במותאם אישית. כדאי לשאול את הרב לפני כל שינוי.</string>
     <string name="custom_base">נקודת התחלה</string>
     <string name="custom_base_note">מותאם אישית מתחיל מהערכים של המנהג הזה. כדאי לשאול את הרב לפני שינוי כלל.</string>
     <string name="custom_based_on">על בסיס %1$s</string>

@@ -29,7 +29,6 @@ import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
-import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.isRtl
@@ -235,10 +234,6 @@ private fun Screens(
                                         // An entry behind the tick opens over the calendar, as from the list above.
                                         if (tick.state != TickState.OPEN) model.calendarDay = null
                                         model.tapBedikah(tick, shown)
-                                    },
-                                    onOnahHelp = {
-                                        model.calendarDay = null
-                                        model.open(Card(CardKind.SOURCE, source = Source.DURING_THE_ONAH))
                                     },
                                 )
                             }

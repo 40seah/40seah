@@ -30,26 +30,34 @@ data class HalachicSettings(
 
 /**
  * The presets the user can choose. More (Chabad, Belz) are added as more values with their tests; each new one is
- * offered as a preset and as a base for Custom without any other change.
+ * listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
  */
 enum class PresetId(
     val key: String,
     /** The root preset a child is a `copy()` of, with its overrides (ADR 0041); null for a root. */
     val root: PresetId? = null,
+    /** Whether the Minhag card and Custom's "Start from" list it; a hidden one still works on a phone that has it. */
+    val offered: Boolean = true,
 ) {
     CHASSIDISH("chassidish"),
-    SHULCHAN_ARUCH("shulchan-aruch"),
+    SHULCHAN_ARUCH("shulchan-aruch", offered = false),
     OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
-    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH),
+    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH, offered = false),
     CUSTOM("custom"),
     ;
 
     companion object {
-        /** The preset of a new phone, and Custom's base when none is stored. */
+        /** The preset of a new phone, and the base of a stored Custom that has none. */
         val DEFAULT = CHASSIDISH
 
-        /** The named presets, which Custom can start from. */
+        /** The named presets, which Custom can start from; its page offers [choices] of them. */
         val bases: List<PresetId> get() = entries - CUSTOM
+
+        /** The presets of [among] that are offered, and [current] even if hidden, so a phone on it sees it marked. */
+        fun choices(
+            among: List<PresetId>,
+            current: PresetId,
+        ): List<PresetId> = among.filter { it.offered || it == current }
 
         /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"

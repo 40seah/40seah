@@ -122,6 +122,18 @@ class SettingsModelJvmTest {
     }
 
     @Test
+    fun customWithNoRuleEditedStartsFromTheMinhagInUse() {
+        val model = model()
+        model.choosePreset(PresetId.OVADIA_YOSEF)
+        model.choosePreset(PresetId.CUSTOM)
+        assertEquals(Presets.custom(PresetId.OVADIA_YOSEF), model.halachic())
+        // Opened only to look, Custom keeps nothing: from Chassidish it starts from Chassidish.
+        model.choosePreset(PresetId.CHASSIDISH)
+        model.choosePreset(PresetId.CUSTOM)
+        assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
+    }
+
+    @Test
     fun resetSetsCustomBackToItsBase() {
         val model = model()
         model.choosePreset(PresetId.CUSTOM)

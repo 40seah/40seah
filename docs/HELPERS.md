@@ -439,7 +439,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
 - `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
 - `languageName`: the language row's value.
-- `RuleRow`: a rule with its value, opening its card under Custom; Settings and a source's card show it.
+- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -559,6 +559,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
+
+- `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 

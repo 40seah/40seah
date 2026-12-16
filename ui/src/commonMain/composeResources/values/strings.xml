@@ -144,7 +144,6 @@
     <string name="why_kavua_interval">Vest kavua: every %1$s days, set by %2$s sightings</string>
     <string name="why_haflagah_onahs">Haflagah: %1$s onahs from the hefsek after the sighting on %2$s</string>
     <string name="why_kavua_interval_onahs">Vest kavua: every %1$s onahs, set by %2$s sightings</string>
-    <string name="onah_help">What an onah forbids</string>
     <string name="why_kavua_date">Vest kavua: day %1$s of the Hebrew month, set by %2$s sightings</string>
     <string name="why_or_zarua">Or Zarua, the onah before · %1$s</string>
     <string name="why_bedikah_onah">The onah before, as bedikos found blood that long before her periods · %1$s</string>
@@ -175,7 +174,6 @@
     <string name="preset_ovadia_yosef">Sephardi (R. Ovadia Yosef)</string>
     <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
     <string name="preset_custom">Custom: your own values</string>
-    <string name="custom_locked">Choose Custom to change a rule. Ask your rav before changing one.</string>
     <string name="custom_base">Start from</string>
     <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
