@@ -61,8 +61,8 @@ Actions minutes are now free, so CI is tuned for waiting time, not minutes:
   caches branches start from instead of cancelling each other.
 - Each Linux job runs only when a file it reads changed: the workflow lists, per job, the files that cannot change
   its result, so a path it does not know runs every job. macOS on a merge uses the iOS job's list.
-- Changes only to docs, Markdown and `docker/` start no run, except `docs/HELPERS.md` and `docs/presets/`, which tests read;
-  `docs/presets/` is now also an input of `ui`'s JVM tests, so editing it runs `PresetsDocTest` again.
+- Changes only to docs, Markdown and `docker/` start no run, except `docs/HELPERS.md` and `docs/presets/`, which
+  tests read; `docs/presets/` is now also an input of `ui`'s JVM tests, so editing it runs `PresetsDocTest` again.
 - A pull request's later pushes start no run of their own, and neither do `.gitignore`, `LICENSE` or Dependabot's
   settings.
 - `Place.timeZone` is looked up once per place: on iOS each `TimeZone.of` reads and parses the zone's file, which
