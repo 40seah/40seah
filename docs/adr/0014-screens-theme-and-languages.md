@@ -25,7 +25,12 @@ window.
 - **The language follows the phone.** Android 13 and later also offer a per-app language (English, Hebrew or
   Yiddish) in system settings through `locales_config.xml`. An in-app choice can come with the settings cards in
   M7 without changing the screens. Hebrew and Yiddish lay out right to left on every platform, and the ring fills
-  in the reading direction.
+  in the reading direction. The platform sets the direction from the app's language (Android, iOS, and on desktop
+  the window's locale); no app code overrides it (`DesignRulesTest`). Android runs an app in the user's first
+  language that the app's or a library's Android resources have, else English. AndroidX has Hebrew but no
+  library has Yiddish, so `design` declares both in `values-he` and `values-yi` for every app built on it, kept
+  in release builds by `raw/design_keep.xml`; without them a Yiddish app runs in English, left to right. iOS
+  needs the same declaration: `CFBundleLocalizations` and `yi.lproj` in `iosApp/project.yml`.
 - **One typeface:** the phone's own sans-serif, which covers Latin and Hebrew script. A bundled font would need
   Hebrew glyphs and adds size for no gain.
 - **Colors** are the spec's. Text on amber is dark brown, because white on #C98A1B fails contrast. Dark mode uses

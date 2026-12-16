@@ -6,7 +6,7 @@ import kotlin.test.assertTrue
 
 /** The modules a zmanim app will share with 40seah stay free of niddah rules and text (ADR 0039). */
 class SharedModulesTest {
-    private val shared = listOf("zmanim", "design", "zmanim-ui").map { File(SourceScan.root, it) }
+    private val shared = listOf("zmanim", "design", "zmanim-ui", "diagnostics").map { File(SourceScan.root, it) }
 
     /** [module]'s source sets that ship, such as commonMain, jvmMain and Android's main. */
     private fun mainFolders(module: File): List<File> =

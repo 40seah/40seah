@@ -8,7 +8,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
+
+/** The date this instant falls on in UTC, such as for a file's name or a date picker's day. */
+fun Instant.utcDate(): LocalDate = toLocalDateTime(TimeZone.UTC).date
 
 /** The civil date [days] after this one, or before it when [days] is negative. */
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)

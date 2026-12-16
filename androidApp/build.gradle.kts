@@ -11,8 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "app.fortyseah"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     signingConfigs {
@@ -27,15 +27,6 @@ android {
     }
 
     buildTypes {
-        // A CI debug build shows its run and commit after the version, such as 0.1.0+57.3c749bb, so a tester can
-        // tell builds apart. Release names stay plain, so a store or F-Droid build of one commit matches CI's.
-        debug {
-            versionNameSuffix =
-                providers
-                    .environmentVariable("GITHUB_RUN_NUMBER")
-                    .zip(providers.environmentVariable("GITHUB_SHA")) { run, sha -> "+$run.${sha.take(7)}" }
-                    .orNull
-        }
         release {
             // R8 shrinks and obfuscates the release build. No signing config: release keys stay off this repo.
             isMinifyEnabled = true
@@ -58,6 +49,21 @@ android {
         abortOnError = true
         // `check` already runs lint on the debug build; a second pass inside the release build finds nothing new.
         checkReleaseBuilds = false
+    }
+}
+
+// CI debug builds are named for their pull request and run (0.1.0+pr71.57), or their run and commit (0.1.0+57.3c749bb)
+// before a PR exists; set lazily, so a new run keeps CI's configuration cache. Release names stay plain.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val run = providers.environmentVariable("GITHUB_RUN_NUMBER")
+        val pr = providers.environmentVariable("FORTYSEAH_PR").filter { it.isNotEmpty() }
+        val commit = run.zip(providers.environmentVariable("GITHUB_SHA")) { number, sha -> "+$number.${sha.take(7)}" }
+        val ciBuild = pr.zip(run) { number, runNumber -> "+pr$number.$runNumber" }.orElse(commit)
+        variant.outputs.forEach { output ->
+            val version = output.versionName.get()
+            output.versionName.set(ciBuild.map { version + it }.orElse(version))
+        }
     }
 }
 

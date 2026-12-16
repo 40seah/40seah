@@ -40,4 +40,4 @@ two zones' clocks differ, times an hour off. Searches for "Beitar Illit", "Maale
 - Palestinian towns also get Israel's clock, which differs from theirs on a few days around the clock changes. The
   app is not made for them.
 - A label is still the nearest named place, so a point between neighborhoods can take the name of the one next door.
-- `INTERNET` is now only for Google lookup.
+- `INTERNET` is for Google lookup and partner sharing (ADR 0051).

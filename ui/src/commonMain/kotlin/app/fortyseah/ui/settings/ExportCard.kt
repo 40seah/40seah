@@ -1,7 +1,5 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,8 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
+import app.fortyseah.design.res.file_working
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
 import app.fortyseah.ui.Platform
@@ -18,17 +16,15 @@ import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.SaveFileButton
 import app.fortyseah.ui.parts.SectionTitle
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.export_explain
-import app.fortyseah.ui.res.export_failed
 import app.fortyseah.ui.res.export_mismatch
 import app.fortyseah.ui.res.export_passphrase
 import app.fortyseah.ui.res.export_repeat
 import app.fortyseah.ui.res.export_save
-import app.fortyseah.ui.res.export_saved
 import app.fortyseah.ui.res.export_short
-import app.fortyseah.ui.res.export_working
 import app.fortyseah.ui.res.import_choose
 import app.fortyseah.ui.res.import_done
 import app.fortyseah.ui.res.import_explain
@@ -37,10 +33,10 @@ import app.fortyseah.ui.res.import_restore
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.ui.res.import_too_new
 import app.fortyseah.ui.res.import_wrong
-import app.fortyseah.ui.theme.Space
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The Export card: save everything as a passphrase-locked file, or restore from one. Passphrases are never stored;
@@ -51,11 +47,8 @@ fun ExportChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    val scope = rememberCoroutineScope()
     var passphrase by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
-    var saveStatus by rememberSaveable { mutableStateOf<String?>(null) }
-    var working by remember { mutableStateOf(false) }
 
     Note(stringResource(Res.string.export_explain))
     LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
@@ -67,23 +60,12 @@ fun ExportChoices(
             else -> null
         }
     if (problem != null && passphrase.isNotEmpty()) Note(stringResource(problem))
-    Spacer(Modifier.height(Space.Small))
-    MainButton(stringResource(Res.string.export_save), {
-        working = true
-        saveStatus = null
-        scope.launch {
-            val bytes = model.exportFile(passphrase)
-            platform.saveFile(model.exportName(), bytes) { saved ->
-                working = false
-                saveStatus = if (saved) SAVED else FAILED
-            }
-        }
-    }, enabled = problem == null && repeat == passphrase && !working)
-    when {
-        working -> Note(stringResource(Res.string.export_working))
-        saveStatus == SAVED -> Note(stringResource(Res.string.export_saved))
-        saveStatus == FAILED -> Note(stringResource(Res.string.export_failed))
-    }
+    SaveFileButton(
+        stringResource(Res.string.export_save),
+        { model.exportName() to model.exportFile(passphrase) },
+        platform::saveFile,
+        enabled = problem == null && repeat == passphrase,
+    )
 
     SectionTitle(stringResource(Res.string.import_title))
     Note(stringResource(Res.string.import_explain))
@@ -108,7 +90,6 @@ private fun RestoreFromFile(
     })
     if (file != null) {
         LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
-        Spacer(Modifier.height(Space.Small))
         MainButton(stringResource(Res.string.import_restore), {
             val bytes = file ?: return@MainButton
             working = true
@@ -120,9 +101,9 @@ private fun RestoreFromFile(
                     passphrase = ""
                 }
             }
-        }, enabled = passphrase.isNotEmpty() && !working)
+        }, enabled = passphrase.isNotEmpty() && !working, afterFields = true)
     }
-    if (working) Note(stringResource(Res.string.export_working))
+    if (working) Note(stringResource(DesignRes.string.file_working))
     result?.let { Note(stringResource(importText(it))) }
 }
 
@@ -133,6 +114,3 @@ private fun importText(result: ImportResult): StringResource =
         ImportResult.NOT_A_FILE -> Res.string.import_not_file
         ImportResult.TOO_NEW -> Res.string.import_too_new
     }
-
-private const val SAVED = "saved"
-private const val FAILED = "failed"

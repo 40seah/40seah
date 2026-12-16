@@ -19,9 +19,10 @@ use TestFlight. Since Kotlin 2.1, Kotlin/Native compiles and type-checks iOS cod
   and the `Platform.onReturn` and `onLeave` hooks, where each phone refreshes its location and reminders. The Swift
   shell stays thin.
 - **AES-GCM comes from CryptoKit**, which only Swift can call: `CryptoKitAesGcm.swift` implements `AesGcm` and the
-  app hands it in through `startApp`. PBKDF2 (CommonCrypto) and random bytes (Security) are called from Kotlin, so the
-  shared key-derivation vectors (`KeyDerivationTest`) run on the iPhone simulator too. `AesGcm` keeps its own name
-  in Swift through `@ObjCName`, so the `Shared` framework need not export all of `:data`.
+  app hands it in through `startApp`. PBKDF2 and HMAC (CommonCrypto), random bytes and partner sharing's P-256 key
+  agreement (Security, ADR 0051) are called from Kotlin, so the shared key-derivation vectors (`KeyDerivationTest`)
+  run on the iPhone simulator too. `AesGcm` keeps its own name in Swift through `@ObjCName`, so the `Shared`
+  framework need not export all of `:data`.
   ADR 0016's format and parameters are unchanged.
 - **Notifications are scheduled ahead.** iOS shows local notifications while the app is closed but never wakes it
   for one, so the whole schedule is set each time the app leaves the screen, and after a Done. iOS keeps at most

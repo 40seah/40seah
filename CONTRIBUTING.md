@@ -35,32 +35,46 @@ so the bar for privacy and correctness is high.
 
 1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
    except releases.
-2. Turn on the pre-push hook once per clone: `git config core.hooksPath .githooks`. Before each push it runs
-   `./gradlew quick`: ktlint and every test that runs on the JVM (zmanim and place lookup, the engine, storage and
-   the screens). With a warm Gradle daemon that takes seconds, and only for the modules you changed.
-   `./gradlew ktlintFormat` fixes most style problems. `./gradlew check` adds Android lint and the license
-   check.
+2. Run Gradle and the app only through `docker/dev.sh`, never on the host (see
+   [docker/README.md](docker/README.md)). Run `docker/dev.sh quick` before each push: ktlint and every test that
+   runs on the JVM (zmanim and place lookup, the engine, storage and the screens). `docker/dev.sh gradle
+   ktlintFormat` fixes most style problems. `docker/dev.sh gradle check` adds Android lint and the license check.
+   The pre-push hook (turn it on once per clone with `git config core.hooksPath .githooks`) still runs
+   `./gradlew quick` on the host; skip it with `git push --no-verify` after `docker/dev.sh quick` has passed.
 3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
-   of work in one push: every push to a branch starts a run and cancels the one before it.
+   of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
+   and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
+5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` and add the version's section
+   to `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
+   CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
+   changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
+   section is missing, the release job fails and publishes nothing.
 
 ## What runs where
 
-| Check | Before a push (`quick`) | CI, every push | CI, merges to develop and nightly |
+| Check | Before a push (`quick`) | CI, every push | CI, merges to `develop` and `main` |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (zmanim, engine, data, design, zmanim-ui, ui, city list tool) | yes | yes | yes |
-| KosherJava comparison | sample | sample, full when zmanim code changes | full nightly |
+| JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
+| KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
 | Android lint, license check | | yes | yes |
-| Debug app build, iOS code compiles | | yes | yes |
+| Debug app build, iOS code compiles | | when their code changes | when their code changes |
 | Release build with R8 | | | yes |
-| iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code changes | yes |
+| Pull request into `main` comes from `develop` (required) | | pull requests into `main` | |
+| Signed release, tag and GitHub release, then the release recorded in `develop` | | | merges to `main` only |
+| iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code or CI changes | when code that reaches the iPhone changes |
 
-CI keeps two caches that every branch reads and writes: downloads (Gradle, libraries, Kotlin/Native) and Gradle's
-build cache. A module whose inputs did not change is not compiled, linted or tested again, so a run costs about
-what the change touches. Each run lists its slowest tasks and tests in the job summary; if a test shows up there
-for no good reason, make it faster or move it to the nightly run.
+The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
+desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux). Changes only
+to docs, Markdown and the `docker/` developer tools start no run, except `docs/HELPERS.md` and `docs/presets/`,
+which tests read. Each job keeps two caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
+(Gradle's build and configuration caches). A module whose inputs did not change is not compiled, linted or tested
+again (on the iPhone simulator too), so a run costs about what the change touches, and each job saves only the
+build cache entries it used. A release run on `main` uses neither cache, so the release is built from clean. Each
+run lists its slowest tasks and tests in the job summary; if a test shows up there for no good reason, make it
+faster or run its long form only with `FORTYSEAH_ORACLE=full` or on the JVM (`thorough`).
 
 ## One design
 
@@ -88,7 +102,7 @@ Keep the code DRY: one piece of knowledge lives in one place.
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
   `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in `zmanim`,
-  `design` or `zmanim-ui`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  `design`, `zmanim-ui` or `diagnostics`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
@@ -121,8 +135,10 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
-- No secrets or release signing keys in the repository, ever. Release signing happens outside CI. The only
-  keystore allowed is the public Android debug key, which signs test builds and nothing users install.
+- No secrets or release signing keys in the repository, ever. The upload key lives only in the GitHub
+  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0050). The only
+  keystore allowed in the repository is the public Android debug key, which signs test builds and nothing users
+  install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).
 
 ## Wording

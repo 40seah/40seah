@@ -21,10 +21,10 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   a full heading here.
 
 The shared modules hold what 40seah and the zmanim app both use, with no niddah rule or text in them (ADR 0039,
-`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date
-and time text) and `zmanim-ui` (the zmanim page and place search). Their packages are still `app.fortyseah.engine`
-and `app.fortyseah.ui`, so a moved helper is imported as before. Put a new helper in the lowest module that can
-hold it.
+`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date and
+time text), `zmanim-ui` (the zmanim page and place search) and `diagnostics` (bug reports for testers). Their packages
+are still `app.fortyseah.engine` and `app.fortyseah.ui` (and `app.fortyseah.diagnostics`), so a moved helper is
+imported as before. Put a new helper in the lowest module that can hold it.
 
 ## Design pieces
 
@@ -114,7 +114,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
-- `MainButton`: the page's main action.
+- `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
+- `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
+  whether it was saved, such as an export or a problem report.
 - `MainButtonOrSkip`: the same, with a quiet Skip under it.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
@@ -269,7 +271,6 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
-- `isRtl`: whether a language is written right to left. On a screen, use `layoutIsRtl`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/text/Words.kt`
 
@@ -340,6 +341,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
+- `report`: a tester's problem report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
@@ -439,7 +441,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
 - `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
 - `languageName`: the language row's value.
-- `RuleRow`: a rule with its value, opening its card under Custom; Settings and a source's card show it.
+- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -486,6 +488,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
 
+- `utcDate`: the date an instant falls on in UTC, for a file's name or a date picker.
 - `plusDays`: a date some days later or earlier.
 - `dayNumberOn`: the number a date has in a count that starts with this day as day 1. Halacha counts both days.
 - `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
@@ -560,6 +563,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache.
 
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
+
+- `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
+
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
 - `SettingsCodec`: a new halachic rule is one field in the rules class, given its value in each preset of
@@ -585,12 +592,19 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   times.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
+- `all`: every setting kept, this phone's own too, for a problem report.
 
-Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src/javaMain` source set.
+Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
+multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
 - `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
+
+### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
+
+- `folderOutOfBackup`: the database's folder on the iPhone, which it takes out of the phone's backup; debug mode's
+  log is kept there too.
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/NSDataBytes.kt`
 
@@ -604,6 +618,33 @@ Code for both the desktop JVM and Android (javax, java.\*) goes in the `data/src
 
 - `phoneUses24HourClock`: whether the phone itself shows the 24 hour clock, whatever language the app is in. For a
   screen, `LocalUses24HourClock` carries it; a notification asks this directly.
+
+## Bug reports
+
+The `diagnostics` module: debug mode, its log and a problem report the tester saves and sends, shared by every app
+on this base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the
+report.
+
+### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
+
+- `DebugLog`, `KEEP`, `on`, `available`, `start`, `turn`, `note`, `lines`: debug mode (`on`, read as state) and its
+  log on the phone, the last lines kept and deleted when it is turned off, with crashes noted. Each app calls
+  `start` once at launch and `note` for what is worth knowing, never what the report's records already hold.
+
+### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
+
+- `Report`, `text`, `fileName`: a problem report as one text file, and the name it is saved under.
+- `ReportSection`: a part of a report from the app.
+
+### `diagnostics/src/commonMain/kotlin/app/fortyseah/ui/diagnostics/ReportScreens.kt`
+
+- `AdvancedSection`: Settings' last section, the Debug mode switch and, while it is on, the app's row to Report a
+  problem.
+- `ReportPage`: the report's page: what it holds, the tester's own words, and saving it as a file.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
+
+- `problemSections`: 40seah's sections of a report: settings, records and what is worked out, as the phone has them.
 
 ## Test fixtures
 

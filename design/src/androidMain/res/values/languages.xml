@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android runs an app in the user's first language that its resources or libraries have, else English: these
+     declare Hebrew and Yiddish (no library has Yiddish). Never read; raw/design_keep.xml keeps it in release. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="design_language_tag" tools:ignore="UnusedResources">en</string>
+</resources>

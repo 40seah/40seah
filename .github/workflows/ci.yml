@@ -1,39 +1,64 @@
 name: CI
 
-# Linux checks every push. The macOS job (billed at ten times Linux minutes on a private repo) runs on merges to
-# develop and main when shared or iOS code changed, so drift is caught one merge at a time; on a pull request only
-# when iOS-specific code changed (once, when opened or marked ready); and always when started by hand.
-# A nightly run repeats the full KosherJava comparison when develop changed that day. Docs-only changes skip CI.
+# The repository is public, so runner minutes are free and only waiting time counts: the Linux build runs as three
+# jobs side by side (JVM, Android, iOS code), each only when a file it reads changed. One macOS job runs the
+# simulator tests and builds the app: on merges to develop and main when code that reaches the iPhone changed, on a
+# pull request only when iOS-specific code or CI changed (once, when opened or marked ready), and always by hand.
 on:
   push:
     branches: ["**"] # not tags: a tag points at a commit that already ran
-    paths-ignore: ["docs/**", "**/*.md"]
+    # A push of only these files starts no run (docker/ is a developer tool CI never runs), except the docs tests
+    # read: docs/HELPERS.md and docs/presets, which ui/build.gradle.kts lists as test inputs. Later patterns win.
+    paths: &built
+      - "**"
+      - ".github/**"
+      - "!docs/**"
+      - "!docker/**"
+      - "!**/*.md"
+      - "!.gitignore"
+      - "!LICENSE"
+      - "!.github/dependabot.yml"
+      - "!.github/workflows/places.yml"
+      - "docs/HELPERS.md"
+      - "docs/presets/**"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ["docs/**", "**/*.md"]
-  schedule:
-    - cron: "0 7 * * *" # 2 AM in New York
+    paths: *built
   workflow_dispatch:
 
-# Read-only token: CI only builds and tests.
+# Read-only token by default; only the release job and develop-sync may write (ADRs 0050 and 0054).
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # On a branch a newer push cancels the run before it. develop and main finish a run they start, so merges save
+  # the caches branches start from and a release is never left half published; only the newest waiting run starts.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false
+  # Not a secret: it lets a run read the configuration cache an earlier run saved, which holds no secrets.
+  GRADLE_ENCRYPTION_KEY: MkWSRYmkwwNJKRvPNeWv6g==
 
 jobs:
   changes:
     name: Decide what to run
+    # A pull request from a branch in this repo already ran on push, and its later pushes need no macOS decision.
+    if: >-
+      github.event_name != 'pull_request' || github.event.action != 'synchronize' ||
+      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
+    # Read-only, to find the pull request a debug build is named for.
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      active: ${{ steps.filter.outputs.active }}
+      linux: ${{ steps.filter.outputs.linux }}
       ios: ${{ steps.filter.outputs.ios }}
       oracle: ${{ steps.filter.outputs.oracle }}
+      publish: ${{ steps.filter.outputs.publish }}
+      pr: ${{ steps.filter.outputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,71 +72,115 @@ jobs:
           BEFORE: ${{ github.event.before }}
           BASE_REF: ${{ github.base_ref }}
           REF: ${{ github.ref }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          active=true; ios=false; oracle=sample
-          # Merges: anything that reaches the iPhone build (JVM-only tests never do).
-          ios_paths='^(zmanim|engine|data|design|zmanim-ui|ui|iosApp|testkit)/|^gradle/|\.gradle\.kts$|^gradle\.properties$'
-          # Pull requests: iOS-specific code only, the iPhone app and the iOS source sets.
-          ios_pr_paths='^iosApp/|/src/ios[A-Za-z]*/'
-          # Paths whose change can move a zman or a Hebrew date: run the full KosherJava comparison.
-          zmanim_paths='^zmanim/src/(commonMain|jvmTest)/kotlin/app/fortyseah/engine/time/|^gradle/libs\.versions\.toml$'
-          case "$EVENT" in
-            schedule)
-              # Nightly: only if develop changed in the last day. Merges already ran the macOS job.
-              if [ -z "$(git log -1 --since='25 hours ago' --format=%H)" ]; then active=false; fi
-              oracle=full ;;
-            workflow_dispatch)
-              ios=true; oracle=full ;;
-            *)
-              if [ "$EVENT" = "pull_request" ]; then base="origin/$BASE_REF"; else base="$BEFORE"; fi
-              if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=origin/develop; fi
-              changed=$(git diff --name-only "$base" HEAD | grep -v '/src/jvmTest/' || true)
-              all_changed=$(git diff --name-only "$base" HEAD || true)
-              if echo "$all_changed" | grep -qE "$zmanim_paths"; then oracle=full; fi
-              if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
-                if echo "$changed" | grep -qE "$ios_paths"; then ios=true; fi
-              elif [ "$EVENT" = "pull_request" ] && [ "$DRAFT" != "true" ] && [ "$ACTION" != "synchronize" ]; then
-                if echo "$changed" | grep -qE "$ios_pr_paths"; then ios=true; fi
-              fi ;;
-          esac
-          echo "active=$active ios=$ios oracle=$oracle"
-          { echo "active=$active"; echo "ios=$ios"; echo "oracle=$oracle"; } >> "$GITHUB_OUTPUT"
+          ios=false; oracle=sample; publish=false
+          # The files the trigger's paths list above leaves out, and the docs that tests read.
+          not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
+          tested_docs='^docs/(HELPERS\.md|presets/)'
+          # Per job, the files that cannot change its result. A job runs when any other file changed, so a path these
+          # lists do not know runs every job.
+          skip_jvm="^(androidApp|iosApp)/|$not_built"
+          skip_android="^(iosApp|desktopApp|tools|testkit)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
+          skip_ios="^(androidApp|desktopApp|tools)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"
+          # Pull requests run macOS only for iOS-specific code: the iPhone app, the iOS source sets, and CI itself.
+          ios_pr_paths='^iosApp/|/src/ios[A-Za-z0-9]*/|^\.github/(workflows/ci\.yml|actions/)'
+          # Everything that can move a zman or a Hebrew date runs the full KosherJava comparison; it is deterministic,
+          # so no other run needs it.
+          zmanim_paths='^zmanim/(src/commonMain/|src/jvmTest/kotlin/app/fortyseah/engine/time/|build\.gradle\.kts$)|^gradle/libs\.versions\.toml$'
+          touches() { grep -qE "$1" <<< "$changed"; }
+          outside() { grep -qvE "$1" <<< "$changed"; }
+          changed=
+          if [ "$EVENT" = workflow_dispatch ]; then
+            ios=true; oracle=full
+          else
+            if [ "$EVENT" = "pull_request" ]; then base="origin/$BASE_REF"; else base="$BEFORE"; fi
+            if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=origin/develop; fi
+            changed=$(git diff --name-only "$base" HEAD || true)
+            if touches "$zmanim_paths"; then oracle=full; fi
+            if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then publish=true; fi
+            if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
+              if outside "$skip_ios"; then ios=true; fi
+            elif [ "$EVENT" = "pull_request" ] && [ "$DRAFT" != "true" ] && [ "$ACTION" != "synchronize" ]; then
+              if touches "$ios_pr_paths"; then ios=true; fi
+            fi
+          fi
+          platforms=()
+          if outside "$skip_jvm" || touches "$tested_docs"; then platforms+=('"jvm"'); fi
+          # A release is built by the Android job.
+          if outside "$skip_android" || [ "$publish" = true ]; then platforms+=('"android"'); fi
+          # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
+          if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
+          linux="[$(IFS=,; echo "${platforms[*]}")]"
+          # A push carries no pull request number: find the one the commit belongs to, if any (a merge finds its own).
+          pr=${PR:-$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)}
+          echo "linux=$linux ios=$ios oracle=$oracle publish=$publish pr=$pr"
+          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; echo "pr=$pr"; } >> "$GITHUB_OUTPUT"
 
   linux:
-    name: Linux (Android, desktop, tests, lint)
+    name: Linux (${{ matrix.platform }})
     needs: changes
     # A pull request from a branch in this repo already runs on push; run pull_request only for forks.
     if: >-
-      needs.changes.outputs.active == 'true' &&
+      needs.changes.outputs.linux != '[]' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(needs.changes.outputs.linux) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # One Gradle run, so the build is configured once and every task shares the same workers.
-      # The release build (R8) takes about a minute and rarely breaks alone, so branches skip it: it runs on
-      # merges to develop and main, nightly, by hand, and on pull requests from forks.
-      - name: Check (tests, Android lint, ktlint, licenses) and build the Android app
+        with:
+          id: ${{ matrix.platform }}
+          cache: ${{ needs.changes.outputs.publish != 'true' }}
+      # The three task lists together are `check` and the app build. The release build (R8) takes about a minute and
+      # rarely breaks alone, so branches skip it: it runs on merges, by hand, and on pull requests from forks.
+      - name: Build and check
         env:
-          # "full" nightly and when zmanim code changes; a sample otherwise (KosherJavaOracleTest).
+          PLATFORM: ${{ matrix.platform }}
+          # "full" when zmanim code changes and by hand; a sample otherwise (KosherJavaOracleTest).
           FORTYSEAH_ORACLE: ${{ needs.changes.outputs.oracle }}
           RELEASE: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
+          PUBLISH: ${{ needs.changes.outputs.publish }}
+          # Names the debug build (androidApp/build.gradle.kts).
+          FORTYSEAH_PR: ${{ needs.changes.outputs.pr }}
         run: |
-          tasks="check :androidApp:assembleDebug"
-          if [ "$RELEASE" = "true" ]; then tasks="$tasks :androidApp:assembleRelease"; fi
-          ./gradlew $tasks --continue --init-script gradle/ci.init.gradle.kts
+          case "$PLATFORM" in
+            jvm) tasks=(quick :desktopApp:check) ;;
+            android)
+              tasks=(:androidApp:check :androidApp:assembleDebug)
+              if [ "$RELEASE" = "true" ]; then tasks+=(:androidApp:assembleRelease); fi
+              if [ "$PUBLISH" = "true" ]; then tasks+=(:androidApp:bundleRelease); fi ;;
+            ios) tasks=(compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64) ;;
+          esac
+          ./gradlew "${tasks[@]}" --continue
       - name: List the slowest tests
-        if: always()
+        if: always() && matrix.platform == 'jvm'
         run: python3 .github/scripts/slowest-tests.py
       - name: Upload debug APK
+        if: matrix.platform == 'android'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: 40seah-debug-${{ github.run_number }}
           path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 14
+      - name: Upload the unsigned release for the release job
+        if: matrix.platform == 'android' && needs.changes.outputs.publish == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-unsigned
+          path: |
+            androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+            androidApp/build/outputs/apk/release/output-metadata.json
+            androidApp/build/outputs/bundle/release/androidApp-release.aab
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload screenshots of the shared screens
-        if: always()
+        if: always() && matrix.platform == 'jvm'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots
@@ -122,28 +191,34 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: linux-reports
+          name: linux-reports-${{ matrix.platform }}
           path: "**/build/reports/"
           retention-days: 7
+      # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
+      - if: ${{ !cancelled() }}
+        uses: ./.github/actions/save
 
   ios:
     name: macOS (iOS framework, simulator tests, app)
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    # macOS minutes cost ten times Linux minutes on private repos, so this job is kept short.
+    # One job, not two side by side: GitHub is short of arm64 macOS runners, and a job not given one within about 15
+    # minutes is cancelled ("not acquired by Runner"), so each extra job is another chance to fail. Re-run it then.
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+        with:
+          id: ios
       - name: Show Xcode version
         run: xcodebuild -version
-      # Zmanim, engine and data are where iOS can differ (time zones, the SQLite driver); the app build below
-      # compiles the screens.
+      # Zmanim, engine, data and diagnostics are where iOS can differ (time zones, the SQLite driver, files and
+      # the crash hook); the app build below compiles the screens.
       - name: Shared tests on the iPhone simulator
         run: >-
           ./gradlew :zmanim:iosSimulatorArm64Test :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
-          --init-script gradle/ci.init.gradle.kts
+          :diagnostics:iosSimulatorArm64Test
       - name: List the slowest tests
         if: always()
         run: python3 .github/scripts/slowest-tests.py
@@ -156,3 +231,115 @@ jobs:
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
+      # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
+      - if: ${{ !cancelled() }}
+        uses: ./.github/actions/save
+
+  release:
+    name: Sign and publish the release
+    needs: [changes, linux]
+    if: needs.changes.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # A push to main signs the release build and publishes it (ADR 0050). The upload key is kept in this
+    # environment, which only main may use, and the job runs none of the repository's code.
+    environment: release
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-unsigned
+      - name: Sign, tag and publish
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          for name in ${!RELEASE_@}; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Release::The secret $name is missing from the release environment."
+              missing=true
+            fi
+          done
+          if [ -n "$missing" ]; then exit 1; fi
+          version=$(jq -er '.elements[0].versionName' apk/release/output-metadata.json)
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[].ref | ltrimstr("refs/tags/")')
+          if grep -qFx "v$version" <<< "$tags"; then
+            echo "::error title=Release::Tag v$version already exists. Bump versionName and versionCode on develop first."
+            exit 1
+          fi
+          # The release notes are the version's section of CHANGELOG.md at this commit, read without a checkout.
+          notes="$RUNNER_TEMP/notes.md"
+          changelog=$(gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA")
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' \
+            <<< "$changelog" > "$notes"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error title=Release::CHANGELOG.md has no section \"## $version\". Add it on develop first."
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/upload.keystore"
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          apk="40seah-$version.apk"
+          aab="40seah-$version.aab"
+          # apksigner (from the runner's newest build tools) for the APK; Google documents jarsigner for app
+          # bundles, which apksigner cannot sign.
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --ks-pass env:RELEASE_KEYSTORE_PASSWORD --key-pass env:RELEASE_KEY_PASSWORD \
+            --out "$apk" apk/release/androidApp-release-unsigned.apk
+          jarsigner -signedjar "$aab" -keystore "$keystore" -storepass:env RELEASE_KEYSTORE_PASSWORD \
+            -keypass:env RELEASE_KEY_PASSWORD bundle/release/androidApp-release.aab "$RELEASE_KEY_ALIAS"
+          "$build_tools/apksigner" verify "$apk"
+          # jarsigner -verify exits 0 on an unsigned file too, so its verdict line is checked.
+          verdict=$(jarsigner -verify "$aab")
+          grep -qxF "jar verified." <<< "$verdict"
+          # A pre-release until the app is public (ADR 0050).
+          gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "40seah $version" --prerelease --notes-file "$notes"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  develop-sync:
+    name: Record the release in develop
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # main's squash commit holds only what develop has, so recording it as merged into develop changes no file and
+    # shows the next release pull request only what is new (ADR 0054). Apart from signing, so it can be re-run.
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check that main holds only develop's work, then record it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          fail() { echo "::error title=Release::v$VERSION is published, but develop was not updated: $1"; exit 1; }
+          merged='map(select(.merge_commit_sha == env.GITHUB_SHA))[0]'
+          read -r repo ref head < <(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq "$merged | \"\\(.head.repo.full_name) \\(.head.ref) \\(.head.sha)\"")
+          if [ "$repo" != "$GITHUB_REPOSITORY" ] || [ "$ref" != develop ]; then
+            fail "main's commit came from $repo:$ref."
+          fi
+          git diff --quiet "$head" "$GITHUB_SHA" || fail "main's commit differs from develop's $head."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for _ in 1 2 3; do
+            if ! git fetch origin develop || ! git checkout -B develop origin/develop; then sleep 5; continue; fi
+            git merge-base --is-ancestor "$head" develop || fail "develop no longer holds $head."
+            git merge -s ours --no-edit -m "Record release v$VERSION from main in develop" "$GITHUB_SHA" &&
+              git push origin develop && exit 0
+            sleep 5
+          done
+          fail "pushing to develop failed three times. Re-run this job."

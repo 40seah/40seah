@@ -1,5 +1,13 @@
 name: Set up the build
-description: Java, a checked Gradle wrapper, and caches that every branch can read and write.
+description: Java, a checked Gradle wrapper, and this job's caches. The save action, run last, saves them.
+
+inputs:
+  id:
+    description: Names this job's caches. Jobs that build different things keep apart what they download and build.
+    required: true
+  cache:
+    description: Restore and save the downloads and build-output caches. A release builds without them (ADR 0050).
+    default: "true"
 
 # Why not gradle/actions/setup-gradle: its open-source ("basic") cache only restores on an exact match of the build
 # files' hash and only saves on the default branch, so in practice every run started cold and downloaded Gradle,
@@ -13,25 +21,53 @@ runs:
         java-version: "21"
     # Checks that gradle-wrapper.jar is an official Gradle release.
     - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+    # From init.d it applies to every Gradle run in the job, the one Xcode starts included.
+    - name: Install the CI init script
+      shell: bash
+      run: mkdir -p ~/.gradle/init.d && cp gradle/ci.init.gradle.kts ~/.gradle/init.d/
+    # The keys and paths go to the environment once, for these restores and for the save action.
+    - name: Name the caches
+      if: inputs.cache == 'true'
+      shell: bash
+      env:
+        VERSIONS: ${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'settings.gradle.kts') }}
+        PREFIX: ${{ runner.os }}-${{ inputs.id }}
+      run: |
+        {
+          echo "CI_DOWNLOADS_KEY=downloads-$PREFIX-$VERSIONS"
+          echo "CI_DOWNLOADS_PREFIX=downloads-$PREFIX-"
+          printf 'CI_DOWNLOADS_PATHS<<EOF\n~/.gradle/caches\n~/.gradle/wrapper\n~/.konan\nEOF\n'
+          echo "CI_BUILD_KEY=build-$PREFIX-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT"
+          echo "CI_BUILD_PREFIX=build-$PREFIX-"
+          printf 'CI_BUILD_PATHS<<EOF\n~/.gradle/ci-build-cache\n.gradle/configuration-cache\nEOF\n'
+        } >> "$GITHUB_ENV"
     # Downloads: the Gradle distribution, plugins and libraries, and the Kotlin/Native compiler. Saved again only
     # when a version changes; until then the newest earlier cache is restored and the build downloads the difference.
     - name: Restore downloads
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: downloads
+      if: inputs.cache == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-          ~/.konan
-        key: downloads-${{ runner.os }}-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'settings.gradle.kts') }}
-        restore-keys: |
-          downloads-${{ runner.os }}-${{ github.job }}-
-          downloads-${{ runner.os }}-
-    # Build outputs (Gradle's build cache, moved here by gradle/ci.init.gradle.kts): compiled modules, lint and test
-    # results. A module whose inputs did not change is not compiled or tested again. Small, so saved every run.
+        path: ${{ env.CI_DOWNLOADS_PATHS }}
+        key: ${{ env.CI_DOWNLOADS_KEY }}
+        restore-keys: ${{ env.CI_DOWNLOADS_PREFIX }}
+    # Build outputs: Gradle's build cache (moved here by gradle/ci.init.gradle.kts) and configuration cache, so an
+    # unchanged module is not built again and unchanged build files are not configured again.
     - name: Restore build outputs
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: inputs.cache == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.gradle/ci-build-cache
-        key: build-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-        restore-keys: |
-          build-${{ runner.os }}-${{ github.job }}-
+        path: ${{ env.CI_BUILD_PATHS }}
+        key: ${{ env.CI_BUILD_KEY }}
+        restore-keys: ${{ env.CI_BUILD_PREFIX }}
+    # With every access time at 1970, an entry's first read moves it (relatime): the save action keeps only those.
+    - name: Mark the build cache unread
+      if: inputs.cache == 'true'
+      shell: bash
+      env:
+        HIT: ${{ steps.downloads.outputs.cache-hit }}
+      run: |
+        mkdir -p ~/.gradle/ci-build-cache
+        find ~/.gradle/ci-build-cache -type f -exec touch -a -t 197001020000 {} +
+        touch "$RUNNER_TEMP/build-start"
+        echo "CI_DOWNLOADS_HIT=$HIT" >> "$GITHUB_ENV"

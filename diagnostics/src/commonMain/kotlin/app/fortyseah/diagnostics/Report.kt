@@ -1,0 +1,38 @@
+package app.fortyseah.diagnostics
+
+import app.fortyseah.engine.time.utcDate
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+/** A part of a report that the app adds, such as its records, its settings or what it worked out. */
+data class ReportSection(
+    val title: String,
+    val text: String,
+)
+
+/**
+ * A problem report as one text file: the app and phone, the person's own words, [sections] from the app, and debug
+ * mode's [log]. It names no one: the apps have no accounts (ADR 0049).
+ */
+class Report(
+    private val app: String,
+    private val version: String,
+    private val sections: List<ReportSection>,
+    private val log: List<String> = DebugLog.lines(),
+    private val made: Instant = Clock.System.now(),
+) {
+    /** The file's name: the app and the day it was made. */
+    val fileName: String get() = "$app-report-${made.utcDate()}.txt"
+
+    /** The whole file, in [language] as shown: the person's [explanation], then each section and the log. */
+    fun text(
+        explanation: String,
+        language: String,
+    ): String =
+        (
+            listOf(
+                ReportSection("Report", "App: $app $version\nPhone: ${phoneLine()}\nLanguage: $language\nMade: $made"),
+                ReportSection("What happened", explanation.trim()),
+            ) + sections + ReportSection("Debug log", log.joinToString("\n"))
+        ).joinToString("\n\n") { "== ${it.title}\n${it.text}" }
+}

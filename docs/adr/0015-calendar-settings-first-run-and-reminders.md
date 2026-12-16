@@ -23,7 +23,8 @@ on the lock screen.
   kept on the phone so the app and its reminders open with it), then the home location, then the latest entry's.
   The city list downloads only when the user taps Download, and is checked against the pinned hash. The app's
   only network permission (`INTERNET`) is for that download and opt-in Google lookup.
-- **First run:** language (Android 13+), places, home location, past periods, Ready. It shows only on a new
+- **First run:** language (Android 13+), places, home location, past periods, Ready, or "Get the calendar from
+  another phone", which pairs instead of asking for past periods (ADR 0051). It shows only on a new
   install with no entries. Past periods are saved as sightings: Day at midday, Night half an hour after nightfall
   on the evening of that date. With "Went" to the mikvah, the latest gets a hefsek before its earliest deadline
   and a mikvah on its mikvah night, so the app starts out permitted.

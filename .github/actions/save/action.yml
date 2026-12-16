@@ -1,0 +1,31 @@
+name: Save the caches
+description: Saves what the setup action restored, keeping only the build cache entries this job read or wrote.
+
+runs:
+  using: composite
+  steps:
+    # Without this the build cache keeps every entry of every earlier run. A failed build read too little to say
+    # what the next one needs, so it saves everything.
+    - name: Keep only the build cache entries this job used
+      if: success() && env.CI_BUILD_KEY != ''
+      shell: bash
+      run: |
+        cache=~/.gradle/ci-build-cache start="$RUNNER_TEMP/build-start"
+        read=$(find "$cache" -type f -anewer "$start" ! -newer "$start" | wc -l)
+        # None read: either nothing was reused or this disk does not record reads (noatime), so nothing is known.
+        if [ "$read" -gt 0 ]; then find "$cache" -type f ! -anewer "$start" ! -newer "$start" -delete; fi
+        echo "Build cache: $read entries reused, $(find "$cache" -type f | wc -l) kept, $(du -sh "$cache" | cut -f1)"
+    - name: Save build outputs
+      if: ${{ !cancelled() && env.CI_BUILD_KEY != '' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ env.CI_BUILD_PATHS }}
+        key: ${{ env.CI_BUILD_KEY }}
+    # Only after a successful build: a failed one may have downloaded part of what is needed, and a saved key is not
+    # saved again until a version changes, so every later run would download the rest.
+    - name: Save downloads
+      if: ${{ success() && env.CI_DOWNLOADS_KEY != '' && env.CI_DOWNLOADS_HIT != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ env.CI_DOWNLOADS_PATHS }}
+        key: ${{ env.CI_DOWNLOADS_KEY }}

@@ -120,6 +120,15 @@ class SettingsTest {
     }
 
     @Test
+    fun aHiddenPresetIsAChoiceOnlyWhileInUse() {
+        assertTrue(PresetId.CUSTOM in PresetId.choices(PresetId.entries, PresetId.CUSTOM))
+        PresetId.bases.filterNot { it.offered }.forEach { hidden ->
+            assertFalse(hidden in PresetId.choices(PresetId.entries, PresetId.CUSTOM), hidden.key)
+            assertTrue(hidden in PresetId.choices(PresetId.bases, hidden), hidden.key)
+        }
+    }
+
+    @Test
     fun customStartsFromEveryNamedPresetAndKeepsItsBase() {
         assertEquals(PresetId.entries - PresetId.CUSTOM, PresetId.bases)
         PresetId.bases.forEach { base ->

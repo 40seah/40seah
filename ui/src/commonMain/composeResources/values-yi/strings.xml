@@ -133,7 +133,6 @@
     <string name="why_kavua_interval">וסת קבוע: יעדע %1$s טעג, באשטימט דורך %2$s ראיות</string>
     <string name="why_haflagah_onahs">הפלגה: %1$s עונות פונעם הפסק נאך דער ראיה %2$s</string>
     <string name="why_kavua_interval_onahs">וסת קבוע: יעדע %1$s עונות, באשטימט דורך %2$s ראיות</string>
-    <string name="onah_help">וואס איז אסור אין אן עונה</string>
     <string name="why_kavua_date">וסת קבוע: טאג %1$s אין העברעישן חודש, באשטימט דורך %2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
     <string name="why_bedikah_onah">די עונה פריער, ווייל בדיקות האבן געפונען בלוט אזוי פאר די ראיות · %1$s</string>
@@ -164,7 +163,6 @@
     <string name="preset_ovadia_yosef">ספרדיש (ר׳ עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדיש (ר׳ מרדכי אליהו)</string>
     <string name="preset_custom">אייגענע: אייערע ווערטן</string>
-    <string name="custom_locked">קלייבט אייגענע כדי צו טוישן א כלל. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="custom_base">אנהייבן פון</string>
     <string name="custom_base_note">אייגענע הייבט אן פון די ווערטן פון דעם מנהג. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
@@ -384,9 +382,6 @@
     <string name="export_short">כאטש 8 אותיות.</string>
     <string name="export_mismatch">די צוויי פאסווערטער זענען אנדערש.</string>
     <string name="export_save">היט אפ טעקע</string>
-    <string name="export_working">ארבעט…</string>
-    <string name="export_saved">אפגעהיטן.</string>
-    <string name="export_failed">די טעקע איז נישט אפגעהיטן געווארן.</string>
     <string name="import_title">צוריקשטעלן פון א טעקע</string>
     <string name="import_explain">לייגט צו די רעקארדס פון דער טעקע צו די וואס אויף דעם טעלעפאן. ווו ביידע האבן דעם זעלבן רעקארד, בלייבט די נייערע ענדערונג.</string>
     <string name="import_choose">קלייב טעקע</string>

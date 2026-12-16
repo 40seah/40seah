@@ -70,7 +70,7 @@ class HelpersDocTest {
             Regex("""^(?:internal )?object \w+ \{\n([\s\S]*?)^}""", RegexOption.MULTILINE)
                 .findAll(code)
                 .flatMap { body ->
-                    Regex("""^ {4}(?:const |internal )?(?:val|fun) (\w+)""", RegexOption.MULTILINE)
+                    Regex("""^ {4}(?:const |internal )?(?:val|var|fun) (\w+)""", RegexOption.MULTILINE)
                         .findAll(body.groupValues[1])
                         .map { it.groupValues[1] }
                 }

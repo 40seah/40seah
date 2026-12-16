@@ -15,7 +15,7 @@ design and its open questions are in the Zmanim shitos settings page document.
 
 - **Each time is stored once, in the zmanim table**, rows under the prefix `zman.` (`ZmanimTable`):
   - `zman.nightfall` ("minutes:72" or "degrees:8.5") and `zman.candle-lighting` ("18") are the calendar's times
-    (`CalendarTime`). They are shared rows, so they back up and, later, reach the other phone.
+    (`CalendarTime`). They are shared rows, so they back up and reach the other phone (ADR 0051).
   - `zman.<luach time>` holds the keys of the shitos that are on, such as `["16.1-degrees", "72-minutes"]`, and
     stays on the phone. The luach times (`LuachZman`) are shown on the Zmanim page; the calendar never counts by
     them. This release has dawn (16.1° and 72 minutes) and midday.

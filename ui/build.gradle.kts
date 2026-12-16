@@ -25,6 +25,8 @@ kotlin {
             api(project(":data"))
             // The shared screens and, through them, the design pieces and Compose.
             api(project(":zmanim-ui"))
+            // Debug mode and bug reports, which 40seah fills with its own sections.
+            api(project(":diagnostics"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
@@ -45,13 +47,13 @@ tasks.withType<Test>().configureEach {
     systemProperty("fortyseah.screenshots", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
 }
 
-// The tests that read the project's own sources (SourceScan's users) see every module's code, text and the helper
-// list, so a change to any of them, comments included, must rerun them.
+// The tests that read the project's own sources (SourceScan's users) see every module's code, text, the helper list
+// and the presets' source tables, so a change to any of them, comments included, must rerun them.
 tasks.named<Test>("jvmTest") {
     inputs
         .files(
             fileTree(rootDir) {
-                include("**/*.kt", "**/*.kts", "**/composeResources/**/*.xml", "docs/HELPERS.md")
+                include("**/*.kt", "**/*.kts", "**/composeResources/**/*.xml", "docs/HELPERS.md", "docs/presets/**")
                 exclude("**/build/**", ".*/**")
             },
         )

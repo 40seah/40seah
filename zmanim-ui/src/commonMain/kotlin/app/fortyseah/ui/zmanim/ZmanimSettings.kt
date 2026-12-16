@@ -95,17 +95,17 @@ fun ZmanimSettingsPage(
     ActionRow(stringResource(Res.string.zmanim_reset_list)) { reset(Unit) }
 }
 
-/** A row for each time the calendar counts by, with its value; [onOpen] opens one by its key, or none can open. */
+/** A row for each time the calendar counts by, with its value; [onOpen] opens one by its key. */
 @Composable
 fun CalendarTimeRows(
     rules: TimeRules,
-    onOpen: ((String) -> Unit)?,
+    onOpen: (String) -> Unit,
 ) {
     CalendarTime.entries.forEach { time ->
         ListRow(
             stringResource(time.title),
             value = measureText(time.measure(rules)),
-            onClick = onOpen?.let { open -> { open(time.key) } },
+            onClick = { onOpen(time.key) },
         )
     }
 }

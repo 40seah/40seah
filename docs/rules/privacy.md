@@ -1,0 +1,15 @@
+# Privacy, platform and dependencies
+
+Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 0015, 0019, 0040, 0049, 0050.
+
+- No analytics, crash reporting, advertising or any SDK that sends data off the phone. No network call except
+  those an ADR names.
+- No new permission or entitlement without its reason in the pull request. Location stays coarse and is asked only
+  on "Use my location".
+- Notifications are private, with a public version that says only "Reminder" or "Shabbos". None fires on Shabbos
+  or Yom Tov.
+- A bug report holds nothing the tester did not see and choose to save (ADR 0049).
+- A new dependency needs a GPL-3.0-compatible license on the license check's allow-list, and the built-ins-first
+  check: the standard library, kotlinx, Compose, Material, the platform or a library already in
+  `libs.versions.toml` cannot do the job. Versions go in `libs.versions.toml`, never inline.
+- No secret or signing key in the repository. The only keystore allowed is the public debug key.

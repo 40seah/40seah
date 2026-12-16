@@ -19,6 +19,8 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.diagnostics.AdvancedSection
+import app.fortyseah.ui.diagnostics.ReportPage
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
@@ -55,7 +57,6 @@ import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.custom_base_note
 import app.fortyseah.ui.res.custom_based_on
-import app.fortyseah.ui.res.custom_locked
 import app.fortyseah.ui.res.custom_reset
 import app.fortyseah.ui.res.custom_reset_confirm
 import app.fortyseah.ui.res.custom_reset_text
@@ -169,6 +170,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_help)) { Opens(CardKind.SOURCES) }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
+        AdvancedSection(platform.canPickFiles) { Opens(CardKind.REPORT) }
     }
 }
 
@@ -351,6 +353,10 @@ fun SettingCard(
                 AboutChoices(platform)
             }
 
+            CardKind.REPORT -> {
+                ReportPage(model::report, platform::saveFile)
+            }
+
             CardKind.ZMANIM_CITY -> {
                 PlaceSearch(
                     search = model::search,
@@ -405,8 +411,8 @@ fun LanguageChoices(platform: Platform) {
 }
 
 /**
- * The Minhag card: every preset, then the values of the one in use, read-only for a named preset. Picking Custom
- * opens its page; a named preset with other times first lists the times it replaces and asks (ADR 0042).
+ * The Minhag card: the presets offered (ADR 0048) and, under Custom, a row to its page, the only one with the rules.
+ * A named preset with other times first lists the times it replaces and asks (ADR 0042).
  */
 @Composable
 private fun MinhagCard(model: AppModel) {
@@ -423,7 +429,7 @@ private fun MinhagCard(model: AppModel) {
             model::choosePreset,
         )
     Choices(
-        PresetId.entries,
+        PresetId.choices(PresetId.entries, settings.preset),
         settings.preset,
         { presetName(it) },
         note = { preset ->
@@ -440,9 +446,6 @@ private fun MinhagCard(model: AppModel) {
     }
     if (settings.isEditable) {
         Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
-    } else {
-        Note(stringResource(Res.string.custom_locked))
-        RuleSections(model, settings)
     }
 }
 
@@ -462,7 +465,7 @@ private fun CustomPage(model: AppModel) {
         )
     val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
     Choices(
-        PresetId.bases,
+        PresetId.choices(PresetId.bases, settings.base),
         settings.base,
         { presetName(it) },
         title = stringResource(Res.string.custom_base),
@@ -478,8 +481,8 @@ private fun CustomPage(model: AppModel) {
 }
 
 /**
- * Every rule, under its topic's heading, listed from the engine's rules so a new rule appears with no change
- * here. Every value can be seen; only Custom opens a rule to change it.
+ * Custom's rules, under each topic's heading, listed from the engine's rules so a new rule appears with no change
+ * here; each opens its card.
  */
 @Composable
 private fun RuleSections(
@@ -487,7 +490,7 @@ private fun RuleSections(
     settings: HalachicSettings,
 ) {
     Section(stringResource(Res.string.group_times)) {
-        CalendarTimeRows(settings.time, if (settings.isEditable) ({ model.open(Card(CardKind.ZMAN, it)) }) else null)
+        CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
     }
     SettingsCodec.rules.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it) } }
