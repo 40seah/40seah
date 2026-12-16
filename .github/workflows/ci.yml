@@ -138,11 +138,12 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Show Xcode version
         run: xcodebuild -version
-      # Zmanim, engine and data are where iOS can differ (time zones, the SQLite driver); the app build below
-      # compiles the screens.
+      # Zmanim, engine, data and diagnostics are where iOS can differ (time zones, the SQLite driver, files and
+      # the crash hook); the app build below compiles the screens.
       - name: Shared tests on the iPhone simulator
         run: >-
           ./gradlew :zmanim:iosSimulatorArm64Test :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
+          :diagnostics:iosSimulatorArm64Test
           --init-script gradle/ci.init.gradle.kts
       - name: List the slowest tests
         if: always()

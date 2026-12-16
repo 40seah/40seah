@@ -489,6 +489,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
 
+- `utcDate`: the date an instant falls on in UTC, for a file's name or a date picker.
 - `plusDays`: a date some days later or earlier.
 - `dayNumberOn`: the number a date has in a count that starts with this day as day 1. Halacha counts both days.
 - `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
@@ -609,7 +610,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
 
-- `privateFolder`: the database's folder on the iPhone, out of the phone's backup; debug mode's log is kept there too.
+- `folderOutOfBackup`: the database's folder on the iPhone, which it takes out of the phone's backup; debug mode's
+  log is kept there too.
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/NSDataBytes.kt`
 

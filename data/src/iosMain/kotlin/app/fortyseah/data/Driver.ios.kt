@@ -10,14 +10,14 @@ import platform.Foundation.NSURLIsExcludedFromBackupKey
 
 /** Opens the app's database file in its private storage, creating or migrating the schema. */
 fun openDriver(name: String = DATABASE_FILE): SqlDriver =
-    NativeSqliteDriver(FortyseahDatabase.Schema, name).also { privateFolder(name) }
+    NativeSqliteDriver(FortyseahDatabase.Schema, name).also { folderOutOfBackup(name) }
 
 /**
  * The folder of the database file [name], also debug mode's. It stays out of the phone's iCloud backup, which iOS
  * otherwise includes by default: backup is the user's choice (ADR 0040).
  */
 @OptIn(ExperimentalForeignApi::class)
-fun privateFolder(name: String = DATABASE_FILE): String? {
+fun folderOutOfBackup(name: String = DATABASE_FILE): String? {
     val folder = NSURL.fileURLWithPath(DatabaseFileContext.databasePath(name, null)).URLByDeletingLastPathComponent
     folder?.setResourceValue(true, NSURLIsExcludedFromBackupKey, null)
     return folder?.path

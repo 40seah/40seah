@@ -15,7 +15,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":design"))
-            implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.io.core)
         }
         androidMain.dependencies {

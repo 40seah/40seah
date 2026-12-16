@@ -3,8 +3,8 @@ package app.fortyseah.ui
 import androidx.compose.ui.window.ComposeUIViewController
 import app.fortyseah.data.AesGcm
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.folderOutOfBackup
 import app.fortyseah.data.openDriver
-import app.fortyseah.data.privateFolder
 import app.fortyseah.data.useAesGcm
 import app.fortyseah.diagnostics.DebugLog
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -35,7 +35,7 @@ private val model by lazy { AppModel(LocalStore(openDriver())) }
  */
 fun startApp(aesGcm: AesGcm) {
     // Beside the database, out of the phone's backup, so debug mode stays on this phone.
-    privateFolder()?.let { DebugLog.start(it) }
+    folderOutOfBackup()?.let { DebugLog.start(it) }
     useAesGcm(aesGcm)
     IosReminders.start(model)
 }

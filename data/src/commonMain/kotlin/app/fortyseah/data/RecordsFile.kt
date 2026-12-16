@@ -11,16 +11,7 @@ object RecordsFile {
         change: ((StoredEntry) -> StoredEntry)? = null,
     ): String {
         val records = store.changeLog.all()
-        return write(
-            if (change ==
-                null
-            ) {
-                records
-            } else {
-                records.map { it.changed(change) }
-            },
-            LocalStore.SYNC_FORMAT_VERSION,
-        )
+        return write(change?.let { f -> records.map { it.changed(f) } } ?: records, LocalStore.SYNC_FORMAT_VERSION)
     }
 
     private fun ChangeRecord.changed(change: (StoredEntry) -> StoredEntry): ChangeRecord {

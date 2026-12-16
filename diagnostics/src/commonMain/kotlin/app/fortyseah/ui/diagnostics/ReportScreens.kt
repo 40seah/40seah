@@ -96,10 +96,11 @@ fun ReportPage(
         { exact = it },
         stringResource(Res.string.report_exact_note),
     )
-    ToggleRow(stringResource(Res.string.report_show), showing, { showing = it })
     val ready = built?.getOrElse { return Note(stringResource(Res.string.report_failed)) }
     if (ready == null) return Note(stringResource(Res.string.report_preparing))
-    if (showing) Note(remember(ready, explanation, language) { ready.text(explanation, language) })
+    SwitchCard(stringResource(Res.string.report_show), showing, { showing = it }) {
+        Note(remember(ready, explanation, language) { ready.text(explanation, language) })
+    }
     MainButton(
         stringResource(Res.string.report_send),
         { noEmail = !mail(ready.mail(to, explanation, language)) },

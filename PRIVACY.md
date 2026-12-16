@@ -39,13 +39,13 @@ Each of these is off unless you turn it on.
 - **Backup.** If you turn on backup, your entries and rule settings are included in Android's own backup to your
   Google account, and only when that backup is end-to-end encrypted with your phone's screen lock. Phones that
   cannot encrypt their backup are not backed up. The 40seah project cannot read these backups.
-- **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what
-  happens in the app, including crashes, and offers to send a problem report. The report holds your entries and
-  their notes, your settings, what the app worked out from them, that log, the app's version and the phone's model
-  and system. Each place is replaced by its nearest town or neighborhood, and each entry's time is cut to the
-  minute, unless you choose otherwise. The app does not send it: your email app opens with the report attached,
-  addressed to the 40seah project at bugs@40seah.org, and you decide whether to send it. Turning debug mode off
-  deletes the log and any report file left on the phone.
+- **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what happens
+  in the app, including crashes, and offers to send a problem report. The report holds your entries and their notes
+  (deleted entries and earlier versions too), your settings, what the app worked out from them, that log, the app's
+  version and the phone's model and system. Each place is replaced by its nearest town or neighborhood, and each entry's
+  time is cut to the minute (when it was saved stays exact), unless you choose otherwise. The app does not send it: your
+  email app opens with the report attached, addressed to the 40seah project at bugs@40seah.org, and you decide whether
+  to send it. Turning debug mode off deletes the log and any report file left on the phone.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
   only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
 

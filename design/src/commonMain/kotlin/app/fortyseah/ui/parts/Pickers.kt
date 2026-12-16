@@ -31,6 +31,7 @@ import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.go_to_date
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.time.hebrewDate
+import app.fortyseah.engine.time.utcDate
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.hebrewSpan
@@ -43,7 +44,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -140,7 +140,7 @@ private val titleSides = Modifier.padding(start = Space.Section, end = Space.Med
 /** The picker counts days in UTC milliseconds; only the date is used. */
 private fun LocalDate.millis() = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 
-private fun Long.utcDate() = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC).date
+private fun Long.utcDate() = Instant.fromEpochMilliseconds(this).utcDate()
 
 /** The app's time picker, on the phone's 12 or 24 hour clock. [onDone] gets null when it is dismissed. */
 @OptIn(ExperimentalMaterial3Api::class)

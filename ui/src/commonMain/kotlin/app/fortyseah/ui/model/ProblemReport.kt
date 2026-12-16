@@ -31,28 +31,28 @@ internal suspend fun problemSections(
     place: Place?,
     now: Instant,
     exactPlaces: Boolean,
-): List<ReportSection> {
-    val towns = if (exactPlaces) null else BundledPlaces.index()
-    val move: (Place) -> Place = { towns?.townNear(it) ?: it }
-    // A time worked out from the exact place's sunset, such as a mikvah's, would give that place away to the second.
-    val blur = towns?.let { { e: StoredEntry -> e.copy(place = move(e.place), at = e.at.toMinute()) } }
-    val settings =
-        store.settings.all().map { (key, value) ->
-            "$key = ${store.settings.placeOf(value)?.let(move) ?: value}"
-        }
-    val records = RecordsFile.write(store, blur)
-    val entries = store.entries.active().map { (blur?.invoke(it) ?: it).toEngineEntry() }
-    val halachic = store.settings.halachic()
-    val results =
-        place?.let(move)?.let {
-            withContext(Dispatchers.Default) { "Place: $it\n" + workedOut(entries, halachic, it, now) }
-        }
-    return listOf(
-        ReportSection("Settings", settings.joinToString("\n")),
-        ReportSection("Records", records),
-        ReportSection("Worked out", results ?: "No place to work out times for"),
-    )
-}
+): List<ReportSection> =
+    withContext(Dispatchers.Default) {
+        val towns = if (exactPlaces) null else BundledPlaces.index()
+        val move: (Place) -> Place = { towns?.townNear(it) ?: it }
+        // An entry's time taken from the exact place's sunset would give that place away; when it was saved would not.
+        val blur = towns?.let { { e: StoredEntry -> e.copy(place = move(e.place), at = e.at.toMinute()) } }
+        val settings =
+            store.settings.all().map { (key, value) ->
+                "$key = ${store.settings.placeOf(value)?.let(move) ?: value}"
+            }
+        val records = RecordsFile.write(store, blur)
+        val entries =
+            blur?.let { b -> store.entries.active().map { b(it).toEngineEntry() } } ?: store.entries.forEngine()
+        val halachic = store.settings.halachic()
+        val results =
+            place?.let(move)?.let { "Place: $it\n" + workedOut(entries, halachic, it, now) }
+        listOf(
+            ReportSection("Settings", settings.joinToString("\n")),
+            ReportSection("Records", records),
+            ReportSection("Worked out", results ?: "No place to work out times for"),
+        )
+    }
 
 private fun Instant.toMinute(): Instant = Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(60L))
 

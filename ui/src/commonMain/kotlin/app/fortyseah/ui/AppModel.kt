@@ -51,6 +51,7 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.time.utcDate
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.Counting
 import app.fortyseah.ui.entry.DraftCountdown
@@ -1522,7 +1523,10 @@ class AppModel(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
 
-    /** A problem report as of now (ADR 0049): each place moved to its nearest city unless [exactPlaces]. */
+    /**
+     * A problem report as of now (ADR 0049): unless [exactPlaces], each place moved to its nearest town and each
+     * entry's time cut to the minute.
+     */
     suspend fun report(exactPlaces: Boolean): Report =
         clock.now().let {
             Report(
@@ -1534,7 +1538,7 @@ class AppModel(
         }
 
     /** A name for the export that says nothing about what the app is for. */
-    fun exportName(): String = "$APP_NAME-${clock.now().toLocalDateTime(TimeZone.UTC).date}.$APP_NAME"
+    fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"
 
     /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
     suspend fun importFile(
@@ -1613,16 +1617,16 @@ class AppModel(
         }
         val slot = d.slot ?: likelySlot(d, place)
         val saved =
-            store.entries
-                .add(
-                    d.type,
-                    d.at,
-                    place,
-                    note = d.note,
-                    kind = d.kind,
-                    outcome = d.outcome,
-                    slot = slot,
-                ).logged()
+            store.entries.add(
+                d.type,
+                d.at,
+                place,
+                note = d.note,
+                kind = d.kind,
+                outcome = d.outcome,
+                slot = slot,
+            )
+        saved.logged()
         entry.draft = null
         justSaved = JustSaved(saved, clock.now())
         revision++
