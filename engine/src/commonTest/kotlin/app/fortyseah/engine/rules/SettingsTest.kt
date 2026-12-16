@@ -120,11 +120,15 @@ class SettingsTest {
     }
 
     @Test
-    fun onlyChassidishOvadiaYosefAndCustomAreOfferedForNow() {
+    fun onlyChassidishOvadiaYosefAndCustomAreOfferedButAHiddenOneInUseIsShown() {
         assertEquals(
             listOf(PresetId.CHASSIDISH, PresetId.OVADIA_YOSEF, PresetId.CUSTOM),
-            PresetId.entries.filter { it.offered },
+            PresetId.shown(PresetId.entries, PresetId.CHASSIDISH),
         )
+        listOf(PresetId.SHULCHAN_ARUCH, PresetId.MORDECHAI_ELIYAHU).forEach { hidden ->
+            val shown = PresetId.shown(PresetId.bases, hidden)
+            assertEquals(setOf(PresetId.CHASSIDISH, hidden, PresetId.OVADIA_YOSEF), shown.toSet())
+        }
     }
 
     @Test

@@ -53,6 +53,12 @@ enum class PresetId(
         /** The named presets, which Custom can start from. */
         val bases: List<PresetId> get() = entries - CUSTOM
 
+        /** The presets of [among] that are offered, and [current] even if hidden, so a phone on it sees it marked. */
+        fun shown(
+            among: List<PresetId>,
+            current: PresetId,
+        ): List<PresetId> = among.filter { it.offered || it == current }
+
         /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"
 

@@ -404,8 +404,8 @@ fun LanguageChoices(platform: Platform) {
 }
 
 /**
- * The Minhag card: the presets offered (ADR 0048), and a row to Custom's page, the only one with the rules, while in
- * use. A named preset with other times first lists the times it replaces and asks (ADR 0042).
+ * The Minhag card: the presets offered (ADR 0048) and, under Custom, a row to its page, the only one with the rules.
+ * A named preset with other times first lists the times it replaces and asks (ADR 0042).
  */
 @Composable
 private fun MinhagCard(model: AppModel) {
@@ -422,7 +422,7 @@ private fun MinhagCard(model: AppModel) {
             model::choosePreset,
         )
     Choices(
-        offered(PresetId.entries, settings.preset),
+        PresetId.shown(PresetId.entries, settings.preset),
         settings.preset,
         { presetName(it) },
         note = { preset ->
@@ -442,12 +442,6 @@ private fun MinhagCard(model: AppModel) {
     }
 }
 
-/** The presets of [among] that the app offers, and [current] even if hidden, so a phone on it sees it marked. */
-private fun offered(
-    among: List<PresetId>,
-    current: PresetId,
-): List<PresetId> = among.filter { it.offered || it == current }
-
 /**
  * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
  * row that resets every rule and time to the base. Both ask first when she has changed anything.
@@ -464,7 +458,7 @@ private fun CustomPage(model: AppModel) {
         )
     val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
     Choices(
-        offered(PresetId.bases, settings.base),
+        PresetId.shown(PresetId.bases, settings.base),
         settings.base,
         { presetName(it) },
         title = stringResource(Res.string.custom_base),
