@@ -114,7 +114,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
-- `MainButton`: the page's main action.
+- `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
 - `MainButtonOrSkip`: the same, with a quiet Skip under it.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
@@ -631,9 +631,10 @@ base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app a
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
 
-- `DebugLog`, `KEEP`, `available`, `start`, `turn`, `note`, `lines`: debug mode and its log on the phone, the last
-  lines kept and deleted when it is turned off (with the last report's file), with crashes noted. Each app calls
-  `start` once at launch and `note` for what is worth knowing; never write a place in it.
+- `DebugLog`, `KEEP`, `on`, `available`, `start`, `turn`, `note`, `lines`: debug mode (`on`, read as state) and its
+  log on the phone, the last lines kept and deleted when it is turned off (with the last report's file), with
+  crashes noted. Each app calls `start` once at launch and `note` for what is worth knowing; never write a place or
+  a time of an entry in it.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
@@ -650,13 +651,14 @@ base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app a
 ### `diagnostics/src/androidMain/kotlin/app/fortyseah/diagnostics/ReportMails.kt`
 
 - `openMail`, `ReportFiles`: opens an email app on Android with the report attached, through a FileProvider.
-- `startDebugLog`: starts `DebugLog` on Android, outside the backed-up files, deleting the last report's file.
+- `startDebugLog`: starts `DebugLog` on Android, outside the backed-up files; turning it off deletes the last report's
+  file.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 
 - `REPORT_ADDRESS`: where testers' reports go.
-- `problemSections`: 40seah's sections of a report, each place moved to its nearest town unless asked, for what is
-  worked out too.
+- `problemSections`: 40seah's sections of a report, each place moved to its nearest town and each entry's time cut to
+  the minute unless asked, for what is worked out too.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/PlaceIndex.kt` _(selected)_
 

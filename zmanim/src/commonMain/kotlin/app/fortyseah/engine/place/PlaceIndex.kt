@@ -85,8 +85,8 @@ class PlaceIndex internal constructor(
     }
 
     /**
-     * [place] moved to the nearest town and named after it, keeping its time zone: where it is to the city, as a bug
-     * report sends it. With no towns, its coordinates rounded to the degree.
+     * [place] moved to the nearest town and named after it, keeping its time zone, so a problem report never holds the
+     * exact place. With an empty index, its coordinates are rounded to the whole degree instead.
      */
     fun townNear(place: Place): Place {
         val i = nearest(place.latitude, place.longitude)

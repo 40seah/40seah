@@ -12,9 +12,8 @@
     <string name="report_exact">ארייננעמען גענויע ערטער</string>
     <string name="report_exact_note">ווען דאס איז אויסגעלאשן, ווערט יעדער ארט פארביטן מיט דער נאענטסטער שטאט אדער געגנט, און די צייטן ווערן דארט אויסגערעכנט. צינדט עס נאר אן אויב מען בעט אייך.</string>
     <string name="report_show">ווייזן וואס וועט געשיקט ווערן</string>
-    <string name="report_hide">באהאלטן דעם באריכט</string>
     <string name="report_preparing">גרייט צו דעם באריכט…</string>
     <string name="report_send">שיקן דעם באריכט אין אימעיל</string>
     <string name="report_no_email">מען האט נישט געפונען קיין אימעיל אפליקאציע אויף דעם טעלעפאן.</string>
-    <string name="report_failed">מען האט נישט געקענט צוגרייטן דעם באריכט: %1$s</string>
+    <string name="report_failed">מען האט נישט געקענט צוגרייטן דעם באריכט.</string>
 </resources>

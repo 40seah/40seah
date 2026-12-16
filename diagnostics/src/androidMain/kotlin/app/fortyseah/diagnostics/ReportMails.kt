@@ -11,7 +11,7 @@ import java.io.File
 /** Hands a report's file to the email app, which may read only that file (res/xml/diagnostics_report_files.xml). */
 class ReportFiles : FileProvider()
 
-/** Where the last report's file waits for the email app, in the cache the phone may clear. */
+/** Where the last report's file waits for the email app; the cache-path in diagnostics_report_files.xml. */
 private val Context.reports: File get() = File(cacheDir, "reports")
 
 /** Starts [DebugLog] outside the backed-up files, so debug mode stays on this phone; the last report goes. */
@@ -24,6 +24,7 @@ fun Context.startDebugLog() = DebugLog.start(noBackupFilesDir.path) { reports.de
 fun Context.openMail(mail: ReportMail): Boolean {
     reports.deleteRecursively()
     val file = File(reports.apply { mkdirs() }, mail.fileName).apply { writeText(mail.attachment) }
+    // The provider's authorities in this module's AndroidManifest.xml.
     val uri = FileProvider.getUriForFile(this, "$packageName.reports", file)
     val send =
         Intent(Intent.ACTION_SEND).apply {

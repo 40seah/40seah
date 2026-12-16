@@ -1,7 +1,5 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
@@ -37,7 +34,6 @@ import app.fortyseah.ui.res.import_restore
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.ui.res.import_too_new
 import app.fortyseah.ui.res.import_wrong
-import app.fortyseah.ui.theme.Space
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -67,7 +63,6 @@ fun ExportChoices(
             else -> null
         }
     if (problem != null && passphrase.isNotEmpty()) Note(stringResource(problem))
-    Spacer(Modifier.height(Space.Small))
     MainButton(stringResource(Res.string.export_save), {
         working = true
         saveStatus = null
@@ -78,7 +73,7 @@ fun ExportChoices(
                 saveStatus = if (saved) SAVED else FAILED
             }
         }
-    }, enabled = problem == null && repeat == passphrase && !working)
+    }, enabled = problem == null && repeat == passphrase && !working, afterFields = true)
     when {
         working -> Note(stringResource(Res.string.export_working))
         saveStatus == SAVED -> Note(stringResource(Res.string.export_saved))
@@ -108,7 +103,6 @@ private fun RestoreFromFile(
     })
     if (file != null) {
         LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
-        Spacer(Modifier.height(Space.Small))
         MainButton(stringResource(Res.string.import_restore), {
             val bytes = file ?: return@MainButton
             working = true
@@ -120,7 +114,7 @@ private fun RestoreFromFile(
                     passphrase = ""
                 }
             }
-        }, enabled = passphrase.isNotEmpty() && !working)
+        }, enabled = passphrase.isNotEmpty() && !working, afterFields = true)
     }
     if (working) Note(stringResource(Res.string.export_working))
     result?.let { Note(stringResource(importText(it))) }

@@ -43,18 +43,23 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
-/** The main button at the bottom of a card, a sheet or a first-run step. */
+/** The main button at the bottom of a card, a sheet or a first-run step; [afterFields] leaves a gap above it. */
 @Composable
 fun MainButton(
     label: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    afterFields: Boolean = false,
 ) {
     val p = LocalPalette.current
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(Sizes.Button),
+        modifier =
+            Modifier
+                .then(if (afterFields) Modifier.padding(top = Space.Small) else Modifier)
+                .fillMaxWidth()
+                .height(Sizes.Button),
         colors = ButtonDefaults.buttonColors(containerColor = color(p.text), contentColor = color(p.background)),
     ) { Text(label, style = MaterialTheme.typography.titleMedium) }
 }

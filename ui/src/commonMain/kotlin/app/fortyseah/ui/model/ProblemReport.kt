@@ -2,6 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.diagnostics.ReportSection
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
@@ -23,7 +24,7 @@ private const val REPORT_AHEAD_DAYS = 60
 
 /**
  * 40seah's sections of a problem report (ADR 0049): every setting, every record, and what the engine works out at
- * [now]. Unless [exactPlaces], each place goes to its nearest town first, for the results too.
+ * [now]. Unless [exactPlaces], each place goes to its nearest town and each entry's time to its minute first.
  */
 internal suspend fun problemSections(
     store: LocalStore,
@@ -31,13 +32,16 @@ internal suspend fun problemSections(
     now: Instant,
     exactPlaces: Boolean,
 ): List<ReportSection> {
-    val move: (Place) -> Place = if (exactPlaces) ({ it }) else BundledPlaces.index()::townNear
+    val towns = if (exactPlaces) null else BundledPlaces.index()
+    val move: (Place) -> Place = { towns?.townNear(it) ?: it }
+    // A time worked out from the exact place's sunset, such as a mikvah's, would give that place away to the second.
+    val blur = towns?.let { { e: StoredEntry -> e.copy(place = move(e.place), at = e.at.toMinute()) } }
     val settings =
         store.settings.all().map { (key, value) ->
             "$key = ${store.settings.placeOf(value)?.let(move) ?: value}"
         }
-    val records = RecordsFile.write(store, move)
-    val entries = store.entries.forEngine().map { it.copy(place = move(it.place)) }
+    val records = RecordsFile.write(store, blur)
+    val entries = store.entries.active().map { (blur?.invoke(it) ?: it).toEngineEntry() }
     val halachic = store.settings.halachic()
     val results =
         place?.let(move)?.let {
@@ -49,6 +53,8 @@ internal suspend fun problemSections(
         ReportSection("Worked out", results ?: "No place to work out times for"),
     )
 }
+
+private fun Instant.toMinute(): Instant = Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(60L))
 
 /** The status at [now] and the timeline from the first entry to [REPORT_AHEAD_DAYS] ahead, one item a line. */
 private fun workedOut(

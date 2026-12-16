@@ -11,9 +11,8 @@
     <string name="report_exact">לכלול מיקומים מדויקים</string>
     <string name="report_exact_note">כשזה כבוי, כל מקום מוחלף בעיר או בשכונה הקרובה אליו, והזמנים מחושבים שם. כדאי להדליק רק אם ביקשו זאת.</string>
     <string name="report_show">הצגת מה שיישלח</string>
-    <string name="report_hide">הסתרת הדיווח</string>
     <string name="report_preparing">מכין את הדיווח…</string>
     <string name="report_send">שליחת הדיווח בדוא״ל</string>
     <string name="report_no_email">לא נמצאה בטלפון אפליקציית דוא״ל.</string>
-    <string name="report_failed">לא ניתן היה להכין את הדיווח: %1$s</string>
+    <string name="report_failed">לא ניתן היה להכין את הדיווח.</string>
 </resources>

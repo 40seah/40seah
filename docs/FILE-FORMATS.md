@@ -44,3 +44,5 @@ and its title, then its text, with a blank line between sections:
 ```
 
 Section titles and the app's sections are in English, whatever the app's language: the file is for the developer.
+Unless the tester asks for exact places, each place in Settings and Records is its nearest town, and each entry's time
+(`effective_epoch`) is cut to the minute; Worked out is worked out from those.

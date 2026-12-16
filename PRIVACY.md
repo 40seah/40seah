@@ -42,9 +42,10 @@ Each of these is off unless you turn it on.
 - **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what
   happens in the app, including crashes, and offers to send a problem report. The report holds your entries and
   their notes, your settings, what the app worked out from them, that log, the app's version and the phone's model
-  and system. Each place is replaced by its nearest town or neighborhood unless you choose otherwise. The app does
-  not send it: your email app opens with the report attached, addressed to the 40seah project, and you decide
-  whether to send it. Turning debug mode off deletes the log and any report file left on the phone.
+  and system. Each place is replaced by its nearest town or neighborhood, and each entry's time is cut to the
+  minute, unless you choose otherwise. The app does not send it: your email app opens with the report attached,
+  addressed to the 40seah project at bugs@40seah.org, and you decide whether to send it. Turning debug mode off
+  deletes the log and any report file left on the phone.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
   only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
 
@@ -64,7 +65,8 @@ look into that problem.
 Your data stays on your phone until you delete it. You can delete single entries in the app. Clearing the app's
 storage in Android's settings, or uninstalling the app, deletes everything it kept on the phone. A backup in your
 Google account is managed, and can be deleted, in your Google account's backup settings. Export files are yours to
-keep or delete.
+keep or delete. A problem report you email is kept only until the problem is looked into, then deleted; to have
+yours deleted sooner, reply to it and ask.
 
 ## Children
 

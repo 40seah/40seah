@@ -1,24 +1,32 @@
 package app.fortyseah.data
 
-import app.fortyseah.engine.place.Place
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file. */
 object RecordsFile {
-    /** [store]'s records; with [move], each entry's place passed through it, such as to its nearest town. */
+    /** [store]'s records; with [change], each entry passed through it, such as to its nearest town for a report. */
     fun write(
         store: LocalStore,
-        move: ((Place) -> Place)? = null,
+        change: ((StoredEntry) -> StoredEntry)? = null,
     ): String {
         val records = store.changeLog.all()
-        return write(move?.let { m -> records.map { it.movedBy(m) } } ?: records, LocalStore.SYNC_FORMAT_VERSION)
+        return write(
+            if (change ==
+                null
+            ) {
+                records
+            } else {
+                records.map { it.changed(change) }
+            },
+            LocalStore.SYNC_FORMAT_VERSION,
+        )
     }
 
-    private fun ChangeRecord.movedBy(move: (Place) -> Place): ChangeRecord {
+    private fun ChangeRecord.changed(change: (StoredEntry) -> StoredEntry): ChangeRecord {
         if (table != ChangeRecord.ENTRIES) return this
-        val entry = recordJson.decodeFromString(EntryRecord.serializer(), contents)
-        return copy(contents = recordJson.encodeToString(EntryRecord.serializer(), entry.withPlace(move(entry.place))))
+        val entry = StoredEntry.fromRecord(recordJson.decodeFromString(EntryRecord.serializer(), contents))
+        return copy(contents = recordJson.encodeToString(EntryRecord.serializer(), change(entry).toRecord()))
     }
 
     fun write(

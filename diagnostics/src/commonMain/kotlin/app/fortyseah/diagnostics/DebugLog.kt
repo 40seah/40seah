@@ -21,7 +21,7 @@ object DebugLog {
 
     private var file: Path? = null
 
-    /** Deletes what a report left on the phone, at launch and when debug mode is turned off. */
+    /** Deletes what a report left on the phone, when debug mode is turned off. */
     private var cleanUp: () -> Unit = {}
 
     /** Lines written since the file was last cut back to [KEEP]. */
@@ -36,14 +36,13 @@ object DebugLog {
 
     /**
      * Finds the log in [folder], kept between runs of the app, and notes crashes from now on. Call once at launch;
-     * [cleanUp] deletes the platform's copy of the last report.
+     * [cleanUp] deletes the platform's copy of the last report, which an email app may still be reading at launch.
      */
     fun start(
         folder: String,
         cleanUp: () -> Unit = {},
     ) {
         this.cleanUp = cleanUp
-        cleanUp()
         val dir = Path(folder)
         SystemFileSystem.createDirectories(dir)
         if (file == null) onCrash { note("crash: " + it.stackTraceToString()) }

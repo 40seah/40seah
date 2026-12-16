@@ -1,6 +1,5 @@
 package app.fortyseah.data
 
-import app.fortyseah.engine.place.Place
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -27,12 +26,7 @@ data class EntryRecord(
     @SerialName("author_role") val authorRole: String,
     val payload: JsonObject = JsonObject(emptyMap()),
     val deleted: Boolean = false,
-) {
-    val place: Place get() = Place(lat, lng, tzId, placeLabel)
-
-    fun withPlace(place: Place): EntryRecord =
-        copy(lat = place.latitude, lng = place.longitude, placeLabel = place.label, tzId = place.tzId)
-}
+)
 
 /** A shared setting as it travels in a change record. Per-phone settings are never written as records. */
 @Serializable

@@ -19,7 +19,10 @@ class DebugLogTest {
     fun start() = DebugLog.start(folder.toString())
 
     @AfterTest
-    fun turnOff() = DebugLog.turn(false)
+    fun turnOff() {
+        DebugLog.turn(false)
+        SystemFileSystem.delete(folder, mustExist = false)
+    }
 
     @Test
     fun offKeepsNothing() {

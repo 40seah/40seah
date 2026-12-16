@@ -145,6 +145,9 @@ import kotlin.time.measureTimedValue
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
+/** The app's name in file names and reports; also the export file's extension. */
+private const val APP_NAME = "40seah"
+
 /** What each phone supplies to the shared screens. */
 interface Platform {
     /**
@@ -527,15 +530,8 @@ class AppModel(
     var bedikahWeek: Boolean by mutableStateOf(false)
         private set
 
-    private var lastSaved: JustSaved? by mutableStateOf(null)
-
-    /** Each change is noted in debug mode's log, without the place. */
-    var justSaved: JustSaved?
-        get() = lastSaved
-        private set(value) {
-            value?.run { DebugLog.note("${entry.type} ${entry.id} at ${entry.at}: deleted $deleted, answer $answered") }
-            lastSaved = value
-        }
+    var justSaved: JustSaved? by mutableStateOf(null)
+        private set
 
     /** Open setting cards, the top one last. */
     var cards: List<Card> by mutableStateOf(emptyList())
@@ -749,6 +745,10 @@ class AppModel(
         value: JsonElement,
     ) = changeSettings("$key = $value") { it.put(key, value) }
 
+    /** Notes a written entry in debug mode's log by its type, id and state, never its place, time or note. */
+    private fun StoredEntry.logged(): StoredEntry =
+        also { DebugLog.note("entry $type $id, deleted $deleted, answer $shailahOutcome") }
+
     /** Changes the settings, noted in debug mode's log as [what], which never names a place; screens recompose. */
     private fun changeSettings(
         what: String,
@@ -850,7 +850,7 @@ class AppModel(
                 .map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }
                 .filter { it < now }
                 .sorted()
-        times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
+        times.forEach { store.entries.add(EntryType.SIGHTING, it, place).logged() }
         val sightings =
             store.entries
                 .forEngine()
@@ -889,8 +889,8 @@ class AppModel(
         val hefsekAt = minOf(hefsek, limit - 2.minutes)
         val mikvahAt = mikvahAfter(upTo(hefsekAt), hefsekAt, settings, place, clock) ?: return
         if (fitsOnly && mikvahAt >= limit) return
-        store.entries.add(EntryType.HEFSEK, hefsekAt, place)
-        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
+        store.entries.add(EntryType.HEFSEK, hefsekAt, place).logged()
+        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place).logged()
     }
 
     private fun hefsekEntry(
@@ -1064,7 +1064,7 @@ class AppModel(
             }
         if (!open) return
         val at = bedikahTime(slot, day, place, now)
-        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
+        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot).logged()
         justSaved = JustSaved(saved, now, checkedOff = true)
         revision++
     }
@@ -1526,7 +1526,7 @@ class AppModel(
     suspend fun report(exactPlaces: Boolean): Report =
         clock.now().let {
             Report(
-                "40seah",
+                APP_NAME,
                 platform.appVersion,
                 problemSections(store, place(), it, exactPlaces),
                 made = it,
@@ -1534,7 +1534,7 @@ class AppModel(
         }
 
     /** A name for the export that says nothing about what the app is for. */
-    fun exportName(): String = "40seah-${clock.now().toString().take(10)}.40seah"
+    fun exportName(): String = "$APP_NAME-${clock.now().toLocalDateTime(TimeZone.UTC).date}.$APP_NAME"
 
     /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
     suspend fun importFile(
@@ -1554,6 +1554,7 @@ class AppModel(
             }
         try {
             RecordsFile.apply(store, text)
+            DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW
         } catch (e: IllegalArgumentException) {
@@ -1600,10 +1601,10 @@ class AppModel(
                 kind = d.kind,
                 slot = d.slot,
             )
-            store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
+            store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua).logged()
             val shailah = store.entries.get(d.editing)?.takeIf { it.type == EntryType.SHAILAH }
             if (shailah != null && shailah.shailahOutcome != d.outcome) {
-                store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote)
+                store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote).logged()
             }
             entry.draft = null
             justSaved = null
@@ -1612,7 +1613,16 @@ class AppModel(
         }
         val slot = d.slot ?: likelySlot(d, place)
         val saved =
-            store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
+            store.entries
+                .add(
+                    d.type,
+                    d.at,
+                    place,
+                    note = d.note,
+                    kind = d.kind,
+                    outcome = d.outcome,
+                    slot = slot,
+                ).logged()
         entry.draft = null
         justSaved = JustSaved(saved, clock.now())
         revision++
@@ -1642,7 +1652,7 @@ class AppModel(
             before != null -> store.entries.answerShailah(s.entry.id, before.outcome, before.note)
             s.deleted -> store.entries.restore(s.entry.id)
             else -> store.entries.delete(s.entry.id)
-        }
+        }.logged()
         justSaved = null
         revision++
     }
@@ -1678,7 +1688,7 @@ class AppModel(
     override fun deleteEditing() {
         val d = entry.draft ?: return
         val id = d.editing ?: return
-        val e = store.entries.delete(id)
+        val e = store.entries.delete(id).logged()
         entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
         revision++
@@ -1688,7 +1698,7 @@ class AppModel(
     fun recentlyDeleted(): List<StoredEntry> = store.entries.recentlyDeleted()
 
     fun restore(id: String) {
-        store.entries.restore(id)
+        store.entries.restore(id).logged()
         revision++
     }
 
@@ -1799,7 +1809,7 @@ class AppModel(
         note: String?,
     ) {
         val before = store.entries.get(id) ?: return
-        val saved = store.entries.answerShailah(id, outcome, note)
+        val saved = store.entries.answerShailah(id, outcome, note).logged()
         if (saved != before) {
             justSaved =
                 JustSaved(

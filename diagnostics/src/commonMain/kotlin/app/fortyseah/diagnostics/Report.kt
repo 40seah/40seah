@@ -1,5 +1,7 @@
 package app.fortyseah.diagnostics
 
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -54,7 +56,7 @@ class Report(
             to,
             "$app problem report $version",
             listOf(explanation.trim(), about(language)).filter { it.isNotEmpty() }.joinToString("\n\n"),
-            "$app-report-${made.toString().take(10)}.txt",
+            "$app-report-${made.toLocalDateTime(TimeZone.UTC).date}.txt",
             text(explanation, language),
         )
 }

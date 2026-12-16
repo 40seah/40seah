@@ -93,18 +93,18 @@ class ReplayTest {
     }
 
     @Test
-    fun aReportsRecordsMoveEveryEntryAndKeepTheRest() {
+    fun aReportsRecordsChangeEveryEntryAndKeepTheRest() {
         val source = busyStore()
-        val city = Place(40.7, -74.0, "UTC", "City")
+        val city = Place(40.7, -74.0, "Asia/Jerusalem", "City")
         val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
-        RecordsFile.apply(target, RecordsFile.write(source) { city })
+        RecordsFile.apply(target, RecordsFile.write(source) { it.copy(place = city) })
         val entries = target.entries.allRecords()
-        assertEquals(source.entries.allRecords().size, entries.size)
-        entries.forEach {
-            assertEquals(Triple(city.latitude, city.longitude, city.label), Triple(it.lat, it.lng, it.placeLabel))
-        }
+        assertEquals(source.entries.allRecords().map { it.withPlace(city) }, entries)
         assertEquals(source.settings.sharedRecords(), target.settings.sharedRecords())
     }
+
+    private fun EntryRecord.withPlace(p: Place) =
+        copy(lat = p.latitude, lng = p.longitude, placeLabel = p.label, tzId = p.tzId)
 
     @Test
     fun perPhoneSettingsNeverLeaveThePhone() {

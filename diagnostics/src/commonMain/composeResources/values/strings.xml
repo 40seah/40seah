@@ -15,9 +15,8 @@
     <string name="report_exact">Include exact locations</string>
     <string name="report_exact_note">When this is off, each place is replaced by its nearest town or neighborhood, and the times are worked out there. Turn it on only if you are asked to.</string>
     <string name="report_show">Show what will be sent</string>
-    <string name="report_hide">Hide the report</string>
     <string name="report_preparing">Preparing the report…</string>
     <string name="report_send">Email the report</string>
     <string name="report_no_email">No email app was found on this phone.</string>
-    <string name="report_failed">The report could not be prepared: %1$s</string>
+    <string name="report_failed">The report could not be prepared.</string>
 </resources>
