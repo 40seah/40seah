@@ -11,17 +11,18 @@ calls `docker compose`.
 - Network access for the first build (several GB of tools and dependencies) and for the tour's place search.
 
 No JDK or Android SDK is needed on the host. Files the container writes into your worktree belong to your own
-user. Everything it produces goes under `build/docker/` in the worktree, which Git ignores.
+user. Screenshots, recordings, tours and logs go under `build/docker/` in the worktree, which Git ignores.
 
 ## Commands
 
-Run them from any folder of a worktree as `docker/dev.sh <command>`. The first command builds the image and starts
-the container; every command starts it when it is not running.
+Run them from any folder of a worktree as `docker/dev.sh <command>`. Every command first builds the image if the
+Dockerfile changed and starts this worktree's container. Compose recreates the container when its image or
+`compose.yaml` changed, which also stops its emulator.
 
 | Command | Does |
 |---|---|
-| `image` | builds the image |
-| `up` / `down` | starts or removes this worktree's container |
+| `image` | builds the image, then starts the container on it |
+| `up` / `down` | starts (or brings up to date) or removes this worktree's container |
 | `shell` | opens a shell in the container (the default with no command) |
 | `gradle <args>` | runs `./gradlew <args>` in the worktree |
 | `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
@@ -50,18 +51,23 @@ the container; every command starts it when it is not running.
 
 Notes:
 
+- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app` and `tour`) only reach
+  this worktree's emulator, and stop with a message when it is not running.
 - `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
   in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
 - `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops
-  under software graphics.
+  under software graphics. The emulator, platform-tools and system image versions are pinned, with checksums, in
+  the Dockerfile.
 - The test phone has no PIN until you run `phone pin on`. Android hides notification text on the lock screen only
   when a PIN is set and `phone lockscreen` is `hidden` or `private`.
-- `record` names use only letters, digits, `-` and `_`. Android ends a recording after 180 seconds. `record stop`
+- `shot`, `record` and `tour` names use only letters, digits, `-` and `_`. Android ends a recording after 180 seconds. `record stop`
   also writes one frame per second to `recordings/<name>/` and a contact sheet, `recordings/<name>.png`.
-- `compare` writes one image per screen to `build/docker/compare/<before>-<after>/` and prints that folder. It
-  fails when either tour is missing. A screen found in only one tour, or at different sizes, is listed in
-  `missing.txt` in that folder.
-- A label is `<label>` for a tour in this worktree, or `<worktree>:<label>` for one in another worktree.
+- `compare` takes `<label>` for a tour in this worktree, or `<worktree>:<label>` for one in another checkout of
+  the repository. `<worktree>` is that checkout's folder name as `git worktree list` shows it, the main checkout
+  included: `40seah:before` for a clone in `~/github/40seah`.
+- `compare` writes one image per screen to `build/docker/compare/<before>-<after>/`, with `_` for `:` (so
+  `40seah_before-after/`), and prints that folder. It fails when either tour is missing. A screen found in only
+  one tour, or at different sizes, is listed in `missing.txt` in that folder.
 
 ## Reviewing a UI change
 
@@ -69,28 +75,32 @@ The tour enters synthetic data (three made-up start dates and a place search). I
 languages and 1.5 minutes with `--lang en`.
 
 ```sh
-# in a worktree on develop
+# in the main checkout, on develop (its folder here is 40seah)
 docker/dev.sh emulator start && docker/dev.sh install && docker/dev.sh tour before
 # in the branch's worktree
 docker/dev.sh emulator start && docker/dev.sh install && docker/dev.sh tour after
-docker/dev.sh compare develop-wt:before after
+docker/dev.sh compare 40seah:before after
 ```
 
-Then read one image per screen and language from `build/docker/compare/`. Hebrew and Yiddish are laid out right to
+Then read one image per screen and language from `build/docker/compare/40seah_before-after/`. Hebrew and Yiddish are laid out right to
 left, so check those too. For one-off checks, use `ui`, `shot` and `record`, and read a recording through its
 frames.
 
 ## Several worktrees
 
-Each worktree has its own container, emulator and phone (project `fortyseah-<worktree folder>`). They share one
-network container, `fortyseah-net`, so the emulators pick free ports on their own and Gradle's cache locks work
-across them. Nothing is published on host ports.
+Each worktree has its own container, emulator, phone and Gradle daemons (project `fortyseah-<worktree folder>`).
+They share one network container, `fortyseah-net`, so the emulators pick free ports on their own and Gradle's
+cache locks work across them. Nothing is published on host ports.
+
+The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
+`fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
+a change to the platform-tools pin, run `down` in every worktree, then `docker rm -f fortyseah-net`.
 
 ## Where things live
 
 - `build/docker/` in the worktree: `shots/`, `recordings/`, `tour/<label>/<lang>/`, `compare/`, `logs/`.
 - Docker volumes `fortyseah-gradle` (Gradle and Kotlin/Native caches) and `fortyseah-sdk-images` (emulator system
-  images) are shared by every worktree. Each worktree also has a `<project>_state` volume with its phone and
+  images) are shared by every worktree; `dev.sh` creates them. Each worktree also has a `<project>_state` volume with its phone and
   emulator state.
 - To delete the shared caches, stop every worktree's container with `down`, then run
   `docker volume rm fortyseah-gradle fortyseah-sdk-images`. The next build downloads them again.
