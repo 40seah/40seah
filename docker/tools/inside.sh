@@ -125,8 +125,10 @@ record_running() { [ -s "$REC_FILE" ] && kill -0 "$(cut -d' ' -f1 "$REC_FILE")" 
 
 record_start() {
   local name=${1:?usage: record start <name>}
-  if record_running; then
-    echo "already recording $(cut -d' ' -f2 "$REC_FILE"); run record stop first" >&2
+  [[ $name =~ ^[A-Za-z0-9_-]+$ ]] || { echo "recording names use only letters, digits, _ and -" >&2; return 2; }
+  if [ -s "$REC_FILE" ]; then
+    record_running || echo "the phone ends a recording after 180 s, so it has already stopped" >&2
+    echo "recording $(cut -d' ' -f2 "$REC_FILE") is open; run record stop to save it" >&2
     return 1
   fi
   mkdir -p "$REC_DIR"
@@ -134,19 +136,21 @@ record_start() {
   echo "$! $name" >"$REC_FILE"
 }
 
-# The phone's recorder only finishes the file on SIGINT, which is sent to it, not to the adb client.
+# SIGINT goes to the phone's recorder, which only finishes the file on it; the pattern spares other recorders.
 record_stop() {
   if [ ! -s "$REC_FILE" ]; then
     echo "no recording is running" >&2
     return 1
   fi
-  local pid name frames
+  local pid name frames pulled=0
   read -r pid name <"$REC_FILE"
-  adb shell pkill -INT screenrecord || true
+  record_running || echo "the recording had already ended (the phone stops at 180 s); saving what it kept" >&2
+  adb shell pkill -INT -f "'^screenrecord .*/sdcard/$name.mp4'" || true
   for _ in $(seq 60); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
   rm -f "$REC_FILE"
-  adb pull "/sdcard/$name.mp4" "$REC_DIR/$name.mp4" >/dev/null
-  adb shell rm "/sdcard/$name.mp4"
+  adb pull "/sdcard/$name.mp4" "$REC_DIR/$name.mp4" >/dev/null || pulled=1
+  adb shell rm -f "/sdcard/$name.mp4"
+  [ "$pulled" = 0 ] || return 1
   rm -rf "${REC_DIR:?}/$name"
   mkdir -p "$REC_DIR/$name"
   ffmpeg -loglevel error -y -i "$REC_DIR/$name.mp4" -vf fps=1 "$REC_DIR/$name/%03d.png" || true
@@ -179,14 +183,18 @@ compare_tours() {
   out=$WORKTREE/build/docker/compare/${1//:/_}-${2//:/_}
   rm -rf "$out"
   mkdir -p "$out"
+  tour_files "$before" >"$out/before.lst"
+  tour_files "$after" >"$out/after.lst"
+  : >"$out/missing.txt"
   while read -r rel; do
+    # hstack needs equal heights, so a pair that differs is listed instead of aborting the run.
     ffmpeg -nostdin -loglevel error -y -i "$before/$rel" -i "$after/$rel" \
-      -filter_complex '[0]pad=iw+24:ih:0:0:white[l];[l][1]hstack' "$out/${rel//\//-}"
-  done < <(LC_ALL=C comm -12 <(tour_files "$before") <(tour_files "$after"))
-  {
-    LC_ALL=C comm -23 <(tour_files "$before") <(tour_files "$after") | sed "s|^|only in $1: |"
-    LC_ALL=C comm -13 <(tour_files "$before") <(tour_files "$after") | sed "s|^|only in $2: |"
-  } >"$out/missing.txt"
+      -filter_complex '[0]pad=iw+24:ih:0:0:white[l];[l][1]hstack' "$out/${rel//\//-}" ||
+      { rm -f "$out/${rel//\//-}"; echo "cannot join, sizes differ: $rel" >>"$out/missing.txt"; }
+  done < <(LC_ALL=C comm -12 "$out/before.lst" "$out/after.lst")
+  LC_ALL=C comm -23 "$out/before.lst" "$out/after.lst" | sed "s|^|only in $1: |" >>"$out/missing.txt"
+  LC_ALL=C comm -13 "$out/before.lst" "$out/after.lst" | sed "s|^|only in $2: |" >>"$out/missing.txt"
+  rm "$out/before.lst" "$out/after.lst"
   echo "$out"
 }
 
