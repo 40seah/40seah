@@ -32,6 +32,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | `:androidApp:installDebug`, then starts the app |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants the notification permission |
+| `app restart` / `pid` | stops the app and starts it again; prints its process id |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
 | `ui tap <text> [n]` | taps the nth element with that text or description |
 | `ui pos <text> [n]` | prints the position of that element, and fails if it is not on screen |
@@ -49,11 +50,12 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `compare <before> <after>` | puts the screens of two tours side by side |
 | `logcat` | the app's log |
 | `view` / `view stop` | shows the phone in your browser, to tap and type on, and prints its address; stops it |
+| `bench <label> [scenario]` | counts and times the app on a synthetic history, into `build/docker/bench/<label>/` |
 
 Notes:
 
-- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app` and `tour`) only reach
-  this worktree's emulator, and stop with a message when it is not running.
+- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and `bench`) only
+  reach this worktree's emulator, and stop with a message when it is not running.
 - `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
   in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
 - `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops
@@ -94,6 +96,26 @@ docker/dev.sh compare 40seah:before after
 Then read one image per screen and language from `build/docker/compare/40seah_before-after/`. Hebrew and Yiddish are laid out right to
 left, so check those too. For one-off checks, use `ui`, `shot` and `record`, and read a recording through its
 frames.
+
+## Benchmarks
+
+`bench` measures the app from outside, with nothing added to its code, on a synthetic 10-year history of regular
+cycles in Brooklyn that `docker/tools/bench.py` writes into the database the app makes. It runs six scenarios
+(switching tabs, swiping months, pulling down the calendar strip, toggling Hebrew months, searching a place, and a
+minute with no input) and a cold start, then writes `report.txt`:
+
+- Calls: how often the engine's timeline and status, the settings read and the place search run, counted with
+  `jdb` breakpoints in the debug build. Each status runs a timeline too, counted in the timeline column. Counts
+  hold on any phone, give or take one recompute: a scenario may catch a minute tick, and the cold start varies by
+  one.
+- Times: cold start to first screen (`am start -W`, 10 starts) and frame times (`dumpsys gfxinfo`, 5 runs) of
+  the release build, signed with the debug key and compiled with its baseline profile (`speed-profile`), so every
+  build is timed in the same state. The emulator's times only compare one build with another.
+
+All scenarios take about 15 minutes; `bench <label> <scenario>` runs one, with the cold start. The run replaces
+the app on the emulator with the release build and the synthetic history: `install` puts the debug build back
+over it, keeping the history, and `app reset en` clears the history. The history ends just before the phone's date
+when `bench` runs, so set `date` first to move it.
 
 ## Several worktrees
 

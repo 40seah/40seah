@@ -4,6 +4,7 @@ set -euo pipefail
 
 cd "$WORKTREE"
 APP_ID=app.fortyseah
+ACTIVITY=$APP_ID/$APP_ID.android.MainActivity
 PIN=1234
 # compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
 SERIAL_FILE=/run/phone/serial
@@ -24,7 +25,7 @@ check_name() { [[ $1 =~ ^[A-Za-z0-9_-]+$ ]] || usage "$2 (names use only letters
 # A server adb starts must not inherit the lock descriptors (8 and 9), or it holds them after we exit.
 adb() { command adb "$@" 8>&- 9>&-; }
 listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
-booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && adb shell pm path android >/dev/null 2>&1; }
+booted() { [ "$(adb exec-out getprop sys.boot_completed 2>/dev/null)" = 1 ] && adb shell pm path android >/dev/null 2>&1; }
 # Every worktree takes this lock to pick emulator ports and to install the system image.
 with_port_lock() { (flock 9; "$@") 9>/cache/emulator-ports.lock; }
 
@@ -192,7 +193,16 @@ emulator_start() {
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
-launch_app() { adb shell am start -n "$APP_ID/$APP_ID.android.MainActivity" >/dev/null; }
+launch_app() { adb shell am start -W -n "$ACTIVITY" >/dev/null; }
+restart_app() {
+  adb shell am force-stop "$APP_ID"
+  launch_app
+}
+app_pid() { adb exec-out pidof "$APP_ID"; }
+as_root() {
+  adb root >/dev/null
+  adb wait-for-device
+}
 
 # Status bar as in store screenshots: the phone's own time, full battery and signal, no notifications.
 demo_bar() {
@@ -200,7 +210,7 @@ demo_bar() {
   adb shell settings put global sysui_demo_allowed 1
   adb shell "
     $d enter
-    $d clock -e hhmm $(adb shell date +%H%M | tr -d '\r')
+    $d clock -e hhmm $(adb exec-out date +%H%M)
     $d notifications -e visible false
     $d battery -e level 100 -e plugged false
     $d network -e wifi show -e level 4 -e fully true
@@ -288,6 +298,14 @@ tour_run() {
   TOUR_DIR=$dir "$WORKTREE/docker/tools/tour.sh" "$@"
 }
 
+bench_run() {
+  local usage="bench <label> [scenario]"
+  check_name "${1:-}" "$usage"
+  [ $# -le 2 ] || usage "$usage"
+  as_root
+  BENCH_DIR=$(out_dir "bench/$1") APP_ID=$APP_ID ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
+}
+
 compare_tours() {
   local usage="compare <before> <after>" label dir dirs=() out rel
   [ $# = 2 ] || usage "$usage"
@@ -329,12 +347,10 @@ ui_unlock() {
 # Sets the phone's clock (toybox date wants MMDDhhmmYYYY.ss) and restarts the app on it.
 set_date() {
   [[ ${1:-} =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})\ ([0-9]{2}):([0-9]{2})$ ]] || usage 'date "YYYY-MM-DD HH:MM"'
-  adb root >/dev/null
-  adb wait-for-device
+  as_root
   adb shell settings put global auto_time 0
   adb shell date "${BASH_REMATCH[2]}${BASH_REMATCH[3]}${BASH_REMATCH[4]}${BASH_REMATCH[5]}${BASH_REMATCH[1]}.00" >/dev/null
-  adb shell am force-stop "$APP_ID"
-  launch_app
+  restart_app
 }
 
 # phone_lockscreen <show notifications> <show their text>, each 1 or 0.
@@ -347,7 +363,7 @@ cmd=${1:-shell}
 shift $(($# > 0))
 
 case $cmd in
-  install | logcat | ui | phone | date | shot | record | app | tour) need_phone ;;
+  install | logcat | ui | phone | date | shot | record | app | tour | bench) need_phone ;;
 esac
 
 case $cmd in
@@ -370,7 +386,7 @@ case $cmd in
     ./gradlew :androidApp:installDebug "$@"
     launch_app
     ;;
-  logcat) adb logcat --pid="$(adb shell pidof "$APP_ID" | tr -d '\r')" "$@" ;;
+  logcat) adb logcat --pid="$(app_pid)" "$@" ;;
   ui)
     sub=${1:-}
     shift $(($# > 0))
@@ -409,10 +425,13 @@ case $cmd in
         adb shell pm clear "$APP_ID" >/dev/null
         adb shell cmd locale set-app-locales "$APP_ID" --locales "$2" >/dev/null
         adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
-      *) usage "app reset en|he|yi" ;;
+      restart:) restart_app ;;
+      pid:) app_pid ;;
+      *) usage "app reset en|he|yi | app restart | app pid" ;;
     esac
     ;;
   tour) tour_run "$@" ;;
+  bench) bench_run "$@" ;;
   view)
     case ${1:-start} in
       start) need_phone; view_start ;;
