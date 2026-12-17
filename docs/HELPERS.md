@@ -454,7 +454,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
-- `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows that Settings and the first run share.
+- `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows of Settings. The first run shares `LanguageChoices` and
+  `HomeChoices` with their cards, not these rows.
 - `languageName`: the language row's value.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
 
