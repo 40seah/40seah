@@ -1,5 +1,7 @@
 package app.fortyseah.ui.settings
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,16 +9,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import app.fortyseah.data.ExportFile
+import androidx.compose.ui.text.input.ImeAction
 import app.fortyseah.design.res.file_working
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.parts.LineField
+import app.fortyseah.ui.model.NewPassphrase
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.SaveFileButton
+import app.fortyseah.ui.parts.SecretField
 import app.fortyseah.ui.parts.SectionTitle
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.export_explain
@@ -39,33 +42,42 @@ import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.design.res.Res as DesignRes
 
 /**
- * The Export card: save everything as a passphrase-locked file, or restore from one. Passphrases are never stored;
- * they live only in the fields while the card is open, and are not kept when the phone saves the screen's state.
+ * The Export card: save everything as a passphrase-locked file, or restore from one. Passphrases live only in the
+ * open card's fields, never stored or saved with the screen's state: `remember`, not `rememberTextFieldState`.
  */
 @Composable
 fun ExportChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    var passphrase by remember { mutableStateOf("") }
-    var repeat by remember { mutableStateOf("") }
+    val passphrase = remember { TextFieldState() }
+    val repeat = remember { TextFieldState() }
+    val typed = NewPassphrase(passphrase.text.toString(), repeat.text.toString())
 
     Note(stringResource(Res.string.export_explain))
-    LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
-    LineField(repeat, stringResource(Res.string.export_repeat), secret = true) { repeat = it }
-    val problem =
-        when {
-            passphrase.length < ExportFile.MIN_PASSPHRASE -> Res.string.export_short
-            repeat.isNotEmpty() && repeat != passphrase -> Res.string.export_mismatch
-            else -> null
-        }
-    if (problem != null && passphrase.isNotEmpty()) Note(stringResource(problem))
+    SecretField(
+        passphrase,
+        stringResource(Res.string.export_passphrase),
+        note = stringResource(Res.string.export_short),
+        error = typed.tooShort,
+        action = ImeAction.Next,
+    )
+    SecretField(
+        repeat,
+        stringResource(Res.string.export_repeat),
+        // An empty note keeps its line, so the button below does not jump when a mismatch shows.
+        note = if (typed.mismatch) stringResource(Res.string.export_mismatch) else "",
+        error = typed.mismatch,
+    )
     SaveFileButton(
         stringResource(Res.string.export_save),
-        { model.exportName() to model.exportFile(passphrase) },
+        { model.exportName() to model.exportFile(typed.passphrase) },
         platform::saveFile,
-        enabled = problem == null && repeat == passphrase,
-    )
+        enabled = typed.ready,
+    ) {
+        passphrase.clearText()
+        repeat.clearText()
+    }
 
     SectionTitle(stringResource(Res.string.import_title))
     Note(stringResource(Res.string.import_explain))
@@ -80,7 +92,7 @@ private fun RestoreFromFile(
     val scope = rememberCoroutineScope()
     // The chosen file is not kept across a turn of the phone: choosing it again is quick.
     var file by remember { mutableStateOf<ByteArray?>(null) }
-    var passphrase by remember { mutableStateOf("") }
+    val passphrase = remember { TextFieldState() }
     var result by rememberSaveable { mutableStateOf<ImportResult?>(null) }
     var working by remember { mutableStateOf(false) }
 
@@ -89,19 +101,19 @@ private fun RestoreFromFile(
         platform.openFile { opened -> file = opened }
     })
     if (file != null) {
-        LineField(passphrase, stringResource(Res.string.export_passphrase), secret = true) { passphrase = it }
+        SecretField(passphrase, stringResource(Res.string.export_passphrase))
         MainButton(stringResource(Res.string.import_restore), {
             val bytes = file ?: return@MainButton
             working = true
             scope.launch {
-                result = model.importFile(bytes, passphrase)
+                result = model.importFile(bytes, passphrase.text.toString())
                 working = false
                 if (result == ImportResult.DONE) {
                     file = null
-                    passphrase = ""
+                    passphrase.clearText()
                 }
             }
-        }, enabled = passphrase.isNotEmpty() && !working, afterFields = true)
+        }, enabled = passphrase.text.isNotEmpty() && !working, afterFields = true)
     }
     if (working) Note(stringResource(DesignRes.string.file_working))
     result?.let { Note(stringResource(importText(it))) }

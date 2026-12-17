@@ -119,7 +119,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
-  whether it was saved, such as an export or a problem report.
+  whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
+  passphrase.
 - `MainButtonOrSkip`: the same, with a quiet Skip under it, or another `skipLabel` such as Later.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
@@ -214,8 +215,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Fields.kt`
 
-- `LineField`: text to type. It can be one line, a secret line (a passphrase) or a growing note, with an optional
-  label, hint and keyboard action.
+- `LineField`: text to type. It can be one line or a growing note, with an optional label, hint and keyboard
+  action.
+- `SecretField`: a passphrase, on Material's secure field: hidden but for the last letter typed, never copied, with
+  a note under it that can show an error.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/CardParts.kt`
 
@@ -730,8 +733,9 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
-- `nodesDrawn`, `textsOf`: what a check reads from each node of a composed screen's semantics, at a font size and
-  in a direction, such as each text's layout or whether a button scrolls; and the texts of one node.
+- `nodesDrawn`, `textsOf`, `layoutsOf`: what a check reads from each node of a composed screen's semantics, at a
+  font size and in a direction, such as each text's layout or whether a button scrolls; and the texts of one node,
+  and their layouts as drawn.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

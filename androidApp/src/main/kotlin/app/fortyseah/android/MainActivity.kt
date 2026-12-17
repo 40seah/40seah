@@ -1,6 +1,7 @@
 package app.fortyseah.android
 
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -26,6 +27,8 @@ class MainActivity : ComponentActivity() {
         model.platform = platform
 
         secure(model.flag(Flag.APP_LOCK))
+        // No password manager is offered the export passphrase, nor anything else typed here (ADR 0058).
+        window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
 
         setContent {
             // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel

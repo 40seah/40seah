@@ -9,9 +9,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -248,6 +250,17 @@ fun textsOf(node: SemanticsNode): List<String> =
         .getOrNull(SemanticsProperties.Text)
         .orEmpty()
         .map { it.text }
+
+/** The layouts of the texts [node] draws, as drawn: a hidden passphrase's dots, a line's breaks. */
+fun layoutsOf(node: SemanticsNode): List<TextLayoutResult> {
+    val layouts = mutableListOf<TextLayoutResult>()
+    val _ =
+        node.config
+            .getOrNull(SemanticsActions.GetTextLayoutResult)
+            ?.action
+            ?.invoke(layouts)
+    return layouts
+}
 
 /** Every text the semantics tree of [content] holds, composed once in a phone-sized scene in the light theme. */
 fun textsDrawn(content: @Composable () -> Unit): List<String> = nodesDrawn(content = content, read = ::textsOf)

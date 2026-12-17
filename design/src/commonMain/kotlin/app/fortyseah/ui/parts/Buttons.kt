@@ -78,8 +78,8 @@ fun MainButton(
 typealias SaveFile = (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit
 
 /**
- * The main button, after fields, that saves a file where the person picks through [saveFile] (the platform's), then
- * says whether it was saved. [file] makes the file's name and bytes; it must not throw.
+ * The main button, after fields, that saves a file where the person picks through [saveFile] (the platform's), says
+ * whether it was saved, and once it was, calls [onSaved]. [file] makes the file's name and bytes; it must not throw.
  */
 @Composable
 fun SaveFileButton(
@@ -87,6 +87,7 @@ fun SaveFileButton(
     file: suspend () -> Pair<String, ByteArray>,
     saveFile: SaveFile,
     enabled: Boolean = true,
+    onSaved: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
@@ -99,6 +100,7 @@ fun SaveFileButton(
             saveFile(name, bytes) {
                 working = false
                 saved = it
+                if (it) onSaved()
             }
         }
     }, enabled && !working, afterFields = true)
