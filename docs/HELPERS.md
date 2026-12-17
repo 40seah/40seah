@@ -170,6 +170,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `TabBar`: the tabs along the foot of the app.
 - `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
+
+- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome
+  and the Minhag card.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
 
 - `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the

@@ -175,6 +175,8 @@
     <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
     <string name="preset_custom">Custom: your own values</string>
     <string name="custom_base">Start from</string>
+    <string name="testing_notice_title">Testing version</string>
+    <string name="testing_notice_body">The minhag settings have not yet been reviewed by a rav. Ask your rav before relying on them.</string>
     <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
     <string name="custom_reset">Reset to %1$s</string>

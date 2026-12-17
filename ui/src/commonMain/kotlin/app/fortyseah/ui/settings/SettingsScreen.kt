@@ -35,6 +35,7 @@ import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwitchCard
+import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
@@ -416,6 +417,7 @@ fun LanguageChoices(platform: Platform) {
  */
 @Composable
 private fun MinhagCard(model: AppModel) {
+    TestingNotice()
     val settings = model.rememberHalachic()
     val custom = { model.open(Card(CardKind.CUSTOM)) }
     val replace =

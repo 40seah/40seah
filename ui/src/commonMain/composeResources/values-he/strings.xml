@@ -166,6 +166,8 @@
     <string name="preset_mordechai_eliyahu">ספרדי (הרב מרדכי אליהו)</string>
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
     <string name="custom_base">נקודת התחלה</string>
+    <string name="testing_notice_title">גרסת ניסוי</string>
+    <string name="testing_notice_body">הגדרות המנהג עדיין לא נבדקו על ידי רב. כדאי לשאול את הרב לפני שמסתמכים עליהן.</string>
     <string name="custom_base_note">מותאם אישית מתחיל מהערכים של המנהג הזה. כדאי לשאול את הרב לפני שינוי כלל.</string>
     <string name="custom_based_on">על בסיס %1$s</string>
     <string name="custom_reset">איפוס ל%1$s</string>
