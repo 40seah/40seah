@@ -8,11 +8,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalPlatformWindowInsets
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.PresetId
@@ -134,6 +131,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
+        lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
@@ -176,13 +174,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         // Each text Welcome lays out at the large font, with whether a line of it breaks inside a word.
         val wrapped =
             nodesDrawn(rtl, largeFont, welcome) { node ->
-                val layouts = mutableListOf<TextLayoutResult>()
-                val _ =
-                    node.config
-                        .getOrNull(SemanticsActions.GetTextLayoutResult)
-                        ?.action
-                        ?.invoke(layouts)
-                layouts.map { it.layoutInput.text.text to breaksInsideAWord(it) }
+                layoutsOf(node).map { it.layoutInput.text.text to breaksInsideAWord(it) }
             }
         assertTrue(wrapped.any { (text, _) -> text == string(Res.string.testing_notice_body) }, "the notice laid out")
         assertEquals(emptyList(), wrapped.filter { (_, broken) -> broken }.map { (text, _) -> text })

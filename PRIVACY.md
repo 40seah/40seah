@@ -47,7 +47,8 @@ Each of these is off unless you turn it on.
   system. The app does not send it: it saves the file where you pick, and you decide whether to send it and to whom.
   Turning debug mode off deletes the log.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
-  only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
+  only where you put it. Without the passphrase it cannot be opened, by us or by anyone. On Android the app does not
+  offer the passphrase to a password manager, so it is not synced anywhere unless you copy it there yourself.
 
 ## Notifications and app lock
 
