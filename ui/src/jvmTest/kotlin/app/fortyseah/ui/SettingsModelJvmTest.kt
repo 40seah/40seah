@@ -88,12 +88,14 @@ class SettingsModelJvmTest {
 
     @Test
     fun theOfferNeverReturnsOnceAnEntryWasRecorded() {
-        val model = model()
+        val model = modelInBrooklyn()
         repeat(2) { model.nextStep() }
-        val entry = store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        model.press(Action.SIGHTING)
+        model.entry.submit()
+        model.undo()
+        assertTrue(store.entries.active().isEmpty())
         assertFalse(model.pastPeriodsOffer())
-        store.entries.delete(entry.id)
-        assertFalse(model.pastPeriodsOffer())
+        assertFalse(model().pastPeriodsOffer())
     }
 
     @Test

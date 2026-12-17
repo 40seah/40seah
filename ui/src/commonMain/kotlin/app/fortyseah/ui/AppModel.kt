@@ -488,12 +488,6 @@ class AppModel(
     AnswerActions {
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
-        set(value) {
-            field = value
-            if (setup != null && !setupMoved) setup = firstStep()
-        }
-
-    private var setupMoved = false
 
     private var current: Place? by mutableStateOf(null)
 
@@ -605,7 +599,7 @@ class AppModel(
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
             fromToday -> backToToday()
-            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { moveTo(it) } }
+            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
         }
     }
 
@@ -648,22 +642,18 @@ class AppModel(
             platform.requestNotifications()
             setFlag(Flag.PAST_PERIODS_OFFER, true)
         }
-        moveTo(next)
+        setup = next
     }
 
-    /** Whether Today offers past periods; false for good once any entry exists, even if it is deleted later. */
-    fun pastPeriodsOffer(): Boolean {
-        if (!flag(Flag.PAST_PERIODS_OFFER)) return false
-        if (store.entries.active().isEmpty()) return true
-        dismissPastPeriodsOffer()
-        return false
-    }
+    /** Whether Today offers past periods; [entriesChanged] ends the offer for good once any entry is recorded. */
+    fun pastPeriodsOffer(): Boolean = flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
-    private fun moveTo(step: SetupStep?) {
-        setup = step
-        setupMoved = true
+    /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
+    private fun entriesChanged() {
+        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
+        revision++
     }
 
     // Settings
@@ -868,7 +858,7 @@ class AppModel(
                 closePeriod(start, next, fitsOnly = true, place)
             }
         }
-        revision++
+        entriesChanged()
         return true
     }
 
@@ -1069,7 +1059,7 @@ class AppModel(
         val at = bedikahTime(slot, day, place, now)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
-        revision++
+        entriesChanged()
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1558,7 +1548,7 @@ class AppModel(
         } catch (e: IllegalStateException) {
             return ImportResult.NOT_A_FILE
         }
-        revision++
+        entriesChanged()
         return ImportResult.DONE
     }
 
@@ -1604,7 +1594,7 @@ class AppModel(
             }
             entry.draft = null
             justSaved = null
-            revision++
+            entriesChanged()
             return
         }
         val slot = d.slot ?: likelySlot(d, place)
@@ -1612,7 +1602,7 @@ class AppModel(
             store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         entry.draft = null
         justSaved = JustSaved(saved, clock.now())
-        revision++
+        entriesChanged()
     }
 
     /**
@@ -1641,7 +1631,7 @@ class AppModel(
             else -> store.entries.delete(s.entry.id)
         }
         justSaved = null
-        revision++
+        entriesChanged()
     }
 
     /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
@@ -1678,7 +1668,7 @@ class AppModel(
         val e = store.entries.delete(id)
         entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
-        revision++
+        entriesChanged()
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */
@@ -1686,7 +1676,7 @@ class AppModel(
 
     fun restore(id: String) {
         store.entries.restore(id)
-        revision++
+        entriesChanged()
     }
 
     fun undoLeft(): Duration {
@@ -1807,7 +1797,7 @@ class AppModel(
         }
         // The list closes with its last open shailah; Undo then shows on Today.
         if (openShailahs().isEmpty()) shailahList = false
-        revision++
+        entriesChanged()
     }
 
     /** What the Today screen would show if the shailah [id] were answered [outcome]. */
