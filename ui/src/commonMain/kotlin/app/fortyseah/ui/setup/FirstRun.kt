@@ -52,7 +52,7 @@ fun FirstRun(
     val proceed = stringResource(Res.string.setup_continue)
     when (step) {
         SetupStep.WELCOME -> {
-            Welcome(model)
+            Welcome(onStart = next)
         }
 
         SetupStep.LANGUAGE -> {
@@ -78,10 +78,10 @@ fun FirstRun(
 
 /** The first screen: the app's mark and name, what it is for, that it is private, and the testing notice. */
 @Composable
-private fun Welcome(model: AppModel) {
+private fun Welcome(onStart: () -> Unit) {
     val p = LocalPalette.current
     val type = MaterialTheme.typography
-    CardPage(null, null, bottom = { MainButton(stringResource(Res.string.welcome_start), model::nextStep) }) {
+    CardPage(null, null, bottom = { MainButton(stringResource(Res.string.welcome_start), onStart) }) {
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -187,6 +187,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             }
         assertTrue(wrapped.any { (text, _) -> text == string(Res.string.testing_notice_body) }, "the notice laid out")
         assertEquals(emptyList(), wrapped.filter { (_, broken) -> broken }.map { (text, _) -> text })
+        // Past Welcome, so Language and Home show their Back as they do on a phone.
         model.nextStep()
         themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
         val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
@@ -219,7 +220,10 @@ class TabsScreenshotTest : ScreenshotTests() {
     private fun SemanticsNode.scrolls() =
         generateSequence(this) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config }
 
-    /** [content] with a phone's keyboard open over the foot of the page. */
+    /**
+     * [content] with a phone's keyboard open over the foot of the page. The desktop scene has no keyboard, and
+     * Compose sets its insets only through this internal local.
+     */
     @OptIn(InternalComposeUiApi::class)
     @Composable
     private fun WithKeyboard(content: @Composable () -> Unit) {

@@ -26,6 +26,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -56,8 +61,14 @@ fun CardPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = LocalPalette.current
-    // Compose's isImeVisible is Android's alone; the keyboard's inset is there on every platform.
-    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
+    // recomposes the page only when it opens or closes.
+    val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
+    val latestBottom by rememberUpdatedState(bottom)
+    val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
     Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
         if (title != null) PageHeader(title, onBack)
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -66,11 +77,11 @@ fun CardPage(
                 verticalArrangement = if (title == null) Arrangement.Center else Arrangement.Top,
             ) {
                 content()
-                if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottom() }
+                if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
             }
         }
         if (!typing && bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottom() }
+            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottomRow() }
         }
     }
 }

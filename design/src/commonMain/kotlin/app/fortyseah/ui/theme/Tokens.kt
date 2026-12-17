@@ -138,5 +138,5 @@ object Sizes {
 
     /** The app icon's tile on Welcome, and its ring's stroke, a twelfth of the tile as on the icon. */
     val AppMark = 96.dp
-    val AppMarkStroke = 8.dp
+    val AppMarkStroke = AppMark / 12
 }
