@@ -48,6 +48,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `tour <label> [--lang en\|he\|yi]` | screenshots the main screens, in all three languages unless `--lang` picks one |
 | `compare <before> <after>` | puts the screens of two tours side by side |
 | `logcat` | the app's log |
+| `view` / `view stop` | shows the phone in your browser, to tap and type on, and prints its address; stops it |
 
 Notes:
 
@@ -62,6 +63,14 @@ Notes:
   when a PIN is set and `phone lockscreen` is `hidden` or `private`.
 - `shot`, `record` and `tour` names use only letters, digits, `-` and `_`. Android ends a recording after 180 seconds. `record stop`
   also writes one frame per second to `recordings/<name>/` and a contact sheet, `recordings/<name>.png`.
+- `view` mirrors the phone with scrcpy onto a virtual display inside the container, served by noVNC. Start the
+  emulator first, then open the address it prints, such as `http://172.24.0.2:6080/vnc.html?...&password=...`: a
+  click taps, a drag swipes, right-click is Back, middle-click is Home, and the keyboard types. The address is
+  `fortyseah-net`'s on Docker's bridge network, which a Linux host reaches directly, so no host port is opened
+  (Docker Desktop and WSL cannot reach it). Each run makes a new password, carried in the address, so other
+  containers and other pages in the browser cannot use the phone; still run `view stop` when done. Each
+  worktree's emulator gets its own port, 6080 for the first. Stopping the emulator stops the view, so run `view`
+  again after `emulator start`. A black page means a piece failed: its log is `build/docker/logs/view-*.log`.
 - `compare` takes `<label>` for a tour in this worktree, or `<worktree>:<label>` for one in another checkout of
   the repository. `<worktree>` is that checkout's folder name as `git worktree list` shows it, the main checkout
   included: `40seah:before` for a clone in `~/github/40seah`.

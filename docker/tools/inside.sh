@@ -9,6 +9,8 @@ PIN=1234
 SERIAL_FILE=/run/phone/serial
 PID_FILE=/run/phone/emulator.pid
 REC_FILE=/run/phone/record
+VIEW_FILE=/run/phone/view
+VIEW_PASSWD=/run/phone/view.passwd
 PIN_FILE=/state/pin
 out_dir() { echo "${2:-$WORKTREE}/build/docker/$1"; }
 LOG_DIR=$(out_dir logs)
@@ -36,6 +38,14 @@ free_port() {
   return 1
 }
 
+# Starts "$@" in its own session, writing to $LOG_DIR/<log>.log, with $! its pid. 8>&- 9>&- keep the locks out of
+# it, which would otherwise block other worktrees while it runs.
+spawn() {
+  local log=$1
+  shift
+  setsid "$@" >"$LOG_DIR/$log.log" 2>&1 </dev/null 8>&- 9>&- &
+}
+
 emulator_alive() { [ -s "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; }
 
 # Every adb call, Gradle's installDebug included, then targets this worktree's emulator and no other.
@@ -53,8 +63,67 @@ emulator_stop() {
     for _ in $(seq 30); do emulator_alive || break; sleep 1; done
     ! emulator_alive || kill -9 "$(cat "$PID_FILE")"
   fi
+  view_stop
   # The emulator's own locks name its pid, which a process in a new container can reuse.
   rm -f "$SERIAL_FILE" "$PID_FILE" "$REC_FILE" "$ANDROID_AVD_HOME"/dev.avd/*.lock
+}
+
+# view_alive any|all: whether any, or every one, of the view's processes still runs.
+view_alive() {
+  local pid pids=() up=0
+  [ -s "$VIEW_FILE" ] && read -ra pids <"$VIEW_FILE"
+  for pid in "${pids[@]}"; do
+    if kill -0 "$pid" 2>/dev/null; then up=$((up + 1)); fi
+  done
+  if [ "$1" = any ]; then [ "$up" -gt 0 ]; else [ "${#pids[@]}" -gt 0 ] && [ "$up" = "${#pids[@]}" ]; fi
+}
+
+# Each piece leads its own session, so killing its group also ends websockify's and scrcpy's children.
+view_stop() {
+  local pid pids=() signal
+  [ -s "$VIEW_FILE" ] && read -ra pids <"$VIEW_FILE"
+  for signal in TERM KILL; do
+    for pid in "${pids[@]}"; do kill "-$signal" -- "-$pid" 2>/dev/null || true; done
+    for _ in $(seq 10); do view_alive any || break; sleep 0.5; done
+  done
+  rm -f "$VIEW_FILE" "$VIEW_PASSWD"
+}
+
+# scrcpy mirrors the phone onto a virtual display that x11vnc and noVNC serve at the shared network's address.
+# Worktrees share that network, so emulator port 5554 + 2n (n < 16) gets display 60 + n and its own ports.
+view_start() {
+  local n=$(((${ANDROID_SERIAL#emulator-} - 5554) / 2)) pids=() password web address
+  local display=$((60 + n)) vnc=$((5960 + n)) tunnel=$((27200 + 10 * n))
+  web=$((6080 + n))
+  view_stop
+  mkdir -p "$LOG_DIR"
+  # A new password each time, carried in the address, keeps out other containers and other pages in the browser.
+  password=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
+  x11vnc -storepasswd "$password" "$VIEW_PASSWD" >/dev/null 2>&1
+  # The Pixel 7's 1080 x 2400 at 1100 pixels high; scrcpy's window is given the same size to fill the display.
+  spawn view-xvfb Xvfb ":$display" -screen 0 495x1100x24 -nolisten tcp
+  pids+=($!)
+  for _ in $(seq 20); do [ -S "/tmp/.X11-unix/X$display" ] && break; sleep 0.25; done
+  spawn view-scrcpy env DISPLAY=":$display" scrcpy --no-audio --max-size 1100 --window-x 0 --window-y 0 \
+    --window-width 495 --window-height 1100 --window-borderless --render-driver=software \
+    --port "$tunnel:$((tunnel + 9))"
+  pids+=($!)
+  spawn view-x11vnc x11vnc -display ":$display" -rfbport "$vnc" -localhost -forever -shared \
+    -rfbauth "$VIEW_PASSWD" -quiet
+  pids+=($!)
+  spawn view-web websockify --web /usr/share/novnc "0.0.0.0:$web" "localhost:$vnc"
+  pids+=($!)
+  echo "${pids[*]}" >"$VIEW_FILE"
+  for _ in $(seq 20); do listening "$vnc" && listening "$web" && break; sleep 0.5; done
+  # scrcpy fails, when it does, a moment after the ports are up.
+  sleep 2
+  if ! listening "$vnc" || ! listening "$web" || ! view_alive all; then
+    tail -n 5 "$LOG_DIR"/view-*.log
+    view_stop
+    return 1
+  fi
+  address=$(hostname -I | tr ' ' '\n' | grep -m1 '\.')
+  echo "http://$address:$web/vnc.html?autoconnect=1&resize=scale&reconnect=1&password=$password"
 }
 
 emulator_fail() {
@@ -76,9 +145,8 @@ install_image() {
 launch_emulator() {
   local port
   port=$(free_port)
-  # 9>&- stops the emulator inheriting the lock, which would block other worktrees while it runs.
-  setsid emulator -avd dev -port "$port" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
-    -no-snapshot -no-metrics >"$LOG_DIR/emulator.log" 2>&1 </dev/null 9>&- 8>&- &
+  spawn emulator emulator -avd dev -port "$port" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+    -no-snapshot -no-metrics
   echo $! >"$PID_FILE"
   echo "emulator-$port" >"$SERIAL_FILE"
   for _ in $(seq 60); do
@@ -345,6 +413,13 @@ case $cmd in
     esac
     ;;
   tour) tour_run "$@" ;;
+  view)
+    case ${1:-start} in
+      start) need_phone; view_start ;;
+      stop) view_stop ;;
+      *) usage "view [stop]" ;;
+    esac
+    ;;
   date) set_date "${1:-}" ;;
   shot) take_shot "${1:-}" ;;
   selftest)
