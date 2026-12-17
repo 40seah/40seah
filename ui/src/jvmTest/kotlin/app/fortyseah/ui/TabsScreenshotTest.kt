@@ -17,7 +17,6 @@ import app.fortyseah.ui.parts.DateDialog
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
-import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -127,8 +126,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, platform) }
-        themed("setup-places-$suffix", rtl) { FirstRun(SetupStep.PLACES, model, platform) }
-        themed("setup-ready-$suffix", rtl, dark = true) { FirstRun(SetupStep.READY, model, platform) }
     }
 
     @Test

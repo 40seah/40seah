@@ -252,6 +252,9 @@ enum class Flag(
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
     BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
+
+    /** Today offers to add past periods, until the first entry or "Not now". */
+    PAST_PERIODS_OFFER("past-periods-offer"),
 }
 
 /** A switch, read again whenever a setting changes. */
@@ -340,11 +343,9 @@ data class KavuaState(
 )
 
 enum class SetupStep {
+    WELCOME,
     LANGUAGE,
-    PLACES,
     HOME,
-    PAST_PERIODS,
-    READY,
 }
 
 /** The Today screen's content for one moment. */
@@ -637,22 +638,28 @@ class AppModel(
 
     private fun firstStep(): SetupStep = steps().first()
 
-    /** The next first-run step; after Ready, setup is done and Today opens. */
+    /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
     fun nextStep() {
         val step = setup ?: return
         val next = steps().getOrNull(steps().indexOf(step) + 1)
         if (next == null) {
             put(SETUP_DONE_KEY, JsonPrimitive(true))
-            // Reminders are on by default; Start is when the phone asks to allow them.
+            // Reminders are on by default; finishing is when the phone asks to allow them.
             platform.requestNotifications()
+            setFlag(Flag.PAST_PERIODS_OFFER, true)
         }
         moveTo(next)
     }
 
-    /** Opens a first-run step from the Ready summary. */
-    fun goToStep(step: SetupStep) {
-        if (setup != null) moveTo(step)
+    /** Whether Today offers past periods; false for good once any entry exists, even if it is deleted later. */
+    fun pastPeriodsOffer(): Boolean {
+        if (!flag(Flag.PAST_PERIODS_OFFER)) return false
+        if (store.entries.active().isEmpty()) return true
+        dismissPastPeriodsOffer()
+        return false
     }
+
+    fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
     private fun moveTo(step: SetupStep?) {
         setup = step

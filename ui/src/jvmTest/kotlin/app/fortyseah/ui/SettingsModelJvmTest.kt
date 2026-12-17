@@ -21,6 +21,7 @@ import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.settings.Source
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -40,43 +41,66 @@ class SettingsModelJvmTest {
     private fun modelInBrooklyn() = model().also { it.currentPlace = brooklyn }
 
     @Test
-    fun firstRunGoesThroughEachStepOnce() {
+    fun firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen() {
         val model = model()
-        // No language step where the language cannot be chosen apart from the phone's.
-        assertEquals(SetupStep.PLACES, model.setup)
+        assertEquals(SetupStep.WELCOME, model.setup)
         assertFalse(model.hasOverlay)
         model.nextStep()
         assertEquals(SetupStep.HOME, model.setup)
         assertTrue(model.hasOverlay)
-        model.back()
-        assertEquals(SetupStep.PLACES, model.setup)
-        model.nextStep()
-        model.nextStep()
-        assertEquals(SetupStep.PAST_PERIODS, model.setup)
-        model.nextStep()
-        assertEquals(SetupStep.READY, model.setup)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
     }
 
     @Test
-    fun firstRunStartsWithTheLanguageOnceThePhoneOffersOne() {
-        // The model outlives the screens: it is made with no platform, and the screen brings one.
+    fun backFromLanguageReturnsToWelcome() {
         val model = AppModel(store, clock = clock)
-        assertEquals(SetupStep.PLACES, model.setup)
-        val canChoose =
+        model.platform =
             object : Platform {
                 override val canChooseLanguage: Boolean get() = true
             }
-        model.platform = canChoose
-        assertEquals(SetupStep.LANGUAGE, model.setup)
-        assertFalse(model.hasOverlay)
-        // Past the first step, a screen that comes and goes leaves setup where it is.
+        assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
-        model.platform = NoPlatform
-        model.platform = canChoose
-        assertEquals(SetupStep.PLACES, model.setup)
+        assertEquals(SetupStep.LANGUAGE, model.setup)
+        model.back()
+        assertEquals(SetupStep.WELCOME, model.setup)
+        assertFalse(model.hasOverlay)
+    }
+
+    @Test
+    fun finishingTheFirstRunOffersPastPeriodsOnToday() {
+        val model = model()
+        assertFalse(model.pastPeriodsOffer())
+        repeat(2) { model.nextStep() }
+        assertTrue(model.pastPeriodsOffer())
+        assertTrue(model().pastPeriodsOffer())
+    }
+
+    @Test
+    fun notNowHidesTheOfferForGood() {
+        val model = model()
+        repeat(2) { model.nextStep() }
+        model.dismissPastPeriodsOffer()
+        assertFalse(model.pastPeriodsOffer())
+        assertFalse(model().pastPeriodsOffer())
+    }
+
+    @Test
+    fun theOfferNeverReturnsOnceAnEntryWasRecorded() {
+        val model = model()
+        repeat(2) { model.nextStep() }
+        val entry = store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        assertFalse(model.pastPeriodsOffer())
+        store.entries.delete(entry.id)
+        assertFalse(model.pastPeriodsOffer())
+    }
+
+    @Test
+    fun aPhoneSetUpBeforeThisChangeNeverSeesTheOffer() {
+        store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
+        assertNull(model().setup)
+        assertFalse(model().pastPeriodsOffer())
     }
 
     @Test
@@ -88,7 +112,7 @@ class SettingsModelJvmTest {
     @Test
     fun cardsOpenAndBackClosesThemInOrder() {
         val model = model()
-        repeat(4) { model.nextStep() }
+        repeat(2) { model.nextStep() }
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
