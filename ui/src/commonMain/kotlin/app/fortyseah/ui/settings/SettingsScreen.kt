@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
@@ -627,6 +628,7 @@ fun HomeChoices(
     onDone: () -> Unit,
 ) {
     val home = remember(model.revision) { model.homePlace() }
+    val focus = LocalFocusManager.current
     Note(stringResource(Res.string.home_explain))
     if (home != null) {
         Section(null) {
@@ -642,6 +644,7 @@ fun HomeChoices(
         onRequestLocation = platform::requestLocation,
         onPick = {
             model.setHomePlace(it)
+            focus.clearFocus()
             onDone()
         },
     )

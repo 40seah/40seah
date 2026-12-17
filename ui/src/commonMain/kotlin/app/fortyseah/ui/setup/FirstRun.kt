@@ -83,7 +83,7 @@ private fun Welcome(onStart: () -> Unit) {
     val type = MaterialTheme.typography
     CardPage(null, null, bottom = { MainButton(stringResource(Res.string.welcome_start), onStart) }) {
         Column(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().padding(horizontal = Space.Page),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Space.Small),
         ) {
