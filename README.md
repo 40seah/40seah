@@ -63,19 +63,29 @@ brew install --cask temurin@21
 cd iosApp && xcodegen generate && open iosApp.xcodeproj
 ```
 
-`xcodegen generate` rebuilds the project, so pick your team again under Signing & Capabilities after it.
+The app is iPhone only. `iosApp/project.yml` holds the owner's team and signs Release builds, which are what
+Product › Archive makes, with the App Store profile `40seah App Store` (ADR 0056). That profile needs no registered
+iPhone. To build for a phone on another team, change `DEVELOPMENT_TEAM` and the profile's name there. The
+simulator needs no signing.
 
-The first time, create the app in App Store Connect (Apps › New App) with the bundle ID `app.fortyseah`, and in
-Xcode choose your team under Signing & Capabilities with "Automatically manage signing" on. To send a build to
-TestFlight:
+Once, before the first upload:
 
-1. Raise `CURRENT_PROJECT_VERSION` in `iosApp/project.yml` (every upload needs a new build number), and keep
-   `MARKETING_VERSION` equal to Android's `versionName`.
+1. In Xcode, open Settings › Apple Accounts › your team › Manage Certificates, then + › Apple Distribution.
+2. On developer.apple.com, under Certificates, Identifiers & Profiles, register the App ID `app.fortyseah`. Then add
+   a profile of type Distribution › App Store Connect for it, with that certificate, named `40seah App Store`.
+3. In Xcode, open Settings › Apple Accounts and click Download Manual Profiles.
+4. In App Store Connect, add the app under Apps › New App, with the bundle ID `app.fortyseah`.
+
+For each upload:
+
+1. Raise `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, because every upload needs a new build number. Keep
+   `MARKETING_VERSION` equal to Android's `versionName`. Then run `xcodegen generate`.
 2. In Xcode, choose "Any iOS Device (arm64)", then Product › Archive.
-3. In the Organizer, Distribute App › App Store Connect › Upload, with automatic signing.
-4. When App Store Connect has processed it, answer the export-compliance question. The app's only encryption is
-   CryptoKit's AES-GCM, built into iOS, for its export file; the answer is the owner's (ADR 0055).
-5. Add the build to a TestFlight group.
+3. In the Organizer, choose Distribute App › App Store Connect › Upload.
+4. When App Store Connect has processed the build, add it to the version for review, or to a TestFlight group.
+
+App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
+`magick shot.png -alpha off shot.png`.
 
 The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's placeholder ring drawn
 at 1024 px with no transparency. To draw it again, from the repository root, with ImageMagick
