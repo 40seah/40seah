@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0015 made the first run short, but it had grown to six screens: Language, Places, Home location, Past periods and
+ADR 0015 made the first run short, but it had grown to five screens: Language, Places, Home location, Past periods and
 Ready. A fresh install on the emulator showed what was wrong with it:
 
 - It opened on a list called "Language", with no name, no mark and no sentence saying what the app is.
