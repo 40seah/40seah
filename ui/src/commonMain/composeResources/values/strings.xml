@@ -206,6 +206,10 @@
     <string name="lookup_offline">Local</string>
     <string name="lookup_offline_note">Works with no internet; nothing is sent</string>
     <string name="lookup_phone_note">Requires internet connection</string>
+    <string name="offer_past_title">Add your last periods?</string>
+    <string name="offer_past_body">With a few past start dates, the calendar can show the onah days from the start.</string>
+    <string name="offer_past_add">Add past periods</string>
+    <string name="offer_past_dismiss">Not now</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>

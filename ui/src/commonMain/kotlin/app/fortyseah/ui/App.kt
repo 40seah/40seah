@@ -180,6 +180,10 @@ private fun Screens(
                             onOpenShailahs = model::openShailahList,
                             onTick = { model.tapBedikah(it) },
                             onWeek = model::openBedikahWeek,
+                            // Read again whenever an entry is saved or restored, which all bump the revision.
+                            pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
+                            onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
+                            onDismissOffer = model::dismissPastPeriodsOffer,
                         )
                     }
 

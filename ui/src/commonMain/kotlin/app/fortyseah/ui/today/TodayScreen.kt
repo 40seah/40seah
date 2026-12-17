@@ -87,6 +87,9 @@ fun TodayScreen(
     onShowDay: (LocalDate) -> Unit = {},
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
+    pastPeriodsOffer: Boolean = false,
+    onAddPastPeriods: () -> Unit = {},
+    onDismissOffer: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
@@ -134,6 +137,7 @@ fun TodayScreen(
                     )
                 }
             }
+            if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
             Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,

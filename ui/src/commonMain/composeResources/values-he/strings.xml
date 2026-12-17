@@ -197,6 +197,10 @@
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
     <string name="lookup_phone_note">דורש חיבור לאינטרנט</string>
+    <string name="offer_past_title">להוסיף את הוסתות האחרונים?</string>
+    <string name="offer_past_body">עם כמה תאריכי התחלה קודמים, הלוח יכול להראות את ימי העונה מההתחלה.</string>
+    <string name="offer_past_add">הוספת וסתות קודמים</string>
+    <string name="offer_past_dismiss">לא עכשיו</string>
     <string name="settings_past_periods">וסתות קודמים</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>

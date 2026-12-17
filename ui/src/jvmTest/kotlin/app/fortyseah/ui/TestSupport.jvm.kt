@@ -29,6 +29,8 @@ import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.awt.ComponentOrientation
@@ -98,6 +100,9 @@ abstract class ScreenshotTests {
         }
     }
 
+    /** The text of [key] in the language the test is in. */
+    protected fun string(key: StringResource): String = composed { keep -> keep(stringResource(key)) }
+
     /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
     protected fun inLanguage(
         tag: String,
@@ -151,7 +156,8 @@ fun LocalStore.add(history: History) =
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs)
+    pastPeriodsOffer: Boolean = false,
+) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs, pastPeriodsOffer = pastPeriodsOffer)
 
 /** A countdown that does nothing, for drawing the screens that have one. */
 object NoCountdownActions : CountdownActions {

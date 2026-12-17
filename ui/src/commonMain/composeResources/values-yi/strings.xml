@@ -195,6 +195,10 @@
     <string name="lookup_offline">לאקאל</string>
     <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>
     <string name="lookup_phone_note">דארף אן אינטערנעט פארבינדונג</string>
+    <string name="offer_past_title">צולייגן די לעצטע וסתות?</string>
+    <string name="offer_past_body">מיט עטליכע פריערדיגע אנהייב דאטעס קען דער קאלענדאר ווייזן די עונה טעג פון אנהייב.</string>
+    <string name="offer_past_add">צולייגן פריערדיגע וסתות</string>
+    <string name="offer_past_dismiss">נישט יעצט</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטעס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
     <string name="past_add">צולייגן א דאטע</string>

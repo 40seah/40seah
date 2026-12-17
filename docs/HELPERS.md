@@ -722,6 +722,7 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
+- `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `nodesDrawn`, `textsOf`: what a check reads from each node of a composed screen's semantics, at a font size and
   in a direction, such as each text's layout or whether a button scrolls; and the texts of one node.
 

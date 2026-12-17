@@ -41,8 +41,6 @@ import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.theme.breaksInsideAWord
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -214,8 +212,6 @@ class TabsScreenshotTest : ScreenshotTests() {
     fun theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets() {
         assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
     }
-
-    private fun string(key: StringResource): String = composed { keep -> keep(stringResource(key)) }
 
     private fun SemanticsNode.scrolls() =
         generateSequence(this) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config }
