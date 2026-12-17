@@ -4,10 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -190,3 +193,18 @@ object NoAnswerActions : AnswerActions {
 
     override fun moveAnswer(step: Int) {}
 }
+
+/** Every text the semantics tree of [content] holds, composed once in a phone-sized scene in the light theme. */
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+fun textsDrawn(content: @Composable () -> Unit): List<String> =
+    ImageComposeScene(390, 844, Density(1f)) { FortySeahTheme(false) { content() } }.use { scene ->
+        scene.render()
+        scene.semanticsOwners.flatMap { owner ->
+            owner.rootSemanticsNode.let { root ->
+                generateSequence(listOf(root)) { level -> level.flatMap { it.children }.takeIf { it.isNotEmpty() } }
+                    .flatten()
+                    .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }
+                    .map { it.text }
+            }
+        }
+    }

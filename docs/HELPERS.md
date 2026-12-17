@@ -711,6 +711,7 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
+- `textsDrawn`: every text a composed screen holds, to check a piece is on it.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

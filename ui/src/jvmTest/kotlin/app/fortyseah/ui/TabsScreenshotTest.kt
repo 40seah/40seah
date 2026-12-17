@@ -14,12 +14,18 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.parts.DateDialog
+import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -106,6 +112,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = 1.5f) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
+        themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
+        val title = composed<String> { keep -> keep(stringResource(Res.string.testing_notice_title)) }
+        assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
@@ -129,8 +138,16 @@ class TabsScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets() {
+        assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
+    }
+
+    @Test
     fun englishScreens() = inLanguage("en", ::shots)
 
     @Test
     fun hebrewScreens() = inLanguage("he", ::shots)
+
+    @Test
+    fun yiddishScreens() = inLanguage("yi", ::shots)
 }
