@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
@@ -285,6 +286,7 @@ fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)
 /** A page's side margins, a row's, for what sits above a scrolling page, such as the zmanim page's place. */
 fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
 
-/** A full-width page that scrolls, with [pagePadding]. */
+/** A full-width page that scrolls, with [pagePadding]; a short page still takes [minHeight], margins and all. */
 @Composable
-fun Modifier.scrollingPage(): Modifier = fillMaxWidth().verticalScroll(rememberScrollState()).pagePadding()
+fun Modifier.scrollingPage(minHeight: Dp = Dp.Unspecified): Modifier =
+    fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minHeight).pagePadding()

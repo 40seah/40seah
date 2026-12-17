@@ -163,6 +163,8 @@
     <string name="preset_ovadia_yosef">ספרדיש (ר׳ עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדיש (ר׳ מרדכי אליהו)</string>
     <string name="preset_custom">אייגענע: אייערע ווערטן</string>
+    <string name="testing_notice_title">פרובירונג ווערסיע</string>
+    <string name="testing_notice_body">די מנהג־סעטינגס זענען נאך נישט איבערגעקוקט געווארן דורך א רב. פרעגט אייער רב איידער איר פארלאזט זיך אויף זיי.</string>
     <string name="custom_base">אנהייבן פון</string>
     <string name="custom_base_note">אייגענע הייבט אן פון די ווערטן פון דעם מנהג. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
@@ -193,6 +195,10 @@
     <string name="lookup_offline">לאקאל</string>
     <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>
     <string name="lookup_phone_note">דארף אן אינטערנעט פארבינדונג</string>
+    <string name="offer_past_title">צולייגן די לעצטע וסתות?</string>
+    <string name="offer_past_body">מיט עטליכע פריערדיגע אנהייב דאטעס קען דער קאלענדאר ווייזן די עונה טעג פון אנהייב.</string>
+    <string name="offer_past_add">צולייגן פריערדיגע וסתות</string>
+    <string name="offer_past_dismiss">נישט יעצט</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטעס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
     <string name="past_add">צולייגן א דאטע</string>
@@ -212,10 +218,12 @@
     <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
 
     <!-- First run -->
+    <string name="app_name" translatable="false">40seah</string>
+    <string name="welcome_line">אייער קאלענדאר פאר טהרת המשפחה.</string>
+    <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם טעלעפאן.</string>
+    <string name="welcome_start">אנהייבן</string>
     <string name="setup_continue">ווייטער</string>
-    <string name="setup_start">אנהייבן</string>
-    <string name="setup_ready">גרייט</string>
-    <string name="setup_places_title">ערטער</string>
+    <string name="setup_later">שפעטער</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">טבילה־נאכט מוצאי שבת אדער יום טוב</string>

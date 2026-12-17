@@ -14,6 +14,8 @@ data class Palette(
     /** The theme's main color, which Material's own controls take, and the text on it. */
     val accent: Int,
     val onAccent: Int,
+    /** The accent as text on the page or a card, such as an offer's action: lighter on the dark page, so it reads. */
+    val accentText: Int,
     /** The Undo bar. */
     val snackbar: Int,
     val onSnackbar: Int,
@@ -27,6 +29,13 @@ data class Palette(
     fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
 
     companion object {
+        /**
+         * The app icon's ring and its tile, the same on both pages, as in androidApp's res/values/colors.xml and
+         * res/drawable/ic_launcher_foreground.xml; `LauncherIconTest` keeps them in step.
+         */
+        const val MARK = 0x6E6A86
+        const val MARK_BACKGROUND = 0xF7F4F1
+
         val LIGHT =
             Palette(
                 background = 0xF7F5F2,
@@ -38,6 +47,7 @@ data class Palette(
                 textDisabled = 0x85818B,
                 accent = 0x2F6FB3,
                 onAccent = 0xFFFFFF,
+                accentText = 0x2F6FB3,
                 snackbar = 0x1F1D24,
                 onSnackbar = 0xFFFFFF,
                 snackbarAction = 0x9FD6D6,
@@ -56,6 +66,7 @@ data class Palette(
                 textDisabled = 0x77737F,
                 accent = 0x2B629E,
                 onAccent = 0xFFFFFF,
+                accentText = 0x6AA3E4,
                 snackbar = 0xECE9F0,
                 onSnackbar = 0x1F1D24,
                 snackbarAction = 0x1F6F6F,

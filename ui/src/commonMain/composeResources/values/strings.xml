@@ -174,6 +174,8 @@
     <string name="preset_ovadia_yosef">Sephardi (R. Ovadia Yosef)</string>
     <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
     <string name="preset_custom">Custom: your own values</string>
+    <string name="testing_notice_title">Testing version</string>
+    <string name="testing_notice_body">The minhag settings have not yet been reviewed by a rav. Ask your rav before relying on them.</string>
     <string name="custom_base">Start from</string>
     <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
@@ -204,6 +206,10 @@
     <string name="lookup_offline">Local</string>
     <string name="lookup_offline_note">Works with no internet; nothing is sent</string>
     <string name="lookup_phone_note">Requires internet connection</string>
+    <string name="offer_past_title">Add your last periods?</string>
+    <string name="offer_past_body">With a few past start dates, the calendar can show the onah days from the start.</string>
+    <string name="offer_past_add">Add past periods</string>
+    <string name="offer_past_dismiss">Not now</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>
@@ -223,10 +229,12 @@
     <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
 
     <!-- First run -->
+    <string name="app_name" translatable="false">40seah</string>
+    <string name="welcome_line">Your calendar for taharas hamishpacha.</string>
+    <string name="welcome_private">Private: what you enter stays on this phone.</string>
+    <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
-    <string name="setup_start">Start</string>
-    <string name="setup_ready">Ready</string>
-    <string name="setup_places_title">Places</string>
+    <string name="setup_later">Later</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>

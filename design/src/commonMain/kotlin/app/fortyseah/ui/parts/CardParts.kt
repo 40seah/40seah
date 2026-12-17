@@ -3,13 +3,16 @@ package app.fortyseah.ui.parts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
@@ -23,8 +26,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,28 +49,39 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One setting card: a title with Back, the card's content in a scrolling column, and an optional [bottom] row for
- * the main button. Used both in Settings and as a first-run step.
+ * A setting card or first-run step: a title with Back, a scrolling body, and a [bottom] row that scrolls after the
+ * body while the keyboard is open. With no [title], the body sits in the middle of the page, as on Welcome.
  */
 @Composable
 fun CardPage(
-    title: String,
+    title: String?,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = LocalPalette.current
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
+    // recomposes the page only when it opens or closes.
+    val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
+    val latestBottom by rememberUpdatedState(bottom)
+    val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
     Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
-        PageHeader(title, onBack)
-        Column(
-            Modifier
-                .weight(1f)
-                .scrollingPage(),
-            content = content,
-        )
-        if (bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottom() }
+        if (title != null) PageHeader(title, onBack)
+        BoxWithConstraints(Modifier.weight(1f)) {
+            Column(
+                Modifier.scrollingPage(minHeight = maxHeight),
+                verticalArrangement = if (title == null) Arrangement.Center else Arrangement.Top,
+            ) {
+                content()
+                if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+            }
+        }
+        if (!typing && bottom != null) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottomRow() }
         }
     }
 }

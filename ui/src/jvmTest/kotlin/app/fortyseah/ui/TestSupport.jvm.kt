@@ -4,10 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -23,8 +27,11 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.awt.ComponentOrientation
@@ -55,8 +62,8 @@ abstract class ScreenshotTests {
      */
     protected fun render(
         name: String,
-        width: Int = 390,
-        height: Int = 844,
+        width: Int = PHONE_WIDTH,
+        height: Int = PHONE_HEIGHT,
         rtl: Boolean = false,
         fontScale: Float = 1f,
         tap: DpOffset? = null,
@@ -64,13 +71,8 @@ abstract class ScreenshotTests {
     ): Image {
         val density = Density(SCALE.toFloat(), fontScale)
         val image =
-            ImageComposeScene(width * SCALE, height * SCALE, density) {
-                val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides direction,
-                    LocalUses24HourClock provides (Locale.getDefault().language == "he"),
-                ) { content() }
-            }.use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
+            phoneScene(width * SCALE, height * SCALE, density, rtl, content)
+                .use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
         File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
         return image
     }
@@ -80,8 +82,8 @@ abstract class ScreenshotTests {
         name: String,
         rtl: Boolean = false,
         dark: Boolean = false,
-        width: Int = 390,
-        height: Int = 844,
+        width: Int = PHONE_WIDTH,
+        height: Int = PHONE_HEIGHT,
         fontScale: Float = 1f,
         tap: DpOffset? = null,
         content: @Composable () -> Unit,
@@ -91,13 +93,16 @@ abstract class ScreenshotTests {
     protected fun lightAndDark(
         name: String,
         rtl: Boolean = false,
-        height: Int = 844,
+        height: Int = PHONE_HEIGHT,
         content: @Composable () -> Unit,
     ) {
         for (dark in listOf(false, true)) {
             themed("$name-${if (dark) "dark" else "light"}", rtl, dark, height = height, content = content)
         }
     }
+
+    /** The text of [key] in the language the test is in. */
+    protected fun string(key: StringResource): String = runBlocking { getString(key) }
 
     /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
     protected fun inLanguage(
@@ -108,6 +113,10 @@ abstract class ScreenshotTests {
         Locale.setDefault(locale)
         shots(tag, !ComponentOrientation.getOrientation(locale).isLeftToRight)
     }
+
+    /** [inLanguage] in English, Hebrew and Yiddish in turn. */
+    protected fun inEveryLanguage(shots: (suffix: String, rtl: Boolean) -> Unit) =
+        listOf("en", "he", "yi").forEach { inLanguage(it, shots) }
 
     /** Taps [at] with a finger, then draws frames until what it set going has settled. */
     private fun ImageComposeScene.tapAndSettle(
@@ -152,7 +161,8 @@ fun LocalStore.add(history: History) =
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs)
+    pastPeriodsOffer: Boolean = false,
+) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs, pastPeriodsOffer = pastPeriodsOffer)
 
 /** A countdown that does nothing, for drawing the screens that have one. */
 object NoCountdownActions : CountdownActions {
@@ -190,3 +200,54 @@ object NoAnswerActions : AnswerActions {
 
     override fun moveAnswer(step: Int) {}
 }
+
+/** A phone's size in dp, which [ScreenshotTests.render] draws at unless told otherwise. */
+private const val PHONE_WIDTH = 390
+private const val PHONE_HEIGHT = 844
+
+/** A scene [width] by [height] px at [density], right to left if [rtl], with Hebrew on the 24 hour clock. */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun phoneScene(
+    width: Int,
+    height: Int,
+    density: Density,
+    rtl: Boolean,
+    content: @Composable () -> Unit,
+) = ImageComposeScene(width, height, density) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalUses24HourClock provides (Locale.getDefault().language == "he"),
+        content = content,
+    )
+}
+
+/**
+ * What [read] finds in each node of the semantics tree of [content], every piece its own node, composed once on a
+ * phone in the light theme at [fontScale], right to left if [rtl].
+ */
+@OptIn(InternalComposeUiApi::class)
+fun <T> nodesDrawn(
+    rtl: Boolean = false,
+    fontScale: Float = 1f,
+    content: @Composable () -> Unit,
+    read: (SemanticsNode) -> List<T>,
+): List<T> =
+    phoneScene(PHONE_WIDTH, PHONE_HEIGHT, Density(1f, fontScale), rtl) { FortySeahTheme(false) { content() } }.use {
+        // The project has no Compose ui-test dependency, so this walks the scene's own semantics, on the phone scene.
+        it.render()
+        it.semanticsOwners.flatMap { owner ->
+            generateSequence(listOf(owner.unmergedRootSemanticsNode)) { level ->
+                level.flatMap { node -> node.children }.takeIf { next -> next.isNotEmpty() }
+            }.flatten().flatMap(read).toList()
+        }
+    }
+
+/** The texts [node] holds. */
+fun textsOf(node: SemanticsNode): List<String> =
+    node.config
+        .getOrNull(SemanticsProperties.Text)
+        .orEmpty()
+        .map { it.text }
+
+/** Every text the semantics tree of [content] holds, composed once in a phone-sized scene in the light theme. */
+fun textsDrawn(content: @Composable () -> Unit): List<String> = nodesDrawn(content = content, read = ::textsOf)

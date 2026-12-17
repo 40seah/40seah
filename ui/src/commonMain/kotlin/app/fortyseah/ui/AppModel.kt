@@ -143,8 +143,8 @@ import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
-/** The app's name in file names and reports; also the export file's extension. */
-private const val APP_NAME = "40seah"
+/** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
+const val APP_NAME = "40seah"
 
 /** What each phone supplies to the shared screens. */
 interface Platform {
@@ -252,6 +252,9 @@ enum class Flag(
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
     BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
+
+    /** Today offers to add past periods, until the first entry or "Not now". */
+    PAST_PERIODS_OFFER("past-periods-offer"),
 }
 
 /** A switch, read again whenever a setting changes. */
@@ -340,11 +343,9 @@ data class KavuaState(
 )
 
 enum class SetupStep {
+    WELCOME,
     LANGUAGE,
-    PLACES,
     HOME,
-    PAST_PERIODS,
-    READY,
 }
 
 /** The Today screen's content for one moment. */
@@ -487,12 +488,6 @@ class AppModel(
     AnswerActions {
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
-        set(value) {
-            field = value
-            if (setup != null && !setupMoved) setup = firstStep()
-        }
-
-    private var setupMoved = false
 
     private var current: Place? by mutableStateOf(null)
 
@@ -604,7 +599,7 @@ class AppModel(
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
             fromToday -> backToToday()
-            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { moveTo(it) } }
+            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
         }
     }
 
@@ -637,26 +632,28 @@ class AppModel(
 
     private fun firstStep(): SetupStep = steps().first()
 
-    /** The next first-run step; after Ready, setup is done and Today opens. */
+    /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
     fun nextStep() {
         val step = setup ?: return
         val next = steps().getOrNull(steps().indexOf(step) + 1)
         if (next == null) {
             put(SETUP_DONE_KEY, JsonPrimitive(true))
-            // Reminders are on by default; Start is when the phone asks to allow them.
+            // Reminders are on by default; finishing is when the phone asks to allow them.
             platform.requestNotifications()
+            setFlag(Flag.PAST_PERIODS_OFFER, true)
         }
-        moveTo(next)
+        setup = next
     }
 
-    /** Opens a first-run step from the Ready summary. */
-    fun goToStep(step: SetupStep) {
-        if (setup != null) moveTo(step)
-    }
+    /** Whether Today offers past periods; [entriesChanged] ends the offer for good once any entry is recorded. */
+    fun pastPeriodsOffer(): Boolean = flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
 
-    private fun moveTo(step: SetupStep?) {
-        setup = step
-        setupMoved = true
+    fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
+
+    /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
+    private fun entriesChanged() {
+        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
+        revision++
     }
 
     // Settings
@@ -861,7 +858,7 @@ class AppModel(
                 closePeriod(start, next, fitsOnly = true, place)
             }
         }
-        revision++
+        entriesChanged()
         return true
     }
 
@@ -1062,7 +1059,7 @@ class AppModel(
         val at = bedikahTime(slot, day, place, now)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
-        revision++
+        entriesChanged()
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1551,7 +1548,7 @@ class AppModel(
         } catch (e: IllegalStateException) {
             return ImportResult.NOT_A_FILE
         }
-        revision++
+        entriesChanged()
         return ImportResult.DONE
     }
 
@@ -1597,7 +1594,7 @@ class AppModel(
             }
             entry.draft = null
             justSaved = null
-            revision++
+            entriesChanged()
             return
         }
         val slot = d.slot ?: likelySlot(d, place)
@@ -1605,7 +1602,7 @@ class AppModel(
             store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         entry.draft = null
         justSaved = JustSaved(saved, clock.now())
-        revision++
+        entriesChanged()
     }
 
     /**
@@ -1634,7 +1631,7 @@ class AppModel(
             else -> store.entries.delete(s.entry.id)
         }
         justSaved = null
-        revision++
+        entriesChanged()
     }
 
     /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
@@ -1671,7 +1668,7 @@ class AppModel(
         val e = store.entries.delete(id)
         entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
-        revision++
+        entriesChanged()
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */
@@ -1679,7 +1676,7 @@ class AppModel(
 
     fun restore(id: String) {
         store.entries.restore(id)
-        revision++
+        entriesChanged()
     }
 
     fun undoLeft(): Duration {
@@ -1800,7 +1797,7 @@ class AppModel(
         }
         // The list closes with its last open shailah; Undo then shows on Today.
         if (openShailahs().isEmpty()) shailahList = false
-        revision++
+        entriesChanged()
     }
 
     /** What the Today screen would show if the shailah [id] were answered [outcome]. */

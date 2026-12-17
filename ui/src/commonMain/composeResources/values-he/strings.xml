@@ -165,6 +165,8 @@
     <string name="preset_ovadia_yosef">ספרדי (הרב עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדי (הרב מרדכי אליהו)</string>
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
+    <string name="testing_notice_title">גרסת ניסוי</string>
+    <string name="testing_notice_body">הגדרות המנהג עדיין לא נבדקו על ידי רב. כדאי לשאול את הרב לפני שמסתמכים עליהן.</string>
     <string name="custom_base">נקודת התחלה</string>
     <string name="custom_base_note">מותאם אישית מתחיל מהערכים של המנהג הזה. כדאי לשאול את הרב לפני שינוי כלל.</string>
     <string name="custom_based_on">על בסיס %1$s</string>
@@ -195,6 +197,10 @@
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
     <string name="lookup_phone_note">דורש חיבור לאינטרנט</string>
+    <string name="offer_past_title">להוסיף את הוסתות האחרונים?</string>
+    <string name="offer_past_body">עם כמה תאריכי התחלה קודמים, הלוח יכול להראות את ימי העונה מההתחלה.</string>
+    <string name="offer_past_add">הוספת וסתות קודמים</string>
+    <string name="offer_past_dismiss">לא עכשיו</string>
     <string name="settings_past_periods">וסתות קודמים</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>
@@ -214,10 +220,12 @@
     <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה. אפשר לבטל במשך אותו זמן.</string>
 
     <!-- First run -->
+    <string name="app_name" translatable="false">40seah</string>
+    <string name="welcome_line">הלוח שלך לטהרת המשפחה.</string>
+    <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה.</string>
+    <string name="welcome_start">התחלה</string>
     <string name="setup_continue">המשך</string>
-    <string name="setup_start">התחלה</string>
-    <string name="setup_ready">מוכן</string>
-    <string name="setup_places_title">מקומות</string>
+    <string name="setup_later">אחר כך</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>

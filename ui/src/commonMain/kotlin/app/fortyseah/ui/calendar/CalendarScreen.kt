@@ -46,6 +46,7 @@ import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.parts.raised
 import app.fortyseah.ui.parts.rememberHomePager
 import app.fortyseah.ui.parts.softTint
+import app.fortyseah.ui.parts.sunken
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_dates_shown
@@ -254,7 +255,7 @@ private fun CalendarIcons(
 ) {
     val p = LocalPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(Corner.Card)).background(color(p.surfaceMuted)).padding(Space.Tight),
+        Modifier.sunken().padding(Space.Tight),
         horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
         listOf(false, true).forEach { isHebrew ->

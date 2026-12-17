@@ -1,6 +1,18 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalPlatformWindowInsets
+import androidx.compose.ui.platform.PlatformInsets
+import androidx.compose.ui.platform.PlatformWindowInsets
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.PresetId
@@ -14,13 +26,25 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.parts.DateDialog
+import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.app_name
+import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_later
+import app.fortyseah.ui.res.testing_notice_body
+import app.fortyseah.ui.res.testing_notice_title
+import app.fortyseah.ui.res.welcome_line
+import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
+import app.fortyseah.ui.theme.breaksInsideAWord
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -38,6 +62,9 @@ class TabsScreenshotTest : ScreenshotTests() {
             it.setHomePlace(brooklyn)
         }
     }
+
+    /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
+    private val largeFont = 1.5f
 
     /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
     private val handle = DpOffset(180.dp, 20.dp)
@@ -105,8 +132,11 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("date-picker-$suffix", rtl) { DateDialog(today) {} }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
-        themed("settings-large-text-$suffix", rtl, fontScale = 1.5f) { SettingsScreen(model, platform) }
+        themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
+        themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
+        val title = string(Res.string.testing_notice_title)
+        assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
@@ -127,8 +157,81 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, platform) }
-        themed("setup-places-$suffix", rtl) { FirstRun(SetupStep.PLACES, model, platform) }
-        themed("setup-ready-$suffix", rtl, dark = true) { FirstRun(SetupStep.READY, model, platform) }
+        firstRunShots(suffix, rtl)
+    }
+
+    /** Welcome, at a large font too, then Language and Home, on a phone that has not been set up. */
+    private fun firstRunShots(
+        suffix: String,
+        rtl: Boolean,
+    ) {
+        val model = AppModel(freshStore(clock), platform, clock)
+        val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform) }
+        lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
+        themed("setup-welcome-$suffix-large", rtl, fontScale = largeFont, content = welcome)
+        val shown = textsDrawn(welcome)
+        listOf(Res.string.app_name, Res.string.welcome_line, Res.string.welcome_start, Res.string.testing_notice_title)
+            .forEach { assertTrue(string(it) in shown, "${string(it)} on Welcome") }
+        assertEquals(APP_NAME, string(Res.string.app_name), "the name on Welcome is the one in file names")
+        // Each text Welcome lays out at the large font, with whether a line of it breaks inside a word.
+        val wrapped =
+            nodesDrawn(rtl, largeFont, welcome) { node ->
+                val layouts = mutableListOf<TextLayoutResult>()
+                val _ =
+                    node.config
+                        .getOrNull(SemanticsActions.GetTextLayoutResult)
+                        ?.action
+                        ?.invoke(layouts)
+                layouts.map { it.layoutInput.text.text to breaksInsideAWord(it) }
+            }
+        assertTrue(wrapped.any { (text, _) -> text == string(Res.string.testing_notice_body) }, "the notice laid out")
+        assertEquals(emptyList(), wrapped.filter { (_, broken) -> broken }.map { (text, _) -> text })
+        // Past Welcome, so Language and Home show their Back as they do on a phone.
+        model.nextStep()
+        themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
+        val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
+        themed("setup-home-$suffix", rtl, content = home)
+        themed("setup-home-keyboard-$suffix", rtl) { WithKeyboard(home) }
+        assertTrue(string(Res.string.setup_later) in textsDrawn(home), "Later on Home")
+    }
+
+    @Test
+    fun whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent() {
+        val model = AppModel(freshStore(clock), platform, clock)
+        val proceed = string(Res.string.setup_continue)
+        val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
+
+        fun scrolls(content: @Composable () -> Unit) =
+            nodesDrawn(content = content) { node ->
+                if (proceed in textsOf(node)) listOf(node.scrolls()) else emptyList()
+            }
+        assertEquals(listOf(false), scrolls(home), "pinned at the foot")
+        assertEquals(listOf(true), scrolls { WithKeyboard(home) }, "scrolling after the content")
+    }
+
+    @Test
+    fun theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets() {
+        assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
+    }
+
+    private fun SemanticsNode.scrolls() =
+        generateSequence(this) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config }
+
+    /**
+     * [content] with a phone's keyboard open over the foot of the page. The desktop scene has no keyboard, and
+     * Compose sets its insets only through this internal local.
+     */
+    @OptIn(InternalComposeUiApi::class)
+    @Composable
+    private fun WithKeyboard(content: @Composable () -> Unit) {
+        val keys = PlatformInsets(bottom = with(LocalDensity.current) { 300.dp.roundToPx() })
+        CompositionLocalProvider(
+            LocalPlatformWindowInsets provides
+                object : PlatformWindowInsets {
+                    override val ime = keys
+                },
+            content = content,
+        )
     }
 
     @Test
@@ -136,4 +239,7 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun hebrewScreens() = inLanguage("he", ::shots)
+
+    @Test
+    fun yiddishScreens() = inLanguage("yi", ::shots)
 }
