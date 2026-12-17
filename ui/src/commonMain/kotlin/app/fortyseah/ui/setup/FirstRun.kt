@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.ui.APP_NAME
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -24,6 +23,7 @@ import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.MainButtonOrSkip
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.welcome_line
@@ -89,7 +89,7 @@ private fun Welcome(onStart: () -> Unit) {
         ) {
             AppMark(Modifier.padding(bottom = Space.Small))
             Text(
-                APP_NAME,
+                stringResource(Res.string.app_name),
                 style = type.headlineMedium,
                 color = color(p.text),
                 modifier = Modifier.semantics { heading() },

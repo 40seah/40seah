@@ -27,10 +27,11 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.awt.ComponentOrientation
@@ -101,7 +102,7 @@ abstract class ScreenshotTests {
     }
 
     /** The text of [key] in the language the test is in. */
-    protected fun string(key: StringResource): String = composed { keep -> keep(stringResource(key)) }
+    protected fun string(key: StringResource): String = runBlocking { getString(key) }
 
     /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
     protected fun inLanguage(
@@ -112,6 +113,10 @@ abstract class ScreenshotTests {
         Locale.setDefault(locale)
         shots(tag, !ComponentOrientation.getOrientation(locale).isLeftToRight)
     }
+
+    /** [inLanguage] in English, Hebrew and Yiddish in turn. */
+    protected fun inEveryLanguage(shots: (suffix: String, rtl: Boolean) -> Unit) =
+        listOf("en", "he", "yi").forEach { inLanguage(it, shots) }
 
     /** Taps [at] with a finger, then draws frames until what it set going has settled. */
     private fun ImageComposeScene.tapAndSettle(
@@ -228,6 +233,7 @@ fun <T> nodesDrawn(
     read: (SemanticsNode) -> List<T>,
 ): List<T> =
     phoneScene(PHONE_WIDTH, PHONE_HEIGHT, Density(1f, fontScale), rtl) { FortySeahTheme(false) { content() } }.use {
+        // The project has no Compose ui-test dependency, so this walks the scene's own semantics, on the phone scene.
         it.render()
         it.semanticsOwners.flatMap { owner ->
             generateSequence(listOf(owner.unmergedRootSemanticsNode)) { level ->

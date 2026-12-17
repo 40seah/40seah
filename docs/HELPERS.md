@@ -153,6 +153,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Modifier.raised`: soft depth for anything that sits on the page, such as a card of rows, the month's sheet or a
   floating note: the app's soft shadow under a surface-colored shape with a hairline. Never build a card of your
   own.
+- `Modifier.sunken`: a quiet muted surface set into the page rather than raised from it, such as the calendar's
+  switch or the testing notice.
 - `Modifier.softShadow`: that shadow on its own, under a shape or cast upward, as the tab bar's is. Screens never
   cast a shadow of their own (`DesignRulesTest`).
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
@@ -206,6 +208,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Notes.kt`
 
 - `Note`: muted text that explains something on a card.
+- `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card.
 - `Hint`: a small muted line beside what it explains, such as "Saving automatically".
 - `FloatingNote`: a short message on a card floating over the page, such as the celebration's line.
 
@@ -354,7 +357,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
-- `APP_NAME`: the app's name, never translated, on Welcome and in file names and reports.
+- `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `report`: a tester's problem report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
@@ -419,9 +422,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Palette`: the colors every screen is built from, light and dark.
   - `accent`, `onAccent`: the theme's main color and the text on it.
+  - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
-  - `mark`, `markBackground`: the app icon's ring and tile, the same on both pages.
+  - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
+    icon.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/StatusColors.kt` _(selected)_
 
@@ -454,8 +459,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
-- `LanguageRow`, `HomeRow`, `PresetRow`, `PastPeriodsRow`: the rows of Settings. The first run shares `LanguageChoices` and
-  `HomeChoices` with their cards, not these rows.
+- `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
+- `HomeChoices`: the home location card's search and current place; the first run's Home step shows the same.
 - `languageName`: the language row's value.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
 
@@ -719,6 +724,7 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
   a language. Each test starts in English.
+- `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.

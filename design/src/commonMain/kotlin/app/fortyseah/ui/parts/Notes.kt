@@ -1,5 +1,6 @@
 package app.fortyseah.ui.parts
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +44,26 @@ fun Note(
         color = color(LocalPalette.current.textMuted),
         modifier = modifier.padding(horizontal = Space.Large, vertical = Space.Small),
     )
+}
+
+/** A [title] over a [Note], then [content] such as its buttons: the body of a notice or of an offer on a card. */
+@Composable
+fun TitledNote(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {},
+) {
+    Column(modifier.padding(vertical = Space.Small)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            color = color(LocalPalette.current.text),
+            modifier = Modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+        )
+        Note(body)
+        content()
+    }
 }
 
 /** A short message on a card floating over the page, such as the celebration's line; screen readers say it at once. */

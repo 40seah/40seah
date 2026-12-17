@@ -19,7 +19,7 @@ import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.DateDialog
 import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.MainButtonOrSkip
+import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.QuietButton
@@ -53,9 +53,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PastPeriodsCard(
     model: AppModel,
-    onBack: (() -> Unit)?,
+    onBack: () -> Unit,
     onDone: () -> Unit,
-    onSkip: (() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
     var periods by remember { mutableStateOf(emptyList<PastPeriod>()) }
@@ -72,10 +71,9 @@ fun PastPeriodsCard(
         stringResource(Res.string.settings_past_periods),
         onBack,
         bottom = {
-            MainButtonOrSkip(
+            MainButton(
                 stringResource(Res.string.past_save),
                 onClick = { if (model.savePastPeriods(periods, went == true)) onDone() },
-                onSkip = onSkip,
                 enabled = hasPlace && periods.isNotEmpty() && (went != null || !asks),
             )
         },

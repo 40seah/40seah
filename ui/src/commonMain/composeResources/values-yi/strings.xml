@@ -163,9 +163,9 @@
     <string name="preset_ovadia_yosef">ספרדיש (ר׳ עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדיש (ר׳ מרדכי אליהו)</string>
     <string name="preset_custom">אייגענע: אייערע ווערטן</string>
-    <string name="custom_base">אנהייבן פון</string>
     <string name="testing_notice_title">פרובירונג ווערסיע</string>
     <string name="testing_notice_body">די מנהג־סעטינגס זענען נאך נישט איבערגעקוקט געווארן דורך א רב. פרעגט אייער רב איידער איר פארלאזט זיך אויף זיי.</string>
+    <string name="custom_base">אנהייבן פון</string>
     <string name="custom_base_note">אייגענע הייבט אן פון די ווערטן פון דעם מנהג. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
     <string name="custom_reset">צוריקשטעלן אויף %1$s</string>
@@ -218,6 +218,7 @@
     <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
 
     <!-- First run -->
+    <string name="app_name" translatable="false">40seah</string>
     <string name="welcome_line">אייער קאלענדאר פאר טהרת המשפחה.</string>
     <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם טעלעפאן.</string>
     <string name="welcome_start">אנהייבן</string>

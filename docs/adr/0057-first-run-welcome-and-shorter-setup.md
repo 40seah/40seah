@@ -25,7 +25,7 @@ yet advertised, so phones that already finished the first run get no one-off not
   Today. `SetupStep` is `WELCOME, LANGUAGE, HOME`. Finishing Home location, with Continue or Later, sets
   `SETUP_DONE_KEY` and asks to allow notifications, as Start did.
 - **Welcome.** The app's mark, the name, two sentences (what the app is, and that what you enter stays on this phone),
-  the testing notice and "Get started". It says nothing outside the app.
+  the testing notice and "Get started". None of it appears outside the app, in a notification or on the lock screen.
 - **Places and Ready leave the first run.** The city search uses the default, Local. Places stays in Settings under
   `CardKind.PLACE_LOOKUP`, and the minhag under `CardKind.MINHAG`.
 - **Home location.** Skip is now Later. `CardPage` moves its bottom buttons into the scroll while the keyboard is
@@ -33,7 +33,8 @@ yet advertised, so phones that already finished the first run get no one-off not
 - **The past-periods offer.** Finishing the first run sets the per-phone flag `Flag.PAST_PERIODS_OFFER` (ADR 0012).
   Today shows a card, "Add your last periods?", while the flag is set and no entry exists. "Add past periods" opens
   the Past periods card; "Not now" calls `dismissPastPeriodsOffer()`. Any entry ends the offer for good, which
-  covers saved past periods. Past periods stays in Settings.
+  covers saved past periods: every entry write goes through `AppModel.entriesChanged()`, which clears the flag once
+  an entry stands, so deleting that entry later does not bring the offer back. Past periods stays in Settings.
 - **The testing switch.** `Presets.REVIEWED_BY_RAV` is false. While it is false, the shared `TestingNotice` shows on
   Welcome and at the top of the Minhag card in Settings. Setting it true removes both. It is a constant changed by a
   pull request, not a user setting.
@@ -48,3 +49,9 @@ yet advertised, so phones that already finished the first run get no one-off not
 - The "Get the calendar from another phone" entry point that ADR 0051 puts on the first run is not here yet. It
   comes on Welcome with the pairing work.
 - `docker/tools/tour.sh` walks the new flow with synthetic dates, so the tour needs no real history.
+- Tests: `SettingsModelJvmTest.firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen`,
+  `finishingTheFirstRunOffersPastPeriodsOnToday`, `notNowHidesTheOfferForGood`,
+  `theOfferNeverReturnsOnceAnEntryWasRecorded` and `aPhoneSetUpBeforeThisChangeNeverSeesTheOffer`;
+  `ScreenshotTest.theOfferSitsUnderTheDateAndAboveTheStatusInEveryLanguage`;
+  `TabsScreenshotTest.whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent` and
+  `theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets`.

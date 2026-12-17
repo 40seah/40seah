@@ -9,8 +9,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.theme.Corner
-import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 
@@ -20,20 +20,19 @@ import app.fortyseah.ui.theme.color
  */
 @Composable
 fun AppMark(modifier: Modifier = Modifier) {
-    val p = LocalPalette.current
     val tile = RoundedCornerShape(Corner.AppMark)
     Box(
         modifier
             .size(Sizes.AppMark)
             .raised(tile)
-            .background(color(p.markBackground)),
+            .background(color(Palette.MARK_BACKGROUND)),
         contentAlignment = Alignment.Center,
     ) {
         // As on the icon, the middle of the stroke is half the tile across.
         Box(
             Modifier
                 .size(Sizes.AppMark / 2 + Sizes.AppMarkStroke)
-                .border(Sizes.AppMarkStroke, color(p.mark), CircleShape),
+                .border(Sizes.AppMarkStroke, color(Palette.MARK), CircleShape),
         )
     }
 }

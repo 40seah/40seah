@@ -33,6 +33,8 @@ class ContrastTest {
         assertContrast("$theme text on surface", p.text, p.surface, 4.5)
         assertContrast("$theme muted text", p.textMuted, p.background, 4.5)
         assertContrast("$theme muted text on surface", p.textMuted, p.surface, 4.5)
+        assertContrast("$theme accent text", p.accentText, p.background, 4.5)
+        assertContrast("$theme accent text on surface", p.accentText, p.surface, 4.5)
         (Action.entries.map { it.type } + EntryType.SHAILAH).forEach {
             assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5)
         }
@@ -57,8 +59,6 @@ class ContrastTest {
         assertContrast("$theme disabled text on surface", p.textDisabled, p.surface, 3.0)
         assertContrast("$theme Undo bar", p.onSnackbar, p.snackbar, 4.5)
         assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
-        // The app's mark on Welcome is a graphic, so 3:1 (WCAG 1.4.11).
-        assertContrast("$theme app icon's ring on its tile", p.mark, p.markBackground, 3.0)
         // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).
         listOf(Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.PERMITTED).forEach { tone ->
             val c = p.tone(tone)
@@ -71,6 +71,11 @@ class ContrastTest {
             c.glow?.let { assertContrast("$theme $tone status word on its glow", c.text, it, 3.0) }
         }
     }
+
+    /** The app's mark on Welcome is a graphic, so 3:1 (WCAG 1.4.11); it is the same on both pages. */
+    @Test
+    fun theAppMarksRingStandsOutOnItsTile() =
+        assertContrast("app icon's ring on its tile", Palette.MARK, Palette.MARK_BACKGROUND, 3.0)
 
     @Test
     fun lightThemeMeetsAa() = check("light", Palette.LIGHT)

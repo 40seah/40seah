@@ -37,6 +37,11 @@ fun Modifier.raised(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier {
         .border(Sizes.Line, color(p.surfaceMuted), shape)
 }
 
+/** A quiet surface set into the page rather than raised from it, such as the calendar's switch or a notice. */
+@Composable
+fun Modifier.sunken(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier =
+    clip(shape).background(color(LocalPalette.current.surfaceMuted))
+
 /** The app's soft shadow under [shape], or above it when [upward], as the tab bar casts it over the page. */
 fun Modifier.softShadow(
     shape: Shape = RectangleShape,

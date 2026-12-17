@@ -187,7 +187,7 @@ private fun CardRow(
 
 /** The Language row, shown only where the app can choose its own language; [onClick] opens it. */
 @Composable
-fun LanguageRow(
+private fun LanguageRow(
     platform: Platform,
     onClick: () -> Unit,
 ) {
@@ -196,7 +196,7 @@ fun LanguageRow(
 
 /** The Home location row; [onClick] opens it. */
 @Composable
-fun HomeRow(
+private fun HomeRow(
     model: AppModel,
     onClick: () -> Unit,
 ) = CardRow(
@@ -205,11 +205,11 @@ fun HomeRow(
     onClick = onClick,
 )
 
-/** The rules row, naming the preset; without [onClick] it only shows, as on the first run. */
+/** The rules row, naming the preset; [onClick] opens it. */
 @Composable
-fun PresetRow(
+private fun PresetRow(
     model: AppModel,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
 ) {
     val preset = model.rememberHalachic().preset
     CardRow(CardKind.MINHAG, presetName(preset), onClick = onClick)
@@ -217,7 +217,7 @@ fun PresetRow(
 
 /** The Past periods row, with how many are saved; [onClick] opens it. */
 @Composable
-fun PastPeriodsRow(
+private fun PastPeriodsRow(
     model: AppModel,
     onClick: () -> Unit,
 ) = CardRow(
@@ -652,7 +652,7 @@ fun HomeChoices(
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */
 @Composable
-fun PlaceLookupChoices(
+private fun PlaceLookupChoices(
     model: AppModel,
     platform: Platform,
 ) {

@@ -126,23 +126,21 @@ class ScreenshotTest : ScreenshotTests() {
                 Res.string.offer_past_dismiss,
             )
         val state = today(states.getValue("1-permitted"))
-        for (tag in listOf("en", "he", "yi")) {
-            inLanguage(tag) { suffix, rtl ->
-                lightAndDark("today-offer-$suffix", rtl) { TodayShot(state, pastPeriodsOffer = true) }
-                val texts = offer.map(::string)
-                val tops =
-                    nodesDrawn(rtl, content = { TodayShot(state, pastPeriodsOffer = true) }) { node ->
-                        textsOf(node).map { it to node.boundsInRoot }
-                    }.toMap()
-                texts.forEach { assertTrue(it in tops, "$it on Today in $tag") }
-                val others = tops.filterKeys { it !in texts }.values.sortedBy { it.top }
-                val date = others.first()
-                val title = tops.getValue(texts.first())
-                val lowest = texts.maxOf { tops.getValue(it).bottom }
-                assertTrue(date.bottom <= title.top, "the offer is under the date line in $tag")
-                assertTrue(others.drop(1).all { it.top >= lowest }, "the offer is above the status in $tag")
-                assertFalse(texts.first() in textsDrawn { TodayShot(state) }, "no offer unless asked for in $tag")
-            }
+        inEveryLanguage { tag, rtl ->
+            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, pastPeriodsOffer = true) }
+            val texts = offer.map(::string)
+            val tops =
+                nodesDrawn(rtl, content = { TodayShot(state, pastPeriodsOffer = true) }) { node ->
+                    textsOf(node).map { it to node.boundsInRoot }
+                }.toMap()
+            texts.forEach { assertTrue(it in tops, "$it on Today in $tag") }
+            val others = tops.filterKeys { it !in texts }.values.sortedBy { it.top }
+            val date = others.first()
+            val title = tops.getValue(texts.first())
+            val lowest = texts.maxOf { tops.getValue(it).bottom }
+            assertTrue(date.bottom <= title.top, "the offer is under the date line in $tag")
+            assertTrue(others.drop(1).all { it.top >= lowest }, "the offer is above the status in $tag")
+            assertFalse(texts.first() in textsDrawn { TodayShot(state) }, "no offer unless asked for in $tag")
         }
     }
 

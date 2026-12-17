@@ -174,9 +174,9 @@
     <string name="preset_ovadia_yosef">Sephardi (R. Ovadia Yosef)</string>
     <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
     <string name="preset_custom">Custom: your own values</string>
-    <string name="custom_base">Start from</string>
     <string name="testing_notice_title">Testing version</string>
     <string name="testing_notice_body">The minhag settings have not yet been reviewed by a rav. Ask your rav before relying on them.</string>
+    <string name="custom_base">Start from</string>
     <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
     <string name="custom_reset">Reset to %1$s</string>
@@ -229,6 +229,7 @@
     <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
 
     <!-- First run -->
+    <string name="app_name" translatable="false">40seah</string>
     <string name="welcome_line">Your calendar for taharas hamishpacha.</string>
     <string name="welcome_private">Private: what you enter stays on this phone.</string>
     <string name="welcome_start">Get started</string>

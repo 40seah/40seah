@@ -28,6 +28,7 @@ import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.parts.DateDialog
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.testing_notice_body
@@ -62,7 +63,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** The font size, as the phone's setting, at which no word on Welcome may break. */
+    /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
     private val largeFont = 1.5f
 
     /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
@@ -131,7 +132,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("date-picker-$suffix", rtl) { DateDialog(today) {} }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
-        themed("settings-large-text-$suffix", rtl, fontScale = 1.5f) { SettingsScreen(model, platform) }
+        themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
@@ -169,9 +170,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
         themed("setup-welcome-$suffix-large", rtl, fontScale = largeFont, content = welcome)
         val shown = textsDrawn(welcome)
-        listOf(Res.string.welcome_line, Res.string.welcome_start, Res.string.testing_notice_title).forEach {
-            assertTrue(string(it) in shown, "${string(it)} on Welcome")
-        }
+        listOf(Res.string.app_name, Res.string.welcome_line, Res.string.welcome_start, Res.string.testing_notice_title)
+            .forEach { assertTrue(string(it) in shown, "${string(it)} on Welcome") }
+        assertEquals(APP_NAME, string(Res.string.app_name), "the name on Welcome is the one in file names")
         // Each text Welcome lays out at the large font, with whether a line of it breaks inside a word.
         val wrapped =
             nodesDrawn(rtl, largeFont, welcome) { node ->

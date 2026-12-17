@@ -63,21 +63,19 @@ class FitTextTest : ScreenshotTests() {
     /** The day card's small button with each action's label, in each language and at the largest font setting. */
     @Test
     fun smallRoundButtonLabels() {
-        for (tag in listOf("en", "he", "yi")) {
-            inLanguage(tag) { suffix, rtl ->
-                for (scale in listOf(1f, 2f)) {
-                    themed(
-                        "round-button-small-$suffix-x${scale.toInt()}",
-                        rtl,
-                        width = 360,
-                        height = 90,
-                        fontScale = scale,
-                    ) {
-                        Row {
-                            for (action in Action.entries) {
-                                val label = typeName(action.type)
-                                RoundButton(action, label, null, {}, diameter = Sizes.SmallRoundButton)
-                            }
+        inEveryLanguage { suffix, rtl ->
+            for (scale in listOf(1f, 2f)) {
+                themed(
+                    "round-button-small-$suffix-x${scale.toInt()}",
+                    rtl,
+                    width = 360,
+                    height = 90,
+                    fontScale = scale,
+                ) {
+                    Row {
+                        for (action in Action.entries) {
+                            val label = typeName(action.type)
+                            RoundButton(action, label, null, {}, diameter = Sizes.SmallRoundButton)
                         }
                     }
                 }
