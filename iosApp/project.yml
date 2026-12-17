@@ -24,6 +24,11 @@ targets:
       path: iosApp/Info.plist
       properties:
         CFBundleDisplayName: 40seah
+        # XcodeGen writes 1.0 and 1 unless told to take the settings above.
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        # Its only encryption is iOS's own, which is exempt (ADR 0056).
+        ITSAppUsesNonExemptEncryption: false
         CFBundleDevelopmentRegion: en
         # The languages of the app's text, so iOS offers them on the app's page in Settings.
         CFBundleLocalizations: [en, he, yi]
@@ -41,6 +46,12 @@ targets:
       base:
         PRODUCT_NAME: FortySeah
         PRODUCT_BUNDLE_IDENTIFIER: app.fortyseah
+        # The owner's team; another team changes it and the Release profile below (ADR 0056).
+        DEVELOPMENT_TEAM: SDBT7D99PP
+        # iPhone only: on iPad the App Store wants every orientation, and the app has one.
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
         # Android's placeholder ring at 1024 px, opaque as Apple requires; README.md shows how it is drawn.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The Kotlin framework that the build phase below compiles.
@@ -49,6 +60,12 @@ targets:
         OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared", "-lsqlite3"]
         # The Gradle build phase writes outside the sandbox Xcode gives scripts by default.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+      configs:
+        # Archives sign with the App Store profile, which needs no registered device; Debug signs automatically.
+        Release:
+          CODE_SIGN_STYLE: Manual
+          "CODE_SIGN_IDENTITY[sdk=iphoneos*]": Apple Distribution
+          "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": 40seah App Store
     preBuildScripts:
       - name: Compile Kotlin framework
         basedOnDependencyAnalysis: false
