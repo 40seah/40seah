@@ -46,6 +46,9 @@ object Corner {
 
     /** The calendar's month sheet. */
     val Sheet = 20.dp
+
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
+    val AppMark = 22.dp
 }
 
 /** Fixed sizes of the shared pieces. */
@@ -132,4 +135,8 @@ object Sizes {
 
     /** How far below a calendar tint its faint shadow falls. */
     val TintDrop = 2.dp
+
+    /** The app icon's tile on Welcome, and its ring's stroke, a twelfth of the tile as on the icon. */
+    val AppMark = 96.dp
+    val AppMarkStroke = 8.dp
 }

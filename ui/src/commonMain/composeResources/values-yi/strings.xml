@@ -214,10 +214,11 @@
     <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
 
     <!-- First run -->
+    <string name="welcome_line">אייער קאלענדאר פאר טהרת המשפחה.</string>
+    <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם טעלעפאן.</string>
+    <string name="welcome_start">אנהייבן</string>
     <string name="setup_continue">ווייטער</string>
-    <string name="setup_start">אנהייבן</string>
-    <string name="setup_ready">גרייט</string>
-    <string name="setup_places_title">ערטער</string>
+    <string name="setup_later">שפעטער</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">טבילה־נאכט מוצאי שבת אדער יום טוב</string>

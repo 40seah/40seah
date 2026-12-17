@@ -225,10 +225,11 @@
     <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
 
     <!-- First run -->
+    <string name="welcome_line">Your calendar for taharas hamishpacha.</string>
+    <string name="welcome_private">Private: what you enter stays on this phone.</string>
+    <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
-    <string name="setup_start">Start</string>
-    <string name="setup_ready">Ready</string>
-    <string name="setup_places_title">Places</string>
+    <string name="setup_later">Later</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>

@@ -143,8 +143,8 @@ import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
-/** The app's name in file names and reports; also the export file's extension. */
-private const val APP_NAME = "40seah"
+/** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
+const val APP_NAME = "40seah"
 
 /** What each phone supplies to the shared screens. */
 interface Platform {

@@ -216,10 +216,11 @@
     <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה. אפשר לבטל במשך אותו זמן.</string>
 
     <!-- First run -->
+    <string name="welcome_line">הלוח שלך לטהרת המשפחה.</string>
+    <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה.</string>
+    <string name="welcome_start">התחלה</string>
     <string name="setup_continue">המשך</string>
-    <string name="setup_start">התחלה</string>
-    <string name="setup_ready">מוכן</string>
-    <string name="setup_places_title">מקומות</string>
+    <string name="setup_later">אחר כך</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>

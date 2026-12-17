@@ -57,6 +57,8 @@ class ContrastTest {
         assertContrast("$theme disabled text on surface", p.textDisabled, p.surface, 3.0)
         assertContrast("$theme Undo bar", p.onSnackbar, p.snackbar, 4.5)
         assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
+        // The app's mark on Welcome is a graphic, so 3:1 (WCAG 1.4.11).
+        assertContrast("$theme app icon's ring on its tile", p.mark, p.markBackground, 3.0)
         // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).
         listOf(Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.PERMITTED).forEach { tone ->
             val c = p.tone(tone)

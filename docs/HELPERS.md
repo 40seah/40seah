@@ -44,6 +44,7 @@ A value or piece that is missing is added here, once.
 - `Corner`: rounding.
   - `Tiny`, `Small`: a key's swatch; icon tiles and chips.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
+  - `AppMark`: the app icon's tile on Welcome.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
@@ -56,6 +57,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
+  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -109,15 +111,16 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
 - `PageTitle`: the title at the top of a tab's page.
-- `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, a page's margins (a row's at the
-  sides, room at the foot) on their own, and the side margins alone, for what sits above a scrolling page.
+- `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
+  page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
+  above a scrolling page.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
 - `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report.
-- `MainButtonOrSkip`: the same, with a quiet Skip under it.
+- `MainButtonOrSkip`: the same, with a quiet Skip under it, or another `skipLabel` such as Later.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
@@ -170,6 +173,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `TabBar`: the tabs along the foot of the app.
 - `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
+
+- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions, as on Welcome.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
 - `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome
@@ -209,7 +216,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/CardParts.kt`
 
-- `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom.
+- `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom, which
+  scrolls after the body while the keyboard is open. With no title, the body sits in the middle, as on Welcome.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
@@ -346,6 +354,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
+- `APP_NAME`: the app's name, never translated, on Welcome and in file names and reports.
 - `report`: a tester's problem report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
@@ -412,6 +421,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `accent`, `onAccent`: the theme's main color and the text on it.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
+  - `mark`, `markBackground`: the app icon's ring and tile, the same on both pages.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/StatusColors.kt` _(selected)_
 
@@ -712,6 +722,8 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
+- `nodesDrawn`, `textsOf`: what a check reads from each node of a composed screen's semantics, at a font size and
+  in a direction, such as each text's layout or whether a button scrolls; and the texts of one node.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

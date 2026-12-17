@@ -1,24 +1,45 @@
 package app.fortyseah.ui.setup
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import app.fortyseah.ui.APP_NAME
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
+import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.MainButtonOrSkip
+import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_later
+import app.fortyseah.ui.res.welcome_line
+import app.fortyseah.ui.res.welcome_private
+import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.HomeChoices
 import app.fortyseah.ui.settings.LanguageChoices
 import app.fortyseah.ui.settings.cardTitle
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The first run: Welcome, the language where the phone offers a choice, then the home location. Each step is the
- * same card as in Settings; everything else keeps its default and is set later in Settings.
+ * The first run: Welcome, the language where the phone offers a choice, then the home location. Each step after
+ * Welcome is the same card as in Settings; everything else keeps its default and is set later in Settings.
  */
 @Composable
 fun FirstRun(
@@ -31,8 +52,7 @@ fun FirstRun(
     val proceed = stringResource(Res.string.setup_continue)
     when (step) {
         SetupStep.WELCOME -> {
-            // Placeholder: the Welcome screen replaces it.
-            CardPage("", back, bottom = { MainButton(proceed, next) }) {}
+            Welcome(model)
         }
 
         SetupStep.LANGUAGE -> {
@@ -46,10 +66,43 @@ fun FirstRun(
             CardPage(
                 cardTitle(Card(CardKind.HOME)),
                 back,
-                bottom = { MainButtonOrSkip(proceed, next, onSkip = next) },
+                bottom = {
+                    MainButtonOrSkip(proceed, next, onSkip = next, skipLabel = stringResource(Res.string.setup_later))
+                },
             ) {
                 HomeChoices(model, platform, onDone = {})
             }
+        }
+    }
+}
+
+/** The first screen: the app's mark and name, what it is for, that it is private, and the testing notice. */
+@Composable
+private fun Welcome(model: AppModel) {
+    val p = LocalPalette.current
+    val type = MaterialTheme.typography
+    CardPage(null, null, bottom = { MainButton(stringResource(Res.string.welcome_start), model::nextStep) }) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
+        ) {
+            AppMark(Modifier.padding(bottom = Space.Small))
+            Text(
+                APP_NAME,
+                style = type.headlineMedium,
+                color = color(p.text),
+                modifier = Modifier.semantics { heading() },
+            )
+            listOf(Res.string.welcome_line, Res.string.welcome_private).forEach {
+                Text(
+                    stringResource(it),
+                    style = type.bodyLarge,
+                    color = color(p.textMuted),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            TestingNotice(Modifier.padding(top = Space.Section))
         }
     }
 }

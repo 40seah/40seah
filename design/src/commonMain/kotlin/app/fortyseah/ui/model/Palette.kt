@@ -22,6 +22,9 @@ data class Palette(
     val tintedShadows: Boolean,
     /** How much lighter a calendar tint is at its top. None on the dark page, where it would dim the muted dates. */
     val sheen: Float,
+    /** The app icon's ring and its tile, the same on both pages, as the icon is. */
+    val mark: Int = 0x6E6A86,
+    val markBackground: Int = 0xF7F4F1,
 ) {
     /** The color of the shadow under [fill]. */
     fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK

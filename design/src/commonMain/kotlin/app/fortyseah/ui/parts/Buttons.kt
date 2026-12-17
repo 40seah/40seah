@@ -108,17 +108,18 @@ fun SaveFileButton(
     }
 }
 
-/** The main button with Skip under it, when [onSkip] is given. */
+/** The main button with a quiet [skipLabel] under it, Skip unless told otherwise, when [onSkip] is given. */
 @Composable
 fun MainButtonOrSkip(
     label: String,
     onClick: () -> Unit,
     onSkip: (() -> Unit)?,
     enabled: Boolean = true,
+    skipLabel: String = stringResource(Res.string.setup_skip),
 ) {
     Column(Modifier.fillMaxWidth()) {
         MainButton(label, onClick, enabled)
-        if (onSkip != null) QuietButton(stringResource(Res.string.setup_skip), onSkip, Modifier.fillMaxWidth())
+        if (onSkip != null) QuietButton(skipLabel, onSkip, Modifier.fillMaxWidth())
     }
 }
 
