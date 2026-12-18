@@ -36,9 +36,9 @@ class ScheduledRemindersTest {
 
     @Test
     fun theFirstLineIsTheTitle() {
-        val text = NotificationText("Shabbos\nSeparated from 4 PM\nHefsek before candles", "Shabbos")
+        val text = NotificationText("Shabbos\nApart from 4 PM\nHefsek before candles", "Shabbos")
         assertEquals("Shabbos", text.title)
-        assertEquals("Separated from 4 PM Hefsek before candles", text.body)
+        assertEquals("Apart from 4 PM Hefsek before candles", text.body)
         assertEquals("", NotificationText("Reminder", "Reminder").body)
     }
 }

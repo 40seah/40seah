@@ -2,7 +2,6 @@
 <!--
   40seah's own on-screen text, in English; design and zmanim-ui hold the shared text. Hebrew is in values-he and
   Yiddish in values-yi, both right to left; the build adds a copy under Android's old codes, values-iw and values-ji.
-  Wording rule: never call the seven days "clean", in any language (in Hebrew: שבעת הימים, not שבעה נקיים).
 -->
 <resources>
     <!-- Tabs -->
@@ -30,12 +29,12 @@
         <item quantity="one">for %1$s more day</item>
         <item quantity="other">for %1$s more days</item>
     </plurals>
-    <string name="status_separated">Separated</string>
+    <string name="status_separated">Apart</string>
     <string name="status_separated_day">Niddah · day %1$s</string>
     <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
     <string name="status_hefsek_today">Hefsek today</string>
     <string name="status_hefsek_by">By %1$s</string>
-    <string name="status_seven_days_begin">The seven days begin at sunset</string>
+    <string name="status_seven_days_begin">The seven clean days begin at sunset</string>
     <string name="status_day_of_seven">Day %1$s of 7</string>
     <string name="status_mikvah_night">Mikvah night · %1$s</string>
     <string name="status_mikvah_tonight">Mikvah tonight</string>
@@ -51,20 +50,20 @@
     <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah waiting for an answer</string>
-    <string name="status_predictions_paused">Predictions paused · ask your rav</string>
+    <string name="status_predictions_paused">Vestos paused · ask your rav</string>
     <string name="status_caution_mikvah_early">A mikvah before mikvah night · ask your rav</string>
     <string name="status_caution_hefsek_too_early">A hefsek before the earliest day does not count</string>
     <string name="status_caution_hefsek_late">The hefsek was after sunset or candle lighting · ask your rav</string>
-    <string name="status_caution_hefsek_again">Another hefsek · the seven days count from the latest</string>
+    <string name="status_caution_hefsek_again">Another hefsek · the seven clean days count from the latest</string>
     <string name="status_caution_bein_hashmashos">The sighting was during bein hashmashos · ask your rav</string>
     <string name="status_caution_onah_on_mikvah_night">The Or Zarua onah falls on mikvah night · ask your rav</string>
     <string name="status_caution_or_zarua_bedikah">The Or Zarua onah falls on mikvah night · a bedikah before the mikvah</string>
     <string name="status_caution_day_31_on_mikvah_night">The night of day 31 falls on mikvah night · ask your rav</string>
     <string name="status_caution_vest_on_mikvah_night">An onah falls on mikvah night · stay apart that night</string>
     <string name="status_caution_vest_on_mikvah_night_ask_rav">An onah falls on mikvah night · ask your rav</string>
-    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on Tisha B’Av put off to Sunday · ask your rav</string>
-    <string name="status_caution_moved_for_onah">Mikvah night moved to the next night for an onah · a rav can be asked</string>
-    <string name="status_caution_moved_onto_day_31">Mikvah night moved for an onah, onto the night of day 31 · ask your rav</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on a postponed Tisha B’Av · ask your rav</string>
+    <string name="status_caution_moved_for_onah">Mikvah night postponed to the next night for an onah · a rav can be asked</string>
+    <string name="status_caution_moved_onto_day_31">Mikvah night postponed for an onah, onto the night of day 31 · ask your rav</string>
     <string name="status_caution_missing_entries">A hefsek or mikvah may be missing before this sighting</string>
     <string name="reason_onah_beinonis">onah beinonis</string>
     <string name="reason_haflagah">haflagah</string>
@@ -149,7 +148,7 @@
     <string name="why_bedikah_onah">The onah before, as bedikos found blood that long before her periods · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
     <string name="calendar_key_niddah">Niddah</string>
-    <string name="calendar_key_seven_days">Seven days</string>
+    <string name="calendar_key_seven_days">Seven clean days</string>
     <string name="calendar_key_onah">Onah</string>
     <string-array name="weekdays_calendar">
         <item>Mon</item>
@@ -230,7 +229,7 @@
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
-    <string name="welcome_line">Your calendar for taharas hamishpacha.</string>
+    <string name="welcome_line">Your calendar for family purity.</string>
     <string name="welcome_private">Private: what you enter stays on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
@@ -239,7 +238,7 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
-    <string name="option_next_night">Move to the next night</string>
+    <string name="option_next_night">Postpone to the next night</string>
     <string name="rule_vestos_missing_30th">Yom hachodesh when the month lacks the date</string>
     <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
     <string name="option_both">Both the 29th and the 1st</string>
@@ -250,7 +249,7 @@
     <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
     <string name="option_confirm_all">Only when I accept it</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">A vest’s own onah, or the night of day 30, on mikvah night</string>
-    <string name="option_moves">Mikvah night moves to the next night</string>
+    <string name="option_moves">Mikvah night is postponed to the next night</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>
@@ -317,7 +316,7 @@
     <string name="rule_separation_sighting_after_sunset">A sighting after sunset, for the days before the hefsek</string>
     <string name="option_earlier_day">The day before, until Rabbeinu Tam’s bein hashmashos</string>
     <string name="option_later_day">The day after</string>
-    <string name="rule_separation_tisha_bav_put_off">Mikvah night on Tisha B’Av put off to Sunday</string>
+    <string name="rule_separation_tisha_bav_put_off">Mikvah night on a postponed Tisha B’Av</string>
     <string name="option_prepare_that_night">It stays; prepare that night</string>
     <string name="option_kavua_apart_others_stay">It stays; apart that night only for a vest kavua</string>
     <string name="rule_vestos_bedikah_blood">Blood found on a bedikah</string>
@@ -351,9 +350,9 @@
     <string name="notify_mikvah">Mikvah night · after %1$s</string>
     <string name="notify_permitted_shabbos">Permitted all Shabbos</string>
     <string name="notify_permitted_yomtov">Permitted all Yom Tov</string>
-    <string name="notify_separated_shabbos">Separated all Shabbos</string>
-    <string name="notify_separated_yomtov">Separated all Yom Tov</string>
-    <string name="notify_separated_part">Separated from %1$s to %2$s</string>
+    <string name="notify_separated_shabbos">Apart all Shabbos</string>
+    <string name="notify_separated_yomtov">Apart all Yom Tov</string>
+    <string name="notify_separated_part">Apart from %1$s to %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">Yom Tov</string>
@@ -362,7 +361,7 @@
     <string name="settings_discreet">Discreet wording</string>
     <string name="notif_hefsek">Hefsek deadline</string>
     <string name="notif_onah">Onah start</string>
-    <string name="notif_bedikos">Bedikos in the seven days</string>
+    <string name="notif_bedikos">Bedikos in the seven clean days</string>
     <string name="notif_mikvah">Mikvah night</string>
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
@@ -543,7 +542,7 @@
     <string name="bedikos_explain">A personal record: check-offs don’t change the calendar, except the bedikah after an onah, which is needed before being permitted again. Reminder times are under Notifications.</string>
     <string name="status_prepare_after_shabbos">Mikvah night is after Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
-    <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask a rav</string>
+    <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask your rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
     <string name="section_help">Help</string>
     <string name="settings_sources">Sources</string>
@@ -567,7 +566,7 @@
     <string name="source_sighting_after_sunset_ruling">For the five days before the hefsek, a sighting after sunset and before Rabbeinu Tam’s bein hashmashos counts as the day before. In his bein hashmashos itself, until nightfall, she asks her rav, and until the rav answers the day after counts. For vestos it is a night sighting. This is the default; Custom can count the day after from sunset, as some are stringent.</string>
     <string name="source_sighting_after_sunset_citation">Bneh Beisecha 14:3 and notes 6, 6* and 7; Avnei Tzedek 85; Sha’arei Tohar 16:1.</string>
     <string name="source_mikvah_night_onah">Mikvah night on an onah</string>
-    <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, she immerses on the next night that has no such onah; a rav can be asked. When the night of day 31 or an Or Zarua onah falls on it, mikvah night stays and she asks her rav. This is the default; Custom can keep mikvah night with the couple apart that night. A moved mikvah night may fall on Friday night, since she could not immerse earlier; she prepares before candle lighting. On Yom Tov night she asks her rav.</string>
+    <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, she immerses on the next night that has no such onah; a rav can be asked. When the night of day 31 or an Or Zarua onah falls on it, mikvah night stays and she asks her rav. This is the default; Custom can keep mikvah night with the couple apart that night. A postponed mikvah night may fall on Friday night, since she could not immerse earlier; she prepares before candle lighting. On Yom Tov night she asks her rav.</string>
     <string name="source_mikvah_night_onah_citation">Bneh Beisecha 18:5 and 18:6, and 11:13; Chavas Daas 184, biurim 13; Sidrei Taharah 184, s.k. 14; Binas Adam; Chasam Sofer YD 170 and 179; Chochmas Adam 108:7. Knesses Yechezkel 33 permits immersing that night. On Friday night: Bneh Beisecha 18:4 and note 11*; Rema YD 197:2. On Yom Tov night: Bneh Beisecha 18, note 12.</string>
     <string name="source_during_the_onah">What an onah forbids</string>
     <string name="source_during_the_onah_ruling">During an onah, the Or Zarua onah too, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. By default, hugging and kissing are not forbidden, but one who refrains from them is blessed. The other harchakos of the niddah days are not needed.</string>
@@ -578,7 +577,7 @@
     <string name="source_during_the_onah_affection_permitted_citation">Beis Yosef 184; Taharas Habayis 1, 2:2; Darchei Taharah 6:14; Kitzur Shulchan Aruch with Darchei Halachah 155, n. א. Forbidden: Taz 184:3.</string>
 
     <!-- Zmanim and the minhag -->
-    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>
+    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven clean days and the end of Shabbos from it. Ask your rav before changing it.</string>
     <string name="zman_candle_lighting_note">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
     <string name="zman_custom_title">Switch to Custom?</string>
     <string name="zman_custom_text">Your minhag becomes Custom, starting again from %1$s, with only this time changed. Ask your rav first.</string>

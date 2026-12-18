@@ -25,14 +25,14 @@
         <item quantity="other">עוד %1$s ימים</item>
     </plurals>
     <string name="status_separated">אסורה</string>
-    <string name="status_separated_day">נידה · יום %1$s</string>
+    <string name="status_separated_day">נדה · יום %1$s</string>
     <string name="status_earliest_hefsek">הפסק טהרה החל מ־%1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היום</string>
     <string name="status_hefsek_by">עד %1$s</string>
-    <string name="status_seven_days_begin">שבעת הימים מתחילים בשקיעה</string>
+    <string name="status_seven_days_begin">שבעה נקיים מתחילים בשקיעה</string>
     <string name="status_day_of_seven">יום %1$s מתוך 7</string>
     <string name="status_mikvah_night">ליל טבילה · %1$s</string>
-    <string name="status_mikvah_tonight">ליל טבילה הלילה</string>
+    <string name="status_mikvah_tonight">הלילה ליל טבילה</string>
     <string name="status_after_nightfall">אחרי צאת הכוכבים · %1$s</string>
     <string name="status_before_mikvah">לפני טבילה</string>
     <string name="status_night_onah">עונת לילה</string>
@@ -49,7 +49,7 @@
     <string name="status_caution_mikvah_early">טבילה לפני ליל הטבילה · יש לשאול רב</string>
     <string name="status_caution_hefsek_too_early">הפסק טהרה לפני היום המוקדם ביותר אינו נחשב</string>
     <string name="status_caution_hefsek_late">הפסק הטהרה היה אחרי השקיעה או הדלקת הנרות · יש לשאול רב</string>
-    <string name="status_caution_hefsek_again">הפסק טהרה נוסף · שבעת הימים נספרים מהאחרון</string>
+    <string name="status_caution_hefsek_again">הפסק טהרה נוסף · שבעה נקיים נספרים מהאחרון</string>
     <string name="status_caution_bein_hashmashos">הראייה הייתה בבין השמשות · יש לשאול רב</string>
     <string name="status_caution_onah_on_mikvah_night">עונת אור זרוע חלה בליל הטבילה · יש לשאול רב</string>
     <string name="status_caution_or_zarua_bedikah">עונת אור זרוע חלה בליל הטבילה · בדיקה לפני הטבילה</string>
@@ -87,7 +87,7 @@
     <string name="shailah_title">שאלה</string>
     <string name="answer_ask_rav">לשאול רב</string>
     <string name="answer_ok">טהור</string>
-    <string name="answer_niddah">נידה</string>
+    <string name="answer_niddah">נדה</string>
     <string name="save">שמירה</string>
     <string name="answer_ok_continue">טהור · ממשיכים</string>
     <string name="answer_not_yet">עדיין לא</string>
@@ -139,8 +139,8 @@
     <string name="why_or_zarua">אור זרוע, העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">העונה שלפני, כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
-    <string name="calendar_key_niddah">נידה</string>
-    <string name="calendar_key_seven_days">שבעת הימים</string>
+    <string name="calendar_key_niddah">נדה</string>
+    <string name="calendar_key_seven_days">שבעה נקיים</string>
     <string name="calendar_key_onah">עונה</string>
     <string-array name="weekdays_calendar">
         <item>ב</item>
@@ -197,7 +197,7 @@
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
     <string name="lookup_phone_note">דורש חיבור לאינטרנט</string>
-    <string name="offer_past_title">להוסיף את הוסתות האחרונים?</string>
+    <string name="offer_past_title">להוסיף את הווסתות האחרונים?</string>
     <string name="offer_past_body">עם כמה תאריכי התחלה קודמים, הלוח יכול להראות את ימי העונה מההתחלה.</string>
     <string name="offer_past_add">הוספת וסתות קודמים</string>
     <string name="offer_past_dismiss">לא עכשיו</string>
@@ -353,7 +353,7 @@
     <string name="settings_discreet">ניסוח דיסקרטי</string>
     <string name="notif_hefsek">מועד הפסק טהרה</string>
     <string name="notif_onah">תחילת עונה</string>
-    <string name="notif_bedikos">בדיקות בשבעת הימים</string>
+    <string name="notif_bedikos">בדיקות בשבעה נקיים</string>
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
@@ -511,7 +511,7 @@
     <string name="kavua_automatic">נקבע מעצמו</string>
     <string name="kavua_uprooted">נעקר</string>
     <string name="entry_counts_for_vestos">נחשבת לווסתות</string>
-    <string name="entry_counts_for_kavua">נחשבת לוסת קבוע</string>
+    <string name="entry_counts_for_kavua">נחשבת לווסת קבוע</string>
     <string name="entry_counts_explain">לכבות רק אם הרב אמר, למשל לראייה מסיבה רפואית.</string>
     <string name="status_prepare_shabbos">ליל הטבילה בשבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
@@ -534,14 +534,14 @@
     <string name="bedikos_explain">רישום אישי: סימון בדיקות אינו משנה את הלוח, מלבד הבדיקה אחרי העונה, שנדרשת לפני ההיתר. שעות התזכורת נמצאות תחת התראות.</string>
     <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
-    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · לשאול רב</string>
+    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · יש לשאול רב</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
     <string name="section_help">עזרה</string>
     <string name="settings_sources">מקורות</string>
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">ראתה ביום ל׳, והחודש שאחריו חסר</string>
     <string name="source_missing_30th_ruling">אם ראתה ביום ל׳ לחודש, ובחודש שלאחריו הוא חודש חסר ואין בו יום ל׳, חוששת לכ״ט ולא׳ שאחריו (שהם ממילא יום ל׳ ול״א), ומשום יום החודש ליום ל׳ בחודש הבא שיש בו יום ל׳. ואם ראתה עוד פעם באמצע החודש, חוששת לשלשתם. לדוגמה, אחרי ל׳ ניסן: כ״ט אייר, א׳ סיון ול׳ סיון. זו ברירת המחדל; במותאם אישית אפשר לחשוש לפחות.</string>
-    <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הוסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
+    <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הווסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
     <string name="source_whole_days">עונה בינונית: הלילה והיום</string>
     <string name="source_whole_days_ruling">חוששת לעונה בינונית ביום ל׳ וביום ל״א, הלילה והיום של כל אחד, בכל שעה שראתה. אין זה משום עונת אור זרוע: כל אחד יום שלם בפני עצמו. זו ברירת המחדל; במותאם אישית אפשר לחשוש לעונת הראייה בלבד, או לימים אחרים.</string>
     <string name="source_whole_days_citation">בנה ביתך ח, יג; ט, ז. עונת הראייה בלבד: שו״ע יו״ד קפד, ב; קפט, א; סדרי טהרה קפט, לא. יום ל׳ בלבד: שו״ע יו״ד קפט, א. התאריך בלבד: ש״ך קפט, א. יום ל׳ והתאריך: ט״ז קפט, יד; חכמת אדם קיב, ה.</string>
@@ -568,7 +568,7 @@
     <string name="source_during_the_onah_affection_permitted_ruling">בעונה אין משמשים ואין ישנים במיטה אחת. חיבוק ונישוק מותרים.</string>
     <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע עם דרכי הלכה קנה, הערה א. אסורים: ט״ז קפד, ג.</string>
 
-    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעת הימים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעה נקיים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב הפסק הטהרה צריך להיות עד אליו, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יהפוך למותאם אישית, שמתחיל מחדש מ%1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>

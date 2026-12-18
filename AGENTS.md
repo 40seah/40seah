@@ -45,7 +45,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   the author's reasoning: run the `review-pr` skill (and `review-halacha` for a rule change) in a fresh agent given
   only the branch name, and fix every finding.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
-- Never call the seven days "clean". Nothing visible on a locked phone may say what the app is for.
+- Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
 - In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset". Resource keys and code names keep their current spelling.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 

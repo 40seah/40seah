@@ -1,7 +1,7 @@
 # 40seah
 
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
-separated or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
+apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
 
 - **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone. See the
   [privacy policy](PRIVACY.md).

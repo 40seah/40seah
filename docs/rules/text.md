@@ -1,6 +1,6 @@
 # On-screen text
 
-Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041. `StringsTest` checks part of this.
+Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066. `StringsTest` checks part of this.
 
 - Every on-screen text is a resource, never a string literal in Kotlin or Swift. Build dates, times and numbers
   with the formatters in docs/HELPERS.md "Text" (`timeText`, `shortDateText` and the rest), never by hand.
@@ -13,7 +13,12 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041. `Stri
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. Keys and
   code names keep their current spelling.
-- Never call the seven days "clean", in any language. Say "the seven days" or "seven days".
+- Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
+  "seven clean days", שבעה נקיים, די זיבן ריינע טעג; "Apart" or "Permitted", אסורה or מותרת, אפגעשיידט or מותר;
+  "postponed", אפגעשטופט, for a mikvah night or a Tisha B'Av put off.
+- Hebrew follows the modern spelling without nekudos (ראייה, a vav doubled after a prefix: לווסת), except נדה.
+- Yiddish is today's everyday Yiddish, not the older style of the printed booklets: זי האט געזעהן (זעהן, with ה) in a
+  sentence, פלעק, אידיש (not העברעיש or יידיש), נץ החמה, ליכט צינדן, and הפסק טהרה and ליל טבילה in full.
 - Nothing that can show on a locked phone says what the app is for: notification titles and bodies, their public
   versions ("Reminder", "Shabbos"), file names, the app's label on iOS. No sefer's title appears there either.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.

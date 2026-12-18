@@ -332,7 +332,7 @@ class SeparationTest {
         val h = History()
         h.cycle("2027-01-03T10:00")
         h.shailah("2027-01-20T12:00")
-        // She stays separated until it is answered (Code of Jewish Family Purity, p. 24): Today shows it as Separated
+        // She stays apart until it is answered (Code of Jewish Family Purity, p. 24): Today shows it as Apart
         // (TodayViewTest). A sighting can still be entered meanwhile.
         val pending = h.status("2027-01-20T13:00")
         assertEquals("shailah-4", pending.pendingShailah?.entryId)
