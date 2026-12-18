@@ -31,7 +31,7 @@
     <string name="status_seven_days_begin">די זיבן ריינע טעג הייבן זיך אן ביי שקיעה</string>
     <string name="status_day_of_seven">טאג %1$s פון 7</string>
     <string name="status_mikvah_night">ליל טבילה · %1$s</string>
-    <string name="status_mikvah_tonight">ליל טבילה היינט ביינאכט</string>
+    <string name="status_mikvah_tonight">היינט ליל טבילה</string>
     <string name="status_after_nightfall">נאך צאת הכוכבים · %1$s</string>
     <string name="status_before_mikvah">פאר טבילה</string>
     <string name="status_night_onah">נאכט עונה</string>
