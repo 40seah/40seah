@@ -131,7 +131,7 @@
     <string name="why_yom_hachodesh">יום החודש: די העברעישע דאטום פון דער ראיה %1$s</string>
     <string name="why_yom_hachodesh_moved">יום החודש: די ראיה %1$s איז געווען אום ל׳, וואס דער חודש האט נישט</string>
     <string name="why_kavua_interval">וסת קבוע: יעדע %1$s טעג, באשטימט דורך %2$s ראיות</string>
-    <string name="why_haflagah_onahs">הפלגה: %1$s עונות פונעם הפסק נאך דער ראיה %2$s</string>
+    <string name="why_haflagah_onahs">הפלגה: %1$s עונות פונעם הפסק טהרה נאך דער ראיה %2$s</string>
     <string name="why_kavua_interval_onahs">וסת קבוע: יעדע %1$s עונות, באשטימט דורך %2$s ראיות</string>
     <string name="why_kavua_date">וסת קבוע: טאג %1$s אין העברעישן חודש, באשטימט דורך %2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
@@ -288,7 +288,7 @@
     <string name="option_waived_after_bedikah">נדחה, מיט א בדיקה פריער</string>
     <string name="rule_vestos_haflagah_counted">ווי מען ציילט די הפלגה</string>
     <string name="option_days_onset_to_onset">אין טעג, פון איין ראיה ביז דער צווייטער</string>
-    <string name="option_onahs_from_end_of_flow">אין עונות, פונעם הפסק</string>
+    <string name="option_onahs_from_end_of_flow">אין עונות, פונעם הפסק טהרה</string>
     <string name="rule_vestos_longer_interval">א לענגערע הפלגה נאך א קורצערע</string>
     <string name="option_until_passed">מען היט אפ ביז א ראיה גייט פארביי</string>
     <string name="option_at_most_three_shorter">מען היט אפ ביז דריי קורצערע הפלגות</string>
@@ -303,7 +303,7 @@
     <string name="rule_separation_hefsek_earliest_day">דער פריסטער טאג פאר א הפסק טהרה</string>
     <string name="option_day_5">טאג ה׳ פון דער ראיה</string>
     <string name="option_day_4">טאג ד׳ פון דער ראיה</string>
-    <string name="rule_separation_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק</string>
+    <string name="rule_separation_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק טהרה</string>
     <string name="option_earlier_day">דער טאג פריער, ביז רבינו תם׳ס בין השמשות</string>
     <string name="option_later_day">דער טאג דערנאך</string>
     <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף תשעה באב נדחה</string>
@@ -333,7 +333,7 @@
     <!-- Notifications -->
     <string name="notify_channel">דערמאנונגען</string>
     <string name="notify_public">דערמאנונג</string>
-    <string name="notify_hefsek">הפסק ביז %1$s</string>
+    <string name="notify_hefsek">הפסק טהרה ביז %1$s</string>
     <string name="notify_onah_night">עונה היינט ביינאכט פון %1$s</string>
     <string name="notify_onah_day">עונה היינט פון %1$s</string>
     <string name="notify_bedikah">בדיקה · טאג %1$s פון 7</string>
@@ -343,13 +343,13 @@
     <string name="notify_separated_shabbos">אפגעשיידט גאנץ שבת</string>
     <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
     <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
-    <string name="notify_hefsek_before_candles">הפסק פאר ליכט צינדן</string>
+    <string name="notify_hefsek_before_candles">הפסק טהרה פאר ליכט צינדן</string>
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>
     <string name="settings_notifications">מעלדונגען</string>
     <string name="settings_shabbos">שבת מאָדע</string>
     <string name="settings_discreet">דיסקרעטע ווערטער</string>
-    <string name="notif_hefsek">הפסק צייט</string>
+    <string name="notif_hefsek">הפסק טהרה צייט</string>
     <string name="notif_onah">אנהייב פון עונה</string>
     <string name="notif_bedikos">בדיקות אין די זיבן ריינע טעג</string>
     <string name="notif_mikvah">ליל טבילה</string>
@@ -552,8 +552,8 @@
     <string name="source_bein_hashmashos">א ראיה צווישן שקיעה און צאת הכוכבים</string>
     <string name="source_bein_hashmashos_ruling">צום חשבון פון די וסתות איז א ראיה נאך שקיעה א ראיה ביינאכט. דאס איז דער דיפאלט; ביי אייגענע קען מען אפהיטן וסתות פון ביידע עונות.</string>
     <string name="source_bein_hashmashos_citation">בנה ביתך ט, ב; חכמת אדם קח, ד.</string>
-    <string name="source_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק</string>
-    <string name="source_sighting_after_sunset_ruling">צום חשבון פון די פינף טעג פארן הפסק ווערט א ראיה נאך שקיעה און פאר רבינו תם׳ס בין השמשות גערעכנט ווי דער טאג פריער. אין בין השמשות אליין, ביז צאת הכוכבים, פרעגט מען א רב, און ביז דער רב ענטפערט רעכנט מען דעם טאג דערנאך. צום חשבון פון די וסתות איז עס א ראיה ביינאכט. דאס איז דער דיפאלט; ביי אייגענע קען מען עס רעכענען פארן טאג דערנאך פון שקיעה אן, ווי די מחמירים.</string>
+    <string name="source_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק טהרה</string>
+    <string name="source_sighting_after_sunset_ruling">צום חשבון פון די פינף טעג פארן הפסק טהרה ווערט א ראיה נאך שקיעה און פאר רבינו תם׳ס בין השמשות גערעכנט ווי דער טאג פריער. אין בין השמשות אליין, ביז צאת הכוכבים, פרעגט מען א רב, און ביז דער רב ענטפערט רעכנט מען דעם טאג דערנאך. צום חשבון פון די וסתות איז עס א ראיה ביינאכט. דאס איז דער דיפאלט; ביי אייגענע קען מען עס רעכענען פארן טאג דערנאך פון שקיעה אן, ווי די מחמירים.</string>
     <string name="source_sighting_after_sunset_citation">בנה ביתך יד, ג און הערות ו, ו* און ז; אבני צדק פה; שערי טוהר טז, א.</string>
     <string name="source_mikvah_night_onah">ליל טבילה אויף אן עונה</string>
     <string name="source_mikvah_night_onah_ruling">ווען דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, פאלט אויף ליל טבילה, טובל׳ט זי די קומענדיגע נאכט וואס האט נישט אזא עונה; מען קען פרעגן א רב. ווען די נאכט פון טאג ל״א אדער אן עונת אור זרוע פאלט דערויף, בלייבט ליל טבילה און מען פרעגט א רב. דאס איז דער דיפאלט; ביי אייגענע קען ליל טבילה בלייבן און מען האלט זיך אפ יענע נאכט. אן אפגעלייגטע ליל טבילה מעג פאלן פרייטאג צו נאכט, ווייל זי האט נישט געקענט טובל זיין פריער; זי גרייט זיך צו פאר ליכט צינדן. יום טוב צו נאכט פרעגט מען א רב.</string>
