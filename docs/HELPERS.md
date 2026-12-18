@@ -82,7 +82,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/FitText.kt`
 
-- `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name.
+- `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name;
+  past the smallest it wraps.
 - `WholeWords`: text that may wrap between words but never inside one, stepping down to fit, such as the round
   button's label.
 - `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use. Screens never

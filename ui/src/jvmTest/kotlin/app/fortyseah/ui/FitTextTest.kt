@@ -1,16 +1,22 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Fit
+import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.breaksInsideAWord
 import app.fortyseah.ui.theme.firstFitting
@@ -81,5 +87,27 @@ class FitTextTest : ScreenshotTests() {
                 }
             }
         }
+    }
+
+    @Test
+    fun oneLineStepsDownToFitAndWrapsOnlyPastTheSmallestSize() {
+        val headline = composed { it(MaterialTheme.typography.headlineMedium) }
+
+        fun lines(width: Int) =
+            nodesDrawn(
+                content = { Box(Modifier.width(width.dp)) { OneLine("Rosh Chodesh", headline, Color.Unspecified) } },
+                read = ::layoutsOf,
+            ).single()
+        val stepped = lines(120)
+        assertEquals(1, stepped.lineCount, "on one line where a smaller size fits")
+        // Auto-size keeps the style it was given, so the size it chose shows in the line's height.
+        assertTrue(stepped.size.height < headline.lineHeight.value, "stepped down to a smaller size")
+        val wrapped = lines(70)
+        assertTrue(wrapped.lineCount > 1, "wrapped past the smallest size")
+        assertFalse(breaksInsideAWord(wrapped), "wrapped at the space")
+        val smallest = composed { it(MaterialTheme.typography.sizesDownFrom(headline.fontSize).last()) }
+        val share = headline.lineHeight.value / headline.fontSize.value
+        val pitch = wrapped.getLineBottom(1) - wrapped.getLineBottom(0)
+        assertEquals(share * smallest.value, pitch, 1f, "line spacing follows the size it stepped down to")
     }
 }
