@@ -214,7 +214,7 @@ class TodayViewTest {
     fun linesThatNameADayAheadPointToIt() {
         val tz = brooklyn.timeZone
         val v = sampleSighting().todayView("2026-12-01T10:00")
-        // "Separated, day 3" is about now; the earliest hefsek names its day.
+        // "Niddah · day 3" is about now; the earliest hefsek names its day.
         assertNull(v.lines[0].day(tz))
         assertEquals(LocalDate(2026, 12, 3), v.lines[1].day(tz))
         assertEquals(LocalDate(2026, 12, 20), StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 20)).day(tz))

@@ -29,7 +29,7 @@
         <item quantity="one">for %1$s more day</item>
         <item quantity="other">for %1$s more days</item>
     </plurals>
-    <string name="status_separated">Separated</string>
+    <string name="status_separated">Apart</string>
     <string name="status_separated_day">Niddah · day %1$s</string>
     <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
     <string name="status_hefsek_today">Hefsek today</string>
@@ -350,9 +350,9 @@
     <string name="notify_mikvah">Mikvah night · after %1$s</string>
     <string name="notify_permitted_shabbos">Permitted all Shabbos</string>
     <string name="notify_permitted_yomtov">Permitted all Yom Tov</string>
-    <string name="notify_separated_shabbos">Separated all Shabbos</string>
-    <string name="notify_separated_yomtov">Separated all Yom Tov</string>
-    <string name="notify_separated_part">Separated from %1$s to %2$s</string>
+    <string name="notify_separated_shabbos">Apart all Shabbos</string>
+    <string name="notify_separated_yomtov">Apart all Yom Tov</string>
+    <string name="notify_separated_part">Apart from %1$s to %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">Yom Tov</string>

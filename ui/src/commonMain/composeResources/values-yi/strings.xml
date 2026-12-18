@@ -23,7 +23,7 @@
         <item quantity="one">נאך איין טאג</item>
         <item quantity="other">נאך %1$s טעג</item>
     </plurals>
-    <string name="status_separated">אסור</string>
+    <string name="status_separated">אפגעשיידט</string>
     <string name="status_separated_day">נדה · טאג %1$s</string>
     <string name="status_earliest_hefsek">הפסק טהרה פון %1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היינט</string>
@@ -340,9 +340,9 @@
     <string name="notify_mikvah">ליל טבילה · נאך %1$s</string>
     <string name="notify_permitted_shabbos">מותר גאנץ שבת</string>
     <string name="notify_permitted_yomtov">מותר גאנץ יום טוב</string>
-    <string name="notify_separated_shabbos">אסור גאנץ שבת</string>
-    <string name="notify_separated_yomtov">אסור גאנץ יום טוב</string>
-    <string name="notify_separated_part">אסור פון %1$s ביז %2$s</string>
+    <string name="notify_separated_shabbos">אפגעשיידט גאנץ שבת</string>
+    <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
+    <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
     <string name="notify_hefsek_before_candles">הפסק פאר ליכט צינדן</string>
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>

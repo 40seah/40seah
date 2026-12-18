@@ -109,7 +109,7 @@ enum class Tone {
 
     /**
      * A shailah asked while permitted waits for its answer and keeps her separated meanwhile (the booklet, p. 24):
-     * a quiet ring with the word Separated.
+     * a quiet ring with the word Apart.
      */
     SHAILAH_HELD,
 }
@@ -179,7 +179,7 @@ sealed interface StatusLine {
     /** After the hefsek, until day 1 begins at sunset. */
     data object SevenDaysBegin : StatusLine
 
-    /** "Day n of 7". */
+    /** Day [day] of the seven clean days, from sunset on day 1 until nightfall after day 7. */
     data class DayOfSeven(
         val day: Int,
     ) : StatusLine
