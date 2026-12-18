@@ -1,12 +1,19 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.gestures.scrollBy
+import app.fortyseah.ui.parts.HomePager
+import app.fortyseah.ui.parts.HomePagerState
 import app.fortyseah.ui.parts.rememberHomePager
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-/** Pages count from home, a start beyond the reach opens on the last page, and Today shows only away from home. */
+/**
+ * Pages count from home, a start beyond the reach opens on the last page, Today shows only away from home, and only
+ * the page on show is built until a swipe starts.
+ */
 class HomePagerTest {
     @Test
     fun pagesAreCountedFromHome() {
@@ -19,5 +26,20 @@ class HomePagerTest {
         val pager = composed { it(rememberHomePager(0, 3)) }
         assertNull(pager.toToday(0))
         assertNotNull(pager.toToday(-1))
+    }
+
+    @Test
+    fun openingBuildsOnlyThePageOnShowAndASwipeBuildsTheNext() {
+        val built = mutableSetOf<Int>()
+        lateinit var pager: HomePagerState
+        whileComposed(100, 100, content = {
+            pager = rememberHomePager(0, 3)
+            HomePager(pager) { built += it }
+        }) { scene ->
+            assertEquals(setOf(0), built)
+            runBlocking { pager.pager.scrollBy(10f) }
+            scene.render()
+            assertEquals(setOf(0, 1), built)
+        }
     }
 }
