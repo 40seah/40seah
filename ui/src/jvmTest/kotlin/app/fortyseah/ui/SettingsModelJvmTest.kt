@@ -44,10 +44,10 @@ class SettingsModelJvmTest {
     fun firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen() {
         val model = model()
         assertEquals(SetupStep.WELCOME, model.setup)
-        assertFalse(model.hasOverlay)
+        assertFalse(model.canGoBack)
         model.nextStep()
         assertEquals(SetupStep.HOME, model.setup)
-        assertTrue(model.hasOverlay)
+        assertTrue(model.canGoBack)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
@@ -65,7 +65,7 @@ class SettingsModelJvmTest {
         assertEquals(SetupStep.LANGUAGE, model.setup)
         model.back()
         assertEquals(SetupStep.WELCOME, model.setup)
-        assertFalse(model.hasOverlay)
+        assertFalse(model.canGoBack)
     }
 
     @Test
@@ -119,12 +119,12 @@ class SettingsModelJvmTest {
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
         model.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
-        assertTrue(model.hasOverlay)
+        assertTrue(model.canGoBack)
         model.back()
         assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
         model.back()
         model.back()
-        assertFalse(model.hasOverlay)
+        assertFalse(model.canGoBack)
         // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
         val rule = Card(CardKind.RULE, "vestos.during-the-onah")
         model.open(rule)

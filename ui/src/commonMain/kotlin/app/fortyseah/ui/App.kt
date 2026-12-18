@@ -14,6 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
@@ -49,6 +52,12 @@ fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
+    // Back, or the back swipe on iPhone, closes what is open one at a time, then goes to Today (ADR 0063).
+    NavigationBackHandler(
+        rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = model.canGoBack,
+        onBackCompleted = model::back,
+    )
     // The phone's clock setting can change while another app is in front, so it is read again on the way back.
     val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
     CompositionLocalProvider(

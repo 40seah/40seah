@@ -805,11 +805,11 @@ class AppModelTest {
         model.showDay(day)
         assertEquals(Tab.Calendar, model.tab)
         assertEquals(day, model.calendarDay)
-        assertTrue(model.hasOverlay)
+        assertTrue(model.canGoBack)
         model.back()
         assertEquals(Tab.Today, model.tab)
         assertNull(model.calendarDay)
-        assertFalse(model.hasOverlay)
+        assertFalse(model.canGoBack)
     }
 
     @Test
@@ -817,7 +817,7 @@ class AppModelTest {
         model.showDay(LocalDate(2026, 12, 20))
         model.closeDay()
         assertEquals(Tab.Today, model.tab)
-        assertFalse(model.hasOverlay)
+        assertFalse(model.canGoBack)
         // Opened from the calendar itself, closing the card stays there.
         model.selectTab(Tab.Calendar)
         model.calendarDay = LocalDate(2026, 12, 20)
@@ -827,9 +827,26 @@ class AppModelTest {
     }
 
     @Test
-    fun pickingATabYourselfLeavesBackToThePhone() {
-        model.showDay(LocalDate(2026, 12, 20))
+    fun backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone() {
+        assertFalse(model.canGoBack)
+        for (tab in Tab.entries - Tab.Today) {
+            model.selectTab(tab)
+            assertTrue(model.canGoBack)
+            model.back()
+            assertEquals(Tab.Today, model.tab)
+            assertFalse(model.canGoBack)
+        }
+    }
+
+    @Test
+    fun backClosesADayOpenOnTheCalendarThenGoesToToday() {
+        val day = LocalDate(2026, 12, 20)
+        model.showDay(day)
         model.selectTab(Tab.Calendar)
-        assertFalse(model.hasOverlay)
+        model.back()
+        assertEquals(Tab.Calendar, model.tab)
+        assertNull(model.calendarDay)
+        model.back()
+        assertEquals(Tab.Today, model.tab)
     }
 }

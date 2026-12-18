@@ -29,6 +29,7 @@ kotlin {
             api(project(":diagnostics"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.navigationevent.compose)
         }
         jvmTest.dependencies {
             // Skia's native library for this machine, so screenshot tests can draw off screen.

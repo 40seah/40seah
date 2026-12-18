@@ -580,17 +580,17 @@ class AppModel(
     }
 
     /**
-     * Something is open over the tabs that Back closes: an entry, the shailah answer, a card, or the calendar
-     * opened from Today.
+     * Back has something to do in the app: close what is open over the tabs, or go back to Today from another tab.
+     * Only on Today, with nothing open, does Back leave the app.
      */
-    val hasOverlay: Boolean
+    val canGoBack: Boolean
         get() =
             entry.draft != null || answer.draft != null || shailahList || bedikahWeek || cards.isNotEmpty() ||
                 zmanimPlace != null ||
-                fromToday ||
+                tab != Tab.Today ||
                 (setup != null && setup != firstStep())
 
-    /** The phone's Back: closes the top thing open, one at a time. */
+    /** The phone's Back: closes the top thing open, one at a time, then goes to Today. */
     fun back() {
         when {
             entry.draft != null || answer.draft != null -> cancel()
@@ -598,7 +598,8 @@ class AppModel(
             bedikahWeek -> bedikahWeek = false
             cards.isNotEmpty() -> cards = cards.dropLast(1)
             zmanimPlace != null -> zmanimPlace = null
-            fromToday -> backToToday()
+            tab == Tab.Calendar && calendarDay != null -> closeDay()
+            tab != Tab.Today -> selectTab(Tab.Today)
             setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
         }
     }
