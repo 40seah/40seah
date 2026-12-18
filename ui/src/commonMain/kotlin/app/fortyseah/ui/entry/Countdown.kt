@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.fill
 import app.fortyseah.ui.model.onFill
@@ -65,12 +66,24 @@ interface Counting<D> {
     fun withAutoSave(autoSave: AutoSave): D
 }
 
-/** The draft on a screen with a countdown; [save] runs when the countdown ends or Save is pressed. */
+/**
+ * The draft on a screen with a countdown; [save] runs when the countdown ends or Save is pressed. Its [page] is in
+ * [pages] exactly while there is a draft, so no caller can open or close one without the other.
+ */
 class DraftCountdown<D : Counting<D>>(
+    private val page: Page,
+    private val pages: MutableList<Page>,
     private val save: () -> Unit,
 ) : CountdownActions {
-    var draft: D? by mutableStateOf(null)
-        internal set
+    private var held: D? by mutableStateOf(null)
+
+    var draft: D?
+        get() = held
+        internal set(value) {
+            if (held == null && value != null) pages += page
+            if (held != null && value == null) pages -= page
+            held = value
+        }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */
     fun edit(change: (D) -> D) {

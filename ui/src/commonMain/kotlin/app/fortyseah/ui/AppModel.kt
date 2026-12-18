@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -508,24 +509,25 @@ class AppModel(
     var revision: Int by mutableIntStateOf(0)
         private set
 
-    val entry = DraftCountdown<EntryDraft>(::save)
+    /** What is open, in the order it opened: Today at the root, the page on screen last (ADR 0065). */
+    private val stack = mutableStateListOf<Page>(Page.Home(Tab.Today))
+    val pages: List<Page> get() = stack
+
+    val entry = DraftCountdown<EntryDraft>(Page.Entry, stack, ::save)
 
     /** The shailah card on screen: the answer being recorded. */
-    val answer = DraftCountdown<AnswerDraft>(::saveAnswer)
+    val answer = DraftCountdown<AnswerDraft>(Page.Answer, stack, ::saveAnswer)
 
-    var shailahList: Boolean by mutableStateOf(false)
-        private set
+    val shailahList: Boolean get() = Page.ShailahList in stack
 
     /** The week sheet of bedikos is open over Today. */
-    var bedikahWeek: Boolean by mutableStateOf(false)
-        private set
+    val bedikahWeek: Boolean get() = Page.BedikahWeek in stack
 
     var justSaved: JustSaved? by mutableStateOf(null)
         private set
 
     /** Open setting cards, the top one last. */
-    var cards: List<Card> by mutableStateOf(emptyList())
-        private set
+    val cards: List<Card> get() = stack.filterIsInstance<Page.Setting>().map { it.card }
 
     /** The app lock is up: nothing shows until the user unlocks. */
     var locked: Boolean by mutableStateOf(false)
@@ -540,8 +542,8 @@ class AppModel(
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
 
-    var tab: Tab by mutableStateOf(Tab.Today)
-        private set
+    /** The tab under whatever is open over it. */
+    val tab: Tab get() = stack.filterIsInstance<Page.Home>().last().tab
 
     /** The day whose card is open on the Calendar tab, if any. */
     var calendarDay: LocalDate? by mutableStateOf(null)
@@ -552,15 +554,38 @@ class AppModel(
     /** The user picked [tab] in the app's frame. */
     fun selectTab(tab: Tab) {
         DebugLog.note("tab $tab")
-        this.tab = tab
+        show(tab)
         fromToday = false
     }
 
     /** Opens [date]'s card on the Calendar tab, from the Today screen; Back, or closing the card, returns to Today. */
     fun showDay(date: LocalDate) {
-        tab = Tab.Calendar
+        show(Tab.Calendar)
         calendarDay = date
         fromToday = true
+    }
+
+    /** [tab] over Today, the root, with nothing over it. */
+    private fun show(tab: Tab) {
+        stack.removeRange(1, stack.size)
+        if (tab != Tab.Today) stack += Page.Home(tab)
+    }
+
+    /** Opens [page] on top; one already open, such as a rule from its own source, is gone back to instead. */
+    private fun push(page: Page) {
+        val open = stack.indexOf(page)
+        if (open >= 0) stack.removeRange(open + 1, stack.size) else stack += page
+    }
+
+    /** Back: closes the page on top as its own Back or Close button does; another tab goes to Today. */
+    fun back() {
+        when (val top = stack.last()) {
+            Page.Entry, Page.Answer -> cancel()
+            Page.ShailahList -> closeShailahList()
+            Page.BedikahWeek -> closeBedikahWeek()
+            is Page.Setting -> closeCard()
+            is Page.Home -> if (top.tab != Tab.Today) selectTab(Tab.Today)
+        }
     }
 
     /** The first-run step on screen, or null once setup is done. */
@@ -585,15 +610,14 @@ class AppModel(
         if (fromToday) selectTab(Tab.Today)
     }
 
-    /** Opens [card] on top; one already open, such as a rule from its own source, is gone back to instead. */
+    /** Opens [card] on top, or goes back to it when it is already open ([push]). */
     fun open(card: Card) {
         DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
-        val open = cards.indexOf(card)
-        cards = if (open >= 0) cards.take(open + 1) else cards + card
+        push(Page.Setting(card))
     }
 
     fun closeCard() {
-        cards = cards.dropLast(1)
+        if (stack.last() is Page.Setting) stack.removeAt(stack.lastIndex)
     }
 
     private fun steps(): List<SetupStep> =
@@ -974,12 +998,10 @@ class AppModel(
             .map { (i, date) -> BedikahDay(date, i + 1, dayTicks(date, stored), date == today) }
     }
 
-    fun openBedikahWeek() {
-        bedikahWeek = true
-    }
+    fun openBedikahWeek() = push(Page.BedikahWeek)
 
     fun closeBedikahWeek() {
-        bedikahWeek = false
+        stack -= Page.BedikahWeek
     }
 
     /**
@@ -1662,11 +1684,11 @@ class AppModel(
     /** Opens the one open shailah's card, or the list when there are several. */
     fun openShailahList() {
         openShailahs().singleOrNull()?.let { return openAnswer(it.id) }
-        shailahList = true
+        push(Page.ShailahList)
     }
 
     fun closeShailahList() {
-        shailahList = false
+        stack -= Page.ShailahList
     }
 
     /**
@@ -1759,7 +1781,7 @@ class AppModel(
                 )
         }
         // The list closes with its last open shailah; Undo then shows on Today.
-        if (openShailahs().isEmpty()) shailahList = false
+        if (openShailahs().isEmpty()) closeShailahList()
         entriesChanged()
     }
 

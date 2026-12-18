@@ -271,7 +271,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
 - `Counting`, `DraftCountdown`: a draft with an auto-save countdown, and the holder that edits, ticks and saves it
-  (the entry screen's and the shailah card's).
+  (the entry screen's and the shailah card's) and keeps its page on the back stack exactly while it is open.
 - `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it.
 - `countdownHint`: the hint line on its own.
 
