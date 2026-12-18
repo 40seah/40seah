@@ -128,12 +128,12 @@
     <string name="why">פארוואס</string>
     <string name="why_onah_beinonis">עונה בינונית: טאג %1$s פון דער ראיה %2$s</string>
     <string name="why_haflagah">הפלגה: %1$s טעג פון דער ראיה %2$s</string>
-    <string name="why_yom_hachodesh">יום החודש: די העברעישע דאטום פון דער ראיה %1$s</string>
+    <string name="why_yom_hachodesh">יום החודש: די אידישע דאטום פון דער ראיה %1$s</string>
     <string name="why_yom_hachodesh_moved">יום החודש: די ראיה %1$s איז געווען אום ל׳, וואס דער חודש האט נישט</string>
     <string name="why_kavua_interval">וסת קבוע: יעדע %1$s טעג, באשטימט דורך %2$s ראיות</string>
     <string name="why_haflagah_onahs">הפלגה: %1$s עונות פונעם הפסק טהרה נאך דער ראיה %2$s</string>
     <string name="why_kavua_interval_onahs">וסת קבוע: יעדע %1$s עונות, באשטימט דורך %2$s ראיות</string>
-    <string name="why_kavua_date">וסת קבוע: טאג %1$s אין העברעישן חודש, באשטימט דורך %2$s ראיות</string>
+    <string name="why_kavua_date">וסת קבוע: טאג %1$s אין אידישן חודש, באשטימט דורך %2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
     <string name="why_bedikah_onah">די עונה פריער, ווייל בדיקות האבן געפונען בלוט אזוי פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
@@ -262,8 +262,8 @@
     <string name="option_day_30">טאג ל׳</string>
     <string name="option_day_31">טאג ל״א</string>
     <string name="option_day_31_and_30_after_short_month">טאג ל״א, און טאג ל׳ נאך א חודש חסר</string>
-    <string name="option_date_only">די זעלבע העברעישע דאטום</string>
-    <string name="option_day_30_and_date">טאג ל׳ און די זעלבע העברעישע דאטום</string>
+    <string name="option_date_only">די זעלבע אידישע דאטום</string>
+    <string name="option_day_30_and_date">טאג ל׳ און די זעלבע אידישע דאטום</string>
     <string name="rule_vestos_onah_beinonis_length">ווי לאנג די עונה בינונית איז</string>
     <string name="option_night_and_day">די נאכט און דער טאג</string>
     <string name="option_sighting_onah">די עונה פון דער ראיה</string>
@@ -490,9 +490,9 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">יעדע %1$s טעג</string>
     <string name="kavua_haflagah_onahs">יעדע %1$s עונות</string>
-    <string name="kavua_hachodesh">טאג %1$s פון יעדן העברעישן חודש</string>
+    <string name="kavua_hachodesh">טאג %1$s פון יעדן אידישן חודש</string>
     <string name="kavua_weekday">דער זעלבער וואכנטאג יעדע %1$s וואכן</string>
-    <string name="kavua_sirug">טאג %1$s פון יעדן צווייטן העברעישן חודש</string>
+    <string name="kavua_sirug">טאג %1$s פון יעדן צווייטן אידישן חודש</string>
     <string name="kavua_dilug_haflagah">הפלגות פון %1$s טעג, טוישן זיך מיט %2$s יעדעס מאל</string>
     <string name="kavua_dilug_haflagah_onahs">הפלגות פון %1$s עונות, טוישן זיך מיט %2$s יעדעס מאל</string>
     <string name="kavua_dilug_hachodesh">פון טאג %1$s פונעם חודש, רוקט זיך %2$s טעג יעדן חודש</string>
