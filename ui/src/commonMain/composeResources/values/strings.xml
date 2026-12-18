@@ -61,9 +61,9 @@
     <string name="status_caution_day_31_on_mikvah_night">The night of day 31 falls on mikvah night · ask your rav</string>
     <string name="status_caution_vest_on_mikvah_night">An onah falls on mikvah night · stay apart that night</string>
     <string name="status_caution_vest_on_mikvah_night_ask_rav">An onah falls on mikvah night · ask your rav</string>
-    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on Tisha B’Av put off to Sunday · ask your rav</string>
-    <string name="status_caution_moved_for_onah">Mikvah night moved to the next night for an onah · a rav can be asked</string>
-    <string name="status_caution_moved_onto_day_31">Mikvah night moved for an onah, onto the night of day 31 · ask your rav</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on Tisha B’Av, postponed to Sunday · ask your rav</string>
+    <string name="status_caution_moved_for_onah">Mikvah night postponed to the next night for an onah · a rav can be asked</string>
+    <string name="status_caution_moved_onto_day_31">Mikvah night postponed for an onah, onto the night of day 31 · ask your rav</string>
     <string name="status_caution_missing_entries">A hefsek or mikvah may be missing before this sighting</string>
     <string name="reason_onah_beinonis">onah beinonis</string>
     <string name="reason_haflagah">haflagah</string>
@@ -238,7 +238,7 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
-    <string name="option_next_night">Move to the next night</string>
+    <string name="option_next_night">Postpone to the next night</string>
     <string name="rule_vestos_missing_30th">Yom hachodesh when the month lacks the date</string>
     <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
     <string name="option_both">Both the 29th and the 1st</string>
@@ -249,7 +249,7 @@
     <string name="option_automatic_simple">By itself for a fixed interval or date; others when I accept</string>
     <string name="option_confirm_all">Only when I accept it</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">A vest’s own onah, or the night of day 30, on mikvah night</string>
-    <string name="option_moves">Mikvah night moves to the next night</string>
+    <string name="option_moves">Mikvah night is postponed to the next night</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>
@@ -316,7 +316,7 @@
     <string name="rule_separation_sighting_after_sunset">A sighting after sunset, for the days before the hefsek</string>
     <string name="option_earlier_day">The day before, until Rabbeinu Tam’s bein hashmashos</string>
     <string name="option_later_day">The day after</string>
-    <string name="rule_separation_tisha_bav_put_off">Mikvah night on Tisha B’Av put off to Sunday</string>
+    <string name="rule_separation_tisha_bav_put_off">Mikvah night on a postponed Tisha B’Av</string>
     <string name="option_prepare_that_night">It stays; prepare that night</string>
     <string name="option_kavua_apart_others_stay">It stays; apart that night only for a vest kavua</string>
     <string name="rule_vestos_bedikah_blood">Blood found on a bedikah</string>

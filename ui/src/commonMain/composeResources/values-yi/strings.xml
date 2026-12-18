@@ -55,9 +55,9 @@
     <string name="status_caution_day_31_on_mikvah_night">די נאכט פון טאג ל״א פאלט אויף ליל טבילה · פרעגט א רב</string>
     <string name="status_caution_vest_on_mikvah_night">אן עונה פאלט אויף ליל טבילה · מען האלט זיך אפ יענע נאכט</string>
     <string name="status_caution_vest_on_mikvah_night_ask_rav">אן עונה פאלט אויף ליל טבילה · פרעגט א רב</string>
-    <string name="status_caution_tisha_bav_on_mikvah_night">ליל טבילה פאלט אויף תשעה באב נדחה · פרעגט א רב</string>
-    <string name="status_caution_moved_for_onah">ליל טבילה איז אריבער צו דער קומענדיגער נאכט צוליב אן עונה · מען קען פרעגן א רב</string>
-    <string name="status_caution_moved_onto_day_31">ליל טבילה איז אריבער צוליב אן עונה, אויף דער נאכט פון טאג ל״א · פרעגט א רב</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">ליל טבילה פאלט אויף תשעה באב, אפגעשטופט אויף זונטאג · פרעגט א רב</string>
+    <string name="status_caution_moved_for_onah">ליל טבילה איז אפגעשטופט צו דער קומענדיגער נאכט צוליב אן עונה · מען קען פרעגן א רב</string>
+    <string name="status_caution_moved_onto_day_31">ליל טבילה איז אפגעשטופט צוליב אן עונה, אויף דער נאכט פון טאג ל״א · פרעגט א רב</string>
     <string name="status_caution_missing_entries">עס קען פעלן א הפסק טהרה אדער טבילה פאר זי האט געזעהן</string>
     <string name="reason_onah_beinonis">עונה בינונית</string>
     <string name="reason_haflagah">הפלגה</string>
@@ -228,7 +228,7 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">טבילה־נאכט מוצאי שבת אדער יום טוב</string>
     <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
-    <string name="option_next_night">אריבערשיבן צו דער קומענדיגער נאכט</string>
+    <string name="option_next_night">אפשטופן צו דער קומענדיגער נאכט</string>
     <string name="rule_vestos_missing_30th">יום החודש ווען דער חודש האט נישט די דאטע</string>
     <string name="option_both_and_next_30th">כ״ט, א׳ און דער נעקסטער ל׳</string>
     <string name="option_both">סיי דער 29סטער סיי דער 1סטער</string>
@@ -239,7 +239,7 @@
     <string name="option_automatic_simple">פון זיך אליין פאר א קבועה הפלגה אדער דאטום; אנדערע ווען איך נעם אן</string>
     <string name="option_confirm_all">נאר ווען איך נעם עס אן</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
-    <string name="option_moves">ליל טבילה גייט אריבער צו דער קומענדיגער נאכט</string>
+    <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו דער קומענדיגער נאכט</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>
@@ -306,7 +306,7 @@
     <string name="rule_separation_sighting_after_sunset">א ראיה נאך שקיעה, צום חשבון פון די טעג פארן הפסק טהרה</string>
     <string name="option_earlier_day">דער טאג פריער, ביז רבינו תם׳ס בין השמשות</string>
     <string name="option_later_day">דער טאג דערנאך</string>
-    <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף תשעה באב נדחה</string>
+    <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף אן אפגעשטופטן תשעה באב</string>
     <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
     <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>
     <string name="rule_vestos_bedikah_blood">בלוט געפונען ביי א בדיקה</string>
