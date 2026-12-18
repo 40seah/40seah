@@ -855,18 +855,13 @@ class AppModelTest {
     }
 
     @Test
-    fun anotherCityOnZmanimIsClosedByBackOnlyOnZmanim() {
+    fun backOnZmanimGoesToTodayAndKeepsAnotherCity() {
         model.selectTab(Tab.Zmanim)
         model.zmanimPlace = jerusalem
-        model.selectTab(Tab.Settings)
         model.back()
         assertEquals(Tab.Today, model.tab)
         assertEquals(jerusalem, model.zmanimPlace)
         assertFalse(model.canGoBack)
-        model.selectTab(Tab.Zmanim)
-        model.back()
-        assertEquals(Tab.Zmanim, model.tab)
-        assertNull(model.zmanimPlace)
     }
 
     @Test

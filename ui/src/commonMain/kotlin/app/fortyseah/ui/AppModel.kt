@@ -603,7 +603,6 @@ class AppModel(
             shailahList -> ::closeShailahList
             bedikahWeek -> ::closeBedikahWeek
             cards.isNotEmpty() -> ::closeCard
-            tab == Tab.Zmanim && zmanimPlace != null -> ::backToHome
             tab == Tab.Calendar && calendarDay != null -> ::closeDay
             tab != Tab.Today -> ({ selectTab(Tab.Today) })
             else -> stepAway(-1)?.let { step -> { setup = step } }

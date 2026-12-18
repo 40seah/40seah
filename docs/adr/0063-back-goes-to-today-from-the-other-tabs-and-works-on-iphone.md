@@ -23,9 +23,14 @@ rely on it.
 ## Decision
 
 - **Back on another tab goes to Today.** Back closes the top thing open, one at a time, then a day card open on the
-  Calendar tab, or another city on the Zmanim tab, then selects Today. Only on Today, with nothing open, is Back
-  left to the phone, which closes the app on Android. A city picked on Zmanim stays behind on other tabs, so Back
-  there goes straight to Today.
+  Calendar tab, then selects Today. Only on Today, with nothing open, is Back left to the phone, which closes the app
+  on Android.
+- **Another city on Zmanim is no longer a Back step.** Since the first screens, Back on Zmanim first went back to the
+  home city; no record said why. The city is shown on the same screen and switched by its own toggle, like the day
+  on show, and Android's guidance is that Back moves between screens rather than undoing a change within one. Left
+  behind on other tabs it also made Back seem to do nothing, and kept Back on Today from leaving the app. The owner
+  decided on 18 December 2026 to drop it: Back on Zmanim goes to Today, and the city stays until its toggle is
+  switched off. The day on show already worked this way.
 - **Nothing behind the lock.** While the lock screen is up, Back is the phone's. Before, it acted on the screens
   behind the lock, and could cancel an entry no one could see.
 - **One list.** `AppModel.backStep()` returns what Back does now, or null. `canGoBack` (formerly `hasOverlay`) is
@@ -39,7 +44,7 @@ rely on it.
   Compose Multiplatform 1.13 resolves, is in `libs.versions.toml` and `ui`'s dependencies, since the app now calls it
   directly. It is Apache-2.0.
 - **Tests.** In `AppModelTest`: `backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone`,
-  `backOnTheCalendarClosesTheDayBeforeGoingToToday`, `anotherCityOnZmanimIsClosedByBackOnlyOnZmanim`, and
+  `backOnTheCalendarClosesTheDayBeforeGoingToToday`, `backOnZmanimGoesToTodayAndKeepsAnotherCity`, and
   `theAppHandsThePhonesBackToTheModel`, which sends a Back through the navigation event library to a drawn `App`. In
   `LockAndExportTest`: `backBehindTheLockIsLeftToThePhone`. They replace `pickingATabYourselfLeavesBackToThePhone`.
   `SettingsModelJvmTest.cardsOpenAndBackClosesThemInOrder` now runs on the Settings tab: the cards close first.
