@@ -135,7 +135,7 @@
     <string name="why_kavua_interval_onahs">וסת קבוע: יעדע %1$s עונות, באשטימט דורך %2$s ראיות</string>
     <string name="why_kavua_date">וסת קבוע: טאג %1$s אין אידישן חודש, באשטימט דורך %2$s ראיות</string>
     <string name="why_or_zarua">אור זרוע, די עונה פריער · %1$s</string>
-    <string name="why_bedikah_onah">די עונה פריער, ווייל בדיקות האבן געפונען בלוט אזוי פאר די ראיות · %1$s</string>
+    <string name="why_bedikah_onah">די עונה פריער, ווייל בדיקות האבן געפונען בלוט אזוי פיל צייט פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">די זיבן ריינע טעג</string>
