@@ -2,7 +2,14 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -24,19 +31,86 @@ import kotlin.time.Duration
 /** [this] model with the first run finished, so the app shows its tabs. */
 fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
 
-/** Draws the app for [model] and presses the phone's Back once: true when the app left it to the phone. */
-fun pressBack(model: AppModel): Boolean {
-    var toThePhone = false
-    val back = DirectNavigationEventInput()
-    val phone =
+/**
+ * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
+ * when the app left it to the phone.
+ */
+fun pressBack(
+    model: AppModel,
+    whileHeld: () -> Unit = {},
+): Boolean = drawingApp(model) { pressBack(whileHeld) }
+
+/**
+ * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
+ * [AppScene.save], as the phone gives it back after the activity is recreated.
+ */
+fun <T> drawingApp(
+    model: AppModel,
+    restored: Map<String, List<Any?>>? = null,
+    act: AppScene.() -> T,
+): T {
+    val app = AppScene(restored)
+    val phone = TestWindow.PHONE
+    return whileComposed(phone.width, phone.height, content = { app.Content(model) }) { app.on(it).act() }
+}
+
+/** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
+class AppScene internal constructor(
+    restored: Map<String, List<Any?>>?,
+) {
+    private val registry = SaveableStateRegistry(restored) { true }
+    private var leftToThePhone = false
+    private val back = DirectNavigationEventInput()
+    private val phone =
         object : NavigationEventDispatcherOwner {
             override val navigationEventDispatcher =
-                NavigationEventDispatcher(onBackCompletedFallback = { toThePhone = true }).apply { addInput(back) }
+                NavigationEventDispatcher(onBackCompletedFallback = { leftToThePhone = true }).apply { addInput(back) }
         }
-    whileComposed(content = {
-        CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides phone) { App(model) }
-    }) { back.backCompleted() }
-    return toThePhone
+    private lateinit var scene: ImageComposeScene
+    private var time = 0L
+
+    @Composable
+    internal fun Content(model: AppModel) =
+        CompositionLocalProvider(
+            LocalNavigationEventDispatcherOwner provides phone,
+            LocalSaveableStateRegistry provides registry,
+        ) { App(model) }
+
+    internal fun on(scene: ImageComposeScene) = apply { this.scene = scene }
+
+    /** Draws [frames], by default until what the last step set going has settled, the clock running on. */
+    fun render(frames: Int = SETTLING_FRAMES) {
+        scene.runOn(frames, scene.render(time), time)
+        time += frames * FRAME_NANOS
+    }
+
+    /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
+    fun pressBack(whileHeld: () -> Unit = {}): Boolean {
+        back.backStarted(NavigationEvent())
+        render()
+        whileHeld()
+        back.backCompleted()
+        return leftToThePhone
+    }
+
+    /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
+    fun scrollPageBy(px: Float) {
+        page().config[SemanticsActions.ScrollBy].action?.invoke(0f, px)
+        render()
+    }
+
+    /** How far the page on top is scrolled down, in px. */
+    fun pageScroll(): Float = page().config[SemanticsProperties.VerticalScrollAxisRange].value()
+
+    /** The app's saved state, as the phone keeps it when the activity is recreated. */
+    fun save(): Map<String, List<Any?>> = registry.performSave()
+
+    /** The page on top: the largest node that scrolls up and down. */
+    private fun page(): SemanticsNode =
+        scene
+            .placedNodes()
+            .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
+            .maxBy { it.size.width * it.size.height }
 }
 
 fun LocalStore.add(history: History) =

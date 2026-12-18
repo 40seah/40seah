@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -30,6 +31,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -704,12 +706,9 @@ class AppModelTest {
 
     @Test
     fun severalOpenShailosOpenTheirListOldestFirst() {
-        store.add(sampleSeparation())
-        val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
-        val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-12-06T16:00:00Z")
+        val (earlier, later) = twoOpenShailahs()
         model.openShailahList()
-        assertTrue(model.shailahList)
+        assertTrue(Page.ShailahList in model.pages)
         assertNull(model.answer.draft)
         assertEquals(listOf(earlier.id, later.id), model.openShailahs().map { it.id })
 
@@ -733,18 +732,18 @@ class AppModelTest {
         )
         // "Not yet" goes back to the list.
         model.cancel()
-        assertTrue(model.shailahList)
+        assertTrue(Page.ShailahList in model.pages)
 
         // A swipe answers at once, with Undo; the list closes with its last open shailah.
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
         assertEquals(listOf(earlier.id), model.openShailahs().map { it.id })
-        assertTrue(model.shailahList)
+        assertTrue(Page.ShailahList in model.pages)
         model.undo()
         assertEquals(2, model.openShailahs().size)
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
         model.answerNow(earlier.id, ShailahOutcome.NIDDAH)
         assertTrue(model.openShailahs().isEmpty())
-        assertFalse(model.shailahList)
+        assertFalse(Page.ShailahList in model.pages)
         assertEquals(ShailahOutcome.NIDDAH, store.entries.get(earlier.id)?.shailahOutcome)
     }
 
@@ -858,11 +857,125 @@ class AppModelTest {
     }
 
     @Test
+    fun holdingBackPausesTheCountdownSoBackSavesNothing() {
+        model.pastFirstRun().press(Action.SIGHTING)
+        assertTrue(assertNotNull(model.entry.draft).autoSave.running)
+        assertFalse(pressBack(model) { model.entry.tick(1.hours) })
+        assertNull(model.entry.draft)
+        assertTrue(store.entries.active().isEmpty())
+        assertNull(model.justSaved)
+    }
+
+    @Test
     fun backCancelsAnOpenEntryLikeItsCloseButton() {
         model.press(Action.SIGHTING)
         assertFalse(back())
         assertNull(model.entry.draft)
         assertTrue(store.entries.active().isEmpty())
         assertNull(model.justSaved)
+    }
+
+    @Test
+    fun pickingATabPutsItOverTodayAndTodayAlone() {
+        model.selectTab(Tab.Calendar)
+        model.selectTab(Tab.Zmanim)
+        assertEquals(listOf(Page.Home(Tab.Today), Page.Home(Tab.Zmanim)), model.pages)
+        model.selectTab(Tab.Today)
+        assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+    }
+
+    @Test
+    fun pagesStackInTheOrderTheyOpen() {
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        model.openBedikahWeek()
+        model.askAboutBedikah(model.bedikahDays(now).first())
+        assertEquals(listOf(Page.BedikahWeek, Page.Entry), model.pages.takeLast(2))
+        model.cancel()
+        assertEquals(Page.BedikahWeek, model.pages.last())
+    }
+
+    @Test
+    fun aDraftsPageIsOnTheStackExactlyWhileItsDraftIsOpen() {
+        val (shailah, _) = twoOpenShailahs()
+        val steps =
+            listOf(
+                { model.press(Action.SIGHTING) },
+                model::cancel,
+                { model.press(Action.SIGHTING) },
+                model.entry::submit,
+                {
+                    model.openEntry(
+                        store.entries
+                            .active()
+                            .first()
+                            .id,
+                    )
+                },
+                model::deleteEditing,
+                { model.press(Action.SIGHTING) },
+                model::leaveApp,
+                { model.openAnswer(shailah.id) },
+                model::cancel,
+                { model.openAnswer(shailah.id) },
+                { model.pickAnswer(ShailahOutcome.CONTINUE) },
+                model.answer::submit,
+                // A tab or a day picked while a draft's page slides in closes the draft with its page.
+                { model.press(Action.SIGHTING) },
+                { model.selectTab(Tab.Calendar) },
+                { model.openAnswer(shailah.id) },
+                { model.showDay(LocalDate(2026, 12, 6)) },
+            )
+        for (step in steps) {
+            step()
+            assertEquals(model.entry.draft != null, Page.Entry in model.pages)
+            assertEquals(model.answer.draft != null, Page.Answer in model.pages)
+        }
+        assertEquals(ShailahOutcome.CONTINUE, store.entries.get(shailah.id)?.shailahOutcome)
+    }
+
+    @Test
+    fun movingTheShailahCardKeepsOneCardOnTheStack() {
+        val (earlier, _) = twoOpenShailahs()
+        model.openShailahList()
+        model.openAnswer(earlier.id, fromList = true)
+        model.moveAnswer(1)
+        assertEquals(1, model.pages.count { it == Page.Answer })
+        assertEquals(listOf(Page.ShailahList, Page.Answer), model.pages.takeLast(2))
+    }
+
+    @Test
+    fun answeringTheLastOpenShailahFromTheListClosesTheCardAndTheList() {
+        val (earlier, later) = twoOpenShailahs()
+        model.openShailahList()
+        model.answerNow(later.id, ShailahOutcome.CONTINUE)
+        model.openAnswer(earlier.id, fromList = true)
+        model.pickAnswer(ShailahOutcome.CONTINUE)
+        model.answer.submit()
+        assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+        assertNotNull(model.justSaved)
+    }
+
+    @Test
+    fun backClosesTheTopPageAsItsButtonDoes() {
+        model.selectTab(Tab.Settings)
+        model.open(Card(CardKind.MINHAG))
+        val settings = listOf(Page.Home(Tab.Today), Page.Home(Tab.Settings))
+        assertEquals(settings + Page.Setting(Card(CardKind.MINHAG)), model.pages)
+        model.back()
+        assertEquals(settings, model.pages)
+        model.back()
+        assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+        model.back()
+        assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+    }
+
+    /** Two synthetic open shailahs in the seven days, the earlier first. */
+    private fun twoOpenShailahs(): Pair<StoredEntry, StoredEntry> {
+        store.add(sampleSeparation())
+        val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
+        val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-06T16:00:00Z")
+        return earlier to later
     }
 }

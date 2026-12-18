@@ -16,12 +16,17 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue.Hidden
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue.Visible
+import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.StringResource
@@ -34,17 +39,30 @@ interface FrameTab {
 }
 
 /**
- * [tabs] around [content], placed by Material: a bar along a phone's foot, its labels beside the icons on its side
- * (600 dp wide or more), a rail on a tablet. [content] gets a modifier filling the room left, clear of bars and camera.
+ * [tabs], unless [showTabs] is off, around [content]: Material's bar along a phone's foot or its side, a rail on a
+ * tablet. [content] gets a modifier filling the room left, clear of bars and camera.
  */
 @Composable
 fun <T : FrameTab> TabFrame(
     tabs: List<T>,
     selected: T,
     onSelect: (T) -> Unit,
+    showTabs: Boolean = true,
     content: @Composable (Modifier) -> Unit,
 ) {
     val p = LocalPalette.current
+    val shown = if (showTabs) Visible else Hidden
+    val state = rememberNavigationSuiteScaffoldState(shown)
+    val lessMotion = LocalReduceMotion.current
+    LaunchedEffect(shown) {
+        if (lessMotion) {
+            state.snapTo(shown)
+        } else if (showTabs) {
+            state.show()
+        } else {
+            state.hide()
+        }
+    }
     // The theme colors the bar and its items. The rail is named: the theme's surface is the page's color. The bar
     // keeps clear of system bars only, so the frame keeps clear of a camera at the side, the page's color under it.
     NavigationSuiteScaffold(
@@ -71,6 +89,7 @@ fun <T : FrameTab> TabFrame(
             NavigationSuiteDefaults.colors(
                 wideNavigationRailColors = WideNavigationRailDefaults.colors(containerColor = color(p.surface)),
             ),
+        state = state,
     ) {
         content(Modifier.fillMaxSize().safeDrawingPadding())
     }

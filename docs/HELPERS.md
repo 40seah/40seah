@@ -187,7 +187,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, clear of the system bars
-  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`).
+  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`). Material hides
+  the bar or rail while a page covers the whole window.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -239,8 +240,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom, which
   scrolls after the body while the keyboard is open. With no title, the body sits in the middle, as on Welcome.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title. The
-  phone's Back does what its Back or Close does.
-- `OnBack`: runs an action for the phone's Back, the iPhone's back swipe or Escape on the desktop.
+  phone's Back goes through the app's back stack, which closes the page as its Back or Close does (ADR 0065).
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
@@ -271,8 +271,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
 - `Counting`, `DraftCountdown`: a draft with an auto-save countdown, and the holder that edits, ticks and saves it
-  (the entry screen's and the shailah card's).
-- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it.
+  (the entry screen's and the shailah card's) and keeps its page on the back stack exactly while it is open.
+- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it. A Back
+  gesture held over it pauses the countdown.
 - `countdownHint`: the hint line on its own.
 
 ## Text
@@ -388,6 +389,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   option named in the entry has its own `source_<name>_<option>_ruling` and `_citation`. The plain text is
   Chassidish's: other presets get none.
 - `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
+
+- `Page`, `Home`, `Setting`, `Entry`, `Answer`, `ShailahList`, `BedikahWeek`: each page the app's back stack
+  (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
+  gets Back, saved state and its motion from Navigation 3 (ADR 0065).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -758,11 +765,13 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
   names them.
-- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs around an empty page with that test tag,
-  as an app would fill it.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
+  with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
+  kept on screen across steps.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
@@ -771,6 +780,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
+- `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
@@ -784,7 +794,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
-- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
+- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
+  can run while the gesture is held.
+- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
+  scrolls the page on top and reads its scroll, and saves its state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 
