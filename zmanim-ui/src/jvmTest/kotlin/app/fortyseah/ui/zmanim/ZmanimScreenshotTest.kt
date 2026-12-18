@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.ui.LARGEST_FONT
 import app.fortyseah.ui.ScreenshotTests
 import app.fortyseah.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
@@ -61,8 +62,15 @@ class ZmanimScreenshotTest : ScreenshotTests() {
             listOf(
                 Shot("zmanim", 0, full = false),
                 Shot("zmanim-full", 3, full = true, dark = true),
-                Shot("zmanim-strip-large-text", 0, full = true, fontScale = 2f, tap = handle),
-                Shot("zmanim-strip-large-text-dark", 0, full = true, dark = true, fontScale = 2f, tap = handle),
+                Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, tap = handle),
+                Shot(
+                    "zmanim-strip-large-text-dark",
+                    0,
+                    full = true,
+                    dark = true,
+                    fontScale = LARGEST_FONT,
+                    tap = handle,
+                ),
             ).forEach { shot ->
                 themed("${shot.name}-$suffix", rtl, dark = shot.dark, fontScale = shot.fontScale, tap = shot.tap) {
                     Page(today.plusDays(shot.day), shot.full)

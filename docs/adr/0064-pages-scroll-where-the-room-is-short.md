@@ -15,6 +15,7 @@ tablets, foldables and split screens, at font sizes up to 2, in English, Hebrew 
 
 The owner decided on 18 December 2026 what "nothing cut off" means: every part can be reached, not every part is in
 view at once.
+
 An earlier attempt (the branch `pages-fit-their-room`) changed a page's arrangement by estimating whether it fitted;
 it was dropped.
 
@@ -24,10 +25,10 @@ it was dropped.
   not fit scrolls, one scroll level a page. A page may change its arrangement only on constants of its room, read
   above anything that resizes it; nothing does so yet.
 - **One layout for a page with a part that fills.** `FillOrScroll` (`design`, `parts/FillOrScroll.kt`) is one scroll
-  level: an optional top part, which scrolls with the rest, then the parts above and below a middle part, which gets
-  the height they leave but at least a floor. The page is as tall as the room or the sum of its parts, so it scrolls
-  only while the middle is at its floor. Where the middle takes less than it is given, the three stand together in the room under
-  the top part. It takes the room's height from a `BoxWithConstraints` outside the scroll. Compose's scrolling
+  level: an optional top part, which scrolls with the rest, then the parts above and below a middle part, which gets the
+  height they leave but at least a floor. The page is as tall as the room or the sum of its parts, so it scrolls only
+  while the middle is at its floor. Where the middle takes less than it is given, the three stand together in the room
+  under the top part. It takes the room's height from a `BoxWithConstraints` outside the scroll. Compose's scrolling
   `Column` cannot do this: once the rest overflow, a weighted child gets no height and a least height on it is clamped
   to none (`FillOrScrollTest` pins that behaviour).
 - **Today.** The date line and the past-periods offer are the top part, the status word above, the round button the
@@ -51,10 +52,10 @@ it was dropped.
   end, rather than the Shabbos square's second line: a square is too narrow for names such as Mishpatim, which were
   cut with an ellipsis. The week floor there has one line more. The Shabbos square's second line is then the civil
   date, as every other day's. The owner asked on 18 December 2026 for a way to show names that do not fit a square.
-- **Today's week in view.** When the month first settles in the pager, today's week is scrolled into view with
-  `bringIntoViewRequester`, after one frame, since a request before the row is placed is dropped. Only on the page the
-  pager has settled on, since a neighbouring month's request would move the pager, and only once, since a later
-  request could scroll back past the top and open the pull-down strip.
+- **The day's week in view.** When the month first settles in the pager, the selected day's week, or else today's, is
+  scrolled into view with `bringIntoViewRequester`, after one frame, since a request before the row is placed is
+  dropped. Only on the page the pager has settled on, since a neighbouring month's request would move the pager, and
+  only once, since a later request could scroll back past the top and open the pull-down strip.
 - **Compose's spring for that scroll.** The owner ruled out scrolling to an offset worked out by hand, which could
   have followed `motion`. `LocalBringIntoViewSpec` is then the one way to change how the scroll into view moves, and
   its animation spec is deprecated at Compose 1.13 ("Animation spec customization is no longer supported"). A spec

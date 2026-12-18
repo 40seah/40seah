@@ -22,6 +22,9 @@ exactly this, the app's frame. The zmanim app to come needs the same frame (ADR 
   system bars alone.
   The bar's own insets leave out a camera's cutout at the side, so the whole frame keeps clear of it, with the page's
   color under it, and no tab's name runs under the camera. It is the only piece that reads the window's size class.
+- **A tab's name grows only so far.** It grows with the phone's font size to 1.3 times its normal size, the most at
+  which all four names fit across an upright phone in every language (the Yiddish for Settings is the longest), as
+  the calendar's columns cap theirs. Past it, a word would break across two lines.
 - **Colors from the theme.** The theme's `secondary` is its text color, which Material gives the chosen tab's name, and
   also a focus ring's outer edge and a dialog's icon. The rail is given the page's surface color by name.
 - **No shadow on the bar.** The bar no longer casts the app's shadow, as ADR 0037 had it: only the scaffold's

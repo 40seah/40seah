@@ -54,15 +54,14 @@ data class RestWindow(
 }
 
 /**
- * Not thread-safe by default (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and
- * 18:00 for sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
+ * Not thread-safe (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and 18:00 for
+ * sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
  */
-class HalachicClock private constructor(
-    private val zmanim: Zmanim,
-    val rules: TimeRules,
+class HalachicClock(
+    val rules: TimeRules = TimeRules(),
 ) {
-    /** Uses KosherKotlin with the same [rules], cached. */
-    constructor(rules: TimeRules = TimeRules()) : this(CachedZmanim(KosherZmanim(rules)), rules)
+    /** KosherKotlin with the same [rules], cached. */
+    private val zmanim: Zmanim = CachedZmanim(KosherZmanim(rules))
 
     /** Whether [place] keeps one-day Yom Tov: when its time zone is Israel's. */
     fun inIsrael(place: Place): Boolean = place.tzId in Place.ISRAEL_TIME_ZONE_IDS

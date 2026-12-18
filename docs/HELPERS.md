@@ -208,7 +208,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pager.kt`
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
-  between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
+  between, with `go` to move to a page, `shown` for the one on show and `settled` for the one it last came to rest on
+  (the calendar's months, the zmanim's days).
   `toToday` is the Today chip's action for a page, null on the home page.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 
@@ -330,6 +331,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `statusText`: one status line.
+- `parshaName`: a parsha's name.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt`
 
@@ -747,8 +749,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
   on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
-  the camera's cutout, or a text cut short, running past its box or broken inside a word. A page a pager keeps out of
-  view is not on show.
+  the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
+  pager keeps out of view is not on show.
 - `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open,
   on its side either way, small and smallest phones on their side, half of a split screen upright and on its side,
   a seven-inch and a ten-inch tablet, and a foldable open.
@@ -761,18 +763,19 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
-- `TestInsets`: what a test window's status bar, camera cutout at either side, navigation bar (gestures below or
-  three buttons at the side) and keyboard take.
+- `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
+  (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
+- `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
-- `textsDrawn`: every text a composed screen holds, to check a piece is on it.
+- `textsDrawn`: every text a composed screen places, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
   drawn.
-- `scrollers`: the nodes around a node that scroll, nearest first, such as a pager and the scrolling page in it.
+- `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `tagged`: whether a node carries a test tag.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager

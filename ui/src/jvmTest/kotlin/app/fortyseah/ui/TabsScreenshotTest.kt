@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.SemanticsNode
@@ -15,6 +16,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
@@ -31,6 +33,7 @@ import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.civilMonthYear
+import app.fortyseah.ui.text.parshaName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.Sizes
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
@@ -54,9 +57,9 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     /** The sample history in Brooklyn, on a phone whose clock reads [at]. */
     private fun model(at: Instant = now): AppModel {
-        val clock = TestClock(at)
-        val store = freshStore(clock).also { it.add(sampleCycle()) }
-        return AppModel(store, platform, clock).also {
+        val phoneClock = TestClock(at)
+        val store = freshStore(phoneClock).also { it.add(sampleCycle()) }
+        return AppModel(store, platform, phoneClock).also {
             it.currentPlace = brooklyn
             it.setHomePlace(brooklyn)
         }
@@ -89,7 +92,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 otherDates = true,
             )
         }
-        themed("calendar-large-text-$suffix", rtl, fontScale = 2f) {
+        themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) {
             CalendarScreen(today, null, 0, civil, {}, otherDates = true)
         }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
@@ -150,6 +153,15 @@ class TabsScreenshotTest : ScreenshotTests() {
         assertTrue(string(Res.string.setup_later) in textsDrawn(home), "Later on Home")
     }
 
+    /** The app's own four tabs, in every window, at the normal and the largest text, in every language: whole. */
+    @Test
+    fun theAppsTabsAreWholeInEveryWindow() {
+        val frame = @Composable { TabFrame(Tab.entries, Tab.Today, {}) { Box(it) } }
+        inEveryWindow("tabs", mapOf("frame" to frame)) { name, window, fontScale, rtl, page ->
+            drawnWhole(name, window, rtl, fontScale, content = page)
+        }
+    }
+
     @Test
     fun whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent() {
         val model = AppModel(freshStore(clock), platform, clock)
@@ -158,13 +170,7 @@ class TabsScreenshotTest : ScreenshotTests() {
 
         fun scrolls(window: TestWindow) =
             nodesDrawn(content = home, window = window) { node ->
-                if (proceed in
-                    textsOf(node)
-                ) {
-                    listOf(node.scrollers().any { VerticalScrollAxisRange in it.config })
-                } else {
-                    emptyList()
-                }
+                if (proceed in textsOf(node)) listOf(node.scrollers(VerticalScrollAxisRange).any()) else emptyList()
             }
         assertEquals(listOf(false), scrolls(TestWindow.PHONE), "pinned at the foot")
         assertEquals(listOf(true), scrolls(TestWindow.TYPING), "scrolling after the content")
@@ -237,35 +243,29 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun everyParshaFitsOnTheLineUnderItsWeek() {
         val month = model().month(0, hebrew = true, now)!!
-        val window = TestWindow.entries.minBy { it.pageRoom(LARGEST).width }
+        val window = TestWindow.entries.minBy { it.pageRoom(LARGEST_FONT).width }
         inEveryLanguage { suffix, rtl ->
-            val names = composed { it(stringArrayResource(Res.array.parshiyos)) }
-            // The library's list starts with NONE, which no week has, and ends with the special parshiyos, which no
+            // Each week's parsha: the library's list starts with NONE and ends with the special parshiyos, which no
             // week is named by.
-            Parsha.entries.drop(1).take(names.size).chunked(month.weeks.size).forEachIndexed { i, parshas ->
+            val named = composed { it(stringArrayResource(Res.array.parshiyos).size) }
+            Parsha.entries.drop(1).take(named).chunked(month.weeks.size).forEachIndexed { i, parshas ->
                 val weeks =
                     month.weeks.mapIndexed { w, week ->
                         week.map {
-                            if (it.date.dayOfWeek ==
-                                DayOfWeek.SATURDAY
-                            ) {
-                                it.copy(parsha = parshas.getOrNull(w))
-                            } else {
-                                it
-                            }
+                            if (it.date.dayOfWeek == DayOfWeek.SATURDAY) it.copy(parsha = parshas.getOrNull(w)) else it
                         }
                     }
                 val grid = month.copy(weeks = weeks)
                 val page =
                     @Composable { CalendarScreen(month.first, null, 0, { grid }, {}, hebrew = true, otherDates = true) }
                 val name = "calendar-parshiyos-$i-$suffix"
-                drawnWhole(name, window, rtl, LARGEST, asPage = true, content = page)
-                val shown = parshas.map { names[it.ordinal - 1] }
+                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, content = page)
+                val shown = composed { keep -> keep(parshas.map { parshaName(it) }) }
                 val (lines, days) =
                     whereDrawn(
                         window,
                         rtl,
-                        LARGEST,
+                        LARGEST_FONT,
                         true,
                         content = page,
                         first = { textsOf(it).any(shown::contains) },
@@ -275,7 +275,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 assertEquals(shown.size, lines.size, "each parsha drawn: $name")
                 assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
                 val lineCounts =
-                    nodesDrawn(rtl, LARGEST, page, window, asPage = true) { node ->
+                    nodesDrawn(rtl, LARGEST_FONT, page, window, asPage = true) { node ->
                         layoutsOf(node).filter { it.layoutInput.text.text in shown }.map { it.lineCount }
                     }
                 assertTrue(lineCounts.all { it == 1 }, "each on one line: $name")
@@ -298,22 +298,30 @@ class TabsScreenshotTest : ScreenshotTests() {
                 .date
         val square = composed { it(shortDateText(shabbos)) }
         val (squares, numbers) =
-            whereDrawn(window, rtl, LARGEST, true, content = page, first = { square in descriptionsOf(it) }) {
+            whereDrawn(window, rtl, LARGEST_FONT, true, content = page, first = { square in descriptionsOf(it) }) {
                 shabbos.day.toString() in textsOf(it)
             }
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
     }
 
-    /** On the smallest phone on its side, the calendar opens with today's week in view, wherever it falls. */
+    /** On the smallest phone on its side, the calendar opens with the selected day's week in view, or else today's. */
     @Test
-    fun todaysWeekIsInViewOnAShortPhone() {
-        // Synthetic: today in the fifth week of December 2026, and in the sixth of January 2027.
-        for (today in listOf(LocalDate(2026, 12, 28), LocalDate(2027, 1, 31))) {
+    fun theSelectedOrTodaysWeekIsInViewOnAShortPhone() {
+        // Synthetic: today in the fifth week of December 2026, and in the sixth of January 2027; then today in the
+        // first week of December, with a day in its fifth selected.
+        val cases =
+            listOf(
+                LocalDate(2026, 12, 28) to null,
+                LocalDate(2027, 1, 31) to null,
+                LocalDate(2026, 12, 1) to LocalDate(2026, 12, 29),
+            )
+        for ((today, selected) in cases) {
             val at = today.atTime(NOON, 0).toInstant(brooklyn.timeZone)
             val model = model(at)
-            val page = @Composable { CalendarScreen(today, null, 0, { model.month(it, hebrew = false, at) }, {}) }
-            val day = composed { it(shortDateText(today)) }
-            val title = composed { it(civilMonthYear(today)) }
+            val page = @Composable { CalendarScreen(today, selected, 0, { model.month(it, hebrew = false, at) }, {}) }
+            val shown = selected ?: today
+            val day = composed { it(shortDateText(shown)) }
+            val title = composed { it(civilMonthYear(shown)) }
 
             fun settled(first: (SemanticsNode) -> Boolean) =
                 whereDrawn(
@@ -327,11 +335,11 @@ class TabsScreenshotTest : ScreenshotTests() {
                 }
             val (days, sheets) = settled { day in descriptionsOf(it) }
             val sheet = sheets.single()
-            assertTrue(days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }, "$today in view")
+            assertTrue(days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }, "$shown in view")
             assertTrue(settled { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
             val strip = string(Res.string.calendar_dates_shown)
             val (strips, _) = settled { strip in textsOf(it) }
-            assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $today")
+            assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
         }
     }
 
@@ -349,8 +357,5 @@ class TabsScreenshotTest : ScreenshotTests() {
         const val MONTHS_AHEAD = 6
 
         const val NOON = 12
-
-        /** The largest font size a page has to hold. */
-        const val LARGEST = 2f
     }
 }

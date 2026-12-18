@@ -46,6 +46,9 @@ class HomePagerState internal constructor(
     /** The page on show, counted from home. */
     val shown: Int get() = offsetOf(pager.currentPage)
 
+    /** The page the pager last came to rest on, counted from home. */
+    val settled: Int get() = offsetOf(pager.settledPage)
+
     /** Moves to the page [offset] from home. */
     fun go(offset: Int) {
         scope.launch { pager.animateScrollToPage(reach + offset.coerceIn(-reach, reach), animationSpec = moving) }

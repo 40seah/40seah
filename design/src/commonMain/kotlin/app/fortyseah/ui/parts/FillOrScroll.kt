@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 
 /**
- * A page of one scroll level: [top], then [above], [middle] and [below], centered under it. [middle] gets the height the
- * rest leave, but at least [floor], so the page scrolls only while [middle] is at its floor.
+ * A page of one scroll level: [top], then [above], [middle] and [below], centered under it. [middle] gets the height
+ * the rest leave, but at least [floor], so the page scrolls only while [middle] is at its floor.
  */
 @Composable
 fun FillOrScroll(

@@ -94,7 +94,7 @@ fun zmanimDay(
     val today = clock.calendarDay(date, place)
     val tomorrow = clock.calendarDay(date.plusDays(1), place)
     val zmanim = KosherZmanim(clock.rules)
-    val luach = zmanim.luach(date, place, shitos)
+    val luach = if (shitos.isEmpty()) emptyList() else zmanim.luach(date, place, shitos)
     val rows = zmanimRows(zmanim.day(date, place), clock.rules, luach, today, tomorrow)
     return ZmanimDay(date, today.hebrewDate, today, rows, place)
 }

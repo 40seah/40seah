@@ -19,11 +19,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -62,12 +59,12 @@ import app.fortyseah.ui.res.calendar_options
 import app.fortyseah.ui.res.calendar_state_main
 import app.fortyseah.ui.res.calendar_state_off
 import app.fortyseah.ui.res.calendar_state_overlay
-import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.weekdays_calendar
 import app.fortyseah.ui.text.civilMonthYear
 import app.fortyseah.ui.text.civilSpan
 import app.fortyseah.ui.text.hebrewMonthYear
 import app.fortyseah.ui.text.hebrewSpan
+import app.fortyseah.ui.text.parshaName
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
@@ -104,7 +101,6 @@ fun CalendarScreen(
 
     fun offsetOf(date: LocalDate) = monthsBetween(today, date, hebrew, LocalDate::hebrewDate)
     val pager = key(hebrew) { rememberHomePager(remember { selected?.let(::offsetOf) ?: 0 }, MONTHS_EACH_WAY) }
-    var settled by remember(pager) { mutableStateOf<Int?>(null) }
     CapFontScale(GRID_FONT_SCALE) {
         PullDown(
             strip = {
@@ -127,7 +123,7 @@ fun CalendarScreen(
             modifier,
             onStripHinted,
         ) { toggle ->
-            HomePager(pager, Modifier.weight(1f).fillMaxWidth(), onShown = { settled = it }) { offset ->
+            HomePager(pager, Modifier.weight(1f).fillMaxWidth()) { offset ->
                 val grid = remember(offset, hebrew, revision) { month(offset) }
                 if (grid != null) {
                     MonthSheet(
@@ -137,7 +133,7 @@ fun CalendarScreen(
                         onSelect,
                         pager.toToday(offset),
                         toggle,
-                    ) { settled == offset }
+                    ) { pager.settled == offset }
                 }
             }
         }
@@ -146,7 +142,7 @@ fun CalendarScreen(
 
 /**
  * One scroll level: the weeks share the height the heading and key leave, down to the week floor, and the whole sheet
- * scrolls below it. [toToday] is null on today's month; once [settled] there, today's week is scrolled into view.
+ * scrolls below it. [toToday] is null on today's month; once [settled], the selected or today's week is in view.
  */
 @Composable
 private fun MonthSheet(
@@ -169,15 +165,16 @@ private fun MonthSheet(
             val day = maxOf(Sizes.Touch, circle + type.labelMedium.lineHeight.toDp())
             circle to if (grid.hebrew) day + type.labelSmall.lineHeight.toDp() else day
         }
-    val todayRow = remember { BringIntoViewRequester() }
-    val todayWeek = grid.weeks.indexOfFirst { week -> week.any { it.isToday } }
-    if (todayWeek >= 0) {
+    val inView = remember { BringIntoViewRequester() }
+    val shownWeek = { find: (DayCell) -> Boolean -> grid.weeks.indexOfFirst { week -> week.any(find) } }
+    val keyWeek = shownWeek { it.date == selected }.takeIf { it >= 0 } ?: shownWeek { it.isToday }
+    if (keyWeek >= 0) {
         LaunchedEffect(Unit) {
             // Only once the month first settles: a neighbour's request would move the pager, and a later one could
             // scroll back past the top and open the strip. A request before the row is placed is dropped.
             snapshotFlow(settled).first { it }
             withFrameNanos {}
-            todayRow.bringIntoView()
+            inView.bringIntoView()
         }
     }
     FillOrScroll(
@@ -221,7 +218,7 @@ private fun MonthSheet(
                     Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .then(if (w == todayWeek) Modifier.bringIntoViewRequester(todayRow) else Modifier)
+                        .then(if (w == keyWeek) Modifier.bringIntoViewRequester(inView) else Modifier)
                         .drawBehind {
                             if (ruled) drawLine(line, Offset(0f, size.height), Offset(size.width, size.height))
                         },
@@ -254,8 +251,7 @@ private fun MonthSheet(
  */
 @Composable
 private fun Parsha(week: List<DayCell>) {
-    // The library's list starts with NONE, which a parsha here never is.
-    val name = week.firstNotNullOfOrNull { it.parsha }?.let { stringArrayResource(Res.array.parshiyos)[it.ordinal - 1] }
+    val name = week.firstNotNullOfOrNull { it.parsha }?.let { parshaName(it) }
     OneLine(
         name.orEmpty(),
         MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.End),

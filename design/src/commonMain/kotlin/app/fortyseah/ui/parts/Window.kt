@@ -18,6 +18,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
@@ -57,7 +58,12 @@ fun <T : FrameTab> TabFrame(
                     selected = tab == selected,
                     onClick = { onSelect(tab) },
                     icon = { LineIconView(tab.icon, LocalContentColor.current, size = Sizes.ToolbarIcon) },
-                    label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
+                    // A tab has a quarter of a phone's width, so its name grows only so far: past it, a word breaks.
+                    label = {
+                        CapFontScale(TAB_FONT_SCALE) {
+                            Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall)
+                        }
+                    },
                 )
             }
         },
@@ -69,3 +75,6 @@ fun <T : FrameTab> TabFrame(
         content(Modifier.fillMaxSize().safeDrawingPadding())
     }
 }
+
+/** The largest a tab's name grows with the phone's font size, the most four names fit across a phone in each language. */
+private const val TAB_FONT_SCALE = 1.3f

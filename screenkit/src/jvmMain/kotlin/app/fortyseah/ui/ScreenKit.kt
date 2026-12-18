@@ -16,9 +16,11 @@ import androidx.compose.ui.platform.LocalPlatformWindowInsets
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
@@ -109,7 +111,11 @@ data class TestInsets(
     val navigationBar: Dp = 0.dp,
     val buttonsLeft: Dp = 0.dp,
     val keyboard: Dp = 0.dp,
-)
+) {
+    /** Across a window [width] dp wide, what is clear of the camera and the side buttons. */
+    fun clearAcross(width: Float): ClosedFloatingPointRange<Float> =
+        maxOf(cutoutLeft, buttonsLeft).value..width - cutoutRight.value
+}
 
 /**
  * [content] as on a phone whose bars, camera cutout and keyboard take [insets]. The desktop scene has none, and
@@ -154,8 +160,8 @@ const val SAMPLE_PAGE = "page"
 private val pageRooms = mutableMapOf<Pair<TestWindow, Float>, IntSize>()
 
 /**
- * The room a page gets in this window at [fontScale]: in the tab frame, clear of the bars, camera and keyboard, in whole
- * dp rounded down, so a page drawn in it never has more room than the frame gives.
+ * The room a page gets in this window at [fontScale]: in the tab frame, clear of the bars, camera and keyboard, in
+ * whole dp rounded down, so a page drawn in it never has more room than the frame gives.
  */
 fun TestWindow.pageRoom(fontScale: Float = 1f): IntSize =
     pageRooms.getOrPut(this to fontScale) {
@@ -195,7 +201,7 @@ abstract class ScreenshotTests {
 
     /**
      * Draws [content] in [window], or [width] by [height] of it, and saves it as [name].png. [fontScale] is the
-     * phone's font-size setting: 2 is the largest text a screen has to hold. With [tap], drawn once what it opens settles.
+     * phone's font-size setting, up to [LARGEST_FONT]. With [tap], drawn once what it opens settles.
      */
     protected fun render(
         name: String,
@@ -286,7 +292,7 @@ abstract class ScreenshotTests {
         check: (name: String, window: TestWindow, fontScale: Float, rtl: Boolean, page: @Composable () -> Unit) -> Unit,
     ) = inEveryLanguage { suffix, rtl ->
         for (window in TestWindow.entries) {
-            for (fontScale in listOf(1f, 2f)) {
+            for (fontScale in FONT_SCALES) {
                 for ((page, content) in pages) {
                     val name = "$prefix-$page-${window.name.lowercase()}-x${fontScale.toInt()}-$suffix"
                     check(name, window, fontScale, rtl, content)
@@ -295,7 +301,7 @@ abstract class ScreenshotTests {
         }
     }
 
-    /** Each of [pages] whole, or a scroll away, in the room a page gets in every window: [drawnWhole] [inEveryWindow]. */
+    /** Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]). */
     protected fun wholeInEveryWindow(
         prefix: String,
         pages: Map<String, @Composable () -> Unit>,
@@ -324,14 +330,20 @@ abstract class ScreenshotTests {
 /** Two seconds of frames at 60 a second: long enough for any of the app's motion to settle. */
 const val SETTLING_FRAMES = 120
 
-/** Draws [frames] more frames at 60 a second after the [first], at 0, so what it set going runs on; hands back the last. */
+/** The phone's largest font-size setting, which every screen has to hold. */
+const val LARGEST_FONT = 2f
+
+/** The normal font size and the largest, for a test drawn at both. */
+val FONT_SCALES = listOf(1f, LARGEST_FONT)
+
+/** Draws [frames] more frames at 60 a second after the [first], so what it set going runs on; hands back the last. */
 @OptIn(ExperimentalComposeUiApi::class)
 private fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
 ): Image = (1..frames).fold(first) { _, i -> render(i * 16_666_667L) }
 
-/** Composes [content] once in a [width] by [height] px scene, in the light theme, and hands back the last value it kept. */
+/** Composes [content] once in a [width] by [height] px scene in the light theme; hands back the last value it kept. */
 fun <T> composed(
     width: Int = 1,
     height: Int = 1,
@@ -379,8 +391,8 @@ private fun testScene(
 }
 
 /**
- * What [read] finds in each placed node of [content]'s semantics, drawn in [window] or, [asPage], its page's room, in the
- * light theme at [fontScale], right to left if [rtl], and [frames] frames on, such as [SETTLING_FRAMES].
+ * What [read] finds in each placed node of [content]'s semantics, drawn in [window] or, [asPage], its page's room, in
+ * the light theme at [fontScale], right to left if [rtl], and [frames] frames on, such as [SETTLING_FRAMES].
  */
 @OptIn(InternalComposeUiApi::class)
 fun <T> nodesDrawn(
@@ -405,7 +417,7 @@ fun <T> nodesDrawn(
 
 /**
  * The texts and descriptions [content] shows only in part in [window]: clipped by anything but a list the user can
- * scroll, squeezed to no size, under the camera's cutout, or a text cut short or broken inside a word.
+ * scroll, squeezed to no size, under the camera or side buttons, or a text cut short or broken inside a word.
  */
 private fun cutOff(
     window: TestWindow,
@@ -415,18 +427,18 @@ private fun cutOff(
     content: @Composable () -> Unit,
 ): List<String> {
     val (width, _, insets) = scene(window, asPage, fontScale)
-    val camera = insets.cutoutLeft.value..width - insets.cutoutRight.value
+    val clearAcross = insets.clearAcross(width.toFloat())
     return nodesDrawn(rtl, fontScale, content, window, asPage) { node ->
         val drawn = node.drawnBounds()
         // A list that scrolls up and down leaves a text a scroll away at its top and foot; any other cut is a cut.
-        val lists = node.scrollers().filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
+        val lists = node.scrollers(SemanticsProperties.VerticalScrollAxisRange)
         val inView =
             lists.fold(drawn) { room, list ->
                 val box = list.drawnBounds()
                 Rect(room.left, max(room.top, box.top), room.right, min(room.bottom, box.bottom))
             }
         val shown = node.boundsInWindow
-        val clear = shown.sameAs(inView) && shown.left >= camera.start && shown.right <= camera.endInclusive
+        val clear = shown.sameAs(inView) && shown.left >= clearAcross.start && shown.right <= clearAcross.endInclusive
         val whole =
             !drawn.isEmpty && (inView.isEmpty || clear) &&
                 layoutsOf(node).none { it.cutShort() || breaksInsideAWord(it) }
@@ -436,10 +448,9 @@ private fun cutOff(
 
 /** Whether this node is on a page a pager keeps aside, wholly to one side of it; one a scroll down is not. */
 private fun SemanticsNode.onAPageAside(): Boolean =
-    scrollers().any {
+    scrollers(SemanticsProperties.HorizontalScrollAxisRange).any {
         val (node, pager) = drawnBounds() to it.drawnBounds()
-        val aside = node.right <= pager.left || node.left >= pager.right
-        SemanticsProperties.HorizontalScrollAxisRange in it.config && aside
+        node.right <= pager.left || node.left >= pager.right
     }
 
 /**
@@ -477,12 +488,9 @@ fun SemanticsNode.tagged(tag: String): Boolean = config.getOrNull(SemanticsPrope
 fun SemanticsNode.scrollsUpAndDown(): Boolean =
     (config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.maxValue?.invoke() ?: 0f) > 0f
 
-/** The nodes around this one that scroll, such as a pager and the scrolling page in it, nearest first. */
-fun SemanticsNode.scrollers(): Sequence<SemanticsNode> =
-    generateSequence(parent) { it.parent }.filter {
-        SemanticsProperties.VerticalScrollAxisRange in it.config ||
-            SemanticsProperties.HorizontalScrollAxisRange in it.config
-    }
+/** The nodes around this one that scroll along [axis], such as a pager across or a page down, nearest first. */
+fun SemanticsNode.scrollers(axis: SemanticsPropertyKey<ScrollAxisRange>): Sequence<SemanticsNode> =
+    generateSequence(parent) { it.parent }.filter { axis in it.config }
 
 /** Where this node is drawn, unclipped by anything around it: Compose's own unclippedBoundsInRoot is internal. */
 private fun SemanticsNode.drawnBounds() = Rect(positionInRoot, size.toSize())
@@ -521,5 +529,5 @@ fun textsOf(node: SemanticsNode): List<String> =
         .orEmpty()
         .map { it.text }
 
-/** Every text the semantics tree of [content] holds, composed once in a phone-sized scene in the light theme. */
+/** Every text [content] places, composed once in a phone-sized scene in the light theme. */
 fun textsDrawn(content: @Composable () -> Unit): List<String> = nodesDrawn(content = content, read = ::textsOf)

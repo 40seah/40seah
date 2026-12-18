@@ -168,7 +168,7 @@ class ScreenshotTest : ScreenshotTests() {
     @Test
     fun todayIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("today", todays)
 
-    /** The button is round, 280 dp on an upright phone, and takes the room left: it is at 72 dp where the page scrolls. */
+    /** The button is round, 280 dp on an upright phone, and takes the room left: 72 dp where the page scrolls. */
     @Test
     fun todaysButtonTakesTheRoomLeftDownToItsLeast() =
         inEveryWindow("today", todays) { name, window, fontScale, rtl, page ->
@@ -192,15 +192,15 @@ class ScreenshotTest : ScreenshotTests() {
         }
 
     /**
-     * Each action's label, at the small size, the first size past it, and about 100, 140 and 280 dp, with and without
-     * the ring, at the normal and the largest text: whole, and hidden from screen readers, which hear the button's name.
+     * Each action's label, at the small size, the first size past it, and about 100, 140 and 280 dp, with and
+     * without the ring, at the normal and the largest text: whole, and hidden from screen readers, which hear its name.
      */
     @Test
     fun theButtonsLabelFitsAtEverySize() =
         inEveryLanguage { tag, rtl ->
             for (ring in listOf(null, Ring.Countdown(1f))) {
                 for (diameter in listOf(LEAST, LEAST + 1, 100f, 140f, FULL)) {
-                    for (fontScale in listOf(1f, 2f)) {
+                    for (fontScale in FONT_SCALES) {
                         val ringed = if (ring == null) "plain" else "ringed"
                         val name = "round-button-${diameter.toInt()}-$ringed-x${fontScale.toInt()}-$tag"
                         val buttons =

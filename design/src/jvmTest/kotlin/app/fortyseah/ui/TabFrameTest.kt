@@ -60,7 +60,7 @@ class TabFrameTest : ScreenshotTests() {
         val window = TestWindow.SIDE_TURNED
         val (page, labels) = placed(window)
         drawnWhole("tab-frame-side-turned", window, content = frame)
-        val room = window.insets.buttonsLeft.value..window.width - window.insets.cutoutRight.value
+        val room = window.insets.clearAcross(window.width.toFloat())
         val clear = (labels + page).all { it.left >= room.start && it.right <= room.endInclusive }
         assertTrue(clear, "the tabs and the page clear the buttons and the camera")
     }

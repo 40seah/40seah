@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-/** Pages are counted from home, a start beyond the reach opens on the last page, and Today shows only away from home. */
+/** Pages count from home, a start beyond the reach opens on the last page, and Today shows only away from home. */
 class HomePagerTest {
     @Test
     fun pagesAreCountedFromHome() {
