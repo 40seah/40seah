@@ -54,6 +54,18 @@ class LockAndExportTest {
     }
 
     @Test
+    fun backBehindTheLockIsLeftToThePhone() {
+        val store = store()
+        AppModel(store, platform, clock).setFlag(Flag.APP_LOCK, true)
+        val model = AppModel(store, platform, clock)
+        model.selectTab(Tab.Settings)
+        assertTrue(model.locked)
+        assertFalse(model.canGoBack)
+        model.back()
+        assertEquals(Tab.Settings, model.tab)
+    }
+
+    @Test
     fun anExportOpensOnAnotherPhoneWithTheSamePassphrase() =
         runBlocking {
             val store = store()

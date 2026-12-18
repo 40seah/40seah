@@ -1,5 +1,13 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.use
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
@@ -839,14 +847,46 @@ class AppModelTest {
     }
 
     @Test
-    fun backClosesADayOpenOnTheCalendarThenGoesToToday() {
-        val day = LocalDate(2026, 12, 20)
-        model.showDay(day)
+    fun backOnTheCalendarClosesTheDayBeforeGoingToToday() {
         model.selectTab(Tab.Calendar)
+        model.calendarDay = LocalDate(2026, 12, 20)
         model.back()
         assertEquals(Tab.Calendar, model.tab)
         assertNull(model.calendarDay)
         model.back()
+        assertEquals(Tab.Today, model.tab)
+    }
+
+    @Test
+    fun anotherCityOnZmanimIsClosedByBackOnlyOnZmanim() {
+        model.selectTab(Tab.Zmanim)
+        model.zmanimPlace = jerusalem
+        model.selectTab(Tab.Settings)
+        model.back()
+        assertEquals(Tab.Today, model.tab)
+        assertEquals(jerusalem, model.zmanimPlace)
+        assertFalse(model.canGoBack)
+        model.selectTab(Tab.Zmanim)
+        model.back()
+        assertEquals(Tab.Zmanim, model.tab)
+        assertNull(model.zmanimPlace)
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun theAppHandsThePhonesBackToTheModel() {
+        val back = DirectNavigationEventInput()
+        val phone =
+            object : NavigationEventDispatcherOwner {
+                override val navigationEventDispatcher = NavigationEventDispatcher().apply { addInput(back) }
+            }
+        model.selectTab(Tab.Settings)
+        ImageComposeScene(1, 1) {
+            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides phone) { App(model) }
+        }.use { scene ->
+            scene.render()
+            back.backCompleted()
+        }
         assertEquals(Tab.Today, model.tab)
     }
 }

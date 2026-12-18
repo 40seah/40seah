@@ -22,18 +22,26 @@ rely on it.
 
 ## Decision
 
-- **Back on another tab goes to Today.** `AppModel.back()` closes what is open first, then a day card open on the
-  Calendar tab (`closeDay()`), then selects Today. Only on Today, with nothing open, is Back left to the phone,
-  which closes the app on Android.
-- **`canGoBack`** (formerly `hasOverlay`) is true whenever Back has something to do in the app, now including any
-  tab but Today. The first run's back arrow still reads it.
+- **Back on another tab goes to Today.** Back closes the top thing open, one at a time, then a day card open on the
+  Calendar tab, or another city on the Zmanim tab, then selects Today. Only on Today, with nothing open, is Back
+  left to the phone, which closes the app on Android. A city picked on Zmanim stays behind on other tabs, so Back
+  there goes straight to Today.
+- **Nothing behind the lock.** While the lock screen is up, Back is the phone's. Before, it acted on the screens
+  behind the lock, and could cancel an entry no one could see.
+- **One list.** `AppModel.backStep()` returns what Back does now, or null. `canGoBack` (formerly `hasOverlay`) is
+  `backStep() != null`, and `back()` runs it, so the two cannot drift apart. The first run's back arrow reads
+  `canGoBack`. `closeDay()` now clears the day itself, and `backToToday()` is gone.
 - **One handler, in shared code.** `App` calls `NavigationBackHandler` with `canGoBack` and `back()`, so Android's
-  Back and the iPhone's back swipe take the same path. `MainActivity` no longer has its own.
+  Back, the iPhone's back swipe and Escape in the desktop window take the same path. `MainActivity` no longer has its
+  own. This changes ADR 0025's "the back button through `BackHandler`": Compose Multiplatform deprecates its shared
+  `BackHandler` for `NavigationBackHandler`, the built-in used now.
 - **The library is declared.** `org.jetbrains.androidx.navigationevent:navigationevent-compose` 1.1.0, the version
   Compose Multiplatform 1.13 resolves, is in `libs.versions.toml` and `ui`'s dependencies, since the app now calls it
   directly. It is Apache-2.0.
-- **Tests.** `backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone` and
-  `backClosesADayOpenOnTheCalendarThenGoesToToday` in `AppModelTest` replace `pickingATabYourselfLeavesBackToThePhone`.
+- **Tests.** In `AppModelTest`: `backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone`,
+  `backOnTheCalendarClosesTheDayBeforeGoingToToday`, `anotherCityOnZmanimIsClosedByBackOnlyOnZmanim`, and
+  `theAppHandsThePhonesBackToTheModel`, which sends a Back through the navigation event library to a drawn `App`. In
+  `LockAndExportTest`: `backBehindTheLockIsLeftToThePhone`. They replace `pickingATabYourselfLeavesBackToThePhone`.
 
 ## Consequences
 
@@ -43,5 +51,6 @@ rely on it.
 - On iPhone, the swipe from the left edge does the same, by Compose Multiplatform's default
   (`enableBackGesture`). It is not yet checked on a phone; it is to be checked when the iPhone app is next built on
   a Mac. On Today it does nothing, as iOS apps do not close themselves.
-- A sheet or screen added later, such as the glossary's, goes into `canGoBack` and `back()`, and Back closes it on
-  both platforms.
+- In the desktop window, Escape now cancels an open entry, closes a card or goes to Today.
+- A sheet or screen added later, such as the glossary's, is one more line in `backStep()`, and Back closes it on
+  every platform.

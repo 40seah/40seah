@@ -52,7 +52,7 @@ fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
-    // Back, or the back swipe on iPhone, closes what is open one at a time, then goes to Today (ADR 0063).
+    // Android's Back and the back swipe on iPhone both go through here (ADR 0063).
     NavigationBackHandler(
         rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = model.canGoBack,
