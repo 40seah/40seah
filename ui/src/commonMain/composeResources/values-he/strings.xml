@@ -350,8 +350,9 @@
     <string name="yomtov">יום טוב</string>
     <string name="settings_notifications">התראות</string>
     <string name="notifications_next">הבאה</string>
-    <string name="notifications_sent">נשלחו</string>
-    <string name="notifications_none">אין התראות פעילות</string>
+    <string name="notifications_earlier">קודמות</string>
+    <string name="notifications_off">כל ההתראות כבויות</string>
+    <string name="notifications_nothing">אין התראות בימים הקרובים</string>
     <string name="settings_shabbos">מצב שבת</string>
     <string name="settings_discreet">ניסוח דיסקרטי</string>
     <string name="notif_hefsek">מועד הפסק טהרה</string>

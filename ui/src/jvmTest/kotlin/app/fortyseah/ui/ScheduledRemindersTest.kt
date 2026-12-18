@@ -44,7 +44,7 @@ class ScheduledRemindersTest {
                 model.notificationPrefs().copy(discreet = true, discreetText = "Water the plants"),
             )
             val card = recentNotifications(model, uses24HourClock = false)
-            val texts = listOfNotNull(card.next) + card.shown
+            val texts = listOfNotNull(card.next) + card.earlier
             assertTrue(texts.isNotEmpty())
             assertTrue(texts.none { it.text.text == "Water the plants" })
             assertEquals("Water the plants", scheduledReminders(model, uses24HourClock = false).first().text.text)

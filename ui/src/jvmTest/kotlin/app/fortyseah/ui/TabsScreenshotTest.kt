@@ -133,7 +133,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, platform) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
         val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
-        assertTrue(onShabbos.shown.isNotEmpty())
+        assertTrue(onShabbos.earlier.isNotEmpty())
         lightAndDark("notifications-$suffix", rtl) {
             // On the sheet's own background, as the app shows it.
             Column(Modifier.background(color(LocalPalette.current.background)).pagePadding()) {

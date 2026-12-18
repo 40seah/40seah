@@ -135,7 +135,7 @@ fun TodayShot(
     {},
     openShailahs = openShailahs,
     pastPeriodsOffer = pastPeriodsOffer,
-    notifications = { RecentNotifications(null, emptyList()) },
+    notifications = { RecentNotifications(null, emptyList(), allOff = false) },
 )
 
 /** A countdown that does nothing, for drawing the screens that have one. */

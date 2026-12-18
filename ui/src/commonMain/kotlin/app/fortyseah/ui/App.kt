@@ -218,6 +218,7 @@ private fun TabPage(
         Tab.Today -> {
             val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
             val saved = model.justSaved
+            val clock24 = LocalUses24HourClock.current
             TodayScreen(
                 state = state,
                 onPress = model::press,
@@ -235,7 +236,7 @@ private fun TabPage(
                 pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
                 onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
                 onDismissOffer = model::dismissPastPeriodsOffer,
-                notifications = LocalUses24HourClock.current.let { clock24 -> { recentNotifications(model, clock24) } },
+                notifications = { recentNotifications(model, clock24) },
             )
         }
 

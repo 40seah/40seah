@@ -108,7 +108,7 @@ sealed interface ReminderText {
 }
 
 /**
- * One scheduled notification. [ends] is when what it is about is over: until then, once sent, Today's notifications
+ * One scheduled notification. [ends] is when what it is about is over: until then, once due, Today's notifications
  * card shows it again. [exact] asks the phone not to move it (the hefsek deadline).
  */
 data class Reminder(
@@ -126,12 +126,12 @@ data class Reminder(
 }
 
 /**
- * The reminders from now on: [ahead] for the phone to send, in order; [shown] already due and still about something
- * to come or under way, latest first, for Today's notifications card.
+ * The reminders from now on: [ahead] for the phone to send, in order; [earlier] already due and still about
+ * something to come or under way, latest first, for Today's notifications card.
  */
 data class ReminderSchedule(
     val ahead: List<Reminder>,
-    val shown: List<Reminder>,
+    val earlier: List<Reminder>,
 )
 
 /** The per-phone notification settings: never backed up or synced. */
@@ -211,7 +211,7 @@ object Reminders {
         val last = today.plusDays(days)
         val until = last.atStartOfDayIn(tz)
         val yesterday = today.plusDays(-1)
-        // From yesterday, so a reminder that fell inside one that just ended is not shown as sent.
+        // From yesterday, so a reminder that fell inside one that just ended is not listed as earlier.
         val windows = clock.restWindows(yesterday, last, place)
         // From the eve of a Shabbos or Yom Tov under way, for its status.
         val from = windows.firstOrNull()?.let { minOf(it.start.toLocalDateTime(tz).date, yesterday) } ?: yesterday
@@ -227,12 +227,6 @@ object Reminders {
             ends: Instant = at,
             exact: Boolean = false,
         ) = Reminder(kind, at - prefs.lead(kind), text, ends, exact)
-
-        /** The sunset that ends the Hebrew day [at] falls in. */
-        fun sunsetAfter(at: Instant): Instant =
-            generateSequence(at.toLocalDateTime(tz).date) { it.plusDays(1) }
-                .map { clock.boundaries(it, place).sunset }
-                .first { it > at }
 
         val next = status.next
         if (prefs.on(ReminderKind.HEFSEK) && next is NextEntry.Hefsek) {
@@ -277,13 +271,20 @@ object Reminders {
                     }
                 }
             }
-            // The bedikah after an onah that calls for one, as the onah ends, for the rest of that day.
+            // The bedikah after an onah that calls for one, as the onah ends, for as long as Today asks for it.
             timeline.onahs
                 .filter { it.bedikah != null && it.bedikahAt == null }
                 .filter { kindAt(timeline, it.end) == PeriodKind.PERMITTED }
                 .forEach {
                     val text = ReminderText.Bedikah(BedikahSlot.AfterOnah)
-                    out += Reminder(ReminderKind.BEDIKAH, it.end, text, ends = sunsetAfter(it.end))
+                    out +=
+                        Reminder(
+                            ReminderKind.BEDIKAH,
+                            it.end,
+                            text,
+                            ends =
+                                it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE,
+                        )
                 }
         }
 
@@ -310,11 +311,11 @@ object Reminders {
             }
         }
 
-        // None goes inside a window, so none is shown again from one.
-        val sent = out.filter { r -> windows.none { r.at in it } }.distinctBy { it.key }.sortedBy { it.at }
+        // None goes inside a window, so none is listed as earlier from one.
+        val listed = out.filter { r -> windows.none { r.at in it } }.distinctBy { it.key }.sortedBy { it.at }
         return ReminderSchedule(
-            ahead = sent.filter { it.at > now && it.at < until }.take(MAX_REMINDERS),
-            shown = sent.filter { it.at <= now && it.ends > now }.asReversed(),
+            ahead = listed.filter { it.at > now && it.at < until }.take(MAX_REMINDERS),
+            earlier = listed.filter { it.at <= now && it.ends > now }.asReversed(),
         )
     }
 

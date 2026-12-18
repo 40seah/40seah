@@ -358,8 +358,9 @@
     <string name="yomtov">Yom Tov</string>
     <string name="settings_notifications">Notifications</string>
     <string name="notifications_next">Next</string>
-    <string name="notifications_sent">Sent</string>
-    <string name="notifications_none">No notifications are on</string>
+    <string name="notifications_earlier">Earlier</string>
+    <string name="notifications_off">Every notification is turned off</string>
+    <string name="notifications_nothing">Nothing due in the coming days</string>
     <string name="settings_shabbos">Shabbos mode</string>
     <string name="settings_discreet">Discreet wording</string>
     <string name="notif_hefsek">Hefsek deadline</string>

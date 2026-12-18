@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,9 +42,9 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
+import app.fortyseah.ui.parts.BesideOrUnder
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.FillOrScroll
-import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RoundButton
@@ -56,7 +54,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
-import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_permitted
@@ -77,7 +74,6 @@ import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.motion
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -168,38 +164,32 @@ private fun DateLine(
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
     notifications: (suspend () -> RecentNotifications)?,
-) = FlowRow(
+) = BesideOrUnder(
     Modifier
         .fillMaxWidth()
         .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
         .heightIn(min = Sizes.Touch),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    itemVerticalAlignment = Alignment.CenterVertically,
+    trailing = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+        ) {
+            if (openShailahs > 0) {
+                LinkLine(
+                    pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                    onOpenShailahs,
+                    strong = true,
+                )
+            }
+            if (notifications != null) NotificationsBell(notifications)
+        }
+    },
 ) {
     Text(
         state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
-        modifier = Modifier.padding(end = Space.Medium),
     )
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Medium)) {
-        if (openShailahs > 0) {
-            LinkLine(
-                pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-                onOpenShailahs,
-                strong = true,
-            )
-        }
-        if (notifications != null) {
-            // Worked out on the tap, not every minute, and opened once it is.
-            val scope = rememberCoroutineScope()
-            var shown by remember { mutableStateOf<RecentNotifications?>(null) }
-            IconAction(LineIcon.BELL, stringResource(Res.string.settings_notifications), {
-                scope.launch { shown = notifications() }
-            })
-            shown?.let { NotificationsCard(it) { shown = null } }
-        }
-    }
 }
 
 /** The lines under the round button and the bedikah chips, or, with no place yet, the ask for one. */

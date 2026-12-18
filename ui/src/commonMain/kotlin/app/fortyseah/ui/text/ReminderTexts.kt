@@ -8,6 +8,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.model.RestState
 import app.fortyseah.ui.res.Res
@@ -187,10 +188,14 @@ data class CardNotification(
     val time: String,
 )
 
-/** Today's notifications card: the next notification to come, and those sent that still matter, latest first. */
+/**
+ * Today's notifications card: the next notification to come, and those already due that still matter, latest first.
+ * [allOff] when every kind is turned off in Settings.
+ */
 data class RecentNotifications(
     val next: CardNotification?,
-    val shown: List<CardNotification>,
+    val earlier: List<CardNotification>,
+    val allOff: Boolean,
 )
 
 /**
@@ -202,7 +207,8 @@ suspend fun recentNotifications(
     uses24HourClock: Boolean,
 ): RecentNotifications {
     val schedule = model.reminders()
-    val prefs = model.notificationPrefs().copy(discreet = false)
+    val settings = model.notificationPrefs()
+    val prefs = settings.copy(discreet = false)
     val tz = model.reminderZone()
 
     suspend fun onCard(reminder: Reminder) =
@@ -210,7 +216,11 @@ suspend fun recentNotifications(
             reminderText(reminder, prefs, tz, uses24HourClock),
             dayAndTime(reminder.at, tz, uses24HourClock),
         )
-    return RecentNotifications(schedule.ahead.firstOrNull()?.let { onCard(it) }, schedule.shown.map { onCard(it) })
+    return RecentNotifications(
+        schedule.ahead.firstOrNull()?.let { onCard(it) },
+        schedule.earlier.map { onCard(it) },
+        allOff = ReminderKind.entries.none(settings::on),
+    )
 }
 
 /** The place's time zone, or the phone's with no place yet. */

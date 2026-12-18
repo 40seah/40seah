@@ -790,7 +790,7 @@ class AppModel(
 
     fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
-    /** The rolling reminder schedule from [now], and those already sent that still matter; none with no place. */
+    /** The rolling reminder schedule from [now], and those already due that still matter; none with no place. */
     fun reminders(now: Instant = clock.now()): ReminderSchedule {
         val place = place() ?: return ReminderSchedule(emptyList(), emptyList())
         val settings = halachic()
