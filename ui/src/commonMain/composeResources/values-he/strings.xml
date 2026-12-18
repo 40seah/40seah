@@ -197,7 +197,7 @@
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
     <string name="lookup_phone_note">דורש חיבור לאינטרנט</string>
-    <string name="offer_past_title">להוסיף את הוסתות האחרונים?</string>
+    <string name="offer_past_title">להוסיף את הווסתות האחרונים?</string>
     <string name="offer_past_body">עם כמה תאריכי התחלה קודמים, הלוח יכול להראות את ימי העונה מההתחלה.</string>
     <string name="offer_past_add">הוספת וסתות קודמים</string>
     <string name="offer_past_dismiss">לא עכשיו</string>
@@ -511,7 +511,7 @@
     <string name="kavua_automatic">נקבע מעצמו</string>
     <string name="kavua_uprooted">נעקר</string>
     <string name="entry_counts_for_vestos">נחשבת לווסתות</string>
-    <string name="entry_counts_for_kavua">נחשבת לוסת קבוע</string>
+    <string name="entry_counts_for_kavua">נחשבת לווסת קבוע</string>
     <string name="entry_counts_explain">לכבות רק אם הרב אמר, למשל לראייה מסיבה רפואית.</string>
     <string name="status_prepare_shabbos">ליל הטבילה בשבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
@@ -541,7 +541,7 @@
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">ראתה ביום ל׳, והחודש שאחריו חסר</string>
     <string name="source_missing_30th_ruling">אם ראתה ביום ל׳ לחודש, ובחודש שלאחריו הוא חודש חסר ואין בו יום ל׳, חוששת לכ״ט ולא׳ שאחריו (שהם ממילא יום ל׳ ול״א), ומשום יום החודש ליום ל׳ בחודש הבא שיש בו יום ל׳. ואם ראתה עוד פעם באמצע החודש, חוששת לשלשתם. לדוגמה, אחרי ל׳ ניסן: כ״ט אייר, א׳ סיון ול׳ סיון. זו ברירת המחדל; במותאם אישית אפשר לחשוש לפחות.</string>
-    <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הוסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
+    <string name="source_missing_30th_citation">בנה ביתך, פרטים לחשבון הווסתות, עמ׳ צא, סעיף ה׳ והערה ג׳. בהערה: דבר זה לא נתבאר כל כך בפוסקים; עיין ב״ח (סי׳ קפ״ט); שו״ת לבושי מרדכי (יו״ד מ״ת סי׳ ע״ח) ופרי דעה (קפ״ט ס״ק י״ז) נשארו בצריך עיון; ודעת שו״ת מהר״י שטייף (סי׳ רע״א) שאין צריך לחוש ליום ל׳ שאחר כך. ועיין ויען יוסף סי׳ כ׳. בספר The Code of Jewish Family Purity מקרה זה לא נזכר.</string>
     <string name="source_whole_days">עונה בינונית: הלילה והיום</string>
     <string name="source_whole_days_ruling">חוששת לעונה בינונית ביום ל׳ וביום ל״א, הלילה והיום של כל אחד, בכל שעה שראתה. אין זה משום עונת אור זרוע: כל אחד יום שלם בפני עצמו. זו ברירת המחדל; במותאם אישית אפשר לחשוש לעונת הראייה בלבד, או לימים אחרים.</string>
     <string name="source_whole_days_citation">בנה ביתך ח, יג; ט, ז. עונת הראייה בלבד: שו״ע יו״ד קפד, ב; קפט, א; סדרי טהרה קפט, לא. יום ל׳ בלבד: שו״ע יו״ד קפט, א. התאריך בלבד: ש״ך קפט, א. יום ל׳ והתאריך: ט״ז קפט, יד; חכמת אדם קיב, ה.</string>
