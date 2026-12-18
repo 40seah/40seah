@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Every text exists in English, Hebrew and Yiddish, in one module, and the parshiyos are in the library's order. */
+/** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words; the parshiyos in order. */
 class StringsTest {
     /** Every resource file of [language] in every module with text, strings.xml and any others beside it. */
     private fun files(language: String): List<File> =
@@ -47,6 +47,18 @@ class StringsTest {
         assertTrue(twice.isEmpty(), "Keep each text in one module, the lowest that shows it: $twice")
     }
 
+    @Test
+    fun noTextKeepsAWordAdr0066Replaced() {
+        mapOf(
+            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off"),
+            HEBREW to listOf("שבעת הימים", "נידה"),
+            YIDDISH to listOf("טבילה נאכט", "טבילה־נאכט", "העברעיש", "יידיש", "אפגעלייגט", "געזען", "אריבער"),
+        ).forEach { (language, words) ->
+            val text = text(language)
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADR 0066)") }
+        }
+    }
+
     private fun parshiyos(language: String): List<String> =
         Regex("""<string-array name="parshiyos">([\s\S]*?)</string-array>""")
             .find(text(language))!!
@@ -67,6 +79,8 @@ class StringsTest {
 
     private companion object {
         const val ENGLISH = "values"
-        val TRANSLATIONS = listOf("values-he", "values-yi")
+        const val HEBREW = "values-he"
+        const val YIDDISH = "values-yi"
+        val TRANSLATIONS = listOf(HEBREW, YIDDISH)
     }
 }

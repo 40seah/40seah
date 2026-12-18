@@ -61,7 +61,7 @@
     <string name="status_caution_day_31_on_mikvah_night">The night of day 31 falls on mikvah night · ask your rav</string>
     <string name="status_caution_vest_on_mikvah_night">An onah falls on mikvah night · stay apart that night</string>
     <string name="status_caution_vest_on_mikvah_night_ask_rav">An onah falls on mikvah night · ask your rav</string>
-    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on Tisha B’Av, postponed to Sunday · ask your rav</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">Mikvah night falls on a postponed Tisha B’Av · ask your rav</string>
     <string name="status_caution_moved_for_onah">Mikvah night postponed to the next night for an onah · a rav can be asked</string>
     <string name="status_caution_moved_onto_day_31">Mikvah night postponed for an onah, onto the night of day 31 · ask your rav</string>
     <string name="status_caution_missing_entries">A hefsek or mikvah may be missing before this sighting</string>
@@ -566,7 +566,7 @@
     <string name="source_sighting_after_sunset_ruling">For the five days before the hefsek, a sighting after sunset and before Rabbeinu Tam’s bein hashmashos counts as the day before. In his bein hashmashos itself, until nightfall, she asks her rav, and until the rav answers the day after counts. For vestos it is a night sighting. This is the default; Custom can count the day after from sunset, as some are stringent.</string>
     <string name="source_sighting_after_sunset_citation">Bneh Beisecha 14:3 and notes 6, 6* and 7; Avnei Tzedek 85; Sha’arei Tohar 16:1.</string>
     <string name="source_mikvah_night_onah">Mikvah night on an onah</string>
-    <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, she immerses on the next night that has no such onah; a rav can be asked. When the night of day 31 or an Or Zarua onah falls on it, mikvah night stays and she asks her rav. This is the default; Custom can keep mikvah night with the couple apart that night. A moved mikvah night may fall on Friday night, since she could not immerse earlier; she prepares before candle lighting. On Yom Tov night she asks her rav.</string>
+    <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, she immerses on the next night that has no such onah; a rav can be asked. When the night of day 31 or an Or Zarua onah falls on it, mikvah night stays and she asks her rav. This is the default; Custom can keep mikvah night with the couple apart that night. A postponed mikvah night may fall on Friday night, since she could not immerse earlier; she prepares before candle lighting. On Yom Tov night she asks her rav.</string>
     <string name="source_mikvah_night_onah_citation">Bneh Beisecha 18:5 and 18:6, and 11:13; Chavas Daas 184, biurim 13; Sidrei Taharah 184, s.k. 14; Binas Adam; Chasam Sofer YD 170 and 179; Chochmas Adam 108:7. Knesses Yechezkel 33 permits immersing that night. On Friday night: Bneh Beisecha 18:4 and note 11*; Rema YD 197:2. On Yom Tov night: Bneh Beisecha 18, note 12.</string>
     <string name="source_during_the_onah">What an onah forbids</string>
     <string name="source_during_the_onah_ruling">During an onah, the Or Zarua onah too, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. By default, hugging and kissing are not forbidden, but one who refrains from them is blessed. The other harchakos of the niddah days are not needed.</string>

@@ -16,10 +16,10 @@ People call these days "the seven clean days", שבעה נקיים and די זי
 checked: Daughter of Israel (New York 5719), R. Moishe Sternbuch's Laws of Jewish Family Life (1975) and Halichos Bas
 Yisrael in English (1985). A text that avoids the usual name reads oddly and is harder to follow.
 
-The owner then went through every term the app shows outside Settings (the list in the "Terms that need an
-explanation" doc), one by one, in all three languages, on 18 December 2026. The status word "Separated" (ADR 0020) is
-also a couple's step toward divorce. The Yiddish books on taharas hamishpacha write an older style that today's
-readers do not speak, so the owner chose everyday Yiddish over them.
+The owner then went through every term the app shows outside Settings, one by one, in all three languages, on 18
+December 2026. The status word "Separated" (ADR 0020) is also a couple's step toward divorce. The Yiddish books on
+taharas hamishpacha write an older style that today's readers do not speak, so the owner chose everyday Yiddish over
+them.
 
 ## Decision
 
@@ -29,8 +29,8 @@ readers do not speak, so the owner chose everyday Yiddish over them.
 - **Apart and Permitted.** The status word is "Apart" and אפגעשיידט (`status_separated` and the Shabbos and Yom Tov
   lines `notify_separated_*`); Hebrew keeps אסורה. Its opposite stays "Permitted", מותרת, מותר, not "clean": during an
   onah she is apart but clean.
-- **Postponed.** A mikvah night put off, for an onah or for Tisha B'Av, is "postponed" in English and אפגעשטופט in
-  Yiddish, the word the English guides use (Sternbuch p. 23); Hebrew keeps נדחה.
+- **Postponed.** A mikvah night put off for an onah, and a Tisha B'Av put off to Sunday, are "postponed" in English and
+  אפגעשטופט in Yiddish, the word the English guides use (Sternbuch p. 23); Hebrew keeps נדחה.
 - **English.** "Vestos paused", not "Predictions paused"; the welcome line says "family purity"; the missing-bedikah
   warning ends "ask your rav" like the others. Kept after review: Sighting, Hefsek, Bedikah, Mikvah, Shailah, onah
   (plural "onahs"), vestos, onah beinonis, haflagah, yom hachodesh, vest kavua, Or Zarua, bein hashmashos, "Hebrew
@@ -39,11 +39,13 @@ readers do not speak, so the owner chose everyday Yiddish over them.
   hashmashos, so "between sunset and nightfall" would be wrong there.
 - **Hebrew.** Modern spelling without nekudos (ראייה; a vav doubled after a prefix, לווסת, הווסתות), except נדה,
   written as in the sefarim; "tonight" is הלילה ליל טבילה; the missing-bedikah warning ends יש לשאול רב like the rest.
-- **Yiddish.** זי האט געזעהן or זעהט בלוט in a sentence and ראיה on labels and in rules; הפסק טהרה and ליל טבילה
-  in full everywhere; היינט ליל טבילה; פלעק for a stain; אידיש, not העברעיש, for the calendar; נץ החמה; ליכט צינדן.
-- **The rule goes.** AGENTS.md, CONTRIBUTING.md "Wording", `docs/rules/text.md` and the `review-pr` checklist now say
-  to use common parlance, and `docs/rules/text.md` lists the terms above. `StringsTest` no longer checks for "clean"
-  or נקיים. Code names (`PeriodKind.SEVEN_DAYS`, `StatusLine.Separated`) and resource keys keep their spelling.
+- **Yiddish.** זי האט געזעהן or זעהט בלוט in a sentence (זעהן spelled with ה) and ראיה on labels and in rules; הפסק טהרה
+  and ליל טבילה in full everywhere; היינט ליל טבילה; פלעק for a stain; אידיש, not העברעיש or יידיש, for the calendar; נץ
+  החמה; ליכט צינדן.
+- **The rule goes.** AGENTS.md, CONTRIBUTING.md "Wording", `docs/rules/text.md` and the `review-pr` checklist now say to
+  use common parlance, and `docs/rules/text.md` lists the terms above. `StringsTest` no longer checks for "clean" or
+  נקיים; `noTextKeepsAWordAdr0066Replaced` fails a text that keeps a replaced word. Code names (`PeriodKind.SEVEN_DAYS`,
+  `StatusLine.Separated`) and resource keys keep their spelling.
 
 ## Consequences
 

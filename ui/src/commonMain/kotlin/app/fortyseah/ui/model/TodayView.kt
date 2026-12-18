@@ -179,7 +179,7 @@ sealed interface StatusLine {
     /** After the hefsek, until day 1 begins at sunset. */
     data object SevenDaysBegin : StatusLine
 
-    /** Day [day] of the seven clean days, from sunset on day 1 until nightfall after day 7. */
+    /** Day [day] of the seven clean days, from the sunset that begins day 1 until nightfall after day 7. */
     data class DayOfSeven(
         val day: Int,
     ) : StatusLine
