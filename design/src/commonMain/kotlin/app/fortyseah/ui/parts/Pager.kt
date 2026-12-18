@@ -71,8 +71,8 @@ fun rememberHomePager(
 }
 
 /**
- * The pages of [state] side by side, swiped between, the right way round in either reading direction; the pages
- * either side are drawn ahead, so a swipe never waits. [onShown] hears each page it settles on.
+ * The pages of [state] side by side, swiped between, the right way round in either reading direction; only the page
+ * on show is built up front, the next as a swipe starts (the pager's prefetch). [onShown] hears each page it rests on.
  */
 @Composable
 fun HomePager(
@@ -83,7 +83,7 @@ fun HomePager(
 ) {
     val shown by rememberUpdatedState(onShown)
     LaunchedEffect(state) { snapshotFlow { state.pager.settledPage }.collect { shown(state.offsetOf(it)) } }
-    HorizontalPager(state.pager, modifier, beyondViewportPageCount = 1, verticalAlignment = Alignment.Top) {
+    HorizontalPager(state.pager, modifier, verticalAlignment = Alignment.Top) {
         page(state.offsetOf(it))
     }
 }
