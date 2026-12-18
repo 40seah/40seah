@@ -50,7 +50,7 @@
     <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah waiting for an answer</string>
-    <string name="status_predictions_paused">Predictions paused · ask your rav</string>
+    <string name="status_predictions_paused">Vestos paused · ask your rav</string>
     <string name="status_caution_mikvah_early">A mikvah before mikvah night · ask your rav</string>
     <string name="status_caution_hefsek_too_early">A hefsek before the earliest day does not count</string>
     <string name="status_caution_hefsek_late">The hefsek was after sunset or candle lighting · ask your rav</string>
