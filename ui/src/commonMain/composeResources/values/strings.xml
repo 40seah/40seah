@@ -229,7 +229,7 @@
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
-    <string name="welcome_line">Your calendar for taharas hamishpacha.</string>
+    <string name="welcome_line">Your calendar for family purity.</string>
     <string name="welcome_private">Private: what you enter stays on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
