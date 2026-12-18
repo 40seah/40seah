@@ -159,7 +159,6 @@ private fun Screens(
         }
 
         else -> {
-            // On another tab, Back goes to Today; on Today it is the phone's (ADR 0063).
             OnBack(model.tab != Tab.Today) { model.selectTab(Tab.Today) }
             Scaffold(
                 containerColor = color(p.background),

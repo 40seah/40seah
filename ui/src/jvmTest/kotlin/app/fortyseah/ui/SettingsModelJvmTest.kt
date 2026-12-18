@@ -70,15 +70,14 @@ class SettingsModelJvmTest {
     fun finishingTheFirstRunOffersPastPeriodsOnToday() {
         val model = model()
         assertFalse(model.pastPeriodsOffer())
-        repeat(2) { model.nextStep() }
+        model.pastFirstRun()
         assertTrue(model.pastPeriodsOffer())
         assertTrue(model().pastPeriodsOffer())
     }
 
     @Test
     fun notNowHidesTheOfferForGood() {
-        val model = model()
-        repeat(2) { model.nextStep() }
+        val model = model().pastFirstRun()
         model.dismissPastPeriodsOffer()
         assertFalse(model.pastPeriodsOffer())
         assertFalse(model().pastPeriodsOffer())
@@ -86,8 +85,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun theOfferNeverReturnsOnceAnEntryWasRecorded() {
-        val model = modelInBrooklyn()
-        repeat(2) { model.nextStep() }
+        val model = modelInBrooklyn().pastFirstRun()
         model.press(Action.SIGHTING)
         model.entry.submit()
         model.undo()

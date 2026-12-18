@@ -862,5 +862,7 @@ class AppModelTest {
         model.press(Action.SIGHTING)
         assertFalse(back())
         assertNull(model.entry.draft)
+        assertTrue(store.entries.active().isEmpty())
+        assertNull(model.justSaved)
     }
 }

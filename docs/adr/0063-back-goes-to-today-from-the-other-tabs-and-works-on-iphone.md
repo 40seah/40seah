@@ -61,7 +61,8 @@ rely on it.
   before the tab went to Today, and another city on Zmanim stayed.
 - On iPhone, the swipe from the left edge does the same, by Compose Multiplatform's default
   (`enableBackGesture`). It is not yet checked on a phone; it is to be checked when the iPhone app is next built on
-  a Mac. On Today it does nothing, as iOS apps do not close themselves.
+  a Mac, with whether a swipe from the edge on the day card or a shailah card from the list still moves to the next
+  one rather than closing it. On Today it does nothing, as iOS apps do not close themselves.
 - In the desktop window, Escape now cancels an open entry, closes a card or goes to Today.
 - A page added later gets Back from its `PageHeader`, and a sheet from Material's; anything else that opens over the
   tabs calls `OnBack` itself.

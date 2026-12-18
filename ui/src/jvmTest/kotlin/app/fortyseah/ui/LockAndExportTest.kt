@@ -56,7 +56,8 @@ class LockAndExportTest {
     @Test
     fun backBehindTheLockIsLeftToThePhone() {
         val store = store()
-        AppModel(store, platform, clock).setFlag(Flag.APP_LOCK, true)
+        // Past the first run, so without the lock the tabs would show and Back would go to Today.
+        AppModel(store, platform, clock).pastFirstRun().setFlag(Flag.APP_LOCK, true)
         val model = AppModel(store, platform, clock)
         model.selectTab(Tab.Settings)
         assertTrue(model.locked)
