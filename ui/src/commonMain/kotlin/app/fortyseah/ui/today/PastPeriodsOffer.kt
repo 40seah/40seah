@@ -2,7 +2,7 @@ package app.fortyseah.ui.today
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -29,7 +29,8 @@ fun PastPeriodsOffer(
     Box(Modifier.padding(horizontal = Space.Page)) {
         RowsCard {
             TitledNote(stringResource(Res.string.offer_past_title), stringResource(Res.string.offer_past_body)) {
-                Row(
+                // Where both do not fit across, Not now goes under Add rather than squeeze to a letter a line.
+                FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = Space.Small),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {

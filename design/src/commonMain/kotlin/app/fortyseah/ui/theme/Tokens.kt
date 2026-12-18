@@ -121,9 +121,6 @@ object Sizes {
     /** The least circle around a day number on the calendar. */
     val DayMark = 36.dp
 
-    /** The least height of a week on the calendar. */
-    val WeekRow = 72.dp
-
     /** A calendar key's swatch. */
     val Swatch = DpSize(18.dp, 12.dp)
 

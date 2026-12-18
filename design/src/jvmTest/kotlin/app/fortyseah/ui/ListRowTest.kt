@@ -22,7 +22,7 @@ class ListRowTest {
         width: Int,
         value: String?,
         natural: Boolean = false,
-        fontScale: Float = 2f,
+        fontScale: Float = LARGEST_FONT,
     ): IntSize =
         composed(width, 1000, Density(1f, fontScale)) { keep ->
             Column(if (natural) Modifier.width(IntrinsicSize.Max) else Modifier) {

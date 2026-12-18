@@ -84,7 +84,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                 ShailahListScreen(model.openShailahs(), model::previewAnswer, {}, { _, _ -> }, {}, model.justSaved, {})
             }
         lightAndDark("shailah-list-undo-$suffix", rtl, content = undo)
-        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = 2f, content = undo)
+        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = LARGEST_FONT, content = undo)
     }
 
     @Composable

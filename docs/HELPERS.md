@@ -20,11 +20,10 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 - Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `zmanim-ui`, `ui`) must have
   a full heading here.
 
-The shared modules hold what 40seah and the zmanim app both use, with no niddah rule or text in them (ADR 0039,
-`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date and
-time text), `zmanim-ui` (the zmanim page and place search) and `diagnostics` (bug reports for testers). Their packages
-are still `app.fortyseah.engine` and `app.fortyseah.ui` (and `app.fortyseah.diagnostics`), so a moved helper is
-imported as before. Put a new helper in the lowest module that can hold it.
+The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
+text in them (ADR 0039, `SharedModulesTest`). Their packages are still `app.fortyseah.engine` and `app.fortyseah.ui`
+(and `app.fortyseah.diagnostics`), so a moved helper is imported as before. Put a new helper in the lowest module that
+can hold it.
 
 ## Design pieces
 
@@ -55,7 +54,7 @@ A value or piece that is missing is added here, once.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
-  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
+  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
   - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke.
 
@@ -82,11 +81,12 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/FitText.kt`
 
-- `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name.
+- `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name;
+  past the smallest it wraps.
 - `WholeWords`: text that may wrap between words but never inside one, stepping down to fit, such as the round
   button's label.
-- `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use. Screens never
-  call them; they are public only for `FitTextTest`, which draws with 40seah's pieces.
+- `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
+  `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/Gestures.kt`
 
@@ -114,6 +114,12 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/FillOrScroll.kt`
+
+- `FillOrScroll`: a page of one scroll level whose middle part takes the height the parts above and below it leave,
+  down to a floor, and only then scrolls, such as Today's round button and the calendar's weeks (ADR 0064). A
+  scrolling `Column` cannot do this: its weighted child gets no height once the rest overflow.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
@@ -146,8 +152,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 40seah's own piece, so it stays in the `ui` module.
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
-  twelve lobes that morphs on a spring), with an optional ring.
+  twelve lobes that morphs on a spring), with an optional ring. At any size from the small to the full one it is the
+  full one scaled, and its label fits its face.
 - `StatusRing`: the ring around it, in segments for the status.
+- `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Surfaces.kt`
 
@@ -156,8 +164,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   own.
 - `Modifier.sunken`: a quiet muted surface set into the page rather than raised from it, such as the calendar's
   switch or the testing notice.
-- `Modifier.softShadow`: that shadow on its own, under a shape or cast upward, as the tab bar's is. Screens never
-  cast a shadow of their own (`DesignRulesTest`).
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
@@ -171,10 +177,17 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Bars.kt`
 
-40seah's own bars, so they stay in the `ui` module.
+40seah's own bar, so it stays in the `ui` module.
 
-- `TabBar`: the tabs along the foot of the app.
 - `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Window.kt`
+
+The app's frame, as Material's navigation suite places it for the window (ADR 0062).
+
+- `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
+  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, clear of the system bars
+  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`).
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -195,7 +208,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pager.kt`
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
-  between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
+  between, with `go` to move to a page, `shown` for the one on show and `settled` for the one it last came to rest on
+  (the calendar's months, the zmanim's days).
   `toToday` is the Today chip's action for a page, null on the home page.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 
@@ -317,6 +331,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `statusText`: one status line.
+- `parshaName`: a parsha's name.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt`
 
@@ -418,8 +433,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   zmanim table row (`zman_nightfall`, `zman_dawn`).
 - `ZmanRow`, `How`: one row of the Zmanim tab, with how its time is found for the quiet line under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
-- `zmanimRows`: the Zmanim tab's rows for a day: the calendar's times, then the luach times that are on, by the
-  clock.
+- `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
 
@@ -687,6 +701,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
+- `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
@@ -725,28 +740,59 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `todayView`: the today screen's view of a `History` at a local time.
 
-### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
+### `screenkit/src/jvmMain/kotlin/app/fortyseah/ui/ScreenKit.kt`
 
-- `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
-  a language. Each test starts in English.
+The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061). A module's
+`jvmTest` depends on `:screenkit`.
+
+- `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
+  light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`.
+- `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
+  on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
+  the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
+  pager keeps out of view is not on show.
+- `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open,
+  on its side either way, small and smallest phones on their side, half of a split screen upright and on its side,
+  a seven-inch and a ten-inch tablet, and a foldable open.
+- `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
+  every language, with a name for each drawing.
+- `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
+  names them.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs around an empty page with that test tag,
+  as an app would fill it.
+- `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
+- `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
+  `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
+  (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
+- `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
-- `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
-- `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
+- `textsDrawn`: every text a composed screen places, to check a piece is on it.
+- `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
+- `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
+  semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
+  some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
+  drawn.
+- `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
+- `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
+- `tagged`: whether a node carries a test tag.
+- `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
+  keeps aside.
+
+### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
+
 - `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
-- `textsDrawn`: every text a composed screen holds, to check a piece is on it.
-- `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
-- `nodesDrawn`, `textsOf`, `layoutsOf`: what a check reads from each node of a composed screen's semantics, at a
-  font size and in a direction, such as each text's layout or whether a button scrolls; and the texts of one node,
-  and their layouts as drawn.
+- `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
+- `add`: saves a synthetic `History` in a store.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
-  that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`,
-  `StringsTest`, `SharedModulesTest`).
+  that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,
+  `HelpersDocTest` and `ConfigChangesTest`.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
   `composeResources` folder, and each one's `app.fortyseah.ui` package folder, which the tests expect every one to have.

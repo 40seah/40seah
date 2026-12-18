@@ -4,7 +4,7 @@ import java.io.File
 
 internal fun <T> Iterable<T>.repeated(): Set<T> = groupingBy { it }.eachCount().filterValues { it > 1 }.keys
 
-/** Reading the project's own Kotlin sources, for the tests that check how the code is written. */
+/** Reading the project's own files, for the tests that check how the code is written and what the apps declare. */
 internal object SourceScan {
     /** The project's root, from a module's tests. */
     val root: File =

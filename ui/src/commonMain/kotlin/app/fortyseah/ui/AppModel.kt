@@ -86,7 +86,7 @@ import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
-import app.fortyseah.ui.model.zmanimRows
+import app.fortyseah.ui.model.zmanimDay
 import app.fortyseah.ui.place.BundledPlaces
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
@@ -549,7 +549,7 @@ class AppModel(
     /** The calendar was opened from a line on the Today screen, so Back goes back to Today. */
     private var fromToday: Boolean by mutableStateOf(false)
 
-    /** The user picked [tab] in the bottom bar. */
+    /** The user picked [tab] in the app's frame. */
     fun selectTab(tab: Tab) {
         DebugLog.note("tab $tab")
         this.tab = tab
@@ -640,15 +640,9 @@ class AppModel(
 
     /** Kept while the settings stay the same: it caches the zmanim that take most of an engine run. Not thread-safe. */
     private fun halachicClock(settings: HalachicSettings = halachic()): HalachicClock =
-        kept?.takeIf { it.rules == settings.time }?.clock
-            ?: KeptClock(settings.time, HalachicClock(settings.time)).also { kept = it }.clock
+        kept?.takeIf { it.rules == settings.time } ?: HalachicClock(settings.time).also { kept = it }
 
-    private class KeptClock(
-        val rules: TimeRules,
-        val clock: HalachicClock,
-    )
-
-    private var kept: KeptClock? = null
+    private var kept: HalachicClock? = null
 
     /**
      * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
@@ -904,16 +898,7 @@ class AppModel(
         date: LocalDate,
         place: Place,
         full: Boolean,
-    ): ZmanimDay {
-        val settings = halachic()
-        val clock = halachicClock(settings)
-        val today = clock.calendarDay(date, place)
-        val tomorrow = clock.calendarDay(date.plusDays(1), place)
-        val zmanim = KosherZmanim(settings.time)
-        val luach = if (full) zmanim.luach(date, place, shitos()) else emptyList()
-        val rows = zmanimRows(zmanim.day(date, place), settings.time, luach, today, tomorrow)
-        return ZmanimDay(date, today.hebrewDate, today, rows, place)
-    }
+    ): ZmanimDay = zmanimDay(date, place, halachicClock(), if (full) shitos() else emptyMap())
 
     fun now(): Instant = clock.now()
 

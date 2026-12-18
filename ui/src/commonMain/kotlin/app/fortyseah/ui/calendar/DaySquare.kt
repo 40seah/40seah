@@ -32,15 +32,12 @@ import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.drawSoftTint
 import app.fortyseah.ui.parts.press
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
-import org.jetbrains.compose.resources.stringArrayResource
 
 /**
  * The tints run midnight to midnight in the reading direction, so a shade starts and stops at the moment it does,
@@ -113,7 +110,6 @@ internal fun DaySquare(
             }
         val hebrewDay = hebrewDayText(cell.hebrewDay)
         val civilDay = cell.date.day.toString()
-        val parsha = cell.parsha
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(mark, contentAlignment = Alignment.Center) {
                 Text(
@@ -139,12 +135,6 @@ internal fun DaySquare(
             // Hebrew letters run a size larger than digits: several look alike when small (ה and ח, ו and ז).
             val (second, style) =
                 when {
-                    // The library's list starts with NONE, which a parsha here never is.
-                    hebrew && parsha != null -> {
-                        stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1] to
-                            type.labelSmall
-                    }
-
                     !otherDates -> {
                         null to type.labelSmall
                     }

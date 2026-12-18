@@ -1,6 +1,6 @@
 # 0036. One tap and shared controls, checked by a test
 
-- Status: Accepted
+- Status: Accepted, amended by [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md)
 - Date: 2026-12-14
 - Amends: 0022 (the open-shailos count on Today)
 

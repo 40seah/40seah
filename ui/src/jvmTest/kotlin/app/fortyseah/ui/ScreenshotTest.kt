@@ -1,38 +1,49 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.OnahReason
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.Ring
 import app.fortyseah.ui.model.StatusLine
+import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.status
+import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_dismiss
 import app.fortyseah.ui.res.offer_past_title
+import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Sizes
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.Bitmap
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -144,6 +155,77 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
+    /** Today plain, and as full as it gets: the offer, open shailos and the seven days' bedikos under the status. */
+    private val todays: Map<String, @Composable () -> Unit> =
+        mapOf(
+            "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
+            "full" to {
+                val ticks = DAY_SLOTS.map { BedikahTick(it, TickState.OPEN) }
+                TodayShot(today(states.getValue("5-seven-days")).copy(ticks = ticks), 2, pastPeriodsOffer = true)
+            },
+        )
+
+    @Test
+    fun todayIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("today", todays)
+
+    /** The button is round, 280 dp on an upright phone, and takes the room left: 72 dp where the page scrolls. */
+    @Test
+    fun todaysButtonTakesTheRoomLeftDownToItsLeast() =
+        inEveryWindow("today", todays) { name, window, fontScale, rtl, page ->
+            val buttons =
+                Action.entries.map { a -> composed { it(stringResource(Res.string.record_action, typeName(a.type))) } }
+            val (faces, scrollers) =
+                whereDrawn(window, rtl, fontScale, asPage = true, content = page, first = { node ->
+                    descriptionsOf(node).any { it in buttons }
+                }) { it.scrollsUpAndDown() }
+            val face = faces.single()
+            val diameter = face.width / INNER_SHARE
+            assertTrue(abs(face.width - face.height) < 1, "round: $name")
+            assertTrue(diameter in LEAST - 1..FULL + 1, "between its least and its full size: $name")
+            if (window == TestWindow.PHONE && fontScale == 1f && "plain" in name) {
+                assertTrue(diameter > FULL - 1, "full size: $name")
+            }
+            // A button below its full size that the page does not scroll for would leave room it could take.
+            if (diameter < FULL - 1) {
+                assertEquals(diameter < LEAST + 1, scrollers.isNotEmpty(), "at its least where it scrolls: $name")
+            }
+        }
+
+    /**
+     * Each action's label, at the small size, the first size past it, and about 100, 140 and 280 dp, with and
+     * without the ring, at the normal and the largest text: whole, and hidden from screen readers, which hear its name.
+     */
+    @Test
+    fun theButtonsLabelFitsAtEverySize() =
+        inEveryLanguage { tag, rtl ->
+            for (ring in listOf(null, Ring.Countdown(1f))) {
+                for (diameter in listOf(LEAST, LEAST + 1, 100f, 140f, FULL)) {
+                    for (fontScale in FONT_SCALES) {
+                        val ringed = if (ring == null) "plain" else "ringed"
+                        val name = "round-button-${diameter.toInt()}-$ringed-x${fontScale.toInt()}-$tag"
+                        val buttons =
+                            @Composable {
+                                Column {
+                                    for (action in Action.entries) {
+                                        RoundButton(action, typeName(action.type), ring, {}, diameter = diameter.dp)
+                                    }
+                                }
+                            }
+                        drawnWhole(name, TestWindow.PHONE, rtl, fontScale, content = buttons)
+                        val hidden =
+                            nodesDrawn(rtl, fontScale, buttons) { node ->
+                                layoutsOf(node).map { HideFromAccessibility in node.config }
+                            }
+                        assertEquals(
+                            List(Action.entries.size) { true },
+                            hidden,
+                            "each label laid out and hidden: $name",
+                        )
+                    }
+                }
+            }
+        }
+
     @Test
     fun entryScreenCountingDown() {
         lightAndDark("entry") { Entry() }
@@ -183,29 +265,35 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** Every action's outline stays inside the ring: just past the face's circle, nothing opaque is drawn. */
+    /** At every size, every action's outline stays inside the ring: just past the face's circle, nothing is opaque. */
     @Test
     fun everyOutlineFitsInsideTheRing() {
-        val size = Sizes.RoundButton.value.toInt()
-        for (action in Action.entries) {
-            val image =
-                themed("round-button-${action.name.lowercase()}", width = size, height = size) {
-                    RoundButton(action, action.name, Ring.Segments(Tone.NIDDAH, 5, 0), {})
-                }
-            val bitmap = Bitmap.makeFromImage(image)
-            val solid = (0 until 360 step 5).filter { bitmap.around(PAST_FACE, it.toDouble()) ushr 24 > SEE_THROUGH }
-            assertTrue(solid.isEmpty(), "$action draws past its face at $solid degrees")
+        for (diameter in listOf(LEAST, 100f, 140f, FULL)) {
+            for (action in Action.entries) {
+                val size = diameter.toInt()
+                val name = "round-button-${action.name.lowercase()}-$size"
+                val image =
+                    themed(name, width = size, height = size) {
+                        RoundButton(action, action.name, Ring.Segments(Tone.NIDDAH, 5, 0), {}, diameter = diameter.dp)
+                    }
+                val bitmap = Bitmap.makeFromImage(image)
+                val past = diameter.dp * PAST_FACE
+                val solid =
+                    (0 until 360 step 5).filter { bitmap.around(past, it.toDouble(), diameter) ushr 24 > SEE_THROUGH }
+                assertTrue(solid.isEmpty(), "$name draws past its face at $solid degrees")
+            }
         }
     }
 
-    /** The pixel [radius] from the button's center, [deg] degrees clockwise from twelve o'clock. */
+    /** The pixel [radius] from the center of a button [diameter] wide, [deg] degrees clockwise from twelve o'clock. */
     private fun Bitmap.around(
         radius: Dp,
         deg: Double,
+        diameter: Float = FULL,
     ): Int {
         val a = (deg - 90) * PI / 180
         val r = radius.value * SCALE
-        val c = Sizes.RoundButton.value / 2.0 * SCALE
+        val c = diameter / 2.0 * SCALE
         return getColor((c + r * cos(a)).toInt(), (c + r * sin(a)).toInt())
     }
 
@@ -220,11 +308,15 @@ class ScreenshotTest : ScreenshotTests() {
     }
 
     private companion object {
+        /** The round button's least and full sizes, in dp. */
+        val LEAST = Sizes.SmallRoundButton.value
+        val FULL = Sizes.RoundButton.value
+
         /** From the button's center to the middle of its ring. */
         val RING_RADIUS = Sizes.RoundButton / 2 - Sizes.RingInset - Sizes.RingWidth / 2
 
-        /** Just past the face's circle (0.39 of the button, 220 of 280), well short of the ring. */
-        val PAST_FACE = Sizes.RoundButton * 0.4f
+        /** Just past the face's circle (0.39 of the button, 220 of 280), well short of the ring, as a share of it. */
+        const val PAST_FACE = 0.4f
 
         /** Above this alpha a pixel is the face itself, not its soft shadow. */
         const val SEE_THROUGH = 200

@@ -102,8 +102,8 @@ Keep the code DRY: one piece of knowledge lives in one place.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
-  `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in `zmanim`,
-  `design`, `zmanim-ui` or `diagnostics`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in the shared
+  modules (docs/rules/shared-modules.md), which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay

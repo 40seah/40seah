@@ -46,6 +46,9 @@ class HomePagerState internal constructor(
     /** The page on show, counted from home. */
     val shown: Int get() = offsetOf(pager.currentPage)
 
+    /** The page the pager last came to rest on, counted from home. */
+    val settled: Int get() = offsetOf(pager.settledPage)
+
     /** Moves to the page [offset] from home. */
     fun go(offset: Int) {
         scope.launch { pager.animateScrollToPage(reach + offset.coerceIn(-reach, reach), animationSpec = moving) }
@@ -86,8 +89,8 @@ fun HomePager(
 }
 
 /**
- * The heading of a [HomePager]'s page: [title] over a muted [subtitle], each kept to one line, with the Today chip
- * beside them when [toToday] is given. The chip sits in the heading's row, so the page under it never moves.
+ * The heading of a [HomePager]'s page: [title] over a muted [subtitle], each a [OneLine], with the Today chip beside
+ * them when [toToday] is given, in the heading's row, so the page under it moves only if either line wraps.
  */
 @Composable
 fun PagerHeading(
