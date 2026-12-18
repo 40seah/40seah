@@ -13,8 +13,12 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. Keys and
   code names keep their current spelling.
-- Use common parlance for halachic terms, in the words people use: "seven clean days" in English, שבעה נקיים
-  in Hebrew, די זיבן ריינע טעג in Yiddish (ADR 0066).
+- Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
+  "seven clean days", שבעה נקיים, די זיבן ריינע טעג; "Apart" or "Permitted", אסורה or מותרת, אפגעשיידט or מותר;
+  "postponed", אפגעשטופט, for a mikvah night put off.
+- Hebrew follows the modern spelling without nekudos (ראייה, a vav doubled after a prefix: לווסת), except נדה.
+- Yiddish is today's everyday Yiddish, not the older style of the printed booklets: זי האט געזעהן in a sentence,
+  פלעק, אידישער דאטום, נץ החמה, ליכט צינדן, and הפסק טהרה and ליל טבילה in full.
 - Nothing that can show on a locked phone says what the app is for: notification titles and bodies, their public
   versions ("Reminder", "Shabbos"), file names, the app's label on iOS. No sefer's title appears there either.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.
