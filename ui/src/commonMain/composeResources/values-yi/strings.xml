@@ -49,7 +49,7 @@
     <string name="status_caution_hefsek_too_early">א הפסק טהרה פארן ערשטן מעגלעכן טאג ציילט נישט</string>
     <string name="status_caution_hefsek_late">דער הפסק טהרה איז געווען נאך שקיעה אדער ליכט־בענטשן · פרעגט א רב</string>
     <string name="status_caution_hefsek_again">נאך א הפסק טהרה · די זיבן ריינע טעג ציילן זיך פונעם לעצטן</string>
-    <string name="status_caution_bein_hashmashos">די ראיה איז געווען אין בין השמשות · פרעגט א רב</string>
+    <string name="status_caution_bein_hashmashos">זי האט געזעהן אין בין השמשות · פרעגט א רב</string>
     <string name="status_caution_onah_on_mikvah_night">די עונת אור זרוע פאלט אויף ליל טבילה · פרעגט א רב</string>
     <string name="status_caution_or_zarua_bedikah">די עונת אור זרוע פאלט אויף ליל טבילה · א בדיקה פאר דער טבילה</string>
     <string name="status_caution_day_31_on_mikvah_night">די נאכט פון טאג ל״א פאלט אויף ליל טבילה · פרעגט א רב</string>
@@ -58,7 +58,7 @@
     <string name="status_caution_tisha_bav_on_mikvah_night">ליל טבילה פאלט אויף תשעה באב נדחה · פרעגט א רב</string>
     <string name="status_caution_moved_for_onah">ליל טבילה איז אריבער צו דער קומענדיגער נאכט צוליב אן עונה · מען קען פרעגן א רב</string>
     <string name="status_caution_moved_onto_day_31">ליל טבילה איז אריבער צוליב אן עונה, אויף דער נאכט פון טאג ל״א · פרעגט א רב</string>
-    <string name="status_caution_missing_entries">עס קען פעלן א הפסק טהרה אדער טבילה פאר דער ראיה</string>
+    <string name="status_caution_missing_entries">עס קען פעלן א הפסק טהרה אדער טבילה פאר זי האט געזעהן</string>
     <string name="reason_onah_beinonis">עונה בינונית</string>
     <string name="reason_haflagah">הפלגה</string>
     <string name="reason_yom_hachodesh">יום החודש</string>
@@ -93,7 +93,7 @@
     <string name="answer_note">באמערקונג אויפן תשובה</string>
     <string name="answer_note_hint">וועלכער רב, און וואס ער האט געזאגט</string>
     <string name="answer_effect_ok">גארנישט טוישט זיך</string>
-    <string name="answer_effect_niddah">ווערט גערעכנט ווי א ראיה ביי %1$s</string>
+    <string name="answer_effect_niddah">ווערט גערעכנט ווי זי האט געזעהן ביי %1$s</string>
     <string name="answer_effect_pending">ווארט אויפן רב׳ס תשובה</string>
     <string name="answer_confirm">באשטעטיגן</string>
     <string name="answered_line">%1$s · %2$s · %3$s</string>
@@ -510,7 +510,7 @@
     <string name="kavua_uprooted">אפגערייסן</string>
     <string name="entry_counts_for_vestos">ציילט פאר וסתות</string>
     <string name="entry_counts_for_kavua">ציילט צו א וסת קבוע</string>
-    <string name="entry_counts_explain">אויסלעשן נאר אויב דער רב האט געזאגט, למשל פאר א ראיה פון א מעדיצינישער סיבה.</string>
+    <string name="entry_counts_explain">אויסלעשן נאר אויב דער רב האט געזאגט, למשל ווען זי זעהט בלוט פון א מעדיצינישער סיבה.</string>
     <string name="status_prepare_shabbos">טבילה נאכט איז שבת: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_yomtov">טבילה נאכט איז יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעט נאך די מקוה׳ס שעות</string>
     <string name="slot_morning">פרימארגן</string>
