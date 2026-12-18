@@ -21,6 +21,7 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.parts.OnBack
 import app.fortyseah.ui.parts.TabBar
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
@@ -158,6 +159,7 @@ private fun Screens(
         }
 
         else -> {
+            OnBack(model.tab != Tab.Today) { model.selectTab(Tab.Today) }
             Scaffold(
                 containerColor = color(p.background),
                 bottomBar = { TabBar(model.tab, model::selectTab) },

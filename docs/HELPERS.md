@@ -224,7 +224,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom, which
   scrolls after the body while the keyboard is open. With no title, the body sits in the middle, as on Welcome.
-- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title.
+- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title. The
+  phone's Back does what its Back or Close does.
+- `OnBack`: runs an action for the phone's Back, the iPhone's back swipe or Escape on the desktop.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
@@ -731,6 +733,9 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
+- `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
+- `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
+- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `nodesDrawn`, `textsOf`, `layoutsOf`: what a check reads from each node of a composed screen's semantics, at a

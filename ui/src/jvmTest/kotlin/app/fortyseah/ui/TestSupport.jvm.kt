@@ -18,6 +18,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
@@ -140,7 +144,6 @@ abstract class ScreenshotTests {
 }
 
 /** Composes [content] once in a [width] by [height] px scene, in the light theme, and hands back the last value it kept. */
-@OptIn(ExperimentalComposeUiApi::class)
 fun <T> composed(
     width: Int = 1,
     height: Int = 1,
@@ -148,8 +151,43 @@ fun <T> composed(
     content: @Composable (keep: (T) -> Unit) -> Unit,
 ): T {
     val kept = mutableListOf<T>()
-    ImageComposeScene(width, height, density) { FortySeahTheme(false) { content { kept += it } } }.use { it.render() }
+    whileComposed(width, height, density, content = { content { kept += it } }) {}
     return kept.last()
+}
+
+/**
+ * Composes [content] in a [width] by [height] px scene at [density], in the light theme, right to left if [rtl], then
+ * hands back what [then] makes of the scene while it is still on screen.
+ */
+fun <T> whileComposed(
+    width: Int = 1,
+    height: Int = 1,
+    density: Density = Density(1f),
+    rtl: Boolean = false,
+    content: @Composable () -> Unit,
+    then: (ImageComposeScene) -> T,
+): T =
+    phoneScene(width, height, density, rtl) { FortySeahTheme(false) { content() } }.use {
+        it.render()
+        then(it)
+    }
+
+/** [this] model with the first run finished, so the app shows its tabs. */
+fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
+
+/** Draws the app for [model] and presses the phone's Back once: true when the app left it to the phone. */
+fun pressBack(model: AppModel): Boolean {
+    var toThePhone = false
+    val back = DirectNavigationEventInput()
+    val phone =
+        object : NavigationEventDispatcherOwner {
+            override val navigationEventDispatcher =
+                NavigationEventDispatcher(onBackCompletedFallback = { toThePhone = true }).apply { addInput(back) }
+        }
+    whileComposed(content = {
+        CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides phone) { App(model) }
+    }) { back.backCompleted() }
+    return toThePhone
 }
 
 fun LocalStore.add(history: History) =
@@ -234,9 +272,8 @@ fun <T> nodesDrawn(
     content: @Composable () -> Unit,
     read: (SemanticsNode) -> List<T>,
 ): List<T> =
-    phoneScene(PHONE_WIDTH, PHONE_HEIGHT, Density(1f, fontScale), rtl) { FortySeahTheme(false) { content() } }.use {
+    whileComposed(PHONE_WIDTH, PHONE_HEIGHT, Density(1f, fontScale), rtl, content) {
         // The project has no Compose ui-test dependency, so this walks the scene's own semantics, on the phone scene.
-        it.render()
         it.semanticsOwners.flatMap { owner ->
             generateSequence(listOf(owner.unmergedRootSemanticsNode)) { level ->
                 level.flatMap { node -> node.children }.takeIf { next -> next.isNotEmpty() }

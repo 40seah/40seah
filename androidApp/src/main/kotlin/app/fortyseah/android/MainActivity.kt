@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -31,9 +30,6 @@ class MainActivity : ComponentActivity() {
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
 
         setContent {
-            // Back closes what is open over the tabs, one at a time: an entry (without saving, like its Cancel
-            // button), a setting card, another city on the Zmanim tab, or a first-run step.
-            BackHandler(model.hasOverlay, model::back)
             val lockOn = model.rememberFlag(Flag.APP_LOCK)
             LaunchedEffect(lockOn) { secure(lockOn) }
             App(model)

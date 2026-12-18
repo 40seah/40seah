@@ -54,6 +54,18 @@ class LockAndExportTest {
     }
 
     @Test
+    fun backBehindTheLockIsLeftToThePhone() {
+        val store = store()
+        // Past the first run, so without the lock the tabs would show and Back would go to Today.
+        AppModel(store, platform, clock).pastFirstRun().setFlag(Flag.APP_LOCK, true)
+        val model = AppModel(store, platform, clock)
+        model.selectTab(Tab.Settings)
+        assertTrue(model.locked)
+        assertTrue(pressBack(model))
+        assertEquals(Tab.Settings, model.tab)
+    }
+
+    @Test
     fun anExportOpensOnAnotherPhoneWithTheSamePassphrase() =
         runBlocking {
             val store = store()

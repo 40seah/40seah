@@ -579,38 +579,10 @@ class AppModel(
         }
     }
 
-    /**
-     * Something is open over the tabs that Back closes: an entry, the shailah answer, a card, or the calendar
-     * opened from Today.
-     */
-    val hasOverlay: Boolean
-        get() =
-            entry.draft != null || answer.draft != null || shailahList || bedikahWeek || cards.isNotEmpty() ||
-                zmanimPlace != null ||
-                fromToday ||
-                (setup != null && setup != firstStep())
-
-    /** The phone's Back: closes the top thing open, one at a time. */
-    fun back() {
-        when {
-            entry.draft != null || answer.draft != null -> cancel()
-            shailahList -> shailahList = false
-            bedikahWeek -> bedikahWeek = false
-            cards.isNotEmpty() -> cards = cards.dropLast(1)
-            zmanimPlace != null -> zmanimPlace = null
-            fromToday -> backToToday()
-            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { setup = it } }
-        }
-    }
-
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
     fun closeDay() {
-        if (fromToday) backToToday() else calendarDay = null
-    }
-
-    private fun backToToday() {
         calendarDay = null
-        selectTab(Tab.Today)
+        if (fromToday) selectTab(Tab.Today)
     }
 
     /** Opens [card] on top; one already open, such as a rule from its own source, is gone back to instead. */
@@ -632,10 +604,16 @@ class AppModel(
 
     private fun firstStep(): SetupStep = steps().first()
 
+    /** The first-run step [offset] places from the one on screen, if there is one. */
+    private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
+
+    /** Back on a first-run step goes to the one before; null on the first. */
+    val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
+
     /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
     fun nextStep() {
-        val step = setup ?: return
-        val next = steps().getOrNull(steps().indexOf(step) + 1)
+        if (setup == null) return
+        val next = stepAway(1)
         if (next == null) {
             put(SETUP_DONE_KEY, JsonPrimitive(true))
             // Reminders are on by default; finishing is when the phone asks to allow them.

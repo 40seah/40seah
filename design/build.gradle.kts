@@ -21,6 +21,8 @@ kotlin {
             api(libs.compose.ui)
             api(libs.compose.material3)
             api(libs.compose.components.resources)
+            // The phone's Back and the iPhone's back swipe, for each page's Back or Close (ADR 0063).
+            implementation(libs.navigationevent.compose)
             implementation(libs.kotlinx.coroutines.core)
         }
     }

@@ -48,6 +48,9 @@ class AppModelTest {
         }
     private val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
 
+    /** Presses the phone's Back on the app past its first run: true when it was left to the phone. */
+    private fun back() = pressBack(model.pastFirstRun())
+
     private fun todayTicks() = assertNotNull(model.today(now)).ticks
 
     /** The bedikos on the day card of [day] December 2026. */
@@ -805,11 +808,10 @@ class AppModelTest {
         model.showDay(day)
         assertEquals(Tab.Calendar, model.tab)
         assertEquals(day, model.calendarDay)
-        assertTrue(model.hasOverlay)
-        model.back()
+        assertFalse(back())
         assertEquals(Tab.Today, model.tab)
         assertNull(model.calendarDay)
-        assertFalse(model.hasOverlay)
+        assertTrue(back())
     }
 
     @Test
@@ -817,7 +819,6 @@ class AppModelTest {
         model.showDay(LocalDate(2026, 12, 20))
         model.closeDay()
         assertEquals(Tab.Today, model.tab)
-        assertFalse(model.hasOverlay)
         // Opened from the calendar itself, closing the card stays there.
         model.selectTab(Tab.Calendar)
         model.calendarDay = LocalDate(2026, 12, 20)
@@ -827,9 +828,41 @@ class AppModelTest {
     }
 
     @Test
-    fun pickingATabYourselfLeavesBackToThePhone() {
-        model.showDay(LocalDate(2026, 12, 20))
+    fun backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone() {
+        for (tab in Tab.entries - Tab.Today) {
+            model.selectTab(tab)
+            assertFalse(back())
+            assertEquals(Tab.Today, model.tab)
+        }
+        assertTrue(back())
+    }
+
+    @Test
+    fun backOnTheCalendarClosesTheDayBeforeGoingToToday() {
         model.selectTab(Tab.Calendar)
-        assertFalse(model.hasOverlay)
+        model.calendarDay = LocalDate(2026, 12, 20)
+        assertFalse(back())
+        assertEquals(Tab.Calendar, model.tab)
+        assertNull(model.calendarDay)
+        assertFalse(back())
+        assertEquals(Tab.Today, model.tab)
+    }
+
+    @Test
+    fun backOnZmanimGoesToTodayAndKeepsAnotherCity() {
+        model.selectTab(Tab.Zmanim)
+        model.zmanimPlace = jerusalem
+        assertFalse(back())
+        assertEquals(Tab.Today, model.tab)
+        assertEquals(jerusalem, model.zmanimPlace)
+    }
+
+    @Test
+    fun backCancelsAnOpenEntryLikeItsCloseButton() {
+        model.press(Action.SIGHTING)
+        assertFalse(back())
+        assertNull(model.entry.draft)
+        assertTrue(store.entries.active().isEmpty())
+        assertNull(model.justSaved)
     }
 }

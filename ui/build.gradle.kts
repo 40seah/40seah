@@ -31,6 +31,8 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
         jvmTest.dependencies {
+            // Tests press the phone's Back through the library the design pieces listen to.
+            implementation(libs.navigationevent.compose)
             // Skia's native library for this machine, so screenshot tests can draw off screen.
             implementation(compose.desktop.currentOs)
         }
