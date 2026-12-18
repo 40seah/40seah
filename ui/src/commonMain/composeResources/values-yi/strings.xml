@@ -47,7 +47,7 @@
     <string name="status_predictions_paused">וסתות אפגעשטעלט · פרעגט א רב</string>
     <string name="status_caution_mikvah_early">א טבילה פאר ליל טבילה · פרעגט א רב</string>
     <string name="status_caution_hefsek_too_early">א הפסק טהרה פארן ערשטן מעגלעכן טאג ציילט נישט</string>
-    <string name="status_caution_hefsek_late">דער הפסק טהרה איז געווען נאך שקיעה אדער ליכט־בענטשן · פרעגט א רב</string>
+    <string name="status_caution_hefsek_late">דער הפסק טהרה איז געווען נאך שקיעה אדער ליכט צינדן · פרעגט א רב</string>
     <string name="status_caution_hefsek_again">נאך א הפסק טהרה · די זיבן ריינע טעג ציילן זיך פונעם לעצטן</string>
     <string name="status_caution_bein_hashmashos">זי האט געזעהן אין בין השמשות · פרעגט א רב</string>
     <string name="status_caution_onah_on_mikvah_night">די עונת אור זרוע פאלט אויף ליל טבילה · פרעגט א רב</string>
