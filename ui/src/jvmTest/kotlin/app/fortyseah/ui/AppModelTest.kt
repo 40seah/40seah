@@ -1,10 +1,5 @@
 package app.fortyseah.ui
 
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigationevent.DirectNavigationEventInput
-import androidx.navigationevent.NavigationEventDispatcher
-import androidx.navigationevent.NavigationEventDispatcherOwner
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.rules.EntryType
@@ -52,6 +47,9 @@ class AppModelTest {
             override fun accessibilityTimeout(millis: Long): Long = millis * 2
         }
     private val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+
+    /** Presses the phone's Back on the app past its first run: true when it was left to the phone. */
+    private fun back() = pressBack(model.pastFirstRun())
 
     private fun todayTicks() = assertNotNull(model.today(now)).ticks
 
@@ -810,11 +808,10 @@ class AppModelTest {
         model.showDay(day)
         assertEquals(Tab.Calendar, model.tab)
         assertEquals(day, model.calendarDay)
-        assertTrue(model.canGoBack)
-        model.back()
+        assertFalse(back())
         assertEquals(Tab.Today, model.tab)
         assertNull(model.calendarDay)
-        assertFalse(model.canGoBack)
+        assertTrue(back())
     }
 
     @Test
@@ -822,7 +819,6 @@ class AppModelTest {
         model.showDay(LocalDate(2026, 12, 20))
         model.closeDay()
         assertEquals(Tab.Today, model.tab)
-        assertFalse(model.canGoBack)
         // Opened from the calendar itself, closing the card stays there.
         model.selectTab(Tab.Calendar)
         model.calendarDay = LocalDate(2026, 12, 20)
@@ -833,24 +829,22 @@ class AppModelTest {
 
     @Test
     fun backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone() {
-        assertFalse(model.canGoBack)
         for (tab in Tab.entries - Tab.Today) {
             model.selectTab(tab)
-            assertTrue(model.canGoBack)
-            model.back()
+            assertFalse(back())
             assertEquals(Tab.Today, model.tab)
-            assertFalse(model.canGoBack)
         }
+        assertTrue(back())
     }
 
     @Test
     fun backOnTheCalendarClosesTheDayBeforeGoingToToday() {
         model.selectTab(Tab.Calendar)
         model.calendarDay = LocalDate(2026, 12, 20)
-        model.back()
+        assertFalse(back())
         assertEquals(Tab.Calendar, model.tab)
         assertNull(model.calendarDay)
-        model.back()
+        assertFalse(back())
         assertEquals(Tab.Today, model.tab)
     }
 
@@ -858,23 +852,15 @@ class AppModelTest {
     fun backOnZmanimGoesToTodayAndKeepsAnotherCity() {
         model.selectTab(Tab.Zmanim)
         model.zmanimPlace = jerusalem
-        model.back()
+        assertFalse(back())
         assertEquals(Tab.Today, model.tab)
         assertEquals(jerusalem, model.zmanimPlace)
-        assertFalse(model.canGoBack)
     }
 
     @Test
-    fun theAppHandsThePhonesBackToTheModel() {
-        val back = DirectNavigationEventInput()
-        val phone =
-            object : NavigationEventDispatcherOwner {
-                override val navigationEventDispatcher = NavigationEventDispatcher().apply { addInput(back) }
-            }
-        model.selectTab(Tab.Settings)
-        whileComposed(content = {
-            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides phone) { App(model) }
-        }) { back.backCompleted() }
-        assertEquals(Tab.Today, model.tab)
+    fun backCancelsAnOpenEntryLikeItsCloseButton() {
+        model.press(Action.SIGHTING)
+        assertFalse(back())
+        assertNull(model.entry.draft)
     }
 }

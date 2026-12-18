@@ -22,41 +22,46 @@ rely on it.
 
 ## Decision
 
-- **Back on another tab goes to Today.** Back closes the top thing open, one at a time, then a day card open on the
-  Calendar tab, then selects Today. Only on Today, with nothing open, is Back left to the phone, which closes the app
-  on Android.
+- **The page on top answers Back.** `PageHeader` (`design/.../parts/CardParts.kt`), which draws every page's own
+  Back or Close (setting cards, first-run steps, the entry screen, the shailah card and list, the bedikah week), now
+  also listens to the phone's Back through `OnBack` and does the same thing. Back and the on-screen arrow cannot
+  differ, and a new page gets Back by having a header. Material's `ModalBottomSheet`, which the day card uses,
+  answers Back itself.
+- **Back on another tab goes to Today.** The tab frame in `App` calls `OnBack` while the tab is not Today. Only on
+  Today, with nothing open, is Back left to the phone, which closes the app on Android.
+- **Nothing behind the lock.** The lock screen has no header, so while it is up Back is the phone's. Before, the
+  model's Back acted on the screens behind the lock, and could cancel an entry no one could see.
 - **Another city on Zmanim is no longer a Back step.** Since the first screens, Back on Zmanim first went back to the
   home city; no record said why. The city is shown on the same screen and switched by its own toggle, like the day
-  on show, and Android's guidance is that Back moves between screens rather than undoing a change within one. Left
-  behind on other tabs it also made Back seem to do nothing, and kept Back on Today from leaving the app. The owner
-  decided on 18 December 2026 to drop it: Back on Zmanim goes to Today, and the city stays until its toggle is
-  switched off. The day on show already worked this way.
-- **Nothing behind the lock.** While the lock screen is up, Back is the phone's. Before, it acted on the screens
-  behind the lock, and could cancel an entry no one could see.
-- **One list.** `AppModel.backStep()` returns what Back does now, or null. `canGoBack` (formerly `hasOverlay`) is
-  `backStep() != null`, and `back()` runs it, so the two cannot drift apart. The first run's back arrow reads
-  `canGoBack`. `closeDay()` now clears the day itself, and `backToToday()` is gone.
-- **One handler, in shared code.** `App` calls `NavigationBackHandler` with `canGoBack` and `back()`, so Android's
-  Back, the iPhone's back swipe and Escape in the desktop window take the same path. `MainActivity` no longer has its
-  own. This changes ADR 0025's "the back button through `BackHandler`": Compose Multiplatform deprecates its shared
-  `BackHandler` for `NavigationBackHandler`, the built-in used now.
+  on show, and Android's guidance is that Back moves between screens rather than undoing a change within one. The
+  owner decided on 18 December 2026 to drop it: Back on Zmanim goes to Today, and the city stays until its toggle is
+  switched off.
+- **The model keeps no Back list.** `AppModel.hasOverlay` and `back()`, which repeated in their own order the layers
+  `Screens` draws, are gone; the first run's Back is `AppModel.stepBack`. `closeDay()` clears the day itself, and
+  `backToToday()` is gone.
+- **One handler, in shared code.** `OnBack` wraps `NavigationBackHandler`, so Android's Back, the iPhone's back swipe
+  and Escape in the desktop window take the same path. `MainActivity` no longer has its own. This changes ADR 0025's
+  "the back button through `BackHandler`": Compose Multiplatform deprecates its shared `BackHandler` for
+  `NavigationBackHandler`, the built-in used now.
 - **The library is declared.** `org.jetbrains.androidx.navigationevent:navigationevent-compose` 1.1.0, the version
-  Compose Multiplatform 1.13 resolves, is in `libs.versions.toml` and `ui`'s dependencies, since the app now calls it
-  directly. It is Apache-2.0.
-- **Tests.** In `AppModelTest`: `backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone`,
-  `backOnTheCalendarClosesTheDayBeforeGoingToToday`, `backOnZmanimGoesToTodayAndKeepsAnotherCity`, and
-  `theAppHandsThePhonesBackToTheModel`, which sends a Back through the navigation event library to a drawn `App`. In
-  `LockAndExportTest`: `backBehindTheLockIsLeftToThePhone`. They replace `pickingATabYourselfLeavesBackToThePhone`.
-  `SettingsModelJvmTest.cardsOpenAndBackClosesThemInOrder` now runs on the Settings tab: the cards close first.
+  Compose Multiplatform 1.13 resolves, is in `libs.versions.toml`, in `design`'s dependencies and in `ui`'s tests. It
+  is Apache-2.0.
+- **Tests press Back on the drawn app.** `pressBack` (`TestSupport.jvm.kt`) draws `App` and sends a Back through the
+  library, and tells whether the app left it to the phone. In `AppModelTest`:
+  `backOnAnotherTabGoesToTodayAndOnlyTodayLeavesBackToThePhone`, `backOnTheCalendarClosesTheDayBeforeGoingToToday`,
+  `backOnZmanimGoesToTodayAndKeepsAnotherCity`, `backCancelsAnOpenEntryLikeItsCloseButton`, and
+  `aDayShownFromTodayOpensItsCardAndBackReturnsToToday`. In `LockAndExportTest`: `backBehindTheLockIsLeftToThePhone`.
+  In `SettingsModelJvmTest`, `cardsOpenAndBackClosesThemInOrder` runs on the Settings tab, and
+  `backFromLanguageReturnsToWelcome` presses Back. `pickingATabYourselfLeavesBackToThePhone` is gone.
 
 ## Consequences
 
 - On Android, Back from Calendar, Zmanim or Settings shows Today; a second Back closes the app. Checked on the
-  emulator: each tab's Back showed Today, Today's Back left the app, and a day card and a setting card each closed
-  before the tab went to Today.
+  emulator: each tab's Back showed Today, Today's Back left the app, a day card and a setting card each closed
+  before the tab went to Today, and another city on Zmanim stayed.
 - On iPhone, the swipe from the left edge does the same, by Compose Multiplatform's default
   (`enableBackGesture`). It is not yet checked on a phone; it is to be checked when the iPhone app is next built on
   a Mac. On Today it does nothing, as iOS apps do not close themselves.
 - In the desktop window, Escape now cancels an open entry, closes a card or goes to Today.
-- A sheet or screen added later, such as the glossary's, is one more line in `backStep()`, and Back closes it on
-  every platform.
+- A page added later gets Back from its `PageHeader`, and a sheet from Material's; anything else that opens over the
+  tabs calls `OnBack` itself.

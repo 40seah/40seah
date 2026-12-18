@@ -14,9 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
@@ -24,6 +21,7 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.parts.OnBack
 import app.fortyseah.ui.parts.TabBar
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
@@ -52,12 +50,6 @@ fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
-    // Android's Back and the back swipe on iPhone both go through here (ADR 0063).
-    NavigationBackHandler(
-        rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = model.canGoBack,
-        onBackCompleted = model::back,
-    )
     // The phone's clock setting can change while another app is in front, so it is read again on the way back.
     val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
     CompositionLocalProvider(
@@ -167,6 +159,8 @@ private fun Screens(
         }
 
         else -> {
+            // On another tab, Back goes to Today; on Today it is the phone's (ADR 0063).
+            OnBack(model.tab != Tab.Today) { model.selectTab(Tab.Today) }
             Scaffold(
                 containerColor = color(p.background),
                 bottomBar = { TabBar(model.tab, model::selectTab) },
@@ -270,7 +264,7 @@ private fun Screens(
                                 onDayShown = { zmanimDay = it.toEpochDays() },
                                 onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
                                 onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
-                                onBackHere = model::backToHome,
+                                onBackHere = { model.zmanimPlace = null },
                                 onSettings = { model.open(Card(CardKind.ZMANIM)) },
                                 modifier = modifier,
                                 onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),

@@ -47,7 +47,7 @@ fun FirstRun(
     model: AppModel,
     platform: Platform,
 ) {
-    val back: (() -> Unit)? = if (model.canGoBack) model::back else null
+    val back = model.stepBack
     val next = model::nextStep
     val proceed = stringResource(Res.string.setup_continue)
     when (step) {

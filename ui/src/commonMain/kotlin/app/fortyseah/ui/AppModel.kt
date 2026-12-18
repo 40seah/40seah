@@ -540,11 +540,6 @@ class AppModel(
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
 
-    /** The Zmanim tab shows the usual place again. */
-    fun backToHome() {
-        zmanimPlace = null
-    }
-
     var tab: Tab by mutableStateOf(Tab.Today)
         private set
 
@@ -584,30 +579,6 @@ class AppModel(
         }
     }
 
-    /** Back has something to do in the app; otherwise it is the phone's, which closes the app on Android. */
-    val canGoBack: Boolean get() = backStep() != null
-
-    /** The phone's Back, or the back swipe on iPhone. */
-    fun back() {
-        backStep()?.invoke()
-    }
-
-    /**
-     * What Back does now: close the top thing open, then go to Today. Nothing on Today with nothing open, and nothing
-     * behind the lock screen, where it would act on a screen no one can see.
-     */
-    private fun backStep(): (() -> Unit)? =
-        when {
-            locked -> null
-            entry.draft != null || answer.draft != null -> ::cancel
-            shailahList -> ::closeShailahList
-            bedikahWeek -> ::closeBedikahWeek
-            cards.isNotEmpty() -> ::closeCard
-            tab == Tab.Calendar && calendarDay != null -> ::closeDay
-            tab != Tab.Today -> ({ selectTab(Tab.Today) })
-            else -> stepAway(-1)?.let { step -> { setup = step } }
-        }
-
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
     fun closeDay() {
         calendarDay = null
@@ -635,6 +606,9 @@ class AppModel(
 
     /** The first-run step [offset] places from the one on screen, if there is one. */
     private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
+
+    /** Back on a first-run step goes to the one before; null on the first. */
+    val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
 
     /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
     fun nextStep() {

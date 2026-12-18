@@ -38,6 +38,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
@@ -97,6 +100,8 @@ fun PageHeader(
     sheet: Boolean = false,
 ) {
     val type = MaterialTheme.typography
+    // The phone's Back does what this page's own Back or Close does, so the page on top answers it.
+    onClose?.let { OnBack(action = it) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -119,6 +124,16 @@ fun PageHeader(
         if (sheet) Spacer(Modifier.width(Sizes.Touch))
     }
 }
+
+/**
+ * Runs [action] for the phone's Back, the iPhone's back swipe or Escape on the desktop, while [enabled]. The page
+ * composed last answers it; with none enabled, Back is the phone's.
+ */
+@Composable
+fun OnBack(
+    enabled: Boolean = true,
+    action: () -> Unit,
+) = NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), enabled, onBackCompleted = action)
 
 /** One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. */
 @Composable

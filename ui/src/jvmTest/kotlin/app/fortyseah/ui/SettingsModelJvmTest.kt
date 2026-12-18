@@ -44,10 +44,8 @@ class SettingsModelJvmTest {
     fun firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen() {
         val model = model()
         assertEquals(SetupStep.WELCOME, model.setup)
-        assertFalse(model.canGoBack)
         model.nextStep()
         assertEquals(SetupStep.HOME, model.setup)
-        assertTrue(model.canGoBack)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
@@ -63,9 +61,9 @@ class SettingsModelJvmTest {
         assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
         assertEquals(SetupStep.LANGUAGE, model.setup)
-        model.back()
+        assertFalse(pressBack(model))
         assertEquals(SetupStep.WELCOME, model.setup)
-        assertFalse(model.canGoBack)
+        assertTrue(pressBack(model))
     }
 
     @Test
@@ -113,21 +111,19 @@ class SettingsModelJvmTest {
 
     @Test
     fun cardsOpenAndBackClosesThemInOrder() {
-        val model = model()
-        repeat(2) { model.nextStep() }
+        val model = model().pastFirstRun()
         model.selectTab(Tab.Settings)
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
         model.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
-        model.back()
+        assertFalse(pressBack(model))
         assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
-        model.back()
-        model.back()
+        repeat(2) { pressBack(model) }
         // The cards close first, on Settings; only then does Back go to Today.
         assertEquals(Tab.Settings, model.tab)
-        model.back()
-        assertFalse(model.canGoBack)
+        assertFalse(pressBack(model))
+        assertTrue(pressBack(model))
         // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
         val rule = Card(CardKind.RULE, "vestos.during-the-onah")
         model.open(rule)

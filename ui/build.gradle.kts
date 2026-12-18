@@ -29,9 +29,10 @@ kotlin {
             api(project(":diagnostics"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.navigationevent.compose)
         }
         jvmTest.dependencies {
+            // Tests press the phone's Back through the library the design pieces listen to.
+            implementation(libs.navigationevent.compose)
             // Skia's native library for this machine, so screenshot tests can draw off screen.
             implementation(compose.desktop.currentOs)
         }

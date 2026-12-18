@@ -60,8 +60,7 @@ class LockAndExportTest {
         val model = AppModel(store, platform, clock)
         model.selectTab(Tab.Settings)
         assertTrue(model.locked)
-        assertFalse(model.canGoBack)
-        model.back()
+        assertTrue(pressBack(model))
         assertEquals(Tab.Settings, model.tab)
     }
 
