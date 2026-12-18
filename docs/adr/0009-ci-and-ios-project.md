@@ -1,6 +1,6 @@
 # 0009. CI on GitHub Actions and a generated Xcode project
 
-- Status: Accepted
+- Status: Accepted, amended by [0059](0059-the-app-keeps-its-screen-through-turns-folds-and-resizes.md)
 - Date: 2026-12-11
 
 ## Context

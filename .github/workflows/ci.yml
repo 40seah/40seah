@@ -8,7 +8,7 @@ on:
   push:
     branches: ["**"] # not tags: a tag points at a commit that already ran
     # A push of only these files starts no run (docker/ is a developer tool CI never runs), except the docs tests
-    # read: docs/HELPERS.md and docs/presets, which ui/build.gradle.kts lists as test inputs. Later patterns win.
+    # read, which ui/build.gradle.kts lists as test inputs and CiTriggerTest checks. Later patterns win.
     paths: &built
       - "**"
       - ".github/**"
@@ -79,9 +79,9 @@ jobs:
           # The files the trigger's paths list above leaves out, and the docs that tests read.
           not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
-          # Per job, the files that cannot change its result. A job runs when any other file changed, so a path these
-          # lists do not know runs every job.
-          skip_jvm="^(androidApp|iosApp)/|$not_built"
+          # Per job, the files that cannot change its result, so a path these lists do not know runs every job. The JVM
+          # tests read the Android app too (CiTriggerTest checks), so only the iPhone app is spared.
+          skip_jvm="^iosApp/|$not_built"
           skip_android="^(iosApp|desktopApp|tools|testkit)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
           skip_ios="^(androidApp|desktopApp|tools)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"
           # Pull requests run macOS only for iOS-specific code: the iPhone app, the iOS source sets, and CI itself.

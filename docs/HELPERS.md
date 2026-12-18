@@ -745,8 +745,8 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
-  that check how code is written (`DesignRulesTest`, `UnusedImportsTest`, `HelpersDocTest`, `CommentLengthTest`,
-  `StringsTest`, `SharedModulesTest`).
+  that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,
+  `HelpersDocTest` and `ConfigChangesTest`.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
   `composeResources` folder, and each one's `app.fortyseah.ui` package folder, which the tests expect every one to have.
