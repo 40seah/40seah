@@ -25,7 +25,7 @@
         <item quantity="other">עוד %1$s ימים</item>
     </plurals>
     <string name="status_separated">אסורה</string>
-    <string name="status_separated_day">נידה · יום %1$s</string>
+    <string name="status_separated_day">נדה · יום %1$s</string>
     <string name="status_earliest_hefsek">הפסק טהרה החל מ־%1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היום</string>
     <string name="status_hefsek_by">עד %1$s</string>
@@ -87,7 +87,7 @@
     <string name="shailah_title">שאלה</string>
     <string name="answer_ask_rav">לשאול רב</string>
     <string name="answer_ok">טהור</string>
-    <string name="answer_niddah">נידה</string>
+    <string name="answer_niddah">נדה</string>
     <string name="save">שמירה</string>
     <string name="answer_ok_continue">טהור · ממשיכים</string>
     <string name="answer_not_yet">עדיין לא</string>
@@ -139,7 +139,7 @@
     <string name="why_or_zarua">אור זרוע, העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">העונה שלפני, כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
-    <string name="calendar_key_niddah">נידה</string>
+    <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">שבעה נקיים</string>
     <string name="calendar_key_onah">עונה</string>
     <string-array name="weekdays_calendar">
