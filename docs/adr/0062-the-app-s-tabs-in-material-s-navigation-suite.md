@@ -1,6 +1,6 @@
 # 0062. The app's tabs in Material's navigation suite
 
-- Status: Accepted
+- Status: Accepted, amended by [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md)
 - Date: 2026-12-17
 - Amends: [0036](0036-one-tap-and-shared-controls.md), [0037](0037-soft-depth-and-expressive-motion.md),
   [0039](0039-shared-modules-for-a-zmanim-app.md)
