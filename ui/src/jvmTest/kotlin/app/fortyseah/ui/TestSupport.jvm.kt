@@ -78,12 +78,11 @@ class AppScene internal constructor(
 
     internal fun on(scene: ImageComposeScene) = apply { this.scene = scene }
 
-    /** Draws frames until what the last step set going has settled, the clock running on. */
-    fun render() =
-        repeat(SETTLING_FRAMES) {
-            time += FRAME_NANOS
-            scene.render(time)
-        }
+    /** Draws [frames], by default until what the last step set going has settled, the clock running on. */
+    fun render(frames: Int = SETTLING_FRAMES) {
+        scene.runOn(frames, scene.render(time), time)
+        time += frames * FRAME_NANOS
+    }
 
     /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
     fun pressBack(whileHeld: () -> Unit = {}): Boolean {

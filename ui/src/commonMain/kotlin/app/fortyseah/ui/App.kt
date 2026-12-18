@@ -114,8 +114,9 @@ private fun Screens(
                     model::selectTab,
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
+                    val lessMotion = LocalReduceMotion.current
                     NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
-                        NavEntry(page, metadata = if (page is Page.Home) SWITCH else emptyMap()) {
+                        NavEntry(page, metadata = motionOf(page, lessMotion)) {
                             PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it }
                         }
                     }
@@ -327,7 +328,13 @@ private fun TabPage(
 /** [value], or once it is gone the last it was, so a closing page keeps its content while it slides away. */
 @Composable
 private fun <T : Any> lastOf(value: T?): T? {
-    val last = remember { mutableStateOf(value) }
+    // Not state: the page recomposes when the draft changes anyway.
+    val last =
+        remember {
+            object {
+                var value: T? = null
+            }
+        }
     if (value != null) last.value = value
     return last.value
 }
@@ -345,8 +352,19 @@ private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 /** The key the pages' saved state is kept under while the lock or the first run is drawn instead. */
 private const val PAGES = "pages"
 
-/** A tab's page comes and goes at once, as tabs switch on both phones; other pages slide, as Navigation 3 has them. */
-private val SWITCH =
-    NavDisplay.transitionSpec { EnterTransition.None togetherWith ExitTransition.None } +
-        NavDisplay.popTransitionSpec { EnterTransition.None togetherWith ExitTransition.None } +
-        NavDisplay.predictivePopTransitionSpec { EnterTransition.None togetherWith ExitTransition.None }
+private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None
+
+/** Navigation 3's motion turned off for a page, which then comes and goes at once. */
+internal val AT_ONCE =
+    NavDisplay.transitionSpec { NO_MOTION } +
+        NavDisplay.popTransitionSpec { NO_MOTION } +
+        NavDisplay.predictivePopTransitionSpec { NO_MOTION }
+
+/**
+ * How [page] comes and goes: a tab's at once, as tabs switch on both phones, and every page at once with [lessMotion];
+ * otherwise it slides as Navigation 3 has it (ADR 0065).
+ */
+internal fun motionOf(
+    page: Page,
+    lessMotion: Boolean,
+): Map<String, Any> = if (page is Page.Home || lessMotion) AT_ONCE else emptyMap()

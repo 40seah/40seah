@@ -390,6 +390,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   Chassidish's: other presets get none.
 - `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
+
+- `Page`, `Home`, `Setting`, `Entry`, `Answer`, `ShailahList`, `BedikahWeek`: each page the app's back stack
+  (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
+  gets Back, saved state and its motion from Navigation 3 (ADR 0065).
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
@@ -764,7 +770,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
-- `FRAME_NANOS`: one frame at 60 a second, for a scene kept on screen that draws its own frames.
+- `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
+  kept on screen across steps.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.

@@ -26,6 +26,7 @@ import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.StringResource
@@ -50,8 +51,18 @@ fun <T : FrameTab> TabFrame(
     content: @Composable (Modifier) -> Unit,
 ) {
     val p = LocalPalette.current
-    val state = rememberNavigationSuiteScaffoldState(if (showTabs) Visible else Hidden)
-    LaunchedEffect(showTabs) { if (showTabs) state.show() else state.hide() }
+    val shown = if (showTabs) Visible else Hidden
+    val state = rememberNavigationSuiteScaffoldState(shown)
+    val lessMotion = LocalReduceMotion.current
+    LaunchedEffect(shown) {
+        if (lessMotion) {
+            state.snapTo(shown)
+        } else if (showTabs) {
+            state.show()
+        } else {
+            state.hide()
+        }
+    }
     // The theme colors the bar and its items. The rail is named: the theme's surface is the page's color. The bar
     // keeps clear of system bars only, so the frame keeps clear of a camera at the side, the page's color under it.
     NavigationSuiteScaffold(

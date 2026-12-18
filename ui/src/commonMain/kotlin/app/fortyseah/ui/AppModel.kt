@@ -557,8 +557,9 @@ class AppModel(
         fromToday = true
     }
 
-    /** [tab] over Today, the root, with nothing over it. */
+    /** [tab] over Today, the root, with nothing over it: a draft still open, as its page slides in, is cancelled. */
     private fun show(tab: Tab) {
+        cancel()
         stack.removeRange(1, stack.size)
         if (tab != Tab.Today) stack += Page.Home(tab)
     }

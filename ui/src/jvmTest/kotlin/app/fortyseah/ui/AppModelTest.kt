@@ -920,6 +920,11 @@ class AppModelTest {
                 { model.openAnswer(shailah.id) },
                 { model.pickAnswer(ShailahOutcome.CONTINUE) },
                 model.answer::submit,
+                // A tab or a day picked while a draft's page slides in closes the draft with its page.
+                { model.press(Action.SIGHTING) },
+                { model.selectTab(Tab.Calendar) },
+                { model.openAnswer(shailah.id) },
+                { model.showDay(LocalDate(2026, 12, 6)) },
             )
         for (step in steps) {
             step()

@@ -24,8 +24,8 @@ sqldelight = "2.4.1"
 kotlinx-coroutines = "1.11.0"
 # Files on every platform: debug mode's log on the phone.
 kotlinx-io = "0.9.3"
-# The phone's Back on Android and the back swipe on iPhone, in shared code. Compose Multiplatform brings it in for
-# its own sheets and dialogs; the app calls it directly (ADR 0063).
+# The phone's Back on Android and the back swipe on iPhone, in shared code. Compose Multiplatform and Navigation 3
+# bring it in; the app reads it directly to pause a countdown while Back is held (ADR 0065).
 navigationevent = "1.1.0"
 # The app's back stack, drawn with each page's saved state kept under the one on top (ADR 0065).
 navigation3 = "1.2.0"

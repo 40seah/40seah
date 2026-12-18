@@ -340,12 +340,16 @@ const val LARGEST_FONT = 2f
 /** The normal font size and the largest, for a test drawn at both. */
 val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
-/** Draws [frames] more frames at 60 a second after the [first], so what it set going runs on; hands back the last. */
+/**
+ * Draws [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, so what it set
+ * going runs on; hands back the last.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun ImageComposeScene.runOn(
+fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
-): Image = (1..frames).fold(first) { _, i -> render(i * FRAME_NANOS) }
+    start: Long = 0L,
+): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
 
 /** Composes [content] once in a [width] by [height] px scene in the light theme; hands back the last value it kept. */
 fun <T> composed(

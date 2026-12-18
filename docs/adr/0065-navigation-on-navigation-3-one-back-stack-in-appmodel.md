@@ -27,7 +27,8 @@ stock and has the fewest moving parts.
   goes back to a card already open rather than stacking it twice.
 - **A draft and its page cannot disagree.** `DraftCountdown` pushes its page when its draft opens and removes it when
   the draft closes, whoever closes it: `save`, `cancel`, `deleteEditing`, a shailah answered, or a countdown saving on
-  `leaveApp`.
+  `leaveApp`. A tab or a day picked while a draft's page is still sliding in cancels the draft with its page, so a
+  draft is never left without one.
 - **One `NavDisplay`, inside the frame (approach B).** `App` draws the stack with Navigation 3's `NavDisplay` inside
   `TabFrame`. Two stacks, one for the tabs and one over the frame, were considered and dropped: two lists, two
   displays and Back handed between them. So was a scene class of our own that draws the frame around tab pages: more
@@ -50,11 +51,15 @@ stock and has the fewest moving parts.
   `transitionSpec`, `popTransitionSpec` and `predictivePopTransitionSpec` metadata with no animation. Every other page,
   the sheet-like ones too, comes and goes with `NavDisplay`'s stock transitions, as the owner decided on 18 December
   2026. These are the library's, like Material's own sheets, so they do not go through `motion` (ADR 0036, 0037).
+  When the phone asks for less motion, every page comes and goes at once (`motionOf` in `App.kt`) and the bar or rail
+  snaps instead of sliding, as `motion` does for the app's own motion.
   While a page slides away, the entry screen and the shailah card keep drawing their last draft.
 - **A held Back pauses the countdown.** Android's predictive back and the iPhone's swipe can be held. A countdown
   saving meanwhile would remove the page and the gesture's end would pop the one under it. `CountdownArea` pauses the
   countdown once navigationevent's `transitionState` shows a gesture in progress, as any other touch does, so Back
-  then cancels and nothing is saved.
+  then cancels and nothing is saved. Android tells the app a gesture has started only to an app that opts into
+  predictive back, so the manifest sets `android:enableOnBackInvokedCallback`. Without it, on the emulator, a Back
+  held over a counting entry let it save and then left the app.
 - **Saved state.** What a page keeps with `rememberSaveable`, scroll included, survives a page above it, the lock and
   the activity being recreated (a language or dark-mode change). State kept with plain `remember` does not.
 - **Not restored after the process ends.** The app reopens on Today, as before; drafts, the day card and another city
@@ -70,7 +75,8 @@ stock and has the fewest moving parts.
   `settingsIsWhereItWasLeftAfterACardOverIt`, `aCardUnderAnotherKeepsItsScroll`,
   `pagesComeBackFromSavedStateWithTheirScroll` and `theLockKeepsEachPagesState`. `TabFrameTest`:
   `aFrameWithItsTabsHiddenGivesThePageTheWholeWindow`. `SettingsModelJvmTest`:
-  `firstRunStepsAreTheStepsUpToTheOneShowing`. Every `pressBack` test of ADR 0063 keeps its meaning.
+  `firstRunStepsAreTheStepsUpToTheOneShowing`. `PageMotionTest`:
+  `onlyTabsSwitchAtOnceUnlessThePhoneAsksForLessMotion`. Every `pressBack` test of ADR 0063 keeps its meaning.
 
 ## Consequences
 
