@@ -1,19 +1,7 @@
 package app.fortyseah.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import app.fortyseah.design.res.Res
-import app.fortyseah.design.res.back
-import app.fortyseah.design.res.go_to_date
-import app.fortyseah.design.res.tab_today
-import app.fortyseah.ui.parts.FrameTab
-import app.fortyseah.ui.parts.TabFrame
-import app.fortyseah.ui.theme.LineIcon
-import org.jetbrains.compose.resources.StringResource
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,8 +9,7 @@ import kotlin.test.assertTrue
 
 /** Where Material places an app's tabs for each window, and that the page beside them is whole. */
 class TabFrameTest : ScreenshotTests() {
-    private val frame =
-        @Composable { TabFrame(SampleTab.entries, SampleTab.First, {}) { Box(it.testTag(PAGE)) } }
+    private val frame = @Composable { SampleFrame() }
 
     /** The page's bounds and each tab label's, in [window]. */
     private fun placed(
@@ -35,7 +22,7 @@ class TabFrameTest : ScreenshotTests() {
                 window,
                 rtl,
                 content = frame,
-                first = { it.config.getOrNull(SemanticsProperties.TestTag) == PAGE },
+                first = { it.tagged(SAMPLE_PAGE) },
             ) {
                 textsOf(it).any { text -> text in labels }
             }
@@ -91,21 +78,9 @@ class TabFrameTest : ScreenshotTests() {
     }
 
     private companion object {
-        const val PAGE = "page"
-
         /** The short navigation bar's height in dp: Material keeps its own (ShortNavigationBarHeight) private. */
         const val BAR = 64
     }
-}
-
-/** Three tabs named with design's own text, for drawing the tab frame as an app would fill it. */
-private enum class SampleTab(
-    override val label: StringResource,
-    override val icon: LineIcon,
-) : FrameTab {
-    First(Res.string.tab_today, LineIcon.TODAY),
-    Second(Res.string.go_to_date, LineIcon.CALENDAR),
-    Third(Res.string.back, LineIcon.SETTINGS),
 }
 
 /** Whether this lies wholly after [other] along a line of text: to its right, or to its left right to left. */

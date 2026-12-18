@@ -54,7 +54,7 @@ A value or piece that is missing is added here, once.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
-  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `WeekRow`, `BandInset`, `Hatch`, `Swatch`: the
+  - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
   - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke.
 
@@ -115,6 +115,12 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/FillOrScroll.kt`
+
+- `FillOrScroll`: a page of one scroll level whose middle part takes the height the parts above and below it leave,
+  down to a floor, and only then scrolls, such as Today's round button and the calendar's weeks (ADR 0064). A
+  scrolling `Column` cannot do this: its weighted child gets no height once the rest overflow.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Buttons.kt`
 
 - `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
@@ -146,8 +152,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 40seah's own piece, so it stays in the `ui` module.
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
-  twelve lobes that morphs on a spring), with an optional ring.
+  twelve lobes that morphs on a spring), with an optional ring. At any size from the small to the full one it is the
+  full one scaled, and its label fits its face.
 - `StatusRing`: the ring around it, in segments for the status.
+- `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Surfaces.kt`
 
@@ -737,11 +745,22 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
   light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`.
-- `drawnWhole`: draws a screen in a `TestWindow` and fails on anything it shows only in part: clipped
-  by anything but a list scrolling up and down, squeezed to no size, under the camera's cutout, or a text cut short
-  or running past its box. A page a pager keeps out of view is not on show.
+- `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
+  on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
+  the camera's cutout, or a text cut short, running past its box or broken inside a word. A page a pager keeps out of
+  view is not on show.
 - `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open,
-  on its side either way, a tablet.
+  on its side either way, small and smallest phones on their side, half of a split screen upright and on its side,
+  a seven-inch and a ten-inch tablet, and a foldable open.
+- `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
+  every language, with a name for each drawing.
+- `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
+  names them.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs around an empty page with that test tag,
+  as an app would fill it.
+- `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
+- `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
+  `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `TestInsets`: what a test window's status bar, camera cutout at either side, navigation bar (gestures below or
   three buttons at the side) and keyboard take.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
@@ -750,9 +769,12 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
-  semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow`, such as whether a
-  button scrolls; and one node's texts, content descriptions, and text layouts as drawn.
+  semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
+  some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
+  drawn.
 - `scrollers`: the nodes around a node that scroll, nearest first, such as a pager and the scrolling page in it.
+- `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
+- `tagged`: whether a node carries a test tag.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
   keeps aside.
 

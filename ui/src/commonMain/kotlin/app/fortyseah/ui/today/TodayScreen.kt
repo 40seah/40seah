@@ -3,6 +3,7 @@ package app.fortyseah.ui.today
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.coerceIn
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
@@ -41,6 +43,7 @@ import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RoundButton
@@ -65,6 +68,7 @@ import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.motion
 import kotlinx.coroutines.delay
@@ -110,91 +114,28 @@ fun TodayScreen(
             onTap = { if (allowed && countdown.tap()) celebrating = true },
         ),
     ) {
-        Column(Modifier.fillMaxSize()) {
-            // The date, and the open-shailos line in line with it at the other end. The row keeps that line's
-            // height with or without it, so the date never moves.
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
-                    .heightIn(min = Sizes.Touch),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-            ) {
-                Text(
-                    state?.let {
-                        dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate))
-                    } ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = color(p.textMuted),
-                    modifier = Modifier.weight(1f),
+        val action = state?.view?.action ?: Action.SIGHTING
+        FillOrScroll(
+            floor = Sizes.SmallRoundButton,
+            top = {
+                DateLine(state, openShailahs, onOpenShailahs)
+                if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
+            },
+            above = { StatusWord(state?.view) },
+            below = {
+                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onTick, onWeek)
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            BoxWithConstraints {
+                RoundButton(
+                    action = action,
+                    label = typeName(action.type),
+                    ring = state?.view?.ring ?: Ring.Countdown(1f),
+                    onClick = { onPress(action) },
+                    modifier = Modifier.statusGlow(state?.view?.tone),
+                    diameter = minOf(maxWidth, maxHeight).coerceIn(Sizes.SmallRoundButton, Sizes.RoundButton),
                 )
-                if (openShailahs > 0) {
-                    LinkLine(
-                        pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-                        onOpenShailahs,
-                        strong = true,
-                    )
-                }
-            }
-            if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
-            Column(
-                Modifier.fillMaxWidth().weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Space.End, Alignment.CenterVertically),
-            ) {
-                val action = state?.view?.action ?: Action.SIGHTING
-                val label = typeName(action.type)
-                val tone = state?.view?.tone
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Space.Page),
-                ) {
-                    StatusWord(state?.view)
-                    RoundButton(
-                        action = action,
-                        label = label,
-                        ring = state?.view?.ring ?: Ring.Countdown(1f),
-                        onClick = { onPress(action) },
-                        modifier = Modifier.statusGlow(tone),
-                    )
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Space.Tight),
-                    modifier = Modifier.padding(horizontal = Space.Section).heightIn(min = Sizes.Touch),
-                ) {
-                    if (state == null) {
-                        Text(
-                            stringResource(Res.string.location_needed),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = color(p.textMuted),
-                            textAlign = TextAlign.Center,
-                        )
-                        if (canRequestLocation) {
-                            QuietButton(stringResource(Res.string.location_allow), onRequestLocation)
-                        }
-                    } else {
-                        val tz = state.place.timeZone
-                        state.view.lines.forEachIndexed { i, line ->
-                            LinkLine(
-                                statusText(line, tz),
-                                line.day(tz)?.let { day -> { onShowDay(day) } },
-                                strong = i == 0,
-                                label = stringResource(Res.string.show_day),
-                            )
-                        }
-                        if (state.ticks.isNotEmpty()) {
-                            ChipsBlock(null, choices = false, centered = true) {
-                                state.ticks.forEach { BedikahChip(it) { onTick(it) } }
-                            }
-                            // The week sheet is for the seven days' bedikos, not the one after an onah.
-                            if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
-                                LinkLine(stringResource(Res.string.bedikah_week), onWeek)
-                            }
-                        }
-                    }
-                }
             }
         }
         if (justSaved != null) UndoBar(justSaved, onUndo)
@@ -207,6 +148,79 @@ fun TodayScreen(
             )
         }
         if (celebrating) Celebration(onFinished = { celebrating = false })
+    }
+}
+
+/** The date, and the open-shailos line in line with it at the other end, the row as tall with or without that line. */
+@Composable
+private fun DateLine(
+    state: TodayState?,
+    openShailahs: Int,
+    onOpenShailahs: () -> Unit,
+) = Row(
+    Modifier
+        .fillMaxWidth()
+        .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
+        .heightIn(min = Sizes.Touch),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+) {
+    Text(
+        state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
+        style = MaterialTheme.typography.bodyMedium,
+        color = color(LocalPalette.current.textMuted),
+        modifier = Modifier.weight(1f),
+    )
+    if (openShailahs > 0) {
+        LinkLine(
+            pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+            onOpenShailahs,
+            strong = true,
+        )
+    }
+}
+
+/** The lines under the round button and the bedikah chips, or, with no place yet, the ask for one. */
+@Composable
+private fun StatusLines(
+    state: TodayState?,
+    canRequestLocation: Boolean,
+    onRequestLocation: () -> Unit,
+    onShowDay: (LocalDate) -> Unit,
+    onTick: (BedikahTick) -> Unit,
+    onWeek: () -> Unit,
+) = Column(
+    Modifier.padding(top = Space.End, start = Space.Section, end = Space.Section).heightIn(min = Sizes.Touch),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(Space.Tight),
+) {
+    if (state == null) {
+        Text(
+            stringResource(Res.string.location_needed),
+            style = MaterialTheme.typography.bodySmall,
+            color = color(LocalPalette.current.textMuted),
+            textAlign = TextAlign.Center,
+        )
+        if (canRequestLocation) QuietButton(stringResource(Res.string.location_allow), onRequestLocation)
+    } else {
+        val tz = state.place.timeZone
+        state.view.lines.forEachIndexed { i, line ->
+            LinkLine(
+                statusText(line, tz),
+                line.day(tz)?.let { day -> { onShowDay(day) } },
+                strong = i == 0,
+                label = stringResource(Res.string.show_day),
+            )
+        }
+        if (state.ticks.isNotEmpty()) {
+            ChipsBlock(null, choices = false, centered = true) {
+                state.ticks.forEach { BedikahChip(it) { onTick(it) } }
+            }
+            // The week sheet is for the seven days' bedikos, not the one after an onah.
+            if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
+                LinkLine(stringResource(Res.string.bedikah_week), onWeek)
+            }
+        }
     }
 }
 
@@ -224,7 +238,9 @@ private fun StatusWord(view: TodayView?) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Tight),
         modifier =
-            Modifier.padding(horizontal = Space.Section).semantics(mergeDescendants = true) {
+            Modifier.padding(bottom = Space.Page, start = Space.Section, end = Space.Section).semantics(
+                mergeDescendants = true,
+            ) {
                 heading()
                 liveRegion = LiveRegionMode.Polite
             },
@@ -234,7 +250,7 @@ private fun StatusWord(view: TodayView?) {
             horizontalArrangement = Arrangement.spacedBy(Space.Small),
         ) {
             if (permitted) LineIconView(LineIcon.CHECK, ink, size = Sizes.StatusMark)
-            Text(
+            WholeWords(
                 when (tone) {
                     null -> {
                         ""
@@ -248,9 +264,8 @@ private fun StatusWord(view: TodayView?) {
                         stringResource(Res.string.status_separated)
                     }
                 },
-                style = MaterialTheme.typography.displaySmall,
-                color = ink,
-                textAlign = TextAlign.Center,
+                MaterialTheme.typography.displaySmall,
+                ink,
             )
         }
         val days = view?.permittedDays

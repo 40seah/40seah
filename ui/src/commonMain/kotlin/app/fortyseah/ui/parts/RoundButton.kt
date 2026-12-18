@@ -7,8 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
@@ -35,10 +35,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.ui.model.Action
@@ -52,7 +52,6 @@ import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
@@ -99,17 +98,17 @@ fun RoundButton(
         )
         val small = diameter <= Sizes.SmallRoundButton
         val type = MaterialTheme.typography
-        // The small button cannot grow with the phone's font size, so its label stops growing a little past
-        // normal; the large one has room for the largest.
-        CapFontScale(if (small) SMALL_LABEL_MAX_SCALE else Float.MAX_VALUE) {
+        // The label grows with the phone's font size as far as the day card's button lets its own, in proportion to
+        // the face, and never shrinks below normal: so it fits at every size between the small and the full.
+        CapFontScale(maxOf(1f, SMALL_LABEL_MAX_SCALE * (inner / Sizes.SmallRoundButton))) {
             WholeWords(
                 label,
-                style = if (small) type.labelMedium else type.titleLarge.copy(letterSpacing = 1.sp),
+                style = if (small) type.labelMedium else type.titleLarge,
                 color = color(p.onFill(action.type)),
                 modifier =
                     give
-                        .padding(horizontal = if (small) Space.Small else Space.Large)
-                        .clearAndSetSemantics {},
+                        .sizeIn(maxWidth = inner * LABEL_SHARE, maxHeight = inner)
+                        .semantics { hideFromAccessibility() },
             )
         }
     }
@@ -178,8 +177,10 @@ fun StatusRing(
     val colors = p.tone(ring.tone)
     val arcs = ringArcs(ring, rtl)
     Canvas(modifier) {
-        val stroke = Sizes.RingWidth.toPx()
-        val inset = stroke / 2 + Sizes.RingInset.toPx()
+        // Drawn as on the full-size button, scaled to this one.
+        val share = size.minDimension / Sizes.RoundButton.toPx()
+        val stroke = Sizes.RingWidth.toPx() * share
+        val inset = stroke / 2 + Sizes.RingInset.toPx() * share
         val diameter = size.minDimension - inset * 2
         val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
         arcs.forEach { arc ->
@@ -196,8 +197,12 @@ fun StatusRing(
     }
 }
 
-private const val INNER_SHARE = 220f / 280f
+/** The share of a ringed button's width its face takes, the part that is tapped. */
+internal const val INNER_SHARE = 220f / 280f
 private const val SMALL_LABEL_MAX_SCALE = 1.15f
+
+/** The share of the face's width its label may take, a little short of the face across its middle. */
+private const val LABEL_SHARE = 0.9f
 
 /** How far the button gives under a finger before it springs back. */
 private const val PRESSED_SCALE = 0.94f

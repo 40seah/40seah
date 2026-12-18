@@ -1,6 +1,6 @@
 # 0021. The month as a calendar sheet, with quick settings behind it
 
-- Status: Accepted, amended by [0060](0060-a-heading-too-wide-at-the-smallest-size-wraps.md)
+- Status: Accepted, amended by [0060](0060-a-heading-too-wide-at-the-smallest-size-wraps.md), [0064](0064-pages-scroll-where-the-room-is-short.md)
 - Date: 2026-12-13
 
 ## Context

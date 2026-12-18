@@ -1,6 +1,6 @@
 # 0020. Today answers "permitted or separated" first
 
-- Status: Accepted
+- Status: Accepted, amended by [0064](0064-pages-scroll-where-the-room-is-short.md)
 - Date: 2026-12-13
 
 ## Context

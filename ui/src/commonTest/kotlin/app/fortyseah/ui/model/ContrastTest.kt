@@ -41,7 +41,7 @@ class ContrastTest {
         Tint.entries.map { it.rgb(p) }.forEach {
             val tint = "tint #${it.toString(16)}"
             assertContrast("$theme day number on $tint", p.text, it, 4.5)
-            // The small second date and the parsha sit on the tints in the muted color.
+            // The small second date sits on the tints in the muted color.
             assertContrast("$theme muted text on $tint", p.textMuted, it, 4.5)
             assertContrast("$theme $tint against the page", it, p.background, StatusColors.TINT_CONTRAST)
             // The lit top of a stretch of days sits on the month sheet, and the day numbers can reach it.

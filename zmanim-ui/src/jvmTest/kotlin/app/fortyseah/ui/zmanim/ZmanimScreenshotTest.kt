@@ -69,4 +69,9 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                 }
             }
         }
+
+    /** With all times, the longest the page gets: whole, or a scroll away, in every window. */
+    @Test
+    fun thePageIsWholeOrAScrollAwayInEveryWindow() =
+        wholeInEveryWindow("zmanim", mapOf("full" to { Page(today, full = true) }))
 }

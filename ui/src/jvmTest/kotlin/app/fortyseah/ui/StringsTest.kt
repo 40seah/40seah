@@ -67,7 +67,7 @@ class StringsTest {
 
     @Test
     fun theParshiyosFollowTheLibrarysOrder() {
-        // DaySquare indexes them by the library's enum, which starts with NONE and ends with the special parshiyos.
+        // The calendar's week indexes them by the library's enum, which starts with NONE and ends with the special parshiyos.
         listOf("values", "values-he", "values-yi").forEach {
             assertEquals(Parsha.NITZAVIM_VAYEILECH.ordinal, parshiyos(it).size, it)
         }
