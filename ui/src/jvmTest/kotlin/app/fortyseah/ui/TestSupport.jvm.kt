@@ -140,7 +140,6 @@ abstract class ScreenshotTests {
 }
 
 /** Composes [content] once in a [width] by [height] px scene, in the light theme, and hands back the last value it kept. */
-@OptIn(ExperimentalComposeUiApi::class)
 fun <T> composed(
     width: Int = 1,
     height: Int = 1,
@@ -148,8 +147,21 @@ fun <T> composed(
     content: @Composable (keep: (T) -> Unit) -> Unit,
 ): T {
     val kept = mutableListOf<T>()
-    ImageComposeScene(width, height, density) { FortySeahTheme(false) { content { kept += it } } }.use { it.render() }
+    whileComposed(width, height, density, { content { kept += it } }) {}
     return kept.last()
+}
+
+/** Composes [content] in a scene as [composed] does, then runs [then] while it is still on screen. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun whileComposed(
+    width: Int = 1,
+    height: Int = 1,
+    density: Density = Density(1f),
+    content: @Composable () -> Unit,
+    then: () -> Unit,
+) = ImageComposeScene(width, height, density) { FortySeahTheme(false) { content() } }.use {
+    it.render()
+    then()
 }
 
 fun LocalStore.add(history: History) =

@@ -1,9 +1,6 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.use
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
@@ -872,7 +869,6 @@ class AppModelTest {
         assertNull(model.zmanimPlace)
     }
 
-    @OptIn(ExperimentalComposeUiApi::class)
     @Test
     fun theAppHandsThePhonesBackToTheModel() {
         val back = DirectNavigationEventInput()
@@ -881,12 +877,9 @@ class AppModelTest {
                 override val navigationEventDispatcher = NavigationEventDispatcher().apply { addInput(back) }
             }
         model.selectTab(Tab.Settings)
-        ImageComposeScene(1, 1) {
+        whileComposed(content = {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides phone) { App(model) }
-        }.use { scene ->
-            scene.render()
-            back.backCompleted()
-        }
+        }) { back.backCompleted() }
         assertEquals(Tab.Today, model.tab)
     }
 }

@@ -270,7 +270,7 @@ private fun Screens(
                                 onDayShown = { zmanimDay = it.toEpochDays() },
                                 onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
                                 onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
-                                onBackHere = { model.zmanimPlace = null },
+                                onBackHere = model::backToHome,
                                 onSettings = { model.open(Card(CardKind.ZMANIM)) },
                                 modifier = modifier,
                                 onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),

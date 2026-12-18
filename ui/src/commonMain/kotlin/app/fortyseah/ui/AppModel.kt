@@ -540,6 +540,11 @@ class AppModel(
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
 
+    /** The Zmanim tab shows the usual place again. */
+    fun backToHome() {
+        zmanimPlace = null
+    }
+
     var tab: Tab by mutableStateOf(Tab.Today)
         private set
 
@@ -595,13 +600,13 @@ class AppModel(
         when {
             locked -> null
             entry.draft != null || answer.draft != null -> ::cancel
-            shailahList -> ({ shailahList = false })
-            bedikahWeek -> ({ bedikahWeek = false })
+            shailahList -> ::closeShailahList
+            bedikahWeek -> ::closeBedikahWeek
             cards.isNotEmpty() -> ::closeCard
-            tab == Tab.Zmanim && zmanimPlace != null -> ({ zmanimPlace = null })
+            tab == Tab.Zmanim && zmanimPlace != null -> ::backToHome
             tab == Tab.Calendar && calendarDay != null -> ::closeDay
             tab != Tab.Today -> ({ selectTab(Tab.Today) })
-            else -> setup?.let { steps().getOrNull(steps().indexOf(it) - 1) }?.let { step -> { setup = step } }
+            else -> stepAway(-1)?.let { step -> { setup = step } }
         }
 
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
@@ -629,10 +634,13 @@ class AppModel(
 
     private fun firstStep(): SetupStep = steps().first()
 
+    /** The first-run step [offset] places from the one on screen, if there is one. */
+    private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
+
     /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
     fun nextStep() {
-        val step = setup ?: return
-        val next = steps().getOrNull(steps().indexOf(step) + 1)
+        if (setup == null) return
+        val next = stepAway(1)
         if (next == null) {
             put(SETUP_DONE_KEY, JsonPrimitive(true))
             // Reminders are on by default; finishing is when the phone asks to allow them.

@@ -115,14 +115,17 @@ class SettingsModelJvmTest {
     fun cardsOpenAndBackClosesThemInOrder() {
         val model = model()
         repeat(2) { model.nextStep() }
+        model.selectTab(Tab.Settings)
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
         model.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
-        assertTrue(model.canGoBack)
         model.back()
         assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
         model.back()
+        model.back()
+        // The cards close first, on Settings; only then does Back go to Today.
+        assertEquals(Tab.Settings, model.tab)
         model.back()
         assertFalse(model.canGoBack)
         // A rule's source links back to the rule: going there again returns to it rather than stacking cards.

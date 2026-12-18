@@ -42,6 +42,7 @@ rely on it.
   `backOnTheCalendarClosesTheDayBeforeGoingToToday`, `anotherCityOnZmanimIsClosedByBackOnlyOnZmanim`, and
   `theAppHandsThePhonesBackToTheModel`, which sends a Back through the navigation event library to a drawn `App`. In
   `LockAndExportTest`: `backBehindTheLockIsLeftToThePhone`. They replace `pickingATabYourselfLeavesBackToThePhone`.
+  `SettingsModelJvmTest.cardsOpenAndBackClosesThemInOrder` now runs on the Settings tab: the cards close first.
 
 ## Consequences
 
