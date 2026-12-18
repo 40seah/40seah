@@ -144,7 +144,7 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 
 ## Wording
 
-- Never call the seven days "clean". Use "the seven days" or "seven days".
+- Use common parlance for halachic terms: "seven clean days", שבעה נקיים, די זיבן ריינע טעג (ADR 0066).
 - Notifications and anything visible on a locked screen must not reveal what the app is about.
 
 ## Reporting security problems

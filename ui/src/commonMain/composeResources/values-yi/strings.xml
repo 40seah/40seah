@@ -28,7 +28,7 @@
     <string name="status_earliest_hefsek">הפסק טהרה פון %1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היינט</string>
     <string name="status_hefsek_by">ביז %1$s</string>
-    <string name="status_seven_days_begin">די זיבן טעג הייבן זיך אן ביי שקיעה</string>
+    <string name="status_seven_days_begin">די זיבן ריינע טעג הייבן זיך אן ביי שקיעה</string>
     <string name="status_day_of_seven">טאג %1$s פון 7</string>
     <string name="status_mikvah_night">ליל טבילה · %1$s</string>
     <string name="status_mikvah_tonight">ליל טבילה היינט ביינאכט</string>
@@ -48,7 +48,7 @@
     <string name="status_caution_mikvah_early">א טבילה פאר ליל טבילה · פרעגט א רב</string>
     <string name="status_caution_hefsek_too_early">א הפסק טהרה פארן ערשטן מעגלעכן טאג ציילט נישט</string>
     <string name="status_caution_hefsek_late">דער הפסק טהרה איז געווען נאך שקיעה אדער ליכט־בענטשן · פרעגט א רב</string>
-    <string name="status_caution_hefsek_again">נאך א הפסק טהרה · די זיבן טעג ציילן זיך פונעם לעצטן</string>
+    <string name="status_caution_hefsek_again">נאך א הפסק טהרה · די זיבן ריינע טעג ציילן זיך פונעם לעצטן</string>
     <string name="status_caution_bein_hashmashos">די ראיה איז געווען אין בין השמשות · פרעגט א רב</string>
     <string name="status_caution_onah_on_mikvah_night">די עונת אור זרוע פאלט אויף ליל טבילה · פרעגט א רב</string>
     <string name="status_caution_or_zarua_bedikah">די עונת אור זרוע פאלט אויף ליל טבילה · א בדיקה פאר דער טבילה</string>
@@ -138,7 +138,7 @@
     <string name="why_bedikah_onah">די עונה פריער, ווייל בדיקות האבן געפונען בלוט אזוי פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
     <string name="calendar_key_niddah">נדה</string>
-    <string name="calendar_key_seven_days">די זיבן טעג</string>
+    <string name="calendar_key_seven_days">די זיבן ריינע טעג</string>
     <string name="calendar_key_onah">עונה</string>
     <string-array name="weekdays_calendar">
         <item>ב</item>
@@ -351,7 +351,7 @@
     <string name="settings_discreet">דיסקרעטע ווערטער</string>
     <string name="notif_hefsek">הפסק צייט</string>
     <string name="notif_onah">אנהייב פון עונה</string>
-    <string name="notif_bedikos">בדיקות אין די זיבן טעג</string>
+    <string name="notif_bedikos">בדיקות אין די זיבן ריינע טעג</string>
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">וויפל פריער</string>
     <string name="notif_mikvah_lead">וויפל פאר צאת הכוכבים</string>
@@ -566,7 +566,7 @@
     <string name="source_during_the_onah_affection_permitted_ruling">אין אן עונה איז אסור תשמיש, און מען שלאפט נישט אין איין בעט. חיבוק ונישוק איז מותר.</string>
     <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע מיט דרכי הלכה קנה, הערה א. אסור: ט״ז קפד, ג.</string>
 
-    <string name="zman_nightfall_note">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="zman_nightfall_note">דער קאלענדאר רעכנט דערלויט ליל טבילה, דעם סוף פון די זיבן ריינע טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_candle_lighting_note">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_custom_title">איבערגיין צו אייגענע?</string>
     <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>

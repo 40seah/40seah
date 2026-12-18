@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Every text exists in English, Hebrew and Yiddish, and no language calls the seven days "clean". */
+/** Every text exists in English, Hebrew and Yiddish. */
 class StringsTest {
     /** Every resource file of [language] in every module with text, strings.xml and any others beside it. */
     private fun files(language: String): List<File> =
@@ -44,19 +44,6 @@ class StringsTest {
     fun noTextIsWrittenInTwoModules() {
         val twice = keys("values").repeated()
         assertTrue(twice.isEmpty(), "Keep each text in one module, the lowest that shows it: $twice")
-    }
-
-    @Test
-    fun theSevenDaysAreNeverCalledClean() {
-        listOf("values", "values-he", "values-yi").forEach { language ->
-            val text =
-                files(language)
-                    .flatMap { it.readLines() }
-                    .filterNot { it.trimStart().startsWith("<!--") || it.contains("Wording rule") }
-                    .joinToString("\n")
-            assertTrue(Regex("""(?i)\bclean\b""").find(text) == null, "$language uses \"clean\"")
-            assertTrue("נקיים" !in text, "$language uses נקיים")
-        }
     }
 
     private fun parshiyos(language: String): List<String> =

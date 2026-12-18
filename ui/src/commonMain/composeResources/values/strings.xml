@@ -2,7 +2,6 @@
 <!--
   40seah's own on-screen text, in English; design and zmanim-ui hold the shared text. Hebrew is in values-he and
   Yiddish in values-yi, both right to left; the build adds a copy under Android's old codes, values-iw and values-ji.
-  Wording rule: never call the seven days "clean", in any language (in Hebrew: שבעת הימים, not שבעה נקיים).
 -->
 <resources>
     <!-- Tabs -->
@@ -35,7 +34,7 @@
     <string name="status_earliest_hefsek">Earliest hefsek · %1$s</string>
     <string name="status_hefsek_today">Hefsek today</string>
     <string name="status_hefsek_by">By %1$s</string>
-    <string name="status_seven_days_begin">The seven days begin at sunset</string>
+    <string name="status_seven_days_begin">The seven clean days begin at sunset</string>
     <string name="status_day_of_seven">Day %1$s of 7</string>
     <string name="status_mikvah_night">Mikvah night · %1$s</string>
     <string name="status_mikvah_tonight">Mikvah tonight</string>
@@ -55,7 +54,7 @@
     <string name="status_caution_mikvah_early">A mikvah before mikvah night · ask your rav</string>
     <string name="status_caution_hefsek_too_early">A hefsek before the earliest day does not count</string>
     <string name="status_caution_hefsek_late">The hefsek was after sunset or candle lighting · ask your rav</string>
-    <string name="status_caution_hefsek_again">Another hefsek · the seven days count from the latest</string>
+    <string name="status_caution_hefsek_again">Another hefsek · the seven clean days count from the latest</string>
     <string name="status_caution_bein_hashmashos">The sighting was during bein hashmashos · ask your rav</string>
     <string name="status_caution_onah_on_mikvah_night">The Or Zarua onah falls on mikvah night · ask your rav</string>
     <string name="status_caution_or_zarua_bedikah">The Or Zarua onah falls on mikvah night · a bedikah before the mikvah</string>
@@ -149,7 +148,7 @@
     <string name="why_bedikah_onah">The onah before, as bedikos found blood that long before her periods · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
     <string name="calendar_key_niddah">Niddah</string>
-    <string name="calendar_key_seven_days">Seven days</string>
+    <string name="calendar_key_seven_days">Seven clean days</string>
     <string name="calendar_key_onah">Onah</string>
     <string-array name="weekdays_calendar">
         <item>Mon</item>
@@ -362,7 +361,7 @@
     <string name="settings_discreet">Discreet wording</string>
     <string name="notif_hefsek">Hefsek deadline</string>
     <string name="notif_onah">Onah start</string>
-    <string name="notif_bedikos">Bedikos in the seven days</string>
+    <string name="notif_bedikos">Bedikos in the seven clean days</string>
     <string name="notif_mikvah">Mikvah night</string>
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
@@ -578,7 +577,7 @@
     <string name="source_during_the_onah_affection_permitted_citation">Beis Yosef 184; Taharas Habayis 1, 2:2; Darchei Taharah 6:14; Kitzur Shulchan Aruch with Darchei Halachah 155, n. א. Forbidden: Taz 184:3.</string>
 
     <!-- Zmanim and the minhag -->
-    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven days and the end of Shabbos from it. Ask your rav before changing it.</string>
+    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven clean days and the end of Shabbos from it. Ask your rav before changing it.</string>
     <string name="zman_candle_lighting_note">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
     <string name="zman_custom_title">Switch to Custom?</string>
     <string name="zman_custom_text">Your minhag becomes Custom, starting again from %1$s, with only this time changed. Ask your rav first.</string>

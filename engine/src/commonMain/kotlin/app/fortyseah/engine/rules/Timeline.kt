@@ -66,7 +66,7 @@ enum class PeriodKind {
     /** From a sighting until the hefsek. */
     NIDDAH,
 
-    /** From the hefsek until nightfall after day 7. Never called "clean": it is "Day n of 7" or shiva nekiim. */
+    /** From the hefsek until nightfall after day 7: the seven clean days. */
     SEVEN_DAYS,
 
     /** From nightfall after day 7 until the mikvah. */

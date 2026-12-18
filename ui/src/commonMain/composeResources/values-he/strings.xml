@@ -29,7 +29,7 @@
     <string name="status_earliest_hefsek">הפסק טהרה החל מ־%1$s</string>
     <string name="status_hefsek_today">הפסק טהרה היום</string>
     <string name="status_hefsek_by">עד %1$s</string>
-    <string name="status_seven_days_begin">שבעת הימים מתחילים בשקיעה</string>
+    <string name="status_seven_days_begin">שבעה נקיים מתחילים בשקיעה</string>
     <string name="status_day_of_seven">יום %1$s מתוך 7</string>
     <string name="status_mikvah_night">ליל טבילה · %1$s</string>
     <string name="status_mikvah_tonight">ליל טבילה הלילה</string>
@@ -49,7 +49,7 @@
     <string name="status_caution_mikvah_early">טבילה לפני ליל הטבילה · יש לשאול רב</string>
     <string name="status_caution_hefsek_too_early">הפסק טהרה לפני היום המוקדם ביותר אינו נחשב</string>
     <string name="status_caution_hefsek_late">הפסק הטהרה היה אחרי השקיעה או הדלקת הנרות · יש לשאול רב</string>
-    <string name="status_caution_hefsek_again">הפסק טהרה נוסף · שבעת הימים נספרים מהאחרון</string>
+    <string name="status_caution_hefsek_again">הפסק טהרה נוסף · שבעה נקיים נספרים מהאחרון</string>
     <string name="status_caution_bein_hashmashos">הראייה הייתה בבין השמשות · יש לשאול רב</string>
     <string name="status_caution_onah_on_mikvah_night">עונת אור זרוע חלה בליל הטבילה · יש לשאול רב</string>
     <string name="status_caution_or_zarua_bedikah">עונת אור זרוע חלה בליל הטבילה · בדיקה לפני הטבילה</string>
@@ -140,7 +140,7 @@
     <string name="why_bedikah_onah">העונה שלפני, כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
     <string name="calendar_key_niddah">נידה</string>
-    <string name="calendar_key_seven_days">שבעת הימים</string>
+    <string name="calendar_key_seven_days">שבעה נקיים</string>
     <string name="calendar_key_onah">עונה</string>
     <string-array name="weekdays_calendar">
         <item>ב</item>
@@ -353,7 +353,7 @@
     <string name="settings_discreet">ניסוח דיסקרטי</string>
     <string name="notif_hefsek">מועד הפסק טהרה</string>
     <string name="notif_onah">תחילת עונה</string>
-    <string name="notif_bedikos">בדיקות בשבעת הימים</string>
+    <string name="notif_bedikos">בדיקות בשבעה נקיים</string>
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
@@ -568,7 +568,7 @@
     <string name="source_during_the_onah_affection_permitted_ruling">בעונה אין משמשים ואין ישנים במיטה אחת. חיבוק ונישוק מותרים.</string>
     <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע עם דרכי הלכה קנה, הערה א. אסורים: ט״ז קפד, ג.</string>
 
-    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעת הימים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעה נקיים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב הפסק הטהרה צריך להיות עד אליו, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יהפוך למותאם אישית, שמתחיל מחדש מ%1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>

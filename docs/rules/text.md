@@ -1,6 +1,6 @@
 # On-screen text
 
-Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041. `StringsTest` checks part of this.
+Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066. `StringsTest` checks part of this.
 
 - Every on-screen text is a resource, never a string literal in Kotlin or Swift. Build dates, times and numbers
   with the formatters in docs/HELPERS.md "Text" (`timeText`, `shortDateText` and the rest), never by hand.
@@ -13,7 +13,8 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041. `Stri
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. Keys and
   code names keep their current spelling.
-- Never call the seven days "clean", in any language. Say "the seven days" or "seven days".
+- Use common parlance for halachic terms, in the words people use: "seven clean days" in English, שבעה נקיים
+  in Hebrew, די זיבן ריינע טעג in Yiddish (ADR 0066).
 - Nothing that can show on a locked phone says what the app is for: notification titles and bodies, their public
   versions ("Reminder", "Shabbos"), file names, the app's label on iOS. No sefer's title appears there either.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.
