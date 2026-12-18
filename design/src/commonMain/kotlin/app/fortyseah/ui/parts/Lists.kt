@@ -245,10 +245,10 @@ fun RowFrame(
             Column(Modifier.padding(end = RowGap)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
                 if (detail != null) {
-                    Text(
+                    TermText(
                         detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = color(if (enabled) p.textMuted else p.textDisabled),
+                        MaterialTheme.typography.bodySmall,
+                        color(if (enabled) p.textMuted else p.textDisabled),
                     )
                 }
             }

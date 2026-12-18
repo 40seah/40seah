@@ -239,8 +239,10 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom, which
   scrolls after the body while the keyboard is open. With no title, the body sits in the middle, as on Welcome.
-- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title. The
-  phone's Back goes through the app's back stack, which closes the page as its Back or Close does (ADR 0065).
+- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
+  Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
+  closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
+  Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
@@ -265,7 +267,28 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `SheetPage`: a full-screen sheet (the entry screen, the shailah card, the lists), with a header and close button,
   a scrolling body and a pinned footer.
-- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation.
+- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation. A term
+  tapped in it opens its explanation in place of its content, with Back.
+- `ExplainingSheet`: a `BottomSheet` that opens on an explanation page, the card `Explained` shows.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Explanations.kt`
+
+Tap a term to see what it means (ADR 0068). A text marks a term as `[the words shown](term_key)`; the shared text
+pieces (`Note`, `Hint`, `LinkLine`, a row's detail) underline it where it first appears on the page, and a tap opens
+its page.
+
+- `Explanation`, `ExplainPage`: what a page shows, a title over a body that may mark terms of its own, and the page,
+  with the term it explains.
+- `Glossary`: an app's terms by key; a key it does not know shows as plain words.
+- `Explainer`, `LocalExplainer`: opens a page, for a tap of a screen's own, such as Today's status word.
+- `Explained`: the app's root, whose terms open their pages in a bottom card over the app.
+- `ExplanationHost`: a bottom card's content, or the page a term in it opened, with Back.
+- `TermText`: text with its marked terms underlined. Use it for any caller's text a shared piece shows, and for a
+  screen's own marked text outside the shared pieces, such as the day card's status line.
+- `TermPage`: a page of its own for underlining, so a term underlined on a page under it is underlined again here.
+  Every page of the app's back stack and every page of a card is one.
+- `termWords`: the words a text shows for a term it marks, such as a title taken from a marked text.
+- `plainTerms`, `markedTerms`: a text's words without their marks, and the keys it marks, for tests.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
@@ -332,7 +355,16 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `statusText`: one status line.
+- `onahText`: what is said of an onah under its name: its times and every reason, one to a line (the day card's
+  rows, Today's Why).
 - `parshaName`: a parsha's name.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
+
+- `Term`, `key`, `title`, `about`, `page`, `glossary`: every term the app explains, with the key texts mark it by,
+  its title (the app's own name for it where it has one) and what it means (`term_<key>`). A new term is one entry
+  here and its strings.
+- `termsByTitle`: the terms in the order of their titles on screen, for Help, Terms.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt`
 
@@ -772,6 +804,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
   kept on screen across steps.
+- `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
+  next step.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
@@ -800,6 +834,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   scrolls the page on top and reads its scroll, and saves its state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
+- `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

@@ -269,12 +269,12 @@ fun LinkLine(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
-        Text(
+        TermText(
             text,
-            style = MaterialTheme.typography.run { if (strong) bodyMedium else bodySmall },
-            color = color(if (strong) p.text else p.textMuted),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f, false),
+            MaterialTheme.typography.run { if (strong) bodyMedium else bodySmall },
+            color(if (strong) p.text else p.textMuted),
+            Modifier.weight(1f, false),
+            TextAlign.Center,
         )
         if (onClick != null) LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
     }

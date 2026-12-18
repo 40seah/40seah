@@ -66,10 +66,23 @@ fun SheetPage(
     }
 }
 
-/** A sheet that rises from the foot of the screen, such as the day card; [onClose] runs when it is sent away. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * A sheet that rises from the foot of the screen, such as the day card; [onClose] runs when it is sent away. A term
+ * tapped in it opens in its place, as a second sheet cannot rise over it.
+ */
 @Composable
 fun BottomSheet(
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
-) = ModalBottomSheet(onClose, containerColor = color(LocalPalette.current.background), content = content)
+) = ExplainingSheet(onClose, null, content)
+
+/** A [BottomSheet] that opens on [start] when given: the card of explanations [Explained] shows. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ExplainingSheet(
+    onClose: () -> Unit,
+    start: ExplainPage?,
+    content: @Composable ColumnScope.() -> Unit,
+) = ModalBottomSheet(onClose, containerColor = color(LocalPalette.current.background)) {
+    ExplanationHost(start, onClose) { content() }
+}

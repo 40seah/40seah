@@ -13,7 +13,6 @@ import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.parts.TabFrame
@@ -55,15 +54,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     private val clock = TestClock(now)
     private val platform = NoPlatform
 
-    /** The sample history in Brooklyn, on a phone whose clock reads [at]. */
-    private fun model(at: Instant = now): AppModel {
-        val phoneClock = TestClock(at)
-        val store = freshStore(phoneClock).also { it.add(sampleCycle()) }
-        return AppModel(store, platform, phoneClock).also {
-            it.currentPlace = brooklyn
-            it.setHomePlace(brooklyn)
-        }
-    }
+    private fun model(at: Instant = now) = sampleModel(at)
 
     /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
     private val largeFont = 1.5f

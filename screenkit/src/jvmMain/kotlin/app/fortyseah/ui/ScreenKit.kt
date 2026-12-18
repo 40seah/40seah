@@ -310,16 +310,16 @@ abstract class ScreenshotTests {
         drawnWhole(name, window, rtl, fontScale, asPage = true, content = page)
     }
 
-    /** Taps [at] with a finger, then draws frames until what it set going has settled. */
+    /** Once what shows has settled, such as a sheet rising, taps [at] with a finger, then lets that settle too. */
     private fun ImageComposeScene.tapAndSettle(
         at: DpOffset,
         density: Density,
     ): Image {
-        val first = render()
+        val shown = runOn(SETTLING_FRAMES, render())
         val px = with(density) { Offset(at.x.toPx(), at.y.toPx()) }
         sendPointerEvent(PointerEventType.Press, px, type = PointerType.Touch)
         sendPointerEvent(PointerEventType.Release, px, type = PointerType.Touch)
-        return runOn(SETTLING_FRAMES, first)
+        return runOn(SETTLING_FRAMES, shown, SETTLING_FRAMES * FRAME_NANOS)
     }
 
     protected companion object {
@@ -350,6 +350,18 @@ fun ImageComposeScene.runOn(
     first: Image,
     start: Long = 0L,
 ): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
+
+/**
+ * Draws [frames] from [time] on this scene's clock, by default until what the last step set going has settled; hands
+ * back the time after them, for the next step.
+ */
+fun ImageComposeScene.settle(
+    time: Long,
+    frames: Int = SETTLING_FRAMES,
+): Long {
+    runOn(frames, render(time), time)
+    return time + frames * FRAME_NANOS
+}
 
 /** Composes [content] once in a [width] by [height] px scene in the light theme; hands back the last value it kept. */
 fun <T> composed(
