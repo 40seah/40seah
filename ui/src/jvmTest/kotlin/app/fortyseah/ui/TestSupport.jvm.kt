@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
@@ -30,8 +31,14 @@ import kotlin.time.Duration
 /** [this] model with the first run finished, so the app shows its tabs. */
 fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
 
-/** Draws the app for [model] and presses the phone's Back once: true when the app left it to the phone. */
-fun pressBack(model: AppModel): Boolean = drawingApp(model) { pressBack() }
+/**
+ * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
+ * when the app left it to the phone.
+ */
+fun pressBack(
+    model: AppModel,
+    whileHeld: () -> Unit = {},
+): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
 /**
  * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
@@ -78,8 +85,11 @@ class AppScene internal constructor(
             scene.render(time)
         }
 
-    /** Presses the phone's Back once: true when the app left it to the phone. */
-    fun pressBack(): Boolean {
+    /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
+    fun pressBack(whileHeld: () -> Unit = {}): Boolean {
+        back.backStarted(NavigationEvent())
+        render()
+        whileHeld()
         back.backCompleted()
         return leftToThePhone
     }

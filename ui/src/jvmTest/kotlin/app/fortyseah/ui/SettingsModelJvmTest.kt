@@ -52,13 +52,26 @@ class SettingsModelJvmTest {
         assertNull(model().setup)
     }
 
+    /** A first run on a phone that offers the language step. */
+    private fun modelWithLanguageStep() =
+        AppModel(store, clock = clock).also {
+            it.platform =
+                object : Platform {
+                    override val canChooseLanguage: Boolean get() = true
+                }
+        }
+
+    @Test
+    fun firstRunStepsAreTheStepsUpToTheOneShowing() {
+        val model = modelWithLanguageStep()
+        assertEquals(listOf(SetupStep.WELCOME), model.setupSteps)
+        model.nextStep()
+        assertEquals(listOf(SetupStep.WELCOME, SetupStep.LANGUAGE), model.setupSteps)
+    }
+
     @Test
     fun backFromLanguageReturnsToWelcome() {
-        val model = AppModel(store, clock = clock)
-        model.platform =
-            object : Platform {
-                override val canChooseLanguage: Boolean get() = true
-            }
+        val model = modelWithLanguageStep()
         assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
         assertEquals(SetupStep.LANGUAGE, model.setup)

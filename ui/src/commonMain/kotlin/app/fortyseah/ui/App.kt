@@ -94,14 +94,16 @@ private fun Screens(
     }
     // The pages keep their saved state while the lock or the first run is drawn instead (ADR 0065).
     val pages = rememberSaveableStateHolder()
-    val setup = model.setup
     when {
         model.locked -> {
             LockScreen(platform, model::unlock)
         }
 
-        setup != null -> {
-            FirstRun(setup, model, platform)
+        model.setup != null -> {
+            // The first run's steps are a back stack of their own; on Welcome alone, Back is the phone's.
+            NavDisplay(model.setupSteps, onBack = { model.stepBack?.invoke() }) { step ->
+                NavEntry(step) { FirstRun(step, model, platform) }
+            }
         }
 
         else -> {

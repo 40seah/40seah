@@ -240,8 +240,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom, which
   scrolls after the body while the keyboard is open. With no title, the body sits in the middle, as on Welcome.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title. The
-  phone's Back does what its Back or Close does.
-- `OnBack`: runs an action for the phone's Back, the iPhone's back swipe or Escape on the desktop.
+  phone's Back goes through the app's back stack, which closes the page as its Back or Close does (ADR 0065).
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
@@ -273,7 +272,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
 - `Counting`, `DraftCountdown`: a draft with an auto-save countdown, and the holder that edits, ticks and saves it
   (the entry screen's and the shailah card's) and keeps its page on the back stack exactly while it is open.
-- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it.
+- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it. A Back
+  gesture held over it pauses the countdown.
 - `countdownHint`: the hint line on its own.
 
 ## Text
@@ -787,7 +787,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
-- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
+- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
+  can run while the gesture is held.
 - `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
   scrolls the page on top and reads its scroll, and saves its state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.

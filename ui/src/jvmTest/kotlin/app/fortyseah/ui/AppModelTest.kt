@@ -31,6 +31,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -853,6 +854,16 @@ class AppModelTest {
         assertFalse(back())
         assertEquals(Tab.Today, model.tab)
         assertEquals(jerusalem, model.zmanimPlace)
+    }
+
+    @Test
+    fun holdingBackPausesTheCountdownSoBackSavesNothing() {
+        model.pastFirstRun().press(Action.SIGHTING)
+        assertTrue(assertNotNull(model.entry.draft).autoSave.running)
+        assertFalse(pressBack(model) { model.entry.tick(1.hours) })
+        assertNull(model.entry.draft)
+        assertTrue(store.entries.active().isEmpty())
+        assertNull(model.justSaved)
     }
 
     @Test

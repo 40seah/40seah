@@ -623,6 +623,9 @@ class AppModel(
     /** The first-run step [offset] places from the one on screen, if there is one. */
     private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
 
+    /** The first-run steps up to and including the one on screen, the first run's back stack; empty once done. */
+    val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
+
     /** Back on a first-run step goes to the one before; null on the first. */
     val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
 

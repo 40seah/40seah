@@ -23,8 +23,6 @@ kotlin {
             // Material's frame for an app's tabs: the bar or rail a window calls for.
             implementation(libs.compose.material3.navigation.suite)
             api(libs.compose.components.resources)
-            // The phone's Back and the iPhone's back swipe, for each page's Back or Close (ADR 0063).
-            implementation(libs.navigationevent.compose)
             implementation(libs.kotlinx.coroutines.core)
         }
     }

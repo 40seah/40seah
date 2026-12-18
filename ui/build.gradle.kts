@@ -29,11 +29,8 @@ kotlin {
             api(project(":diagnostics"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
-            // Navigation 3's NavDisplay draws the app's back stack (ADR 0065).
+            // Navigation 3's NavDisplay draws the app's back stack, and a countdown pauses while Back is held (ADR 0065).
             implementation(libs.navigation3.ui)
-        }
-        jvmTest.dependencies {
-            // Tests press the phone's Back through the library the design pieces listen to.
             implementation(libs.navigationevent.compose)
         }
     }

@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.navigationevent.NavigationEventTransitionState.InProgress
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
@@ -143,6 +145,9 @@ internal fun CountdownArea(
 ) {
     val p = LocalPalette.current
     CountdownTicker(autoSave.running && enabled, actions::tick)
+    // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
+    val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+    LaunchedEffect(back, actions) { back?.transitionState?.collect { if (it is InProgress) actions.pause() } }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
