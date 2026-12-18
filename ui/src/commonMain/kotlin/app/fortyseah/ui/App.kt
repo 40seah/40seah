@@ -32,6 +32,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
+import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.today.BedikahWeekScreen
@@ -234,6 +235,7 @@ private fun TabPage(
                 pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
                 onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
                 onDismissOffer = model::dismissPastPeriodsOffer,
+                notifications = LocalUses24HourClock.current.let { clock24 -> { recentNotifications(model, clock24) } },
             )
         }
 

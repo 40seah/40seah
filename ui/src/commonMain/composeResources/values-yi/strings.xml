@@ -347,6 +347,9 @@
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>
     <string name="settings_notifications">מעלדונגען</string>
+    <string name="notifications_next">קומענדיגע</string>
+    <string name="notifications_sent">געשיקט</string>
+    <string name="notifications_none">קיין מעלדונגען זענען נישט אנגעשטעלט</string>
     <string name="settings_shabbos">שבת מאָדע</string>
     <string name="settings_discreet">דיסקרעטע ווערטער</string>
     <string name="notif_hefsek">הפסק טהרה צייט</string>

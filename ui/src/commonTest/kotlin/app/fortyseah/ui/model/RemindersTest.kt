@@ -4,6 +4,7 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.sampleCycle
@@ -29,7 +30,14 @@ class RemindersTest {
         entries: List<Entry>,
         now: String,
         prefs: NotificationPrefs = NotificationPrefs(),
-    ) = Reminders.schedule(entries, settings, prefs, brooklyn, Instant.parse(now))
+    ) = Reminders.schedule(entries, settings, prefs, brooklyn, Instant.parse(now)).ahead
+
+    /** Both lists, at [now]. */
+    private fun scheduleAt(
+        entries: List<Entry>,
+        now: Instant,
+        checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
+    ) = Reminders.schedule(entries, settings, NotificationPrefs(), brooklyn, now, checkedOff = checkedOff)
 
     private fun date(at: Instant): LocalDate = at.toLocalDateTime(brooklyn.timeZone).date
 
@@ -56,7 +64,7 @@ class RemindersTest {
         val now = Instant.parse("2026-12-02T17:00:00Z")
         val windows = clock.restWindows(date(now), LocalDate(2026, 12, 12), brooklyn)
         listOf(sighting, separation, cycle).forEach { entries ->
-            val list = Reminders.schedule(entries, settings, NotificationPrefs(), brooklyn, now)
+            val list = Reminders.schedule(entries, settings, NotificationPrefs(), brooklyn, now).ahead
             assertTrue(list.none { r -> windows.any { r.at in it } })
             assertTrue(list.all { it.at > now })
             assertEquals(list.sortedBy { it.at }, list)
@@ -94,7 +102,7 @@ class RemindersTest {
         val now = Instant.parse("2026-12-06T02:00:00Z")
         val done = setOf<Pair<LocalDate, BedikahSlot>>(LocalDate(2026, 12, 6) to BedikahSlot.OfDay(1))
         val prefs = NotificationPrefs()
-        val list = Reminders.schedule(separation, settings, prefs, brooklyn, now, checkedOff = done)
+        val list = Reminders.schedule(separation, settings, prefs, brooklyn, now, checkedOff = done).ahead
         val bedikos = list.bedikos()
         assertEquals(9, bedikos.size)
         val sunset = clock.boundaries(LocalDate(2026, 12, 6), brooklyn).sunset
@@ -152,7 +160,7 @@ class RemindersTest {
                 .computeTimeline(cycle, settings, brooklyn, LocalDate(2026, 12, 20), LocalDate(2027, 1, 10), clock)
                 .onahs
                 .first { it.start > now && it.bedikah != null }
-        val list = Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, now)
+        val list = Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, now).ahead
         val after = list.filter { it.text == ReminderText.Bedikah(BedikahSlot.AfterOnah) }
         assertEquals(onah.end, after.first().at)
     }
@@ -177,7 +185,7 @@ class RemindersTest {
         val now = Instant.parse("2027-04-20T12:00:00Z")
         val window = clock.restWindows(LocalDate(2027, 4, 21), LocalDate(2027, 4, 24), brooklyn).single()
         assertEquals(3, window.days.size)
-        val list = Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, now)
+        val list = Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, now).ahead
         val statuses = list.filter { it.kind == ReminderKind.REST_STATUS && it.at < window.end }
         assertEquals(listOf(window.start - 1.hours), statuses.map { it.at })
         assertTrue((statuses.single().text as ReminderText.RestStatus).yomTov)
@@ -190,7 +198,7 @@ class RemindersTest {
         val windows = clock.restWindows(LocalDate(2027, 1, 1), LocalDate(2027, 12, 31), brooklyn)
         val twoDay = windows.first { w -> w.days.size == 2 && w.days.all { it.yomTov != null && !it.isShabbos } }
         val now = twoDay.start - 30.hours
-        val list = Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, now)
+        val list = Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, now).ahead
         assertEquals(1, list.count { it.kind == ReminderKind.REST_STATUS && it.at < twoDay.end })
         assertTrue(list.none { it.at in twoDay })
     }
@@ -199,11 +207,51 @@ class RemindersTest {
     fun anOnahDuringShabbosMakesItSeparatedForPart() {
         // Onah beinonis from the sighting on Sunday Nov 29 by day: day 30 is Monday Dec 28. Haflagah and yom
         // hachodesh need more history. Look for the first Shabbos with an onah inside it instead of fixing one.
-        val list =
-            Reminders.schedule(cycle, settings, NotificationPrefs(), brooklyn, Instant.parse("2026-12-24T15:00:00Z"))
+        val list = schedule(cycle, "2026-12-24T15:00:00Z")
         val onahs = list.filter { it.kind == ReminderKind.ONAH }
         assertTrue(onahs.isNotEmpty())
         assertTrue(onahs.all { it.text is ReminderText.OnahStart })
+    }
+
+    @Test
+    fun aHefsekReminderIsShownUntilItsDeadline() {
+        val deadline = clock.hefsekDeadline(LocalDate(2026, 12, 3), brooklyn)
+        val hefsek = ReminderText.Hefsek(deadline)
+        assertTrue(scheduleAt(sighting, deadline - 30.minutes).shown.any { it.text == hefsek })
+        assertTrue(scheduleAt(sighting, deadline + 1.minutes).shown.none { it.text == hefsek })
+    }
+
+    @Test
+    fun theShabbosStatusIsShownUntilShabbosEnds() {
+        val window = clock.restWindows(LocalDate(2026, 12, 5), LocalDate(2026, 12, 5), brooklyn).single()
+        val during = scheduleAt(sighting, window.start + 20.hours).shown
+        val status = during.single { it.kind == ReminderKind.REST_STATUS }
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 4), brooklyn).candleLighting - 1.hours, status.at)
+        assertEquals(ReminderText.RestStatus(false, RestState.AllSeparated, hefsekDue = true), status.text)
+        assertTrue(scheduleAt(sighting, window.end + 1.minutes).shown.none { it.kind == ReminderKind.REST_STATUS })
+    }
+
+    @Test
+    fun aBedikahIsShownUntilSunsetUnlessCheckedOff() {
+        // Sunday Dec 6 is day 3; its morning bedikah went at 9:00.
+        val day = LocalDate(2026, 12, 6)
+        val morning = ReminderText.Bedikah(BedikahSlot.OfDay(1), 3)
+        val now = Instant.parse("2026-12-06T16:00:00Z")
+        assertTrue(scheduleAt(separation, now).shown.any { it.text == morning })
+        assertTrue(scheduleAt(separation, now, setOf(day to BedikahSlot.OfDay(1))).shown.none { it.text == morning })
+        val sunset = clock.boundaries(day, brooklyn).sunset
+        assertTrue(scheduleAt(separation, sunset + 1.minutes).shown.none { it.text == morning })
+    }
+
+    @Test
+    fun shownIsLatestFirstAndNeverAlsoAhead() {
+        // 4:15 PM on day 3: both of its bedikos have gone, and sunset has not.
+        val now = Instant.parse("2026-12-06T21:15:00Z")
+        val list = scheduleAt(separation, now)
+        assertEquals(2, list.shown.count { it.kind == ReminderKind.BEDIKAH })
+        assertEquals(list.shown.sortedByDescending { it.at }, list.shown)
+        assertTrue(list.shown.all { it.at <= now && it.ends > now })
+        assertTrue(list.shown.none { it in list.ahead })
     }
 }
 

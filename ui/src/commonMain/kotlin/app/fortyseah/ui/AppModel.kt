@@ -69,7 +69,7 @@ import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
-import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
@@ -790,9 +790,9 @@ class AppModel(
 
     fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
-    /** The rolling reminder schedule from [now], or none with no place to work out times for. */
-    fun reminders(now: Instant = clock.now()): List<Reminder> {
-        val place = place() ?: return emptyList()
+    /** The rolling reminder schedule from [now], and those already sent that still matter; none with no place. */
+    fun reminders(now: Instant = clock.now()): ReminderSchedule {
+        val place = place() ?: return ReminderSchedule(emptyList(), emptyList())
         val settings = halachic()
         return Reminders.schedule(
             store.entries.forEngine(),

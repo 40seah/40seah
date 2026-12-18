@@ -265,7 +265,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `SheetPage`: a full-screen sheet (the entry screen, the shailah card, the lists), with a header and close button,
   a scrolling body and a pinned footer.
-- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation.
+- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation. With a
+  `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
+  notifications card.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
@@ -345,6 +347,9 @@ These are for a notification's wording, outside any screen.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
   scheduler, with what a bedikah's Done checks off.
+- `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
+  notification and those sent that still matter, each with when it goes or went, in full words even with discreet
+  wording on.
 - `checkOffReminder`: Done on a bedikah reminder, from what `ScheduledReminder.done` gave the notification.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
@@ -406,6 +411,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   and its switch and lead titles.
 - `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
+- `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
+  sent whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
