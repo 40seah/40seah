@@ -534,7 +534,7 @@
     <string name="bedikos_explain">רישום אישי: סימון בדיקות אינו משנה את הלוח, מלבד הבדיקה אחרי העונה, שנדרשת לפני ההיתר. שעות התזכורת נמצאות תחת התראות.</string>
     <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
-    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · לשאול רב</string>
+    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · יש לשאול רב</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
     <string name="section_help">עזרה</string>
     <string name="settings_sources">מקורות</string>

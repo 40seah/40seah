@@ -542,7 +542,7 @@
     <string name="bedikos_explain">A personal record: check-offs don’t change the calendar, except the bedikah after an onah, which is needed before being permitted again. Reminder times are under Notifications.</string>
     <string name="status_prepare_after_shabbos">Mikvah night is after Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
-    <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask a rav</string>
+    <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask your rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
     <string name="section_help">Help</string>
     <string name="settings_sources">Sources</string>
