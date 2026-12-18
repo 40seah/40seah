@@ -35,7 +35,7 @@ class DesignRulesTest {
     private val ownPiece =
         Regex(
             listOf(
-                """^import androidx\.compose\.material3\.(?!(MaterialTheme|Text|Scaffold)$)\w+$""",
+                """^import androidx\.compose\.material3\.(?!(MaterialTheme|Text)$)\w+$""",
                 """^import androidx\.compose\.foundation\.(clickable|combinedClickable|selection\.\w+)$""",
                 """^import androidx\.compose\.foundation\.gestures\.detectTapGestures$""",
                 """^import androidx\.compose\.ui\.input\.pointer\.pointerInput$""",

@@ -1,16 +1,8 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalPlatformWindowInsets
-import androidx.compose.ui.platform.PlatformInsets
-import androidx.compose.ui.platform.PlatformWindowInsets
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
@@ -141,7 +133,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
         val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
         themed("setup-home-$suffix", rtl, content = home)
-        themed("setup-home-keyboard-$suffix", rtl) { WithKeyboard(home) }
+        themed("setup-home-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = home)
         assertTrue(string(Res.string.setup_later) in textsDrawn(home), "Later on Home")
     }
 
@@ -151,37 +143,23 @@ class TabsScreenshotTest : ScreenshotTests() {
         val proceed = string(Res.string.setup_continue)
         val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
 
-        fun scrolls(content: @Composable () -> Unit) =
-            nodesDrawn(content = content) { node ->
-                if (proceed in textsOf(node)) listOf(node.scrolls()) else emptyList()
+        fun scrolls(window: TestWindow) =
+            nodesDrawn(content = home, window = window) { node ->
+                if (proceed in
+                    textsOf(node)
+                ) {
+                    listOf(node.scrollers().any { VerticalScrollAxisRange in it.config })
+                } else {
+                    emptyList()
+                }
             }
-        assertEquals(listOf(false), scrolls(home), "pinned at the foot")
-        assertEquals(listOf(true), scrolls { WithKeyboard(home) }, "scrolling after the content")
+        assertEquals(listOf(false), scrolls(TestWindow.PHONE), "pinned at the foot")
+        assertEquals(listOf(true), scrolls(TestWindow.TYPING), "scrolling after the content")
     }
 
     @Test
     fun theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets() {
         assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
-    }
-
-    private fun SemanticsNode.scrolls() =
-        generateSequence(this) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config }
-
-    /**
-     * [content] with a phone's keyboard open over the foot of the page. The desktop scene has no keyboard, and
-     * Compose sets its insets only through this internal local.
-     */
-    @OptIn(InternalComposeUiApi::class)
-    @Composable
-    private fun WithKeyboard(content: @Composable () -> Unit) {
-        val keys = PlatformInsets(bottom = with(LocalDensity.current) { 300.dp.roundToPx() })
-        CompositionLocalProvider(
-            LocalPlatformWindowInsets provides
-                object : PlatformWindowInsets {
-                    override val ime = keys
-                },
-            content = content,
-        )
     }
 
     @Test

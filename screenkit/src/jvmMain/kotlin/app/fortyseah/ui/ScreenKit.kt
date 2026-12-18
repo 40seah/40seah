@@ -6,9 +6,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalPlatformWindowInsets
+import androidx.compose.ui.platform.PlatformInsets
+import androidx.compose.ui.platform.PlatformWindowInsets
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,8 +21,11 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.use
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
@@ -29,8 +37,71 @@ import org.jetbrains.skia.Image
 import java.awt.ComponentOrientation
 import java.io.File
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
+import kotlin.test.assertEquals
+
+/** The windows screen tests draw in, in dp: a phone upright, typing and on its side, and a tablet. */
+enum class TestWindow(
+    val width: Int,
+    val height: Int,
+    val insets: TestInsets = TestInsets(),
+) {
+    /** A phone upright, which [ScreenshotTests.render] draws at unless told otherwise. */
+    PHONE(390, 844),
+
+    /** [PHONE] with its keyboard open over the foot of the page. */
+    TYPING(390, 844, TestInsets(keyboard = 300.dp)),
+
+    /** A Pixel 7 on its side: the status bar along its top, the camera's cutout at its left, the gesture bar below. */
+    SIDE(915, 412, TestInsets(statusBar = 24.dp, cutoutLeft = 52.dp, navigationBar = 16.dp)),
+
+    /** [SIDE] turned the other way, with three-button navigation: the buttons at its left, the camera at its right. */
+    SIDE_TURNED(915, 412, TestInsets(statusBar = 24.dp, cutoutRight = 52.dp, buttonsLeft = 48.dp)),
+
+    /** A ten-inch tablet on its side, with its status bar and gesture bar. */
+    TABLET(1280, 800, TestInsets(statusBar = 24.dp, navigationBar = 16.dp)),
+}
+
+/**
+ * What a test window's status bar, camera cutout at either side, navigation bar (gestures below, or three buttons at
+ * the side of a phone on its side) and keyboard take.
+ */
+data class TestInsets(
+    val statusBar: Dp = 0.dp,
+    val cutoutLeft: Dp = 0.dp,
+    val cutoutRight: Dp = 0.dp,
+    val navigationBar: Dp = 0.dp,
+    val buttonsLeft: Dp = 0.dp,
+    val keyboard: Dp = 0.dp,
+)
+
+/**
+ * [content] as on a phone whose bars, camera cutout and keyboard take [insets]. The desktop scene has none, and
+ * Compose takes them only through this internal local.
+ */
+@OptIn(InternalComposeUiApi::class)
+@Composable
+private fun WithInsets(
+    insets: TestInsets,
+    content: @Composable () -> Unit,
+) = with(LocalDensity.current) {
+    CompositionLocalProvider(
+        LocalPlatformWindowInsets provides
+            object : PlatformWindowInsets {
+                override val statusBars = PlatformInsets(top = insets.statusBar)
+                override val navigationBars = PlatformInsets(left = insets.buttonsLeft, bottom = insets.navigationBar)
+                override val systemBars =
+                    PlatformInsets(left = insets.buttonsLeft, top = insets.statusBar, bottom = insets.navigationBar)
+                override val displayCutout = PlatformInsets(left = insets.cutoutLeft, right = insets.cutoutRight)
+                override val ime = PlatformInsets(bottom = insets.keyboard)
+            },
+        content = content,
+    )
+}
 
 /**
  * Images go to the module's build/screenshots (Gradle runs a module's tests in its folder), which CI uploads. Each
@@ -48,13 +119,14 @@ abstract class ScreenshotTests {
     fun restoreLocale() = Locale.setDefault(savedLocale)
 
     /**
-     * Draws [content] at a phone's size, or [width] by [height], and saves it as [name].png. [fontScale] is the
+     * Draws [content] in [window], or [width] by [height] of it, and saves it as [name].png. [fontScale] is the
      * phone's font-size setting: 2 is the largest text a screen has to hold. With [tap], drawn once what it opens settles.
      */
     protected fun render(
         name: String,
-        width: Int = PHONE_WIDTH,
-        height: Int = PHONE_HEIGHT,
+        window: TestWindow = TestWindow.PHONE,
+        width: Int = window.width,
+        height: Int = window.height,
         rtl: Boolean = false,
         fontScale: Float = 1f,
         tap: DpOffset? = null,
@@ -62,7 +134,7 @@ abstract class ScreenshotTests {
     ): Image {
         val density = Density(SCALE.toFloat(), fontScale)
         val image =
-            phoneScene(width * SCALE, height * SCALE, density, rtl, content)
+            testScene(width * SCALE, height * SCALE, density, rtl, window.insets, content)
                 .use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
         File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
         return image
@@ -73,18 +145,30 @@ abstract class ScreenshotTests {
         name: String,
         rtl: Boolean = false,
         dark: Boolean = false,
-        width: Int = PHONE_WIDTH,
-        height: Int = PHONE_HEIGHT,
+        window: TestWindow = TestWindow.PHONE,
+        width: Int = window.width,
+        height: Int = window.height,
         fontScale: Float = 1f,
         tap: DpOffset? = null,
         content: @Composable () -> Unit,
-    ): Image = render(name, width, height, rtl, fontScale, tap) { FortySeahTheme(dark) { content() } }
+    ): Image = render(name, window, width, height, rtl, fontScale, tap) { FortySeahTheme(dark) { content() } }
+
+    /** Draws [content] in [window] as [name], in the theme, and fails on anything it shows only in part. */
+    protected fun drawnWhole(
+        name: String,
+        window: TestWindow,
+        rtl: Boolean = false,
+        content: @Composable () -> Unit,
+    ) {
+        themed(name, rtl, window = window, content = content)
+        assertEquals(emptyList(), cutOff(window, rtl, content), "cut off in $name")
+    }
 
     /** [themed] twice, as [name]-light and [name]-dark. */
     protected fun lightAndDark(
         name: String,
         rtl: Boolean = false,
-        height: Int = PHONE_HEIGHT,
+        height: Int = TestWindow.PHONE.height,
         content: @Composable () -> Unit,
     ) {
         for (dark in listOf(false, true)) {
@@ -141,58 +225,155 @@ fun <T> composed(
 }
 
 /**
- * Composes [content] in a [width] by [height] px scene at [density], in the light theme, right to left if [rtl], then
- * hands back what [then] makes of the scene while it is still on screen.
+ * Composes [content] in a [width] by [height] px scene at [density] with [insets], in the light theme, right to left if
+ * [rtl], then hands back what [then] makes of the scene while it is still on screen.
  */
 fun <T> whileComposed(
     width: Int = 1,
     height: Int = 1,
     density: Density = Density(1f),
     rtl: Boolean = false,
+    insets: TestInsets = TestInsets(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T =
-    phoneScene(width, height, density, rtl) { FortySeahTheme(false) { content() } }.use {
+    testScene(width, height, density, rtl, insets) { FortySeahTheme(false) { content() } }.use {
         it.render()
         then(it)
     }
 
-/** A phone's size in dp, which [ScreenshotTests.render] draws at unless told otherwise. */
-private const val PHONE_WIDTH = 390
-private const val PHONE_HEIGHT = 844
-
-/** A scene [width] by [height] px at [density], right to left if [rtl], with Hebrew on the 24 hour clock. */
+/** A scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the 24 hour clock. */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun phoneScene(
+private fun testScene(
     width: Int,
     height: Int,
     density: Density,
     rtl: Boolean,
+    insets: TestInsets,
     content: @Composable () -> Unit,
 ) = ImageComposeScene(width, height, density) {
     CompositionLocalProvider(
         LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalUses24HourClock provides (Locale.getDefault().language == "he"),
-        content = content,
-    )
+    ) { WithInsets(insets, content) }
 }
 
 /**
- * What [read] finds in each node of the semantics tree of [content], every piece its own node, composed once on a
- * phone in the light theme at [fontScale], right to left if [rtl].
+ * What [read] finds in each placed node of [content]'s semantics, every piece its own node (one a full row leaves out
+ * is not placed), composed once in [window] in the light theme at [fontScale], right to left if [rtl].
  */
 @OptIn(InternalComposeUiApi::class)
 fun <T> nodesDrawn(
     rtl: Boolean = false,
     fontScale: Float = 1f,
     content: @Composable () -> Unit,
+    window: TestWindow = TestWindow.PHONE,
     read: (SemanticsNode) -> List<T>,
 ): List<T> =
-    whileComposed(PHONE_WIDTH, PHONE_HEIGHT, Density(1f, fontScale), rtl, content) {
-        // Not Compose's ui-test, which the app does not take: on the desktop its font scale and direction overrides
-        // throw, so this reads the scene's own semantics.
-        it.semanticsOwners.flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }.flatMap(read)
+    whileComposed(window.width, window.height, Density(1f, fontScale), rtl, window.insets, content) {
+        // Not Compose's ui-test, which the app does not take: its isDisplayed ignores what a parent clips, which
+        // cutOff must see, and on the desktop its font scale, direction and window size overrides throw.
+        it.semanticsOwners
+            .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
+            .filter { it.layoutInfo.isPlaced }
+            .flatMap(read)
     }
+
+/**
+ * The texts and descriptions [content] shows only in part in [window]: clipped by anything but a list the user can
+ * scroll, squeezed to no size, under the camera's cutout, or a text cut short.
+ */
+private fun cutOff(
+    window: TestWindow,
+    rtl: Boolean,
+    content: @Composable () -> Unit,
+): List<String> =
+    nodesDrawn(rtl, content = content, window = window) { node ->
+        val drawn = node.drawnBounds()
+        // A list that scrolls up and down leaves a text a scroll away at its top and foot; any other cut is a cut.
+        val inView =
+            node.scrollers().filter { SemanticsProperties.VerticalScrollAxisRange in it.config }.fold(
+                drawn,
+            ) { room, list ->
+                val box = list.drawnBounds()
+                Rect(room.left, max(room.top, box.top), room.right, min(room.bottom, box.bottom))
+            }
+        val shown = node.boundsInWindow
+        val camera = window.insets.cutoutLeft.value..window.width - window.insets.cutoutRight.value
+        val clear = shown.sameAs(inView) && shown.left >= camera.start && shown.right <= camera.endInclusive
+        val whole = !drawn.isEmpty && (inView.isEmpty || clear) && layoutsOf(node).none { it.cutShort() }
+        if (whole || node.onAPageAside()) emptyList() else textsOf(node) + descriptionsOf(node)
+    }
+
+/** Whether this node is on a page a pager keeps aside, wholly to one side of it; one a scroll down is not. */
+private fun SemanticsNode.onAPageAside(): Boolean =
+    scrollers().any {
+        val (node, pager) = drawnBounds() to it.drawnBounds()
+        val aside = node.right <= pager.left || node.left >= pager.right
+        SemanticsProperties.HorizontalScrollAxisRange in it.config && aside
+    }
+
+/**
+ * Where [content] draws, in [window], each node [first] picks and each [second] picks: two groups to compare, such as
+ * a heading and the page beside it. Nodes on a page a pager keeps aside, out of view, are left out.
+ */
+fun whereDrawn(
+    window: TestWindow,
+    rtl: Boolean = false,
+    content: @Composable () -> Unit,
+    first: (SemanticsNode) -> Boolean,
+    second: (SemanticsNode) -> Boolean,
+): Pair<List<Rect>, List<Rect>> {
+    val found =
+        nodesDrawn(rtl, content = content, window = window) { node ->
+            val at = node.drawnBounds()
+            when {
+                node.onAPageAside() -> emptyList()
+                first(node) -> listOf(true to at)
+                second(node) -> listOf(false to at)
+                else -> emptyList()
+            }
+        }
+    val (firsts, seconds) = found.partition { it.first }
+    return firsts.map { it.second } to seconds.map { it.second }
+}
+
+/** The nodes around this one that scroll, such as a pager and the scrolling page in it, nearest first. */
+fun SemanticsNode.scrollers(): Sequence<SemanticsNode> =
+    generateSequence(parent) { it.parent }.filter {
+        SemanticsProperties.VerticalScrollAxisRange in it.config ||
+            SemanticsProperties.HorizontalScrollAxisRange in it.config
+    }
+
+/** Where this node is drawn, unclipped by anything around it: Compose's own unclippedBoundsInRoot is internal. */
+private fun SemanticsNode.drawnBounds() = Rect(positionInRoot, size.toSize())
+
+/** Whether [other] lies within a pixel of this on every side. */
+private fun Rect.sameAs(other: Rect) =
+    abs(left - other.left) < 1 && abs(top - other.top) < 1 && abs(right - other.right) < 1 &&
+        abs(bottom - other.bottom) < 1
+
+/**
+ * Whether a text ran out of lines, ended in an ellipsis or has a line a pixel wider than its box. Not
+ * `hasVisualOverflow`, which also counts a text a fraction of a pixel wider than its box.
+ */
+private fun TextLayoutResult.cutShort(): Boolean =
+    didOverflowHeight || isLineEllipsized(lineCount - 1) ||
+        (0 until lineCount).any { getLineRight(it) - getLineLeft(it) >= size.width + 1 }
+
+/** The layouts of the texts [node] draws, as drawn: a hidden passphrase's dots, a line's breaks. */
+fun layoutsOf(node: SemanticsNode): List<TextLayoutResult> =
+    mutableListOf<TextLayoutResult>().also { layouts ->
+        val _ =
+            node.config
+                .getOrNull(SemanticsActions.GetTextLayoutResult)
+                ?.action
+                ?.invoke(layouts)
+    }
+
+/** What a screen reader says for [node] where it has no text, such as an icon's or a day square's name. */
+fun descriptionsOf(node: SemanticsNode): List<String> =
+    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
 
 /** The texts [node] holds. */
 fun textsOf(node: SemanticsNode): List<String> =
@@ -200,17 +381,6 @@ fun textsOf(node: SemanticsNode): List<String> =
         .getOrNull(SemanticsProperties.Text)
         .orEmpty()
         .map { it.text }
-
-/** The layouts of the texts [node] draws, as drawn: a hidden passphrase's dots, a line's breaks. */
-fun layoutsOf(node: SemanticsNode): List<TextLayoutResult> {
-    val layouts = mutableListOf<TextLayoutResult>()
-    val _ =
-        node.config
-            .getOrNull(SemanticsActions.GetTextLayoutResult)
-            ?.action
-            ?.invoke(layouts)
-    return layouts
-}
 
 /** Every text the semantics tree of [content] holds, composed once in a phone-sized scene in the light theme. */
 fun textsDrawn(content: @Composable () -> Unit): List<String> = nodesDrawn(content = content, read = ::textsOf)

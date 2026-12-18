@@ -11,7 +11,6 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -31,8 +30,15 @@ import app.fortyseah.ui.theme.color
 @Composable
 fun Modifier.raised(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier {
     val p = LocalPalette.current
-    return softShadow(shape)
-        .clip(shape)
+    return dropShadow(
+        shape,
+        Shadow(
+            radius = Sizes.ShadowBlur,
+            color = Color.Black,
+            offset = DpOffset.Zero.copy(y = Sizes.ShadowDrop),
+            alpha = SHADOW_ALPHA,
+        ),
+    ).clip(shape)
         .background(color(p.surface))
         .border(Sizes.Line, color(p.surfaceMuted), shape)
 }
@@ -41,21 +47,6 @@ fun Modifier.raised(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier {
 @Composable
 fun Modifier.sunken(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier =
     clip(shape).background(color(LocalPalette.current.surfaceMuted))
-
-/** The app's soft shadow under [shape], or above it when [upward], as the tab bar casts it over the page. */
-fun Modifier.softShadow(
-    shape: Shape = RectangleShape,
-    upward: Boolean = false,
-): Modifier =
-    dropShadow(
-        shape,
-        Shadow(
-            radius = Sizes.ShadowBlur,
-            color = Color.Black,
-            offset = DpOffset.Zero.copy(y = if (upward) -Sizes.ShadowDrop else Sizes.ShadowDrop),
-            alpha = SHADOW_ALPHA,
-        ),
-    )
 
 /** A calendar tint's color at its top and at its foot: lit from above by [sheen], its own color at its foot. */
 fun softTintColors(

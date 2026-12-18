@@ -549,7 +549,7 @@ class AppModel(
     /** The calendar was opened from a line on the Today screen, so Back goes back to Today. */
     private var fromToday: Boolean by mutableStateOf(false)
 
-    /** The user picked [tab] in the bottom bar. */
+    /** The user picked [tab] in the app's frame. */
     fun selectTab(tab: Tab) {
         DebugLog.note("tab $tab")
         this.tab = tab

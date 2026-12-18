@@ -156,8 +156,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   own.
 - `Modifier.sunken`: a quiet muted surface set into the page rather than raised from it, such as the calendar's
   switch or the testing notice.
-- `Modifier.softShadow`: that shadow on its own, under a shape or cast upward, as the tab bar's is. Screens never
-  cast a shadow of their own (`DesignRulesTest`).
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
@@ -171,10 +169,17 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Bars.kt`
 
-40seah's own bars, so they stay in the `ui` module.
+40seah's own bar, so it stays in the `ui` module.
 
-- `TabBar`: the tabs along the foot of the app.
 - `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Window.kt`
+
+The app's frame, as Material's navigation suite places it for the window (ADR 0062).
+
+- `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
+  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, clear of the system bars
+  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`).
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -730,16 +735,26 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061). A module's
 `jvmTest` depends on `:screenkit`.
 
-- `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
-  a language. Each test starts in English. Images go to the module's `build/screenshots`.
+- `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
+  light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`.
+- `drawnWhole`: draws a screen in a `TestWindow` and fails on anything it shows only in part: clipped
+  by anything but a list scrolling up and down, squeezed to no size, under the camera's cutout, or a text cut short
+  or running past its box. A page a pager keeps out of view is not on show.
+- `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open,
+  on its side either way, a tablet.
+- `TestInsets`: what a test window's status bar, camera cutout at either side, navigation bar (gestures below or
+  three buttons at the side) and keyboard take.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
-- `nodesDrawn`, `textsOf`, `layoutsOf`: what a check reads from each node of a composed screen's semantics, at a
-  font size and in a direction, such as each text's layout or whether a button scrolls; and the texts of one node,
-  and their layouts as drawn.
+- `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
+  semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow`, such as whether a
+  button scrolls; and one node's texts, content descriptions, and text layouts as drawn.
+- `scrollers`: the nodes around a node that scroll, nearest first, such as a pager and the scrolling page in it.
+- `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
+  keeps aside.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 

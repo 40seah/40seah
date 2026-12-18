@@ -40,6 +40,7 @@ fun FortySeahTheme(
         (if (dark) darkColorScheme() else lightColorScheme()).copy(
             primary = color(p.accent),
             onPrimary = color(p.onAccent),
+            secondary = color(p.text),
             background = color(p.background),
             onBackground = color(p.text),
             surface = color(p.background),

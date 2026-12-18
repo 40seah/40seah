@@ -2,9 +2,6 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +19,7 @@ import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.parts.OnBack
-import app.fortyseah.ui.parts.TabBar
+import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
@@ -30,9 +27,7 @@ import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
-import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.zmanim.ZmanimScreen
@@ -65,7 +60,6 @@ private fun Screens(
     model: AppModel,
     platform: Platform,
 ) {
-    val p = LocalPalette.current
     // The time moves on while the app is open; once a minute is enough for the Today screen. In the background
     // nothing shows, so the clock stops, and catches up as soon as the app is back.
     var now by remember { mutableStateOf(model.now()) }
@@ -160,11 +154,7 @@ private fun Screens(
 
         else -> {
             OnBack(model.tab != Tab.Today) { model.selectTab(Tab.Today) }
-            Scaffold(
-                containerColor = color(p.background),
-                bottomBar = { TabBar(model.tab, model::selectTab) },
-            ) { padding ->
-                val modifier = Modifier.fillMaxSize().padding(padding)
+            TabFrame(Tab.entries, model.tab, model::selectTab) { modifier ->
                 when (model.tab) {
                     Tab.Today -> {
                         val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
