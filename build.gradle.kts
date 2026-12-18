@@ -91,11 +91,13 @@ subprojects {
                         customDirectory("commonMain", aliasLanguages.map { withAliases.get() })
                     }
                 }
-                // Packs the module's text and files (composeResources) into the Android app.
+                // Packs the module's text and files (composeResources) into the Android app. A module with screens draws
+                // them in its JVM tests with :screenkit (ADR 0061).
                 configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
                     targets
                         .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
                         .configureEach { androidResources { enable = true } }
+                    sourceSets.named("jvmTest") { dependencies { implementation(project(":screenkit")) } }
                 }
             }
         }

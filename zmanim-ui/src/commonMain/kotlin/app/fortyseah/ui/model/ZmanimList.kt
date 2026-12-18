@@ -5,12 +5,16 @@ import app.fortyseah.engine.time.CalendarDay
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.DayZmanim
+import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.LuachTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Measure
+import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.engine.time.measure
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.text.named
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
@@ -78,10 +82,28 @@ data class ZmanimDay(
 )
 
 /**
+ * [date]'s page at [place] by [clock]'s rules, with the days' Shabbos and Yom Tov, and the luach's times by [shitos];
+ * none when the page shows only the calendar's times.
+ */
+fun zmanimDay(
+    date: LocalDate,
+    place: Place,
+    clock: HalachicClock,
+    shitos: Map<LuachZman, List<Shita>>,
+): ZmanimDay {
+    val today = clock.calendarDay(date, place)
+    val tomorrow = clock.calendarDay(date.plusDays(1), place)
+    val zmanim = KosherZmanim(clock.rules)
+    val luach = zmanim.luach(date, place, shitos)
+    val rows = zmanimRows(zmanim.day(date, place), clock.rules, luach, today, tomorrow)
+    return ZmanimDay(date, today.hebrewDate, today, rows, place)
+}
+
+/**
  * The calendar's times by [rules] and each [luach] time, in the order of the clock; a time the sun does not reach
  * that day comes last. Candle lighting is listed only when candles are lit before sunset.
  */
-fun zmanimRows(
+private fun zmanimRows(
     times: DayZmanim,
     rules: TimeRules,
     luach: List<LuachTime>,

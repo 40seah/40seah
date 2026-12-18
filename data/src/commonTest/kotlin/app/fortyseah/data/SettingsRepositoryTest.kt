@@ -14,6 +14,7 @@ import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.startingShitos
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -112,7 +113,7 @@ class SettingsRepositoryTest {
         assertEquals(0L, store.changeLog.size())
         assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(ZmanimTable.key(dawn)))
         settings.resetShitos()
-        assertEquals(LuachZman.entries.associateWith { it.starting }, settings.shitos())
+        assertEquals(startingShitos, settings.shitos())
     }
 
     @Test

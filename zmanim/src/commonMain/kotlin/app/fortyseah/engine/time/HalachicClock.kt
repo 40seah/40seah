@@ -57,9 +57,9 @@ data class RestWindow(
  * Not thread-safe by default (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and
  * 18:00 for sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
  */
-class HalachicClock(
+class HalachicClock private constructor(
     private val zmanim: Zmanim,
-    private val rules: TimeRules = TimeRules(),
+    val rules: TimeRules,
 ) {
     /** Uses KosherKotlin with the same [rules], cached. */
     constructor(rules: TimeRules = TimeRules()) : this(CachedZmanim(KosherZmanim(rules)), rules)

@@ -59,7 +59,7 @@ private fun TextStyle.inEms(): TextStyle =
     if (lineHeight.isSp && fontSize.isSp) copy(lineHeight = (lineHeight.value / fontSize.value).em) else this
 
 /** What it means for text to fit its space. */
-enum class Fit {
+internal enum class Fit {
     ONE_LINE,
     WHOLE_WORDS,
     ;
@@ -85,7 +85,7 @@ fun breaksInsideAWord(layout: TextLayoutResult): Boolean {
  * The theme's text sizes from [max] down, largest first: the only sizes fitted text may take, so it never lands
  * on a size of its own (ADR 0018).
  */
-fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
+internal fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
     listOf(
         displaySmall,
         headlineMedium,
@@ -106,7 +106,7 @@ fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
         .ifEmpty { listOf(max) }
 
 /** The first of [sizes] at which [layout] [fits][Fit.fits], or the smallest when none does. */
-fun firstFitting(
+internal fun firstFitting(
     sizes: List<TextUnit>,
     fit: Fit,
     layout: (TextUnit) -> TextLayoutResult,

@@ -373,7 +373,11 @@ case $cmd in
   # The three Linux jobs of CI together (.github/workflows/ci.yml): JVM, Android and iOS code.
   ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug compileKotlinIosSimulatorArm64 \
     compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
-  screenshots) ./gradlew :ui:jvmTest "$@" && echo "Images are in ui/build/screenshots/" ;;
+  screenshots)
+    # Every module with screens, found by its composeResources folder. Options go first, as --tests would bind to the
+    # last module's task alone; to draw some tests, use `gradle :<module>:jvmTest --tests ...`.
+    mapfile -t drawn < <(for d in */src/commonMain/composeResources; do echo ":${d%%/*}:jvmTest"; done)
+    ./gradlew "$@" "${drawn[@]}" && echo "Images are in each module's build/screenshots/" ;;
   emulator)
     case ${1:-} in
       start) emulator_start ;;

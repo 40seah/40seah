@@ -92,7 +92,8 @@ class DesignRulesTest {
     /** Every module and app, platform source sets too; only tests set the direction, to draw each language. */
     @Test
     fun screensLeaveTheLayoutDirectionToThePlatform() {
-        val tests = Regex("""(^|/)src/\w*[Tt]est/""")
+        // Tests draw right to left on purpose, and so does :screenkit, the drawing support they share.
+        val tests = Regex("""(^|/)src/\w*[Tt]est/|^screenkit/""")
         val override = Regex("""\bLocalLayoutDirection\s+provides""")
         val wrong = hits(override, listOf(SourceScan.root)) { tests.containsMatchIn(it) }
         assertTrue(

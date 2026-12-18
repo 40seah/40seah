@@ -27,7 +27,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `gradle <args>` | runs `./gradlew <args>` in the worktree |
 | `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
 | `ci` | what CI's three Linux jobs run together: JVM, Android and iOS code (see `.github/workflows/ci.yml`) |
-| `screenshots` | the JVM screenshot tests; images land in `ui/build/screenshots/` |
+| `screenshots` | every module's JVM screenshot tests; images land in each module's `build/screenshots/` (for some, `gradle :<module>:jvmTest --tests ...`) |
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | `:androidApp:installDebug`, then starts the app |

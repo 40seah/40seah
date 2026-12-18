@@ -3,9 +3,9 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.ok
 import app.fortyseah.ui.parts.SaveFileButton
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.export_save
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 class SaveFileButtonTest : ScreenshotTests() {
     @Test
     fun onlyASavedFileRunsTheStepAfterSaving() {
-        val label = string(Res.string.export_save)
+        val label = string(Res.string.ok)
         listOf(true, false).forEach { written ->
             var after = 0
             val button =

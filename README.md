@@ -24,6 +24,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
+| `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
 
@@ -40,7 +41,7 @@ docker/dev.sh gradle check              # unit tests, Android lint, ktlint, depe
 docker/dev.sh quick                     # ktlint and the JVM tests; run before every push
 docker/dev.sh emulator start            # boot a headless phone
 docker/dev.sh install                   # build and install on that phone, and start the app
-docker/dev.sh screenshots               # screen tests; screenshots land in ui/build/screenshots
+docker/dev.sh screenshots               # screen tests; images land in each module's build/screenshots
 docker/dev.sh gradle ktlintFormat       # fix code style
 ```
 

@@ -20,11 +20,10 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 - Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `zmanim-ui`, `ui`) must have
   a full heading here.
 
-The shared modules hold what 40seah and the zmanim app both use, with no niddah rule or text in them (ADR 0039,
-`SharedModulesTest`): `zmanim` (times, Hebrew dates, the city list), `design` (the theme, the shared pieces, date and
-time text), `zmanim-ui` (the zmanim page and place search) and `diagnostics` (bug reports for testers). Their packages
-are still `app.fortyseah.engine` and `app.fortyseah.ui` (and `app.fortyseah.diagnostics`), so a moved helper is
-imported as before. Put a new helper in the lowest module that can hold it.
+The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
+text in them (ADR 0039, `SharedModulesTest`). Their packages are still `app.fortyseah.engine` and `app.fortyseah.ui`
+(and `app.fortyseah.diagnostics`), so a moved helper is imported as before. Put a new helper in the lowest module that
+can hold it.
 
 ## Design pieces
 
@@ -86,8 +85,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   past the smallest it wraps.
 - `WholeWords`: text that may wrap between words but never inside one, stepping down to fit, such as the round
   button's label.
-- `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use. Screens never
-  call them; they are public only for `FitTextTest`, which draws with 40seah's pieces.
+- `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
+  `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/Gestures.kt`
 
@@ -419,8 +418,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   zmanim table row (`zman_nightfall`, `zman_dawn`).
 - `ZmanRow`, `How`: one row of the Zmanim tab, with how its time is found for the quiet line under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
-- `zmanimRows`: the Zmanim tab's rows for a day: the calendar's times, then the luach times that are on, by the
-  clock.
+- `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
 
@@ -688,6 +686,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
+- `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
@@ -726,22 +725,28 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `todayView`: the today screen's view of a `History` at a local time.
 
-### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
+### `screenkit/src/jvmMain/kotlin/app/fortyseah/ui/ScreenKit.kt`
+
+The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061). A module's
+`jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen, in the theme, light and dark, in
-  a language. Each test starts in English.
+  a language. Each test starts in English. Images go to the module's `build/screenshots`.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
-- `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
-- `add`: saves a synthetic `History` in a store.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
-- `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
-- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
 - `textsDrawn`: every text a composed screen holds, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `nodesDrawn`, `textsOf`, `layoutsOf`: what a check reads from each node of a composed screen's semantics, at a
   font size and in a direction, such as each text's layout or whether a button scrolls; and the texts of one node,
   and their layouts as drawn.
+
+### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
+
+- `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
+- `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
+- `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
+- `add`: saves a synthetic `History` in a store.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

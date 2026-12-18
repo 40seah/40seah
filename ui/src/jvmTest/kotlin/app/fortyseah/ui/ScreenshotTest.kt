@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.unit.Dp
@@ -22,6 +23,7 @@ import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_dismiss
 import app.fortyseah.ui.res.offer_past_title
+import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Sizes
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
@@ -141,6 +143,29 @@ class ScreenshotTest : ScreenshotTests() {
             assertTrue(date.bottom <= title.top, "the offer is under the date line in $tag")
             assertTrue(others.drop(1).all { it.top >= lowest }, "the offer is above the status in $tag")
             assertFalse(texts.first() in textsDrawn { TodayShot(state) }, "no offer unless asked for in $tag")
+        }
+    }
+
+    /** Draws the day card's small button with each action's label, in each language at normal and largest text. */
+    @Test
+    fun theSmallButtonDrawsEachLabelInEveryLanguageAtTheLargestText() {
+        inEveryLanguage { suffix, rtl ->
+            for (scale in listOf(1f, 2f)) {
+                themed(
+                    "round-button-small-$suffix-x${scale.toInt()}",
+                    rtl,
+                    width = 360,
+                    height = 90,
+                    fontScale = scale,
+                ) {
+                    Row {
+                        for (action in Action.entries) {
+                            val label = typeName(action.type)
+                            RoundButton(action, label, null, {}, diameter = Sizes.SmallRoundButton)
+                        }
+                    }
+                }
+            }
         }
     }
 

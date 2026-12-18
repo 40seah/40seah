@@ -21,7 +21,7 @@ Never run `./gradlew`, `docker compose` or `adb` on the host. Everything goes th
 | A date-dependent screen (mikvah night, Shabbos) | `date "YYYY-MM-DD HH:MM"` first |
 | Motion | `record start` / `record stop`, then read its frames |
 
-Without KVM, run `docker/dev.sh screenshots` and read `ui/build/screenshots/` instead.
+Without KVM, run `docker/dev.sh screenshots` and read each module's `build/screenshots/` instead.
 
 ## Look at every image
 

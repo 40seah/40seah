@@ -7,21 +7,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsProperties.Password
 import androidx.compose.ui.semantics.getOrNull
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.file_not_saved
+import app.fortyseah.design.res.go_to_date
+import app.fortyseah.design.res.ok
 import app.fortyseah.ui.parts.SecretField
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.export_mismatch
-import app.fortyseah.ui.res.export_repeat
-import app.fortyseah.ui.res.export_save
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A passphrase field holding a synthetic passphrase, with the mismatch note under it or its empty line. */
+/** A secret field holding a synthetic passphrase, with a note under it or its empty line; design's texts stand in. */
 class SecretFieldTest : ScreenshotTests() {
     @Test
     fun aSecretFieldHidesWhatWasTypedAndShowsItsNoteInEveryLanguage() =
         inEveryLanguage { suffix, rtl ->
-            val note = string(Res.string.export_mismatch)
+            val note = string(Res.string.file_not_saved)
             val field = @Composable { Field(note) }
             assertTrue(note in textsDrawn(field), "the note shows in $suffix")
             val drawn = nodesDrawn(rtl, content = field) { node -> layoutsOf(node).map { it.layoutInput.text.text } }
@@ -36,9 +36,9 @@ class SecretFieldTest : ScreenshotTests() {
     @Test
     fun aOneLineNoteComingAndGoingMovesNothingBelowTheFieldInEveryLanguage() =
         inEveryLanguage { suffix, rtl ->
-            val below = string(Res.string.export_save)
+            val below = string(Res.string.ok)
             val tops =
-                listOf("", string(Res.string.export_mismatch)).map { note ->
+                listOf("", string(Res.string.file_not_saved)).map { note ->
                     val content = @Composable {
                         Column {
                             Field(note)
@@ -56,7 +56,7 @@ class SecretFieldTest : ScreenshotTests() {
     private fun Field(note: String) =
         SecretField(
             remember { TextFieldState(SYNTHETIC) },
-            string(Res.string.export_repeat),
+            string(Res.string.go_to_date),
             note,
             error = note.isNotEmpty(),
         )

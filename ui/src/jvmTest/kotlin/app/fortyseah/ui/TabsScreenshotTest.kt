@@ -10,19 +10,16 @@ import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.ZmanimTable
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.CalendarScreen
-import app.fortyseah.ui.parts.DateDialog
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
@@ -37,7 +34,6 @@ import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.theme.breaksInsideAWord
-import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,18 +58,6 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
     private val largeFont = 1.5f
-
-    /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
-    private val handle = DpOffset(180.dp, 20.dp)
-
-    private data class ZmanimShot(
-        val name: String,
-        val day: Int,
-        val full: Boolean,
-        val dark: Boolean = false,
-        val fontScale: Float = 1f,
-        val tap: DpOffset? = null,
-    )
 
     private fun shots(
         suffix: String,
@@ -102,32 +86,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("calendar-large-text-$suffix", rtl, fontScale = 2f) {
             CalendarScreen(today, null, 0, civil, {}, otherDates = true)
         }
-        // Today's page, one three days on (with the Today chip), and the pull-down open at the largest text with All
-        // times on and Another city off, in both themes.
-        listOf(
-            ZmanimShot("zmanim", 0, full = false),
-            ZmanimShot("zmanim-full", 3, full = true, dark = true),
-            ZmanimShot("zmanim-strip-large-text", 0, full = true, fontScale = 2f, tap = handle),
-            ZmanimShot("zmanim-strip-large-text-dark", 0, full = true, dark = true, fontScale = 2f, tap = handle),
-        ).forEach { shot ->
-            themed("${shot.name}-$suffix", rtl, dark = shot.dark, fontScale = shot.fontScale, tap = shot.tap) {
-                ZmanimScreen(
-                    brooklyn,
-                    today.plusDays(shot.day),
-                    0,
-                    { model.zmanim(it, brooklyn, shot.full) },
-                    now,
-                    shot.full,
-                    false,
-                    {},
-                    {},
-                    {},
-                    {},
-                    {},
-                )
-            }
-        }
-        themed("date-picker-$suffix", rtl) { DateDialog(today) {} }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }

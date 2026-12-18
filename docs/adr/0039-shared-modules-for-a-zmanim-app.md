@@ -1,6 +1,6 @@
 # 0039. Shared modules that a zmanim app can build on
 
-- Status: Accepted
+- Status: Accepted, amended by [0061](0061-each-module-tests-its-own-screens.md)
 - Date: 2026-12-14
 
 ## Context

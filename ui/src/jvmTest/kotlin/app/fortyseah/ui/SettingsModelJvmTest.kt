@@ -15,6 +15,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
@@ -344,6 +345,6 @@ class SettingsModelJvmTest {
         assertEquals(Presets.chassidish, model.halachic())
         assertEquals(emptyList(), model.shitos().getValue(LuachZman.MIDDAY))
         model.resetShitos()
-        assertEquals(LuachZman.entries.associateWith { it.starting }, model.shitos())
+        assertEquals(startingShitos, model.shitos())
     }
 }

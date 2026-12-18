@@ -33,8 +33,6 @@ kotlin {
         jvmTest.dependencies {
             // Tests press the phone's Back through the library the design pieces listen to.
             implementation(libs.navigationevent.compose)
-            // Skia's native library for this machine, so screenshot tests can draw off screen.
-            implementation(compose.desktop.currentOs)
         }
     }
 }
@@ -42,11 +40,6 @@ kotlin {
 compose.resources {
     packageOfResClass = "app.fortyseah.ui.res"
     publicResClass = false
-}
-
-// Screenshot tests write their images here; CI uploads them so each ring state can be looked at.
-tasks.withType<Test>().configureEach {
-    systemProperty("fortyseah.screenshots", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
 }
 
 // The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
