@@ -187,7 +187,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, clear of the system bars
-  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`).
+  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`). Material hides
+  the bar or rail while a page covers the whole window.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -758,8 +759,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
   names them.
-- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs around an empty page with that test tag,
-  as an app would fill it.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
+  with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.

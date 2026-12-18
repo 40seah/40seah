@@ -11,17 +11,19 @@ import kotlin.test.assertTrue
 class TabFrameTest : ScreenshotTests() {
     private val frame = @Composable { SampleFrame() }
 
-    /** The page's bounds and each tab label's, in [window]. */
+    /** The page's bounds and each tab label's, in [window], once what [content] set going has settled. */
     private fun placed(
         window: TestWindow,
         rtl: Boolean = false,
+        content: @Composable () -> Unit = frame,
     ): Pair<Rect, List<Rect>> {
         val labels = SampleTab.entries.map { string(it.label) }
         val (pages, tabs) =
             whereDrawn(
                 window,
                 rtl,
-                content = frame,
+                frames = SETTLING_FRAMES,
+                content = content,
                 first = { it.tagged(SAMPLE_PAGE) },
             ) {
                 textsOf(it).any { text -> text in labels }
@@ -74,6 +76,22 @@ class TabFrameTest : ScreenshotTests() {
             drawnWhole(name, window, rtl, content = frame)
             assertTrue(labels.all { page.after(it, rtl) }, "the rail is at the start, rtl=$rtl")
             assertEquals(3, labels.map { it.top }.distinct().size, "the tabs stand one under another, rtl=$rtl")
+        }
+    }
+
+    @Test
+    fun aFrameWithItsTabsHiddenGivesThePageTheWholeWindow() {
+        for (window in listOf(TestWindow.PHONE, TestWindow.SIDE, TestWindow.TABLET)) {
+            val (page, labels) = placed(window) { SampleFrame(showTabs = false) }
+            val clear = window.insets
+            val across = clear.clearAcross(window.width.toFloat())
+            // Material slides the hidden bar or rail out of the window rather than taking it away.
+            val inside = Rect(0f, 0f, window.width.toFloat(), window.height.toFloat())
+            assertTrue(labels.none { it.overlaps(inside) }, "no tab is in $window")
+            assertEquals(across.start, page.left, 1f, "$window")
+            assertEquals(across.endInclusive, page.right, 1f, "$window")
+            assertEquals(clear.statusBar.value, page.top, 1f, "$window")
+            assertEquals(window.height - clear.navigationBar.value, page.bottom, 1f, "$window")
         }
     }
 

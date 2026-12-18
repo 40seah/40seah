@@ -151,9 +151,10 @@ enum class SampleTab(
     Third(Res.string.back, LineIcon.SETTINGS),
 }
 
-/** The tab frame with [SampleTab]s around an empty page tagged [SAMPLE_PAGE], as an app would fill it. */
+/** The tab frame with [SampleTab]s, shown or hidden, around an empty page tagged [SAMPLE_PAGE]. */
 @Composable
-fun SampleFrame() = TabFrame(SampleTab.entries, SampleTab.First, {}) { Box(it.testTag(SAMPLE_PAGE)) }
+fun SampleFrame(showTabs: Boolean = true) =
+    TabFrame(SampleTab.entries, SampleTab.First, {}, showTabs) { Box(it.testTag(SAMPLE_PAGE)) }
 
 const val SAMPLE_PAGE = "page"
 
