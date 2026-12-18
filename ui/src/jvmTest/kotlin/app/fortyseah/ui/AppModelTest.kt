@@ -707,7 +707,7 @@ class AppModelTest {
     fun severalOpenShailosOpenTheirListOldestFirst() {
         val (earlier, later) = twoOpenShailahs()
         model.openShailahList()
-        assertTrue(model.shailahList)
+        assertTrue(Page.ShailahList in model.pages)
         assertNull(model.answer.draft)
         assertEquals(listOf(earlier.id, later.id), model.openShailahs().map { it.id })
 
@@ -731,18 +731,18 @@ class AppModelTest {
         )
         // "Not yet" goes back to the list.
         model.cancel()
-        assertTrue(model.shailahList)
+        assertTrue(Page.ShailahList in model.pages)
 
         // A swipe answers at once, with Undo; the list closes with its last open shailah.
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
         assertEquals(listOf(earlier.id), model.openShailahs().map { it.id })
-        assertTrue(model.shailahList)
+        assertTrue(Page.ShailahList in model.pages)
         model.undo()
         assertEquals(2, model.openShailahs().size)
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
         model.answerNow(earlier.id, ShailahOutcome.NIDDAH)
         assertTrue(model.openShailahs().isEmpty())
-        assertFalse(model.shailahList)
+        assertFalse(Page.ShailahList in model.pages)
         assertEquals(ShailahOutcome.NIDDAH, store.entries.get(earlier.id)?.shailahOutcome)
     }
 

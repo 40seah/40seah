@@ -117,7 +117,7 @@ class SettingsModelJvmTest {
         model.open(custom)
         model.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
         assertFalse(pressBack(model))
-        assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
+        assertEquals(listOf(Card(CardKind.MINHAG), custom).map(Page::Setting), model.pages.drop(2))
         repeat(2) { pressBack(model) }
         // The cards close first, on Settings; only then does Back go to Today.
         assertEquals(Tab.Settings, model.tab)
@@ -128,7 +128,7 @@ class SettingsModelJvmTest {
         model.open(rule)
         model.open(Card(CardKind.SOURCE, source = Source.DURING_THE_ONAH))
         model.open(rule)
-        assertEquals(listOf(rule), model.cards)
+        assertEquals(listOf(Page.Home(Tab.Today), Page.Setting(rule)), model.pages)
     }
 
     @Test

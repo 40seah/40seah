@@ -331,6 +331,9 @@ abstract class ScreenshotTests {
 /** Two seconds of frames at 60 a second: long enough for any of the app's motion to settle. */
 const val SETTLING_FRAMES = 120
 
+/** One frame at 60 a second, in nanoseconds, for a scene's clock. */
+const val FRAME_NANOS = 16_666_667L
+
 /** The phone's largest font-size setting, which every screen has to hold. */
 const val LARGEST_FONT = 2f
 
@@ -342,7 +345,7 @@ val FONT_SCALES = listOf(1f, LARGEST_FONT)
 private fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
-): Image = (1..frames).fold(first) { _, i -> render(i * 16_666_667L) }
+): Image = (1..frames).fold(first) { _, i -> render(i * FRAME_NANOS) }
 
 /** Composes [content] once in a [width] by [height] px scene in the light theme; hands back the last value it kept. */
 fun <T> composed(
@@ -395,7 +398,6 @@ private fun testScene(
  * What [read] finds in each placed node of [content]'s semantics, drawn in [window] or, [asPage], its page's room, in
  * the light theme at [fontScale], right to left if [rtl], and [frames] frames on, such as [SETTLING_FRAMES].
  */
-@OptIn(InternalComposeUiApi::class)
 fun <T> nodesDrawn(
     rtl: Boolean = false,
     fontScale: Float = 1f,
@@ -407,14 +409,19 @@ fun <T> nodesDrawn(
 ): List<T> {
     val (width, height, insets) = scene(window, asPage, fontScale)
     return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content) {
-        // Not Compose's ui-test, which the app does not take: on the desktop its font scale, direction and window size
-        // overrides throw, and nothing in it finds a text cut short.
-        it.semanticsOwners
-            .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
-            .filter { it.layoutInfo.isPlaced }
-            .flatMap(read)
+        it.placedNodes().flatMap(read)
     }
 }
+
+/**
+ * Every node of this scene's semantics placed on screen. Not Compose's ui-test, which the app does not take: on the
+ * desktop its font scale, direction and window size overrides throw, and nothing in it finds a text cut short.
+ */
+@OptIn(InternalComposeUiApi::class)
+fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
+    semanticsOwners
+        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
+        .filter { it.layoutInfo.isPlaced }
 
 /**
  * The texts and descriptions [content] shows only in part in [window]: clipped by anything but a list the user can

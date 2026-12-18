@@ -764,6 +764,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `FRAME_NANOS`: one frame at 60 a second, for a scene kept on screen that draws its own frames.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
@@ -772,6 +773,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
+- `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
@@ -786,6 +788,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone.
+- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
+  scrolls the page on top and reads its scroll, and saves its state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 

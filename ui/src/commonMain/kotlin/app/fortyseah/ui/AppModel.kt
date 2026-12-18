@@ -518,16 +518,8 @@ class AppModel(
     /** The shailah card on screen: the answer being recorded. */
     val answer = DraftCountdown<AnswerDraft>(Page.Answer, stack, ::saveAnswer)
 
-    val shailahList: Boolean get() = Page.ShailahList in stack
-
-    /** The week sheet of bedikos is open over Today. */
-    val bedikahWeek: Boolean get() = Page.BedikahWeek in stack
-
     var justSaved: JustSaved? by mutableStateOf(null)
         private set
-
-    /** Open setting cards, the top one last. */
-    val cards: List<Card> get() = stack.filterIsInstance<Page.Setting>().map { it.card }
 
     /** The app lock is up: nothing shows until the user unlocks. */
     var locked: Boolean by mutableStateOf(false)
