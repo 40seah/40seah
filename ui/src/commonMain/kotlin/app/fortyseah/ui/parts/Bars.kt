@@ -44,12 +44,11 @@ fun BoxScope.UndoBar(
         containerColor = color(p.snackbar),
         contentColor = color(p.onSnackbar),
     ) {
-        val answered = saved.answered
         val what = typeName(saved.entry.type)
         val time = timeText(saved.entry.at, saved.entry.place.timeZone)
         Text(
-            if (answered != null) {
-                stringResource(Res.string.answered_line, what, time, answerName(answered.saved))
+            if (saved.answeredFrom != null) {
+                stringResource(Res.string.answered_line, what, time, answerName(saved.entry.shailahOutcome))
             } else {
                 stringResource(if (saved.deleted) Res.string.deleted_line else Res.string.saved_line, what, time)
             },

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,12 +44,12 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
-import app.fortyseah.ui.parts.BesideOrUnder
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ExplainPage
 import app.fortyseah.ui.parts.Explanation
 import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.Hint
+import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.QuietButton
@@ -167,8 +168,8 @@ fun TodayScreen(
 }
 
 /**
- * The date, and at the other end the open-shailos line and the notifications card's bell, on a line under the date
- * when they do not fit beside it; the row is as tall with or without them.
+ * The date and the open-shailos line, beside it or on a line under it when they do not fit, and the notifications
+ * card's bell always at the end of the first line; the row is as tall with or without them.
  */
 @Composable
 private fun DateLine(
@@ -176,31 +177,28 @@ private fun DateLine(
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
     notifications: (suspend () -> RecentNotifications)?,
-) = BesideOrUnder(
+) = LineWithEnd(
     Modifier
         .fillMaxWidth()
-        .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
-        .heightIn(min = Sizes.Touch),
+        .padding(start = Space.Section, end = Space.Page, top = Space.Medium),
+    Alignment.Top,
     trailing = {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-        ) {
-            if (openShailahs > 0) {
-                LinkLine(
-                    pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-                    onOpenShailahs,
-                    strong = true,
-                )
-            }
-            if (notifications != null) NotificationsBell(notifications)
+        if (openShailahs > 0) {
+            LinkLine(
+                pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                onOpenShailahs,
+                strong = true,
+            )
         }
     },
+    end = { if (notifications != null) NotificationsBell(notifications) },
 ) {
+    // As tall as the bell, so the date stays level with it.
     Text(
         state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
+        modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
     )
 }
 

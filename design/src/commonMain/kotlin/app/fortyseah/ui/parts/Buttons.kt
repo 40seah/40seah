@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.decrease
@@ -149,38 +148,11 @@ fun OutlineButton(
     }
 }
 
-/** "‹" or "›" beside a date, moving to the previous or next one; the glyph mirrors in right-to-left text. */
-@Composable
-fun ArrowButton(
-    sign: String,
-    description: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) = SignButton(sign, description, enabled, MaterialTheme.typography.headlineSmall, Modifier, onClick)
-
-/** − or + beside a number. */
+/** − or + beside a number, named aloud as Increase or Decrease. */
 @Composable
 fun StepButton(
     up: Boolean,
     enabled: Boolean,
-    onClick: () -> Unit,
-) = SignButton(
-    if (up) "+" else "−",
-    stringResource(if (up) Res.string.increase else Res.string.decrease),
-    enabled,
-    MaterialTheme.typography.headlineMedium,
-    Modifier.size(Sizes.Touch),
-    onClick,
-)
-
-/** A button that is one sign, named for screen readers by [description]. */
-@Composable
-private fun SignButton(
-    sign: String,
-    description: String,
-    enabled: Boolean,
-    style: TextStyle,
-    modifier: Modifier,
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
@@ -188,8 +160,13 @@ private fun SignButton(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        modifier = modifier.semantics { contentDescription = description },
-    ) { Text(sign, style = style, color = color(if (enabled) p.text else p.textDisabled)) }
+        colors =
+            ButtonDefaults.textButtonColors(
+                contentColor = color(p.text),
+                disabledContentColor = color(p.textDisabled),
+            ),
+        modifier = iconButton(stringResource(if (up) Res.string.increase else Res.string.decrease)),
+    ) { Text(if (up) "+" else "−", style = MaterialTheme.typography.headlineMedium) }
 }
 
 /**

@@ -90,7 +90,7 @@ object Sizes {
     /** The outline of a chip or card that can be chosen; chosen ones take their color. */
     val Outline = 1.5.dp
 
-    /** How far a sideways swipe goes before it moves to the next or previous day or item. */
+    /** How far a sideways swipe goes before it moves to the next or previous day. */
     val SwipeToMove = 72.dp
 
     /** The tile an icon sits on at the start of a row. */

@@ -610,13 +610,17 @@ class AppModelTest {
             store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.BEDIKAH, slot = BedikahSlot.OfDay(1))
         val tick = todayTicks().first()
         assertEquals(TickState.QUESTION, tick.state)
+        // Tapped, it opens the shailah on the entry screen.
+        model.tapBedikah(tick)
+        assertEquals(shailah.id, model.entry.draft?.editing)
+        model.cancel()
         store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
         assertEquals(TickState.DONE, todayTicks().first().state)
     }
 
     /** A sighting and a hefsek, so the seven days are running from Dec 4. */
     @Test
-    fun aPendingShailahOpensItsCardAndTheCountdownSavesTheAnswer() {
+    fun aPendingShailahOpensOnTheEntryScreenToAnswerChangeOrDelete() {
         store.add(sampleSeparation())
         val shailah =
             store.entries.add(
@@ -627,81 +631,51 @@ class AppModelTest {
             )
         now = Instant.parse("2026-12-05T16:00:00Z")
         assertEquals(Action.MIKVAH, model.today(now)?.view?.action)
+
+        // Today's line opens the list even with one open; its row opens on the entry screen, as any saved entry:
+        // no countdown, and only Save saves.
         model.openShailahList()
-        val card = assertNotNull(model.answer.draft)
-        assertEquals(shailah.id, card.shailah.id)
-        assertFalse(card.fromList)
-        assertFalse(card.complete)
-        assertNotNull(model.previewAnswer(shailah.id, ShailahOutcome.NIDDAH))
-
-        // Picking an answer starts the countdown; typing a note pauses it, and only Save saves then.
-        model.pickAnswer(ShailahOutcome.CONTINUE)
-        assertEquals(
-            20.seconds,
-            model.answer.draft
-                ?.autoSave
-                ?.total,
-        )
-        model.editAnswerNote("Rabbi K.")
-        repeat(300) { model.answer.tick(0.1.seconds) }
-        assertNotNull(model.answer.draft)
-        model.answer.submit()
-        assertNull(model.answer.draft)
-        val saved = assertNotNull(store.entries.get(shailah.id))
-        assertEquals(ShailahOutcome.CONTINUE, saved.shailahOutcome)
-        assertEquals("Rabbi K.", saved.answerNote)
-        assertEquals(Action.MIKVAH, model.today(now)?.view?.action)
-
-        // Undo puts the shailah back as it was: open, with no note.
-        assertEquals(ShailahOutcome.CONTINUE, model.justSaved?.answered?.saved)
-        model.undo()
+        assertEquals(Page.ShailahList, model.pages.last())
+        model.openEntry(shailah.id)
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(shailah.id, draft.editing)
+        assertNull(draft.autoSave.total)
+        model.pickOutcome(ShailahOutcome.NIDDAH)
+        model.pickClock(LocalTime(9, 30))
+        model.setNote("Rabbi K.")
+        model.leaveApp()
         assertEquals(ShailahOutcome.PENDING, store.entries.get(shailah.id)?.shailahOutcome)
-        assertNull(store.entries.get(shailah.id)?.answerNote)
-        assertEquals(
-            StatusLine.ShailahPending,
-            model
-                .today(now)
-                ?.view
-                ?.lines
-                ?.last(),
-        )
-    }
-
-    @Test
-    fun theCardSavesWhenItsCountdownEndsOrTheAppIsLeft() {
-        store.add(sampleSeparation())
-        val first = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-12-05T16:00:00Z")
-        model.openAnswer(first.id)
-        model.pickAnswer(ShailahOutcome.NIDDAH)
-        repeat(201) { model.answer.tick(0.1.seconds) }
-        assertNull(model.answer.draft)
-        assertEquals(ShailahOutcome.NIDDAH, store.entries.get(first.id)?.shailahOutcome)
+        model.returnToApp()
+        model.entry.submit()
+        assertNull(model.entry.draft)
+        val saved = assertNotNull(store.entries.get(shailah.id))
+        assertEquals(ShailahOutcome.NIDDAH, saved.shailahOutcome)
+        assertEquals("Rabbi K.", saved.note)
+        assertEquals(LocalTime(9, 30), saved.at.toLocalDateTime(brooklyn.timeZone).time)
         // Niddah counts as a sighting at the shailah's time: a new hefsek comes next.
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
 
-        // An answer saved before opens with it; changing it has no countdown and saves with Save.
-        model.openAnswer(first.id)
-        assertEquals(ShailahOutcome.NIDDAH, model.answer.draft?.outcome)
-        model.pickAnswer(ShailahOutcome.CONTINUE)
-        assertNull(
-            model.answer.draft
-                ?.autoSave
-                ?.total,
-        )
-        model.leaveApp()
-        assertEquals(ShailahOutcome.NIDDAH, store.entries.get(first.id)?.shailahOutcome)
-        model.returnToApp()
-        model.answer.submit()
-        assertEquals(ShailahOutcome.CONTINUE, store.entries.get(first.id)?.shailahOutcome)
+        // Delete is the entry screen's, with Undo.
+        model.openEntry(shailah.id)
+        model.deleteEditing()
+        assertTrue(assertNotNull(store.entries.get(shailah.id)).deleted)
+        assertTrue(assertNotNull(model.justSaved).deleted)
+        model.undo()
+        assertFalse(assertNotNull(store.entries.get(shailah.id)).deleted)
+    }
 
-        // Leaving the app while the countdown runs saves at once.
-        val second = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T17:00:00Z"), brooklyn)
-        model.openAnswer(second.id)
-        model.pickAnswer(ShailahOutcome.CONTINUE)
-        model.leaveApp()
-        assertNull(model.answer.draft)
-        assertEquals(ShailahOutcome.CONTINUE, store.entries.get(second.id)?.shailahOutcome)
+    @Test
+    fun aNoteOnTheAnswerSavedBeforeJoinsTheShailahsNote() {
+        val shailah =
+            store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn, note = "day 2")
+        store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, "Rabbi K.")
+        model.openEntry(shailah.id)
+        assertEquals("day 2\nRabbi K.", model.entry.draft?.note)
+        model.entry.submit()
+        val saved = assertNotNull(store.entries.get(shailah.id))
+        assertEquals("day 2\nRabbi K.", saved.note)
+        assertNull(saved.answerNote)
+        assertEquals(ShailahOutcome.CONTINUE, saved.shailahOutcome)
     }
 
     @Test
@@ -709,30 +683,14 @@ class AppModelTest {
         val (earlier, later) = twoOpenShailahs()
         model.openShailahList()
         assertTrue(Page.ShailahList in model.pages)
-        assertNull(model.answer.draft)
+        assertNull(model.entry.draft)
         assertEquals(listOf(earlier.id, later.id), model.openShailahs().map { it.id })
 
-        // A row opens its card; the arrows step through the list.
-        model.openAnswer(earlier.id, fromList = true)
-        assertEquals(false to true, model.answerNeighbours())
-        model.moveAnswer(1)
-        assertEquals(
-            later.id,
-            model.answer.draft
-                ?.shailah
-                ?.id,
-        )
-        assertEquals(true to false, model.answerNeighbours())
-        model.moveAnswer(1)
-        assertEquals(
-            later.id,
-            model.answer.draft
-                ?.shailah
-                ?.id,
-        )
-        // "Not yet" goes back to the list.
+        // A row opens on the entry screen; closing it goes back to the list.
+        model.openEntry(earlier.id)
+        assertEquals(listOf(Page.ShailahList, Page.Entry), model.pages.takeLast(2))
         model.cancel()
-        assertTrue(Page.ShailahList in model.pages)
+        assertEquals(Page.ShailahList, model.pages.last())
 
         // A swipe answers at once, with Undo; the list closes with its last open shailah.
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
@@ -915,45 +873,41 @@ class AppModelTest {
                 model::deleteEditing,
                 { model.press(Action.SIGHTING) },
                 model::leaveApp,
-                { model.openAnswer(shailah.id) },
+                { model.openEntry(shailah.id) },
                 model::cancel,
-                { model.openAnswer(shailah.id) },
-                { model.pickAnswer(ShailahOutcome.CONTINUE) },
-                model.answer::submit,
+                { model.openEntry(shailah.id) },
+                { model.pickOutcome(ShailahOutcome.CONTINUE) },
+                model.entry::submit,
                 // A tab or a day picked while a draft's page slides in closes the draft with its page.
                 { model.press(Action.SIGHTING) },
                 { model.selectTab(Tab.Calendar) },
-                { model.openAnswer(shailah.id) },
+                { model.openEntry(shailah.id) },
                 { model.showDay(LocalDate(2026, 12, 6)) },
             )
         for (step in steps) {
             step()
             assertEquals(model.entry.draft != null, Page.Entry in model.pages)
-            assertEquals(model.answer.draft != null, Page.Answer in model.pages)
         }
         assertEquals(ShailahOutcome.CONTINUE, store.entries.get(shailah.id)?.shailahOutcome)
     }
 
     @Test
-    fun movingTheShailahCardKeepsOneCardOnTheStack() {
-        val (earlier, _) = twoOpenShailahs()
-        model.openShailahList()
-        model.openAnswer(earlier.id, fromList = true)
-        model.moveAnswer(1)
-        assertEquals(1, model.pages.count { it == Page.Answer })
-        assertEquals(listOf(Page.ShailahList, Page.Answer), model.pages.takeLast(2))
-    }
-
-    @Test
-    fun answeringTheLastOpenShailahFromTheListClosesTheCardAndTheList() {
+    fun answeringOrDeletingTheLastOpenShailahFromTheListClosesTheEntryScreenAndTheList() {
         val (earlier, later) = twoOpenShailahs()
         model.openShailahList()
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
-        model.openAnswer(earlier.id, fromList = true)
-        model.pickAnswer(ShailahOutcome.CONTINUE)
-        model.answer.submit()
+        model.openEntry(earlier.id)
+        model.pickOutcome(ShailahOutcome.CONTINUE)
+        model.entry.submit()
         assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
-        assertNotNull(model.justSaved)
+
+        // Deleted instead, with Undo on Today.
+        store.entries.answerShailah(earlier.id, ShailahOutcome.PENDING)
+        model.openShailahList()
+        model.openEntry(earlier.id)
+        model.deleteEditing()
+        assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+        assertTrue(assertNotNull(model.justSaved).deleted)
     }
 
     @Test

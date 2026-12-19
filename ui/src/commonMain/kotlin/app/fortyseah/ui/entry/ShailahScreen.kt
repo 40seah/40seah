@@ -15,24 +15,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.res.cancel
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.ui.AnswerDraft
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.parts.ArrowButton
 import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.Chip
-import app.fortyseah.ui.parts.Choices
-import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
@@ -46,16 +39,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
 import app.fortyseah.ui.res.answer_effect_ok
-import app.fortyseah.ui.res.answer_effect_pending
-import app.fortyseah.ui.res.answer_not_yet
-import app.fortyseah.ui.res.answer_note
-import app.fortyseah.ui.res.answer_note_hint
-import app.fortyseah.ui.res.answer_ok_continue
-import app.fortyseah.ui.res.save
-import app.fortyseah.ui.res.shailah_next
-import app.fortyseah.ui.res.shailah_previous
 import app.fortyseah.ui.res.shailah_time_kind
-import app.fortyseah.ui.res.shailah_title
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
 import app.fortyseah.ui.text.answerName
@@ -67,27 +51,15 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.layoutIsRtl
-import app.fortyseah.ui.theme.swipeToMove
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
-/** What the shailah card can do; the model behind it makes every change. */
-interface AnswerActions {
-    fun pickAnswer(outcome: ShailahOutcome)
-
-    fun editAnswerNote(note: String)
-
-    /** "Not yet": closes the card and saves nothing. */
-    fun cancel()
-
-    /** To the next (1) or previous (-1) open shailah. */
-    fun moveAnswer(step: Int)
-}
-
-/** What an answer would change, in a line or two. The engine runs only for Niddah, once per [key]. */
+/**
+ * What an answer would change, in a line or two; nothing while it waits. The engine runs only for Niddah, once
+ * per [key].
+ */
 @Composable
 internal fun answerEffect(
     outcome: ShailahOutcome,
@@ -98,7 +70,7 @@ internal fun answerEffect(
 ): List<String> =
     when (outcome) {
         ShailahOutcome.PENDING -> {
-            listOf(stringResource(Res.string.answer_effect_pending))
+            emptyList()
         }
 
         ShailahOutcome.CONTINUE -> {
@@ -117,88 +89,11 @@ internal fun answerEffect(
         }
     }
 
-/** When a shailah was asked, in two lines: the date, then the time and what it is about. */
-@Composable
-private fun ShailahWhen(
-    shailah: StoredEntry,
-    modifier: Modifier = Modifier,
-) {
-    val p = LocalPalette.current
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(shortDateText(shailah.at, shailah.place.timeZone), style = MaterialTheme.typography.bodyLarge)
-        Text(timeAndKind(shailah), style = MaterialTheme.typography.bodySmall, color = color(p.textMuted))
-    }
-}
-
 /** A shailah's time and, when picked, what it is about: "9:05 AM · Bedikah". */
 @Composable
 private fun timeAndKind(shailah: StoredEntry): String {
     val time = timeText(shailah.at, shailah.place.timeZone)
     return shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
-}
-
-/**
- * The shailah card (spec, "Shailah card"). Opened from the open-shailos list, arrows and a sideways swipe move
- * between open shailos.
- */
-@Composable
-fun ShailahCard(
-    draft: AnswerDraft,
-    hasPrevious: Boolean,
-    hasNext: Boolean,
-    preview: (ShailahOutcome) -> TodayView?,
-    actions: AnswerActions,
-    countdown: CountdownActions,
-    modifier: Modifier = Modifier,
-) {
-    val shailah = draft.shailah
-    val tz = shailah.place.timeZone
-    val rtl = layoutIsRtl()
-    SheetPage(
-        title = stringResource(Res.string.shailah_title),
-        onClose = actions::cancel,
-        modifier = if (draft.fromList) modifier.swipeToMove(shailah.id, rtl, actions::moveAnswer) else modifier,
-        onTap = countdown::pause,
-        footer = {
-            CountdownArea(
-                autoSave = draft.autoSave,
-                type = EntryType.SHAILAH,
-                enabled = draft.complete,
-                idleLabel = stringResource(Res.string.save),
-                actions = countdown,
-                secondary = stringResource(Res.string.answer_not_yet),
-                onSecondary = actions::cancel,
-            )
-        },
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (draft.fromList) {
-                ArrowButton("‹", stringResource(Res.string.shailah_previous), hasPrevious) { actions.moveAnswer(-1) }
-            }
-            ShailahWhen(shailah, Modifier.weight(1f))
-            if (draft.fromList) {
-                ArrowButton("›", stringResource(Res.string.shailah_next), hasNext) { actions.moveAnswer(1) }
-            }
-        }
-        // An answer saved before can also go back to waiting for the rav.
-        val choices =
-            listOf(ShailahOutcome.CONTINUE, ShailahOutcome.NIDDAH) +
-                listOfNotNull(ShailahOutcome.PENDING.takeIf { shailah.shailahOutcome != ShailahOutcome.PENDING })
-        Choices(
-            choices,
-            draft.outcome,
-            { if (it == ShailahOutcome.CONTINUE) stringResource(Res.string.answer_ok_continue) else answerName(it) },
-            note = { answerEffect(it, shailah.at, tz, shailah) { preview(it) }.joinToString("\n") },
-            onPick = actions::pickAnswer,
-        )
-        LineField(
-            draft.note,
-            stringResource(Res.string.answer_note),
-            hint = stringResource(Res.string.answer_note_hint),
-            oneLine = false,
-            onChange = actions::editAnswerNote,
-        )
-    }
 }
 
 /** Filled when it is the picked kind; with [selected] it is one of a set of choices for screen readers. */
@@ -270,7 +165,7 @@ fun ShailahListScreen(
         }
     }
     // Niddah is confirmed in a sheet rather than with askFirst: it lists what the answer will change, which needs the
-    // room, and it rises from the shailah card the way the card's own sheets do.
+    // room.
     confirming?.let { shailah ->
         BottomSheet({ confirming = null }) {
             Column(

@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigationevent.NavigationEventTransitionState.InProgress
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.fill
@@ -32,8 +32,13 @@ import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.entry_delete
+import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.hint_counting
+import app.fortyseah.ui.res.hint_needs_place
+import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_paused
+import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
@@ -58,39 +63,28 @@ interface CountdownActions {
     fun submit()
 }
 
-/** A draft with an auto-save countdown. */
-interface Counting<D> {
-    val autoSave: AutoSave
-
-    /** Everything needed to save is there. */
-    val complete: Boolean
-
-    fun withAutoSave(autoSave: AutoSave): D
-}
-
 /**
- * The draft on a screen with a countdown; [save] runs when the countdown ends or Save is pressed. Its [page] is in
- * [pages] exactly while there is a draft, so no caller can open or close one without the other.
+ * The entry on the entry screen; [save] runs when the countdown ends or Save is pressed. [Page.Entry] is in [pages]
+ * exactly while there is a draft, so no caller can open or close one without the other.
  */
-class DraftCountdown<D : Counting<D>>(
-    private val page: Page,
+class DraftCountdown(
     private val pages: MutableList<Page>,
     private val save: () -> Unit,
 ) : CountdownActions {
-    private var held: D? by mutableStateOf(null)
+    private var held: EntryDraft? by mutableStateOf(null)
 
-    var draft: D?
+    var draft: EntryDraft?
         get() = held
         internal set(value) {
-            if (held == null && value != null) pages += page
-            if (held != null && value == null) pages -= page
+            if (held == null && value != null) pages += Page.Entry
+            if (held != null && value == null) pages -= Page.Entry
             held = value
         }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */
-    fun edit(change: (D) -> D) {
+    fun edit(change: (EntryDraft) -> EntryDraft) {
         val d = draft ?: return
-        draft = change(d).let { it.withAutoSave(it.autoSave.pause()) }
+        draft = change(d).let { it.copy(autoSave = it.autoSave.pause()) }
     }
 
     override fun pause() = edit { it }
@@ -104,7 +98,7 @@ class DraftCountdown<D : Counting<D>>(
 
     private fun step(next: (AutoSave) -> AutoSave) {
         val d = draft?.takeIf { it.complete } ?: return
-        val stepped = d.withAutoSave(next(d.autoSave))
+        val stepped = d.copy(autoSave = next(d.autoSave))
         draft = stepped
         if (stepped.autoSave.saved) save()
     }
@@ -129,40 +123,50 @@ private fun CountdownTicker(
 }
 
 /**
- * The save button's fill shows the countdown, which runs only while [enabled]. [hint] defaults to the countdown's
- * own; a quiet [secondary] button goes under it.
+ * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown while the entry is
+ * complete, and Delete under it when editing.
  */
 @Composable
 internal fun CountdownArea(
-    autoSave: AutoSave,
-    type: EntryType,
-    enabled: Boolean,
-    idleLabel: String,
-    actions: CountdownActions,
-    hint: String? = countdownHint(autoSave),
-    secondary: String? = null,
-    onSecondary: () -> Unit = {},
+    draft: EntryDraft,
+    actions: EntryActions,
+    countdown: CountdownActions,
 ) {
     val p = LocalPalette.current
-    CountdownTicker(autoSave.running && enabled, actions::tick)
+    val autoSave = draft.autoSave
+    val enabled = draft.complete
+    CountdownTicker(autoSave.running && enabled, countdown::tick)
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
-    LaunchedEffect(back, actions) { back?.transitionState?.collect { if (it is InProgress) actions.pause() } }
+    LaunchedEffect(back, countdown) { back?.transitionState?.collect { if (it is InProgress) countdown.pause() } }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
-        Hint(hint.orEmpty(), align = TextAlign.Center)
+        val hint =
+            when {
+                draft.place == null -> stringResource(Res.string.hint_needs_place)
+                !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
+                draft.editing != null || autoSave.total == null -> ""
+                autoSave.running -> stringResource(Res.string.hint_counting)
+                else -> stringResource(Res.string.hint_paused)
+            }
+        Hint(hint, align = TextAlign.Center)
         val seconds = autoSave.secondsShown
         val label =
-            if (seconds != null && enabled) stringResource(Res.string.submit_seconds, seconds.toString()) else idleLabel
+            when {
+                seconds != null && enabled -> stringResource(Res.string.submit_seconds, seconds.toString())
+                draft.editing != null -> stringResource(Res.string.entry_save)
+                else -> stringResource(Res.string.submit)
+            }
+        val type = draft.type
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(Sizes.Button)
                 .clip(CircleShape)
                 .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
-                .press(actions::submit, enabled = enabled),
+                .press(countdown::submit, enabled = enabled),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.
@@ -180,17 +184,11 @@ internal fun CountdownArea(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
         }
-        if (secondary != null) QuietButton(secondary, onSecondary, tint = color(p.textMuted))
+        // Delete is quiet and comes with Undo, so no confirmation is asked.
+        if (draft.editing != null) {
+            QuietButton(stringResource(Res.string.entry_delete), actions::deleteEditing, tint = color(p.textMuted))
+        }
     }
 }
-
-/** "Saving automatically · tap anywhere to edit" while counting, "Paused…" after a tap; null when auto-save is off. */
-@Composable
-internal fun countdownHint(autoSave: AutoSave): String? =
-    when {
-        autoSave.total == null -> null
-        autoSave.running -> stringResource(Res.string.hint_counting)
-        else -> stringResource(Res.string.hint_paused)
-    }
 
 private const val TICK_MS = 100L

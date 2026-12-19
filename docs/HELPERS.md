@@ -51,7 +51,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
-  - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
+  - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
@@ -90,8 +90,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/Gestures.kt`
 
-- `Modifier.swipeToMove`: a sideways swipe to the next or previous day or item, the right way round in either
-  reading direction.
+- `Modifier.swipeToMove`: a sideways swipe to the next or previous day, the right way round in either reading
+  direction.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/Motion.kt`
 
@@ -109,6 +109,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
 - `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
   otherwise, so no word breaks: a row's title and value (`RowFrame`), or Today's date line.
+- `LineWithEnd`: an optional start part, a `BesideOrUnder`, and an end part always last on the first line: the frame
+  of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
@@ -133,7 +135,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
-- `ArrowButton`: ‹ or › beside the item it steps through, such as the shailah card's.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
 - `IconToggle`: an on/off setting as a `LineIcon` alone, in full ink while on and outlined while off, read aloud
@@ -267,7 +268,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
-- `SheetPage`: a full-screen sheet (the entry screen, the shailah card, the lists), with a header and close button,
+- `SheetPage`: a full-screen sheet (the entry screen, the lists), with a header and close button,
   a scrolling body and a pinned footer.
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
@@ -295,12 +296,11 @@ its page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
-- `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
-- `Counting`, `DraftCountdown`: a draft with an auto-save countdown, and the holder that edits, ticks and saves it
-  (the entry screen's and the shailah card's) and keeps its page on the back stack exactly while it is open.
-- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it. A Back
-  gesture held over it pauses the countdown.
-- `countdownHint`: the hint line on its own.
+- `CountdownActions`: what the entry screen does with its auto-save countdown (pause, tick, submit).
+- `DraftCountdown`: the entry screen's draft, and the holder that edits, ticks and saves it and keeps its page on the
+  back stack exactly while it is open.
+- `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
+  editing. A Back gesture held over it pauses the countdown.
 
 ## Text
 
@@ -353,7 +353,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `typeName` and `typeNameResource`: an entry type.
 - `kindName`: what a shailah is about.
 - `answerName`: a shailah's answer as a choice.
-- `answerState`: a shailah's state in a line.
+- `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
@@ -430,7 +430,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
-- `Page`, `Home`, `Setting`, `Entry`, `Answer`, `ShailahList`, `BedikahWeek`: each page the app's back stack
+- `Page`, `Home`, `Setting`, `Entry`, `ShailahList`, `BedikahWeek`: each page the app's back stack
   (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
   gets Back, saved state and its motion from Navigation 3 (ADR 0065).
 
@@ -841,7 +841,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   can run while the gesture is held.
 - `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
   scrolls the page on top and reads its scroll, and saves its state to draw it again as after a recreation.
-- `TodayShot`, `NoCountdownActions`, `NoEntryActions`, `NoAnswerActions`: screens that do nothing when tapped.
+- `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
 

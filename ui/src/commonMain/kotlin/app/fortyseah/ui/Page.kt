@@ -15,10 +15,7 @@ sealed interface Page {
     /** The entry screen, while [AppModel.entry] holds a draft. */
     data object Entry : Page
 
-    /** The shailah card, while [AppModel.answer] holds a draft. */
-    data object Answer : Page
-
-    /** The shailahs still waiting for an answer, each opening its card. */
+    /** The shailahs still waiting for an answer, each opening on the entry screen. */
     data object ShailahList : Page
 
     /** The seven days so far, each with its bedikos, opened from Today. */
