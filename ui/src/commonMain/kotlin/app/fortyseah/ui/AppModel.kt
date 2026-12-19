@@ -109,6 +109,7 @@ import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
+import app.fortyseah.ui.res.settings_terms
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
@@ -250,6 +251,9 @@ enum class Flag(
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
     ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
 
+    /** Today's hint that an underlined word explains itself, until the first explanation opens. */
+    TERMS_HINTED("terms-hinted"),
+
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
     BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
@@ -317,6 +321,9 @@ enum class CardKind(
     /** Help: the sources of rulings, each opening its own card. */
     SOURCES(Res.string.settings_sources, LineIcon.QUESTION),
     SOURCE(null),
+
+    /** Help: every term the app explains, each opening its explanation. */
+    TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
@@ -352,6 +359,8 @@ enum class SetupStep {
 /** The Today screen's content for one moment. */
 data class TodayState(
     val view: TodayView,
+    /** The civil date at the place, for the day card behind Today's Why. */
+    val date: LocalDate,
     val weekday: DayOfWeek,
     val hebrewDate: HebrewLocalDate,
     val place: Place,
@@ -948,7 +957,7 @@ class AppModel(
         val ticks = ticksAt(status, today, place, daily = flag(Flag.BEDIKAH_TICKS))
         val view = todayView(status, place, now, lastOnahEnd)
         // The weekday of the Hebrew day, which begins at sunset like its date.
-        return TodayState(view, moment.dayDate.dayOfWeek, moment.hebrewDate, place, ticks)
+        return TodayState(view, today, moment.dayDate.dayOfWeek, moment.hebrewDate, place, ticks)
     }
 
     /**

@@ -8,11 +8,13 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.source_label
+import app.fortyseah.ui.text.termsByTitle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,6 +67,17 @@ fun SourcesList(model: AppModel) {
     val settings = model.rememberHalachic()
     val shown = Source.entries.filter { it.shown(settings) }
     if (shown.isNotEmpty()) Section(null) { shown.forEach { SourceRow(model, it, stringResource(it.title)) } }
+}
+
+/** Help, Terms: every term the app explains, by its title, each opening its explanation. */
+@Composable
+fun TermsList() {
+    val explainer = LocalExplainer.current
+    Section(null) {
+        termsByTitle().forEach { (term, title) ->
+            ListRow(title, onClick = explainer?.let { { it.open(term.page) } })
+        }
+    }
 }
 
 /** One source's card: the ruling as the app keeps it, where it comes from, then the value its rule has now. */

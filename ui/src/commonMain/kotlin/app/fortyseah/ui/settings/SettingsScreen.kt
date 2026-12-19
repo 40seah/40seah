@@ -170,7 +170,10 @@ fun SettingsScreen(
             if (model.canExport()) Opens(CardKind.EXPORT)
             Opens(CardKind.DELETED)
         }
-        Section(stringResource(Res.string.section_help)) { Opens(CardKind.SOURCES) }
+        Section(stringResource(Res.string.section_help)) {
+            Opens(CardKind.SOURCES)
+            Opens(CardKind.TERMS)
+        }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
         AdvancedSection(platform.canPickFiles) { Opens(CardKind.REPORT) }
     }
@@ -345,6 +348,10 @@ fun SettingCard(
 
             CardKind.SOURCE -> {
                 card.source?.let { SourceCard(model, it) }
+            }
+
+            CardKind.TERMS -> {
+                TermsList()
             }
 
             CardKind.EXPORT -> {

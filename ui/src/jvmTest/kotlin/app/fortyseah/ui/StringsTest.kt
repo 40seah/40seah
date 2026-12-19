@@ -1,5 +1,9 @@
 package app.fortyseah.ui
 
+import app.fortyseah.ui.parts.markedTerms
+import app.fortyseah.ui.parts.plainTerms
+import app.fortyseah.ui.parts.termWords
+import app.fortyseah.ui.text.Term
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import java.io.File
 import kotlin.test.Test
@@ -23,11 +27,16 @@ class StringsTest {
     private fun names(language: String): List<String> =
         files(language).map { SourceScan.path(it).replace("/$language/", "/") }
 
-    private fun keys(language: String): List<String> =
-        Regex("""<(?:string|plurals|string-array) name="([^"]+)"""")
+    /** Each text of [language] with its key, a plural's or a list's items together, in file order. */
+    private fun entries(language: String): List<Pair<String, String>> =
+        Regex("""<(string|plurals|string-array) name="([^"]+)">([\s\S]*?)</\1>""")
             .findAll(text(language))
-            .map { it.groupValues[1] }
+            .map { it.groupValues[2] to it.groupValues[3] }
             .toList()
+
+    private fun keys(language: String): List<String> = entries(language).map { it.first }
+
+    private fun texts(language: String): Map<String, String> = entries(language).toMap()
 
     @Test
     fun theSameFilesInEveryLanguage() {
@@ -56,6 +65,48 @@ class StringsTest {
         ).forEach { (language, words) ->
             val text = text(language)
             words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADR 0066)") }
+        }
+    }
+
+    @Test
+    fun everyMarkedTermIsKnownAndMarkedAlikeInEveryLanguage() {
+        val known = Term.entries.map { it.key }.toSet()
+        val english = texts(ENGLISH).mapValues { markedTerms(it.value).toSet() }
+        (TRANSLATIONS + ENGLISH).forEach { language ->
+            texts(language).forEach { (key, text) ->
+                val marked = markedTerms(text).toSet()
+                assertTrue(known.containsAll(marked), "$language $key marks an unknown term: ${marked - known}")
+                assertTrue("](" !in plainTerms(text), "$language $key has a broken mark")
+                assertEquals(english[key], marked, "$language $key marks other terms than English")
+            }
+        }
+    }
+
+    @Test
+    fun noNotificationTextMarksATerm() {
+        val used =
+            Regex("""Res\.(?:string|plurals)\.(\w+)""")
+                .findAll(
+                    File(SourceScan.root, "ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt").readText(),
+                ).map { it.groupValues[1] }
+                .toSet()
+        val texts = texts(ENGLISH)
+        assertTrue(used.size > 10, "the reminders' texts are found")
+        used.forEach { assertTrue(markedTerms(texts.getValue(it)).isEmpty(), "$it is shown outside the app") }
+    }
+
+    @Test
+    fun everyTermHasATitleThatNamesItAndItsMeaning() {
+        (TRANSLATIONS + ENGLISH).forEach { language ->
+            val texts = texts(language)
+            Term.entries.forEach {
+                val title = texts.getValue(it.title.key)
+                assertTrue(
+                    termWords(title, it.key) != null || markedTerms(title).isEmpty(),
+                    "$language ${it.key}'s title",
+                )
+                assertTrue(texts.getValue(it.about.key).isNotBlank(), "$language ${it.key}")
+            }
         }
     }
 

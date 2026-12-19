@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.ui.DayState
 import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.extras.Celebration
@@ -44,24 +45,32 @@ import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.BesideOrUnder
 import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.ExplainPage
+import app.fortyseah.ui.parts.Explanation
 import app.fortyseah.ui.parts.FillOrScroll
+import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.LinkLine
+import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.holdOrTap
+import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
-import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_permitted_for
-import app.fortyseah.ui.res.status_separated
+import app.fortyseah.ui.res.terms_hint
+import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.RecentNotifications
+import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.onahName
+import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.text.weekdayText
@@ -96,9 +105,12 @@ fun TodayScreen(
     pastPeriodsOffer: Boolean = false,
     onAddPastPeriods: () -> Unit = {},
     onDismissOffer: () -> Unit = {},
+    termsHint: Boolean = false,
+    today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
 ) {
     val p = LocalPalette.current
+    val explainer = LocalExplainer.current
     // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
     val allowed = celebrationAllowed(state?.view)
     val countdown = remember { SecretCountdown() }
@@ -124,9 +136,9 @@ fun TodayScreen(
                 DateLine(state, openShailahs, onOpenShailahs, notifications.takeIf { state != null })
                 if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
             },
-            above = { StatusWord(state?.view) },
+            above = { StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }) },
             below = {
-                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onTick, onWeek)
+                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onTick, onWeek, termsHint)
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -201,6 +213,7 @@ private fun StatusLines(
     onShowDay: (LocalDate) -> Unit,
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
+    termsHint: Boolean,
 ) = Column(
     Modifier.padding(top = Space.End, start = Space.Section, end = Space.Section).heightIn(min = Sizes.Touch),
     horizontalAlignment = Alignment.CenterHorizontally,
@@ -224,6 +237,7 @@ private fun StatusLines(
                 label = stringResource(Res.string.show_day),
             )
         }
+        if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
         if (state.ticks.isNotEmpty()) {
             ChipsBlock(null, choices = false, centered = true) {
                 state.ticks.forEach { BedikahChip(it) { onTick(it) } }
@@ -241,7 +255,10 @@ private fun StatusLines(
  * keeping its height, until there is a place.
  */
 @Composable
-private fun StatusWord(view: TodayView?) {
+private fun StatusWord(
+    view: TodayView?,
+    onWhy: (() -> Unit)?,
+) {
     val p = LocalPalette.current
     val tone = view?.tone
     val ink = toneColor(color(p.tone(tone ?: Tone.PERMITTED).text))
@@ -250,12 +267,15 @@ private fun StatusWord(view: TodayView?) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Tight),
         modifier =
-            Modifier.padding(bottom = Space.Page, start = Space.Section, end = Space.Section).semantics(
-                mergeDescendants = true,
-            ) {
-                heading()
-                liveRegion = LiveRegionMode.Polite
-            },
+            Modifier
+                .padding(bottom = Space.Page, start = Space.Section, end = Space.Section)
+                .then(onWhy?.let { Modifier.press(it, label = stringResource(Res.string.why)) } ?: Modifier)
+                .semantics(
+                    mergeDescendants = true,
+                ) {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -263,19 +283,7 @@ private fun StatusWord(view: TodayView?) {
         ) {
             if (permitted) LineIconView(LineIcon.CHECK, ink, size = Sizes.StatusMark)
             WholeWords(
-                when (tone) {
-                    null -> {
-                        ""
-                    }
-
-                    Tone.PERMITTED -> {
-                        stringResource(Res.string.status_permitted)
-                    }
-
-                    Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.ONAH, Tone.SHAILAH_HELD -> {
-                        stringResource(Res.string.status_separated)
-                    }
-                },
+                tone?.word?.shownTitle ?: "",
                 MaterialTheme.typography.displaySmall,
                 ink,
             )
@@ -289,6 +297,27 @@ private fun StatusWord(view: TodayView?) {
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/** The status word for a tone, Permitted or Apart, as the term it explains. */
+private val Tone.word get() = if (this == Tone.PERMITTED) Term.PERMITTED else Term.APART
+
+/** Today's Why, opened from the status word: today's lines and onahs with every reason, then what the word means. */
+private fun whyPage(
+    state: TodayState,
+    today: () -> DayState?,
+): ExplainPage {
+    val term = state.view.tone.word
+    return ExplainPage(term.key) {
+        val tz = state.place.timeZone
+        val onahs = remember { today()?.onahs.orEmpty() }
+        val lines = state.view.lines.map { statusText(it, tz) }
+        val parts =
+            listOf(lines.joinToString("\n")) +
+                onahs.map { onahName(it.onah) + "\n" + onahText(it, tz) } +
+                stringResource(term.about)
+        Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }
 }
 

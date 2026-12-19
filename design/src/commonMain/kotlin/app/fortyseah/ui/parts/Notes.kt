@@ -23,12 +23,12 @@ fun Hint(
     modifier: Modifier = Modifier,
     align: TextAlign? = null,
 ) {
-    Text(
+    TermText(
         text,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-        color = color(LocalPalette.current.textMuted),
-        textAlign = align,
-        modifier = modifier,
+        MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
+        color(LocalPalette.current.textMuted),
+        modifier,
+        align,
     )
 }
 
@@ -38,11 +38,11 @@ fun Note(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    TermText(
         text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = color(LocalPalette.current.textMuted),
-        modifier = modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+        MaterialTheme.typography.bodyMedium,
+        color(LocalPalette.current.textMuted),
+        modifier.padding(horizontal = Space.Large, vertical = Space.Small),
     )
 }
 

@@ -88,13 +88,14 @@ fun CardPage(
 
 /**
  * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
- * title. With no [onClose] the title stands alone. The phone's Back is the app's back stack's, not this row's.
+ * title, or Back where it [closes] nothing. With no [onClose] the title stands alone; the phone's Back is the app's.
  */
 @Composable
 fun PageHeader(
     title: String,
     onClose: (() -> Unit)?,
     sheet: Boolean = false,
+    closes: Boolean = sheet,
 ) {
     val type = MaterialTheme.typography
     Row(
@@ -106,7 +107,7 @@ fun PageHeader(
     ) {
         when {
             onClose == null -> Spacer(Modifier.width(Space.Large))
-            sheet -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
+            closes -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
             else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
         }
         Text(

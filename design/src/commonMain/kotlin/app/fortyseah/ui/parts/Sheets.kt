@@ -71,30 +71,40 @@ fun SheetPage(
 }
 
 /**
- * A sheet that rises from the foot, such as the day card; [onClose] runs when it is sent away. With a [title], Close and
- * the title head it (Close lowers it as a swipe does) and [content] scrolls under them in a page's margins.
+ * A sheet that rises from the foot, such as the day card, sent away by [onClose]; a tapped term opens in its place.
+ * With a [title], Close (lowering it as a swipe does) and the title head it, and [content] scrolls in a page's margins.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomSheet(
     onClose: () -> Unit,
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
+) = ExplainingSheet(onClose, null, title, content)
+
+/** A [BottomSheet] that opens on [start] when given: the card of explanations [Explained] shows. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ExplainingSheet(
+    onClose: () -> Unit,
+    start: ExplainPage?,
+    title: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val state = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
+    val lower = { scope.launch { state.hide() }.invokeOnCompletion { onClose() } }
     ModalBottomSheet(onClose, sheetState = state, containerColor = color(LocalPalette.current.background)) {
-        if (title == null) {
-            content()
-        } else {
-            Box(Modifier.pageSides()) {
-                PageHeader(title, { scope.launch { state.hide() }.invokeOnCompletion { onClose() } }, sheet = true)
+        ExplanationHost(start, { lower() }) {
+            if (title == null) {
+                content()
+            } else {
+                Box(Modifier.pageSides()) { PageHeader(title, { lower() }, sheet = true) }
+                Column(
+                    Modifier.scrollingPage(),
+                    verticalArrangement = Arrangement.spacedBy(Space.Medium),
+                    content = content,
+                )
             }
-            Column(
-                Modifier.scrollingPage(),
-                verticalArrangement = Arrangement.spacedBy(Space.Medium),
-                content = content,
-            )
         }
     }
 }

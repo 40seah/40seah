@@ -25,13 +25,16 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.TabFrame
+import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
+import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalReduceMotion
@@ -59,7 +62,12 @@ fun App(
         LocalReduceMotion provides model.platform.reduceMotion,
         LocalUses24HourClock provides uses24HourClock,
     ) {
-        FortySeahTheme(dark ?: isSystemInDarkTheme()) { Screens(model, model.platform) }
+        FortySeahTheme(dark ?: isSystemInDarkTheme()) {
+            Explained(
+                Term.glossary,
+                model.rememberHint(Flag.TERMS_HINTED) ?: {},
+            ) { Screens(model, model.platform) }
+        }
     }
 }
 
@@ -118,7 +126,7 @@ private fun Screens(
                     val lessMotion = LocalReduceMotion.current
                     NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
                         NavEntry(page, metadata = motionOf(page, lessMotion)) {
-                            PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it }
+                            TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
                         }
                     }
                 }
@@ -236,6 +244,8 @@ private fun TabPage(
                 pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
                 onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
                 onDismissOffer = model::dismissPastPeriodsOffer,
+                termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
+                today = { state?.let { model.day(it.date, now) } },
                 notifications = { recentNotifications(model, clock24) },
             )
         }

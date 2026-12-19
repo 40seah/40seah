@@ -106,6 +106,7 @@ class ScreenshotTest : ScreenshotTests() {
     private fun today(view: TodayView) =
         TodayState(
             view,
+            LocalDate(2026, 12, 11),
             DayOfWeek.FRIDAY,
             HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,

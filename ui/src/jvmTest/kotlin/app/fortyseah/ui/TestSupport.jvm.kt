@@ -18,6 +18,10 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
@@ -26,6 +30,7 @@ import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
@@ -81,8 +86,7 @@ class AppScene internal constructor(
 
     /** Draws [frames], by default until what the last step set going has settled, the clock running on. */
     fun render(frames: Int = SETTLING_FRAMES) {
-        scene.runOn(frames, scene.render(time), time)
-        time += frames * FRAME_NANOS
+        time = scene.settle(time, frames)
     }
 
     /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
@@ -112,6 +116,16 @@ class AppScene internal constructor(
             .placedNodes()
             .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
             .maxBy { it.size.width * it.size.height }
+}
+
+/** The sample history in Brooklyn, on a phone whose clock reads [at]. */
+fun sampleModel(at: Instant): AppModel {
+    val clock = TestClock(at)
+    val store = freshStore(clock).also { it.add(sampleCycle()) }
+    return AppModel(store, NoPlatform, clock).also {
+        it.currentPlace = brooklyn
+        it.setHomePlace(brooklyn)
+    }
 }
 
 fun LocalStore.add(history: History) =
