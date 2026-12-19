@@ -8,6 +8,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.model.RestState
 import app.fortyseah.ui.res.Res
@@ -164,8 +165,8 @@ suspend fun scheduledReminders(
     uses24HourClock: Boolean,
 ): List<ScheduledReminder> {
     val prefs = model.notificationPrefs()
-    val tz = model.place()?.timeZone ?: TimeZone.currentSystemDefault()
-    return model.reminders().map { reminder ->
+    val tz = model.reminderZone()
+    return model.reminders().ahead.map { reminder ->
         val done =
             reminder.bedikahSlot?.let {
                 mapOf(
@@ -180,6 +181,50 @@ suspend fun scheduledReminders(
         ScheduledReminder(reminder, reminderText(reminder, prefs, tz, uses24HourClock), done)
     }
 }
+
+/** A notification on Today's card, and the weekday and time it goes or went, such as "Friday 3:11 PM". */
+data class CardNotification(
+    val text: NotificationText,
+    val time: String,
+)
+
+/**
+ * Today's notifications card: the next notification to come, and those already due that still matter, latest first.
+ * [allOff] when every kind is turned off in Settings.
+ */
+data class RecentNotifications(
+    val next: CardNotification?,
+    val earlier: List<CardNotification>,
+    val allOff: Boolean,
+)
+
+/**
+ * Today's notifications card, in full words even with discreet wording on, as only the open app shows them. Main
+ * thread only, as [scheduledReminders].
+ */
+suspend fun recentNotifications(
+    model: AppModel,
+    uses24HourClock: Boolean,
+): RecentNotifications {
+    val schedule = model.reminders()
+    val settings = model.notificationPrefs()
+    val prefs = settings.copy(discreet = false)
+    val tz = model.reminderZone()
+
+    suspend fun onCard(reminder: Reminder) =
+        CardNotification(
+            reminderText(reminder, prefs, tz, uses24HourClock),
+            dayAndTime(reminder.at, tz, uses24HourClock),
+        )
+    return RecentNotifications(
+        schedule.ahead.firstOrNull()?.let { onCard(it) },
+        schedule.earlier.map { onCard(it) },
+        allOff = ReminderKind.entries.none(settings::on),
+    )
+}
+
+/** The place's time zone, or the phone's with no place yet. */
+private fun AppModel.reminderZone(): TimeZone = place()?.timeZone ?: TimeZone.currentSystemDefault()
 
 /** Done on a bedikah reminder: checks off the bedikah its [done] names, as the phone kept it. */
 fun AppModel.checkOffReminder(done: Map<*, *>) {

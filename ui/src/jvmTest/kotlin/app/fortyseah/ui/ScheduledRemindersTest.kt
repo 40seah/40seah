@@ -6,12 +6,14 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.text.NotificationText
 import app.fortyseah.ui.text.checkOffReminder
+import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.scheduledReminders
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 /** What each phone's scheduler is handed, and what a reminder's Done hands back. */
@@ -32,6 +34,20 @@ class ScheduledRemindersTest {
             assertEquals(count + 1, store.entries.active().size)
             model.checkOffReminder(bedikah.done)
             assertEquals(count + 1, store.entries.active().size)
+        }
+
+    @Test
+    fun theCardShowsFullWordsEvenWithDiscreetWordingOn() =
+        runBlocking {
+            store.add(sampleSeparation())
+            model.setNotificationPrefs(
+                model.notificationPrefs().copy(discreet = true, discreetText = "Water the plants"),
+            )
+            val card = recentNotifications(model, uses24HourClock = false)
+            val texts = listOfNotNull(card.next) + card.earlier
+            assertTrue(texts.isNotEmpty())
+            assertTrue(texts.none { it.text.text == "Water the plants" })
+            assertEquals("Water the plants", scheduledReminders(model, uses24HourClock = false).first().text.text)
         }
 
     @Test

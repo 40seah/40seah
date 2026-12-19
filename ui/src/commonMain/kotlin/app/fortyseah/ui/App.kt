@@ -35,6 +35,7 @@ import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.Term
+import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.today.BedikahWeekScreen
@@ -225,6 +226,7 @@ private fun TabPage(
         Tab.Today -> {
             val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
             val saved = model.justSaved
+            val clock24 = LocalUses24HourClock.current
             TodayScreen(
                 state = state,
                 onPress = model::press,
@@ -244,6 +246,7 @@ private fun TabPage(
                 onDismissOffer = model::dismissPastPeriodsOffer,
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { state?.let { model.day(it.date, now) } },
+                notifications = { recentNotifications(model, clock24) },
             )
         }
 

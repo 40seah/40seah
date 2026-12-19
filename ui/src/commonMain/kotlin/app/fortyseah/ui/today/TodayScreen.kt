@@ -43,6 +43,7 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
+import app.fortyseah.ui.parts.BesideOrUnder
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ExplainPage
 import app.fortyseah.ui.parts.Explanation
@@ -64,6 +65,7 @@ import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.why
+import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.hebrewDateText
@@ -105,6 +107,7 @@ fun TodayScreen(
     onDismissOffer: () -> Unit = {},
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
+    notifications: (suspend () -> RecentNotifications)? = null,
 ) {
     val p = LocalPalette.current
     val explainer = LocalExplainer.current
@@ -130,7 +133,7 @@ fun TodayScreen(
         FillOrScroll(
             floor = Sizes.SmallRoundButton,
             top = {
-                DateLine(state, openShailahs, onOpenShailahs)
+                DateLine(state, openShailahs, onOpenShailahs, notifications.takeIf { state != null })
                 if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
             },
             above = { StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }) },
@@ -163,33 +166,42 @@ fun TodayScreen(
     }
 }
 
-/** The date, and the open-shailos line in line with it at the other end, the row as tall with or without that line. */
+/**
+ * The date, and at the other end the open-shailos line and the notifications card's bell, on a line under the date
+ * when they do not fit beside it; the row is as tall with or without them.
+ */
 @Composable
 private fun DateLine(
     state: TodayState?,
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
-) = Row(
+    notifications: (suspend () -> RecentNotifications)?,
+) = BesideOrUnder(
     Modifier
         .fillMaxWidth()
         .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
         .heightIn(min = Sizes.Touch),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+    trailing = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+        ) {
+            if (openShailahs > 0) {
+                LinkLine(
+                    pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                    onOpenShailahs,
+                    strong = true,
+                )
+            }
+            if (notifications != null) NotificationsBell(notifications)
+        }
+    },
 ) {
     Text(
         state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
-        modifier = Modifier.weight(1f),
     )
-    if (openShailahs > 0) {
-        LinkLine(
-            pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-            onOpenShailahs,
-            strong = true,
-        )
-    }
 }
 
 /** The lines under the round button and the bedikah chips, or, with no place yet, the ask for one. */

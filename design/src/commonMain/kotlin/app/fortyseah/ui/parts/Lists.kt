@@ -235,14 +235,8 @@ fun RowFrame(
                 contentAlignment = Alignment.Center,
             ) { LineIconView(icon, ink) }
         }
-        // The built-in flow row puts the trailing part beside the text when both fit, and on a line under it otherwise.
-        FlowRow(
-            Modifier.weight(1f),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The gap after the text keeps the trailing part off it when they share a line.
-            Column(Modifier.padding(end = RowGap)) {
+        BesideOrUnder(Modifier.weight(1f), trailing = { trailing?.invoke() }) {
+            Column {
                 Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
                 if (detail != null) {
                     TermText(
@@ -252,10 +246,28 @@ fun RowFrame(
                     )
                 }
             }
-            trailing?.invoke()
         }
         end()
     }
+}
+
+/**
+ * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise, so no word of
+ * [leading] breaks: a row's title and value, or Today's date and what sits across from it.
+ */
+@Composable
+fun BesideOrUnder(
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+    leading: @Composable () -> Unit,
+) = FlowRow(
+    modifier,
+    horizontalArrangement = Arrangement.SpaceBetween,
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    // The gap after it keeps the trailing part off it when they share a line.
+    Box(Modifier.padding(end = RowGap)) { leading() }
+    trailing()
 }
 
 /** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */

@@ -1,8 +1,11 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
@@ -17,6 +20,7 @@ import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
@@ -33,9 +37,14 @@ import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.civilMonthYear
 import app.fortyseah.ui.text.parshaName
+import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.today.NotificationList
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
@@ -113,6 +122,15 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, platform) }
+        // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
+        val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
+        assertTrue(onShabbos.earlier.isNotEmpty())
+        lightAndDark("notifications-$suffix", rtl) {
+            // On the sheet's own background, as the app shows it.
+            Column(Modifier.background(color(LocalPalette.current.background)).pagePadding()) {
+                NotificationList(onShabbos)
+            }
+        }
         firstRunShots(suffix, rtl)
     }
 
