@@ -221,39 +221,60 @@ fun RowFrame(
 ) {
     val p = LocalPalette.current
     val ink = color(if (enabled) p.text else p.textDisabled)
-    Row(
+    LineWithEnd(
         modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.Row)
             .padding(horizontal = Space.Large, vertical = Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
-    ) {
-        if (icon != null) {
-            Box(
-                Modifier.size(Sizes.IconTile).clip(RoundedCornerShape(Corner.Small)).background(color(p.background)),
-                contentAlignment = Alignment.Center,
-            ) { LineIconView(icon, ink) }
-        }
-        BesideOrUnder(Modifier.weight(1f), trailing = { trailing?.invoke() }) {
-            Column {
-                Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
-                if (detail != null) {
-                    TermText(
-                        detail,
-                        MaterialTheme.typography.bodySmall,
-                        color(if (enabled) p.textMuted else p.textDisabled),
-                    )
+        start =
+            icon?.let {
+                {
+                    Box(
+                        Modifier
+                            .size(Sizes.IconTile)
+                            .clip(RoundedCornerShape(Corner.Small))
+                            .background(color(p.background)),
+                        contentAlignment = Alignment.Center,
+                    ) { LineIconView(it, ink) }
                 }
+            },
+        trailing = { trailing?.invoke() },
+        end = end,
+    ) {
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
+            if (detail != null) {
+                TermText(
+                    detail,
+                    MaterialTheme.typography.bodySmall,
+                    color(if (enabled) p.textMuted else p.textDisabled),
+                )
             }
         }
-        end()
     }
 }
 
 /**
+ * [start], then [leading] with [trailing] beside or under it ([BesideOrUnder]), then [end], always last on the first
+ * line: a row's frame, or Today's date line with its bell kept at the end.
+ */
+@Composable
+fun LineWithEnd(
+    modifier: Modifier = Modifier,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    start: (@Composable () -> Unit)? = null,
+    trailing: @Composable () -> Unit = {},
+    end: @Composable RowScope.() -> Unit = {},
+    leading: @Composable () -> Unit,
+) = Row(modifier, Arrangement.spacedBy(RowGap), verticalAlignment) {
+    start?.invoke()
+    BesideOrUnder(Modifier.weight(1f), trailing, leading)
+    end()
+}
+
+/**
  * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise, so no word of
- * [leading] breaks: a row's title and value, or Today's date and what sits across from it.
+ * [leading] breaks: a row's title and value, or Today's date and the open-shailos line.
  */
 @Composable
 fun BesideOrUnder(

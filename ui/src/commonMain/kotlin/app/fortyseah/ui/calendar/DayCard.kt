@@ -150,7 +150,7 @@ internal fun DayCardContent(
                         // Tapping an entry opens it to change or delete. A shailah says whether it was answered.
                         ListRow(
                             typeName(e.type),
-                            detail = answerState(e.shailahOutcome).takeIf { e.type == EntryType.SHAILAH },
+                            detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
                             value = timeText(e.at, e.place.timeZone),
                             onClick = { onOpenEntry(e.id) },
                         )

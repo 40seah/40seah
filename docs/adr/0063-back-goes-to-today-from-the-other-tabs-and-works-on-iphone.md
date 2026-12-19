@@ -1,7 +1,8 @@
 # 0063. Back goes to Today from the other tabs, and works on iPhone
 
 - Status: Accepted; `PageHeader` listening to Back, the tab frame's `OnBack` and `OnBack` itself superseded by
-  [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md)
+  [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md); amended by
+  [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md)
 - Date: 2026-12-18
 - Amends: [0025](0025-built-ins-first.md)
 

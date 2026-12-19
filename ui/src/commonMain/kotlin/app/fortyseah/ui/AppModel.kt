@@ -409,8 +409,6 @@ data class EntryDraft(
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
 
-    fun withAutoSave(autoSave: AutoSave) = copy(autoSave = autoSave)
-
     /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
     val aboutBedikah: Boolean
         get() = type == EntryType.BEDIKAH || (type == EntryType.SHAILAH && kind == ShailahKind.BEDIKAH)
@@ -443,14 +441,6 @@ data class DayState(
     val mikvahHeld: Boolean = false,
 )
 
-/** A shailah's answer as it was before the one just saved, for Undo. */
-data class PreviousAnswer(
-    val outcome: ShailahOutcome,
-    val note: String?,
-    /** The answer just saved, for the Undo bar's line. */
-    val saved: ShailahOutcome,
-)
-
 /** An entry just saved, for the Undo bar. */
 data class JustSaved(
     val entry: StoredEntry,
@@ -458,8 +448,8 @@ data class JustSaved(
     val savedAt: Instant,
     /** It was deleted, not saved: Undo brings it back. */
     val deleted: Boolean = false,
-    /** A shailah's answer was saved: Undo puts back the one before. */
-    val answered: PreviousAnswer? = null,
+    /** A shailah was answered from the list: the answer before, which Undo puts back. */
+    val answeredFrom: ShailahOutcome? = null,
     /** A bedikah was checked off from a tick, where no screen closes after the save. */
     val checkedOff: Boolean = false,
 )
@@ -1553,7 +1543,7 @@ class AppModel(
             if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing, d.outcome)
             entry.draft = null
             justSaved = null
-            closeListWhenAnswered()
+            closeListWhenNoneOpen()
             entriesChanged()
             return
         }
@@ -1584,9 +1574,9 @@ class AppModel(
     /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
     fun undo() {
         val s = justSaved ?: return
-        val before = s.answered
+        val before = s.answeredFrom
         when {
-            before != null -> store.entries.answerShailah(s.entry.id, before.outcome, before.note)
+            before != null -> store.entries.answerShailah(s.entry.id, before, s.entry.answerNote)
             s.deleted -> store.entries.restore(s.entry.id)
             else -> store.entries.delete(s.entry.id)
         }
@@ -1629,6 +1619,7 @@ class AppModel(
         val e = store.entries.delete(id)
         entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
+        closeListWhenNoneOpen()
         entriesChanged()
     }
 
@@ -1675,19 +1666,14 @@ class AppModel(
         val before = store.entries.get(id) ?: return
         val saved = store.entries.answerShailah(id, outcome, before.answerNote)
         if (saved != before) {
-            justSaved =
-                JustSaved(
-                    saved,
-                    clock.now(),
-                    answered = PreviousAnswer(before.shailahOutcome, before.answerNote, outcome),
-                )
+            justSaved = JustSaved(saved, clock.now(), answeredFrom = before.shailahOutcome)
         }
-        closeListWhenAnswered()
+        closeListWhenNoneOpen()
         entriesChanged()
     }
 
-    /** The list closes with its last open shailah; Undo then shows on Today. */
-    private fun closeListWhenAnswered() {
+    /** The list closes with its last open shailah. */
+    private fun closeListWhenNoneOpen() {
         if (openShailahs().isEmpty()) closeShailahList()
     }
 

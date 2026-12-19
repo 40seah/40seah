@@ -11,7 +11,7 @@ class PageMotionTest {
 
     @Test
     fun onlyTabsSwitchAtOnceUnlessThePhoneAsksForLessMotion() {
-        assertEquals(listOf(AT_ONCE) + List(4) { emptyMap() }, pages.map { motionOf(it, lessMotion = false) })
-        assertEquals(List(5) { AT_ONCE }, pages.map { motionOf(it, lessMotion = true) })
+        assertEquals(listOf(AT_ONCE) + List(pages.size - 1) { emptyMap() }, pages.map { motionOf(it, lessMotion = false) })
+        assertEquals(List(pages.size) { AT_ONCE }, pages.map { motionOf(it, lessMotion = true) })
     }
 }

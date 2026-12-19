@@ -88,7 +88,7 @@
     <string name="answer_niddah">נדה</string>
     <string name="answer_effect_ok">גארנישט טוישט זיך</string>
     <string name="answer_effect_niddah">ווערט גערעכנט ווי זי האט געזעהן ביי %1$s</string>
-    <string name="answer_effect_pending">ווארט אויפן רב׳ס תשובה</string>
+    <string name="answer_waiting">ווארט אויפן רב׳ס תשובה</string>
     <string name="answer_confirm">באשטעטיגן</string>
     <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">פלעק</string>

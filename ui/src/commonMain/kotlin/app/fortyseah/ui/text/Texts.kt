@@ -14,9 +14,9 @@ import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
-import app.fortyseah.ui.res.answer_effect_pending
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
+import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
@@ -143,7 +143,7 @@ fun answerName(outcome: ShailahOutcome): String =
 /** A shailah's state on a line of its own: "Waiting for the rav’s answer", "OK" or "Niddah". */
 @Composable
 fun answerState(outcome: ShailahOutcome): String =
-    if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_effect_pending) else answerName(outcome)
+    if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
 
 /** One status line in the user's language. */
 @Composable

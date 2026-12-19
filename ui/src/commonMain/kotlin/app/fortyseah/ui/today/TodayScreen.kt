@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,12 +44,12 @@ import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
-import app.fortyseah.ui.parts.BesideOrUnder
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ExplainPage
 import app.fortyseah.ui.parts.Explanation
 import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.Hint
+import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.QuietButton
@@ -176,34 +177,29 @@ private fun DateLine(
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
     notifications: (suspend () -> RecentNotifications)?,
-) = Row(
+) = LineWithEnd(
     Modifier
         .fillMaxWidth()
         .padding(start = Space.Section, end = Space.Page, top = Space.Medium),
-    horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-) {
-    BesideOrUnder(
-        Modifier.weight(1f),
-        trailing = {
-            if (openShailahs > 0) {
-                LinkLine(
-                    pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
-                    onOpenShailahs,
-                    strong = true,
-                )
-            }
-        },
-    ) {
-        // As tall as the bell, so the date stays level with it.
-        Box(Modifier.heightIn(min = Sizes.Touch), contentAlignment = Alignment.CenterStart) {
-            Text(
-                state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                color = color(LocalPalette.current.textMuted),
+    Alignment.Top,
+    trailing = {
+        if (openShailahs > 0) {
+            LinkLine(
+                pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
+                onOpenShailahs,
+                strong = true,
             )
         }
-    }
-    if (notifications != null) NotificationsBell(notifications)
+    },
+    end = { if (notifications != null) NotificationsBell(notifications) },
+) {
+    // As tall as the bell, so the date stays level with it.
+    Text(
+        state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
+        style = MaterialTheme.typography.bodyMedium,
+        color = color(LocalPalette.current.textMuted),
+        modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
+    )
 }
 
 /** The lines under the round button and the bedikah chips, or, with no place yet, the ask for one. */

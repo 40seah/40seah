@@ -96,7 +96,7 @@
     <string name="answer_niddah">Niddah</string>
     <string name="answer_effect_ok">Nothing changes</string>
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
-    <string name="answer_effect_pending">Waiting for the rav’s answer</string>
+    <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>
     <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">Stain</string>

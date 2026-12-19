@@ -156,19 +156,17 @@ fun StepButton(
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val description = stringResource(if (up) Res.string.increase else Res.string.decrease)
     TextButton(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        modifier = Modifier.size(Sizes.Touch).semantics { contentDescription = description },
-    ) {
-        Text(
-            if (up) "+" else "−",
-            style = MaterialTheme.typography.headlineMedium,
-            color = color(if (enabled) p.text else p.textDisabled),
-        )
-    }
+        colors =
+            ButtonDefaults.textButtonColors(
+                contentColor = color(p.text),
+                disabledContentColor = color(p.textDisabled),
+            ),
+        modifier = iconButton(stringResource(if (up) Res.string.increase else Res.string.decrease)),
+    ) { Text(if (up) "+" else "−", style = MaterialTheme.typography.headlineMedium) }
 }
 
 /**

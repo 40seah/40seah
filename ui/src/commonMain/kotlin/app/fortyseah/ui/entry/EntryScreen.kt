@@ -42,14 +42,12 @@ import app.fortyseah.ui.res.entry_counts_explain
 import app.fortyseah.ui.res.entry_counts_for_kavua
 import app.fortyseah.ui.res.entry_counts_for_vestos
 import app.fortyseah.ui.res.entry_day
-import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_edit_title
 import app.fortyseah.ui.res.entry_location
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_note
 import app.fortyseah.ui.res.entry_note_add
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
@@ -57,9 +55,6 @@ import app.fortyseah.ui.res.entry_title
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_type
 import app.fortyseah.ui.res.entry_which_bedikah
-import app.fortyseah.ui.res.hint_needs_place
-import app.fortyseah.ui.res.hint_needs_time
-import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
@@ -160,7 +155,7 @@ fun EntryScreen(
         modifier = modifier,
         onTap = countdown::pause,
         bodySpacing = Space.Section,
-        footer = { SubmitArea(draft, actions, countdown) },
+        footer = { CountdownArea(draft, actions, countdown) },
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -359,32 +354,6 @@ private fun placeLabel(
             placeName(place)
         }
     }
-
-/** The hint over Submit and Submit itself, whose fill shows the countdown; Delete under it when editing. */
-@Composable
-private fun SubmitArea(
-    draft: EntryDraft,
-    actions: EntryActions,
-    countdown: CountdownActions,
-) {
-    CountdownArea(
-        autoSave = draft.autoSave,
-        type = draft.type,
-        enabled = draft.complete,
-        idleLabel = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit),
-        actions = countdown,
-        hint =
-            when {
-                draft.place == null -> stringResource(Res.string.hint_needs_place)
-                !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
-                draft.editing != null -> null
-                else -> countdownHint(draft.autoSave)
-            },
-        // Delete is quiet and comes with Undo, so no confirmation is asked.
-        secondary = stringResource(Res.string.entry_delete).takeIf { draft.editing != null },
-        onSecondary = actions::deleteEditing,
-    )
-}
 
 /** The helper line under the card has room for three lines. */
 private const val MAX_EFFECT_LINES = 3

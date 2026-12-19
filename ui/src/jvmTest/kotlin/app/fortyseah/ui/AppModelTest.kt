@@ -610,6 +610,10 @@ class AppModelTest {
             store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.BEDIKAH, slot = BedikahSlot.OfDay(1))
         val tick = todayTicks().first()
         assertEquals(TickState.QUESTION, tick.state)
+        // Tapped, it opens the shailah on the entry screen.
+        model.tapBedikah(tick)
+        assertEquals(shailah.id, model.entry.draft?.editing)
+        model.cancel()
         store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
         assertEquals(TickState.DONE, todayTicks().first().state)
     }
@@ -888,7 +892,7 @@ class AppModelTest {
     }
 
     @Test
-    fun answeringTheLastOpenShailahFromTheListClosesTheEntryScreenAndTheList() {
+    fun answeringOrDeletingTheLastOpenShailahFromTheListClosesTheEntryScreenAndTheList() {
         val (earlier, later) = twoOpenShailahs()
         model.openShailahList()
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
@@ -896,6 +900,14 @@ class AppModelTest {
         model.pickOutcome(ShailahOutcome.CONTINUE)
         model.entry.submit()
         assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+
+        // Deleted instead, with Undo on Today.
+        store.entries.answerShailah(earlier.id, ShailahOutcome.PENDING)
+        model.openShailahList()
+        model.openEntry(earlier.id)
+        model.deleteEditing()
+        assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
+        assertTrue(assertNotNull(model.justSaved).deleted)
     }
 
     @Test

@@ -51,7 +51,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
-  - `SwipeToMove`: how far a swipe goes before it moves to the next or previous item.
+  - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
@@ -90,8 +90,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/Gestures.kt`
 
-- `Modifier.swipeToMove`: a sideways swipe to the next or previous day or item, the right way round in either
-  reading direction.
+- `Modifier.swipeToMove`: a sideways swipe to the next or previous day, the right way round in either reading
+  direction.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/Motion.kt`
 
@@ -109,6 +109,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
 - `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
   otherwise, so no word breaks: a row's title and value (`RowFrame`), or Today's date line.
+- `LineWithEnd`: an optional start part, a `BesideOrUnder`, and an end part always last on the first line: the frame
+  of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
@@ -294,12 +296,11 @@ its page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
-- `CountdownActions`: what a screen does with an auto-save countdown (pause, tick, submit).
+- `CountdownActions`: what the entry screen does with its auto-save countdown (pause, tick, submit).
 - `DraftCountdown`: the entry screen's draft, and the holder that edits, ticks and saves it and keeps its page on the
   back stack exactly while it is open.
-- `CountdownArea`: the countdown's hint, the save button it fills and an optional quiet button under it. A Back
-  gesture held over it pauses the countdown.
-- `countdownHint`: the hint line on its own.
+- `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
+  editing. A Back gesture held over it pauses the countdown.
 
 ## Text
 

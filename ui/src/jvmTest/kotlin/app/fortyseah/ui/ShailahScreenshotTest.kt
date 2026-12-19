@@ -17,6 +17,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -52,6 +53,16 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val state = assertNotNull(model.today(now))
         assertEquals(StatusLine.ShailahPending, state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
+        // However large the text, the bell stays at the end of the date's line; the shailah line may go under it.
+        val bellName = string(assertNotNull(CardKind.NOTIFICATIONS.title))
+        val where =
+            nodesDrawn(rtl, LARGEST_FONT, { TodayShot(state, openShailahs = open.size) }) { node ->
+                (textsOf(node) + descriptionsOf(node)).map { it to node.boundsInRoot }
+            }.toMap()
+        val bell = where.getValue(bellName)
+        val date = where.filterKeys { it != bellName }.values.minBy { it.top }
+        assertTrue(bell.top < date.bottom, "the bell is on the date's line in $suffix")
+        assertTrue(if (rtl) bell.right <= date.left else bell.left >= date.right, "the bell is at the end in $suffix")
         lightAndDark("shailah-list-$suffix", rtl) {
             ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, null, {})
         }

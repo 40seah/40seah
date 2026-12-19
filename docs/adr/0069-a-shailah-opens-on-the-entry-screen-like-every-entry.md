@@ -16,11 +16,12 @@ the status line's place, did not match the rest of the app, and asked for one lo
 ## Decision
 
 - **One screen.** A saved shailah opens on the entry screen wherever it is tapped: a row of the open-shailos list, the
-  day card and a bedikah tick held by a shailah (`AppModel.openEntry`). It
-  behaves as any saved entry there: no countdown, Save, and a quiet Delete with Undo. Its Answer row and the helper
-  line under the card say what the answer changes, as before. Answering the last open shailah closes the list under it.
+  day card and a bedikah tick held by a shailah (`AppModel.openEntry`). It behaves as any saved entry there: no
+  countdown, Save, and a quiet Delete with Undo. Its Answer row and the helper line under the card say what the answer
+  changes, as before.
 - **The shailah card goes.** `ShailahCard`, `AnswerDraft`, `AnswerActions`, `Page.Answer` and the arrows between open
-  shailos are removed, and with them the countdown on an answer. `DraftCountdown` holds only the entry screen's draft.
+  shailos are removed, and with them the countdown on an answer. `DraftCountdown` holds only the entry screen's draft,
+  and `CountdownArea` is the entry screen's foot.
 - **One note.** A shailah has the entry's note. A note on the answer saved before joins it, on its own line, when the
   shailah is opened, and moves into it when saved. The `answer-note` key stays readable; only a swipe on the list
   still keeps one, as Undo puts it back.
@@ -28,12 +29,16 @@ the status line's place, did not match the rest of the app, and asked for one lo
   with its time, and its state under its name ("Waiting for the rav’s answer", "OK" or "Niddah").
 - **The list is always one place.** Today's open-shailos line opens the list however many are open, also with one,
   which before opened that shailah directly (`AppModel.openShailahList`); the owner chose this the same day, as the
-  list was hard to find. Its swipes to answer OK at once or Niddah after a confirmation, and their Undo, stay.
+  list was hard to find. Its swipes to answer OK at once or Niddah after a confirmation, and their Undo, stay. Deleting
+  or answering its last open shailah closes it.
+- **Today's date line.** The open-shailos line sits beside the date or under it, and the bell stays at the end of the
+  first line (`LineWithEnd`, shared with `RowFrame`); before, the bell wrapped under the date with the line. The owner
+  noticed it the same day.
 
 ## Consequences
 
 Every entry, a shailah included, is changed and deleted the same way. Answering a shailah is now Answer, then Save,
 with no Undo bar, as for any edit; the answer can be changed again at any time. Stepping from one open shailah to the
-next is done from the list. The spec's "Shailah" section is updated to match.
-`AppModelTest.aPendingShailahOpensOnTheEntryScreenToAnswerChangeOrDelete`,
+next is done from the list. The requirements spec (a document outside the repository) has its "Shailah" section
+updated to match. `AppModelTest.aPendingShailahOpensOnTheEntryScreenToAnswerChangeOrDelete`,
 `aNoteOnTheAnswerSavedBeforeJoinsTheShailahsNote` and `ShailahScreenshotTest` cover it.

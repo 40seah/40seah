@@ -89,7 +89,7 @@
     <string name="answer_niddah">נדה</string>
     <string name="answer_effect_ok">שום דבר לא משתנה</string>
     <string name="answer_effect_niddah">נחשבת כראייה ב־%1$s</string>
-    <string name="answer_effect_pending">ממתינה לתשובת הרב</string>
+    <string name="answer_waiting">ממתינה לתשובת הרב</string>
     <string name="answer_confirm">אישור</string>
     <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">כתם</string>
