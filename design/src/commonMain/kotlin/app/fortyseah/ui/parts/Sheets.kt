@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,13 +15,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import kotlinx.coroutines.launch
 
 /**
  * [footer] is pinned clear of the system bars and cutout. [onTap] gets taps no control takes (to pause a
@@ -66,10 +70,31 @@ fun SheetPage(
     }
 }
 
-/** A sheet that rises from the foot of the screen, such as the day card; [onClose] runs when it is sent away. */
+/**
+ * A sheet that rises from the foot, such as the day card; [onClose] runs when it is sent away. With a [title], Close and
+ * the title head it (Close lowers it as a swipe does) and [content] scrolls under them in a page's margins.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomSheet(
     onClose: () -> Unit,
+    title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
-) = ModalBottomSheet(onClose, containerColor = color(LocalPalette.current.background), content = content)
+) {
+    val state = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(onClose, sheetState = state, containerColor = color(LocalPalette.current.background)) {
+        if (title == null) {
+            content()
+        } else {
+            Box(Modifier.pageSides()) {
+                PageHeader(title, { scope.launch { state.hide() }.invokeOnCompletion { onClose() } }, sheet = true)
+            }
+            Column(
+                Modifier.scrollingPage(),
+                verticalArrangement = Arrangement.spacedBy(Space.Medium),
+                content = content,
+            )
+        }
+    }
+}

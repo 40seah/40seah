@@ -21,6 +21,7 @@ import app.fortyseah.testing.History
 import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -125,7 +126,17 @@ fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
     pastPeriodsOffer: Boolean = false,
-) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs, pastPeriodsOffer = pastPeriodsOffer)
+) = TodayScreen(
+    state,
+    {},
+    false,
+    {},
+    null,
+    {},
+    openShailahs = openShailahs,
+    pastPeriodsOffer = pastPeriodsOffer,
+    notifications = { RecentNotifications(null, emptyList(), allOff = false) },
+)
 
 /** A countdown that does nothing, for drawing the screens that have one. */
 object NoCountdownActions : CountdownActions {

@@ -107,6 +107,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
   chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
+- `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
+  otherwise, so no word breaks: a row's title and value (`RowFrame`), or Today's date line.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
   and under the title otherwise, so no word of the title breaks.
@@ -265,7 +267,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `SheetPage`: a full-screen sheet (the entry screen, the shailah card, the lists), with a header and close button,
   a scrolling body and a pinned footer.
-- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation.
+- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation. With a
+  `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
+  notifications card.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
@@ -336,7 +340,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt`
 
-These are for a notification's wording, outside any screen.
+These are for a notification's wording, outside any screen, and for Today's notifications card.
 
 - `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
   into a title and a body for phones that show them apart.
@@ -345,6 +349,9 @@ These are for a notification's wording, outside any screen.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
   scheduler, with what a bedikah's Done checks off.
+- `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
+  notification and those already due that still matter, each with when it goes or went, in full words even with
+  discreet wording on.
 - `checkOffReminder`: Done on a bedikah reminder, from what `ScheduledReminder.done` gave the notification.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
@@ -406,6 +413,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   and its switch and lead titles.
 - `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
+- `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
+  due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
