@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.navigationevent.NavigationEventTransitionState.InProgress
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.fill
@@ -58,37 +59,26 @@ interface CountdownActions {
     fun submit()
 }
 
-/** A draft with an auto-save countdown. */
-interface Counting<D> {
-    val autoSave: AutoSave
-
-    /** Everything needed to save is there. */
-    val complete: Boolean
-
-    fun withAutoSave(autoSave: AutoSave): D
-}
-
 /**
- * The draft on a screen with a countdown; [save] runs when the countdown ends or Save is pressed. Its [page] is in
- * [pages] exactly while there is a draft, so no caller can open or close one without the other.
+ * The entry on the entry screen; [save] runs when the countdown ends or Save is pressed. [Page.Entry] is in [pages]
+ * exactly while there is a draft, so no caller can open or close one without the other.
  */
-class DraftCountdown<D : Counting<D>>(
-    private val page: Page,
+class DraftCountdown(
     private val pages: MutableList<Page>,
     private val save: () -> Unit,
 ) : CountdownActions {
-    private var held: D? by mutableStateOf(null)
+    private var held: EntryDraft? by mutableStateOf(null)
 
-    var draft: D?
+    var draft: EntryDraft?
         get() = held
         internal set(value) {
-            if (held == null && value != null) pages += page
-            if (held != null && value == null) pages -= page
+            if (held == null && value != null) pages += Page.Entry
+            if (held != null && value == null) pages -= Page.Entry
             held = value
         }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */
-    fun edit(change: (D) -> D) {
+    fun edit(change: (EntryDraft) -> EntryDraft) {
         val d = draft ?: return
         draft = change(d).let { it.withAutoSave(it.autoSave.pause()) }
     }

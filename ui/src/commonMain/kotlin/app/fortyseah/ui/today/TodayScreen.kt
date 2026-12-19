@@ -167,8 +167,8 @@ fun TodayScreen(
 }
 
 /**
- * The date, and at the other end the open-shailos line and the notifications card's bell, on a line under the date
- * when they do not fit beside it; the row is as tall with or without them.
+ * The date and the open-shailos line, beside it or on a line under it when they do not fit, and the notifications
+ * card's bell always at the end of the first line; the row is as tall with or without them.
  */
 @Composable
 private fun DateLine(
@@ -176,16 +176,15 @@ private fun DateLine(
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
     notifications: (suspend () -> RecentNotifications)?,
-) = BesideOrUnder(
+) = Row(
     Modifier
         .fillMaxWidth()
-        .padding(start = Space.Section, end = Space.Page, top = Space.Medium)
-        .heightIn(min = Sizes.Touch),
-    trailing = {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Space.Medium),
-        ) {
+        .padding(start = Space.Section, end = Space.Page, top = Space.Medium),
+    horizontalArrangement = Arrangement.spacedBy(Space.Medium),
+) {
+    BesideOrUnder(
+        Modifier.weight(1f),
+        trailing = {
             if (openShailahs > 0) {
                 LinkLine(
                     pluralStringResource(Res.plurals.shailos_open, openShailahs, openShailahs.toString()),
@@ -193,15 +192,18 @@ private fun DateLine(
                     strong = true,
                 )
             }
-            if (notifications != null) NotificationsBell(notifications)
+        },
+    ) {
+        // As tall as the bell, so the date stays level with it.
+        Box(Modifier.heightIn(min = Sizes.Touch), contentAlignment = Alignment.CenterStart) {
+            Text(
+                state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
+                style = MaterialTheme.typography.bodyMedium,
+                color = color(LocalPalette.current.textMuted),
+            )
         }
-    },
-) {
-    Text(
-        state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
-        style = MaterialTheme.typography.bodyMedium,
-        color = color(LocalPalette.current.textMuted),
-    )
+    }
+    if (notifications != null) NotificationsBell(notifications)
 }
 
 /** The lines under the round button and the bedikah chips, or, with no place yet, the ask for one. */

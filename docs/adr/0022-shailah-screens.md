@@ -1,6 +1,6 @@
 # 0022. Shailah screens: the open-shailos list, the shailah card and the answer on the entry screen
 
-- Status: Accepted; the round button no longer opens a shailah since [0034](0034-outside-review-engine-fixes.md): the chip does
+- Status: Accepted; the round button no longer opens a shailah since [0034](0034-outside-review-engine-fixes.md): the chip does; amended by [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md)
 - Date: 2026-12-13
 
 ## Context

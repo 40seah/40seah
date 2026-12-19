@@ -238,7 +238,7 @@ fun EntryScreen(
         val sunsetAt = draft.place?.let { place -> remember(day, place) { sunset(day, place) } }
         // A shailah saved with its answer: what that answer changes, from the engine.
         val effect =
-            if (draft.type == EntryType.SHAILAH && draft.outcome != ShailahOutcome.PENDING) {
+            if (draft.type == EntryType.SHAILAH) {
                 val key = Triple(draft.at, draft.place, draft.kind)
                 answerEffect(draft.outcome, draft.at, tz, key) { preview(draft) }
                     .take(MAX_EFFECT_LINES)

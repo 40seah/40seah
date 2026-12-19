@@ -16,13 +16,11 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
-import app.fortyseah.ui.entry.AnswerActions
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.text.RecentNotifications
@@ -176,15 +174,4 @@ object NoEntryActions : EntryActions {
     override fun pickPlace(to: Place) {}
 
     override fun deleteEditing() {}
-}
-
-/** A shailah card that does nothing, for drawing it. */
-object NoAnswerActions : AnswerActions {
-    override fun pickAnswer(outcome: ShailahOutcome) {}
-
-    override fun editAnswerNote(note: String) {}
-
-    override fun cancel() {}
-
-    override fun moveAnswer(step: Int) {}
 }

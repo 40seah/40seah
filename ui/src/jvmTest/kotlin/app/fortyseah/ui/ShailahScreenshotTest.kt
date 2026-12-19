@@ -10,7 +10,6 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.StatusLine
@@ -56,24 +55,15 @@ class ShailahScreenshotTest : ScreenshotTests() {
         lightAndDark("shailah-list-$suffix", rtl) {
             ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, null, {})
         }
-        model.openAnswer(open.first().id, fromList = true)
-        model.pickAnswer(ShailahOutcome.NIDDAH)
-        model.answer.tick(3.seconds)
-        val card = assertNotNull(model.answer.draft)
-        themed("shailah-card-$suffix", rtl) {
-            ShailahCard(
-                card,
-                false,
-                true,
-                { model.previewAnswer(card.shailah.id, it) },
-                NoAnswerActions,
-                NoCountdownActions,
-            )
-        }
+        // Opened from Today or the list, a shailah is on the entry screen, as any saved entry is.
+        model.openEntry(open.first().id)
+        model.pickOutcome(ShailahOutcome.NIDDAH)
+        val editing = assertNotNull(model.entry.draft)
+        themed("shailah-edit-$suffix", rtl) { Entry(editing) }
         model.cancel()
         val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
-        themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}, {}) }
-        themed("shailah-entry-$suffix", rtl) { Entry() }
+        themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
+        themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
             ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, null, {})
         }
@@ -87,19 +77,20 @@ class ShailahScreenshotTest : ScreenshotTests() {
         themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = LARGEST_FONT, content = undo)
     }
 
+    private val newShailah =
+        EntryDraft(
+            EntryType.SHAILAH,
+            now,
+            brooklyn,
+            AutoSave(10.seconds).pause(),
+            ownTime = now,
+            kind = ShailahKind.STAIN,
+            outcome = ShailahOutcome.NIDDAH,
+            note = "After the second bedikah",
+        )
+
     @Composable
-    private fun Entry() {
-        val draft =
-            EntryDraft(
-                EntryType.SHAILAH,
-                now,
-                brooklyn,
-                AutoSave(10.seconds).pause(),
-                ownTime = now,
-                kind = ShailahKind.STAIN,
-                outcome = ShailahOutcome.NIDDAH,
-                note = "After the second bedikah",
-            )
+    private fun Entry(draft: EntryDraft) {
         EntryScreen(
             draft = draft,
             now = now,

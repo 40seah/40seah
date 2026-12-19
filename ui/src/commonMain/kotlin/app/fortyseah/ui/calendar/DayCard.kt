@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.DayState
-import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
@@ -42,7 +41,6 @@ import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
-import app.fortyseah.ui.res.shailah_pill
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.dayTitleText
@@ -74,10 +72,9 @@ fun DayCard(
     onPress: (Action) -> Unit,
     onClose: () -> Unit,
     onOpenEntry: (String) -> Unit = {},
-    onOpenShailah: (String) -> Unit = {},
     onTick: (BedikahTick) -> Unit = {},
 ) {
-    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onOpenShailah, onTick) }
+    BottomSheet(onClose) { DayCardContent(day, onMove, onPress, onOpenEntry, onTick) }
 }
 
 /** What the day card shows, apart from the sheet it opens in. */
@@ -87,7 +84,6 @@ internal fun DayCardContent(
     onMove: (Int) -> Unit,
     onPress: (Action) -> Unit,
     onOpenEntry: (String) -> Unit,
-    onOpenShailah: (String) -> Unit,
     onTick: (BedikahTick) -> Unit = {},
 ) {
     val p = LocalPalette.current
@@ -122,27 +118,12 @@ internal fun DayCardContent(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
-                // A day with a shailah, open or answered, shows it in place of the detail line.
-                val shailahs = day.entries.filter { it.type == EntryType.SHAILAH }
-                if (shailahs.isNotEmpty()) {
-                    shailahs.forEach { s ->
-                        ShailahPill(
-                            stringResource(
-                                Res.string.shailah_pill,
-                                timeText(s.at, s.place.timeZone),
-                                answerState(s.shailahOutcome),
-                            ),
-                            onClick = { onOpenShailah(s.id) },
-                        )
-                    }
-                } else {
-                    day.status?.let {
-                        TermText(
-                            statusText(it, tz),
-                            MaterialTheme.typography.bodySmall,
-                            color(p.textMuted),
-                        )
-                    }
+                day.status?.let {
+                    TermText(
+                        statusText(it, tz),
+                        MaterialTheme.typography.bodySmall,
+                        color(p.textMuted),
+                    )
                 }
             }
             if (!day.isFuture) {
@@ -166,9 +147,10 @@ internal fun DayCardContent(
             if (day.entries.isNotEmpty()) {
                 Section(stringResource(Res.string.day_entries)) {
                     day.entries.forEach { e ->
-                        // Tapping an entry opens it to change or delete.
+                        // Tapping an entry opens it to change or delete. A shailah says whether it was answered.
                         ListRow(
                             typeName(e.type),
+                            detail = answerState(e.shailahOutcome).takeIf { e.type == EntryType.SHAILAH },
                             value = timeText(e.at, e.place.timeZone),
                             onClick = { onOpenEntry(e.id) },
                         )

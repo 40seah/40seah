@@ -22,7 +22,6 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.parts.Explained
@@ -172,25 +171,11 @@ private fun PageContent(
             }
         }
 
-        Page.Answer -> {
-            lastOf(model.answer.draft)?.let { answering ->
-                val (previous, next) = remember(answering.shailah.id, model.revision) { model.answerNeighbours() }
-                ShailahCard(
-                    draft = answering,
-                    hasPrevious = previous,
-                    hasNext = next,
-                    preview = { model.previewAnswer(answering.shailah.id, it) },
-                    actions = model,
-                    countdown = model.answer,
-                )
-            }
-        }
-
         Page.ShailahList -> {
             ShailahListScreen(
                 shailahs = remember(model.revision) { model.openShailahs() },
                 preview = model::previewAnswer,
-                onOpen = { model.openAnswer(it, fromList = true) },
+                onOpen = model::openEntry,
                 onAnswer = model::answerNow,
                 onClose = model::closeShailahList,
                 justSaved = model.justSaved,
@@ -286,10 +271,6 @@ private fun TabPage(
                         onOpenEntry = {
                             model.calendarDay = null
                             model.openEntry(it)
-                        },
-                        onOpenShailah = {
-                            model.calendarDay = null
-                            model.openAnswer(it)
                         },
                         onTick = { tick ->
                             // An entry behind the tick opens over the calendar, as from the list above.
