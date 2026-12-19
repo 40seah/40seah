@@ -274,7 +274,7 @@ fun LineWithEnd(
 
 /**
  * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise, so no word of
- * [leading] breaks: a row's title and value, or Today's date and the open-shailos line.
+ * [leading] breaks: a row's title and value, or Today's date and what sits across from it.
  */
 @Composable
 fun BesideOrUnder(
