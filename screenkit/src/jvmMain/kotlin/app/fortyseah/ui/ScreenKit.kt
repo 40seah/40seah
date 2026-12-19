@@ -56,6 +56,7 @@ import kotlin.math.min
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.nanoseconds
 
 /**
  * The windows screen tests draw in, in dp: a phone upright, typing and on its side, split screens, tablets and a
@@ -316,10 +317,14 @@ abstract class ScreenshotTests {
         density: Density,
     ): Image {
         val shown = runOn(SETTLING_FRAMES, render())
-        val px = with(density) { Offset(at.x.toPx(), at.y.toPx()) }
-        sendPointerEvent(PointerEventType.Press, px, type = PointerType.Touch)
-        sendPointerEvent(PointerEventType.Release, px, type = PointerType.Touch)
-        return runOn(SETTLING_FRAMES, shown, SETTLING_FRAMES * FRAME_NANOS)
+        val time =
+            touch(
+                with(density) { Offset(at.x.toPx(), at.y.toPx()) },
+                Offset.Zero,
+                0,
+                SETTLING_FRAMES * FRAME_NANOS,
+            )
+        return runOn(SETTLING_FRAMES, shown, time)
     }
 
     protected companion object {
@@ -350,6 +355,32 @@ fun ImageComposeScene.runOn(
     first: Image,
     start: Long = 0L,
 ): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
+
+/**
+ * A finger pressed at [from] px at [time], moved [step] a frame for [frames] frames and lifted (a tap with none, a fling
+ * with some); hands back the time after it. Ours, as ui-test is not taken (see [placedNodes]).
+ */
+fun ImageComposeScene.touch(
+    from: Offset,
+    step: Offset,
+    frames: Int,
+    time: Long,
+): Long {
+    var at = from
+    var now = time
+    val finger = { event: PointerEventType ->
+        sendPointerEvent(event, at, type = PointerType.Touch, timeMillis = now.nanoseconds.inWholeMilliseconds)
+    }
+    finger(PointerEventType.Press)
+    repeat(frames) {
+        at += step
+        now += FRAME_NANOS
+        finger(PointerEventType.Move)
+        render(now)
+    }
+    finger(PointerEventType.Release)
+    return now
+}
 
 /**
  * Draws [frames] from [time] on this scene's clock, by default until what the last step set going has settled; hands
