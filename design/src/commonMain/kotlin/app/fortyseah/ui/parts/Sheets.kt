@@ -25,41 +25,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
 
 /**
- * [footer] is pinned clear of the system bars and cutout. [onTap] gets taps no control takes (to pause a
- * countdown).
+ * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a [footer] pinned
+ * clear of the system bars. [onTap] gets taps no control takes (to pause a countdown).
  */
 @Composable
 fun SheetPage(
     title: String,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-    onTap: (() -> Unit)? = null,
-    bodySpacing: Dp = Space.Medium,
-    footer: @Composable () -> Unit = {},
+    onTap: () -> Unit,
+    footer: @Composable () -> Unit,
     body: @Composable () -> Unit,
 ) {
     val p = LocalPalette.current
     val quiet = remember { MutableInteractionSource() }
     Column(
-        modifier
+        Modifier
             .fillMaxSize()
             .background(color(p.background))
-            .then(
-                if (onTap !=
-                    null
-                ) {
-                    Modifier.clickable(interactionSource = quiet, indication = null, onClick = onTap)
-                } else {
-                    Modifier
-                },
-            ).safeDrawingPadding()
+            .clickable(interactionSource = quiet, indication = null, onClick = onTap)
+            .safeDrawingPadding()
             .padding(start = Space.Large, end = Space.Large, top = Space.Page, bottom = Space.Section),
     ) {
         PageHeader(title, onClose, sheet = true)
@@ -69,7 +59,7 @@ fun SheetPage(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(top = Space.Page),
-            verticalArrangement = Arrangement.spacedBy(bodySpacing),
+            verticalArrangement = Arrangement.spacedBy(Space.Section),
         ) { body() }
         footer()
     }

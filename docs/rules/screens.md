@@ -25,6 +25,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Outside `parts/` and `theme/`, never import a Material 3 piece other than `MaterialTheme` and `Text`, nor
   `clickable`, `combinedClickable`, `selection.*`, `pointerInput`, `detectTapGestures`, `shadow`,
   `dropShadow` or `innerShadow`.
+- A page that is a task to finish or cancel, the entry screen, is a `SheetPage`, with Close. A place one goes into,
+  such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). A step that asks first uses `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon.
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand.
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from

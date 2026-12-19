@@ -1,8 +1,6 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.parts.Explained
@@ -36,8 +34,6 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
                 {},
                 false,
                 {},
-                null,
-                {},
                 termsHint = true,
                 today = { model.day(LocalDate(2026, 12, 11)) },
             )
@@ -54,12 +50,9 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
 
         // Tapping the status word opens the Why card.
         val words = listOf(string(Res.string.status_permitted), string(Res.string.status_separated))
-        val center =
-            nodesDrawn(rtl, content = { Today() }) { node ->
-                listOfNotNull(node.boundsInRoot.center.takeIf { textsOf(node).firstOrNull() in words })
-            }.first()
+        val middle = middleOf(rtl, { Today() }) { textsOf(it).firstOrNull() in words }
         var opened = 0
-        themed("explanations-why-$suffix", rtl, tap = DpOffset(center.x.dp, center.y.dp)) { Today { opened++ } }
+        themed("explanations-why-$suffix", rtl, tap = middle) { Today { opened++ } }
         assertEquals(1, opened, "the status word opens its Why")
 
         // The day card of a day with onahs shows each one's times and reasons.

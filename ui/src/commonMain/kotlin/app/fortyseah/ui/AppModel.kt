@@ -802,7 +802,7 @@ class AppModel(
         if (periods.isEmpty()) return true
         val halachicClock = halachicClock()
         val now = clock.now()
-        val saved = sightingDates().toSet()
+        val saved = sightings().mapTo(mutableSetOf()) { it.date }
         val times =
             periods
                 .filter { it.date !in saved }
@@ -810,13 +810,13 @@ class AppModel(
                 .filter { it < now }
                 .sorted()
         times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
-        val sightings =
+        val sightingTimes =
             store.entries
                 .forEngine()
                 .filter { it.type == EntryType.SIGHTING }
                 .map { it.at }
         times.forEachIndexed { i, start ->
-            val next = sightings.filter { it > start }.minOrNull()
+            val next = sightingTimes.filter { it > start }.minOrNull()
             if (next == null) {
                 if (wentToMikvah) closePeriod(start, now, fitsOnly = false, place)
             } else {
@@ -874,14 +874,13 @@ class AppModel(
         return (after.next as? NextEntry.Mikvah)?.night?.let(PastPeriods::intoNight)
     }
 
-    /** The dates of the stored sightings, newest first, for the Past periods card. */
-    fun sightingDates(): List<LocalDate> =
+    /** The stored sightings, newest first and one a day. */
+    fun sightings(): List<StoredEntry> =
         store.entries
             .active()
             .filter { it.type == EntryType.SIGHTING }
             .sortedByDescending { it.at }
-            .map { it.date }
-            .distinct()
+            .distinctBy { it.date }
 
     /** The number of sightings stored, for the Ready summary. */
     fun sightingCount(): Int = store.entries.active().count { it.type == EntryType.SIGHTING }
@@ -953,7 +952,7 @@ class AppModel(
         stored: List<StoredEntry>,
     ): List<BedikahTick> = bedikahTicks(DAY_SLOTS, stored.on(date)) { sunset(it.date, it.place) }
 
-    /** The seven days so far, each with its bedikos, for the week sheet; empty outside the seven days. */
+    /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */
     fun bedikahDays(now: Instant = clock.now()): List<BedikahDay> {
         val place = place() ?: return emptyList()
         val settings = halachic()

@@ -39,7 +39,6 @@ A value or piece that is missing is added here, once.
   - `Page` (20): a page's margin.
   - `Section` (24): between sections.
   - `End` (32): the foot of a scrolling page.
-  - `EmptyList`: where an empty list's one line sits.
 - `Corner`: rounding.
   - `Tiny`, `Small`: a key's swatch; icon tiles and chips.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
@@ -240,8 +239,11 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/CardParts.kt`
 
-- `CardPage`: a setting card's page, with its title and Back, a scrolling body and an optional pinned bottom, which
-  scrolls after the body while the keyboard is open. With no title, the body sits in the middle, as on Welcome.
+- `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
+  with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
+  keyboard is open. With no title, the body sits in the middle, as on Welcome.
+- `LocalPageFoot`: what Today and every `CardPage` show at the foot of their body, above a bottom row and clear of the
+  system bars: the Undo that `App` provides, so every page gone into offers Undo as Today does (ADR 0070).
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -263,14 +265,15 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TimeDialog`: picks a time of day, on the language's clock.
 - `ChoiceDialog`: picks one of a short list.
 - `TextDialog`: a line of text to type.
-- `askFirst`: asks before a step that cannot be undone, such as resetting Custom; the call it gives holds the
-  step's value until she confirms.
+- `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
+  the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
+  value until she confirms. Every confirmation uses it, never a sheet of its own.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
-- `SheetPage`: a full-screen sheet (the entry screen, the lists), with a header and close button,
-  a scrolling body and a pinned footer.
-- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card or a confirmation. With a
+- `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
+  body and a pinned footer. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
+- `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
   notifications card. A term tapped in it opens its explanation in place of its content, with Back.
 - `ExplainingSheet`: a `BottomSheet` that opens on an explanation page, the card `Explained` shows.
@@ -292,7 +295,8 @@ its page.
 - `TermPage`: a page of its own for underlining, so a term underlined on a page under it is underlined again here.
   Every page of the app's back stack and every page of a card is one.
 - `termWords`: the words a text shows for a term it marks, such as a title taken from a marked text.
-- `plainTerms`, `markedTerms`: a text's words without their marks, and the keys it marks, for tests.
+- `plainTerms`, `markedTerms`: a text's words without their marks, for text shown outside a `TermText` such as a
+  dialog's, and the keys it marks, for tests.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
@@ -455,7 +459,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `SUNSET_SLOT`: which of them goes before sunset: the second, the afternoon one.
 - `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
   a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
-  still check off now (Today, the week sheet, a new entry).
+  still check off now (Today, the week page, a new entry).
 - `bedikahTicks`: the ticks of some slots, from the entries that fill them; a slot listed twice takes its entries in
   turn. Given each entry's sunset, it marks one checked off after it.
 - `handledBedikos`: the bedikos checked off or asked about, which need no reminder.
@@ -815,6 +819,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
+- `tapOn`: a finger's tap at the middle of a node of a scene kept on screen.
+- `middleOf`: where a screen draws the middle of a node, such as a button's text, to pass as `tap` to `themed`.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
@@ -824,6 +830,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
+- `texts`: every text a scene kept on screen shows now, such as after a tap.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
@@ -837,10 +844,12 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
+- `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
 - `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
-  scrolls the page on top and reads its scroll, and saves its state to draw it again as after a recreation.
+  taps a text, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its state to draw
+  it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.

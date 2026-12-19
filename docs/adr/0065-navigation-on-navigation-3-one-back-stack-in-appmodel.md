@@ -1,6 +1,7 @@
 # 0065. Navigation on Navigation 3: one back stack in AppModel
 
-- Status: Accepted, amended by [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md)
+- Status: Accepted, amended by [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md) and
+  [0070](0070-close-for-a-task-back-for-a-place.md)
 - Date: 2026-12-18
 - Amends: [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md),
   [0063](0063-back-goes-to-today-from-the-other-tabs-and-works-on-iphone.md)

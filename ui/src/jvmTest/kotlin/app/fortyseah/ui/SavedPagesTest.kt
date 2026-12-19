@@ -3,6 +3,15 @@ package app.fortyseah.ui
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.past_add
+import app.fortyseah.ui.res.past_not_yet
+import app.fortyseah.ui.res.past_save
+import app.fortyseah.ui.text.shortDateText
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -70,6 +79,36 @@ class SavedPagesTest {
             back()
             assertEquals(300f, pageScroll(), 1f)
         }
+    }
+
+    @Test
+    fun periodsNotYetSavedAreStillOnThePastPeriodsCardAfterASavedOnesEntryCloses() {
+        val first = LocalDate(2026, 11, 8)
+        val added = LocalDate(2026, 12, 4)
+        model.withPastPeriod(first).open(Card(CardKind.PAST_PERIODS))
+        val (add, notYet, save) =
+            listOf(
+                Res.string.past_add,
+                Res.string.past_not_yet,
+                Res.string.past_save,
+            ).map(::string)
+        val rows = composed { keep -> keep(listOf(first, added).map { shortDateText(it) }) }
+        val (saved, unsaved) = rows
+        // The date picker's own name for the day, in the phone's language.
+        val day = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).format(added.toJavaLocalDate())
+        drawingApp(model) {
+            tap(add)
+            tap(day)
+            tap(add)
+            tap(notYet)
+            tap(saved)
+            assertEquals(Page.Entry, model.pages.last())
+            pressBack()
+            render()
+            assertTrue(unsaved in texts(), "the period added is still there: ${texts()}")
+            tap(save)
+        }
+        assertEquals(listOf(added, first), model.sightings().map { it.date })
     }
 
     @Test

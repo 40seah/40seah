@@ -1,5 +1,6 @@
 package app.fortyseah.ui.parts
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -203,14 +204,14 @@ fun TextDialog(
 }
 
 /**
- * Asks before a step that cannot be undone. The call it gives holds a value while the dialog asks about it, in
- * [text], and runs [onConfirm] with it only when [confirm] is pressed. A turn of the phone closes it unanswered.
+ * Asks before a step that changes much, such as resetting Custom: the call it gives holds a value while [lines] ask
+ * about it, and runs [onConfirm] with it only on [confirm]. A turn of the phone closes it unanswered.
  */
 @Composable
 fun <T : Any> askFirst(
     title: String,
     confirm: String,
-    text: @Composable (T) -> String,
+    lines: @Composable (T) -> List<String>,
     onConfirm: (T) -> Unit,
 ): (T) -> Unit {
     var pending by remember { mutableStateOf<T?>(null) }
@@ -218,7 +219,12 @@ fun <T : Any> askFirst(
         OkCancelDialog(title, confirm, {
             pending = null
             onConfirm(value)
-        }, { pending = null }) { Text(text(value)) }
+        }, { pending = null }) {
+            // A term shows as its plain words: its explanation would open under the dialog.
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+                lines(value).forEach { Text(plainTerms(it)) }
+            }
+        }
     }
     return { pending = it }
 }

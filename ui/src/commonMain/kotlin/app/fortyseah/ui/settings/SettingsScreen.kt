@@ -433,8 +433,8 @@ private fun MinhagCard(model: AppModel) {
             stringResource(Res.string.minhag_times_title),
             stringResource(Res.string.minhag_times_confirm),
             { preset ->
-                val lines = timeChanges(settings.time, Presets.of(preset).time)
-                (listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) + lines).joinToString("\n")
+                listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
+                    timeChanges(settings.time, Presets.of(preset).time)
             },
             model::choosePreset,
         )
@@ -470,7 +470,7 @@ private fun CustomPage(model: AppModel) {
         askFirst<PresetId>(
             stringResource(Res.string.custom_reset_title),
             stringResource(Res.string.custom_reset_confirm),
-            { stringResource(Res.string.custom_reset_text, presetName(it)) },
+            { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
             model::startCustomFrom,
         )
     val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
@@ -548,7 +548,7 @@ private fun ZmanCard(
         askFirst<TimeRules>(
             stringResource(Res.string.zman_custom_title),
             stringResource(Res.string.zman_custom_confirm),
-            { stringResource(Res.string.zman_custom_text, presetName(settings.preset)) },
+            { listOf(stringResource(Res.string.zman_custom_text, presetName(settings.preset))) },
             model::setCalendarTimes,
         )
     ZmanimCard(
