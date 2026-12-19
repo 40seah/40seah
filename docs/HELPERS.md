@@ -814,6 +814,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   kept on screen across steps.
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
+- `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
