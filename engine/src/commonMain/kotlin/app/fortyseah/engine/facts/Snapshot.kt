@@ -188,7 +188,8 @@ class Snapshot internal constructor(
         val last = entries.filter { it.id != except && it.at < deadline }.maxOfOrNull { it.at }
         val before = Estimates.beforeDeadline(deadline)
         // Just after the last entry, but never past the deadline itself.
-        return last?.let { (it + 1.minutes).coerceAtMost(deadline - 1.milliseconds).coerceAtLeast(before) } ?: before
+        return last?.let { (it + Estimates.MOMENT).coerceAtMost(deadline - 1.milliseconds).coerceAtLeast(before) }
+            ?: before
     }
 
     /** A day's card: today's from what Today shows now, another's from the middle of its day. */
@@ -246,14 +247,15 @@ class Snapshot internal constructor(
         fitsOnly: Boolean,
     ): List<Pair<EntryType, Instant>> {
         fun upTo(t: Instant) = entries.filter { it.at <= t }
-        val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes, clock).next
+        val justAfter = start + Estimates.MOMENT
+        val after = Engine.status(upTo(justAfter), settings, place, justAfter, clock).next
         if (after !is NextEntry.Hefsek) return emptyList()
         val hefsek = Estimates.beforeDeadline(after.earliestDeadline)
         if (fitsOnly && hefsek >= limit) return emptyList()
-        val hefsekAt = minOf(hefsek, limit - 2.minutes)
+        val hefsekAt = minOf(hefsek, Estimates.hefsekBefore(limit))
         val mikvahAt = mikvahAfter(upTo(hefsekAt), hefsekAt) ?: return emptyList()
         if (fitsOnly && mikvahAt >= limit) return emptyList()
-        return listOf(EntryType.HEFSEK to hefsekAt, EntryType.MIKVAH to minOf(mikvahAt, limit - 1.minutes))
+        return listOf(EntryType.HEFSEK to hefsekAt, EntryType.MIKVAH to minOf(mikvahAt, Estimates.mikvahBefore(limit)))
     }
 
     /** When a past period that began on [date] by day or at night ([onah]) is saved: midday, or into the night. */
@@ -326,7 +328,7 @@ class Snapshot internal constructor(
         hefsekAt: Instant,
     ): Instant? {
         val hefsek = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, hefsekAt, place)
-        val after = Engine.status(before + hefsek, settings, place, hefsekAt + 1.minutes, clock)
+        val after = Engine.status(before + hefsek, settings, place, hefsekAt + Estimates.MOMENT, clock)
         return (after.next as? NextEntry.Mikvah)?.night?.let(Estimates::intoNight)
     }
 
@@ -363,9 +365,21 @@ class Snapshot internal constructor(
     }
 }
 
-/** Where an entry with no time of its own goes: half an hour inside the night, or ahead of a deadline. */
+/**
+ * Where an entry with no time of its own goes: half an hour inside the night or ahead of a deadline, a moment past
+ * another entry, or held just before a limit.
+ */
 object Estimates {
     private val MARGIN = 30.minutes
+
+    /** A step past an entry, to place or check the next; the mikvah is held one before a limit, the hefsek two. */
+    internal val MOMENT = 1.minutes
+
+    /** An estimated mikvah held just before a [limit] (the next period, or now). */
+    internal fun mikvahBefore(limit: Instant): Instant = limit - MOMENT
+
+    /** An estimated hefsek held just before a [limit], a moment ahead of the mikvah held there. */
+    internal fun hefsekBefore(limit: Instant): Instant = mikvahBefore(limit) - MOMENT
 
     /** An entry with no time of its own before a [deadline], such as a hefsek: half an hour ahead of it. */
     fun beforeDeadline(deadline: Instant): Instant = deadline - MARGIN

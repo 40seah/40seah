@@ -14,6 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 /** The numbers the calculator does not write itself (ADR 0075); histories are synthetic. */
@@ -37,7 +38,7 @@ class FixedRulesTest {
         assertEquals(expected, FixedRules.SHARED)
         val custom = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom"))
         (PresetId.bases.map(Presets::of) + custom).forEach { assertSame(FixedRules.SHARED, it.fixed, "${it.preset}") }
-        // The numbers each option states, kept on the option.
+        // The numbers each option states, a setting's or one the calculator picks, kept on the option.
         assertEquals(listOf(3, null), PregnancyStops.entries.map { it.months })
         assertEquals(listOf(24, null, 24, 24), AfterBirth.entries.map { it.months })
         assertEquals(listOf(null, 3, 3, 3, 3), LongCycles.entries.map { it.cycles })
@@ -46,6 +47,7 @@ class FixedRulesTest {
         assertEquals(listOf(null, null, 3, 3), BedikahBlood.entries.map { it.leadPeriods })
         assertEquals(listOf(null, null, 2, 2), BedikahBlood.entries.map { it.leadOnahs })
         assertEquals(listOf(1, 1, 1, 2), BeinonisBedikah.entries.map { it.count })
+        assertEquals(listOf(1.days, null), BedikahOnOnah.entries.map { it.awaitedFor })
         assertEquals(1, ONE_BEDIKAH)
         assertEquals(12.hours, OnahTimes.TWELVE_HOURS)
     }

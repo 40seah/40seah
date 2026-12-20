@@ -31,7 +31,7 @@ class SingleSourceTest {
             SourceScan.root
                 .listFiles { f -> f.isDirectory && f.name !in calculators }!!
                 .flatMap { module ->
-                    SourceScan.mainFolders(module).flatMap { SourceScan.kotlinFiles(it).toList() }
+                    SourceScan.mainFolders(module).flatMap { SourceScan.kotlinFiles(it) }
                 }.flatMap { file ->
                     SourceScan.code(file.readText(), strings = true).lines().mapIndexedNotNull { i, line ->
                         deciding.find(line)?.takeUnless { line.trimStart().startsWith("import ") }?.let {
