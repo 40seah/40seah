@@ -97,6 +97,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LocalReduceMotion`: whether animations are off on the phone.
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
+- `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Lists.kt`
 
@@ -154,8 +155,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 40seah's own piece, so it stays in the `ui` module.
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
-  twelve lobes that morphs on a spring), with an optional ring. At any size from the small to the full one it is the
-  full one scaled, and its label fits its face.
+  twelve lobes that morphs on a spring), with an optional ring whose tone can quiet the fill (ADR 0071). At any size
+  from the small to the full one it is the full one scaled, and its label fits its face.
 - `StatusRing`: the ring around it, in segments for the status.
 - `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
 
@@ -492,6 +493,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Palette.kt` _(selected)_
 
 - `Palette`: the colors every screen is built from, light and dark.
+  - `of`: the dark palette or the light one.
   - `accent`, `onAccent`: the theme's main color and the text on it.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
@@ -503,8 +505,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `StatusColors`, `status`: 40seah's own colors (the entry types' fills, the ring, the status word, the calendar's
   tints) and the set that goes with a palette, as `LocalPalette.current.status`.
-  - `fill` and `onFill`: an entry type's color and the text on it.
-  - `tone`: a status's ring, track, word and glow colors.
+  - `fillColors`, `FillColors`: an entry type's color and the text on it, together.
+  - `tone`: a status's ring, track, word and glow colors, and the round button's `face` where the status has its
+    own, as permitted's quiet one.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 
@@ -792,13 +795,19 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `todayView`: the today screen's view of a `History` at a local time.
 
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
+
+- `luminance`, `assertContrast`: a color's WCAG relative luminance, and a check that two colors reach a contrast
+  ratio, for colors in the palette and pixels read from a drawn screen alike.
+
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/ui/ScreenKit.kt`
 
 The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061). A module's
 `jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
-  light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`.
+  light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`;
+  `lightAndDark` returns each with its `Palette`, for tests that read pixels.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
   on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
   the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a

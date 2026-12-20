@@ -1,6 +1,5 @@
 package app.fortyseah.ui.today
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -81,7 +80,7 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.motion
+import app.fortyseah.ui.theme.fadingColor
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -256,7 +255,7 @@ private fun StatusWord(
 ) {
     val p = LocalPalette.current
     val tone = view?.tone
-    val ink = toneColor(color(p.tone(tone ?: Tone.PERMITTED).text))
+    val ink = fadingColor(color(p.tone(tone ?: Tone.PERMITTED).text))
     val permitted = tone == Tone.PERMITTED
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -324,7 +323,7 @@ private fun whyPage(
 private fun Modifier.statusGlow(tone: Tone?): Modifier {
     val p = LocalPalette.current
     val glow =
-        toneColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
+        fadingColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
     return drawBehind {
         drawCircle(
             Brush.radialGradient(
@@ -346,11 +345,3 @@ private const val GLOW_SOLID = 0.5f
 
 /** Light enough that the ring's track, which is the same tint, still shows on it. */
 private const val GLOW_STRENGTH = 0.55f
-
-/** Moves to [target] as the status changes; at once when motion is reduced. */
-@Composable
-private fun toneColor(target: Color): Color =
-    animateColorAsState(
-        target,
-        motion(MaterialTheme.motionScheme.slowEffectsSpec()),
-    ).value

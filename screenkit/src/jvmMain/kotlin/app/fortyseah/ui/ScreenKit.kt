@@ -36,6 +36,7 @@ import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.go_to_date
 import app.fortyseah.design.res.tab_today
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.parts.FrameTab
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.text.LocalUses24HourClock
@@ -255,17 +256,26 @@ abstract class ScreenshotTests {
         assertEquals(emptyList(), cutOff(window, rtl, fontScale, asPage, content), "cut off in $name")
     }
 
-    /** [themed] twice, as [name]-light and [name]-dark. */
+    /** [themed] twice, as [name]-light and [name]-dark: each image with the palette it was drawn in. */
     protected fun lightAndDark(
         name: String,
         rtl: Boolean = false,
+        width: Int = TestWindow.PHONE.width,
         height: Int = TestWindow.PHONE.height,
         content: @Composable () -> Unit,
-    ) {
-        for (dark in listOf(false, true)) {
-            themed("$name-${if (dark) "dark" else "light"}", rtl, dark, height = height, content = content)
+    ): List<Pair<Palette, Image>> =
+        listOf(false, true).map { dark ->
+            val image =
+                themed(
+                    "$name-${if (dark) "dark" else "light"}",
+                    rtl,
+                    dark,
+                    width = width,
+                    height = height,
+                    content = content,
+                )
+            Palette.of(dark) to image
         }
-    }
 
     /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
     protected fun inLanguage(

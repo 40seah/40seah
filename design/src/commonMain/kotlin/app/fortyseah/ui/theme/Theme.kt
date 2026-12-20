@@ -35,7 +35,7 @@ fun FortySeahTheme(
     dark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val p = if (dark) Palette.DARK else Palette.LIGHT
+    val p = Palette.of(dark)
     val scheme =
         (if (dark) darkColorScheme() else lightColorScheme()).copy(
             primary = color(p.accent),

@@ -26,8 +26,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.model.fill
-import app.fortyseah.ui.model.onFill
+import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.press
@@ -159,13 +158,13 @@ internal fun CountdownArea(
                 draft.editing != null -> stringResource(Res.string.entry_save)
                 else -> stringResource(Res.string.submit)
             }
-        val type = draft.type
+        val colors = p.fillColors(draft.type)
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(Sizes.Button)
                 .clip(CircleShape)
-                .background(color(p.fill(type)).copy(alpha = if (enabled) 1f else 0.4f))
+                .background(color(colors.fill).copy(alpha = if (enabled) 1f else 0.4f))
                 .press(countdown::submit, enabled = enabled),
             contentAlignment = Alignment.Center,
         ) {
@@ -180,7 +179,7 @@ internal fun CountdownArea(
             )
             Text(
                 label,
-                color = color(p.onFill(type)),
+                color = color(colors.onFill),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
         }

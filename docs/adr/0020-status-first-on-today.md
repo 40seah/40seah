@@ -1,6 +1,6 @@
 # 0020. Today answers "permitted or separated" first
 
-- Status: Accepted, amended by [0064](0064-pages-scroll-where-the-room-is-short.md), amended by [0066](0066-common-parlance-for-halachic-terms.md)
+- Status: Accepted, amended by [0064](0064-pages-scroll-where-the-room-is-short.md), amended by [0066](0066-common-parlance-for-halachic-terms.md), amended by [0071](0071-a-quiet-button-while-permitted.md)
 - Date: 2026-12-13
 
 ## Context
