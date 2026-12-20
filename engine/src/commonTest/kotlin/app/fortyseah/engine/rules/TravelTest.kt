@@ -129,4 +129,21 @@ class TravelTest {
         assertEquals(false, home.preparation?.after)
         assertEquals(true, visiting.preparation?.after)
     }
+
+    @Test
+    fun aMoveEastInsideOneTimeZoneTakesItsTimesButAsksNothing() {
+        val timeline = sampleSeparation().timelineAt(TestPlaces.boston)
+        assertEquals(nightfall(TestPlaces.boston), timeline.cycles.last().mikvahNight)
+        assertTrue(nightfall(TestPlaces.boston) < nightfall(TestPlaces.brooklyn))
+        assertTrue(timeline.soonerFlags().isEmpty())
+    }
+
+    @Test
+    fun twoZonesOnOneClockCountAsOneTimeZone() {
+        // Jerusalem and Helsinki both keep UTC+2 in December; Helsinki's nightfall comes much sooner.
+        val timeline = sampleSeparation(place = TestPlaces.jerusalem).timelineAt(TestPlaces.helsinki)
+        assertEquals(nightfall(TestPlaces.helsinki), timeline.cycles.last().mikvahNight)
+        assertTrue(nightfall(TestPlaces.helsinki) < nightfall(TestPlaces.jerusalem))
+        assertTrue(timeline.soonerFlags().isEmpty())
+    }
 }

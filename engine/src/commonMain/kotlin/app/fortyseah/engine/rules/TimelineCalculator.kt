@@ -17,6 +17,7 @@ import app.fortyseah.engine.time.plusHebrewMonths
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlin.time.Instant
 
@@ -485,10 +486,11 @@ internal class TimelineCalculator(
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
-        // Where nightfall ending day 7 comes sooner than at the hefsek's place: ask a rav (BB 18:10).
+        // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
         val atHefsek = daySeven(sevenDays, e.place)
         flags.removeAll { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE && it.entryId == current.hefsekId }
-        if (sevenDaysEnd < atHefsek.nightfall && !dayEnd.isApproximate && !atHefsek.isApproximate) {
+        val sooner = sevenDaysEnd < atHefsek.nightfall && !dayEnd.isApproximate && !atHefsek.isApproximate
+        if (sooner && !sameClock(timesAt, e.place, sevenDaysEnd)) {
             flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
         }
         cycle =
@@ -565,6 +567,16 @@ internal class TimelineCalculator(
         sevenDays: List<LocalDate>,
         at: Place,
     ): DayBoundaries = clock.boundaries(sevenDays.last(), at)
+
+    /**
+     * Whether [a] and [b] keep one clock at [moment]: by UTC offset, not the zone's name, so two zones on one clock
+     * count as one time zone for the caution (ADR 0082).
+     */
+    private fun sameClock(
+        a: Place,
+        b: Place,
+        moment: Instant,
+    ): Boolean = a.timeZone.offsetAt(moment) == b.timeZone.offsetAt(moment)
 
     /** The same spot for the times: a label is display only. */
     private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)

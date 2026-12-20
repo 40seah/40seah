@@ -13,12 +13,13 @@
 from their own place; [0074](0074-one-source-of-truth-for-every-calculation.md) has the seven clean days and mikvah
 night go by the place of the entry they follow, and the hefsek deadline by the sighting's. So after a flight her mikvah
 night stayed at the old place's nightfall, and a mikvah recorded at the new place's nightfall was judged early. On 20
-December 2026 the owner decided that times are always where she is, with "ask your rav" only after travel east. Bneh
-Beisecha (Otzar 611015) treats only that case and leaves it to a rav: 18:10 with note כא (printed pp. רכא to רכב) for
-mikvah night, whether she waits to make up the hours, where Kinyan Torah is strict and Shevet HaLevi lenient; and siman
-9, the paragraph after note יא (printed pp. צו to צז), for onahs, where Migdalos Merkachim keeps both places' onah. It
-says nothing of travel west, of the hefsek's time or of recounting the days. R. Mordechai Eliyahu counts each day by its
-own sunset and sunrise (DT p. פז, cited in docs/presets/mordechai-eliyahu.md), which agrees with local times.
+December 2026 the owner decided that times are always where she is, with "ask your rav" only after travel east, and then
+only across time zones. Bneh Beisecha (Otzar 611015) treats only that case and leaves it to a rav: 18:10 with note כא
+(printed pp. רכא to רכב) for mikvah night, whether she waits to make up the hours, where Kinyan Torah is strict and
+Shevet HaLevi lenient; and siman 9, the paragraph after note יא (printed pp. צו to צז), for onahs, where Migdalos
+Merkachim keeps both places' onah. It says nothing of travel west, of the hefsek's time or of recounting the days. R.
+Mordechai Eliyahu counts each day by its own sunset and sunrise (DT p. פז, cited in docs/presets/mordechai-eliyahu.md),
+which agrees with local times.
 
 ## Decision
 
@@ -33,11 +34,16 @@ own sunset and sunrise (DT p. פז, cited in docs/presets/mordechai-eliyahu.md),
   - at the hefsek's place for a cycle a later period ended.
 
   An entry's own checks, such as a hefsek after candle lighting, stay where it was recorded.
-- **Sooner here asks a rav.** When nightfall ending day 7 where the cycle's times are comes before nightfall that day at
-  the hefsek's place, the engine flags `SEVEN_DAYS_END_SOONER_HERE`, which Today shows as a caution: "ask your rav".
-  That is what travel east does; by the owner's rule to take the stricter side it fires at any difference, with no
-  threshold, and so also after a move north in winter or west across the date line. It is skipped where either nightfall
-  is a fallback. A later hefsek drops the earlier one's flag. Travel west, short of the date line, gives no notice.
+- **Sooner here, on another clock, asks a rav.** When the place of the cycle's times keeps another UTC offset from the
+  hefsek's place at nightfall ending day 7 there, and that nightfall comes before nightfall that day at the hefsek's
+  place, the engine flags `SEVEN_DAYS_END_SOONER_HERE`, which Today shows as a caution: "ask your rav". On 20 December
+  2026 the owner chose to leave out moves inside one time zone (New York to Boston), so the caution no longer turns on
+  and off as she moves around town; the times still follow where she is for any move. A time zone is read as a UTC
+  offset, so two zones on one clock count as one: Atlanta or Detroit to New York (up to an hour sooner) and Athens or
+  Istanbul to Jerusalem (half an hour to an hour) ask nothing; and two zones that change their clocks on different
+  days count as two for those days. Mostly this is travel east across a zone, but a move north in winter across one,
+  or west across the date line, can show it too. It is skipped where either nightfall is a fallback, and a later
+  hefsek drops the earlier one's flag.
 - **Fixed for now, a setting later.** The strict views (waiting out the hours, keeping both places' onah) are not built
   in, and the policy is fixed in code with the notice, as the owner decided, though others hold otherwise; this amends
   the rule that only what nobody disputes is fixed (ADRs 0041, 0075, 0083), for a row marked so. It is to
@@ -50,7 +56,7 @@ own sunset and sunrise (DT p. פז, cited in docs/presets/mordechai-eliyahu.md),
 ## Consequences
 
 - Someone who is not travelling but whose phone is not where she recorded the hefsek, such as in another part of town,
-  sees mikvah night move by seconds or minutes, and may see the caution for a shift of under a minute.
+  sees mikvah night move by seconds or minutes, with no caution.
 - One day of Yom Tov or two (ADR 0031) now follows where she is for the open cycle's mikvah night and preparation, so a
   visitor to Eretz Yisrael gets one day. This awaits the rav (question 29 of the owner's rulings log).
 - Each phone works out the open cycle where it is, so two phones sharing her entries in different places (ADR 0051) can

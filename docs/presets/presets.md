@@ -312,8 +312,8 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Fixed in code: Times after travel
 
-- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed; "ask your rav" when the seven days end sooner there than where the hefsek was **(owner's decision, ADR 0082)**
-  - Who holds it: BB 18:10, pp. רכא to רכב [241 to 242], on travel east during the seven days ("תעשה ש"ח אי צריכה להמתין בטבילתה כדי להשלים השעות החסרים לה"), and siman 9 after n. יא, pp. צו to צז [116 to 117], on onahs: both ask a rav; RME DT p. פז, each day by its own sunset and sunrise. The hefsek deadline, travel west and a mikvah judged where she immersed have no source: the owner's choice
+- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed; "ask your rav" when, in another time zone, the seven days end sooner there than where the hefsek was **(owner's decision, ADR 0082)**
+  - Who holds it: BB 18:10, pp. רכא to רכב [241 to 242], on travel east during the seven days ("תעשה ש"ח אי צריכה להמתין בטבילתה כדי להשלים השעות החסרים לה"), and siman 9 after n. יא, pp. צו to צז [116 to 117], on onahs: both ask a rav; RME DT p. פז, each day by its own sunset and sunrise. The hefsek deadline, travel west, a mikvah judged where she immersed and leaving out moves inside one time zone (read as one UTC offset) have no source: the owner's choice; BB sets no such limit
   - Who holds otherwise: Wait out the missing hours before the mikvah: Kinyan Torah (BB 18 n. כא; Shevet HaLevi lenient there). Keep both places' onah: Migdalos Merkachim (BB siman 9 after n. יא). To become a setting with these as options; awaits the rav (rulings-log question 31)
 - `shulchan-aruch`: The same as Chassidish **(owner's decision, ADR 0082)**
   - Who holds it: As Chassidish; SA itself says nothing on travel

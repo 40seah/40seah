@@ -842,8 +842,8 @@ Fixtures are synthetic and say so. Never commit a real history.
 The `:testkit` module holds the fixtures every module's tests share. Every multiplatform module's `commonTest`
 depends on it (root `build.gradle.kts`), and nothing else does, so it never ships.
 
-- `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`: places used across the
-  tests.
+- `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`: places used across
+  the tests.
 - `TestClock`: a clock the test moves by hand.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,

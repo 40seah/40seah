@@ -445,7 +445,7 @@ enum class FlagKind {
     /** Mikvah night falls on a Tisha B'Av put off from Shabbos, and stays: ask a rav (DT p. קעא). */
     TISHA_BAV_ON_MIKVAH_NIGHT,
 
-    /** Nightfall ending day 7 comes sooner where her times are than at the hefsek's place: ask a rav (BB 18:10). */
+    /** In another UTC offset, nightfall ending day 7 comes sooner where her times are than at the hefsek's place. */
     SEVEN_DAYS_END_SOONER_HERE,
 
     /** Mikvah night moved off a vest's own onah or the night of day 30; a rav can be asked (Bneh Beisecha 18:5). */
