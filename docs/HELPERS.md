@@ -687,6 +687,14 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
+
+- `FixedRules`, `SHARED`: the calculator's numbers that every option counts by (ADR 0075), read as
+  `settings.fixed`; never write one in the calculator. A new one is a field with its source, valued once in
+  `SHARED`. A number only some options use goes on their enum entries instead, required on each and null where it
+  does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
+  count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah.
+
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
 - `SettingsCodec`: a new halachic rule is one field in the rules class, given its value in each preset of

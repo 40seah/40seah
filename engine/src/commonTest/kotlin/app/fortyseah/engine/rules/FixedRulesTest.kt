@@ -1,0 +1,142 @@
+package app.fortyseah.engine.rules
+
+import app.fortyseah.engine.time.plusHebrewMonths
+import app.fortyseah.testing.History
+import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.hebrewDay
+import app.fortyseah.testing.kinds
+import app.fortyseah.testing.sampleSeparation
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+
+/** The numbers the calculator does not write itself (ADR 0075); histories are synthetic. */
+class FixedRulesTest {
+    /** Chassidish with its fixed numbers changed: no Custom page or stored value changes them (ADR 0075). */
+    private fun fixed(change: (FixedRules) -> FixedRules) = Presets.chassidish.copy(fixed = change(FixedRules.SHARED))
+
+    @Test
+    fun theNumbersAreUnchangedByThisReleaseAndEveryPresetSharesThem() {
+        // A change here changes what the engine computes: say so in the pull request, with its source.
+        val expected =
+            FixedRules(
+                cleanDays = 7,
+                missingEntriesDays = 14,
+                kavuaTimes = 3,
+                uprootingMisses = 3,
+                sirugMonths = 2,
+            )
+        assertEquals(expected, FixedRules.SHARED)
+        val custom = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom"))
+        (PresetId.bases.map(Presets::of) + custom).forEach { assertSame(FixedRules.SHARED, it.fixed, "${it.preset}") }
+        // The numbers each option states, kept on the option.
+        assertEquals(listOf(3, null), PregnancyStops.entries.map { it.months })
+        assertEquals(listOf(24, null, 24, 24), AfterBirth.entries.map { it.months })
+        assertEquals(listOf(null, 3, 3, 3, 3), LongCycles.entries.map { it.cycles })
+        assertEquals(listOf(null, null, null, 2, 2), LongCycles.entries.map { it.daysAway })
+        assertEquals(listOf(null, 3, null), HaflagahKept.entries.map { it.shorter })
+        assertEquals(listOf(null, null, 3, 3), BedikahBlood.entries.map { it.leadPeriods })
+        assertEquals(listOf(null, null, 2, 2), BedikahBlood.entries.map { it.leadOnahs })
+        assertEquals(listOf(1, 1, 1, 2), BeinonisBedikah.entries.map { it.count })
+        assertEquals(1, ONE_BEDIKAH)
+        assertEquals(12.hours, OnahTimes.TWELVE_HOURS)
+    }
+
+    @Test
+    fun theCleanDaysComeFromTheSettings() {
+        val h = sampleSeparation()
+        assertEquals(
+            7,
+            h
+                .timeline("2026-11-29", "2026-12-20")
+                .cycles
+                .single()
+                .sevenDays.size,
+        )
+        val longer = h.timeline("2026-11-29", "2026-12-20", fixed { it.copy(cleanDays = 8) }).cycles.single()
+        assertEquals(8, longer.sevenDays.size)
+    }
+
+    @Test
+    fun theMissingEntriesDaysComeFromTheSettings() {
+        // A second sighting ten days on, with no hefsek between: the same flow, unless ten days start a new period.
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-13") }
+
+        fun flagged(settings: HalachicSettings) =
+            FlagKind.MISSING_ENTRIES in h.timeline("2027-01-01", "2027-01-31", settings).flagKinds()
+        assertFalse(flagged(Presets.chassidish))
+        assertTrue(flagged(fixed { it.copy(missingEntriesDays = 10) }))
+    }
+
+    @Test
+    fun aVestKavuaIsSetByTheTimesTheSettingsGive() {
+        // Three sightings 28 days apart: two equal intervals, a haflagah kavua only when two times set one.
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26") }
+
+        fun haflagah(settings: HalachicSettings) =
+            h.timeline("2027-03-01", "2027-03-31", settings).kavuahs.any { it.pattern.kind == KavuaKind.HAFLAGAH }
+        assertFalse(haflagah(Presets.chassidish))
+        assertTrue(haflagah(fixed { it.copy(kavuaTimes = 2) }))
+    }
+
+    @Test
+    fun aVestKavuaIsUprootedByTheMissesTheSettingsGive() {
+        // A haflagah of 28 set on 25 March, then a period 33 days on, after its onah of 21 April passed: one miss.
+        val h =
+            History().apply {
+                sightings(
+                    "10:00",
+                    "2027-01-03",
+                    "2027-01-30",
+                    "2027-02-26",
+                    "2027-03-25",
+                    "2027-04-26",
+                )
+            }
+        val last = h.at("2027-04-26T10:00")
+
+        fun uprootedFrom(misses: Int?) =
+            h
+                .timeline(
+                    "2027-04-01",
+                    "2027-05-31",
+                    misses?.let { n -> fixed { it.copy(uprootingMisses = n) } } ?: Presets.chassidish,
+                ).kavuahs
+                .first { it.pattern.kind == KavuaKind.HAFLAGAH }
+                .uprootedFrom
+        assertNull(uprootedFrom(null), "one miss of three")
+        // One miss uproots it at once; with two, the next onah passing with nothing entered would be the second.
+        assertTrue(assertNotNull(uprootedFrom(1)) < last)
+        assertTrue(assertNotNull(uprootedFrom(2)) > last)
+    }
+
+    @Test
+    fun aSirugStepsByTheMonthsTheSettingsGiveWithNoPeriodOnItsDayBetween() {
+        val first = hebrewDay(10, LocalDate(2027, 1, 1))
+        val dates = (0..2).map { first.plusHebrewMonths(it * 3) }
+        val everyThird = fixed { it.copy(sirugMonths = 3) }
+
+        fun history(vararg more: LocalDate) =
+            History().apply { sightings("10:00", *(dates + more).sorted().map { "$it" }.toTypedArray()) }
+
+        fun History.sirug(settings: HalachicSettings) =
+            timeline("$first", "${dates.last()}", settings).kavuaSuggestions.filter { it.kind == KavuaKind.SIRUG }
+        val h = history()
+        assertTrue(h.sirug(Presets.chassidish).isEmpty())
+        val found = h.sirug(everyThird).single()
+        assertEquals(10 to 3, found.value to found.step)
+        h.decide(found, KavuaChoice.ACCEPTED)
+        val next = dates.last().plusHebrewMonths(3)
+        val t = h.timeline("${dates.last()}", "$next", everyThird)
+        assertTrue("kavua-sirug" in t.kinds("day of $next"))
+        assertTrue("kavua-sirug" !in t.kinds("day of ${dates.last().plusHebrewMonths(2)}"))
+        // A period on its day in the second month between breaks the chain from the first.
+        assertTrue(history(first.plusHebrewMonths(2)).sirug(everyThird).isEmpty())
+    }
+}

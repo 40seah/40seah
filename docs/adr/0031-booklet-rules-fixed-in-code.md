@@ -2,7 +2,8 @@
 
 - Status: Accepted; amended by [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
   [docs/presets/chassidish.md](../presets/chassidish.md), and by [0048](0048-two-presets-offered-for-now.md), which
-  lists the rules only on Custom's page
+  lists the rules only on Custom's page, and by [0075](0075-halachic-numbers-are-named-outside-the-calculator.md),
+  which names their numbers outside the calculator
 - Date: 2026-12-14
 
 ## Context

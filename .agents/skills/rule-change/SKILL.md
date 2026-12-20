@@ -15,7 +15,9 @@ Never fill a value in from memory or from another app.
 ## 1. Decide: setting or fixed
 
 Read the rule's row in every file under `docs/presets/`. If anyone holds otherwise, it is a setting. If nobody
-does, it may be fixed in code, with its source in a comment beside the constant.
+does, it may be fixed in code, with its source beside it: a number an option states goes on that option's enum
+entry (`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRules`, read as `settings.fixed`
+(ADR 0075). Never write the number in the calculator.
 
 ## 2. A setting touches all of these, in one change
 

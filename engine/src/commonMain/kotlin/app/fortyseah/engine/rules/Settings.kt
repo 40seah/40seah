@@ -1,10 +1,11 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.TimeRules
+import kotlin.time.Duration.Companion.hours
 
 /**
- * The rules where poskim or communities differ, each with no default, so every root preset names every value (ADR
- * 0041). Their sources are in the files under docs/presets/.
+ * Every rule the engine counts by, with no defaults, so every root preset names every value: the rules where poskim
+ * differ (ADR 0041), sourced under docs/presets/, and in [fixed] the numbers every option counts by (ADR 0075).
  */
 data class HalachicSettings(
     val preset: PresetId,
@@ -14,6 +15,8 @@ data class HalachicSettings(
     val separation: SeparationRules,
     val vestos: VestosRules,
     val onahTimes: OnahTimes,
+    /** The values no preset differs on yet, kept off the Custom page and not stored (ADR 0075). */
+    val fixed: FixedRules,
     /**
      * The user's answers to suggested kavua patterns. They are hers, not the preset's: stored beside the rules
      * (not by [SettingsCodec]) and kept whatever the preset, so the engine gets every input in one value.
@@ -117,6 +120,7 @@ object Presets {
                     edges = OnahEdges.SUNRISE_AND_SUNSET,
                     twelveHours = Kept.NOT_KEPT,
                 ),
+            fixed = FixedRules.SHARED,
         )
 
     /** The Shulchan Aruch with the Beis Yosef, the root of the Sephardi presets (docs/presets/shulchan-aruch.md). */
@@ -162,6 +166,7 @@ object Presets {
                     edges = OnahEdges.SUNRISE_AND_SUNSET,
                     twelveHours = Kept.NOT_KEPT,
                 ),
+            fixed = FixedRules.SHARED,
         )
 
     /** R. Ovadia Yosef: the root with the overrides in docs/presets/ovadia-yosef.md. */
@@ -372,22 +377,33 @@ enum class OrZaruaBeforeBeinonis {
 }
 
 /** When a woman whose cycles are long stops keeping onah beinonis. */
-enum class LongCycles {
+enum class LongCycles(
+    /** The latest cycles in a row it looks at; null when nothing sets onah beinonis aside. */
+    val cycles: Int?,
+    /** The least days from day 30 that each of them began, all on one side; null where a day they pass decides. */
+    val daysAway: Int?,
+) {
     /** Always kept; only a vest kavua exempts. */
-    ALWAYS_KEPT,
+    ALWAYS_KEPT(cycles = null, daysAway = null),
 
     /** After three periods in a row that began after day 31, until three in a row begin on day 31 or earlier. */
-    AFTER_THREE_LONG,
+    AFTER_THREE_LONG(cycles = IN_A_ROW, daysAway = null),
 
     /** After three periods in a row that began on day 31 or later, until three in a row begin by day 30. */
-    AFTER_THREE_PAST_30,
+    AFTER_THREE_PAST_30(cycles = IN_A_ROW, daysAway = null),
 
     /** When her last three periods all began two or more days away from day 30, on the same side. */
-    TWO_DAYS_AWAY,
+    TWO_DAYS_AWAY(cycles = IN_A_ROW, daysAway = DAYS_FROM_DAY_30),
 
-    /** As [TWO_DAYS_AWAY], and yom hachodesh is not kept either: only the haflagah. */
-    THREE_AWAY_HAFLAGAH_ONLY,
+    /** As [TWO_DAYS_AWAY], over three cycles, and yom hachodesh is not kept either: only the haflagah. */
+    THREE_AWAY_HAFLAGAH_ONLY(cycles = IN_A_ROW, daysAway = DAYS_FROM_DAY_30),
 }
+
+/** Three cycles in a row, for [LongCycles] (Igros Moshe YD 3:46; YT 189:1; DT p. סז). */
+private const val IN_A_ROW = 3
+
+/** Two days or more from day 30, for [LongCycles] (DT p. סז). */
+private const val DAYS_FROM_DAY_30 = 2
 
 /** Which days of onah beinonis need a bedikah. */
 enum class BeinonisBedikahDays {
@@ -398,18 +414,21 @@ enum class BeinonisBedikahDays {
 /** When the bedikah on a day of onah beinonis is done. */
 enum class BeinonisBedikah(
     /** How many bedikos the onah needs before she is permitted. */
-    val count: Int = 1,
+    val count: Int,
 ) {
     /** Once on each day kept, from its day onah on; best after sunset at its end (Bneh Beisecha 11 n. 10). */
-    ONCE_IN_DAY_ONAH,
-    EACH_ONAH,
+    ONCE_IN_DAY_ONAH(count = ONE_BEDIKAH),
+    EACH_ONAH(count = ONE_BEDIKAH),
 
     /** Once, near the end of the onah kept. */
-    ONCE_NEAR_END,
+    ONCE_NEAR_END(count = ONE_BEDIKAH),
 
     /** Twice, at the start and at the end of the onah kept. */
     START_AND_END(count = 2),
 }
+
+/** One bedikah after an onah that needs one (SA 184:9), and after onah beinonis unless [BeinonisBedikah] asks more. */
+const val ONE_BEDIKAH = 1
 
 /** For which vestos, other than onah beinonis ([OrZaruaBeforeBeinonis]), the onah before is kept too. */
 enum class OrZaruaFor {
@@ -446,15 +465,18 @@ enum class HaflagahCount {
 }
 
 /** Which earlier, longer haflagah intervals stay in effect. */
-enum class HaflagahKept {
+enum class HaflagahKept(
+    /** The shorter intervals after it that end a longer one; null when their number does not. */
+    val shorter: Int?,
+) {
     /** Each until a period passes it. */
-    UNTIL_PASSED,
+    UNTIL_PASSED(shorter = null),
 
-    /** Each until three shorter intervals have come after it. */
-    AT_MOST_THREE_SHORTER,
+    /** Each until three shorter intervals have come after it (Bneh Beisecha 8:10). */
+    AT_MOST_THREE_SHORTER(shorter = 3),
 
     /** Only the latest interval. */
-    UPROOTED,
+    UPROOTED(shorter = null),
 }
 
 /** What an onah forbids beside relations; it changes only the help card. */
@@ -467,29 +489,37 @@ enum class OnahRestriction {
 }
 
 /** When vestos stop for a pregnancy. */
-enum class PregnancyStops {
-    /** From three Hebrew months after the last mikvah, or the entry if later. */
-    AT_THREE_MONTHS,
-    WHEN_ENTERED,
+enum class PregnancyStops(
+    /** The Hebrew months after the last mikvah from which vestos stop, or the entry if later; null from the entry. */
+    val months: Int?,
+) {
+    /** From three Hebrew months after the last mikvah, or the entry if later (Code of Jewish Family Purity, p. 75). */
+    AT_THREE_MONTHS(months = 3),
+    WHEN_ENTERED(months = null),
 }
 
 /** Vestos after a birth. */
 enum class AfterBirth(
-    /** A sighting in the 24 months counts as an irregular period, and sets no vest kavua. */
+    /** A sighting in its [months] counts as an irregular period, and sets no vest kavua. */
     val exempt: Boolean = false,
+    /** The Hebrew months after a birth that this option keeps apart; null when it keeps none. */
+    val months: Int?,
 ) {
     /** No vest kavua for 24 months; a sighting then counts as an irregular period. */
-    EXEMPT_24_MONTHS(exempt = true),
+    EXEMPT_24_MONTHS(exempt = true, months = NURSING_MONTHS),
 
     /** They resume with the first period after the birth. */
-    RESUME_WITH_FIRST_PERIOD,
+    RESUME_WITH_FIRST_PERIOD(months = null),
 
     /** As [EXEMPT_24_MONTHS] while she nurses; from a "stopped nursing" entry, ordinary vestos. */
-    WHILE_NURSING(exempt = true),
+    WHILE_NURSING(exempt = true, months = NURSING_MONTHS),
 
     /** For 24 months a vest kavua can be set that holds only within them; then her vest from before returns. */
-    KAVUA_WITHIN_24_MONTHS,
+    KAVUA_WITHIN_24_MONTHS(months = NURSING_MONTHS),
 }
+
+/** The 24 Hebrew months of nursing after a birth, for [AfterBirth] (SA 189:33). */
+private const val NURSING_MONTHS = 24
 
 /** The date of an earlier flow, once a new flow has come. */
 enum class YomHachodeshAfterNewFlow {
@@ -513,21 +543,29 @@ enum class BesideKavua {
 enum class BedikahBlood(
     /** It sets vestos of its own. */
     val setsVestos: Boolean = false,
-    /** After three periods that a bedikah found blood one or two onahs before, those onahs before each vest are kept. */
-    val keepsOnahsBefore: Boolean = false,
+    /** Periods in a row with blood on a bedikah up to [leadOnahs] before that keep those onahs before each vest. */
+    val leadPeriods: Int?,
+    /** The most onahs before a flow that such a bedikah can be, and have its onah kept; null with [leadPeriods]. */
+    val leadOnahs: Int?,
 ) {
     /** It sets no vest. */
-    NO_VEST,
+    NO_VEST(leadPeriods = null, leadOnahs = null),
 
     /** It is the onset, like a sighting; a flow that follows belongs to the same period. */
-    AS_A_SIGHTING(setsVestos = true),
+    AS_A_SIGHTING(setsVestos = true, leadPeriods = null, leadOnahs = null),
 
     /** Once it sets no vest; after three periods that one came before, the onahs before each vest are kept. */
-    AFTER_THREE(keepsOnahsBefore = true),
+    AFTER_THREE(leadPeriods = LEAD_PERIODS, leadOnahs = LEAD_ONAHS),
 
     /** As [AFTER_THREE], and its onah is kept even once, for its date and haflagah; a flow after it sets its own. */
-    KEEP_THAT_ONAH(setsVestos = true, keepsOnahsBefore = true),
+    KEEP_THAT_ONAH(setsVestos = true, leadPeriods = LEAD_PERIODS, leadOnahs = LEAD_ONAHS),
 }
+
+/** Three periods in a row, for [BedikahBlood] (THK 2:8). */
+private const val LEAD_PERIODS = 3
+
+/** One or two onahs before the flow, for [BedikahBlood] (THK 2:8). */
+private const val LEAD_ONAHS = 2
 
 /** Onah beinonis in the first three months of a pregnancy, when no period comes. */
 enum class EarlyPregnancyBeinonis(
@@ -589,6 +627,11 @@ enum class OnahEdges(
 /** The times an onah is kept, where the poskim differ; the times themselves are in the zmanim table. */
 data class OnahTimes(
     val edges: OnahEdges,
-    /** The Aviasaf: an onah shorter than twelve hours is widened to twelve, half the shortfall at each end. */
+    /** The Aviasaf: an onah shorter than [TWELVE_HOURS] is widened to them, half the shortfall at each end. */
     val twelveHours: Kept,
-)
+) {
+    companion object {
+        /** The Aviasaf's least length of an onah (Shach 184:7). */
+        val TWELVE_HOURS = 12.hours
+    }
+}
