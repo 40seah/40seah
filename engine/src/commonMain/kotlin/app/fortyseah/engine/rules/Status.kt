@@ -1,9 +1,14 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.EngineOnly
+import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** What the round button offers next: its fill color. */
+@EngineOnly
 sealed interface NextEntry {
     /** Permitted: the next entry expected is a sighting. */
     data object Sighting : NextEntry
@@ -17,15 +22,19 @@ sealed interface NextEntry {
         val earliestDeadline: Instant,
         val deadlineToday: Instant?,
         val nextDate: LocalDate,
+        /** The deadline on [nextDate]: always ahead. */
+        val nextDeadline: Instant,
     ) : NextEntry
 
-    /** The seven days or after them: the mikvah, from [night]. */
+    /** The seven days or after them: the mikvah, from [night] until [until], dawn after it. */
     data class Mikvah(
         val night: Instant,
+        val until: Instant,
     ) : NextEntry
 }
 
 /** Where things stand at one instant: the Today screen and the status ring. */
+@EngineOnly
 data class Status(
     val kind: PeriodKind,
     val period: Period,
@@ -34,10 +43,14 @@ data class Status(
     /** Hebrew day of the niddah days, counting the sighting's day as 1. */
     val niddahDay: Int?,
     /**
-     * Day n of the seven days, 1 to 7: 0 from the hefsek until day 1 begins at sunset, 7 until nightfall after it,
-     * and null after that while a moved mikvah night is still to come.
+     * Day n of the seven days by [day], 1 to 7: 0 from the hefsek until day 1 begins, 7 until nightfall after it, and
+     * null after that while a moved mikvah night is still to come.
      */
     val sevenDaysDay: Int?,
+    /** What keeps her separated now, if anything ([Timeline.separatedBy]). */
+    val separatedBy: SeparatedBy?,
+    /** When the latest onah before now ended: the permitted ring counts down from it. */
+    val lastOnahEnd: Instant?,
     /** The onah in effect now, if any. */
     val onah: VesesOnah?,
     /** The next onah to begin after [at], within the look-ahead. */
@@ -67,3 +80,12 @@ data class Status(
      */
     val warnings: List<Flag> = emptyList(),
 )
+
+/** The hefsek's deadline on [NextEntry.Hefsek.nextDate] and on each day after it, at [place], with its date. */
+internal fun NextEntry.Hefsek.deadlines(
+    clock: HalachicClock,
+    place: Place,
+): Sequence<Pair<LocalDate, Instant>> =
+    generateSequence(nextDate to nextDeadline) { (date, _) ->
+        date.plusDays(1).let { it to clock.hefsekDeadline(it, place) }
+    }

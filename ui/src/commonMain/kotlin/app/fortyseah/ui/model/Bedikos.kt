@@ -2,16 +2,11 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.engine.rules.Cycle
-import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /** Where one bedikah stands: still to do, checked off, or held by a shailah about it until the rav answers. */
 enum class TickState {
@@ -47,45 +42,20 @@ const val SUNSET_SLOT = 2
 val DAY_SLOTS: List<BedikahSlot.OfDay> = listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(SUNSET_SLOT))
 
 /**
- * The cycle among [cycles] whose seven days hold [date], unless a sighting ended them before it or the mikvah ended
- * them on its Hebrew day or before.
- */
-fun sevenDaysOn(
-    date: LocalDate,
-    cycles: List<Cycle>,
-    tz: TimeZone,
-): Cycle? =
-    cycles
-        .filterIndexed { i, c ->
-            date in c.sevenDays &&
-                cycles.getOrNull(i + 1)?.let { it.start.toLocalDateTime(tz).date > date } != false &&
-                c.mikvahDay?.let { date < it } != false
-        }.firstOrNull()
-
-/**
- * The cycle whose seven days hold [date] at the moment of this status: none once the mikvah has ended them, even on
- * the evening of day 7, so Today, the week page and a new entry find no bedikos to check off after it.
- */
-fun Status.sevenDaysOn(
-    date: LocalDate,
-    tz: TimeZone,
-): Cycle? = cycle?.takeIf { kind != PeriodKind.PERMITTED }?.let { sevenDaysOn(date, listOf(it), tz) }
-
-/**
  * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A
- * shailah holds its slot until answered OK. With [sunsetOf], a bedikah after its day's sunset is marked.
+ * shailah holds its slot until answered OK. With [tooLate], a bedikah too late for its day is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,
     entries: List<StoredEntry>,
-    sunsetOf: ((StoredEntry) -> Instant)? = null,
+    tooLate: ((StoredEntry) -> Boolean)? = null,
 ): List<BedikahTick> =
     slots.mapIndexed { i, slot ->
         val turn = slots.subList(0, i).count { it == slot }
         val mine = entries.filter { it.bedikahSlot == slot }
         val done = mine.filter { it.checksOff }
         done.getOrNull(turn)?.let {
-            BedikahTick(slot, TickState.DONE, it, afterSunset = sunsetOf?.let { s -> it.at >= s(it) } == true)
+            BedikahTick(slot, TickState.DONE, it, afterSunset = tooLate?.invoke(it) == true)
         }
             ?: mine.filter { it.asksAboutBedikah }.getOrNull(turn - done.size)?.let {
                 BedikahTick(slot, TickState.QUESTION, it)
@@ -93,15 +63,12 @@ fun bedikahTicks(
             ?: BedikahTick(slot, TickState.OPEN)
     }
 
-/** The day's bedikos that are checked off or asked about, with their civil dates: they need no reminder. */
-fun handledBedikos(entries: List<StoredEntry>): Set<Pair<LocalDate, BedikahSlot>> =
-    entries
-        .filter { it.checksOff || it.asksAboutBedikah }
-        .mapNotNull { e -> e.bedikahSlot?.let { e.date to it } }
-        .toSet()
-
-/** The entries saved on the civil [date], in each entry's own time zone. */
-fun List<StoredEntry>.on(date: LocalDate): List<StoredEntry> = filter { it.date == date }
+/** The day's bedikos that are checked off or asked about, by the engine's day of each: they need no reminder. */
+fun handledBedikos(
+    entries: List<StoredEntry>,
+    snapshot: Snapshot,
+): Set<Pair<LocalDate, BedikahSlot>> =
+    entries.mapNotNull { e -> snapshot.bedikahDayOf(e.id)?.let { day -> e.bedikahSlot?.let { day to it } } }.toSet()
 
 /** A bedikah, or a shailah about one that was answered OK, as the engine counts it. */
 private val StoredEntry.checksOff: Boolean

@@ -1,4 +1,4 @@
-package app.fortyseah.ui.model
+package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
-import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -212,14 +211,13 @@ class TodayViewTest {
 
     @Test
     fun linesThatNameADayAheadPointToIt() {
-        val tz = brooklyn.timeZone
         val v = sampleSighting().todayView("2026-12-01T10:00")
         // "Niddah · day 3" is about now; the earliest hefsek names its day.
-        assertNull(v.lines[0].day(tz))
-        assertEquals(LocalDate(2026, 12, 3), v.lines[1].day(tz))
-        assertEquals(LocalDate(2026, 12, 20), StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 20)).day(tz))
-        // 9 PM in Brooklyn on 3 December is 02:00 the next morning in UTC: the day is Brooklyn's.
-        assertEquals(LocalDate(2026, 12, 3), StatusLine.MikvahNight(Instant.parse("2026-12-04T02:00:00Z")).day(tz))
-        assertNull(StatusLine.MikvahTonight.day(tz))
+        assertNull(v.lines[0].day)
+        assertEquals(LocalDate(2026, 12, 3), v.lines[1].day)
+        // Mikvah night names the evening it begins on, as the engine gives it.
+        val mikvahNight = sampleSeparation().todayView("2026-12-08T10:00").lines.last()
+        assertEquals(LocalDate(2026, 12, 10), mikvahNight.day)
+        assertNull(StatusLine.MikvahTonight.day)
     }
 }

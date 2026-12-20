@@ -30,17 +30,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.Tone
+import app.fortyseah.engine.facts.day
+import app.fortyseah.engine.facts.tone
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.BedikahTick
-import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.Tone
-import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ExplainPage
@@ -67,12 +68,12 @@ import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.dateLineText
+import app.fortyseah.ui.text.dayNameText
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.text.weekdayText
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
@@ -191,7 +192,7 @@ private fun DateLine(
 ) {
     // As tall as the bell, so the date stays level with it.
     Text(
-        state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
+        state?.let { dateLineText(dayNameText(it.dayName), hebrewDateText(it.hebrewDate)) } ?: "",
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
         modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
@@ -226,7 +227,7 @@ private fun StatusLines(
         state.view.lines.forEachIndexed { i, line ->
             LinkLine(
                 statusText(line, tz),
-                line.day(tz)?.let { day -> { onShowDay(day) } },
+                line.day?.let { day -> { onShowDay(day) } },
                 strong = i == 0,
                 label = stringResource(Res.string.show_day),
             )

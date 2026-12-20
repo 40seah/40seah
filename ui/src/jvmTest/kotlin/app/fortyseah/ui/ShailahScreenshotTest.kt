@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
@@ -17,7 +18,6 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.markedTerms

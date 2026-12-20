@@ -1,5 +1,7 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.facts.Ring
+
 /**
  * One arc of the status ring, in canvas degrees (0 is three o'clock, angles grow clockwise). [filled] arcs take
  * the full status color; the others are the light track behind them.

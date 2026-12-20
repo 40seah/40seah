@@ -54,6 +54,10 @@ internal object SourceScan {
         return found
     }
 
+    /** [module]'s source sets that ship, such as commonMain, jvmMain and Android's main. */
+    fun mainFolders(module: File): List<File> =
+        File(module, "src").listFiles { f -> f.name.endsWith("Main") || f.name == "main" }.orEmpty().toList()
+
     /** The project's file at [path], such as `docs/HELPERS.md`. */
     fun file(path: String): File = File(root, path)
 

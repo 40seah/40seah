@@ -129,7 +129,7 @@ class GoldenFixtureTest {
         }
         expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.key }, "kavuahs") }
         expect["mikvahNight"]?.let {
-            assertEquals(it.jsonPrimitive.content, t.mikvahNightDate(place)?.toString(), "mikvah night")
+            assertEquals(it.jsonPrimitive.content, t.mikvahNightDate()?.toString(), "mikvah night")
         }
     }
 

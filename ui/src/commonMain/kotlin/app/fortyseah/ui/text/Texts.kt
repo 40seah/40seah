@@ -3,15 +3,18 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.engine.facts.Caution
+import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.OnahDetail
+import app.fortyseah.engine.facts.OnahReason
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.SUNSET_SLOT
-import app.fortyseah.ui.model.StatusLine
-import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -26,6 +29,8 @@ import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
+import app.fortyseah.ui.res.motzei_shabbos
+import app.fortyseah.ui.res.motzei_yom_tov
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
 import app.fortyseah.ui.res.parshiyos
@@ -84,6 +89,9 @@ import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
 import app.fortyseah.ui.res.why_yom_hachodesh_carried
 import app.fortyseah.ui.res.why_yom_hachodesh_moved
+import app.fortyseah.ui.res.yomtov
+import app.fortyseah.ui.settings.textNamed
+import app.fortyseah.zmanim.ui.res.shabbos
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -92,6 +100,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 @Composable
 fun typeName(type: EntryType): String = stringResource(typeNameResource(type))
@@ -199,10 +208,11 @@ fun statusText(
         is StatusLine.OnahTimes -> {
             val start = timeText(line.start, tz)
             val end = timeText(line.end, tz)
-            if (line.reason == null) {
+            val reason = line.reason
+            if (reason == null) {
                 stringResource(Res.string.status_onah_times, start, end)
             } else {
-                stringResource(Res.string.status_onah_times_reason, start, end, stringResource(line.reason.text))
+                stringResource(Res.string.status_onah_times_reason, start, end, stringResource(reason.text))
             }
         }
 
@@ -393,4 +403,21 @@ private fun whyText(line: WhyLine): String =
         is WhyLine.BedikahOnah -> {
             stringResource(Res.string.why_bedikah_onah, whyText(line.of))
         }
+    }
+
+/** Each caution's line on Today: `status_caution_<name>`. */
+internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")
+
+/** Each rule's short name on Today: `reason_<name>`. */
+internal val OnahReason.text: StringResource get() = textNamed("reason_${name.lowercase()}")
+
+/** What people call the day, for Today's date line. */
+@Composable
+fun dayNameText(name: DayName): String =
+    when (name) {
+        is DayName.Weekday -> weekdayText(name.day)
+        DayName.Shabbos -> stringResource(ZmanimRes.string.shabbos)
+        DayName.YomTov -> stringResource(Res.string.yomtov)
+        DayName.MotzeiShabbos -> stringResource(Res.string.motzei_shabbos)
+        DayName.MotzeiYomTov -> stringResource(Res.string.motzei_yom_tov)
     }

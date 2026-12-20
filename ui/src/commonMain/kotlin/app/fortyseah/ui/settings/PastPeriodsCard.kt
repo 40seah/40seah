@@ -46,7 +46,6 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
 /** Periods not yet saved, as each one's day number and onah, for the card's saved state. */
@@ -77,7 +76,7 @@ fun PastPeriodsCard(
     var picking by remember { mutableStateOf(false) }
     val place = model.rememberPlace()
     val hasPlace = place != null
-    val today = remember(place) { place?.let { model.now().toLocalDateTime(it.timeZone).date } }
+    val today = remember(place) { place?.dateOf(model.now()) }
     val saved = remember(model.revision) { model.sightings().take(PastPeriods.MAX) }
     // Only the newest period needs the question; one already saved and newer has its own entries.
     val asks = periods.isNotEmpty() && saved.none { it.date > periods.first().date }

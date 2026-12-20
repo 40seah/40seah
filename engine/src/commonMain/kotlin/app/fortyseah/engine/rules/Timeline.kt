@@ -1,9 +1,11 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.EngineOnly
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.dayNumberOn
 import app.fortyseah.engine.time.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
@@ -11,12 +13,14 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /** The onah [HalachicMoment] falls in. */
+@EngineOnly
 val HalachicMoment.slot: OnahSlot get() = OnahSlot(dayDate, onah)
 
 /**
  * The hefsek deadline on the civil [date] at [place]: sunset, or candle lighting when candles for Shabbos or Yom Tov
  * are lit that day (Code of Jewish Family Purity, pp. 26 to 27).
  */
+@EngineOnly
 fun HalachicClock.hefsekDeadline(
     date: LocalDate,
     place: Place,
@@ -27,9 +31,95 @@ fun HalachicClock.hefsekDeadline(
 }
 
 /**
+ * The civil date an entry of [type] at [at] is for: a hefsek, the Hebrew day it counts for; a mikvah, the evening its
+ * night began; any other, its own date.
+ */
+@EngineOnly
+fun HalachicClock.entryDate(
+    type: EntryType,
+    at: Instant,
+    place: Place,
+): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
+
+/** The civil date an entry of [type], a hefsek or mikvah, at this moment is for: see [HalachicClock.entryDate]. */
+@EngineOnly
+fun HalachicMoment.entryDate(type: EntryType): LocalDate = dayDate.plusDays(if (type == EntryType.MIKVAH) -1 else 0)
+
+/**
+ * The civil date she most likely means by an entry of [type] at [at]: for a hefsek after sunset or before sunrise,
+ * the day it is late for; else [entryDate].
+ */
+@EngineOnly
+fun HalachicClock.meantDate(
+    type: EntryType,
+    at: Instant,
+    place: Place,
+): LocalDate = if (type == EntryType.HEFSEK) classify(at, place).slot.startDate else entryDate(type, at, place)
+
+/** The day of the seven days a bedikah is for, and whether it came after that day's sunset, too late to count. */
+data class BedikahDate(
+    val date: LocalDate,
+    val afterSunset: Boolean,
+)
+
+/** A day's bedikah is done by its sunset (Shulchan Aruch, Yoreh De'ah 196:4). */
+@EngineOnly
+fun HalachicClock.bedikahDeadline(
+    date: LocalDate,
+    place: Place,
+): Instant = boundaries(date, place).sunset
+
+/** A bedikah at [at] is for its calendar date at [place], the day she checked it off, and counts by its deadline. */
+@EngineOnly
+fun HalachicClock.bedikahDate(
+    at: Instant,
+    place: Place,
+): BedikahDate {
+    val date = place.dateOf(at)
+    return BedikahDate(date, at >= bedikahDeadline(date, place))
+}
+
+/**
+ * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
+ * still waiting, which holds its place.
+ */
+@EngineOnly
+fun HalachicClock.bedikahDates(entries: List<Entry>): Map<String, BedikahDate> =
+    entries
+        .filter { it.isBedikah || it.asksAboutBedikah(ShailahOutcome.PENDING) }
+        .associate { it.id to bedikahDate(it.at, it.place) }
+
+/**
+ * Whether the day of a sighting at [moment] is a question for a rav: with [SightingAfterSunset.EARLIER_DAY], in
+ * Rabbeinu Tam's bein hashmashos or any on a guessed time; else in all of bein hashmashos.
+ */
+@EngineOnly
+fun SeparationRules.dayInDoubt(moment: HalachicMoment): Boolean =
+    if (sightingAfterSunset == SightingAfterSunset.EARLIER_DAY) {
+        moment.isRabbeinuTamBeinHashmashos || (moment.isBeinHashmashos && moment.isApproximate)
+    } else {
+        moment.isBeinHashmashos
+    }
+
+/**
+ * The Hebrew day [moment] counts as in the days before the hefsek of a cycle begun by [type]: after a first
+ * sighting, the day before until the bein hashmashos [dayInDoubt] asks about (BB 14:3); else from sunset (BB 14:4).
+ */
+@EngineOnly
+fun SeparationRules.dayOf(
+    moment: HalachicMoment,
+    type: EntryType,
+    isRestart: Boolean,
+): LocalDate {
+    val dayBefore = !isRestart && type == EntryType.SIGHTING && moment.isBeinHashmashos && !dayInDoubt(moment)
+    return moment.dayDate.plusDays(if (dayBefore) -1 else 0)
+}
+
+/**
  * One onah of one Hebrew day, named by [dayDate], the civil date of the Hebrew day's daytime. The night onah of
  * a Hebrew day comes first and begins the evening before [dayDate].
  */
+@EngineOnly
 data class OnahSlot(
     val dayDate: LocalDate,
     val onah: Onah,
@@ -83,6 +173,7 @@ enum class PeriodKind {
 }
 
 /** A stretch of one status. [end] is null when it lasts past the last entry. */
+@EngineOnly
 data class Period(
     val kind: PeriodKind,
     val start: Instant,
@@ -193,6 +284,7 @@ enum class BedikahOnOnah {
 }
 
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
+@EngineOnly
 data class VesesOnah(
     val slot: OnahSlot,
     val hebrewDate: HebrewLocalDate,
@@ -222,11 +314,15 @@ data class VesesOnah(
     val bedikahAwaitedUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) null else end + 1.days
 
+    /** It calls for a bedikah after it, and none is recorded. */
+    val bedikahMissing: Boolean get() = bedikah != null && bedikahAt == null
+
     fun awaitsBedikah(now: Instant): Boolean =
-        bedikah != null && bedikahAt == null && end <= now && bedikahAwaitedUntil.let { it == null || now < it }
+        bedikahMissing && end <= now && bedikahAwaitedUntil.let { it == null || now < it }
 }
 
 /** One period of separation, from its first sighting to the mikvah. */
+@EngineOnly
 data class Cycle(
     /** The sighting, birth or miscarriage that began it. */
     val startEntryId: String,
@@ -235,6 +331,8 @@ data class Cycle(
     val startSlot: OnahSlot,
     /** Began with a sighting during the seven days or before the mikvah. */
     val isRestart: Boolean,
+    /** The calendar date of [start] where it was entered. */
+    val startDate: LocalDate,
     /** Day 1 of the days before the hefsek: [startSlot]'s, or the day before by [SightingAfterSunset]. */
     val firstDay: LocalDate,
     /** The first civil date a hefsek can be done, and the deadline on that date. */
@@ -244,8 +342,14 @@ data class Cycle(
     val hefsekAt: Instant? = null,
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
-    /** Nightfall after day 7: the earliest time for the mikvah. */
+    /** Nightfall after day 7, where the hefsek was entered: when the seven days end. */
+    val sevenDaysEnd: Instant? = null,
+    /** Nightfall after day 7, or the night it moved to: the earliest time for the mikvah. */
     val mikvahNight: Instant? = null,
+    /** The calendar date whose evening [mikvahNight] begins on. */
+    val mikvahNightDate: LocalDate? = null,
+    /** Dawn after [mikvahNight], when mikvah night ends. */
+    val mikvahNightEnd: Instant? = null,
     val mikvahId: String? = null,
     val mikvahAt: Instant? = null,
     /** The Hebrew day of the mikvah, as a civil date: the day after day 7 when it was on time. */
@@ -256,7 +360,26 @@ data class Cycle(
     val pendingShailahIds: List<String> = emptyList(),
     /** Mikvah night falls on Shabbos or Yom Tov: when to prepare. */
     val preparation: MikvahPreparation? = null,
-)
+) {
+    /** The days before the hefsek, from [firstDay] to [earliestHefsekDate], both counted. */
+    val daysBeforeHefsek: Int get() = firstDay.dayNumberOn(earliestHefsekDate)
+
+    /** Whether [date] is one of the seven days still kept: neither the mikvah ended them, nor [next] on it or before. */
+    fun keepsSevenDaysOn(
+        date: LocalDate,
+        next: Cycle?,
+    ): Boolean =
+        date in sevenDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
+
+    /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them. */
+    fun dayOfSevenOn(date: LocalDate): Int = sevenDays.first().dayNumberOn(date).coerceIn(0, sevenDays.size)
+
+    /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
+    val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting
+
+    /** A shailah of this cycle waits: mikvah night holds only if its answer is OK. */
+    val mikvahNightHeld: Boolean get() = pendingShailahIds.isNotEmpty()
+}
 
 /**
  * Mikvah night falls on Shabbos or Yom Tov, or the night after one, and stays there. She prepares on [date], the
@@ -367,6 +490,7 @@ data class VestStart(
 )
 
 /** Everything the engine calculates for a range of dates. */
+@EngineOnly
 data class Timeline(
     /** Status periods overlapping the range, in order, with no gaps or overlaps. */
     val periods: List<Period>,
@@ -393,14 +517,103 @@ data class Timeline(
     val vestStarts: List<VestStart> = emptyList(),
 ) {
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
+
+    /** Every stretch she is separated, in the order of [SeparatedBy]; they may overlap. */
+    val separatedSpans: List<SeparatedSpan> by lazy {
+        periods.mapNotNull { p ->
+            val by =
+                when (p.kind) {
+                    PeriodKind.NIDDAH -> SeparatedBy.NIDDAH
+                    PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> SeparatedBy.SEVEN_DAYS
+                    PeriodKind.PERMITTED -> return@mapNotNull null
+                }
+            SeparatedSpan(by, p.start, p.end)
+        } +
+            onahs.map { onah ->
+                // Open until its bedikah only while she awaits one, permitted; otherwise a period covers the rest.
+                val until = onah.heldUntil ?: onah.end.takeUnless { onah in onahsAwaitingBedikah }
+                SeparatedSpan(SeparatedBy.ONAH, onah.start, until, onah.end)
+            } +
+            pendingShailahs.map { SeparatedSpan(SeparatedBy.SHAILAH, it.at, it.until) }
+    }
+
+    /** What keeps her separated at [at]: the first of [SeparatedBy] in effect then, or null. */
+    fun separatedBy(at: Instant): SeparatedBy? =
+        separatedSpans.filter { it.start <= at && (it.end == null || it.end > at) }.minOfOrNull { it.by }
+
+    /** Onahs that begin while she is permitted: those that separate her. */
+    val onahsWhilePermitted: List<VesesOnah> by lazy {
+        onahs.filter { onah -> periodAt(onah.start)?.kind == PeriodKind.PERMITTED }
+    }
+
+    /** Onahs that call for a bedikah after them and have none, begun and ended in one permitted period. */
+    val onahsAwaitingBedikah: List<VesesOnah> by lazy {
+        onahs.filter { onah ->
+            val period = periodAt(onah.start)
+            onah.bedikahMissing && period?.kind == PeriodKind.PERMITTED && periodAt(onah.end) == period
+        }
+    }
 }
 
 /**
  * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven
  * days or before a hefsek.
  */
+@EngineOnly
 data class PendingShailah(
     val entryId: String,
     val at: Instant,
     val until: Instant?,
 )
+
+/** The period [at] falls in; periods leave no gaps, so only an instant before the first falls in none. */
+@EngineOnly
+fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
+
+/** The cycle among [Timeline.cycles] whose seven days hold [date] and are still kept on it. */
+@EngineOnly
+fun Timeline.sevenDaysOn(date: LocalDate): Cycle? =
+    cycles.withIndex().firstOrNull { (i, c) -> c.keepsSevenDaysOn(date, cycles.getOrNull(i + 1)) }?.value
+
+/** Why she is separated over a [SeparatedSpan]. */
+enum class SeparatedBy {
+    NIDDAH,
+
+    /** The seven days, and after them until the mikvah. */
+    SEVEN_DAYS,
+
+    /** An onah, until its bedikah when one is required. */
+    ONAH,
+
+    /** A shailah waiting for the rav's answer. */
+    SHAILAH,
+}
+
+/** A stretch of time she is separated, from [start] to [end]; open while [end] is null, but at least to [atLeast]. */
+data class SeparatedSpan(
+    val by: SeparatedBy,
+    val start: Instant,
+    val end: Instant?,
+    val atLeast: Instant = start,
+)
+
+/** Day counts on a day: the day since the last period that set vestos, and the intervals before it. */
+data class DayCounts(
+    /** Day n since that period, counting its own day as 1, as onah beinonis counts. */
+    val sinceSighting: Int,
+    val sightingDate: LocalDate,
+    /** The latest intervals between periods, newest first, in days. */
+    val intervals: List<Int>,
+)
+
+/** The day counts on [date] from the latest of [Timeline.vestStarts] on or before it; null before the first. */
+@EngineOnly
+fun Timeline.dayCounts(
+    date: LocalDate,
+    maxIntervals: Int,
+): DayCounts? {
+    val before = vestStarts.filter { it.slot.dayDate <= date }
+    val last = before.lastOrNull()?.slot?.dayDate ?: return null
+    val intervals = before.asReversed().mapNotNull { it.interval }.take(maxIntervals)
+    return DayCounts(last.dayNumberOn(date), last, intervals)
+}

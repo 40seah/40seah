@@ -44,7 +44,7 @@
         <item>Wednesday</item>
         <item>Thursday</item>
         <item>Friday</item>
-        <item>Shabbos</item>
+        <item>Shabbat</item>
         <item>Sunday</item>
     </string-array>
     <string-array name="weekdays_short">
@@ -53,7 +53,7 @@
         <item>Wed</item>
         <item>Thu</item>
         <item>Fri</item>
-        <item>Shabbos</item>
+        <item>Shabbat</item>
         <item>Sun</item>
     </string-array>
     <string-array name="months_short">

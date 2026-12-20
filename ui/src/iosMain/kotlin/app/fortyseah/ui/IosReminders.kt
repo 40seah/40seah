@@ -162,7 +162,7 @@ internal object IosReminders {
             }
         }
 
-    /** One category for each lock-screen word ("Reminder", "Shabbos", "Yom Tov"), and for each with Done. */
+    /** One category for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
     private fun categoryOf(scheduled: ScheduledReminder): String =
         (if (scheduled.done == null) "reminder:" else "bedikah:") + scheduled.text.public
 

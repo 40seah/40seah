@@ -61,14 +61,14 @@ class StringsTest {
     @Test
     fun noTextKeepsAWordAdr0066Replaced() {
         mapOf(
-            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off"),
+            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos"),
             HEBREW to listOf("שבעת הימים", "נידה"),
             YIDDISH to listOf("טבילה נאכט", "טבילה־נאכט", "העברעיש", "יידיש", "אפגעלייגט", "געזען", "אריבער"),
         ).forEach { (language, words) ->
             // What's new shows the changelogs too (ADR 0073).
             val changelog = changelog(language.substringAfter("values-", ENGLISH_CODE))
             val text = text(language) + SourceScan.file(changelog).readText()
-            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADR 0066)") }
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0078)") }
         }
     }
 

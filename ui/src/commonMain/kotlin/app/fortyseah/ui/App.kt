@@ -44,7 +44,6 @@ import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -248,7 +247,7 @@ private fun TabPage(
         Tab.Calendar -> {
             val today =
                 remember(now, model.revision, model.currentPlace) {
-                    model.place()?.let { now.toLocalDateTime(it.timeZone).date }
+                    model.place()?.dateOf(now)
                 }
             if (today == null) {
                 NoPlaceYet(model, platform, modifier)
