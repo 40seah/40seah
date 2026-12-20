@@ -68,7 +68,7 @@ class StringsTest {
             // What's new shows the changelogs too (ADR 0073).
             val changelog = changelog(language.substringAfter("values-", ENGLISH_CODE))
             val text = text(language) + SourceScan.file(changelog).readText()
-            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0078)") }
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0077)") }
         }
     }
 

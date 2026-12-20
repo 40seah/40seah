@@ -57,7 +57,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   only the branch name, and fix every finding.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
-- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbat" (and "Motzei Shabbat") for שבת, never "Shabbos" (ADR 0078). Resource keys and code names keep their current spelling.
+- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbat" (and "Motzei Shabbat") for שבת, never "Shabbos" (ADR 0077). Resource keys and code names keep their current spelling.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 
 ## Halachic rules

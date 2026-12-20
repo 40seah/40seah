@@ -229,7 +229,7 @@ class HalachicClock(
         return windows.filter { it.end > rangeStart && it.start < rangeEnd }
     }
 
-    /** Halfway between [sunset] and the next day's sunrise; 72 minutes after sunset if there is no sunrise. */
+    /** Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. */
     private fun solarMidnightAfter(
         sunset: Instant,
         date: LocalDate,
@@ -237,7 +237,7 @@ class HalachicClock(
     ): Instant {
         val nextSunrise = zmanim.day(date.plusDays(1), place).sunrise
         return if (nextSunrise != null && nextSunrise > sunset) {
-            sunset + (nextSunrise - sunset) / 2
+            halfway(sunset, nextSunrise)
         } else {
             sunset + FALLBACK_NIGHTFALL_MINUTES.minutes
         }
@@ -261,7 +261,11 @@ class HalachicClock(
         const val MAX_REST_RUN = 3
         val FALLBACK_SUNRISE = LocalTime(6, 0)
         val FALLBACK_SUNSET = LocalTime(18, 0)
-        const val FALLBACK_NIGHTFALL_MINUTES = 72
+
+        /** Where sunset or a nightfall in degrees is missing and no sunrise follows: Rabbeinu Tam's minutes. */
+        const val FALLBACK_NIGHTFALL_MINUTES = TimeRules.RABBEINU_TAM_MINUTES
+
+        /** Where the sun never gets low enough for dawn: these minutes before sunrise, as `alos72`; for the rav. */
         const val FALLBACK_DAWN_MINUTES = 72
     }
 }
@@ -285,7 +289,7 @@ data class DayBoundaries(
     val dawnIsApproximate: Boolean,
 ) {
     /** Halfway between sunrise and sunset. */
-    val midday: Instant get() = sunrise + (sunset - sunrise) / 2
+    val midday: Instant get() = halfway(sunrise, sunset)
 
     /** Between sunset and nightfall of this date. */
     fun isBeinHashmashos(instant: Instant): Boolean = instant in sunset..<nightfall
@@ -294,7 +298,18 @@ data class DayBoundaries(
      * Rabbeinu Tam's bein hashmashos: 3¼ of the 4 mil to nightfall, 58.5 minutes at 72 as KosherJava has it; its
      * `ComplexZmanimCalendar` costs ~1000x more. The app scales it the same way for any other nightfall (ADR 0047).
      */
-    val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * 13 / 16
+    val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * MIL_SIXTEENTHS / SIXTEENTHS
 
     fun isRabbeinuTamBeinHashmashos(instant: Instant): Boolean = instant in rabbeinuTamBeinHashmashos..<nightfall
 }
+
+private fun halfway(
+    from: Instant,
+    to: Instant,
+): Instant = from + (to - from) / HALVES
+
+private const val HALVES = 2
+
+/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet, for the rav. */
+private const val MIL_SIXTEENTHS = 13
+private const val SIXTEENTHS = 16

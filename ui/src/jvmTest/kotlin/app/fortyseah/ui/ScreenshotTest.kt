@@ -48,7 +48,6 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -358,7 +357,7 @@ class ScreenshotTest : ScreenshotTests() {
         deg: Double,
         diameter: Float = FULL,
     ): Int {
-        val a = (deg - 90) * PI / 180
+        val a = Math.toRadians(deg - 90)
         return at(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
     }
 
