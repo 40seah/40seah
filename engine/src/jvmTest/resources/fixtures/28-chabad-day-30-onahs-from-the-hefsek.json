@@ -1,0 +1,29 @@
+{
+  "name": "Chabad: day 30 in full, no Or Zarua, a haflagah in onahs from the hefsek, and no date after a missing 30th",
+  "notes": "Synthetic: day sightings on 30 Tishrei 5784 and 7 Kislev 5784 in Brooklyn, each with its hefsek on day 5. Day 30 is kept night and day, with no day 31 and no Or Zarua onah. Cheshvan, Kislev and Teves 5784 have 29 days, so 30 Tishrei keeps no date, nor 30 Shevat after them (the missing 30th is skipped). The haflagah is 64 onahs, from the night after the first hefsek through the day of the second sighting, and is kept 64 onahs after the second hefsek. Under Chassidish the same history keeps days 30 and 31 with Or Zarua onahs, 29 Cheshvan, 1 Kislev and 30 Shevat, and a haflagah of 37 days. Checked by hand against KosherKotlin's dates.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2023-10-15", "2024-02-15"],
+  "entries": [
+    { "type": "sighting", "at": "2023-10-15T10:00" },
+    { "type": "hefsek", "at": "2023-10-19T16:00" },
+    { "type": "mikvah", "at": "2023-10-26T20:00" },
+    { "type": "sighting", "at": "2023-11-20T10:00" },
+    { "type": "hefsek", "at": "2023-11-24T15:30" },
+    { "type": "mikvah", "at": "2023-12-01T20:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2023-10-19" },
+      { "earliestHefsek": "2023-11-24" }
+    ],
+    "onahs": {
+      "night of 2023-11-12": ["beinonis30"],
+      "day of 2023-11-13": ["beinonis30"],
+      "night of 2023-12-18": ["beinonis30"],
+      "day of 2023-12-19": ["beinonis30", "hachodesh"],
+      "day of 2023-12-26": ["haflagah64-onahs"]
+    },
+    "onahsComplete": true
+  }
+}

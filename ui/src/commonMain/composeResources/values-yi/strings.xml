@@ -150,6 +150,7 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">אייגענע</string>
     <string name="preset_chassidish">חסידיש</string>
+    <string name="preset_chabad">חב״ד</string>
     <string name="preset_shulchan_aruch">שולחן ערוך</string>
     <string name="preset_ovadia_yosef">ספרדיש (ר׳ עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדיש (ר׳ מרדכי אליהו)</string>
@@ -556,8 +557,10 @@
     <string name="source_mikvah_night_onah_ruling">ווען דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, פאלט אויף ליל טבילה, טובל׳ט זי די קומענדיגע נאכט וואס האט נישט אזא עונה; מען קען פרעגן א רב. ווען די נאכט פון טאג ל״א אדער אן עונת אור זרוע פאלט דערויף, בלייבט ליל טבילה און מען פרעגט א רב. דאס איז דער דיפאלט; ביי אייגענע קען ליל טבילה בלייבן און מען האלט זיך אפ יענע נאכט. אן אפגעשטופטע ליל טבילה מעג פאלן פרייטאג צו נאכט, ווייל זי האט נישט געקענט טובל זיין פריער; זי גרייט זיך צו פאר ליכט צינדן. יום טוב צו נאכט פרעגט מען א רב.</string>
     <string name="source_mikvah_night_onah_citation">בנה ביתך יח, ה; יח, ו; יא, יג; חוות דעת קפד, ביאורים יג; סדרי טהרה קפד, ס״ק יד; בינת אדם; חתם סופר יו״ד קע, קעט; חכמת אדם קח, ז. כנסת יחזקאל לג איז מתיר צו טובל זיין יענע נאכט. פרייטאג צו נאכט: בנה ביתך יח, ד און הערה יא*; רמ״א יו״ד קצז, ב. יום טוב צו נאכט: בנה ביתך יח, הערה יב.</string>
     <string name="source_during_the_onah">וואס איז אסור אין אן עונה</string>
-    <string name="source_during_the_onah_ruling">אין אן עונה, אויך אין דער עונת אור זרוע, איז אסור תשמיש, מען שלאפט נישט אין איין בעט, און מען היט זיך פון שחוק וקלות ראש. לויטן דיפאלט איז חיבוק ונישוק נישט אסור, אבער ווער עס איז זיך מחמיר דערין, תבוא עליו ברכה. די איבעריגע הרחקות פון די נדה טעג דארף מען נישט.</string>
-    <string name="source_during_the_onah_citation">בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. חיבוק ונישוק אסור: ט״ז קפד, ג. מותר: בית יוסף.</string>
+    <string name="source_during_the_onah_affection_a_stringency_ruling">אין אן עונה, און אויך אין דער עונת אור זרוע ביי די וואס האלטן זי, איז אסור תשמיש, מען שלאפט נישט אין איין בעט, און מען היט זיך פון שחוק וקלות ראש. חיבוק ונישוק איז נישט אסור, אבער ווער עס איז זיך מחמיר דערין, תבוא עליו ברכה. די איבעריגע הרחקות פון די נדה טעג דארף מען נישט.</string>
+    <string name="source_during_the_onah_affection_a_stringency_citation">בנה ביתך יא, א. חיבוק ונישוק א חומרא, און איין בעט: קיצור דיני טהרה ט, ב; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. אסור: ט״ז קפד, ג. מותר: בית יוסף.</string>
+    <string name="source_during_the_onah_affection_forbidden_ruling">אין אן עונה איז אסור תשמיש, מען שלאפט נישט אין איין בעט, מען היט זיך פון שחוק וקלות ראש, און חיבוק ונישוק איז אסור.</string>
+    <string name="source_during_the_onah_affection_forbidden_citation">חיבוק ונישוק אסור: ט״ז קפד, ג; תרומת הדשן רנ. איין בעט און שחוק וקלות ראש: בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו. חיבוק ונישוק נאר א חומרא: ש״ך קפד, ו.</string>
     <string name="source_during_the_onah_relations_only_ruling">אין אן עונה איז נאר תשמיש אסור. די הרחקות פון די נדה טעג דארף מען נישט.</string>
     <string name="source_during_the_onah_relations_only_citation">שו״ע יו״ד קפד, ב; רמ״א קפד, י. חיבוק ונישוק אסור: ט״ז קפד, ג.</string>
     <string name="source_during_the_onah_affection_permitted_ruling">אין אן עונה איז אסור תשמיש, און מען שלאפט נישט אין איין בעט. חיבוק ונישוק איז מותר.</string>

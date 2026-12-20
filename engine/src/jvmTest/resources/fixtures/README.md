@@ -29,9 +29,9 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 }
 ```
 
-- `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset (`shulchan-aruch`,
-  `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of `SettingsCodec`, and any value other than the preset's
-  needs `"preset": "custom"`.
+- `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset (`chabad`,
+  `shulchan-aruch`, `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of `SettingsCodec`, and any value other than
+  the preset's needs `"preset": "custom"`.
 - Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
   `birth`, `miscarriage`, `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and
   `"aboutBedikah": true` for a shailah about a bedikah). An entry's `id` defaults to its position, counting from 1.

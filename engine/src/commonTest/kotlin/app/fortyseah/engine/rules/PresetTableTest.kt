@@ -87,7 +87,7 @@ class PresetTableTest {
 
     @Test
     fun aPresetTheAppLacksIsRefused() {
-        val table = edited("## Preset `chassidish`: Chassidish") { it.replace("chassidish", "chabad") }
+        val table = edited("## Preset `chassidish`: Chassidish") { it.replace("chassidish", "belz") }
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }
     }
 }

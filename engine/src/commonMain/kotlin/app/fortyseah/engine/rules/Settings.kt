@@ -32,7 +32,7 @@ data class HalachicSettings(
 }
 
 /**
- * The presets the user can choose. More (Chabad, Belz) are added as columns of [PresetTable] with their tests; each
+ * The presets the user can choose. More (Belz) are added as columns of [PresetTable] with their tests; each
  * new one is listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
  */
 enum class PresetId(
@@ -43,6 +43,7 @@ enum class PresetId(
     val offered: Boolean = true,
 ) {
     CHASSIDISH("chassidish"),
+    CHABAD("chabad"),
     SHULCHAN_ARUCH("shulchan-aruch", offered = false),
     OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
     MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH, offered = false),

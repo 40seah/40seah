@@ -160,6 +160,7 @@
     <string name="settings_minhag">Minhag</string>
     <string name="settings_custom">Custom</string>
     <string name="preset_chassidish">Chassidish</string>
+    <string name="preset_chabad">Chabad</string>
     <string name="preset_shulchan_aruch">Shulchan Aruch</string>
     <string name="preset_ovadia_yosef">Sephardi (R. Ovadia Yosef)</string>
     <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
@@ -566,8 +567,10 @@
     <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, she immerses on the next night that has no such onah; a rav can be asked. When the night of day 31 or an Or Zarua onah falls on it, mikvah night stays and she asks her rav. This is the default; Custom can keep mikvah night with the couple apart that night. A postponed mikvah night may fall on Friday night, since she could not immerse earlier; she prepares before candle lighting. On Yom Tov night she asks her rav.</string>
     <string name="source_mikvah_night_onah_citation">Bneh Beisecha 18:5 and 18:6, and 11:13; Chavas Daas 184, biurim 13; Sidrei Taharah 184, s.k. 14; Binas Adam; Chasam Sofer YD 170 and 179; Chochmas Adam 108:7. Knesses Yechezkel 33 permits immersing that night. On Friday night: Bneh Beisecha 18:4 and note 11*; Rema YD 197:2. On Yom Tov night: Bneh Beisecha 18, note 12.</string>
     <string name="source_during_the_onah">What an onah forbids</string>
-    <string name="source_during_the_onah_ruling">During an onah, the Or Zarua onah too, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. By default, hugging and kissing are not forbidden, but one who refrains from them is blessed. The other harchakos of the niddah days are not needed.</string>
-    <string name="source_during_the_onah_citation">Bneh Beisecha 11:1; Shulchan Aruch Harav YD 184, s.k. 6; Shach 184:6. Hugging and kissing forbidden: Taz 184:3. Permitted: Beis Yosef.</string>
+    <string name="source_during_the_onah_affection_a_stringency_ruling">During an onah, and in an Or Zarua onah where one is kept, they do not have relations, do not sleep in one bed, and avoid light or suggestive talk. Hugging and kissing are not forbidden, but one who refrains from them is blessed. The other harchakos of the niddah days are not needed.</string>
+    <string name="source_during_the_onah_affection_a_stringency_citation">Bneh Beisecha 11:1. Hugging and kissing a stringency, and one bed: Kitzur Dinei Taharah 9:2; Shulchan Aruch Harav YD 184, s.k. 6; Shach 184:6. Forbidden: Taz 184:3. Permitted: Beis Yosef.</string>
+    <string name="source_during_the_onah_affection_forbidden_ruling">During an onah they do not have relations, do not sleep in one bed, avoid light or suggestive talk, and do not hug or kiss.</string>
+    <string name="source_during_the_onah_affection_forbidden_citation">Hugging and kissing forbidden: Taz 184:3; Terumas Hadeshen 250. One bed and light talk: Bneh Beisecha 11:1; Shulchan Aruch Harav YD 184, s.k. 6. Hugging and kissing only a stringency: Shach 184:6.</string>
     <string name="source_during_the_onah_relations_only_ruling">During an onah only relations are forbidden. The harchakos of the niddah days are not needed.</string>
     <string name="source_during_the_onah_relations_only_citation">Shulchan Aruch YD 184:2 and Rema 184:10. Hugging and kissing forbidden: Taz 184:3.</string>
     <string name="source_during_the_onah_affection_permitted_ruling">During an onah they do not have relations and do not sleep in one bed. Hugging and kissing are permitted.</string>
