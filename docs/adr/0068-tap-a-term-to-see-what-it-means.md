@@ -1,6 +1,6 @@
 # 0068. Tap a term to see what it means
 
-- Status: Accepted
+- Status: Accepted, amended by [0072](0072-the-day-cards-reasons-fold-under-a-why.md)
 - Date: 2026-12-18
 - Amends: [0015](0015-calendar-settings-first-run-and-reminders.md)
 

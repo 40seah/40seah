@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalPlatformWindowInsets
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.AccessibilityAction
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -57,6 +58,7 @@ import kotlin.math.min
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.nanoseconds
 
 /**
@@ -256,12 +258,13 @@ abstract class ScreenshotTests {
         assertEquals(emptyList(), cutOff(window, rtl, fontScale, asPage, content), "cut off in $name")
     }
 
-    /** [themed] twice, as [name]-light and [name]-dark: each image with the palette it was drawn in. */
+    /** [themed] twice, as [name]-light and [name]-dark, after [tap] if given: each image with its palette. */
     protected fun lightAndDark(
         name: String,
         rtl: Boolean = false,
         width: Int = TestWindow.PHONE.width,
         height: Int = TestWindow.PHONE.height,
+        tap: DpOffset? = null,
         content: @Composable () -> Unit,
     ): List<Pair<Palette, Image>> =
         listOf(false, true).map { dark ->
@@ -272,6 +275,7 @@ abstract class ScreenshotTests {
                     dark,
                     width = width,
                     height = height,
+                    tap = tap,
                     content = content,
                 )
             Palette.of(dark) to image
@@ -324,14 +328,7 @@ abstract class ScreenshotTests {
         density: Density,
     ): Image {
         val shown = runOn(SETTLING_FRAMES, render())
-        val time =
-            touch(
-                with(density) { Offset(at.x.toPx(), at.y.toPx()) },
-                Offset.Zero,
-                0,
-                SETTLING_FRAMES * FRAME_NANOS,
-            )
-        return runOn(SETTLING_FRAMES, shown, time)
+        return runOn(SETTLING_FRAMES, shown, tapAt(at, SETTLING_FRAMES * FRAME_NANOS, density))
     }
 
     protected companion object {
@@ -396,7 +393,35 @@ fun ImageComposeScene.touch(
 fun ImageComposeScene.tapOn(
     node: SemanticsNode,
     time: Long,
-): Long = touch(node.boundsInRoot.center, Offset.Zero, 0, time)
+): Long = tapAt(node.boundsInRoot.middle(), time)
+
+/** A finger's tap [at] a point of a scene at [density], 1 as [whileComposed] draws; hands back the time after it. */
+fun ImageComposeScene.tapAt(
+    at: DpOffset,
+    time: Long,
+    density: Density = Density(1f),
+): Long = touch(with(density) { Offset(at.x.toPx(), at.y.toPx()) }, Offset.Zero, 0, time)
+
+/** Presses the one Back on this scene at [time] and lets it settle; hands back the time after. */
+fun ImageComposeScene.pressBack(time: Long): Long {
+    placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.back)) }.perform(SemanticsActions.OnClick)
+    return settle(time)
+}
+
+/** The first node of this scene that shows exactly [text], such as a row's word. */
+fun ImageComposeScene.nodeShowing(text: String): SemanticsNode = placedNodes().first { textsOf(it) == listOf(text) }
+
+/** The nodes of this scene a screen reader can act on with [action], such as `SemanticsActions.Expand`. */
+fun ImageComposeScene.nodesThatCan(action: SemanticsAction): List<SemanticsNode> =
+    placedNodes().filter { action in it.config }
+
+/** Does [action] on this node, as a screen reader would. */
+fun SemanticsNode.perform(action: SemanticsAction) {
+    val _ = assertNotNull(config[action].action).invoke()
+}
+
+/** A screen reader's action that takes nothing, such as a tap, expand or collapse. */
+typealias SemanticsAction = SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>
 
 /**
  * Draws [frames] from [time] on this scene's clock, by default until what the last step set going has settled; hands
@@ -498,7 +523,16 @@ fun middleOf(
     rtl: Boolean = false,
     content: @Composable () -> Unit,
     which: (SemanticsNode) -> Boolean,
-): DpOffset = boundsOf(rtl, content, which).center.let { DpOffset(it.x.dp, it.y.dp) }
+): DpOffset = boundsOf(rtl, content, which).middle()
+
+/** The middle of these bounds, found in px at a density of 1, for a `tap` or [tapAt]. */
+fun Rect.middle(): DpOffset = DpOffset(center.x.dp, center.y.dp)
+
+/** A point on the first word of a text drawn left to right in these bounds, such as a term it starts with. */
+fun Rect.firstWord(): DpOffset = DpOffset((left + FIRST_WORD).dp, center.y.dp)
+
+/** How far into a text its first word is tapped: inside any word of a few letters. */
+private const val FIRST_WORD = 8
 
 /**
  * Every node of this scene's semantics placed on screen. Not Compose's ui-test, which the app does not take: on the

@@ -308,18 +308,23 @@ fun onahName(onah: Onah): String =
 @Composable
 fun parshaName(parsha: JewishCalendar.Parsha): String = stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1]
 
-/** What the day card's row and Today's Why say of an onah under its name: its times, then every reason for it. */
+/** What Today's Why says of an onah under its name: [onahTimes], then [onahReasons]. */
 @Composable
 fun onahText(
     onah: OnahDetail,
     tz: TimeZone,
-): String =
-    (
-        listOf(
-            stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz)),
-        ) +
-            onah.why.map { whyText(it) }
-    ).joinToString("\n")
+): String = listOf(onahTimes(onah, tz), onahReasons(onah)).filter { it.isNotEmpty() }.joinToString("\n")
+
+/** When an onah begins and ends, each end with its weekday when it crosses midnight ([onahTime]). */
+@Composable
+fun onahTimes(
+    onah: OnahDetail,
+    tz: TimeZone,
+): String = stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz))
+
+/** Every reason for an onah, one to a line. */
+@Composable
+fun onahReasons(onah: OnahDetail): String = onah.why.map { whyText(it) }.joinToString("\n")
 
 /**
  * One end of an onah. A night onah crosses midnight, so both ends carry their weekday ("Thu 4:29 PM to

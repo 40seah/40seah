@@ -1,6 +1,11 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.parts.Explained
@@ -8,9 +13,12 @@ import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_separated
+import app.fortyseah.ui.res.why
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.text.Term
+import app.fortyseah.ui.text.onahReasons
 import app.fortyseah.ui.text.onahText
+import app.fortyseah.ui.text.onahTimes
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -19,10 +27,17 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** Underlined terms, the Why from Today's status word, the day card's reasons and the Terms list (ADR 0068). */
+/** Underlined terms, the Why from Today's status word, the day card's folded reasons and the Terms list (ADR 0068). */
 class ExplanationsScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val model = sampleModel(now)
+
+    /** The two months of days from the sample's today. */
+    private val days by lazy { (0..60).mapNotNull { model.day(LocalDate(2026, 12, 11).plusDays(it), now) } }
+
+    /** [day]'s card in the app's explanations. */
+    private fun dayCard(day: DayState) =
+        @Composable { Explained(Term.glossary, {}) { DayCardContent(day, {}, {}, {}, {}) } }
 
     /** Today in the app's explanations, its hint showing, telling [onOpen] when a card opens. */
     @Composable
@@ -55,21 +70,54 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         themed("explanations-why-$suffix", rtl, tap = middle) { Today { opened++ } }
         assertEquals(1, opened, "the status word opens its Why")
 
-        // The day card of a day with onahs shows each one's times and reasons.
-        val day =
-            (0..60)
-                .map { LocalDate(2026, 12, 11).plusDays(it) }
-                .firstNotNullOf { date -> model.day(date, now)?.takeIf { it.onahs.isNotEmpty() } }
-        val dayCard = @Composable { Explained(Term.glossary, {}) { DayCardContent(day, {}, {}, {}, {}) } }
+        // The day card of a day with onahs shows each one's times, with its reasons folded under a Why.
+        val day = days.first { it.onahs.isNotEmpty() }
+        val dayCard = dayCard(day)
         lightAndDark("explanations-day-card-$suffix", rtl) { dayCard() }
-        val drawn = textsDrawn(dayCard)
-        day.onahs.forEach { onah ->
-            val lines = composed { keep -> keep(onahText(onah, day.place.timeZone).lines()) }
-            assertEquals(1 + onah.why.size, lines.size, "the times, then one line for each reason")
-            assertTrue(lines.joinToString("\n") { plainTerms(it) } in drawn, "the onah's row shows its lines: $drawn")
+        val tz = day.place.timeZone
+        val parts = day.onahs.map { onah -> composed { keep -> keep(onahTimes(onah, tz) to onahReasons(onah)) } }
+        day.onahs.zip(parts).forEach { (onah, part) ->
+            assertEquals(onah.why.size, part.second.lines().count { it.isNotEmpty() }, "one line for each reason")
+            val why = composed { keep -> keep(onahText(onah, tz)) }
+            assertEquals(1 + onah.why.size, why.lines().size, "Today's Why: the times, then one line for each reason")
         }
+        val folded = textsDrawn(dayCard)
+        parts.forEach { (times, reasons) ->
+            assertTrue(times in folded, "folded, the onah's row shows its times: $folded")
+            assertTrue(plainTerms(reasons) !in folded, "folded, its reasons wait for a tap: $folded")
+        }
+
+        // Tapping the first onah's Why opens its reasons in place.
+        val why = string(Res.string.why)
+        val open =
+            whileComposed(rtl = rtl, content = dayCard) {
+                it.settle(it.tapOn(it.nodeShowing(why), 0))
+                it.texts()
+            }
+        // Found in the window the images are drawn in, with its insets.
+        val whyAt = { node: SemanticsNode -> listOfNotNull(node.boundsInRoot.takeIf { textsOf(node) == listOf(why) }) }
+        val whys = nodesDrawn(rtl, content = dayCard, read = whyAt)
+        lightAndDark("explanations-day-card-open-$suffix", rtl, tap = whys.first().middle()) { dayCard() }
+        assertTrue(plainTerms(parts.first().second) in open, "open, the reasons show: $open")
         themed("explanations-terms-$suffix", rtl) {
             Explained(Term.glossary, {}) { SettingCard(Card(CardKind.TERMS), model, NoPlatform) }
+        }
+    }
+
+    @Test
+    fun movingToAnotherDayFoldsItsOnahsAgain() {
+        // A night onah that crosses midnight shows on two days in a row.
+        val (first, second) =
+            days.zipWithNext().first { (a, b) -> a.onahs.any { onah -> b.onahs.any { it.start == onah.start } } }
+        var day by mutableStateOf(first)
+        whileComposed(content = { dayCard(day)() }) { scene ->
+            scene.nodesThatCan(SemanticsActions.Expand).forEach { it.perform(SemanticsActions.Expand) }
+            scene.settle(0)
+            assertTrue(scene.nodesThatCan(SemanticsActions.Collapse).isNotEmpty(), "the rows are open")
+            day = second
+            scene.settle(SETTLING_FRAMES * FRAME_NANOS)
+            assertTrue(scene.nodesThatCan(SemanticsActions.Expand).isNotEmpty(), "the next day has rows to open")
+            assertTrue(scene.nodesThatCan(SemanticsActions.Collapse).isEmpty(), "the next day's are folded")
         }
     }
 

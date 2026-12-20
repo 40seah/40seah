@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -24,12 +25,13 @@ import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.keyRows
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.BottomSheet
+import app.fortyseah.ui.parts.DetailText
+import app.fortyseah.ui.parts.FoldingRow
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.TermText
 import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_not_checked
@@ -42,19 +44,19 @@ import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.times_approximate
+import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.dayTitleText
 import app.fortyseah.ui.text.onahName
-import app.fortyseah.ui.text.onahText
+import app.fortyseah.ui.text.onahReasons
+import app.fortyseah.ui.text.onahTimes
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.tickValue
@@ -86,7 +88,6 @@ internal fun DayCardContent(
     onOpenEntry: (String) -> Unit,
     onTick: (BedikahTick) -> Unit = {},
 ) {
-    val p = LocalPalette.current
     val rtl = layoutIsRtl()
     val previous = stringResource(Res.string.day_previous)
     val next = stringResource(Res.string.day_next)
@@ -118,13 +119,7 @@ internal fun DayCardContent(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
-                day.status?.let {
-                    TermText(
-                        statusText(it, tz),
-                        MaterialTheme.typography.bodySmall,
-                        color(p.textMuted),
-                    )
-                }
+                day.status?.let { DetailText(statusText(it, tz)) }
             }
             if (!day.isFuture) {
                 val label = typeName(day.action.type)
@@ -138,7 +133,13 @@ internal fun DayCardContent(
             }
         }
         if (day.onahs.isNotEmpty()) {
-            RowsCard { day.onahs.forEach { ListRow(onahName(it.onah), detail = onahText(it, tz)) } }
+            val why = stringResource(Res.string.why)
+            RowsCard {
+                // Keyed by the day too: a night onah that crosses midnight is on both days, and opens folded on each.
+                day.onahs.forEach {
+                    key(day.date, it.start) { FoldingRow(onahName(it.onah), onahTimes(it, tz), why, onahReasons(it)) }
+                }
+            }
         }
         day.preparation?.let { Note(statusText(it, tz)) }
         if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
