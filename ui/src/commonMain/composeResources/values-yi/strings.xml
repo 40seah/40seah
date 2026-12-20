@@ -342,7 +342,7 @@
     <string name="notifications_off">אלע מעלדונגען זענען אויסגעשטעלט</string>
     <string name="notifications_nothing">גארנישט אין די קומענדיגע טעג</string>
     <string name="settings_shabbos">שבת מאָדע</string>
-    <string name="settings_discreet">דיסקרעטע ווערטער</string>
+    <string name="settings_discreet">באהאלטן פרטים אין מעלדונגען</string>
     <string name="notif_hefsek">הפסק טהרה צייט</string>
     <string name="notif_onah">אנהייב פון עונה</string>
     <string name="notif_bedikos">בדיקות אין די זיבן ריינע טעג</string>
@@ -359,9 +359,9 @@
     <string name="shabbos_explain">גארנישט ווערט באשטימט אום שבת און יום טוב. איין מעלדונג פאר ליכט צינדן גיט דעם מצב ביז הבדלה.</string>
     <string name="shabbos_status">מצב פאר שבת און יום טוב</string>
     <string name="shabbos_lead">וויפל פאר ליכט צינדן</string>
-    <string name="discreet_explain">ווען פארשלאסן זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, איז אויך דער טעקסט ווען אפן אייער אייגענע ווערטער.</string>
-    <string name="discreet_on">ניצן מיינע אייגענע ווערטער</string>
-    <string name="discreet_text">ווערטער</string>
+    <string name="discreet_explain">ווען דער טעלעפאן איז פארשלאסן, זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, זאגן זיי נאר דאס אויך ווען ער איז אפן, אדער אייערע אייגענע ווערטער אויב איר שרייבט זיי אונטן.</string>
+    <string name="discreet_on">באהאלטן די פרטים אויך ווען ער איז אפן</string>
+    <string name="discreet_text">אייערע אייגענע ווערטער אנשטאט</string>
 
     <!-- App lock and backup -->
     <string name="settings_app_lock">שלאס פאר דער אפליקאציע</string>

@@ -117,7 +117,7 @@ fun ShabbosChoices(model: AppModel) {
     ReminderSwitch(ReminderKind.REST_STATUS, prefs, model::setNotificationPrefs)
 }
 
-/** The Discreet wording card: the user's own words for every notification, even unlocked. */
+/** The Hide notification details card: the user's own words, or "Reminder", for every notification, even unlocked. */
 @Composable
 fun DiscreetChoices(model: AppModel) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
