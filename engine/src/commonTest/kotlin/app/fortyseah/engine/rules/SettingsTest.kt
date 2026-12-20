@@ -62,6 +62,7 @@ class SettingsTest {
                 "time.twelve-hours" to "not-kept",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
+                "vestos.findings-set-a-vest" to "lechumra",
                 "vestos.during-the-onah" to "affection-a-stringency",
                 "vestos.onah-beinonis-days" to "days-30-and-31",
                 "vestos.day-31-alone" to "full-rules",
@@ -78,11 +79,15 @@ class SettingsTest {
                 "vestos.yom-hachodesh-after-new-flow" to "kept-once",
                 "vestos.yom-hachodesh-carried" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
+                "vestos.kavua-past-a-short-month" to "lechumra",
                 "vestos.kavua-activation" to "automatic-simple",
                 "vestos.beside-kavua" to "stray-kept",
+                "vestos.kavua-uprooting" to "needs-bedikah",
+                "vestos.weekday-vest" to "three-periods",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
+                "vestos.kavua-within-24-months" to "lechumra",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH)))
         // Its times are kept in the zmanim table (ADR 0042), where ZmanimTableTest pins their starting values.

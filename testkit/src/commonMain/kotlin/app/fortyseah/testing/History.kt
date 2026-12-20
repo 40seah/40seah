@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
@@ -193,6 +194,10 @@ fun customVestos(
     base: PresetId = PresetId.DEFAULT,
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
+
+/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah asked for (rav question 8). */
+fun HalachicSettings.uprootedByPasses(): HalachicSettings =
+    copy(vestos = vestos.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF))
 
 /** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
 fun customSeparation(

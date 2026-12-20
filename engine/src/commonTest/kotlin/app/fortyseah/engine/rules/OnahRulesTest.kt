@@ -613,12 +613,18 @@ class OnahRulesTest {
         val h = History()
         h.add(EntryType.BIRTH, "2027-01-03T10:00")
         h.sightings("10:00", "2027-06-01", "2027-06-20", "2027-07-09", "2027-07-28") // 20 days apart, nursing
-        val t = h.timeline("2027-07-28", "2027-08-31")
+        val noKavua = customVestos { it.copy(kavuaWithin24Months = KavuaWithin24Months.NO_KAVUA) }
+        val t = h.timeline("2027-07-28", "2027-08-31", noKavua)
         assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
         assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
         assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
         assertTrue(t.flags.none { it.kind == FlagKind.KAVUA_MIXED_ONAHS })
+        // By the Chassidish default, they set a vest kavua kept lechumra, beside onah beinonis (BB 22 s.k. יב).
+        val lechumra = h.timeline("2027-07-28", "2027-08-31")
+        assertEquals(listOf("kavua-haflagah20"), lechumra.kinds("day of 2027-08-16"))
+        assertTrue("beinonis30" in lechumra.kinds("day of 2027-08-26"))
+        assertEquals(listOf(RavQuestion.KAVUA_WITHIN_24_MONTHS), lechumra.ravQuestions())
         // Igros Moshe YD 3:52: a vest kavua can be set within the 24 months.
         val resumed =
             h.timeline(

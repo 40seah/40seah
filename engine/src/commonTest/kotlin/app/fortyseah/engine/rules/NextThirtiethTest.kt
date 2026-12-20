@@ -4,13 +4,16 @@ import app.fortyseah.engine.time.hebrewDate
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
+import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.uprootedByPasses
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -46,11 +49,31 @@ class NextThirtiethTest {
         val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
         assertTrue("kavua-hachodesh30" in h.timeline("$shevat30", "$shevat30").kinds("day of $shevat30"))
         // 30 Shevat, 30 Adar I and 30 Nisan pass with no period: set aside from the night after 30 Nisan.
-        val kavua = h.timeline("2024-01-01", "2024-12-31").kavuahs.single { it.pattern.kind == KavuaKind.YOM_HACHODESH }
+        val passes = Presets.of(PresetId.CHASSIDISH).uprootedByPasses()
+        val kavua =
+            h.timeline(passes, LocalDate(2024, 1, 1), LocalDate(2024, 12, 31)).kavuahs.single {
+                it.pattern.kind ==
+                    KavuaKind.YOM_HACHODESH
+            }
         assertEquals(
             date(5784, HebrewMonth.NISSAN, 30),
             assertNotNull(kavua.uprootedFrom).toLocalDateTime(h.place.timeZone).date,
         )
+    }
+
+    @Test
+    fun aKavuaOfThe30thPastAShortMonthIsKeptOnlyLechumraByTheStricterDefault() {
+        // Through Tammuz, which has no 30th (BB 10:9 n. יא; rav question 12).
+        val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
+
+        fun kavua(settings: HalachicSettings) =
+            h.timeline(settings, shevat30, shevat30).kavuahs.single { it.pattern.kind == KavuaKind.YOM_HACHODESH }
+        val lechumra = kavua(Presets.of(PresetId.CHASSIDISH))
+        assertEquals(RavQuestion.KAVUA_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
+        assertFalse(lechumra.cancelsOnahBeinonis)
+        val full = kavua(customVestos { it.copy(kavuaPastShortMonth = KavuaPastShortMonth.FULL) })
+        assertNull(full.pattern.lechumraBy)
+        assertTrue(full.cancelsOnahBeinonis)
     }
 
     @Test

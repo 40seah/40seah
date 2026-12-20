@@ -11,6 +11,7 @@ import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.slots
+import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -241,7 +242,8 @@ class SephardiPresetsTest {
         val t = h.timeline("2027-04-10", "2027-04-20", roy)
         assertEquals(listOf("kavua-hachodesh10"), t.kinds("night of 2027-04-16"))
         assertEquals(LocalDate.parse("2027-04-16"), t.mikvahNightDate())
-        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), t.flagKinds())
+        // That night passes with no bedikah entered: it does not count toward uprooting the kavua (rav question 8).
+        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT, FlagKind.STRICTER_DEFAULT), t.flagKinds())
         assertEquals(LocalDate.parse("2027-04-17"), h.timeline("2027-04-10", "2027-04-20", root).mikvahNightDate())
     }
 
@@ -250,7 +252,8 @@ class SephardiPresetsTest {
         History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
 
     /** Custom: only the kavua is kept beside a stray flow (as one may read THK 16:11, a general statement). */
-    private val kavuaOnly = customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(besideKavua = BesideKavua.KAVUA_ONLY) }
+    private val kavuaOnly =
+        customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(besideKavua = BesideKavua.KAVUA_ONLY) }.uprootedByPasses()
 
     @Test
     fun withKavuaOnlyAFlowBesideAKavuaKeepsItsOwnVestosOnceTheKavuaIsSetAside() {
@@ -277,13 +280,21 @@ class SephardiPresetsTest {
                 add(EntryType.BIRTH, "2027-01-10T10:00")
                 sightings("10:00", "2027-05-02", "2027-05-29", "2027-06-25", "2027-07-22")
             }
-        assertEquals(emptyList(), h.timeline("2027-07-23", "2027-08-30", roy).kavuahs, "still nursing")
+        // Still nursing: only one kept lechumra, by the stricter default (rav question 19).
+        val nursing =
+            h
+                .timeline("2027-07-23", "2027-08-30", roy)
+                .kavuahs
+                .single()
+                .pattern
+        assertEquals(RavQuestion.KAVUA_WITHIN_24_MONTHS, nursing.lechumraBy)
         h.add(EntryType.STOPPED_NURSING, "2027-04-01T10:00")
         val t = h.timeline("2027-07-23", "2027-08-30", roy)
         assertEquals(listOf(KavuaKind.HAFLAGAH to 28), t.kavuahs.map { it.pattern.kind to it.pattern.value })
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-08-18"))
-        // Under the root it changes nothing: a sighting in the 24 months is an irregular period.
-        assertEquals(emptyList(), h.timeline("2027-07-23", "2027-08-30", root).kavuahs)
+        // Under the root it changes nothing: a sighting in the 24 months sets a vest kavua only lechumra.
+        val underRoot = h.timeline("2027-07-23", "2027-08-30", root).kavuahs
+        assertEquals(listOf(true), underRoot.map { it.pattern.lechumra })
     }
 
     @Test
@@ -425,7 +436,7 @@ class SephardiPresetsTest {
     private fun History.keeps(
         kind: String,
         day: LocalDate,
-    ) = kind in timeline(rme, day, day).kinds("day of $day")
+    ) = kind in timeline(rme.uprootedByPasses(), day, day).kinds("day of $day")
 
     @Test
     fun aVestKavuaFromBeforeThePregnancyWaitsUntilTwentyFourMonthsAfterTheBirth() {

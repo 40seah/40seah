@@ -10,9 +10,11 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
+import app.fortyseah.testing.uprootedByPasses
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -98,9 +100,24 @@ class VestosTest {
         val h = History()
         listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
             .forEach { h.sighting("${it}T10:00") }
-        val t = h.timeline("2027-06-28", "2027-08-31")
+        val t = h.timeline("2027-06-28", "2027-08-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
         assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis returns")
+        // By the Chassidish default, a pass counts only with a bedikah during it (BB 11:9 n. יח; rav question 8).
+        val unchecked = h.timeline("2027-04-01", "2027-08-31")
+        assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah }, "still in effect")
+        assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in unchecked.ravQuestions())
+    }
+
+    @Test
+    fun aPassWithABedikahDuringItCountsTowardUprooting() {
+        // A haflagah of 28 set on 25 March; she checks during each of its next three onahs, with no period on them.
+        val h = History()
+        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
+            .forEach { h.sighting("${it}T10:00") }
+        listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
+        val t = h.timeline("2027-06-28", "2027-08-31")
+        assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
     }
 
     @Test

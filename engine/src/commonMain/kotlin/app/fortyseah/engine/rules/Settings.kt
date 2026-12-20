@@ -125,6 +125,11 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -156,6 +161,54 @@ enum class MovedOntoYomTov {
 
     /** She immerses on Yom Tov night. */
     STAYS,
+}
+
+/** How many periods on one weekday, a fixed number of weeks apart, find a weekday vest. */
+enum class WeekdayVest(
+    /** The equal intervals between them, one fewer than the periods. */
+    val intervals: Int,
+) {
+    /** Three periods (BB 30:1; rav question 7). */
+    THREE_PERIODS(2),
+
+    /** Four, as a fixed interval needs. */
+    FOUR_PERIODS(3),
+}
+
+/** A vest kavua on the 30th whose periods skip a month that has no 30th. */
+enum class KavuaPastShortMonth {
+    /** Kept only lechumra: its onahs, cancelling nothing (BB 10:9 n. יא; rav question 12). */
+    LECHUMRA,
+
+    /** A vest kavua like any other. */
+    FULL,
+}
+
+/** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */
+enum class KavuaWithin24Months {
+    /** Kept lechumra, with three misses to uproot it (BB 22:6 n. יב, "ראוי להחמיר"; rav question 19). */
+    LECHUMRA,
+
+    /** No vest kavua is set within them (BB 22:6). */
+    NO_KAVUA,
+}
+
+/** Blood found on a bedikah three times on one date or interval (BB 10:7). */
+enum class FindingsSetAVest {
+    /** It sets a vest kavua kept lechumra (rav question 20). */
+    LECHUMRA,
+
+    /** It sets no vest. */
+    NO_VEST,
+}
+
+/** What a vest kavua's onah passing with no period needs, to count toward uprooting it. */
+enum class KavuaUprooting {
+    /** A bedikah during the onah; a pass with none does not count (BB 11:9 n. יח; rav question 8). */
+    NEEDS_BEDIKAH,
+
+    /** Nothing more: the onah passing is enough. */
+    BY_ITSELF,
 }
 
 /** Day 31 when it is her onah beinonis without day 30 before it (the options with day 31 alone). */
@@ -529,6 +582,11 @@ data class VestosRules(
     val bedikahBlood: BedikahBlood,
     val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,
     val day31Alone: Day31Alone,
+    val kavuaUprooting: KavuaUprooting,
+    val weekdayVest: WeekdayVest,
+    val kavuaPastShortMonth: KavuaPastShortMonth,
+    val kavuaWithin24Months: KavuaWithin24Months,
+    val findingsSetAVest: FindingsSetAVest,
 )
 
 /** Where an onah's separation begins and ends. */

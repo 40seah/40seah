@@ -312,8 +312,8 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 - `chassidish`: Kept like the vest itself, so mikvah night moves by the vest's setting (`KEPT`): the stricter side of an open question, awaiting the rav (rulings-log question 9) **(owner's decision, ADR 0086)**
   - Who holds it: BB 11:13, p. קטז [136]: where the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת"; Agurah (pos 67, "וכן המנהג להחמיר")
   - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 (a rav may permit). Not waived: Agurah (pos 67, "וכן המנהג להחמיר"). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
-- `chabad`: Waived (`WAIVED`); moot, as no vest has an Or Zarua onah
-  - Who holds it: as above
+- `chabad`: Waived (`WAIVED`); moot, as Chabad keeps no Or Zarua onah
+  - Who holds it: Hendel p. 173; Taharah Kehalachah 24:29 n. 57
   - Who holds otherwise: Ask a rav: BB 18:6
 - `shulchan-aruch`: Waived (`WAIVED`); moot, as no vest has an Or Zarua onah
   - Who holds it: as above; PT 184:4, p. ו [29]: Tiferes LeMoshe, where tevilah cannot come earlier ("אין להחמיר בליל טבילתה ... משום עונה שלפני עונת וסתה כדעת האור זרוע"), and the PT himself, rather than count the seven days earlier ("יותר טוב לחוש לחומרת הרמ"א ז"ל מלחוש לחומרת האור זרוע שלא נזכר בשו"ע כלל"); Chasam Sofer YD 179 (PT 184:4), a woman whose vest keeps changing ("להתיר בעונה הסמוכה לעונת ראיה כדי שלא תתגרש"); Chasam Sofer YD 170 (PT 184:22, p. טו [38]), mikvah night on the day her husband leaves on a journey ("בעונה דאביאסף ודאור זרוע בהאי יש להקל קצת")
@@ -379,7 +379,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `chassidish`: Kept like day 30, so mikvah night moves (`MOVES`): the stricter side of an open question, awaiting the rav (rulings-log question 10) **(owner's decision, ADR 0086)**
   - Who holds it: BB 18:6, p. ריט [239], leaves it to a rav ("תעשה שאלת חכם"); the stricter side keeps day 31 as day 30 (BB 18:5)
   - Who holds otherwise: Ask a rav, mikvah night stays (`ASK_RAV`): BB 18:6; n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael). Agurah: lenient only in great need; Megged: more widely
-- `chabad`: Waived (`WAIVED`); moot, as day 31 is not kept
+- `chabad`: Waived (`WAIVED`); moot, as Chabad keeps day 30 only
   - Who holds it: SAH 189 s.k. 1 ("ולהלכה אין לנו אלא דברי השלחן ערוך", day 30 only); KDT 8:7
   - Who holds otherwise: Ask a rav: BB 18:6
 - `shulchan-aruch`: Waived (`WAIVED`); moot, as day 31 is not kept
@@ -397,8 +397,8 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `chassidish`: Moves past Yom Tov (`MOVES`): the stricter side of an open question, awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086)**
   - Who holds it: BB 18 n. יב, pp. ריז-ריח [237-238]: "ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח", with Chut Hashani stringent lechatchilah, and worse when Yom Tov follows Shabbos
   - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): Toras Shelamim, Sidrei Taharah, Chochmas Adam 118:8, the Gra in Daas Torah, Taharas Yisrael (BB 18 n. יב); the app before this setting (ADR 0043)
-- `chabad`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
-  - Who holds it: as Chassidish; not searched in the Chabad sefarim
+- `chabad`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086, for the rav)**
+  - Who holds it: as Chassidish. Related: Taharah Kehalachah 24:109 with Hendel ch. 5, 1:ד: a vest onah on mikvah night moves it to the next night, but she immerses that night after all if the next night is Friday night or if moving it would push it off further (rulings-log question 44)
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish; SA and Rema 197:2 name only Friday night
@@ -589,6 +589,18 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: Not addressed in DT, DTH or KDH (searched again on the sefarim, December 2026: DT pp. סו to עב, DTH 7:11 to 7:35 with the Q&A, KDH 155 with notes; DT p. סז [76], p. סט [78] and DTH 7:16, 7:20 say only that a date that passes without a sighting is gone; KDH 155:10 n. יד, p. תר [622], says only which day of a long flow counts)
   - Who holds otherwise: Carried a month: BB 8:3
 
+### `vestos.kavua-past-a-short-month`: A vest kavua on the 30th past a month with no 30th
+
+- `chassidish`: Kept only lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 10:9 and n. יא, p. קג [123]: a vest set only lechumra "צריכה ג"כ ג' עקירות חוץ ממה שצריכה לחוש ליום החודש, ולהפלגה, ולעונה בינונית"; BB 10:5 n. 3 on the next 30th; ADR 0076
+  - Who holds otherwise: A vest kavua like any other (`FULL`): the app before this setting
+- `chabad`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+
 ### `vestos.missing-30th`: A sighting on the 30th, then a 29-day month
 
 - `chassidish`: The 29th, the 1st, and the next 30th (`BOTH_AND_NEXT_30TH`)
@@ -658,6 +670,30 @@ line on it.
 - `mordechai-eliyahu`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`)
   - Who holds it: DT p. עא [80] ("וג' הפלגות יכולות להיות רק ע"י 4 ראיות"); every kind is set by the facts in his text (a chacham only to set a body vest whose sensation varies, DT p. פא [90]: "אלא רק במקרים מיוחדים - ע"פ הוראת חכם"; and when a weekday vest that became a haflagah vest changes, or a recurring dilug haflagah is uprooted, DT pp. עד, עח [83, 87]: "תשאל האשה שאלת חכם"); the acceptance step is the app's (ADR 0017)
   - Who holds otherwise: Every pattern only once she accepts it
+
+### `vestos.kavua-uprooting`: What uproots a vest kavua
+
+- `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`): the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 11:9 and n. יח, pp. קיא-קיב [131-132]: Chavos Daas, "וסת קבוע לא נעקר אם לא בדקה באותו היום"; Divrei Chaim and Beis Shlomo need a bedikah at least after the day. A bedikah after the day is a question for the rav (11:9 n. כ), so it does not count here
+  - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting
+- `chabad`: As Chassidish (`NEEDS_BEDIKAH`): the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`): the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+
+### `vestos.weekday-vest`: How many periods find a weekday vest
+
+- `chassidish`: Three periods on one weekday, a fixed number of weeks apart (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days
+  - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting. A dilug's thresholds are left to the rav (questions 1 to 6 and 23) and unchanged
+- `chabad`: As Chassidish (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
 
 ### `vestos.beside-kavua`: A stray flow beside a vest kavua
 
@@ -756,6 +792,18 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: DT pp. פד to פה [93 to 94] ("'מניקה' נחשבת לענין זה 24 חודשים אחרי הלידה, אף אם אשה זו אינה מניקה 24 חודש"; "אשה שקבעה וסת בימי הנקתה, צריכה לחשוש בתוך 24 חודש אלה רק לוסת שקבעה. ואין דין וסת זה כוסת לכל דבר"); DTH 7:89 to 7:92, p. 129 [127]; the same after a Caesarean birth: DTH 7:89 Q&A לג, p. 129 [127] ("ת: הוא הדין"; posthumous edition only); KDH 155:12 n. טו, p. תרא [623] (24 months even if she does not nurse; each sighting is kept as a vest that is not kavua, without onah beinonis; "ויש מחמירים בעונה בינונית (עיין דרכי טהרה), ותבוא עליהם ברכה"; the note does not speak of a vest kavua set in the 24 months)
   - Who holds otherwise: No vest kavua within 24 months: SA 189:33; BB 22. Only while nursing in practice: ROY
 
+### `vestos.kavua-within-24-months`: A vest kavua from sightings within the 24 months after a birth
+
+- `chassidish`: Kept lechumra: its onahs, beside the irregular periods' own, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 19) **(owner's decision, ADR 0086)**
+  - Who holds it: "יש מורין ... ראוי להחמיר", in the name of the Chazon Ish, since today most women's periods return within 24 months (BB 22 s.k. יב, p. רפה [305]); Igros Moshe YD 3:52
+  - Who holds otherwise: No vest kavua within them (`NO_KAVUA`): SA 189:33; BB 22:4 and 22:6 ("אינה קובעת בהם וסת"); the app before this setting
+- `chabad`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 19) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: No vest kavua for 24 months: KDT 11:1 to 3, p. לז [181658:53]
+- `shulchan-aruch`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 19) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: No vest kavua: SA 189:33, p. צו [119] ("אינה קובעת וסת")
+
 ### Fixed in code: A stain, or a shailah not about a bedikah answered niddah
 
 - `chassidish`: Sets no vest
@@ -791,6 +839,21 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `mordechai-eliyahu`: Sets no vest (`NO_VEST`) **(owner's decision, ADR 0046)**. Three findings at a fixed day or interval set a vest for a bedikah: on that day she checks and, if she finds nothing, is permitted, with no onah of waiting; not modelled
   - Who holds it: Once, it sets no vest for separation, not even the haflagah (DT p. כז [36]: "אם פעם אחת בדקה ומצאה דם – אסורה ככל נדה, אולם אינה חוששת להפלגה"; DT p. כח [37]: "אולם אינה חוששת לבדיקה זו כוסת לענין פרישה"); after three (DT pp. כז to כח [36 to 37]; DT p. סט [78]; DTH 2:42 to 2:44, p. 53 [51])
   - Who holds otherwise: A sighting, the vest reckoned from the bedikah: DTH 6:7 Q&A ו, p. 94 [92] ("אבל אם הבדיקה היתה בדיקה פנימית - תחשוש לווסת מהבדיקה ולא מהראיה"), said of a red spot found on an internal bedikah (after a wiping, "ת: מהראיה") in the onah before the flow came; posthumous edition only; the root (SA 190:54). After three such periods, the onah before each vest: ROY THK 2:8
+
+### `vestos.findings-set-a-vest`: Blood found on a bedikah three times on one date or interval
+
+- `chassidish`: Sets a vest kavua kept lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 20) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 10:7, p. קב [122]: three findings on the same date, or at equal intervals, set a vest "כמו בראיה גמורה". Kept here only lechumra, as a full vest kavua would also free her of onah beinonis. The app follows the findings alone: one finding joining later flows (BB 10 s.k. ז) is for the rav
+  - Who holds otherwise: Sets no vest (`NO_VEST`): Harei Besamim and the Levush (BB 10:7 s.k. ו); the app before this setting
+- `chabad`: As Chassidish (`LECHUMRA`), moot: blood on a bedikah is already a sighting here **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: KDT 8:17, p. לג [181658:49] ("כראיה ממש לכל דיני וסתות")
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`LECHUMRA`), moot: blood on a bedikah is already a sighting here **(owner's decision, ADR 0086)**
+  - Who holds it: SA 190:54, pp. קל to קלא [153-154]
+  - Who holds otherwise: as Chassidish
+- `mordechai-eliyahu`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 20) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: Three findings at a fixed day or interval set a vest for a bedikah only: on that day she checks and, if she finds nothing, is permitted (DT pp. כז to כח [36 to 37]); not modelled
 
 ### Note: `chabad`
 

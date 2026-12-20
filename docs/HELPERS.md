@@ -861,6 +861,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
+- `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `flagKinds`, `ravQuestions`, `mikvahNightDate`: a timeline's flags, the open rav questions they carry, and the civil
   date of its last mikvah night.

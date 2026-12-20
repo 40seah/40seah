@@ -51,7 +51,14 @@ data class KavuaPattern(
     val sightingIds: List<String>,
     /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
     val inOnahs: Boolean,
+    /**
+     * The open question by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other vest, and
+     * three misses uproot it (BB 10:9 n. יא).
+     */
+    val lechumraBy: RavQuestion? = null,
 ) {
+    val lechumra: Boolean get() = lechumraBy != null
+
     /** Names this pattern in a stored [KavuaDecision]. Never changes meaning once released. */
     val key: String
         get() =

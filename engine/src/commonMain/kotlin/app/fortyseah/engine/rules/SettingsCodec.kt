@@ -123,6 +123,9 @@ object SettingsCodec {
                 it.beinHashmashosSighting
             }, { r, v -> r.copy(beinHashmashosSighting = v) }),
             onah.choice<BedikahBlood>("bedikah-blood", { it.bedikahBlood }, { r, v -> r.copy(bedikahBlood = v) }),
+            onah.choice<FindingsSetAVest>("findings-set-a-vest", {
+                it.findingsSetAVest
+            }, { r, v -> r.copy(findingsSetAVest = v) }),
             onah.choice<OnahRestriction>("during-the-onah", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),
@@ -156,6 +159,9 @@ object SettingsCodec {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            hachodesh.choice<KavuaPastShortMonth>("kavua-past-a-short-month", {
+                it.kavuaPastShortMonth
+            }, { r, v -> r.copy(kavuaPastShortMonth = v) }),
             hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
                 it.yomHachodeshAfterNewFlow
             }, { r, v -> r.copy(yomHachodeshAfterNewFlow = v) }),
@@ -169,6 +175,12 @@ object SettingsCodec {
                 it.kavuaActivation
             }, { r, v -> r.copy(kavuaActivation = v) }),
             ves.choice<BesideKavua>("beside-kavua", { it.besideKavua }, { r, v -> r.copy(besideKavua = v) }),
+            ves.choice<KavuaUprooting>(
+                "kavua-uprooting",
+                { it.kavuaUprooting },
+                { r, v -> r.copy(kavuaUprooting = v) },
+            ),
+            ves.choice<WeekdayVest>("weekday-vest", { it.weekdayVest }, { r, v -> r.copy(weekdayVest = v) }),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
@@ -176,6 +188,9 @@ object SettingsCodec {
                 it.beinonisInEarlyPregnancy
             }, { r, v -> r.copy(beinonisInEarlyPregnancy = v) }),
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
+            life.choice<KavuaWithin24Months>("kavua-within-24-months", {
+                it.kavuaWithin24Months
+            }, { r, v -> r.copy(kavuaWithin24Months = v) }),
         )
 
     /** The rule stored as [key]; throws [IllegalArgumentException] for a key the app lacks. */
