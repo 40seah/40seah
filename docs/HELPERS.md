@@ -106,6 +106,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
 - `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
   chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
+- `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
+  the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
+- `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
+  as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
 - `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
   otherwise, so no word breaks: a row's title and value (`RowFrame`), or Today's date line.
@@ -291,9 +295,10 @@ its page.
 - `Glossary`: an app's terms by key; a key it does not know shows as plain words.
 - `Explainer`, `LocalExplainer`: opens a page, for a tap of a screen's own, such as Today's status word.
 - `Explained`: the app's root, whose terms open their pages in a bottom card over the app.
-- `ExplanationHost`: a bottom card's content, or the page a term in it opened, with Back.
+- `ExplanationHost`: a bottom card's content, or the page a term in it opened, with Back, which comes back to the
+  content as it was left, scrolled and with its rows open.
 - `TermText`: text with its marked terms underlined. Use it for any caller's text a shared piece shows, and for a
-  screen's own marked text outside the shared pieces, such as the day card's status line.
+  screen's own marked text outside the shared pieces.
 - `TermPage`: a page of its own for underlining, so a term underlined on a page under it is underlined again here.
   Every page of the app's back stack and every page of a card is one.
 - `termWords`: the words a text shows for a term it marks, such as a title taken from a marked text.
@@ -364,8 +369,8 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `statusText`: one status line.
-- `onahText`: what is said of an onah under its name: its times and every reason, one to a line (the day card's
-  rows, Today's Why).
+- `onahText`, `onahTimes`, `onahReasons`: what Today's Why says of an onah under its name, its times then every
+  reason, one to a line; and the two apart, for the day card's folding rows.
 - `parshaName`: a parsha's name.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
@@ -800,14 +805,19 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `luminance`, `assertContrast`: a color's WCAG relative luminance, and a check that two colors reach a contrast
   ratio, for colors in the palette and pixels read from a drawn screen alike.
 
+### `design/src/jvmTest/kotlin/app/fortyseah/ui/DuskGlossary.kt`
+
+- `duskGlossary`: a synthetic glossary of one term, dusk, whose page marks itself and a term it does not know, for
+  the design module's tests of underlined terms.
+
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/ui/ScreenKit.kt`
 
 The drawing support every module's screen tests share, 40seah's and the zmanim app's (ADR 0061). A module's
 `jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
-  light and dark, in a language. Each test starts in English. Images go to the module's `build/screenshots`;
-  `lightAndDark` returns each with its `Palette`, for tests that read pixels.
+  light and dark (either after a `tap`), in a language. Each test starts in English. Images go to the module's
+  `build/screenshots`; `lightAndDark` returns each with its `Palette`, for tests that read pixels.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
   on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
   the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
@@ -829,9 +839,14 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
-- `tapOn`: a finger's tap at the middle of a node of a scene kept on screen.
+- `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
+- `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
+- `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
+  text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
   `themed`.
+- `middle`, `firstWord`: the middle of a node's bounds, and a point on the first word of its text drawn left to
+  right, such as a term it starts with, for a `tap` or `tapAt`.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
