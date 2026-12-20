@@ -54,6 +54,10 @@ internal object SourceScan {
         return found
     }
 
+    /** [module]'s source sets that ship, such as commonMain, jvmMain and Android's main. */
+    fun mainFolders(module: File): List<File> =
+        File(module, "src").listFiles { f -> f.name.endsWith("Main") || f.name == "main" }.orEmpty().toList()
+
     /** The project's file at [path], such as `docs/HELPERS.md`. */
     fun file(path: String): File = File(root, path)
 
@@ -85,4 +89,11 @@ internal object SourceScan {
             val isString = m.value.startsWith("\"")
             if (isString && !strings) m.value else "\n".repeat(m.value.count { it == '\n' })
         }
+
+    /** "[where]:<line>: <hit>" for every hit [find] gives on each of [lines], counting lines from 1. */
+    fun lineHits(
+        where: String,
+        lines: List<String>,
+        find: (String) -> List<String>,
+    ): List<String> = lines.flatMapIndexed { i, line -> find(line).map { "$where:${i + 1}: $it" } }
 }

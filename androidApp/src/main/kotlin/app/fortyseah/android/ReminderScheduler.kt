@@ -90,7 +90,7 @@ object ReminderScheduler {
     }
 
     /**
-     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbos" or "Yom Tov". A
+     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". A
      * bedikah reminder (its [alarm] names the bedikah) has a Done button, on the private version only.
      */
     suspend fun show(

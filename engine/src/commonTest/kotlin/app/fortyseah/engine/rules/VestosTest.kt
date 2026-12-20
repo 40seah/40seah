@@ -10,6 +10,8 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.sampleCycle
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -236,5 +238,29 @@ class VestosTest {
             val t = h.timeline("2029-01-02", "2031-12-31")
             assertTrue(t.onahs.none { o -> o.kinds().any { it.startsWith("haflagah") } }, "$end")
         }
+    }
+
+    @Test
+    fun theDayCountGoesFromTheLastPeriodThatSetVestos() {
+        val counts = sampleCycle().apply { sighting("2026-12-27T10:00") }.timeline("2026-11-01", "2027-01-10")
+        val more = assertNotNull(counts.dayCounts(LocalDate(2026, 12, 29), INTERVALS))
+        assertEquals(3, more.sinceSighting)
+        assertEquals(LocalDate(2026, 12, 27), more.sightingDate)
+        // Both days counted, as the engine counts a haflagah (p. 65).
+        assertEquals(listOf(29), more.intervals)
+
+        // A stain answered niddah begins a period, but the count stays with the sighting, as onah beinonis does.
+        val stain = sampleCycle().apply { shailah("2026-12-20T10:00", ShailahOutcome.NIDDAH) }
+        val counted = stain.timeline("2026-11-01", "2026-12-31").dayCounts(LocalDate(2026, 12, 22), INTERVALS)
+        assertEquals(LocalDate(2026, 11, 29), assertNotNull(counted).sightingDate)
+
+        // A sighting in the seven days starts a period of its own for vestos.
+        val restart = sampleSeparation().apply { sighting("2026-12-06T10:00") }.timeline("2026-11-01", "2026-12-10")
+        assertEquals(listOf(8), assertNotNull(restart.dayCounts(LocalDate(2026, 12, 7), INTERVALS)).intervals)
+    }
+
+    private companion object {
+        /** As many intervals as a day card lists. */
+        const val INTERVALS = 3
     }
 }

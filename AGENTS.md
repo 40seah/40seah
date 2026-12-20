@@ -12,6 +12,17 @@
 > Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
 > check every change for reinvented wheels.
 
+> **CRITICAL: one source of truth for every calculation.** The engine is the only place that works out a halachic
+> fact or a time: which day or onah a moment belongs to, a day's number in a count, a deadline, when she is
+> separated, which cycle's seven days hold a date, what comes next. Each question has exactly one function there,
+> and every other answer is derived from it. Today, the calendar, day cards, the entry screen, reminders and
+> notifications read only `Engine.snapshot` (ADR 0074) and format its facts. Outside the engine, never opt in to
+> `EngineOnly`, compare a civil date with a halachic one, or combine periods, onahs or cycles to decide something.
+> When the snapshot lacks a fact, add it in the engine and move every caller onto it in the same change. The compiler
+> refuses the engine's `@EngineOnly` raw parts (the timeline, the status, the rule functions) outside the modules
+> `fortyseah.calculators` lists, `SingleSourceTest` checks more, and reviewers reject any change that works out a
+> fact a second time.
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
 
 ## Keep it DRY
@@ -46,7 +57,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   only the branch name, and fix every finding.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
-- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset". Resource keys and code names keep their current spelling.
+- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbat" (and "Motzei Shabbat") for שבת, never "Shabbos" (ADR 0078). Resource keys and code names keep their current spelling.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 
 ## Halachic rules

@@ -376,6 +376,8 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `statusText`: one status line.
+- `dayNameText`: what people call the day, for Today's date line.
+- `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
 - `onahText`, `onahTimes`, `onahReasons`: what Today's Why says of an onah under its name, its times then every
   reason, one to a line; and the two apart, for the day card's folding rows.
 - `parshaName`: a parsha's name.
@@ -421,16 +423,14 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
-- `EntryDraft`, `placeOr`, `zone`, `dayOnly`: an entry being made, its place or time zone (else the current one),
-  and whether it is of a day with no time of its own.
+- `EntryDraft`, `placeOr`, `zone`: an entry being made, and its place or time zone (else the current one).
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
   are worked out for, read again in a screen when settings (or, for the place, the current place) change.
-- `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the day an
-  entry is of as the engine counts it, which the entry screen shows (a mikvah entered the morning after is last
-  night's).
+- `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
+  `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
@@ -464,7 +464,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
-  due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card.
+  due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
+  turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
@@ -472,26 +473,18 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   of them.
 - `DAY_SLOTS`: a day's two bedikos, morning and afternoon.
 - `SUNSET_SLOT`: which of them goes before sunset: the second, the afternoon one.
-- `sevenDaysOn`: the cycle whose seven days hold a date, until a sighting or the mikvah ends them. Use it wherever
-  a date must be one of the seven days. On a `Status`, it is none once the mikvah is recorded, for what she can
-  still check off now (Today, the week page, a new entry).
 - `bedikahTicks`: the ticks of some slots, from the entries that fill them; a slot listed twice takes its entries in
-  turn. Given each entry's sunset, it marks one checked off after it.
-- `handledBedikos`: the bedikos checked off or asked about, which need no reminder.
-- `on`: the entries of one date.
+  turn. Given the engine's word on each, it marks one checked off too late for its day.
+- `handledBedikos`: the bedikos checked off or asked about, by the engine's day of each, which need no reminder.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarGrid.kt` _(selected)_
 
-- `Tint`, `keyName`, `rgb`: the calendar's tints, in the order they happen, each with its name in the key and
-  its color in a palette.
+- `Tint`, `keyName`, `rgb`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name in the
+  key and its color in a palette; the tint of each kind of separation, and of an engine `Shade`.
+- `spanGrid`: a month as the calendar draws it, each day with the engine's tints for it.
 - `bandEnds`: where a tint's band is rounded in a week.
 - `monthAt`, `monthsBetween`: the days of the month an offset from today's, civil or Hebrew, and the offset of the
   month a day falls in. The model's month grids and the calendar's pages and picker all count months with them.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Spans.kt`
-
-- `joinTouching`: spans in order with those that meet or overlap joined, for any span type (the calendar's shades,
-  the separated stretches of a Shabbos).
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/model/ZmanimList.kt` _(selected)_
 
@@ -521,25 +514,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `fillColors`, `FillColors`: an entry type's color and the text on it, together.
   - `tone`: a status's ring, track, word and glow colors, and the round button's `face` where the status has its
     own, as permitted's quiet one.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
-
-- `Action`, `type`: the button's actions, each with the entry type it records.
-- `preparationOn`: the line to prepare on a day for a mikvah night on Shabbos or Yom Tov, or the night after one.
-- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
-  separated until it is answered.
-- `day`: the day a status line names, for opening it in the calendar.
-- `Caution`, `of`: the engine flag Today names in its second line, the one most needing a rav first, with its
-  text.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/EntryChoices.kt` _(selected)_
-
-- `dayOnly`: the entry types of a day or night with no time of their own (hefsek, mikvah).
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PastPeriods.kt` _(selected)_
-
-- `beforeDeadline`, `intoNight`: where an entry with no time of its own goes, half an hour ahead of a deadline or
-  into the night.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/WhatsNew.kt`
 
@@ -617,6 +591,16 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   kotlinx-datetime.
 - `hebrewMonthDays`: the civil days of the Hebrew month a date falls in.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/Place.kt` _(selected)_
+
+- `dateOf`: the calendar date an instant falls on at a place, such as the date an entry was made on where it was
+  made. Use it rather than converting the instant by hand.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/EngineOnly.kt`
+
+- `EngineOnly`: marks the engine's raw parts (the timeline, the status, the rule functions such as `classify`). Only
+  the modules `fortyseah.calculators` lists opt in, with every module's tests; screens read `Engine.snapshot`.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
@@ -671,18 +655,76 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
-- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
+- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
   on a `HalachicClock`.
+- `BedikahDate`, `bedikahDate`, `bedikahDates`, `bedikahDeadline`: the day of the seven days a bedikah is for, whether
+  it came after that day's sunset, every bedikah entry's day by id, and a day's deadline. The ticks, reminders and
+  the missing-bedikah question all read these.
+- `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
+  sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
+  and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
+- `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
+  night began), and the one she most likely means by it (a late hefsek, the day it was late for).
+- `periodAt`: the period in effect at an instant.
+- `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
+  mikvah ends them, and a date's number in them.
+- `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.
+- `mikvahNightAhead`, `mikvahNightHeld`: mikvah night is still to come; a shailah of the cycle holds it.
+- `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
+  (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
+  ring and the Shabbat status all read it.
+- `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
+  those that wait for their bedikah within one permitted period (Today and the reminders).
+- `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Snapshot.kt` _(selected)_
+
+- `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
+  notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
+  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now.
+  - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
+    engine, and those an onah calls for.
+  - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahDeadline`: an entry's day and
+    usual time, and a bedikah's day and deadline.
+  - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
+- `Estimates`, `beforeDeadline`, `intoNight`: where an entry with no time of its own goes, half an hour ahead of a
+  deadline or into the night.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
+
+- `Action`, `type`: the button's actions, each with the entry type it records.
+- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
+  separated until it is answered.
+- `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
+- `Caution`, `of`: the engine flag Today names in its second line, the one most needing a rav first.
+- `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Tints.kt` _(selected)_
+
+- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Spans.kt`
+
+- `joinTouching`: spans in order with those that meet or overlap joined, for any span type (the calendar's shades,
+  the separated stretches of a Shabbos).
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Occasions.kt` _(selected)_
+
+- `Occasion`: something a reminder can be about, with the moment it is about and when it is over.
+- `RestState`: where things stand over a whole Shabbos or Yom Tov, for its one notification.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
 
 - `isBedikah`: a bedikah, or a shailah about one answered OK; both check a bedikah off, in the engine and on screen.
 - `asksAboutBedikah`: a shailah about a bedikah with a given answer; pending, it holds that bedikah's tick and
   counts as asked for the missing-bedikah warning.
+- `isOfADay`: a hefsek or mikvah, of a day or a night, with no time row of its own.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
-- `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache.
+- `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache. `status` from a
+  timeline already worked out answers for another moment without a second run.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -690,7 +732,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
-- `FixedRules`, `SHARED`: the calculator's numbers that every option counts by (ADR 0075), read as
+- `FixedRules`, `SHARED`: the calculator's numbers that no single option owns (ADRs 0075 and 0078), read as
   `settings.fixed`; never write one in the calculator. A new one is a field with its source, valued once in
   `SHARED`. A number only some options use goes on their enum entries instead, required on each and null where it
   does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
@@ -795,7 +837,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
-- `History`: builds entries one line each, in local time at a place; `sightingAfterSunset` places one by sunset.
+- `History`: builds entries one line each, in local time at a place; `sightingAfterSunset` places one by sunset;
+  `todayView` is what Today shows at a local time.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
@@ -829,10 +872,6 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
-
-### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/HistoryViews.kt`
-
-- `todayView`: the today screen's view of a `History` at a local time.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
 
@@ -920,8 +959,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,
   `HelpersDocTest`, `ConfigChangesTest` and `VersionsTest`.
 - `file`, `firstGroup`: the project's file at a path, and a pattern's first group where it first matches in one.
+- `lineHits`: each hit in a file's lines, as `path:line: hit`, for a test's failure message.
 - `files`: every file under a folder, leaving out build output and hidden folders, as Gradle's input trees do.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
+- `mainFolders`: a module's source sets that ship (`commonMain`, `jvmMain`, Android's `main`).
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
   `composeResources` folder, and each one's `app.fortyseah.ui` package folder, which the tests expect every one to have.
 - `repeated`: what occurs more than once in a list, such as a text key in two modules.

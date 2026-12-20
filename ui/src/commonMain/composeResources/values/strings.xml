@@ -226,7 +226,7 @@
     <string name="setup_later">Later</string>
 
     <!-- Rules -->
-    <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
+    <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbat or Yom Tov</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
     <string name="option_next_night">Postpone to the next night</string>
     <string name="rule_vestos_missing_30th">Yom hachodesh when the month lacks the date</string>
@@ -338,20 +338,22 @@
     <string name="notify_onah_day">Onah today from %1$s</string>
     <string name="notify_bedikah">Bedikah · day %1$s of 7</string>
     <string name="notify_mikvah">Mikvah night · after %1$s</string>
-    <string name="notify_permitted_shabbos">Permitted all Shabbos</string>
+    <string name="notify_permitted_shabbos">Permitted all Shabbat</string>
     <string name="notify_permitted_yomtov">Permitted all Yom Tov</string>
-    <string name="notify_separated_shabbos">Apart all Shabbos</string>
+    <string name="notify_separated_shabbos">Apart all Shabbat</string>
     <string name="notify_separated_yomtov">Apart all Yom Tov</string>
     <string name="notify_separated_part">Apart from %1$s to %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">Yom Tov</string>
+    <string name="motzei_shabbos">Motzei Shabbat</string>
+    <string name="motzei_yom_tov">Motzei Yom Tov</string>
     <string name="settings_notifications">Notifications</string>
     <string name="notifications_next">Next</string>
     <string name="notifications_earlier">Earlier</string>
     <string name="notifications_off">Every notification is turned off</string>
     <string name="notifications_nothing">Nothing due in the coming days</string>
-    <string name="settings_shabbos">Shabbos mode</string>
+    <string name="settings_shabbos">Shabbat mode</string>
     <string name="settings_discreet">Hide notification details</string>
     <string name="notif_hefsek">Hefsek deadline</string>
     <string name="notif_onah">Onah start</string>
@@ -366,8 +368,8 @@
     <string name="lead_1h">1 hour</string>
     <string name="lead_2h">2 hours</string>
     <string name="lead_3h">3 hours</string>
-    <string name="shabbos_explain">Nothing is scheduled during Shabbos or Yom Tov. One notification before candle lighting gives the status until havdalah.</string>
-    <string name="shabbos_status">Status before Shabbos and Yom Tov</string>
+    <string name="shabbos_explain">Nothing is scheduled during Shabbat or Yom Tov. One notification before candle lighting gives the status until havdalah.</string>
+    <string name="shabbos_status">Status before Shabbat and Yom Tov</string>
     <string name="shabbos_lead">How long before candle lighting</string>
     <string name="discreet_explain">Locked, notifications already say only "Reminder". With this on, they say only that when unlocked too, or your own words if you write some below.</string>
     <string name="discreet_on">Hide the details when unlocked too</string>
@@ -515,7 +517,7 @@
     <string name="entry_counts_for_vestos">Counts for vestos</string>
     <string name="entry_counts_for_kavua">Counts toward a vest kavua</string>
     <string name="entry_counts_explain">Turn off only if your rav said so, for example for a sighting from a medical cause.</string>
-    <string name="status_prepare_shabbos">Mikvah night is on Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
+    <string name="status_prepare_shabbos">Mikvah night is on Shabbat: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_yomtov">Mikvah night is on Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="slot_morning">Morning</string>
     <string name="slot_afternoon">Afternoon</string>
@@ -534,7 +536,7 @@
     <string name="settings_bedikos">Bedikos</string>
     <string name="bedikos_on_today">Check-offs on Today</string>
     <string name="bedikos_explain">A personal record: check-offs don’t change the calendar, except the bedikah after an onah, which is needed before being permitted again. Reminder times are under Notifications.</string>
-    <string name="status_prepare_after_shabbos">Mikvah night is after Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
+    <string name="status_prepare_after_shabbos">Mikvah night is after Shabbat: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask your rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
@@ -571,8 +573,8 @@
     <string name="source_during_the_onah_affection_permitted_citation">Beis Yosef 184; Taharas Habayis 1, 2:2; Darchei Taharah 6:14; Kitzur Shulchan Aruch with Darchei Halachah 155, n. א. Forbidden: Taz 184:3.</string>
 
     <!-- Zmanim and the minhag -->
-    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven clean days and the end of Shabbos from it. Ask your rav before changing it.</string>
-    <string name="zman_candle_lighting_note">Before Shabbos and Yom Tov the hefsek is due by it, and the Shabbos notification is timed from it. Ask your rav before changing it.</string>
+    <string name="zman_nightfall_note">The calendar counts the mikvah night, the end of the seven clean days and the end of Shabbat from it. Ask your rav before changing it.</string>
+    <string name="zman_candle_lighting_note">Before Shabbat and Yom Tov the hefsek is due by it, and the Shabbat notification is timed from it. Ask your rav before changing it.</string>
     <string name="zman_custom_title">Switch to Custom?</string>
     <string name="zman_custom_text">Your minhag becomes Custom, starting again from %1$s, with only this time changed. Ask your rav first.</string>
     <string name="zman_custom_confirm">Switch to Custom</string>
@@ -585,11 +587,11 @@
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>
     <string name="term_apart">Husband and wife may not be together now. While she is [niddah](niddah), through the [seven clean days](seven_clean_days) too, they also keep the harchakos, the rules of distance. During an [onah](onah) only the onah’s own rules apply.</string>
     <string name="term_permitted">Husband and wife may be together. The line under it counts the days to the next [onah](onah).</string>
-    <string name="term_hefsek">Hefsek taharah: a [bedikah](bedikah) shortly before sunset that shows the bleeding has stopped. It can be done from the earliest day the app shows, which follows your [minhag](minhag), and the [seven clean days](seven_clean_days) begin that evening. Before Shabbos and Yom Tov it is done before [candle lighting](candle_lighting).</string>
+    <string name="term_hefsek">Hefsek taharah: a [bedikah](bedikah) shortly before sunset that shows the bleeding has stopped. It can be done from the earliest day the app shows, which follows your [minhag](minhag), and the [seven clean days](seven_clean_days) begin that evening. Before Shabbat and Yom Tov it is done before [candle lighting](candle_lighting).</string>
     <string name="term_seven_clean_days">Seven clean days counted from the evening after the [hefsek](hefsek). Each day she does [bedikos](bedikah); if blood is found, ask your [rav](rav), as a new hefsek and count may be needed. The [mikvah](mikvah) comes only after all seven.</string>
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, morning and afternoon. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
-    <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbos, Yom Tov or Tisha B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
+    <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbat, Yom Tov or Tisha B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
     <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and it counts as a [sighting](sighting).</string>
     <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
@@ -604,11 +606,11 @@
     <string name="term_bein_hashmashos">Twilight after sunset, when it is unclear whether it is still day or already night. Which minutes count as bein hashmashos follows your [minhag](minhag). A [sighting](sighting) then leaves a doubt, so the app asks you to ask your [rav](rav).</string>
     <string name="term_vestos_paused">After a pregnancy, birth or miscarriage entry the app stops working out [vestos](vestos), since the rules change then. Ask your [rav](rav) what to keep meanwhile.</string>
     <string name="term_zmanim">The halachic times of the day, such as [dawn](dawn), sunset and [nightfall](nightfall), worked out for your location. The calendar counts the [onahs](onah), the [hefsek](hefsek) and [mikvah night](mikvah_night) by them.</string>
-    <string name="term_nightfall">Tzeis hakochavim, when three stars appear: the start of night in halacha. [Mikvah night](mikvah_night), the end of the [seven clean days](seven_clean_days) and the end of Shabbos count from it. How long after sunset follows your [minhag](minhag), and can be changed under Zmanim in Settings.</string>
-    <string name="term_candle_lighting">The time Shabbos and Yom Tov candles are lit, before sunset. On those eves the [hefsek](hefsek), and preparing for the [mikvah](mikvah), are done before it.</string>
-    <string name="term_havdalah">The end of Shabbos or Yom Tov, when havdalah may be made.</string>
+    <string name="term_nightfall">Tzeis hakochavim, when three stars appear: the start of night in halacha. [Mikvah night](mikvah_night), the end of the [seven clean days](seven_clean_days) and the end of Shabbat count from it. How long after sunset follows your [minhag](minhag), and can be changed under Zmanim in Settings.</string>
+    <string name="term_candle_lighting">The time Shabbat and Yom Tov candles are lit, before sunset. On those eves the [hefsek](hefsek), and preparing for the [mikvah](mikvah), are done before it.</string>
+    <string name="term_havdalah">The end of Shabbat or Yom Tov, when havdalah may be made.</string>
     <string name="term_midday">Chatzos, the middle of the day.</string>
-    <string name="term_tisha_bav_postponed">When 9 Av falls on Shabbos, the fast is postponed to Sunday. Poskim differ on immersing that night, so the app asks you to ask your [rav](rav).</string>
+    <string name="term_tisha_bav_postponed">When 9 Av falls on Shabbat, the fast is postponed to Sunday. Poskim differ on immersing that night, so the app asks you to ask your [rav](rav).</string>
     <string name="term_taharas_hamishpacha">Family purity: the laws of [niddah](niddah), the [seven clean days](seven_clean_days) and the [mikvah](mikvah), which this app helps keep track of.</string>
     <string name="term_minhag">The custom a community follows where poskim differ. The app’s rules follow the minhag chosen in Settings.</string>
     <string name="term_forty_seah">The least water a kosher [mikvah](mikvah) must hold, roughly 330 to 575 liters by the common shiurim. The app is named after it.</string>

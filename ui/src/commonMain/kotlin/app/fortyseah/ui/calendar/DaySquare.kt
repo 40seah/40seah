@@ -30,6 +30,7 @@ import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.status
+import app.fortyseah.ui.model.tint
 import app.fortyseah.ui.parts.drawSoftTint
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.text.shortDateText

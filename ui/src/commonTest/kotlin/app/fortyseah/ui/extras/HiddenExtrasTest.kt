@@ -4,7 +4,6 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
-import app.fortyseah.ui.model.todayView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

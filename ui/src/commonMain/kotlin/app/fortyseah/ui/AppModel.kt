@@ -20,12 +20,22 @@ import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.BedikahAfterOnah
+import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.OnahDetail
+import app.fortyseah.engine.facts.SevenDay
+import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.Today
+import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.ChosenLocationService
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
 import app.fortyseah.engine.rules.AfterBirth
+import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
@@ -33,60 +43,41 @@ import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
-import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.engine.rules.Status
-import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.rules.hefsekDeadline
-import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.utcDate
 import app.fortyseah.ui.entry.DraftCountdown
 import app.fortyseah.ui.entry.EntryActions
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
-import app.fortyseah.ui.model.DayCounts
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
-import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.PastPeriod
-import app.fortyseah.ui.model.PastPeriods
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.Reminders
-import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.bedikahTicks
-import app.fortyseah.ui.model.dayCounts
-import app.fortyseah.ui.model.gridRange
 import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.monthAt
-import app.fortyseah.ui.model.on
-import app.fortyseah.ui.model.onahsOn
-import app.fortyseah.ui.model.preparationOn
 import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
-import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
-import app.fortyseah.ui.model.todayView
 import app.fortyseah.ui.model.zmanimDay
 import app.fortyseah.ui.place.BundledPlaces
 import app.fortyseah.ui.res.Res
@@ -118,7 +109,6 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -128,7 +118,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.yearMonth
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -138,7 +127,6 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
@@ -363,7 +351,8 @@ data class TodayState(
     val view: TodayView,
     /** The civil date at the place, for the day card behind Today's Why. */
     val date: LocalDate,
-    val weekday: DayOfWeek,
+    /** The date line: what people call the day now, and the Hebrew date. */
+    val dayName: DayName,
     val hebrewDate: HebrewLocalDate,
     val place: Place,
     /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
@@ -404,11 +393,8 @@ data class EntryDraft(
             (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty())
                 .filter { it !in hidden || it == type }
 
-    /** A hefsek or mikvah: of a day or night, with no time of its own ([EntryChoices.dayOnly]). */
-    val dayOnly: Boolean get() = type in EntryChoices.dayOnly
-
     /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
-    val timeChosen: Boolean get() = dayOnly || ownTime != null
+    val timeChosen: Boolean get() = type.isOfADay || ownTime != null
 
     /** Everything needed to save is there. */
     val complete: Boolean get() = place != null && timeChosen
@@ -654,6 +640,36 @@ class AppModel(
     private var kept: HalachicClock? = null
 
     /**
+     * The engine's answer about the entries at [at] where she is; null with no place. Kept while nothing it depends on
+     * changes, so paging the calendar reuses its runs. Not thread-safe.
+     */
+    private fun snapshot(at: Instant = clock.now()): Snapshot? {
+        val place = place() ?: return null
+        val key = SnapshotKey(revision, place, halachic(), at)
+        snapshotKept?.takeIf { it.first == key }?.let { return it.second }
+        return snapshotOf(place, at).also { snapshotKept = key to it }
+    }
+
+    /** The engine's answer about [entries], the stored ones unless given, at [place] at [at]. */
+    private fun snapshotOf(
+        place: Place,
+        at: Instant = clock.now(),
+        entries: List<Entry> = store.entries.forEngine(),
+    ): Snapshot {
+        val settings = halachic()
+        return Engine.snapshot(entries, settings, place, at, halachicClock(settings))
+    }
+
+    private data class SnapshotKey(
+        val revision: Int,
+        val place: Place,
+        val settings: HalachicSettings,
+        val at: Instant,
+    )
+
+    private var snapshotKept: Pair<SnapshotKey, Snapshot>? = null
+
+    /**
      * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
      * the minhag in use (ADR 0048), and keeps the times in use: hers do not come back once a named preset replaced them.
      */
@@ -737,12 +753,8 @@ class AppModel(
 
     /** Patterns waiting for a decision, and the vest kavua in effect or uprooted, for the Vest kavua card. */
     fun kavuahs(now: Instant = clock.now()): KavuaState {
-        val place = place() ?: return KavuaState()
-        val today = now.toLocalDateTime(place.timeZone).date
-        val settings = halachic()
-        val timeline =
-            Engine.computeTimeline(store.entries.forEngine(), settings, place, today, today, halachicClock(settings))
-        return KavuaState(timeline.kavuaSuggestions, timeline.kavuahs, now)
+        val snapshot = snapshot(now) ?: return KavuaState()
+        return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
@@ -780,16 +792,11 @@ class AppModel(
 
     /** The rolling reminder schedule from [now], and those already due that still matter; none with no place. */
     fun reminders(now: Instant = clock.now()): ReminderSchedule {
-        val place = place() ?: return ReminderSchedule(emptyList(), emptyList())
-        val settings = halachic()
+        val snapshot = snapshot(now) ?: return ReminderSchedule(emptyList(), emptyList())
         return Reminders.schedule(
-            store.entries.forEngine(),
-            settings,
+            snapshot,
             notificationPrefs(),
-            place,
-            now,
-            clock = halachicClock(settings),
-            checkedOff = handledBedikos(store.entries.active()),
+            checkedOff = handledBedikos(store.entries.active(), snapshot),
         )
     }
 
@@ -815,13 +822,13 @@ class AppModel(
     ): Boolean {
         val place = place() ?: return false
         if (periods.isEmpty()) return true
-        val halachicClock = halachicClock()
         val now = clock.now()
         val saved = sightings().mapTo(mutableSetOf()) { it.date }
+        val snapshot = snapshotOf(place, now)
         val times =
             periods
                 .filter { it.date !in saved }
-                .map { PastPeriods.instant(it, halachicClock.boundaries(it.date, place)) }
+                .map { snapshot.pastPeriodTime(it.date, it.onah) }
                 .filter { it < now }
                 .sorted()
         times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
@@ -842,51 +849,16 @@ class AppModel(
         return true
     }
 
-    /**
-     * Judged only by the entries up to [start]. With [fitsOnly], only when mikvah night comes before [limit];
-     * otherwise each is held just before [limit].
-     */
+    /** Saves the hefsek and mikvah that most likely closed a past period begun at [start] ([Snapshot.closing]). */
     private fun closePeriod(
         start: Instant,
         limit: Instant,
         fitsOnly: Boolean,
         place: Place,
     ) {
-        val settings = halachic()
-        val clock = halachicClock(settings)
-
-        fun upTo(t: Instant) = store.entries.forEngine().filter { it.at <= t }
-        val after = Engine.status(upTo(start + 1.minutes), settings, place, start + 1.minutes, clock).next
-        if (after !is NextEntry.Hefsek) return
-        val hefsek = PastPeriods.beforeDeadline(after.earliestDeadline)
-        if (fitsOnly && hefsek >= limit) return
-        val hefsekAt = minOf(hefsek, limit - 2.minutes)
-        val mikvahAt = mikvahAfter(upTo(hefsekAt), hefsekAt, settings, place, clock) ?: return
-        if (fitsOnly && mikvahAt >= limit) return
-        store.entries.add(EntryType.HEFSEK, hefsekAt, place)
-        store.entries.add(EntryType.MIKVAH, minOf(mikvahAt, limit - 1.minutes), place)
-    }
-
-    private fun hefsekEntry(
-        at: Instant,
-        place: Place,
-    ) = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, at, place)
-
-    private fun mikvahEntry(
-        at: Instant,
-        place: Place,
-    ) = Entry(ESTIMATED_MIKVAH, EntryType.MIKVAH, at, place)
-
-    /** When the mikvah would be after a hefsek at [hefsekAt] added to [entries]: half an hour into mikvah night. */
-    private fun mikvahAfter(
-        entries: List<Entry>,
-        hefsekAt: Instant,
-        settings: HalachicSettings,
-        place: Place,
-        clock: HalachicClock,
-    ): Instant? {
-        val after = Engine.status(entries + hefsekEntry(hefsekAt, place), settings, place, hefsekAt + 1.minutes, clock)
-        return (after.next as? NextEntry.Mikvah)?.night?.let(PastPeriods::intoNight)
+        snapshotOf(place).closing(start, limit, fitsOnly).forEach { (type, at) ->
+            store.entries.add(type, at, place)
+        }
     }
 
     /** The stored sightings, newest first and one a day. */
@@ -918,67 +890,48 @@ class AppModel(
 
     /** The Today screen at [now], or null with no place to work out times for. */
     fun today(now: Instant = clock.now()): TodayState? {
-        val place = place() ?: return null
-        val entries = store.entries.forEngine()
-        val settings = halachic()
-        // One clock for both runs, so the zmanim of the history's days are worked out once.
-        val clock = halachicClock(settings)
-        val status = Engine.status(entries, settings, place, now, clock)
-        val today = now.toLocalDateTime(place.timeZone).date
-        val lastOnahEnd =
-            Engine
-                .computeTimeline(entries, settings, place, today.plusDays(-LOOK_BACK_DAYS), today, clock)
-                .onahs
-                .lastOrNull { it.end <= now }
-                ?.end
-        val moment = clock.classify(now, place)
-        val ticks = ticksAt(status, today, place, daily = flag(Flag.BEDIKAH_TICKS))
-        val view = todayView(status, place, now, lastOnahEnd)
-        // The weekday of the Hebrew day, which begins at sunset like its date.
-        return TodayState(view, today, moment.dayDate.dayOfWeek, moment.hebrewDate, place, ticks)
+        val snapshot = snapshot(now) ?: return null
+        val today = snapshot.today
+        val ticks = ticksAt(today.afterOnah, today.sevenDay, daily = flag(Flag.BEDIKAH_TICKS))
+        return TodayState(today.view, snapshot.date, today.dayName, today.hebrewDate, snapshot.place, ticks)
     }
 
-    /**
-     * The bedikos to check off at a moment of [status] on [date]: the one after an onah while it is needed, else
-     * the day's own in the seven days ([daily]).
-     */
+    /** The bedikos to check off: those an onah calls for while it does, else the day's own ([daily]) in the seven days. */
     private fun ticksAt(
-        status: Status,
-        date: LocalDate,
-        place: Place,
+        afterOnah: BedikahAfterOnah?,
+        sevenDay: SevenDay?,
         daily: Boolean = true,
     ): List<BedikahTick> {
         val stored = store.entries.active()
-        val afterOnah = status.bedikahNeeded
         if (afterOnah != null) {
-            val since = stored.filter { it.at >= afterOnah.start }
-            return bedikahTicks(List(afterOnah.bedikos) { BedikahSlot.AfterOnah }, since)
+            val since = stored.filter { it.at >= afterOnah.since }
+            return bedikahTicks(List(afterOnah.count) { BedikahSlot.AfterOnah }, since)
         }
-        if (!daily || status.sevenDaysOn(date, place.timeZone) == null) return emptyList()
-        return dayTicks(date, stored)
+        if (!daily || sevenDay == null) return emptyList()
+        return dayTicks(sevenDay, stored)
     }
 
-    /**
-     * The bedikos of the seven days' civil [date] from [stored], each marked when checked off after sunset where it
-     * was saved.
-     */
+    /** The bedikos of a day of the seven days from [stored], as the engine files them, marked when too late. */
     private fun dayTicks(
-        date: LocalDate,
+        day: SevenDay,
         stored: List<StoredEntry>,
-    ): List<BedikahTick> = bedikahTicks(DAY_SLOTS, stored.on(date)) { sunset(it.date, it.place) }
+    ): List<BedikahTick> {
+        val facts = day.bedikos.associateBy { it.entryId }
+        return bedikahTicks(DAY_SLOTS, stored.filter { it.id in facts }) { facts.getValue(it.id).tooLate }
+    }
 
     /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */
     fun bedikahDays(now: Instant = clock.now()): List<BedikahDay> {
-        val place = place() ?: return emptyList()
-        val settings = halachic()
-        val status = statusAt(now, place, settings)
-        val today = now.toLocalDateTime(place.timeZone).date
-        val cycle = status.sevenDaysOn(today, place.timeZone) ?: return emptyList()
+        val snapshot = snapshot(now) ?: return emptyList()
         val stored = store.entries.active()
-        return cycle.sevenDays
-            .withIndex()
-            .filter { it.value <= today }
-            .map { (i, date) -> BedikahDay(date, i + 1, dayTicks(date, stored), date == today) }
+        return snapshot.sevenDaysSoFar.map {
+            BedikahDay(
+                it.date,
+                it.day,
+                dayTicks(it, stored),
+                it.date == snapshot.date,
+            )
+        }
     }
 
     fun openBedikahWeek() = push(Page.BedikahWeek)
@@ -1010,20 +963,18 @@ class AppModel(
         slot: BedikahSlot,
         date: LocalDate? = null,
     ) {
-        val place = place() ?: return
         val now = clock.now()
-        val tz = place.timeZone
-        val day = date ?: now.toLocalDateTime(tz).date
+        val snapshot = snapshot(now) ?: return
+        val place = snapshot.place
+        val day = date ?: snapshot.bedikahDate(now, place).date
         // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing.
-        val settings = halachic()
-        val status = statusAt(now, place, settings)
         val open =
             when (slot) {
-                BedikahSlot.AfterOnah -> status.bedikahNeeded != null
-                is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active())
+                BedikahSlot.AfterOnah -> snapshot.today.afterOnah != null
+                is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return
-        val at = bedikahTime(slot, day, place, now)
+        val at = bedikahTime(slot, day, snapshot)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
         entriesChanged()
@@ -1031,7 +982,7 @@ class AppModel(
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
     fun askAboutBedikah(day: BedikahDay) {
-        val place = place() ?: return
+        val snapshot = snapshot() ?: return
         val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
         val base =
             if (day.isToday) {
@@ -1040,7 +991,7 @@ class AppModel(
                 newDraft(
                     EntryType.SHAILAH,
                     day.date,
-                    slot?.let { bedikahTime(it, day.date, place, clock.now()) },
+                    slot?.let { bedikahTime(it, day.date, snapshot) },
                 )
             }
         entry.draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
@@ -1050,12 +1001,10 @@ class AppModel(
     private fun bedikahTime(
         slot: BedikahSlot,
         day: LocalDate,
-        place: Place,
-        now: Instant,
+        snapshot: Snapshot,
     ): Instant {
-        val tz = place.timeZone
-        if (day == now.toLocalDateTime(tz).date || slot !is BedikahSlot.OfDay) return now
-        return notificationPrefs().bedikahAt(day, slot.number, sunset(day, place), tz)
+        if (day == snapshot.date || slot !is BedikahSlot.OfDay) return snapshot.now
+        return notificationPrefs().bedikahAt(day, slot.number, snapshot.bedikahDeadline(day), snapshot.place.timeZone)
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
@@ -1067,105 +1016,30 @@ class AppModel(
         hebrew: Boolean,
         now: Instant = clock.now(),
     ): MonthGrid? {
-        val basis = calendarBasis(now) ?: return null
-        return grid(monthAt(basis.today, offset, hebrew, basis.clock::hebrewDate), hebrew, now)
+        val snapshot = snapshot(now) ?: return null
+        return grid(monthAt(snapshot.date, offset, hebrew) { hebrewDate(it) }, hebrew, now)
     }
 
+    /** Kept with the snapshot they were drawn from, so paging back costs nothing. Not thread-safe. */
     private fun grid(
         days: ClosedRange<LocalDate>,
         hebrew: Boolean,
         now: Instant,
-    ): MonthGrid? = calendarBasis(now)?.grid(days, hebrew)
-
-    /** Kept while nothing it depends on changes, so paging back costs nothing. Not thread-safe. */
-    private fun calendarBasis(now: Instant): CalendarBasis? {
-        val place = place() ?: return null
-        val settings = halachic()
-        val key = CalendarBasis.Key(revision, place, settings, now)
-        basis?.takeIf { it.key == key }?.let { return it }
-        val entries = store.entries.forEngine()
-        val clock = halachicClock(settings)
-        return CalendarBasis(key, entries, projectedEntries(entries, settings, place, now, clock), clock)
-            .also { basis = it }
-    }
-
-    private var basis: CalendarBasis? = null
-
-    /**
-     * The engine walks the whole history whatever the range, so one run covers [WINDOW_MONTHS] either side of the
-     * month asked for, and paging nearby reuses it.
-     */
-    private class CalendarBasis(
-        val key: Key,
-        private val entries: List<Entry>,
-        /** The entries with the next steps on time, for the days ahead; see [projectedEntries]. */
-        val projected: List<Entry>?,
-        val clock: HalachicClock,
-    ) {
-        data class Key(
-            val revision: Int,
-            val place: Place,
-            val settings: HalachicSettings,
-            val now: Instant,
-        )
-
-        private val place = key.place
-        private val settings = key.settings
-        val today: LocalDate = key.now.toLocalDateTime(place.timeZone).date
-        private val parshas = KosherZmanim(settings.time)
-        private val inIsrael = clock.inIsrael(place)
-        private val grids = mutableMapOf<Pair<ClosedRange<LocalDate>, Boolean>, MonthGrid>()
-        private var run: Run? = null
-
-        /** One engine run: the timeline over [days], and the projected one with it. */
-        private class Run(
-            val days: ClosedRange<LocalDate>,
-            val timeline: Timeline,
-            val projection: Timeline?,
-        )
-
-        fun grid(
-            days: ClosedRange<LocalDate>,
-            hebrew: Boolean,
-        ): MonthGrid =
-            grids.getOrPut(days to hebrew) {
-                val range = gridRange(days)
-                val run =
-                    run?.takeIf { range.start >= it.days.start && range.endInclusive <= it.days.endInclusive }
-                        ?: runAround(range).also { run = it }
-                spanGrid(
-                    days,
-                    hebrew,
-                    run.timeline,
-                    place.timeZone,
-                    today,
-                    clock::hebrewDate,
-                    { parshas.parsha(it, inIsrael) },
-                    now = key.now,
-                    projection = run.projection,
-                )
-            }
-
-        private fun runAround(range: ClosedRange<LocalDate>): Run {
-            val from =
-                range.start.yearMonth
-                    .minus(WINDOW_MONTHS, DateTimeUnit.MONTH)
-                    .firstDay
-            val to =
-                range.endInclusive.yearMonth
-                    .plus(WINDOW_MONTHS, DateTimeUnit.MONTH)
-                    .lastDay
-            return Run(
-                from..to,
-                Engine.computeTimeline(entries, settings, place, from, to, clock),
-                projected?.let { Engine.computeTimeline(it, settings, place, from, to, clock) },
-            )
+    ): MonthGrid? {
+        val snapshot = snapshot(now) ?: return null
+        if (gridsOf !== snapshot) {
+            grids.clear()
+            gridsOf = snapshot
         }
-
-        private companion object {
-            const val WINDOW_MONTHS = 3
+        return grids.getOrPut(days to hebrew) {
+            val parshas = KosherZmanim(halachic().time)
+            val inIsrael = halachicClock().inIsrael(snapshot.place)
+            spanGrid(days, hebrew, snapshot.date, { hebrewDate(it) }, { parshas.parsha(it, inIsrael) }, snapshot::tints)
         }
     }
+
+    private var gridsOf: Snapshot? = null
+    private val grids = mutableMapOf<Pair<ClosedRange<LocalDate>, Boolean>, MonthGrid>()
 
     /**
      * The other calendar's icon cycles off, overlay, main (the old main becomes the overlay); main's turns overlay off.
@@ -1178,78 +1052,29 @@ class AppModel(
         }
     }
 
-    /**
-     * For the days ahead, the next steps on time: while a hefsek is due, one half an hour before its next deadline;
-     * then the mikvah on mikvah night. Null when neither is due.
-     */
-    private fun projectedEntries(
-        entries: List<Entry>,
-        settings: HalachicSettings,
-        place: Place,
-        now: Instant,
-        clock: HalachicClock,
-    ): List<Entry>? {
-        val next = Engine.status(entries, settings, place, now, clock).next
-        val hefsekAt =
-            (next as? NextEntry.Hefsek)?.let { h ->
-                listOf(h.nextDate, h.nextDate.plusDays(1))
-                    .map { PastPeriods.beforeDeadline(clock.hefsekDeadline(it, place)) }
-                    .first { it > now }
-            }
-        val mikvahAt =
-            if (hefsekAt == null) {
-                (next as? NextEntry.Mikvah)?.night?.let(PastPeriods::intoNight)
-            } else {
-                mikvahAfter(entries, hefsekAt, settings, place, clock)
-            }
-        val projected =
-            listOfNotNull(hefsekAt?.let { hefsekEntry(it, place) }, mikvahAt?.let { mikvahEntry(it, place) })
-        return projected.takeIf { it.isNotEmpty() }?.let { entries + it }
-    }
-
     /** The day card for [date], or null with no place. */
     fun day(
         date: LocalDate,
         now: Instant = clock.now(),
     ): DayState? {
-        val place = place() ?: return null
-        val tz = place.timeZone
-        val settings = halachic()
-        val halachicClock = halachicClock(settings)
-        val stored = store.entries.active()
-        val entries = stored.map { it.toEngineEntry() }
-        val today = now.toLocalDateTime(tz).date
-        val zmanim = halachicClock.boundaries(date, place)
-        // The status in the middle of the day, or now for today.
-        val at = if (date == today) now else zmanim.midday
-        // Days ahead show the next steps on time, as the calendar draws them.
-        val projected = if (date > today) calendarBasis(now)?.projected else null
-        val view = todayView(Engine.status(projected ?: entries, settings, place, at, halachicClock), place, at)
-        val dates = stored.associate { it.id to it.date }
-        // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
-        val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
-        val timeline = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), halachicClock)
-        val cycles = timeline.cycles
-        val sevenDays = sevenDaysOn(date, cycles, tz)
-        val onDate = stored.on(date)
+        val snapshot = snapshot(now) ?: return null
+        val day = snapshot.day(date)
+        val stored = store.entries.active().associateBy { it.id }
         return DayState(
             date = date,
-            hebrewDate = halachicClock.hebrewDate(date),
-            status = view.standing,
-            onahs = onahsOn(date, timeline.onahs, tz) { dates[it] },
-            entries = onDate.sortedBy { it.at },
-            zmanim = zmanim,
-            counts = dayCounts(date, timeline.vestStarts),
-            isFuture = date > today,
-            isToday = date == today,
-            action = view.action,
-            place = place,
-            bedikos = if (sevenDays != null) dayTicks(date, onDate) else emptyList(),
-            preparation = cycles.firstNotNullOfOrNull { it.preparationOn(date) },
-            mikvahHeld =
-                cycles.any { c ->
-                    c.pendingShailahIds.isNotEmpty() && c.mikvahNight?.toLocalDateTime(tz)?.date == date
-                },
+            hebrewDate = day.hebrewDate,
+            status = day.standing,
+            onahs = day.onahs,
+            entries = day.entryIds.mapNotNull(stored::get),
+            zmanim = day.zmanim,
+            counts = day.counts,
+            isFuture = date > snapshot.date,
+            isToday = date == snapshot.date,
+            action = day.action,
+            place = snapshot.place,
+            bedikos = day.sevenDay?.let { dayTicks(it, stored.values.toList()) }.orEmpty(),
+            preparation = day.preparation,
+            mikvahHeld = day.mikvahHeld,
         )
     }
 
@@ -1262,7 +1087,7 @@ class AppModel(
         action: Action,
     ) {
         val place = place()
-        val today = place?.let { clock.now().toLocalDateTime(it.timeZone).date }
+        val today = place?.dateOf(clock.now())
         if (place == null || date == today) {
             press(action)
             return
@@ -1275,12 +1100,22 @@ class AppModel(
         entry.edit { d ->
             val place = d.placeOr(place())
             when {
-                type == d.type -> d
+                type == d.type -> {
+                    d
+                }
 
-                place == null -> d.copy(type = type)
+                place == null -> {
+                    d.copy(type = type)
+                }
 
                 // From her own time, the day she means by the new type; else the day the screen shows.
-                else -> d.movedTo(type, d.ownTime?.let { meantDay(type, it, place) } ?: entryDay(d, place), place)
+                else -> {
+                    d.movedTo(
+                        type,
+                        d.ownTime?.let { meantDate(type, it, place) } ?: entryDay(d, place),
+                        place,
+                    )
+                }
             }
         }
     }
@@ -1304,10 +1139,10 @@ class AppModel(
     override fun pickPlace(to: Place) {
         entry.edit { d ->
             // The day it showed; with no place yet, the day she means by it, as for a press.
-            val day = d.place?.let { entryDay(d, it) } ?: meantDay(d.type, d.ownTime ?: d.at, to)
+            val day = d.place?.let { entryDay(d, it) } ?: meantDate(d.type, d.ownTime ?: d.at, to)
             when {
                 to == d.place -> d
-                d.dayOnly || !d.timeChosen -> d.copy(place = to).movedTo(d.type, day, to)
+                d.type.isOfADay || !d.timeChosen -> d.copy(place = to).movedTo(d.type, day, to)
                 else -> d.copy(place = to)
             }
         }
@@ -1341,32 +1176,14 @@ class AppModel(
         }
     }
 
-    /**
-     * A mikvah belongs to the last night that began, a hefsek to the day whose sunrise came last, anything else to its
-     * civil date.
-     */
-    private fun meantDay(
-        type: EntryType,
-        at: Instant,
-        place: Place,
-    ): LocalDate {
-        if (type !in EntryChoices.dayOnly) return at.toLocalDateTime(place.timeZone).date
-        val slot = halachicClock().classify(at, place).slot
-        return if (type == EntryType.MIKVAH) slot.dayDate.plusDays(-1) else slot.startDate
-    }
-
-    /**
-     * The day an entry of [type] at [at] is of as the engine counts it, which the entry screen's Day row shows and
-     * the latest day it offers: [meantDay], except that a hefsek saved after its day's sunset is the next day's.
-     */
+    /** The day an entry of [type] at [at] is of as the engine counts it ([entryDate]): the entry screen's Day row. */
     fun entryDay(
         type: EntryType,
         at: Instant,
         place: Place?,
     ): LocalDate {
         val where = place ?: place() ?: return at.toLocalDateTime(TimeZone.currentSystemDefault()).date
-        val day = meantDay(type, at, where)
-        return if (type == EntryType.HEFSEK && at >= sunset(day, where)) day.plusDays(1) else day
+        return snapshotOf(where).entryDate(type, at, where)
     }
 
     private fun entryDay(
@@ -1374,42 +1191,22 @@ class AppModel(
         place: Place,
     ): LocalDate = entryDay(d.type, d.at, place)
 
-    /**
-     * Mikvah: nightfall plus half an hour, or now if sooner but after nightfall. Hefsek: now before the deadline
-     * (sunset, or candle lighting), else half an hour before it and after other entries but [except].
-     */
+    /** The day she most likely means by an entry of [type] at [at] in [place] ([Snapshot.meantDate]). */
+    private fun meantDate(
+        type: EntryType,
+        at: Instant,
+        place: Place,
+    ): LocalDate = snapshotOf(place).meantDate(type, at, place)
+
+    /** When a hefsek or mikvah of [date] at [place] is saved ([Snapshot.usualTime]); null for other types. */
     internal fun usualTime(
         type: EntryType,
         date: LocalDate,
         place: Place,
         except: String? = null,
-    ): Instant? {
-        if (type !in EntryChoices.dayOnly) return null
-        val halachicClock = halachicClock()
-        val now = clock.now()
-        if (type == EntryType.MIKVAH) {
-            val nightfall = halachicClock.boundaries(date, place).nightfall
-            return now.coerceIn(nightfall, PastPeriods.intoNight(nightfall))
-        }
-        val deadline = halachicClock.hefsekDeadline(date, place)
-        if (now < deadline) return now
-        val last =
-            store.entries
-                .active()
-                .filter { it.id != except && it.at < deadline }
-                .maxOfOrNull { it.at }
-        val before = PastPeriods.beforeDeadline(deadline)
-        // Just after the last entry, but never past the deadline itself.
-        return last?.let { (it + 1.minutes).coerceAtMost(deadline - 1.milliseconds).coerceAtLeast(before) } ?: before
-    }
+    ): Instant? = snapshotOf(place).usualTime(type, date, place, except)
 
-    private fun statusAt(
-        at: Instant,
-        place: Place,
-        settings: HalachicSettings = halachic(),
-    ): Status = Engine.status(store.entries.forEngine(), settings, place, at, halachicClock(settings))
-
-    /** Sunset on [date] at [place]: the helper line under the entry form, and the hint on a late afternoon tick. */
+    /** Sunset on [date] at [place], for the helper line under the entry form. */
     fun sunset(
         date: LocalDate,
         place: Place,
@@ -1430,7 +1227,7 @@ class AppModel(
     ): EntryDraft {
         val place = place()
         val now = clock.now()
-        val status by lazy { place?.let { statusAt(now, it) } }
+        val today by lazy { place?.let { snapshotOf(it, now).today } }
         val draft =
             EntryDraft(
                 type,
@@ -1438,12 +1235,12 @@ class AppModel(
                 place,
                 AutoSave(if (date == null) autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
-                hidden = hiddenTypes { status } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                hidden = hiddenTypes { today } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
             )
         if (place == null || at != null) return draft
         // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
-        if (type == EntryType.MIKVAH && date == null && status?.kind == PeriodKind.SEVEN_DAYS) return draft
-        return draft.movedTo(type, date ?: meantDay(type, now, place), place)
+        if (type == EntryType.MIKVAH && date == null && today?.kind == PeriodKind.SEVEN_DAYS) return draft
+        return draft.movedTo(type, date ?: meantDate(type, now, place), place)
     }
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
@@ -1578,11 +1375,8 @@ class AppModel(
         place: Place,
     ): BedikahSlot? {
         if (!d.aboutBedikah) return null
-        val settings = halachic()
-        val status = statusAt(d.at, place, settings)
-        return ticksAt(status, d.at.toLocalDateTime(place.timeZone).date, place)
-            .firstOrNull { it.state == TickState.OPEN }
-            ?.slot
+        val then = snapshotOf(place, d.at).today
+        return ticksAt(then.afterOnah, then.sevenDay).firstOrNull { it.state == TickState.OPEN }?.slot
     }
 
     /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
@@ -1607,7 +1401,7 @@ class AppModel(
                 e.at,
                 e.place,
                 AutoSave(null),
-                ownTime = e.at.takeUnless { e.type in EntryChoices.dayOnly },
+                ownTime = e.at.takeUnless { e.type.isOfADay },
                 editing = e.id,
                 countsForVestos = e.countsForVestos,
                 countsForKavua = e.countsForKavua,
@@ -1621,8 +1415,8 @@ class AppModel(
     }
 
     /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]) by the [status] now. */
-    private fun hiddenTypes(status: () -> Status? = { place()?.let { statusAt(clock.now(), it) } }): Set<EntryType> {
-        val nursing = halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && status()?.nursing == true
+    private fun hiddenTypes(today: () -> Today? = { snapshot()?.today }): Set<EntryType> {
+        val nursing = halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && today()?.nursing == true
         return setOfNotNull(EntryType.STOPPED_NURSING.takeUnless { nursing })
     }
 
@@ -1705,18 +1499,13 @@ class AppModel(
         return preview(others + shailah, DRAFT_ID, d.outcome, place)
     }
 
-    /** The status at [place] now, as if the shailah [id] among [entries] were answered [outcome]. */
+    /** What Today would show at [place] now, if the shailah [id] among [entries] were answered [outcome]. */
     private fun preview(
         entries: List<Entry>,
         id: String,
         outcome: ShailahOutcome,
         place: Place,
-    ): TodayView? {
-        val now = clock.now()
-        val settings = halachic()
-        val status = Engine.previewShailah(entries, settings, place, now, id, outcome, halachicClock(settings))
-        return todayView(status, place, now)
-    }
+    ): TodayView = snapshotOf(place, entries = entries).preview(id, outcome)
 
     internal companion object {
         const val SETUP_DONE_KEY = "setup-done"
@@ -1730,15 +1519,9 @@ class AppModel(
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"
 
-        /** The id of the hefsek drawn on the calendar's days ahead; never saved. */
-        const val ESTIMATED_HEFSEK = "estimated-hefsek"
-        const val ESTIMATED_MIKVAH = "estimated-mikvah"
-
         /** How long the app may be away before it locks again: a short grace period. */
         val LOCK_GRACE: Duration = 60.seconds
 
-        /** Far enough back to find the latest onah, which is at most about a month and a half before today. */
-        const val LOOK_BACK_DAYS = 45
         val UNDO_SECONDS = 10.seconds
     }
 }

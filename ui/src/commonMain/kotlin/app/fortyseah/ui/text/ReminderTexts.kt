@@ -4,13 +4,13 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.res.am
 import app.fortyseah.design.res.pm
 import app.fortyseah.design.res.weekdays
+import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderText
-import app.fortyseah.ui.model.RestState
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_bedikah
 import app.fortyseah.ui.res.notify_bedikah_after_onah
@@ -55,7 +55,7 @@ data class NotificationText(
 }
 
 /**
- * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with Hide notification details on, the
+ * Locked, a notification says only "Reminder", "Shabbat" or "Yom Tov"; with Hide notification details on, the
  * unlocked text is the user's own words too, or "Reminder" when they wrote none.
  */
 suspend fun reminderText(
@@ -167,16 +167,10 @@ suspend fun scheduledReminders(
     val prefs = model.notificationPrefs()
     val tz = model.reminderZone()
     return model.reminders().ahead.map { reminder ->
+        // The day's bedikah names its day; the one after an onah needs none.
         val done =
-            reminder.bedikahSlot?.let {
-                mapOf(
-                    DONE_SLOT to it.key,
-                    DONE_DAY to
-                        reminder.at
-                            .toLocalDateTime(tz)
-                            .date
-                            .toString(),
-                )
+            reminder.bedikahSlot?.let { slot ->
+                listOfNotNull(DONE_SLOT to slot.key, reminder.bedikahDay?.let { DONE_DAY to it.toString() }).toMap()
             }
         ScheduledReminder(reminder, reminderText(reminder, prefs, tz, uses24HourClock), done)
     }

@@ -1,6 +1,7 @@
 package app.fortyseah.testing
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
@@ -24,7 +25,6 @@ import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -129,7 +129,18 @@ class History(
     fun status(
         now: String,
         settings: HalachicSettings = Presets.chassidish,
-    ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
+    ): Status = status(at(now), settings)
+
+    fun status(
+        now: Instant,
+        settings: HalachicSettings = Presets.chassidish,
+    ): Status = Engine.status(entries, withDecisions(settings), place, now)
+
+    /** What Today shows at [now], a local time in its place. */
+    fun todayView(
+        now: String,
+        settings: HalachicSettings = Presets.chassidish,
+    ): TodayView = Engine.snapshot(entries, withDecisions(settings), place, at(now)).today.view
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(
@@ -244,13 +255,8 @@ fun Timeline.vestSlots(): List<String> =
 /** The kinds of the flags, in time order. */
 fun Timeline.flagKinds(): List<FlagKind> = flags.map { it.kind }
 
-/** The civil date at [place] of the last cycle's mikvah night. */
-fun Timeline.mikvahNightDate(place: Place = TestPlaces.brooklyn): LocalDate? =
-    cycles
-        .lastOrNull()
-        ?.mikvahNight
-        ?.toLocalDateTime(place.timeZone)
-        ?.date
+/** The calendar date whose evening the last cycle's mikvah night begins on. */
+fun Timeline.mikvahNightDate(): LocalDate? = cycles.lastOrNull()?.mikvahNightDate
 
 /** The reason codes on [slot], none when no onah is kept there. */
 fun Timeline.kinds(slot: String): List<String> = onah(slot)?.kinds().orEmpty()

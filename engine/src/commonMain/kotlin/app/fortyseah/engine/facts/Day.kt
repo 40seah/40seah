@@ -1,15 +1,12 @@
-package app.fortyseah.ui.model
+package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
-import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
-import app.fortyseah.engine.time.dayNumberOn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
 import kotlin.time.Instant
 
 /** One "Why" line on the day card: the rule behind an onah and the entry it counts from. */
@@ -72,17 +69,8 @@ data class OnahDetail(
     val approximate: Boolean,
 )
 
-/** Day counts on the day card: the day since the last sighting that set vestos, and the intervals before it. */
-data class DayCounts(
-    /** Day n since that sighting, counting its own day as 1. */
-    val sinceSighting: Int,
-    val sightingDate: LocalDate,
-    /** The latest intervals between periods, newest first, in days. */
-    val intervals: List<Int>,
-)
-
 /** Turns the engine's reasons into "Why" lines, naming each sighting by its civil date. */
-fun whyLines(
+internal fun whyLines(
     onah: VesesOnah,
     entryDate: (String) -> LocalDate?,
 ): List<WhyLine> = onah.reasons.mapNotNull { whyLine(it, entryDate) }
@@ -130,7 +118,7 @@ private fun whyLine(
     }
 
 /** The onahs that touch [date] in [tz], in order. */
-fun onahsOn(
+internal fun onahsOn(
     date: LocalDate,
     onahs: List<VesesOnah>,
     tz: TimeZone,
@@ -141,18 +129,3 @@ fun onahsOn(
         .let { (start, end) ->
             onahs.filter { it.start < end && it.end > start }
         }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
-
-/**
- * The day count on [date] from the latest period that set vestos on or before it, as onah beinonis counts, with the
- * engine's intervals up to it. [starts] is the whole history, oldest first. Null before the first such period.
- */
-fun dayCounts(
-    date: LocalDate,
-    starts: List<VestStart>,
-    maxIntervals: Int = 3,
-): DayCounts? {
-    val before = starts.filter { it.slot.dayDate <= date }
-    val last = before.lastOrNull()?.slot?.dayDate ?: return null
-    val intervals = before.asReversed().mapNotNull { it.interval }.take(maxIntervals)
-    return DayCounts(last.dayNumberOn(date), last, intervals)
-}

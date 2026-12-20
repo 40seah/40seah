@@ -17,9 +17,9 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.DayState
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.keyRows

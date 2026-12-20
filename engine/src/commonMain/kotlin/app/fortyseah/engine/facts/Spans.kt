@@ -1,4 +1,4 @@
-package app.fortyseah.ui.model
+package app.fortyseah.engine.facts
 
 /**
  * These spans in order of [start], with each run that meets or overlaps joined into one by [extend], which gives the

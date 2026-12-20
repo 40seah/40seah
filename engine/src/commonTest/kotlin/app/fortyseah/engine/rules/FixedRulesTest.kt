@@ -27,6 +27,8 @@ class FixedRulesTest {
         val expected =
             FixedRules(
                 cleanDays = 7,
+                beinonisDay = 30,
+                beinonisSecondDay = 31,
                 missingEntriesDays = 14,
                 kavuaTimes = 3,
                 uprootingMisses = 3,
@@ -61,6 +63,23 @@ class FixedRulesTest {
         )
         val longer = h.timeline("2026-11-29", "2026-12-20", fixed { it.copy(cleanDays = 8) }).cycles.single()
         assertEquals(8, longer.sevenDays.size)
+    }
+
+    @Test
+    fun theDaysOfOnahBeinonisComeFromTheSettings() {
+        // One sighting on 3 January: days 30 and 31 are 1 and 2 February.
+        val h = History().apply { sighting("2027-01-03T10:00") }
+        val usual = h.timeline("2027-01-25", "2027-02-10")
+        assertTrue("beinonis30" in usual.kinds("day of 2027-02-01") && "beinonis31" in usual.kinds("day of 2027-02-02"))
+        val earlier =
+            h.timeline(
+                "2027-01-25",
+                "2027-02-10",
+                fixed { it.copy(beinonisDay = 29, beinonisSecondDay = 30) },
+            )
+        assertTrue(
+            "beinonis29" in earlier.kinds("day of 2027-01-31") && "beinonis30" in earlier.kinds("day of 2027-02-01"),
+        )
     }
 
     @Test

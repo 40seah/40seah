@@ -338,6 +338,8 @@
     <string name="notify_hefsek_before_candles">הפסק טהרה לפני הדלקת נרות</string>
     <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>
+    <string name="motzei_shabbos">מוצאי שבת</string>
+    <string name="motzei_yom_tov">מוצאי יום טוב</string>
     <string name="settings_notifications">התראות</string>
     <string name="notifications_next">הבאה</string>
     <string name="notifications_earlier">קודמות</string>
