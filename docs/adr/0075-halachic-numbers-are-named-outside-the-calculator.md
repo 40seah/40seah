@@ -1,6 +1,7 @@
 # 0075. Halachic numbers are named outside the calculator
 
-- Status: Accepted; amended by [0076](0076-the-next-30th-is-searched-until-found.md)
+- Status: Accepted; amended by [0076](0076-the-next-30th-is-searched-until-found.md) and
+  [0078](0078-the-days-of-onah-beinonis-are-fixed-rules.md)
 - Date: 2026-12-20
 - Amends: [0031](0031-booklet-rules-fixed-in-code.md), [0041](0041-presets-as-layers-bneh-beisecha.md)
 

@@ -123,16 +123,7 @@ sealed interface Reason {
         val from: OnahSlot,
         val day: Int,
         val byDate: Boolean,
-    ) : Reason {
-        /** Day 31 by count, which needs less than day 30 or the date (Bneh Beisecha 18:6). */
-        val isDay31: Boolean get() = !byDate && day == DAY_31
-
-        companion object {
-            /** Days 30 and 31, counting the day of the sighting (Bneh Beisecha 8:13). */
-            const val DAY_30 = 30
-            const val DAY_31 = 31
-        }
-    }
+    ) : Reason
 
     /** Haflagah: the same [interval] as between two earlier periods, counted from the latest sighting. */
     data class Haflagah(

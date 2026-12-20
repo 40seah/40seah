@@ -1,12 +1,19 @@
 package app.fortyseah.engine.rules
 
 /**
- * The calculator's numbers that every option counts by, valued once in [SHARED] (ADR 0075); a number only some
- * options use is on those options. Not on the Custom page and not stored; each says its source, or that it has none.
+ * The calculator's numbers that no single option owns, valued once in [SHARED] (ADRs 0075 and 0078); a number only
+ * some options of one setting use is on those options. Not on the Custom page or stored; each gives its source or none.
  */
 data class FixedRules(
     /** The clean days counted after the hefsek (Vayikra 15:28; YD 196). */
     val cleanDays: Int,
+    /** The day of onah beinonis, counting the day of the sighting as day 1 (SA 189:1; Bneh Beisecha 8:13). */
+    val beinonisDay: Int,
+    /**
+     * Its second day, kept by [VestosRules.onahBeinonisDays] (BB 8:13), lighter on mikvah night and for its bedikah,
+     * and the day long cycles must pass by [LongCycles.AFTER_THREE_LONG].
+     */
+    val beinonisSecondDay: Int,
     /**
      * The app's own, not a halachic value (ADR 0031): a sighting this many days after a period began with no hefsek
      * or mikvah between, or after the clean days with no mikvah, starts a new period flagged as missing entries.
@@ -30,6 +37,8 @@ data class FixedRules(
         val SHARED =
             FixedRules(
                 cleanDays = 7,
+                beinonisDay = 30,
+                beinonisSecondDay = 31,
                 missingEntriesDays = 14,
                 kavuaTimes = 3,
                 uprootingMisses = 3,

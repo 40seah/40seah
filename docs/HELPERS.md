@@ -690,7 +690,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
-- `FixedRules`, `SHARED`: the calculator's numbers that every option counts by (ADR 0075), read as
+- `FixedRules`, `SHARED`: the calculator's numbers that no single option owns (ADRs 0075 and 0078), read as
   `settings.fixed`; never write one in the calculator. A new one is a field with its source, valued once in
   `SHARED`. A number only some options use goes on their enum entries instead, required on each and null where it
   does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
@@ -920,6 +920,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,
   `HelpersDocTest`, `ConfigChangesTest` and `VersionsTest`.
 - `file`, `firstGroup`: the project's file at a path, and a pattern's first group where it first matches in one.
+- `lineHits`: each hit in a file's lines, as `path:line: hit`, for a test's failure message.
 - `files`: every file under a folder, leaving out build output and hidden folders, as Gradle's input trees do.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their

@@ -5,7 +5,7 @@ import kotlin.time.Duration.Companion.hours
 
 /**
  * Every rule the engine counts by, with no defaults, so every root preset names every value: the rules where poskim
- * differ (ADR 0041), sourced under docs/presets/, and in [fixed] the numbers every option counts by (ADR 0075).
+ * differ (ADR 0041), sourced under docs/presets/, and in [fixed] the numbers no single option owns (ADR 0075).
  */
 data class HalachicSettings(
     val preset: PresetId,
@@ -575,7 +575,7 @@ enum class EarlyPregnancyBeinonis(
     /** Only the days of onah beinonis. */
     DAY_30,
 
-    /** Also days 60 and 90, until vestos stop at three months. */
+    /** Also days 60 and 90, until vestos stop at three months (DT p. פד). */
     DAYS_60_AND_90(60, 90),
 }
 
