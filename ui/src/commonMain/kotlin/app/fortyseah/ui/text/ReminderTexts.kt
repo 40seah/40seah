@@ -55,8 +55,8 @@ data class NotificationText(
 }
 
 /**
- * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with discreet wording on, the unlocked text
- * is the user's own too.
+ * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with Hide notification details on, the
+ * unlocked text is the user's own words too, or "Reminder" when they wrote none.
  */
 suspend fun reminderText(
     reminder: Reminder,
@@ -199,8 +199,8 @@ data class RecentNotifications(
 )
 
 /**
- * Today's notifications card, in full words even with discreet wording on, as only the open app shows them. Main
- * thread only, as [scheduledReminders].
+ * Today's notifications card, in full words even with Hide notification details on, as only the open app shows
+ * them. Main thread only, as [scheduledReminders].
  */
 suspend fun recentNotifications(
     model: AppModel,

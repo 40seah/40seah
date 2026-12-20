@@ -4,6 +4,8 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.text.NotificationText
 import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.recentNotifications
@@ -22,11 +24,19 @@ class ScheduledRemindersTest {
     private val store = freshStore(clock)
     private val model = AppModel(store, NoPlatform, clock).also { it.currentPlace = brooklyn }
 
+    private suspend fun schedule() = scheduledReminders(model, uses24HourClock = false)
+
+    /** A separation on record, with notification details hidden behind [words]. */
+    private fun hideDetails(words: String) {
+        store.add(sampleSeparation())
+        model.setNotificationPrefs(model.notificationPrefs().copy(discreet = true, discreetText = words))
+    }
+
     @Test
     fun doneOnABedikahReminderChecksItOffOnce() =
         runBlocking {
             store.add(sampleSeparation())
-            val scheduled = scheduledReminders(model, uses24HourClock = false)
+            val scheduled = schedule()
             val bedikah = scheduled.first { it.reminder.bedikahSlot != null }
             assertNull(scheduled.first { it.reminder.bedikahSlot == null }.done)
             val count = store.entries.active().size
@@ -37,17 +47,23 @@ class ScheduledRemindersTest {
         }
 
     @Test
-    fun theCardShowsFullWordsEvenWithDiscreetWordingOn() =
+    fun theCardShowsFullWordsEvenWithDetailsHidden() =
         runBlocking {
-            store.add(sampleSeparation())
-            model.setNotificationPrefs(
-                model.notificationPrefs().copy(discreet = true, discreetText = "Water the plants"),
-            )
+            hideDetails("Water the plants")
             val card = recentNotifications(model, uses24HourClock = false)
             val texts = listOfNotNull(card.next) + card.earlier
             assertTrue(texts.isNotEmpty())
             assertTrue(texts.none { it.text.text == "Water the plants" })
-            assertEquals("Water the plants", scheduledReminders(model, uses24HourClock = false).first().text.text)
+            assertEquals("Water the plants", schedule().first().text.text)
+        }
+
+    @Test
+    fun hiddenDetailsWithNoOwnWordsSayOnlyReminder() =
+        runBlocking {
+            hideDetails("")
+            val texts = schedule().map { it.text.text }
+            assertTrue(texts.isNotEmpty())
+            assertTrue(texts.all { it == string(Res.string.notify_public) })
         }
 
     @Test

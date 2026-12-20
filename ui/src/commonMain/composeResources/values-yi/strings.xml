@@ -360,7 +360,7 @@
     <string name="shabbos_status">מצב פאר שבת און יום טוב</string>
     <string name="shabbos_lead">וויפל פאר ליכט צינדן</string>
     <string name="discreet_explain">ווען דער טעלעפאן איז פארשלאסן, זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, זאגן זיי נאר דאס אויך ווען ער איז אפן, אדער אייערע אייגענע ווערטער אויב איר שרייבט זיי אונטן.</string>
-    <string name="discreet_on">באהאלטן די פרטים אויך ווען ער איז אפן</string>
+    <string name="discreet_on">באהאלטן די פרטים אויך ווען דער טעלעפאן איז אפן</string>
     <string name="discreet_text">אייערע אייגענע ווערטער אנשטאט</string>
 
     <!-- App lock and backup -->
