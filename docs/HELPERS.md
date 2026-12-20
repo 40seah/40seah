@@ -505,9 +505,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `StatusColors`, `status`: 40seah's own colors (the entry types' fills, the ring, the status word, the calendar's
   tints) and the set that goes with a palette, as `LocalPalette.current.status`.
-  - `fill` and `onFill`: an entry type's color and the text on it.
-  - `tone`: a status's ring, track, word and glow colors, and the round button's `face` (`FaceColors`) where the
-    status has its own, as permitted's quiet one.
+  - `fillColors`, `FillColors`: an entry type's color and the text on it, together.
+  - `tone`: a status's ring, track, word and glow colors, and the round button's `face` where the status has its
+    own, as permitted's quiet one.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 
@@ -794,6 +794,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/HistoryViews.kt`
 
 - `todayView`: the today screen's view of a `History` at a local time.
+
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
+
+- `luminance`, `assertContrast`: a color's WCAG relative luminance, and a check that two colors reach a contrast
+  ratio, for colors in the palette and pixels read from a drawn screen alike.
 
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/ui/ScreenKit.kt`
 

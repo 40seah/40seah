@@ -18,8 +18,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.fill
-import app.fortyseah.ui.model.onFill
+import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ChoiceDialog
@@ -317,14 +316,14 @@ private fun TypeChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val p = LocalPalette.current
+    val colors = LocalPalette.current.fillColors(type)
     Chip(
         typeName(type),
         onClick,
         selected = selected,
-        tint = color(p.fill(type)),
+        tint = color(colors.fill),
         // Text on a selected chip is the fill's own, so dark brown on amber, which white would not pass.
-        onTint = color(p.onFill(type)),
+        onTint = color(colors.onFill),
         dot = true,
     )
 }

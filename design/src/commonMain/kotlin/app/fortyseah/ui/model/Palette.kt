@@ -29,7 +29,6 @@ data class Palette(
     fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
 
     companion object {
-        /** The dark palette or the light one. */
         fun of(dark: Boolean): Palette = if (dark) DARK else LIGHT
 
         /**

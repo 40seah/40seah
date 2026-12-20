@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
-- Amends: [0020](0020-status-first-on-today.md)
+- Amends: [0020](0020-status-first-on-today.md), [0037](0037-soft-depth-and-expressive-motion.md)
 
 ## Context
 
@@ -16,17 +16,20 @@ still hints what comes next, at a lower emphasis.
 ## Decision
 
 - **A quiet face while permitted.** While the ring is the green countdown, the face is a pale wash of the sighting's
-  color, `StatusColors.quietSighting`, with its label in the niddah word color. This is the lower emphasis that
+  color, `StatusColors.quietSighting`, with a crimson label, `onQuietSighting`. This is the lower emphasis that
   Material calls a tonal button. It keeps its nine-lobed outline, its soft depth and its shadow, which now takes the
   pale color, so no crimson halo is left around the button while permitted.
-- **The tone owns it.** `ToneColors.face` holds a tone's face and label as a `FaceColors`; only `Tone.PERMITTED` has
-  one, and every other tone keeps the next entry's own fill. `RoundButton` takes the face from its ring's tone, so
+- **The tone owns it.** `ToneColors.face` holds a tone's face and label as `FillColors`, the same pair
+  `Palette.fillColors` gives an entry type; only `Tone.PERMITTED` has one, and every other tone keeps the next entry's
+  own fill. `RoundButton` takes the face from its ring's tone, so
   the day card's button, which has no ring, keeps the full fill. A permitted status always has a sighting next, as
   `TodayViewTest` checks.
-- `ContrastTest` holds the label to 4.5:1 on the face, and the face to `TINT_CONTRAST` against the page, as a
-  calendar tint, in both themes. The dark face is the dark niddah tint. The face and label fade with the status, as
-  the word and glow do, through `fadingColor`. `ScreenshotTest.theFaceIsQuietOnlyWhilePermitted` reads the face's
-  pixels with the green ring, another ring and none.
+- **Read where it is lit.** The face's highlight and shade change it under the label, so the label is held to 4.5:1
+  on the drawn face around it (`ScreenshotTest.theQuietLabelReadsOnItsLitFace`), not only on the flat color.
+  `ContrastTest` holds the face to `TINT_CONTRAST` against the page, as a calendar tint, in both themes.
+- **It fades.** The face, its shadow and its label fade with the status, as the word and glow do, through
+  `fadingColor`, where before the fill changed at once. `ScreenshotTest.theFaceIsQuietOnlyWhilePermitted` reads the
+  face with the green ring, another ring and none.
 
 ## Consequences
 

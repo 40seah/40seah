@@ -43,8 +43,7 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.fill
-import app.fortyseah.ui.model.onFill
+import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.res.Res
@@ -75,8 +74,7 @@ fun RoundButton(
     val p = LocalPalette.current
     val description = stringResource(Res.string.record_action, label)
     val rtl = layoutIsRtl()
-    val face = ring?.let { p.tone(it.tone).face }
-    val fill = face?.fill ?: p.fill(action.type)
+    val face = ring?.let { p.tone(it.tone).face } ?: p.fillColors(action.type)
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         if (ring != null) StatusRing(ring, rtl, Modifier.fillMaxSize())
         val interaction = remember { MutableInteractionSource() }
@@ -95,7 +93,7 @@ fun RoundButton(
         val inner = if (ring != null) diameter * INNER_SHARE else diameter
         ButtonFace(
             action,
-            fill,
+            face.fill,
             inner,
             give,
             Modifier.press(onClick, description = description, interactionSource = interaction),
@@ -108,7 +106,7 @@ fun RoundButton(
             WholeWords(
                 label,
                 style = if (small) type.labelMedium else type.titleLarge,
-                color = fadingColor(color(face?.label ?: p.onFill(action.type))),
+                color = fadingColor(color(face.onFill)),
                 modifier =
                     give
                         .sizeIn(maxWidth = inner * LABEL_SHARE, maxHeight = inner)

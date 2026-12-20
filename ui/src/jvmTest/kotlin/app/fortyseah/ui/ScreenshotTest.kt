@@ -21,6 +21,7 @@ import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
+import app.fortyseah.ui.model.assertContrast
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.INNER_SHARE
@@ -284,6 +285,25 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
+    /** The quiet label reads at 4.5:1 on the face around it as drawn, its highlight and shade included. */
+    @Test
+    fun theQuietLabelReadsOnItsLitFace() {
+        val size = Sizes.RoundButton.value.toInt()
+        val face = Sizes.RoundButton * INNER_SHARE
+        lightAndDark("round-button-quiet-label", width = size, height = size) {
+            RoundButton(Action.SIGHTING, "Sighting", Ring.Countdown(1f), {})
+        }.forEach { (p, image) ->
+            val bitmap = Bitmap.makeFromImage(image)
+            // Just above and below the label, from a third of the face left of center to a third right of it.
+            for (x in -3..3) {
+                for (y in listOf(-1, 1)) {
+                    val at = bitmap.at(face * x / 10, face * y / 10)
+                    assertContrast("label at ($x, $y) on ${p.background}", p.status.onQuietSighting, at, 4.5)
+                }
+            }
+        }
+    }
+
     /** At every size, every action's outline stays inside the ring: just past the face's circle, nothing is opaque. */
     @Test
     fun everyOutlineFitsInsideTheRing() {
@@ -311,9 +331,17 @@ class ScreenshotTest : ScreenshotTests() {
         diameter: Float = FULL,
     ): Int {
         val a = (deg - 90) * PI / 180
-        val r = radius.value * SCALE
-        val c = diameter / 2.0 * SCALE
-        return getColor((c + r * cos(a)).toInt(), (c + r * sin(a)).toInt())
+        return at(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
+    }
+
+    /** The pixel [dx] right of and [dy] below the center of a button [diameter] wide. */
+    private fun Bitmap.at(
+        dx: Dp,
+        dy: Dp,
+        diameter: Float = FULL,
+    ): Int {
+        val c = diameter / 2f * SCALE
+        return getColor((c + dx.value * SCALE).toInt(), (c + dy.value * SCALE).toInt())
     }
 
     private fun assertClose(
