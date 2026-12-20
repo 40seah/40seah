@@ -35,7 +35,7 @@ class DesignRulesTest {
     private val ownPiece =
         Regex(
             listOf(
-                """^import androidx\.compose\.material3\.(?!(MaterialTheme|Text|Scaffold)$)\w+$""",
+                """^import androidx\.compose\.material3\.(?!(MaterialTheme|Text)$)\w+$""",
                 """^import androidx\.compose\.foundation\.(clickable|combinedClickable|selection\.\w+)$""",
                 """^import androidx\.compose\.foundation\.gestures\.detectTapGestures$""",
                 """^import androidx\.compose\.ui\.input\.pointer\.pointerInput$""",
@@ -92,7 +92,8 @@ class DesignRulesTest {
     /** Every module and app, platform source sets too; only tests set the direction, to draw each language. */
     @Test
     fun screensLeaveTheLayoutDirectionToThePlatform() {
-        val tests = Regex("""(^|/)src/\w*[Tt]est/""")
+        // Tests draw right to left on purpose, and so does :screenkit, the drawing support they share.
+        val tests = Regex("""(^|/)src/\w*[Tt]est/|^screenkit/""")
         val override = Regex("""\bLocalLayoutDirection\s+provides""")
         val wrong = hits(override, listOf(SourceScan.root)) { tests.containsMatchIn(it) }
         assertTrue(

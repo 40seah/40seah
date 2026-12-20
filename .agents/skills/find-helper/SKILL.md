@@ -18,7 +18,7 @@ Answer in at most ten lines:
 
 - **Use:** the exact name, its file, and one line on how to call it. Or **Extend:** the near helper and the one
   change it needs. Or **None found:** what you searched, so the caller can say why in a comment beside the new code.
-- **Where it goes**, if new: the lowest module that can hold it (`zmanim`, `design`, `zmanim-ui` and `diagnostics`
+- **Where it goes**, if new: the lowest module that can hold it (the shared modules in docs/rules/shared-modules.md
   hold no niddah rule or text), and the docs/HELPERS.md heading to add it under.
 - **Second copy:** any existing code that does the same job by hand and should move onto the helper in the same
   change.

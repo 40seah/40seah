@@ -24,8 +24,9 @@ add_past_date() {
   step @past_add
 }
 
+# The offer card on Today, not a setup step, leads to the past-periods dates; Save closes its card.
 first_run() {
-  step @setup_continue
+  step @welcome_start
   step @setup_continue
   step @place_search_hint 1
   ui type Brooklyn
@@ -34,12 +35,12 @@ first_run() {
   ui at 540 867
   sleep 1.5
   step @setup_continue
+  step @offer_past_add
   add_past_date 2026 11 18
   add_past_date 2026 10 20
   add_past_date 2026 09 21
   step @past_went 1
   step @past_save
-  step @setup_start 3
 }
 
 # Saves the phone's screen as <screen>.png of this language's tour.

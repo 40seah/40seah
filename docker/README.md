@@ -1,7 +1,7 @@
 # Develop in Docker
 
-Gradle and the app run in a container, never on the host. `docker/dev.sh` is the only entry point. Nothing else
-calls `docker compose`.
+Gradle and the app run in a container, never on the host, except the iPhone app, which needs a Mac (README.md).
+`docker/dev.sh` is the only entry point. Nothing else calls `docker compose`.
 
 ## What you need
 
@@ -27,11 +27,12 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `gradle <args>` | runs `./gradlew <args>` in the worktree |
 | `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
 | `ci` | what CI's three Linux jobs run together: JVM, Android and iOS code (see `.github/workflows/ci.yml`) |
-| `screenshots` | the JVM screenshot tests; images land in `ui/build/screenshots/` |
+| `screenshots` | every module's JVM screenshot tests; images land in each module's `build/screenshots/` (for some, `gradle :<module>:jvmTest --tests ...`) |
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | `:androidApp:installDebug`, then starts the app |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants the notification permission |
+| `app restart` / `pid` | stops the app and starts it again; prints its process id |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
 | `ui tap <text> [n]` | taps the nth element with that text or description |
 | `ui pos <text> [n]` | prints the position of that element, and fails if it is not on screen |
@@ -48,11 +49,13 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `tour <label> [--lang en\|he\|yi]` | screenshots the main screens, in all three languages unless `--lang` picks one |
 | `compare <before> <after>` | puts the screens of two tours side by side |
 | `logcat` | the app's log |
+| `view` / `view stop` | shows the phone in your browser, to tap and type on, and prints its address; stops it |
+| `bench <label> [scenario]` | counts and times the app on a synthetic history, into `build/docker/bench/<label>/` |
 
 Notes:
 
-- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app` and `tour`) only reach
-  this worktree's emulator, and stop with a message when it is not running.
+- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and `bench`) only
+  reach this worktree's emulator, and stop with a message when it is not running.
 - `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
   in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
 - `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops
@@ -62,6 +65,14 @@ Notes:
   when a PIN is set and `phone lockscreen` is `hidden` or `private`.
 - `shot`, `record` and `tour` names use only letters, digits, `-` and `_`. Android ends a recording after 180 seconds. `record stop`
   also writes one frame per second to `recordings/<name>/` and a contact sheet, `recordings/<name>.png`.
+- `view` mirrors the phone with scrcpy onto a virtual display inside the container, served by noVNC. Start the
+  emulator first, then open the address it prints, such as `http://172.24.0.2:6080/vnc.html?...&password=...`: a
+  click taps, a drag swipes, right-click is Back, middle-click is Home, and the keyboard types. The address is
+  `fortyseah-net`'s on Docker's bridge network, which a Linux host reaches directly, so no host port is opened
+  (Docker Desktop and WSL cannot reach it). Each run makes a new password, carried in the address, so other
+  containers and other pages in the browser cannot use the phone; still run `view stop` when done. Each
+  worktree's emulator gets its own port, 6080 for the first. Stopping the emulator stops the view, so run `view`
+  again after `emulator start`. A black page means a piece failed: its log is `build/docker/logs/view-*.log`.
 - `compare` takes `<label>` for a tour in this worktree, or `<worktree>:<label>` for one in another checkout of
   the repository. `<worktree>` is that checkout's folder name as `git worktree list` shows it, the main checkout
   included: `40seah:before` for a clone in `~/github/40seah`.
@@ -85,6 +96,26 @@ docker/dev.sh compare 40seah:before after
 Then read one image per screen and language from `build/docker/compare/40seah_before-after/`. Hebrew and Yiddish are laid out right to
 left, so check those too. For one-off checks, use `ui`, `shot` and `record`, and read a recording through its
 frames.
+
+## Benchmarks
+
+`bench` measures the app from outside, with nothing added to its code, on a synthetic 10-year history of regular
+cycles in Brooklyn that `docker/tools/bench.py` writes into the database the app makes. It runs six scenarios
+(switching tabs, swiping months, pulling down the calendar strip, toggling Hebrew months, searching a place, and a
+minute with no input) and a cold start, then writes `report.txt`:
+
+- Calls: how often the engine's timeline and status, the settings read and the place search run, counted with
+  `jdb` breakpoints in the debug build. Each status runs a timeline too, counted in the timeline column. Counts
+  hold on any phone, give or take one recompute: a scenario may catch a minute tick, and the cold start varies by
+  one.
+- Times: cold start to first screen (`am start -W`, 10 starts) and frame times (`dumpsys gfxinfo`, 5 runs) of
+  the release build, signed with the debug key and compiled with its baseline profile (`speed-profile`), so every
+  build is timed in the same state. The emulator's times only compare one build with another.
+
+All scenarios take about 15 minutes; `bench <label> <scenario>` runs one, with the cold start. The run replaces
+the app on the emulator with the release build and the synthetic history: `install` puts the debug build back
+over it, keeping the history, and `app reset en` clears the history. The history ends just before the phone's date
+when `bench` runs, so set `date` first to move it.
 
 ## Several worktrees
 

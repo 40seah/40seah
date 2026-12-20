@@ -3,7 +3,7 @@
 <resources>
     <!-- Zmanim -->
     <string name="zman_dawn">עלות השחר</string>
-    <string name="zman_sunrise">הנץ החמה</string>
+    <string name="zman_sunrise">נץ החמה</string>
     <string name="zman_midday">חצות</string>
     <string name="zman_candle_lighting">ליכט צינדן</string>
     <string name="zman_sunset">שקיעה</string>
@@ -41,7 +41,7 @@
     <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">זמנים איינשטעלונגען</string>
     <string name="zmanim_on_page">אויפן זמנים בלאט</string>
-    <string name="zmanim_sea_level_note">הנץ החמה און שקיעה זענען אויפן ים־שפיגל, ווי אין די געדרוקטע לוחות.</string>
+    <string name="zmanim_sea_level_note">נץ החמה און שקיעה זענען אויפן ים־שפיגל, ווי אין די געדרוקטע לוחות.</string>
     <string name="zmanim_tonight">היינט ביי נאכט: %1$s</string>
     <string name="zmanim_this_friday">דעם פרייטיק: %1$s</string>
     <string name="zmanim_out_of_range">די ווערט איז אויסער די גרעניצן.</string>
@@ -50,6 +50,6 @@
     <string name="zmanim_reset_list_title">צוריקשטעלן די ליסטע?</string>
     <string name="zmanim_reset_list_text">דער זמנים בלאט וועט ווידער ווייזן די זמנים פון אנהייב. צאת הכוכבים און ליכט צינדן בלייבן ווי זיי זענען.</string>
     <string name="zmanim_reset_confirm">צוריקשטעלן</string>
-    <string name="zman_dawn_about">ווען די ערשטע ליכט ווייזט זיך אין מזרח, פאר הנץ החמה.</string>
+    <string name="zman_dawn_about">ווען די ערשטע ליכט ווייזט זיך אין מזרח, פאר נץ החמה.</string>
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
 </resources>

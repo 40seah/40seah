@@ -1,7 +1,7 @@
 # 40seah
 
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
-separated or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
+apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
 
 - **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone. See the
   [privacy policy](PRIVACY.md).
@@ -24,6 +24,7 @@ separated or permitted and what comes next, and works out zmanim, Hebrew dates, 
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
+| `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
 
@@ -40,7 +41,7 @@ docker/dev.sh gradle check              # unit tests, Android lint, ktlint, depe
 docker/dev.sh quick                     # ktlint and the JVM tests; run before every push
 docker/dev.sh emulator start            # boot a headless phone
 docker/dev.sh install                   # build and install on that phone, and start the app
-docker/dev.sh screenshots               # screen tests; screenshots land in ui/build/screenshots
+docker/dev.sh screenshots               # screen tests; images land in each module's build/screenshots
 docker/dev.sh gradle ktlintFormat       # fix code style
 ```
 
@@ -54,11 +55,47 @@ the debug APK as a downloadable artifact, `40seah-debug-<run>`. Its version in S
 
 ## Building for iOS
 
-iOS needs a Mac with Xcode. Linux machines skip the iOS targets, and CI builds them on a macOS runner.
+iOS needs a Mac with Xcode and JDK 21, the one place the build runs outside Docker: Xcode runs Gradle to compile
+the shared code. Linux machines skip the iOS targets, and CI builds them on a macOS runner.
 
 ```sh
 brew install xcodegen
+brew install --cask temurin@21
 cd iosApp && xcodegen generate && open iosApp.xcodeproj
+```
+
+The app is iPhone only. `iosApp/project.yml` holds the owner's team and signs Release builds, which are what
+Product › Archive makes, with the App Store profile `40seah App Store` (ADR 0056). That profile needs no registered
+iPhone. To build for a phone on another team, change `DEVELOPMENT_TEAM` and the profile's name there. The
+simulator needs no signing.
+
+Once, before the first upload:
+
+1. In Xcode, open Settings › Apple Accounts › your team › Manage Certificates, then + › Apple Distribution.
+2. On developer.apple.com, under Certificates, Identifiers & Profiles, register the App ID `app.fortyseah`. Then add
+   a profile of type Distribution › App Store Connect for it, with that certificate, named `40seah App Store`.
+3. In Xcode, open Settings › Apple Accounts and click Download Manual Profiles.
+4. In App Store Connect, add the app under Apps › New App, with the bundle ID `app.fortyseah`.
+
+For each upload:
+
+1. Raise `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, because every upload needs a new build number. Keep
+   `MARKETING_VERSION` equal to Android's `versionName`. Then run `xcodegen generate`.
+2. In Xcode, choose "Any iOS Device (arm64)", then Product › Archive.
+3. In the Organizer, choose Distribute App › App Store Connect › Upload.
+4. When App Store Connect has processed the build, add it to the version for review, or to a TestFlight group.
+
+App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
+`magick shot.png -alpha off shot.png`.
+
+The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's placeholder ring drawn
+at 1024 px with no transparency. To draw it again, from the repository root, with ImageMagick
+(`brew install imagemagick`):
+
+```sh
+magick -size 1024x1024 xc:'#F7F4F1' -fill none -stroke '#6E6A86' -strokewidth 85.33 \
+  -draw "circle 512,512 768,512" -alpha off -depth 8 -define png:color-type=2 -strip \
+  iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 ```
 
 ## Branches

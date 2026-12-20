@@ -1,5 +1,6 @@
 package app.fortyseah.ui.parts
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,27 +23,44 @@ fun Hint(
     modifier: Modifier = Modifier,
     align: TextAlign? = null,
 ) {
-    Text(
+    TermText(
         text,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-        color = color(LocalPalette.current.textMuted),
-        textAlign = align,
-        modifier = modifier,
+        MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
+        color(LocalPalette.current.textMuted),
+        modifier,
+        align,
     )
 }
 
 /** Muted explanatory text on a card. */
 @Composable
-fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
+fun Note(text: String) {
+    TermText(
         text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = color(LocalPalette.current.textMuted),
-        modifier = modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+        MaterialTheme.typography.bodyMedium,
+        color(LocalPalette.current.textMuted),
+        Modifier.padding(horizontal = Space.Large, vertical = Space.Small),
     )
+}
+
+/** A [title] over a [Note], then [content] such as its buttons: the body of a notice or of an offer on a card. */
+@Composable
+fun TitledNote(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {},
+) {
+    Column(modifier.padding(vertical = Space.Small)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            color = color(LocalPalette.current.text),
+            modifier = Modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+        )
+        Note(body)
+        content()
+    }
 }
 
 /** A short message on a card floating over the page, such as the celebration's line; screen readers say it at once. */

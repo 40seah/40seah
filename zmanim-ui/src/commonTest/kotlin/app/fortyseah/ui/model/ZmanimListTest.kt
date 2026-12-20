@@ -1,14 +1,15 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Measure
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.startingShitos
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -21,19 +22,12 @@ class ZmanimListTest {
     private val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
     private val zmanim = KosherZmanim(rules)
 
+    private val clock = HalachicClock(rules)
+
     private fun list(
         date: LocalDate,
         luach: Map<LuachZman, List<Shita>> = emptyMap(),
-    ): List<ZmanRow> {
-        val next = date.plusDays(1)
-        return zmanimRows(
-            zmanim.day(date, brooklyn),
-            rules,
-            zmanim.luach(date, brooklyn, luach),
-            zmanim.calendarDay(date, false),
-            zmanim.calendarDay(next, false),
-        )
-    }
+    ): List<ZmanRow> = zmanimDay(date, brooklyn, clock, luach).rows
 
     private fun titles(
         date: LocalDate,
@@ -67,14 +61,7 @@ class ZmanimListTest {
     fun aTimeTheSunDoesNotReachComesLast() {
         // London at midsummer: the sun sets, but never gets 16.1° below the horizon, so there is no dawn.
         val june = LocalDate(2026, 6, 21)
-        val rows =
-            zmanimRows(
-                zmanim.day(june, london),
-                rules,
-                zmanim.luach(june, london, LuachZman.entries.associateWith { it.starting }),
-                zmanim.calendarDay(june, false),
-                zmanim.calendarDay(LocalDate(2026, 6, 22), false),
-            )
+        val rows = zmanimDay(june, london, clock, startingShitos).rows
         assertEquals(LuachZman.DAWN.title, rows.last().title)
         assertNull(rows.last().at)
         assertTrue(rows.dropLast(1).all { it.at != null })

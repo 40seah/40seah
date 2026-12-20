@@ -4,6 +4,15 @@ What changed in each release of 40seah, newest first. Each version's section, he
 nothing else, is that release's notes on GitHub; add it on `develop` before releasing (CONTRIBUTING.md). Write each
 item on one line, since GitHub shows every line break in release notes.
 
+## 0.1.2
+
+- A Welcome screen opens the first run, and Today offers to add past periods afterwards.
+- A bell on Today shows the app's notifications again, including ones swiped away.
+- Tap an underlined term to see what it means; Settings, Help, Terms lists them all.
+- A redesigned Why: tap Today's status word to see today's reasons.
+- On Android, the app works on its side, on tablets, foldables and split screen.
+- Common names for halachic terms, such as "seven clean days" and "Apart".
+
 ## 0.1.1
 
 ### Added

@@ -1,8 +1,8 @@
 # Privacy policy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
-This policy covers the 40seah app for Android (`app.fortyseah`), published by the 40seah project
+This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
 in this repository.
 
@@ -11,8 +11,8 @@ in this repository.
 - What you enter stays on your phone. The 40seah project runs no server and never receives your data, unless you
   send it a problem report yourself.
 - There are no accounts, no sign-in, no ads, no analytics and no automatic crash reporting.
-- Two optional features, both off until you turn them on, send data to Google: place lookup by Google, and the
-  phone's own backup. Both are described below.
+- On Android, two optional features, both off until you turn them on, send data to Google: place lookup by Google,
+  and the phone's own backup. Both are described below. The iPhone app has neither.
 
 ## What the app keeps, and where
 
@@ -23,7 +23,7 @@ except as described under "What can leave the phone".
 ## Location
 
 The app works out zmanim for a place. You can type a city or ZIP code, which is looked up in a city list that ships
-inside the app and needs no internet. If you tap "Use current location", the app asks Android for your approximate
+inside the app and needs no internet. If you tap "Use current location", the app asks the phone for your approximate
 (city-level) location, while the app is open only. It never asks for precise location or for location in the
 background. The location is used on the phone and stored with your entries and settings there.
 
@@ -31,14 +31,15 @@ background. The location is used on the phone and stored with your entries and s
 
 Each of these is off unless you turn it on.
 
-- **Place lookup by Google.** If you choose Google instead of the built-in city list, the city or ZIP code you
-  type, or your approximate coordinates when you use your current location, are sent to Google through Android's
-  place lookup so it can name the place. Google handles that request under its own
+- **Place lookup by Google (Android only).** If you choose Google instead of the built-in city list, the city or ZIP
+  code you type, or your approximate coordinates when you use your current location, are sent to Google through
+  Android's place lookup so it can name the place. Google handles that request under its own
   [privacy policy](https://policies.google.com/privacy). Nothing else about you or your entries is sent. With the
   built-in list, which is the default, the app does not use the internet at all.
-- **Backup.** If you turn on backup, your entries and rule settings are included in Android's own backup to your
-  Google account, and only when that backup is end-to-end encrypted with your phone's screen lock. Phones that
-  cannot encrypt their backup are not backed up. The 40seah project cannot read these backups.
+- **Backup (Android only).** If you turn on backup, your entries and rule settings are included in Android's own
+  backup to your Google account, and only when that backup is end-to-end encrypted with your phone's screen lock.
+  Phones that cannot encrypt their backup are not backed up. The 40seah project cannot read these backups. On
+  iPhone, the app keeps its database, with your entries and settings, out of the iCloud backup.
 - **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what happens
   in the app, including crashes, and offers to save a problem report. The report holds your entries with their exact
   times and places and their notes (deleted entries and earlier versions too), your settings, what the app worked out
@@ -46,7 +47,8 @@ Each of these is off unless you turn it on.
   system. The app does not send it: it saves the file where you pick, and you decide whether to send it and to whom.
   Turning debug mode off deletes the log.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
-  only where you put it. Without the passphrase it cannot be opened, by us or by anyone.
+  only where you put it. Without the passphrase it cannot be opened, by us or by anyone. On Android the app does not
+  offer the passphrase to a password manager, so it is not synced anywhere unless you copy it there yourself.
 
 ## Notifications and app lock
 
@@ -61,11 +63,11 @@ look into that problem.
 
 ## Keeping and deleting your data
 
-Your data stays on your phone until you delete it. You can delete single entries in the app. Clearing the app's storage
-in Android's settings, or uninstalling the app, deletes everything it kept on the phone. A backup in your Google account
-is managed, and can be deleted, in your Google account's backup settings. Export files are yours to keep or delete. A
-problem report you send the 40seah project is kept only until the root cause of the problem is found, then deleted; to
-have yours deleted sooner, ask.
+Your data stays on your phone until you delete it. You can delete single entries in the app. Uninstalling the app,
+or on Android clearing its storage in the phone's settings, deletes everything it kept on the phone. A backup in your
+Google account is managed, and can be deleted, in your Google account's backup settings. Export files are yours to
+keep or delete. A problem report you send the 40seah project is kept only until the root cause of the problem is
+found, then deleted; to have yours deleted sooner, ask.
 
 ## Children
 
@@ -78,5 +80,5 @@ is public in this repository.
 
 ## Contact
 
-For a privacy question, write to the developer email shown on the app's Google Play page, or open an issue at
-<https://github.com/40seah/40seah/issues>. Please do not put personal details in a public issue.
+For a privacy question, write to the developer email shown on the app's Google Play or App Store page, or open an
+issue at <https://github.com/40seah/40seah/issues>. Please do not put personal details in a public issue.

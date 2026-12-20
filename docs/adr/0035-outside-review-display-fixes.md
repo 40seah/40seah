@@ -1,6 +1,6 @@
 # 0035. Display fixes from the outside reviews
 
-- Status: Accepted
+- Status: Accepted, amended by [0066](0066-common-parlance-for-halachic-terms.md)
 - Date: 2026-12-14
 
 ## Context

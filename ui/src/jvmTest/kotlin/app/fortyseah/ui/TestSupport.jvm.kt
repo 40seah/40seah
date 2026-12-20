@@ -2,143 +2,142 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.use
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.History
-import app.fortyseah.ui.entry.AnswerActions
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
-import app.fortyseah.ui.text.LocalUses24HourClock
-import app.fortyseah.ui.theme.FortySeahTheme
+import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import org.jetbrains.skia.EncodedImageFormat
-import org.jetbrains.skia.Image
-import java.awt.ComponentOrientation
-import java.io.File
-import java.util.Locale
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.time.Duration
+import kotlin.time.Instant
+
+// 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
+
+/** [this] model with the first run finished, so the app shows its tabs. */
+fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
 
 /**
- * Images go to ui/build/screenshots, which CI uploads. Each test starts in English; Hebrew is drawn on the 24 hour
- * clock, as phones in Israel show it.
+ * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
+ * when the app left it to the phone.
  */
-@OptIn(ExperimentalComposeUiApi::class)
-abstract class ScreenshotTests {
-    private val out = File(System.getProperty("fortyseah.screenshots") ?: "build/screenshots").also { it.mkdirs() }
-    private val savedLocale = Locale.getDefault()
+fun pressBack(
+    model: AppModel,
+    whileHeld: () -> Unit = {},
+): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
-    @BeforeTest
-    fun startInEnglish() = Locale.setDefault(Locale.ENGLISH)
-
-    @AfterTest
-    fun restoreLocale() = Locale.setDefault(savedLocale)
-
-    /**
-     * Draws [content] at a phone's size, or [width] by [height], and saves it as [name].png. [fontScale] is the
-     * phone's font-size setting: 2 is the largest text a screen has to hold. With [tap], drawn once what it opens settles.
-     */
-    protected fun render(
-        name: String,
-        width: Int = 390,
-        height: Int = 844,
-        rtl: Boolean = false,
-        fontScale: Float = 1f,
-        tap: DpOffset? = null,
-        content: @Composable () -> Unit,
-    ): Image {
-        val density = Density(SCALE.toFloat(), fontScale)
-        val image =
-            ImageComposeScene(width * SCALE, height * SCALE, density) {
-                val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides direction,
-                    LocalUses24HourClock provides (Locale.getDefault().language == "he"),
-                ) { content() }
-            }.use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
-        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
-        return image
-    }
-
-    /** [render] in the app's theme, light or [dark]. */
-    protected fun themed(
-        name: String,
-        rtl: Boolean = false,
-        dark: Boolean = false,
-        width: Int = 390,
-        height: Int = 844,
-        fontScale: Float = 1f,
-        tap: DpOffset? = null,
-        content: @Composable () -> Unit,
-    ): Image = render(name, width, height, rtl, fontScale, tap) { FortySeahTheme(dark) { content() } }
-
-    /** [themed] twice, as [name]-light and [name]-dark. */
-    protected fun lightAndDark(
-        name: String,
-        rtl: Boolean = false,
-        height: Int = 844,
-        content: @Composable () -> Unit,
-    ) {
-        for (dark in listOf(false, true)) {
-            themed("$name-${if (dark) "dark" else "light"}", rtl, dark, height = height, content = content)
-        }
-    }
-
-    /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
-    protected fun inLanguage(
-        tag: String,
-        shots: (suffix: String, rtl: Boolean) -> Unit,
-    ) {
-        val locale = Locale.forLanguageTag(tag)
-        Locale.setDefault(locale)
-        shots(tag, !ComponentOrientation.getOrientation(locale).isLeftToRight)
-    }
-
-    /** Taps [at] with a finger, then draws frames until what it set going has settled. */
-    private fun ImageComposeScene.tapAndSettle(
-        at: DpOffset,
-        density: Density,
-    ): Image {
-        render()
-        val px = with(density) { Offset(at.x.toPx(), at.y.toPx()) }
-        sendPointerEvent(PointerEventType.Press, px, type = PointerType.Touch)
-        sendPointerEvent(PointerEventType.Release, px, type = PointerType.Touch)
-        // Two seconds of frames at 60 a second: long enough for any of the app's motion to settle.
-        return (1..120).map { render(it * 16_666_667L) }.last()
-    }
-
-    protected companion object {
-        /** Pixels per dp in the images. */
-        const val SCALE = 2
-    }
+/**
+ * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
+ * [AppScene.save], as the phone gives it back after the activity is recreated.
+ */
+fun <T> drawingApp(
+    model: AppModel,
+    restored: Map<String, List<Any?>>? = null,
+    act: AppScene.() -> T,
+): T {
+    val app = AppScene(restored)
+    return whileComposed(content = { app.Content(model) }) { app.on(it).act() }
 }
 
-/** Composes [content] once in a [width] by [height] px scene, in the light theme, and hands back the last value it kept. */
-@OptIn(ExperimentalComposeUiApi::class)
-fun <T> composed(
-    width: Int = 1,
-    height: Int = 1,
-    density: Density = Density(1f),
-    content: @Composable (keep: (T) -> Unit) -> Unit,
-): T {
-    val kept = mutableListOf<T>()
-    ImageComposeScene(width, height, density) { FortySeahTheme(false) { content { kept += it } } }.use { it.render() }
-    return kept.last()
+/** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
+class AppScene internal constructor(
+    restored: Map<String, List<Any?>>?,
+) {
+    private val registry = SaveableStateRegistry(restored) { true }
+    private var leftToThePhone = false
+    private val back = DirectNavigationEventInput()
+    private val phone =
+        object : NavigationEventDispatcherOwner {
+            override val navigationEventDispatcher =
+                NavigationEventDispatcher(onBackCompletedFallback = { leftToThePhone = true }).apply { addInput(back) }
+        }
+    private lateinit var scene: ImageComposeScene
+    private var time = 0L
+
+    @Composable
+    internal fun Content(model: AppModel) =
+        CompositionLocalProvider(
+            LocalNavigationEventDispatcherOwner provides phone,
+            LocalSaveableStateRegistry provides registry,
+        ) { App(model) }
+
+    internal fun on(scene: ImageComposeScene) = apply { this.scene = scene }
+
+    /** Draws [frames], by default until what the last step set going has settled, the clock running on. */
+    fun render(frames: Int = SETTLING_FRAMES) {
+        time = scene.settle(time, frames)
+    }
+
+    /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
+    fun pressBack(whileHeld: () -> Unit = {}): Boolean {
+        back.backStarted(NavigationEvent())
+        render()
+        whileHeld()
+        back.backCompleted()
+        return leftToThePhone
+    }
+
+    /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
+    fun tap(text: String) {
+        time = scene.tapOn(scene.placedNodes().last { text in textsOf(it) }, time)
+        render()
+    }
+
+    /** [ImageComposeScene.texts] of the app as it is drawn now. */
+    fun texts(): List<String> = scene.texts()
+
+    /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
+    fun scrollPageBy(px: Float) {
+        page().config[SemanticsActions.ScrollBy].action?.invoke(0f, px)
+        render()
+    }
+
+    /** How far the page on top is scrolled down, in px. */
+    fun pageScroll(): Float = page().config[SemanticsProperties.VerticalScrollAxisRange].value()
+
+    /** The app's saved state, as the phone keeps it when the activity is recreated. */
+    fun save(): Map<String, List<Any?>> = registry.performSave()
+
+    /** The page on top: the largest node that scrolls up and down. */
+    private fun page(): SemanticsNode =
+        scene
+            .placedNodes()
+            .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
+            .maxBy { it.size.width * it.size.height }
+}
+
+/** [this] model with one past period saved, by day on [date], with the mikvah after it. */
+fun AppModel.withPastPeriod(date: LocalDate) =
+    apply { savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true) }
+
+/** The sample history in Brooklyn, on a phone whose clock reads [at]. */
+fun sampleModel(at: Instant): AppModel {
+    val clock = TestClock(at)
+    val store = freshStore(clock).also { it.add(sampleCycle()) }
+    return AppModel(store, NoPlatform, clock).also {
+        it.currentPlace = brooklyn
+        it.setHomePlace(brooklyn)
+    }
 }
 
 fun LocalStore.add(history: History) =
@@ -152,7 +151,16 @@ fun LocalStore.add(history: History) =
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-) = TodayScreen(state, {}, false, {}, null, {}, openShailahs = openShailahs)
+    pastPeriodsOffer: Boolean = false,
+) = TodayScreen(
+    state,
+    {},
+    false,
+    {},
+    openShailahs = openShailahs,
+    pastPeriodsOffer = pastPeriodsOffer,
+    notifications = { RecentNotifications(null, emptyList(), allOff = false) },
+)
 
 /** A countdown that does nothing, for drawing the screens that have one. */
 object NoCountdownActions : CountdownActions {
@@ -178,15 +186,4 @@ object NoEntryActions : EntryActions {
     override fun pickPlace(to: Place) {}
 
     override fun deleteEditing() {}
-}
-
-/** A shailah card that does nothing, for drawing it. */
-object NoAnswerActions : AnswerActions {
-    override fun pickAnswer(outcome: ShailahOutcome) {}
-
-    override fun editAnswerNote(note: String) {}
-
-    override fun cancel() {}
-
-    override fun moveAnswer(step: Int) {}
 }

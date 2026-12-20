@@ -1,6 +1,6 @@
 # 0025. Built-ins first
 
-- Status: Accepted; the city list hash is gone since [0033](0033-city-list-ships-in-the-app.md)
+- Status: Accepted; the city list hash is gone since [0033](0033-city-list-ships-in-the-app.md); amended by [0063](0063-back-goes-to-today-from-the-other-tabs-and-works-on-iphone.md)
 - Date: 2026-12-13
 
 ## Context

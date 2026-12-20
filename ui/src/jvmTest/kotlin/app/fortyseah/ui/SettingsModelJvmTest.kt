@@ -15,12 +15,17 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.undo
 import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.text.shortDateText
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -40,43 +45,77 @@ class SettingsModelJvmTest {
     private fun modelInBrooklyn() = model().also { it.currentPlace = brooklyn }
 
     @Test
-    fun firstRunGoesThroughEachStepOnce() {
+    fun firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen() {
         val model = model()
-        // No language step where the language cannot be chosen apart from the phone's.
-        assertEquals(SetupStep.PLACES, model.setup)
-        assertFalse(model.hasOverlay)
+        assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
         assertEquals(SetupStep.HOME, model.setup)
-        assertTrue(model.hasOverlay)
-        model.back()
-        assertEquals(SetupStep.PLACES, model.setup)
-        model.nextStep()
-        model.nextStep()
-        assertEquals(SetupStep.PAST_PERIODS, model.setup)
-        model.nextStep()
-        assertEquals(SetupStep.READY, model.setup)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
     }
 
+    /** A first run on a phone that offers the language step. */
+    private fun modelWithLanguageStep() =
+        AppModel(store, clock = clock).also {
+            it.platform =
+                object : Platform {
+                    override val canChooseLanguage: Boolean get() = true
+                }
+        }
+
     @Test
-    fun firstRunStartsWithTheLanguageOnceThePhoneOffersOne() {
-        // The model outlives the screens: it is made with no platform, and the screen brings one.
-        val model = AppModel(store, clock = clock)
-        assertEquals(SetupStep.PLACES, model.setup)
-        val canChoose =
-            object : Platform {
-                override val canChooseLanguage: Boolean get() = true
-            }
-        model.platform = canChoose
-        assertEquals(SetupStep.LANGUAGE, model.setup)
-        assertFalse(model.hasOverlay)
-        // Past the first step, a screen that comes and goes leaves setup where it is.
+    fun firstRunStepsAreTheStepsUpToTheOneShowing() {
+        val model = modelWithLanguageStep()
+        assertEquals(listOf(SetupStep.WELCOME), model.setupSteps)
         model.nextStep()
-        model.platform = NoPlatform
-        model.platform = canChoose
-        assertEquals(SetupStep.PLACES, model.setup)
+        assertEquals(listOf(SetupStep.WELCOME, SetupStep.LANGUAGE), model.setupSteps)
+    }
+
+    @Test
+    fun backFromLanguageReturnsToWelcome() {
+        val model = modelWithLanguageStep()
+        assertEquals(SetupStep.WELCOME, model.setup)
+        model.nextStep()
+        assertEquals(SetupStep.LANGUAGE, model.setup)
+        assertFalse(pressBack(model))
+        assertEquals(SetupStep.WELCOME, model.setup)
+        assertTrue(pressBack(model))
+    }
+
+    @Test
+    fun finishingTheFirstRunOffersPastPeriodsOnToday() {
+        val model = model()
+        assertFalse(model.pastPeriodsOffer())
+        model.pastFirstRun()
+        assertTrue(model.pastPeriodsOffer())
+        assertTrue(model().pastPeriodsOffer())
+    }
+
+    @Test
+    fun notNowHidesTheOfferForGood() {
+        val model = model().pastFirstRun()
+        model.dismissPastPeriodsOffer()
+        assertFalse(model.pastPeriodsOffer())
+        assertFalse(model().pastPeriodsOffer())
+    }
+
+    @Test
+    fun theOfferNeverReturnsOnceAnEntryWasRecorded() {
+        val model = modelInBrooklyn().pastFirstRun()
+        model.press(Action.SIGHTING)
+        model.entry.submit()
+        model.undo()
+        assertTrue(store.entries.active().isEmpty())
+        assertFalse(model.pastPeriodsOffer())
+        assertFalse(model().pastPeriodsOffer())
+    }
+
+    @Test
+    fun aPhoneSetUpBeforeThisChangeNeverSeesTheOffer() {
+        store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
+        assertNull(model().setup)
+        assertFalse(model().pastPeriodsOffer())
     }
 
     @Test
@@ -87,24 +126,25 @@ class SettingsModelJvmTest {
 
     @Test
     fun cardsOpenAndBackClosesThemInOrder() {
-        val model = model()
-        repeat(4) { model.nextStep() }
+        val model = model().pastFirstRun()
+        model.selectTab(Tab.Settings)
         val custom = Card(CardKind.CUSTOM)
         model.open(Card(CardKind.MINHAG))
         model.open(custom)
         model.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
-        assertTrue(model.hasOverlay)
-        model.back()
-        assertEquals(listOf(Card(CardKind.MINHAG), custom), model.cards)
-        model.back()
-        model.back()
-        assertFalse(model.hasOverlay)
+        assertFalse(pressBack(model))
+        assertEquals(listOf(Card(CardKind.MINHAG), custom).map(Page::Setting), model.pages.drop(2))
+        repeat(2) { pressBack(model) }
+        // The cards close first, on Settings; only then does Back go to Today.
+        assertEquals(Tab.Settings, model.tab)
+        assertFalse(pressBack(model))
+        assertTrue(pressBack(model))
         // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
         val rule = Card(CardKind.RULE, "vestos.during-the-onah")
         model.open(rule)
         model.open(Card(CardKind.SOURCE, source = Source.DURING_THE_ONAH))
         model.open(rule)
-        assertEquals(listOf(rule), model.cards)
+        assertEquals(listOf(Page.Home(Tab.Today), Page.Setting(rule)), model.pages)
     }
 
     @Test
@@ -218,13 +258,42 @@ class SettingsModelJvmTest {
 
     @Test
     fun pastPeriodsSkipDatesAlreadySaved() {
-        val model = modelInBrooklyn()
-        model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY)), wentToMikvah = true)
+        val model = modelInBrooklyn().withPastPeriod(LocalDate(2026, 11, 8))
         model.savePastPeriods(
             listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY), PastPeriod(LocalDate(2026, 10, 10), Onah.DAY)),
             wentToMikvah = true,
         )
-        assertEquals(listOf(LocalDate(2026, 11, 8), LocalDate(2026, 10, 10)), model.sightingDates())
+        assertEquals(listOf(LocalDate(2026, 11, 8), LocalDate(2026, 10, 10)), model.sightings().map { it.date })
+    }
+
+    @Test
+    fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItOffersUndoThere() {
+        val model = modelInBrooklyn().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
+        val sighting = model.sightings().single()
+        val card = Card(CardKind.PAST_PERIODS)
+        model.open(card)
+        val row = composed { keep -> keep(shortDateText(sighting.date)) }
+        val undo = string(Res.string.undo)
+        drawingApp(model) {
+            tap(row)
+            assertEquals(sighting.id, model.entry.draft?.editing)
+            assertEquals(Page.Entry, model.pages.last())
+            model.deleteEditing()
+            render()
+            assertEquals(Page.Setting(card), model.pages.last())
+            assertTrue(undo in texts(), "Undo on the card after a delete")
+        }
+    }
+
+    @Test
+    fun aTabWithNoPlaceYetShowsUndoOnceAfterADelete() {
+        val model = model().pastFirstRun()
+        val sighting = store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        model.openEntry(sighting.id)
+        model.deleteEditing()
+        model.selectTab(Tab.Calendar)
+        val undo = string(Res.string.undo)
+        drawingApp(model) { assertEquals(1, texts().count { it == undo }, "Undo once on the Calendar with no place") }
     }
 
     @Test
@@ -321,6 +390,6 @@ class SettingsModelJvmTest {
         assertEquals(Presets.chassidish, model.halachic())
         assertEquals(emptyList(), model.shitos().getValue(LuachZman.MIDDAY))
         model.resetShitos()
-        assertEquals(LuachZman.entries.associateWith { it.starting }, model.shitos())
+        assertEquals(startingShitos, model.shitos())
     }
 }

@@ -71,6 +71,9 @@ enum class PresetId(
 }
 
 object Presets {
+    /** Set true once a rav has reviewed the presets: the testing notice then disappears everywhere. */
+    const val REVIEWED_BY_RAV = false
+
     /** Chassidish, after Bneh Beisecha: every value is named, with its source in docs/presets/chassidish.md. */
     val chassidish: HalachicSettings =
         HalachicSettings(

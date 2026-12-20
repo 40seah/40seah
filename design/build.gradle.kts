@@ -20,6 +20,8 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.material3)
+            // Material's frame for an app's tabs: the bar or rail a window calls for.
+            implementation(libs.compose.material3.navigation.suite)
             api(libs.compose.components.resources)
             implementation(libs.kotlinx.coroutines.core)
         }

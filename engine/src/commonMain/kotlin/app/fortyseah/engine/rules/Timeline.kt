@@ -66,7 +66,7 @@ enum class PeriodKind {
     /** From a sighting until the hefsek. */
     NIDDAH,
 
-    /** From the hefsek until nightfall after day 7. Never called "clean": it is "Day n of 7" or shiva nekiim. */
+    /** From the hefsek until nightfall after day 7: the seven clean days. */
     SEVEN_DAYS,
 
     /** From nightfall after day 7 until the mikvah. */
@@ -207,12 +207,14 @@ data class VesesOnah(
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
 
     /**
-     * A required one until recorded; a reminder for a day, after which the vest lapses (Code of Jewish Family
-     * Purity, p. 69).
+     * Until when the bedikah after it is asked for: a reminder for a day, after which the vest lapses (Code of Jewish
+     * Family Purity, p. 69); null for a required one, asked for until recorded.
      */
+    val bedikahAwaitedUntil: Instant?
+        get() = if (bedikah == BedikahOnOnah.REQUIRED) null else end + 1.days
+
     fun awaitsBedikah(now: Instant): Boolean =
-        bedikah != null && bedikahAt == null && end <= now &&
-            (bedikah == BedikahOnOnah.REQUIRED || now < end + 1.days)
+        bedikah != null && bedikahAt == null && end <= now && bedikahAwaitedUntil.let { it == null || now < it }
 }
 
 /** One period of separation, from its first sighting to the mikvah. */

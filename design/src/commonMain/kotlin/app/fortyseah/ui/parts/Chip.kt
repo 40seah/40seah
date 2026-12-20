@@ -90,7 +90,8 @@ fun ChipsBlock(
                 title,
                 style = MaterialTheme.typography.bodySmall,
                 color = color(LocalPalette.current.textMuted),
-                modifier = Modifier.padding(bottom = Space.Tight).semantics { heading() },
+                // Clear of a card's edge or the hairline above, as a row's text is.
+                modifier = Modifier.padding(top = Space.Small, bottom = Space.Tight).semantics { heading() },
             )
         }
         FlowRow(

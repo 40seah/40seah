@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.decrease
@@ -78,8 +77,8 @@ fun MainButton(
 typealias SaveFile = (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit
 
 /**
- * The main button, after fields, that saves a file where the person picks through [saveFile] (the platform's), then
- * says whether it was saved. [file] makes the file's name and bytes; it must not throw.
+ * The main button, after fields, that saves a file where the person picks through [saveFile] (the platform's), says
+ * whether it was saved, and once it was, calls [onSaved]. [file] makes the file's name and bytes; it must not throw.
  */
 @Composable
 fun SaveFileButton(
@@ -87,6 +86,7 @@ fun SaveFileButton(
     file: suspend () -> Pair<String, ByteArray>,
     saveFile: SaveFile,
     enabled: Boolean = true,
+    onSaved: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
@@ -99,6 +99,7 @@ fun SaveFileButton(
             saveFile(name, bytes) {
                 working = false
                 saved = it
+                if (it) onSaved()
             }
         }
     }, enabled && !working, afterFields = true)
@@ -108,17 +109,18 @@ fun SaveFileButton(
     }
 }
 
-/** The main button with Skip under it, when [onSkip] is given. */
+/** The main button with a quiet [skipLabel] under it, Skip unless told otherwise, when [onSkip] is given. */
 @Composable
 fun MainButtonOrSkip(
     label: String,
     onClick: () -> Unit,
     onSkip: (() -> Unit)?,
     enabled: Boolean = true,
+    skipLabel: String = stringResource(Res.string.setup_skip),
 ) {
     Column(Modifier.fillMaxWidth()) {
         MainButton(label, onClick, enabled)
-        if (onSkip != null) QuietButton(stringResource(Res.string.setup_skip), onSkip, Modifier.fillMaxWidth())
+        if (onSkip != null) QuietButton(skipLabel, onSkip, Modifier.fillMaxWidth())
     }
 }
 
@@ -146,38 +148,11 @@ fun OutlineButton(
     }
 }
 
-/** "‹" or "›" beside a date, moving to the previous or next one; the glyph mirrors in right-to-left text. */
-@Composable
-fun ArrowButton(
-    sign: String,
-    description: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) = SignButton(sign, description, enabled, MaterialTheme.typography.headlineSmall, Modifier, onClick)
-
-/** − or + beside a number. */
+/** − or + beside a number, named aloud as Increase or Decrease. */
 @Composable
 fun StepButton(
     up: Boolean,
     enabled: Boolean,
-    onClick: () -> Unit,
-) = SignButton(
-    if (up) "+" else "−",
-    stringResource(if (up) Res.string.increase else Res.string.decrease),
-    enabled,
-    MaterialTheme.typography.headlineMedium,
-    Modifier.size(Sizes.Touch),
-    onClick,
-)
-
-/** A button that is one sign, named for screen readers by [description]. */
-@Composable
-private fun SignButton(
-    sign: String,
-    description: String,
-    enabled: Boolean,
-    style: TextStyle,
-    modifier: Modifier,
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
@@ -185,8 +160,13 @@ private fun SignButton(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        modifier = modifier.semantics { contentDescription = description },
-    ) { Text(sign, style = style, color = color(if (enabled) p.text else p.textDisabled)) }
+        colors =
+            ButtonDefaults.textButtonColors(
+                contentColor = color(p.text),
+                disabledContentColor = color(p.textDisabled),
+            ),
+        modifier = iconButton(stringResource(if (up) Res.string.increase else Res.string.decrease)),
+    ) { Text(if (up) "+" else "−", style = MaterialTheme.typography.headlineMedium) }
 }
 
 /**
@@ -266,12 +246,12 @@ fun LinkLine(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
-        Text(
+        TermText(
             text,
-            style = MaterialTheme.typography.run { if (strong) bodyMedium else bodySmall },
-            color = color(if (strong) p.text else p.textMuted),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f, false),
+            MaterialTheme.typography.run { if (strong) bodyMedium else bodySmall },
+            color(if (strong) p.text else p.textMuted),
+            Modifier.weight(1f, false),
+            TextAlign.Center,
         )
         if (onClick != null) LineIconView(LineIcon.FORWARD, color(p.textMuted), size = Sizes.InlineIcon)
     }

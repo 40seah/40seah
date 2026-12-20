@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
@@ -35,6 +36,7 @@ import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwitchCard
+import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
@@ -168,7 +170,10 @@ fun SettingsScreen(
             if (model.canExport()) Opens(CardKind.EXPORT)
             Opens(CardKind.DELETED)
         }
-        Section(stringResource(Res.string.section_help)) { Opens(CardKind.SOURCES) }
+        Section(stringResource(Res.string.section_help)) {
+            Opens(CardKind.SOURCES)
+            Opens(CardKind.TERMS)
+        }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
         AdvancedSection(platform.canPickFiles) { Opens(CardKind.REPORT) }
     }
@@ -185,7 +190,7 @@ private fun CardRow(
 
 /** The Language row, shown only where the app can choose its own language; [onClick] opens it. */
 @Composable
-fun LanguageRow(
+private fun LanguageRow(
     platform: Platform,
     onClick: () -> Unit,
 ) {
@@ -194,7 +199,7 @@ fun LanguageRow(
 
 /** The Home location row; [onClick] opens it. */
 @Composable
-fun HomeRow(
+private fun HomeRow(
     model: AppModel,
     onClick: () -> Unit,
 ) = CardRow(
@@ -203,11 +208,11 @@ fun HomeRow(
     onClick = onClick,
 )
 
-/** The rules row, naming the preset; without [onClick] it only shows, as on the first run. */
+/** The rules row, naming the preset; [onClick] opens it. */
 @Composable
-fun PresetRow(
+private fun PresetRow(
     model: AppModel,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
 ) {
     val preset = model.rememberHalachic().preset
     CardRow(CardKind.MINHAG, presetName(preset), onClick = onClick)
@@ -215,7 +220,7 @@ fun PresetRow(
 
 /** The Past periods row, with how many are saved; [onClick] opens it. */
 @Composable
-fun PastPeriodsRow(
+private fun PastPeriodsRow(
     model: AppModel,
     onClick: () -> Unit,
 ) = CardRow(
@@ -345,6 +350,10 @@ fun SettingCard(
                 card.source?.let { SourceCard(model, it) }
             }
 
+            CardKind.TERMS -> {
+                TermsList()
+            }
+
             CardKind.EXPORT -> {
                 ExportChoices(model, platform)
             }
@@ -416,6 +425,7 @@ fun LanguageChoices(platform: Platform) {
  */
 @Composable
 private fun MinhagCard(model: AppModel) {
+    TestingNotice()
     val settings = model.rememberHalachic()
     val custom = { model.open(Card(CardKind.CUSTOM)) }
     val replace =
@@ -423,8 +433,8 @@ private fun MinhagCard(model: AppModel) {
             stringResource(Res.string.minhag_times_title),
             stringResource(Res.string.minhag_times_confirm),
             { preset ->
-                val lines = timeChanges(settings.time, Presets.of(preset).time)
-                (listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) + lines).joinToString("\n")
+                listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
+                    timeChanges(settings.time, Presets.of(preset).time)
             },
             model::choosePreset,
         )
@@ -460,7 +470,7 @@ private fun CustomPage(model: AppModel) {
         askFirst<PresetId>(
             stringResource(Res.string.custom_reset_title),
             stringResource(Res.string.custom_reset_confirm),
-            { stringResource(Res.string.custom_reset_text, presetName(it)) },
+            { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
             model::startCustomFrom,
         )
     val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
@@ -538,7 +548,7 @@ private fun ZmanCard(
         askFirst<TimeRules>(
             stringResource(Res.string.zman_custom_title),
             stringResource(Res.string.zman_custom_confirm),
-            { stringResource(Res.string.zman_custom_text, presetName(settings.preset)) },
+            { listOf(stringResource(Res.string.zman_custom_text, presetName(settings.preset))) },
             model::setCalendarTimes,
         )
     ZmanimCard(
@@ -625,6 +635,7 @@ fun HomeChoices(
     onDone: () -> Unit,
 ) {
     val home = remember(model.revision) { model.homePlace() }
+    val focus = LocalFocusManager.current
     Note(stringResource(Res.string.home_explain))
     if (home != null) {
         Section(null) {
@@ -640,6 +651,7 @@ fun HomeChoices(
         onRequestLocation = platform::requestLocation,
         onPick = {
             model.setHomePlace(it)
+            focus.clearFocus()
             onDone()
         },
     )
@@ -647,7 +659,7 @@ fun HomeChoices(
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */
 @Composable
-fun PlaceLookupChoices(
+private fun PlaceLookupChoices(
     model: AppModel,
     platform: Platform,
 ) {

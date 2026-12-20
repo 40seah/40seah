@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,8 +51,6 @@ import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.utcDate
-import app.fortyseah.ui.entry.AnswerActions
-import app.fortyseah.ui.entry.Counting
 import app.fortyseah.ui.entry.DraftCountdown
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.Action
@@ -68,7 +67,7 @@ import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PastPeriods
-import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
@@ -86,7 +85,7 @@ import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
-import app.fortyseah.ui.model.zmanimRows
+import app.fortyseah.ui.model.zmanimDay
 import app.fortyseah.ui.place.BundledPlaces
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
@@ -108,6 +107,7 @@ import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
+import app.fortyseah.ui.res.settings_terms
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
@@ -143,8 +143,8 @@ import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
-/** The app's name in file names and reports; also the export file's extension. */
-private const val APP_NAME = "40seah"
+/** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
+const val APP_NAME = "40seah"
 
 /** What each phone supplies to the shared screens. */
 interface Platform {
@@ -249,9 +249,15 @@ enum class Flag(
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
     ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
 
+    /** Today's hint that an underlined word explains itself, until the first explanation opens. */
+    TERMS_HINTED("terms-hinted"),
+
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
     BEDIKAH_TICKS("bedikah-ticks-hidden", inverted = true),
+
+    /** Today offers to add past periods, until the first entry or "Not now". */
+    PAST_PERIODS_OFFER("past-periods-offer"),
 }
 
 /** A switch, read again whenever a setting changes. */
@@ -313,6 +319,9 @@ enum class CardKind(
     /** Help: the sources of rulings, each opening its own card. */
     SOURCES(Res.string.settings_sources, LineIcon.QUESTION),
     SOURCE(null),
+
+    /** Help: every term the app explains, each opening its explanation. */
+    TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
     /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
@@ -340,16 +349,16 @@ data class KavuaState(
 )
 
 enum class SetupStep {
+    WELCOME,
     LANGUAGE,
-    PLACES,
     HOME,
-    PAST_PERIODS,
-    READY,
 }
 
 /** The Today screen's content for one moment. */
 data class TodayState(
     val view: TodayView,
+    /** The civil date at the place, for the day card behind Today's Why. */
+    val date: LocalDate,
     val weekday: DayOfWeek,
     val hebrewDate: HebrewLocalDate,
     val place: Place,
@@ -363,7 +372,7 @@ data class EntryDraft(
     /** The effective time: the press, the time chosen, or a hefsek's or mikvah's usual time. Pausing never moves it. */
     val at: Instant,
     val place: Place?,
-    override val autoSave: AutoSave,
+    val autoSave: AutoSave,
     val showMore: Boolean = type in EntryChoices.more,
     /** The time she pressed, set or saved, kept while the type is a hefsek or mikvah so it comes back after. */
     val ownTime: Instant? = null,
@@ -384,7 +393,7 @@ data class EntryDraft(
      * changes nothing; Stopped nursing except after a birth whose 24 months it can still change.
      */
     val hidden: Set<EntryType> = emptySet(),
-) : Counting<EntryDraft> {
+) {
     /** The type chips: the main ones, and the rest once More… is open. */
     val types: List<EntryType>
         get() =
@@ -397,9 +406,8 @@ data class EntryDraft(
     /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
     val timeChosen: Boolean get() = dayOnly || ownTime != null
 
-    override val complete: Boolean get() = place != null && timeChosen
-
-    override fun withAutoSave(autoSave: AutoSave) = copy(autoSave = autoSave)
+    /** Everything needed to save is there. */
+    val complete: Boolean get() = place != null && timeChosen
 
     /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
     val aboutBedikah: Boolean
@@ -433,35 +441,6 @@ data class DayState(
     val mikvahHeld: Boolean = false,
 )
 
-/**
- * The shailah card: one shailah's answer being recorded (spec, "Shailah card"). Picking an answer starts the
- * countdown, as on the entry screen; a change to an answer saved before has no countdown and saves with Save.
- */
-data class AnswerDraft(
-    val shailah: StoredEntry,
-    /** The answer picked; pending until one is. */
-    val outcome: ShailahOutcome,
-    /** A note on the answer, such as which rav answered; blank is none. */
-    val note: String,
-    override val autoSave: AutoSave,
-    /** Opened from the open-shailos list: the arrows and a swipe move to the next or previous open one. */
-    val fromList: Boolean,
-) : Counting<AnswerDraft> {
-    /** Something can be saved: an answer is picked, or an answer saved before is being changed. */
-    override val complete: Boolean
-        get() = outcome != ShailahOutcome.PENDING || shailah.shailahOutcome != ShailahOutcome.PENDING
-
-    override fun withAutoSave(autoSave: AutoSave) = copy(autoSave = autoSave)
-}
-
-/** A shailah's answer as it was before the one just saved, for Undo. */
-data class PreviousAnswer(
-    val outcome: ShailahOutcome,
-    val note: String?,
-    /** The answer just saved, for the Undo bar's line. */
-    val saved: ShailahOutcome,
-)
-
 /** An entry just saved, for the Undo bar. */
 data class JustSaved(
     val entry: StoredEntry,
@@ -469,8 +448,8 @@ data class JustSaved(
     val savedAt: Instant,
     /** It was deleted, not saved: Undo brings it back. */
     val deleted: Boolean = false,
-    /** A shailah's answer was saved: Undo puts back the one before. */
-    val answered: PreviousAnswer? = null,
+    /** A shailah was answered from the list: the answer before, which Undo puts back. */
+    val answeredFrom: ShailahOutcome? = null,
     /** A bedikah was checked off from a tick, where no screen closes after the save. */
     val checkedOff: Boolean = false,
 )
@@ -483,16 +462,9 @@ class AppModel(
     private val store: LocalStore,
     platform: Platform = NoPlatform,
     private val clock: Clock = Clock.System,
-) : EntryActions,
-    AnswerActions {
+) : EntryActions {
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
-        set(value) {
-            field = value
-            if (setup != null && !setupMoved) setup = firstStep()
-        }
-
-    private var setupMoved = false
 
     private var current: Place? by mutableStateOf(null)
 
@@ -513,23 +485,13 @@ class AppModel(
     var revision: Int by mutableIntStateOf(0)
         private set
 
-    val entry = DraftCountdown<EntryDraft>(::save)
+    /** What is open, in the order it opened: Today at the root, the page on screen last (ADR 0065). */
+    private val stack = mutableStateListOf<Page>(Page.Home(Tab.Today))
+    val pages: List<Page> get() = stack
 
-    /** The shailah card on screen: the answer being recorded. */
-    val answer = DraftCountdown<AnswerDraft>(::saveAnswer)
-
-    var shailahList: Boolean by mutableStateOf(false)
-        private set
-
-    /** The week sheet of bedikos is open over Today. */
-    var bedikahWeek: Boolean by mutableStateOf(false)
-        private set
+    val entry = DraftCountdown(stack, ::save)
 
     var justSaved: JustSaved? by mutableStateOf(null)
-        private set
-
-    /** Open setting cards, the top one last. */
-    var cards: List<Card> by mutableStateOf(emptyList())
         private set
 
     /** The app lock is up: nothing shows until the user unlocks. */
@@ -545,8 +507,8 @@ class AppModel(
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
 
-    var tab: Tab by mutableStateOf(Tab.Today)
-        private set
+    /** The tab under whatever is open over it. */
+    val tab: Tab get() = stack.filterIsInstance<Page.Home>().last().tab
 
     /** The day whose card is open on the Calendar tab, if any. */
     var calendarDay: LocalDate? by mutableStateOf(null)
@@ -554,18 +516,42 @@ class AppModel(
     /** The calendar was opened from a line on the Today screen, so Back goes back to Today. */
     private var fromToday: Boolean by mutableStateOf(false)
 
-    /** The user picked [tab] in the bottom bar. */
+    /** The user picked [tab] in the app's frame. */
     fun selectTab(tab: Tab) {
         DebugLog.note("tab $tab")
-        this.tab = tab
+        show(tab)
         fromToday = false
     }
 
     /** Opens [date]'s card on the Calendar tab, from the Today screen; Back, or closing the card, returns to Today. */
     fun showDay(date: LocalDate) {
-        tab = Tab.Calendar
+        show(Tab.Calendar)
         calendarDay = date
         fromToday = true
+    }
+
+    /** [tab] over Today, the root, with nothing over it: a draft still open, as its page slides in, is cancelled. */
+    private fun show(tab: Tab) {
+        cancel()
+        stack.removeRange(1, stack.size)
+        if (tab != Tab.Today) stack += Page.Home(tab)
+    }
+
+    /** Opens [page] on top; one already open, such as a rule from its own source, is gone back to instead. */
+    private fun push(page: Page) {
+        val open = stack.indexOf(page)
+        if (open >= 0) stack.removeRange(open + 1, stack.size) else stack += page
+    }
+
+    /** Back: closes the page on top as its own Back or Close button does; another tab goes to Today. */
+    fun back() {
+        when (val top = stack.last()) {
+            Page.Entry -> cancel()
+            Page.ShailahList -> closeShailahList()
+            Page.BedikahWeek -> closeBedikahWeek()
+            is Page.Setting -> closeCard()
+            is Page.Home -> if (top.tab != Tab.Today) selectTab(Tab.Today)
+        }
     }
 
     /** The first-run step on screen, or null once setup is done. */
@@ -584,49 +570,20 @@ class AppModel(
         }
     }
 
-    /**
-     * Something is open over the tabs that Back closes: an entry, the shailah answer, a card, or the calendar
-     * opened from Today.
-     */
-    val hasOverlay: Boolean
-        get() =
-            entry.draft != null || answer.draft != null || shailahList || bedikahWeek || cards.isNotEmpty() ||
-                zmanimPlace != null ||
-                fromToday ||
-                (setup != null && setup != firstStep())
-
-    /** The phone's Back: closes the top thing open, one at a time. */
-    fun back() {
-        when {
-            entry.draft != null || answer.draft != null -> cancel()
-            shailahList -> shailahList = false
-            bedikahWeek -> bedikahWeek = false
-            cards.isNotEmpty() -> cards = cards.dropLast(1)
-            zmanimPlace != null -> zmanimPlace = null
-            fromToday -> backToToday()
-            setup != null -> setup?.let { step -> steps().getOrNull(steps().indexOf(step) - 1)?.let { moveTo(it) } }
-        }
-    }
-
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
     fun closeDay() {
-        if (fromToday) backToToday() else calendarDay = null
-    }
-
-    private fun backToToday() {
         calendarDay = null
-        selectTab(Tab.Today)
+        if (fromToday) selectTab(Tab.Today)
     }
 
-    /** Opens [card] on top; one already open, such as a rule from its own source, is gone back to instead. */
+    /** Opens [card] on top, or goes back to it when it is already open ([push]). */
     fun open(card: Card) {
         DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
-        val open = cards.indexOf(card)
-        cards = if (open >= 0) cards.take(open + 1) else cards + card
+        push(Page.Setting(card))
     }
 
     fun closeCard() {
-        cards = cards.dropLast(1)
+        if (stack.last() is Page.Setting) stack.removeAt(stack.lastIndex)
     }
 
     private fun steps(): List<SetupStep> =
@@ -637,26 +594,37 @@ class AppModel(
 
     private fun firstStep(): SetupStep = steps().first()
 
-    /** The next first-run step; after Ready, setup is done and Today opens. */
+    /** The first-run step [offset] places from the one on screen, if there is one. */
+    private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
+
+    /** The first-run steps up to and including the one on screen, the first run's back stack; empty once done. */
+    val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
+
+    /** Back on a first-run step goes to the one before; null on the first. */
+    val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
+
+    /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
     fun nextStep() {
-        val step = setup ?: return
-        val next = steps().getOrNull(steps().indexOf(step) + 1)
+        if (setup == null) return
+        val next = stepAway(1)
         if (next == null) {
             put(SETUP_DONE_KEY, JsonPrimitive(true))
-            // Reminders are on by default; Start is when the phone asks to allow them.
+            // Reminders are on by default; finishing is when the phone asks to allow them.
             platform.requestNotifications()
+            setFlag(Flag.PAST_PERIODS_OFFER, true)
         }
-        moveTo(next)
+        setup = next
     }
 
-    /** Opens a first-run step from the Ready summary. */
-    fun goToStep(step: SetupStep) {
-        if (setup != null) moveTo(step)
-    }
+    /** Whether Today offers past periods; [entriesChanged] ends the offer for good once any entry is recorded. */
+    fun pastPeriodsOffer(): Boolean = flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
 
-    private fun moveTo(step: SetupStep?) {
-        setup = step
-        setupMoved = true
+    fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
+
+    /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
+    private fun entriesChanged() {
+        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
+        revision++
     }
 
     // Settings
@@ -665,15 +633,9 @@ class AppModel(
 
     /** Kept while the settings stay the same: it caches the zmanim that take most of an engine run. Not thread-safe. */
     private fun halachicClock(settings: HalachicSettings = halachic()): HalachicClock =
-        kept?.takeIf { it.rules == settings.time }?.clock
-            ?: KeptClock(settings.time, HalachicClock(settings.time)).also { kept = it }.clock
+        kept?.takeIf { it.rules == settings.time } ?: HalachicClock(settings.time).also { kept = it }
 
-    private class KeptClock(
-        val rules: TimeRules,
-        val clock: HalachicClock,
-    )
-
-    private var kept: KeptClock? = null
+    private var kept: HalachicClock? = null
 
     /**
      * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
@@ -801,9 +763,9 @@ class AppModel(
 
     fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
-    /** The rolling reminder schedule from [now], or none with no place to work out times for. */
-    fun reminders(now: Instant = clock.now()): List<Reminder> {
-        val place = place() ?: return emptyList()
+    /** The rolling reminder schedule from [now], and those already due that still matter; none with no place. */
+    fun reminders(now: Instant = clock.now()): ReminderSchedule {
+        val place = place() ?: return ReminderSchedule(emptyList(), emptyList())
         val settings = halachic()
         return Reminders.schedule(
             store.entries.forEngine(),
@@ -840,7 +802,7 @@ class AppModel(
         if (periods.isEmpty()) return true
         val halachicClock = halachicClock()
         val now = clock.now()
-        val saved = sightingDates().toSet()
+        val saved = sightings().mapTo(mutableSetOf()) { it.date }
         val times =
             periods
                 .filter { it.date !in saved }
@@ -848,20 +810,20 @@ class AppModel(
                 .filter { it < now }
                 .sorted()
         times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
-        val sightings =
+        val sightingTimes =
             store.entries
                 .forEngine()
                 .filter { it.type == EntryType.SIGHTING }
                 .map { it.at }
         times.forEachIndexed { i, start ->
-            val next = sightings.filter { it > start }.minOrNull()
+            val next = sightingTimes.filter { it > start }.minOrNull()
             if (next == null) {
                 if (wentToMikvah) closePeriod(start, now, fitsOnly = false, place)
             } else {
                 closePeriod(start, next, fitsOnly = true, place)
             }
         }
-        revision++
+        entriesChanged()
         return true
     }
 
@@ -912,14 +874,13 @@ class AppModel(
         return (after.next as? NextEntry.Mikvah)?.night?.let(PastPeriods::intoNight)
     }
 
-    /** The dates of the stored sightings, newest first, for the Past periods card. */
-    fun sightingDates(): List<LocalDate> =
+    /** The stored sightings, newest first and one a day. */
+    fun sightings(): List<StoredEntry> =
         store.entries
             .active()
             .filter { it.type == EntryType.SIGHTING }
             .sortedByDescending { it.at }
-            .map { it.date }
-            .distinct()
+            .distinctBy { it.date }
 
     /** The number of sightings stored, for the Ready summary. */
     fun sightingCount(): Int = store.entries.active().count { it.type == EntryType.SIGHTING }
@@ -929,16 +890,7 @@ class AppModel(
         date: LocalDate,
         place: Place,
         full: Boolean,
-    ): ZmanimDay {
-        val settings = halachic()
-        val clock = halachicClock(settings)
-        val today = clock.calendarDay(date, place)
-        val tomorrow = clock.calendarDay(date.plusDays(1), place)
-        val zmanim = KosherZmanim(settings.time)
-        val luach = if (full) zmanim.luach(date, place, shitos()) else emptyList()
-        val rows = zmanimRows(zmanim.day(date, place), settings.time, luach, today, tomorrow)
-        return ZmanimDay(date, today.hebrewDate, today, rows, place)
-    }
+    ): ZmanimDay = zmanimDay(date, place, halachicClock(), if (full) shitos() else emptyMap())
 
     fun now(): Instant = clock.now()
 
@@ -968,7 +920,7 @@ class AppModel(
         val ticks = ticksAt(status, today, place, daily = flag(Flag.BEDIKAH_TICKS))
         val view = todayView(status, place, now, lastOnahEnd)
         // The weekday of the Hebrew day, which begins at sunset like its date.
-        return TodayState(view, moment.dayDate.dayOfWeek, moment.hebrewDate, place, ticks)
+        return TodayState(view, today, moment.dayDate.dayOfWeek, moment.hebrewDate, place, ticks)
     }
 
     /**
@@ -1000,7 +952,7 @@ class AppModel(
         stored: List<StoredEntry>,
     ): List<BedikahTick> = bedikahTicks(DAY_SLOTS, stored.on(date)) { sunset(it.date, it.place) }
 
-    /** The seven days so far, each with its bedikos, for the week sheet; empty outside the seven days. */
+    /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */
     fun bedikahDays(now: Instant = clock.now()): List<BedikahDay> {
         val place = place() ?: return emptyList()
         val settings = halachic()
@@ -1014,17 +966,15 @@ class AppModel(
             .map { (i, date) -> BedikahDay(date, i + 1, dayTicks(date, stored), date == today) }
     }
 
-    fun openBedikahWeek() {
-        bedikahWeek = true
-    }
+    fun openBedikahWeek() = push(Page.BedikahWeek)
 
     fun closeBedikahWeek() {
-        bedikahWeek = false
+        stack -= Page.BedikahWeek
     }
 
     /**
      * A bedikah tick of [date] (today when null) was tapped. An open one is checked off at once, with Undo. A
-     * checked one opens its entry, to fix its time or delete it; one held by a shailah opens the shailah.
+     * checked one, or one held by a shailah, opens its entry, to fix it or delete it.
      */
     fun tapBedikah(
         tick: BedikahTick,
@@ -1032,8 +982,7 @@ class AppModel(
     ) {
         val entry = tick.entry
         when (tick.state) {
-            TickState.DONE -> entry?.let { openEntry(it.id) }
-            TickState.QUESTION -> entry?.let { openAnswer(it.id) }
+            TickState.DONE, TickState.QUESTION -> entry?.let { openEntry(it.id) }
             TickState.OPEN -> checkOff(tick.slot, date)
         }
     }
@@ -1062,7 +1011,7 @@ class AppModel(
         val at = bedikahTime(slot, day, place, now)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
-        revision++
+        entriesChanged()
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1488,10 +1437,9 @@ class AppModel(
     /** How long the Undo bar stays: about 10 seconds, scaled the same way. */
     fun undoDuration(): Duration = platform.accessibilityTimeout(UNDO_SECONDS.inWholeMilliseconds).milliseconds
 
-    /** Closes the entry screen or the shailah card ("Not yet"). The open-shailos list stays under the card. */
+    /** Closes the entry screen. The open-shailos list stays under it. */
     override fun cancel() {
         entry.draft = null
-        answer.draft = null
     }
 
     override fun showMore() = entry.edit { it.copy(showMore = true) }
@@ -1551,7 +1499,7 @@ class AppModel(
         } catch (e: IllegalStateException) {
             return ImportResult.NOT_A_FILE
         }
-        revision++
+        entriesChanged()
         return ImportResult.DONE
     }
 
@@ -1572,7 +1520,6 @@ class AppModel(
     fun leaveApp() {
         inFront = false
         leftAt = clock.now()
-        answer.leaveApp()
         entry.leaveApp()
         platform.onLeave()
     }
@@ -1591,13 +1538,12 @@ class AppModel(
                 slot = d.slot,
             )
             store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
-            val shailah = store.entries.get(d.editing)?.takeIf { it.type == EntryType.SHAILAH }
-            if (shailah != null && shailah.shailahOutcome != d.outcome) {
-                store.entries.answerShailah(shailah.id, d.outcome, shailah.answerNote)
-            }
+            // A note on the answer, from before the two notes were one, was moved into the note when opened.
+            if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing, d.outcome)
             entry.draft = null
             justSaved = null
-            revision++
+            closeListWhenNoneOpen()
+            entriesChanged()
             return
         }
         val slot = d.slot ?: likelySlot(d, place)
@@ -1605,7 +1551,7 @@ class AppModel(
             store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         entry.draft = null
         justSaved = JustSaved(saved, clock.now())
-        revision++
+        entriesChanged()
     }
 
     /**
@@ -1627,14 +1573,14 @@ class AppModel(
     /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
     fun undo() {
         val s = justSaved ?: return
-        val before = s.answered
+        val before = s.answeredFrom
         when {
-            before != null -> store.entries.answerShailah(s.entry.id, before.outcome, before.note)
+            before != null -> store.entries.answerShailah(s.entry.id, before, s.entry.answerNote)
             s.deleted -> store.entries.restore(s.entry.id)
             else -> store.entries.delete(s.entry.id)
         }
         justSaved = null
-        revision++
+        entriesChanged()
     }
 
     /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
@@ -1650,7 +1596,8 @@ class AppModel(
                 editing = e.id,
                 countsForVestos = e.countsForVestos,
                 countsForKavua = e.countsForKavua,
-                note = e.note.orEmpty(),
+                // A shailah has one note; one on its answer, saved before, joins it.
+                note = listOfNotNull(e.note, e.answerNote).joinToString("\n"),
                 kind = e.shailahKind,
                 outcome = e.shailahOutcome,
                 slot = e.bedikahSlot,
@@ -1671,7 +1618,8 @@ class AppModel(
         val e = store.entries.delete(id)
         entry.draft = null
         justSaved = JustSaved(e, clock.now(), deleted = true)
-        revision++
+        closeListWhenNoneOpen()
+        entriesChanged()
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */
@@ -1679,7 +1627,7 @@ class AppModel(
 
     fun restore(id: String) {
         store.entries.restore(id)
-        revision++
+        entriesChanged()
     }
 
     fun undoLeft(): Duration {
@@ -1699,76 +1647,11 @@ class AppModel(
             .filter { it.type == EntryType.SHAILAH && it.shailahOutcome == ShailahOutcome.PENDING }
             .sortedBy { it.at }
 
-    /** Opens the one open shailah's card, or the list when there are several. */
-    fun openShailahList() {
-        openShailahs().singleOrNull()?.let { return openAnswer(it.id) }
-        shailahList = true
-    }
+    /** Opens the open-shailos list, from Today's line, however many are open. */
+    fun openShailahList() = push(Page.ShailahList)
 
     fun closeShailahList() {
-        shailahList = false
-    }
-
-    /**
-     * Opens the card for the shailah [id]: from Today's open-shailos line, the day card or a row of the open-shailos list
-     * ([fromList]). A shailah answered before opens with its answer and note, to change them.
-     */
-    fun openAnswer(
-        id: String,
-        fromList: Boolean = false,
-    ) {
-        val shailah = store.entries.get(id)?.takeIf { it.type == EntryType.SHAILAH && !it.deleted } ?: return
-        answer.draft =
-            AnswerDraft(
-                shailah = shailah,
-                outcome = shailah.shailahOutcome,
-                note = shailah.answerNote.orEmpty(),
-                autoSave = AutoSave(null),
-                fromList = fromList,
-            )
-    }
-
-    /**
-     * The card moves [step] open shailahs on (or back), as the arrows and a swipe do. An answer picked and not
-     * saved is dropped, as "Not yet" would.
-     */
-    override fun moveAnswer(step: Int) {
-        val next = shailahBeside(step) ?: return
-        openAnswer(next.id, fromList = true)
-    }
-
-    /** Whether the card's arrows lead anywhere: (previous, next). */
-    fun answerNeighbours(): Pair<Boolean, Boolean> = (shailahBeside(-1) != null) to (shailahBeside(1) != null)
-
-    /** The open shailah [step] places from the one on the card, when the card came from the list. */
-    private fun shailahBeside(step: Int): StoredEntry? {
-        val a = answer.draft?.takeIf { it.fromList } ?: return null
-        val open = openShailahs()
-        val i = open.indexOfFirst { it.id == a.shailah.id }
-        return if (i < 0) null else open.getOrNull(i + step)
-    }
-
-    /**
-     * An answer was picked on the card. For an open shailah the countdown starts; it saves at zero, like an entry.
-     * Changing an answer saved before has no countdown.
-     */
-    override fun pickAnswer(outcome: ShailahOutcome) {
-        val a = answer.draft ?: return
-        val countdown =
-            if (a.shailah.shailahOutcome == ShailahOutcome.PENDING && outcome != ShailahOutcome.PENDING) {
-                AutoSave(autoSaveDuration())
-            } else {
-                AutoSave(null)
-            }
-        answer.draft = a.copy(outcome = outcome, autoSave = countdown)
-    }
-
-    override fun editAnswerNote(note: String) = answer.edit { it.copy(note = note) }
-
-    private fun saveAnswer() {
-        val a = answer.draft ?: return
-        answer.draft = null
-        recordAnswer(a.shailah.id, a.outcome, a.note)
+        stack -= Page.ShailahList
     }
 
     /**
@@ -1779,28 +1662,18 @@ class AppModel(
         id: String,
         outcome: ShailahOutcome,
     ) {
-        val shailah = store.entries.get(id) ?: return
-        recordAnswer(id, outcome, shailah.answerNote)
+        val before = store.entries.get(id) ?: return
+        val saved = store.entries.answerShailah(id, outcome, before.answerNote)
+        if (saved != before) {
+            justSaved = JustSaved(saved, clock.now(), answeredFrom = before.shailahOutcome)
+        }
+        closeListWhenNoneOpen()
+        entriesChanged()
     }
 
-    private fun recordAnswer(
-        id: String,
-        outcome: ShailahOutcome,
-        note: String?,
-    ) {
-        val before = store.entries.get(id) ?: return
-        val saved = store.entries.answerShailah(id, outcome, note)
-        if (saved != before) {
-            justSaved =
-                JustSaved(
-                    saved,
-                    clock.now(),
-                    answered = PreviousAnswer(before.shailahOutcome, before.answerNote, outcome),
-                )
-        }
-        // The list closes with its last open shailah; Undo then shows on Today.
-        if (openShailahs().isEmpty()) shailahList = false
-        revision++
+    /** The list closes with its last open shailah. */
+    private fun closeListWhenNoneOpen() {
+        if (openShailahs().isEmpty()) closeShailahList()
     }
 
     /** What the Today screen would show if the shailah [id] were answered [outcome]. */

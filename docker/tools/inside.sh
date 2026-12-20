@@ -4,11 +4,14 @@ set -euo pipefail
 
 cd "$WORKTREE"
 APP_ID=app.fortyseah
+ACTIVITY=$APP_ID/$APP_ID.android.MainActivity
 PIN=1234
 # compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
 SERIAL_FILE=/run/phone/serial
 PID_FILE=/run/phone/emulator.pid
 REC_FILE=/run/phone/record
+VIEW_FILE=/run/phone/view
+VIEW_PASSWD=/run/phone/view.passwd
 PIN_FILE=/state/pin
 out_dir() { echo "${2:-$WORKTREE}/build/docker/$1"; }
 LOG_DIR=$(out_dir logs)
@@ -22,7 +25,7 @@ check_name() { [[ $1 =~ ^[A-Za-z0-9_-]+$ ]] || usage "$2 (names use only letters
 # A server adb starts must not inherit the lock descriptors (8 and 9), or it holds them after we exit.
 adb() { command adb "$@" 8>&- 9>&-; }
 listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
-booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && adb shell pm path android >/dev/null 2>&1; }
+booted() { [ "$(adb exec-out getprop sys.boot_completed 2>/dev/null)" = 1 ] && adb shell pm path android >/dev/null 2>&1; }
 # Every worktree takes this lock to pick emulator ports and to install the system image.
 with_port_lock() { (flock 9; "$@") 9>/cache/emulator-ports.lock; }
 
@@ -34,6 +37,14 @@ free_port() {
   done
   echo "no free emulator port in 5554..5584" >&2
   return 1
+}
+
+# Starts "$@" in its own session, writing to $LOG_DIR/<log>.log, with $! its pid. 8>&- 9>&- keep the locks out of
+# it, which would otherwise block other worktrees while it runs.
+spawn() {
+  local log=$1
+  shift
+  setsid "$@" >"$LOG_DIR/$log.log" 2>&1 </dev/null 8>&- 9>&- &
 }
 
 emulator_alive() { [ -s "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; }
@@ -53,8 +64,67 @@ emulator_stop() {
     for _ in $(seq 30); do emulator_alive || break; sleep 1; done
     ! emulator_alive || kill -9 "$(cat "$PID_FILE")"
   fi
+  view_stop
   # The emulator's own locks name its pid, which a process in a new container can reuse.
   rm -f "$SERIAL_FILE" "$PID_FILE" "$REC_FILE" "$ANDROID_AVD_HOME"/dev.avd/*.lock
+}
+
+# view_alive any|all: whether any, or every one, of the view's processes still runs.
+view_alive() {
+  local pid pids=() up=0
+  [ -s "$VIEW_FILE" ] && read -ra pids <"$VIEW_FILE"
+  for pid in "${pids[@]}"; do
+    if kill -0 "$pid" 2>/dev/null; then up=$((up + 1)); fi
+  done
+  if [ "$1" = any ]; then [ "$up" -gt 0 ]; else [ "${#pids[@]}" -gt 0 ] && [ "$up" = "${#pids[@]}" ]; fi
+}
+
+# Each piece leads its own session, so killing its group also ends websockify's and scrcpy's children.
+view_stop() {
+  local pid pids=() signal
+  [ -s "$VIEW_FILE" ] && read -ra pids <"$VIEW_FILE"
+  for signal in TERM KILL; do
+    for pid in "${pids[@]}"; do kill "-$signal" -- "-$pid" 2>/dev/null || true; done
+    for _ in $(seq 10); do view_alive any || break; sleep 0.5; done
+  done
+  rm -f "$VIEW_FILE" "$VIEW_PASSWD"
+}
+
+# scrcpy mirrors the phone onto a virtual display that x11vnc and noVNC serve at the shared network's address.
+# Worktrees share that network, so emulator port 5554 + 2n (n < 16) gets display 60 + n and its own ports.
+view_start() {
+  local n=$(((${ANDROID_SERIAL#emulator-} - 5554) / 2)) pids=() password web address
+  local display=$((60 + n)) vnc=$((5960 + n)) tunnel=$((27200 + 10 * n))
+  web=$((6080 + n))
+  view_stop
+  mkdir -p "$LOG_DIR"
+  # A new password each time, carried in the address, keeps out other containers and other pages in the browser.
+  password=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
+  x11vnc -storepasswd "$password" "$VIEW_PASSWD" >/dev/null 2>&1
+  # The Pixel 7's 1080 x 2400 at 1100 pixels high; scrcpy's window is given the same size to fill the display.
+  spawn view-xvfb Xvfb ":$display" -screen 0 495x1100x24 -nolisten tcp
+  pids+=($!)
+  for _ in $(seq 20); do [ -S "/tmp/.X11-unix/X$display" ] && break; sleep 0.25; done
+  spawn view-scrcpy env DISPLAY=":$display" scrcpy --no-audio --max-size 1100 --window-x 0 --window-y 0 \
+    --window-width 495 --window-height 1100 --window-borderless --render-driver=software \
+    --port "$tunnel:$((tunnel + 9))"
+  pids+=($!)
+  spawn view-x11vnc x11vnc -display ":$display" -rfbport "$vnc" -localhost -forever -shared \
+    -rfbauth "$VIEW_PASSWD" -quiet
+  pids+=($!)
+  spawn view-web websockify --web /usr/share/novnc "0.0.0.0:$web" "localhost:$vnc"
+  pids+=($!)
+  echo "${pids[*]}" >"$VIEW_FILE"
+  for _ in $(seq 20); do listening "$vnc" && listening "$web" && break; sleep 0.5; done
+  # scrcpy fails, when it does, a moment after the ports are up.
+  sleep 2
+  if ! listening "$vnc" || ! listening "$web" || ! view_alive all; then
+    tail -n 5 "$LOG_DIR"/view-*.log
+    view_stop
+    return 1
+  fi
+  address=$(hostname -I | tr ' ' '\n' | grep -m1 '\.')
+  echo "http://$address:$web/vnc.html?autoconnect=1&resize=scale&reconnect=1&password=$password"
 }
 
 emulator_fail() {
@@ -76,9 +146,8 @@ install_image() {
 launch_emulator() {
   local port
   port=$(free_port)
-  # 9>&- stops the emulator inheriting the lock, which would block other worktrees while it runs.
-  setsid emulator -avd dev -port "$port" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
-    -no-snapshot -no-metrics >"$LOG_DIR/emulator.log" 2>&1 </dev/null 9>&- 8>&- &
+  spawn emulator emulator -avd dev -port "$port" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+    -no-snapshot -no-metrics
   echo $! >"$PID_FILE"
   echo "emulator-$port" >"$SERIAL_FILE"
   for _ in $(seq 60); do
@@ -124,7 +193,16 @@ emulator_start() {
   echo "emulator $ANDROID_SERIAL is booted"
 }
 
-launch_app() { adb shell am start -n "$APP_ID/$APP_ID.android.MainActivity" >/dev/null; }
+launch_app() { adb shell am start -W -n "$ACTIVITY" >/dev/null; }
+restart_app() {
+  adb shell am force-stop "$APP_ID"
+  launch_app
+}
+app_pid() { adb exec-out pidof "$APP_ID"; }
+as_root() {
+  adb root >/dev/null
+  adb wait-for-device
+}
 
 # Status bar as in store screenshots: the phone's own time, full battery and signal, no notifications.
 demo_bar() {
@@ -132,7 +210,7 @@ demo_bar() {
   adb shell settings put global sysui_demo_allowed 1
   adb shell "
     $d enter
-    $d clock -e hhmm $(adb shell date +%H%M | tr -d '\r')
+    $d clock -e hhmm $(adb exec-out date +%H%M)
     $d notifications -e visible false
     $d battery -e level 100 -e plugged false
     $d network -e wifi show -e level 4 -e fully true
@@ -220,6 +298,14 @@ tour_run() {
   TOUR_DIR=$dir "$WORKTREE/docker/tools/tour.sh" "$@"
 }
 
+bench_run() {
+  local usage="bench <label> [scenario]"
+  check_name "${1:-}" "$usage"
+  [ $# -le 2 ] || usage "$usage"
+  as_root
+  BENCH_DIR=$(out_dir "bench/$1") APP_ID=$APP_ID ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
+}
+
 compare_tours() {
   local usage="compare <before> <after>" label dir dirs=() out rel
   [ $# = 2 ] || usage "$usage"
@@ -261,12 +347,10 @@ ui_unlock() {
 # Sets the phone's clock (toybox date wants MMDDhhmmYYYY.ss) and restarts the app on it.
 set_date() {
   [[ ${1:-} =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})\ ([0-9]{2}):([0-9]{2})$ ]] || usage 'date "YYYY-MM-DD HH:MM"'
-  adb root >/dev/null
-  adb wait-for-device
+  as_root
   adb shell settings put global auto_time 0
   adb shell date "${BASH_REMATCH[2]}${BASH_REMATCH[3]}${BASH_REMATCH[4]}${BASH_REMATCH[5]}${BASH_REMATCH[1]}.00" >/dev/null
-  adb shell am force-stop "$APP_ID"
-  launch_app
+  restart_app
 }
 
 # phone_lockscreen <show notifications> <show their text>, each 1 or 0.
@@ -279,7 +363,7 @@ cmd=${1:-shell}
 shift $(($# > 0))
 
 case $cmd in
-  install | logcat | ui | phone | date | shot | record | app | tour) need_phone ;;
+  install | logcat | ui | phone | date | shot | record | app | tour | bench) need_phone ;;
 esac
 
 case $cmd in
@@ -289,7 +373,11 @@ case $cmd in
   # The three Linux jobs of CI together (.github/workflows/ci.yml): JVM, Android and iOS code.
   ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug compileKotlinIosSimulatorArm64 \
     compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
-  screenshots) ./gradlew :ui:jvmTest "$@" && echo "Images are in ui/build/screenshots/" ;;
+  screenshots)
+    # Every module with screens, found by its composeResources folder. Options go first, as --tests would bind to the
+    # last module's task alone; to draw some tests, use `gradle :<module>:jvmTest --tests ...`.
+    mapfile -t drawn < <(for d in */src/commonMain/composeResources; do echo ":${d%%/*}:jvmTest"; done)
+    ./gradlew "$@" "${drawn[@]}" && echo "Images are in each module's build/screenshots/" ;;
   emulator)
     case ${1:-} in
       start) emulator_start ;;
@@ -302,7 +390,7 @@ case $cmd in
     ./gradlew :androidApp:installDebug "$@"
     launch_app
     ;;
-  logcat) adb logcat --pid="$(adb shell pidof "$APP_ID" | tr -d '\r')" "$@" ;;
+  logcat) adb logcat --pid="$(app_pid)" "$@" ;;
   ui)
     sub=${1:-}
     shift $(($# > 0))
@@ -341,10 +429,20 @@ case $cmd in
         adb shell pm clear "$APP_ID" >/dev/null
         adb shell cmd locale set-app-locales "$APP_ID" --locales "$2" >/dev/null
         adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
-      *) usage "app reset en|he|yi" ;;
+      restart:) restart_app ;;
+      pid:) app_pid ;;
+      *) usage "app reset en|he|yi | app restart | app pid" ;;
     esac
     ;;
   tour) tour_run "$@" ;;
+  bench) bench_run "$@" ;;
+  view)
+    case ${1:-start} in
+      start) need_phone; view_start ;;
+      stop) view_stop ;;
+      *) usage "view [stop]" ;;
+    esac
+    ;;
   date) set_date "${1:-}" ;;
   shot) take_shot "${1:-}" ;;
   selftest)

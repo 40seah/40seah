@@ -28,9 +28,6 @@ object Space {
 
     /** At the foot of a scrolling page, so the last card does not sit on the edge. */
     val End = 32.dp
-
-    /** How far down an empty list's one line sits, about a third of the way down a phone. */
-    val EmptyList = 160.dp
 }
 
 /** Corner rounding, from the smallest to the largest surface. */
@@ -46,6 +43,9 @@ object Corner {
 
     /** The calendar's month sheet. */
     val Sheet = 20.dp
+
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
+    val AppMark = 22.dp
 }
 
 /** Fixed sizes of the shared pieces. */
@@ -87,7 +87,7 @@ object Sizes {
     /** The outline of a chip or card that can be chosen; chosen ones take their color. */
     val Outline = 1.5.dp
 
-    /** How far a sideways swipe goes before it moves to the next or previous day or item. */
+    /** How far a sideways swipe goes before it moves to the next or previous day. */
     val SwipeToMove = 72.dp
 
     /** The tile an icon sits on at the start of a row. */
@@ -118,9 +118,6 @@ object Sizes {
     /** The least circle around a day number on the calendar. */
     val DayMark = 36.dp
 
-    /** The least height of a week on the calendar. */
-    val WeekRow = 72.dp
-
     /** A calendar key's swatch. */
     val Swatch = DpSize(18.dp, 12.dp)
 
@@ -132,4 +129,11 @@ object Sizes {
 
     /** How far below a calendar tint its faint shadow falls. */
     val TintDrop = 2.dp
+
+    /**
+     * The app icon's tile on Welcome, and its ring's stroke, a twelfth of the tile as in androidApp's
+     * ic_launcher_foreground.xml and the README's icon command.
+     */
+    val AppMark = 96.dp
+    val AppMarkStroke = AppMark / 12
 }

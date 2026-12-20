@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
  */
 class HelpersDocTest {
     private val root = SourceScan.root
-    private val doc = File(root, "docs/HELPERS.md")
+    private val doc = SourceScan.file("docs/HELPERS.md")
 
     /** The folders whose every file is shared, so every one of them is listed in full. */
     private val sharedFolders =
@@ -21,7 +21,7 @@ class HelpersDocTest {
         val selected: Boolean,
         val names: Set<String>,
     ) {
-        val file get() = File(SourceScan.root, path)
+        val file get() = SourceScan.file(path)
     }
 
     private val headingLine = Regex("""^### `([^`]+)`( _\(selected\)_)?$""")

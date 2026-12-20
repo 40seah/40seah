@@ -37,9 +37,13 @@
         android:localeConfig="@xml/locales_config"
         android:name=".FortySeahApplication"
         android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FortySeah">
+        <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it, so nothing open or
+             typed is lost and nothing goes into saved state (ADR 0059). -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
@@ -220,41 +221,74 @@ fun RowFrame(
 ) {
     val p = LocalPalette.current
     val ink = color(if (enabled) p.text else p.textDisabled)
-    Row(
+    LineWithEnd(
         modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.Row)
             .padding(horizontal = Space.Large, vertical = Space.Small),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
-    ) {
-        if (icon != null) {
-            Box(
-                Modifier.size(Sizes.IconTile).clip(RoundedCornerShape(Corner.Small)).background(color(p.background)),
-                contentAlignment = Alignment.Center,
-            ) { LineIconView(icon, ink) }
-        }
-        // The built-in flow row puts the trailing part beside the text when both fit, and on a line under it otherwise.
-        FlowRow(
-            Modifier.weight(1f),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The gap after the text keeps the trailing part off it when they share a line.
-            Column(Modifier.padding(end = RowGap)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
-                if (detail != null) {
-                    Text(
-                        detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = color(if (enabled) p.textMuted else p.textDisabled),
-                    )
+        start =
+            icon?.let {
+                {
+                    Box(
+                        Modifier
+                            .size(Sizes.IconTile)
+                            .clip(RoundedCornerShape(Corner.Small))
+                            .background(color(p.background)),
+                        contentAlignment = Alignment.Center,
+                    ) { LineIconView(it, ink) }
                 }
+            },
+        trailing = { trailing?.invoke() },
+        end = end,
+    ) {
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
+            if (detail != null) {
+                TermText(
+                    detail,
+                    MaterialTheme.typography.bodySmall,
+                    color(if (enabled) p.textMuted else p.textDisabled),
+                )
             }
-            trailing?.invoke()
         }
-        end()
     }
+}
+
+/**
+ * [start], then [leading] with [trailing] beside or under it ([BesideOrUnder]), then [end], always last on the first
+ * line: a row's frame, or Today's date line with its bell kept at the end.
+ */
+@Composable
+fun LineWithEnd(
+    modifier: Modifier = Modifier,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    start: (@Composable () -> Unit)? = null,
+    trailing: @Composable () -> Unit = {},
+    end: @Composable RowScope.() -> Unit = {},
+    leading: @Composable () -> Unit,
+) = Row(modifier, Arrangement.spacedBy(RowGap), verticalAlignment) {
+    start?.invoke()
+    BesideOrUnder(Modifier.weight(1f), trailing, leading)
+    end()
+}
+
+/**
+ * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise, so no word of
+ * [leading] breaks: a row's title and value, or Today's date and what sits across from it.
+ */
+@Composable
+fun BesideOrUnder(
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+    leading: @Composable () -> Unit,
+) = FlowRow(
+    modifier,
+    horizontalArrangement = Arrangement.SpaceBetween,
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    // The gap after it keeps the trailing part off it when they share a line.
+    Box(Modifier.padding(end = RowGap)) { leading() }
+    trailing()
 }
 
 /** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */
@@ -285,6 +319,7 @@ fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)
 /** A page's side margins, a row's, for what sits above a scrolling page, such as the zmanim page's place. */
 fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
 
-/** A full-width page that scrolls, with [pagePadding]. */
+/** A full-width page that scrolls, with [pagePadding]; a short page still takes [minHeight], margins and all. */
 @Composable
-fun Modifier.scrollingPage(): Modifier = fillMaxWidth().verticalScroll(rememberScrollState()).pagePadding()
+fun Modifier.scrollingPage(minHeight: Dp = Dp.Unspecified): Modifier =
+    fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minHeight).pagePadding()

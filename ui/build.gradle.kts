@@ -29,10 +29,9 @@ kotlin {
             api(project(":diagnostics"))
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
-        }
-        jvmTest.dependencies {
-            // Skia's native library for this machine, so screenshot tests can draw off screen.
-            implementation(compose.desktop.currentOs)
+            // Navigation 3's NavDisplay draws the app's back stack, and a countdown pauses while Back is held (ADR 0065).
+            implementation(libs.navigation3.ui)
+            implementation(libs.navigationevent.compose)
         }
     }
 }
@@ -42,20 +41,30 @@ compose.resources {
     publicResClass = false
 }
 
-// Screenshot tests write their images here; CI uploads them so each ring state can be looked at.
-tasks.withType<Test>().configureEach {
-    systemProperty("fortyseah.screenshots", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
-}
-
-// The tests that read the project's own sources (SourceScan's users) see every module's code, text, the helper list
-// and the presets' source tables, so a change to any of them, comments included, must rerun them.
+// The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
+// the presets' tables, each app's manifest, resources and versions, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmTest") {
+    val read =
+        listOf(
+            "**/*.kt",
+            "**/*.kts",
+            "**/composeResources/**/*.xml",
+            "docs/HELPERS.md",
+            "docs/presets/**",
+            "*/src/main/AndroidManifest.xml",
+            "*/src/main/res/**",
+            "*/src/androidMain/res/**",
+            "iosApp/project.yml",
+        )
+    // CiTriggerTest checks that CI runs these tests for each doc on the list, reading the list and CI's workflow.
+    systemProperty("fortyseah.read", read.joinToString(","))
     inputs
         .files(
             fileTree(rootDir) {
-                include("**/*.kt", "**/*.kts", "**/composeResources/**/*.xml", "docs/HELPERS.md", "docs/presets/**")
+                include(read)
                 exclude("**/build/**", ".*/**")
             },
+            rootDir.resolve(".github/workflows/ci.yml"),
         )
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("allSources")

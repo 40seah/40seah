@@ -36,17 +36,19 @@ so the bar for privacy and correctness is high.
 1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
    except releases.
 2. Run Gradle and the app only through `docker/dev.sh`, never on the host (see
-   [docker/README.md](docker/README.md)). Run `docker/dev.sh quick` before each push: ktlint and every test that
-   runs on the JVM (zmanim and place lookup, the engine, storage and the screens). `docker/dev.sh gradle
-   ktlintFormat` fixes most style problems. `docker/dev.sh gradle check` adds Android lint and the license check.
+   [docker/README.md](docker/README.md)); the iPhone app is the exception and builds on a Mac (README.md). Run
+   `docker/dev.sh quick` before each push: ktlint and every test that runs on the JVM (zmanim and place lookup,
+   the engine, storage and the screens). `docker/dev.sh gradle ktlintFormat` fixes most style problems.
+   `docker/dev.sh gradle check` adds Android lint and the license check.
    The pre-push hook (turn it on once per clone with `git config core.hooksPath .githooks`) still runs
    `./gradlew quick` on the host; skip it with `git push --no-verify` after `docker/dev.sh quick` has passed.
 3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
    of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
    and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
-5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` and add the version's section
-   to `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
+5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
+   `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
+   `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
    CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
    changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
    section is missing, the release job fails and publishes nothing.
@@ -101,8 +103,8 @@ Keep the code DRY: one piece of knowledge lives in one place.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense (`engine` before
-  `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in `zmanim`,
-  `design`, `zmanim-ui` or `diagnostics`, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  `data` before `ui`), and give it a name that says what it is for. What a zmanim app would share goes in the shared
+  modules (docs/rules/shared-modules.md), which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
@@ -143,7 +145,7 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 
 ## Wording
 
-- Never call the seven days "clean". Use "the seven days" or "seven days".
+- Use common parlance for halachic terms: "seven clean days", שבעה נקיים, די זיבן ריינע טעג (ADR 0066).
 - Notifications and anything visible on a locked screen must not reveal what the app is about.
 
 ## Reporting security problems

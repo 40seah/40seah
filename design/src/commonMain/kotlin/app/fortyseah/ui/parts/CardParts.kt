@@ -3,13 +3,17 @@ package app.fortyseah.ui.parts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
@@ -23,8 +27,15 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,41 +51,59 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One setting card: a title with Back, the card's content in a scrolling column, and an optional [bottom] row for
- * the main button. Used both in Settings and as a first-run step.
+ * What Today and every [CardPage] show at the foot of their body, above a bottom row: the Undo `App` provides. Not
+ * Scaffold's snackbarHost, as Undo is the app's state, not a queued message, and stays as pages open over each other.
+ */
+val LocalPageFoot = staticCompositionLocalOf<@Composable BoxScope.() -> Unit> { {} }
+
+/**
+ * A place gone into, such as a setting card, a list or a first-run step: a title with Back, a scrolling body, and a
+ * [bottom] row that scrolls after the body while the keyboard is open. With no [title], the body sits in the middle.
  */
 @Composable
 fun CardPage(
-    title: String,
+    title: String?,
     onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = LocalPalette.current
-    Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
-        PageHeader(title, onBack)
-        Column(
-            Modifier
-                .weight(1f)
-                .scrollingPage(),
-            content = content,
-        )
-        if (bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottom() }
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
+    // recomposes the page only when it opens or closes.
+    val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
+    val latestBottom by rememberUpdatedState(bottom)
+    val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
+    Column(Modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
+        if (title != null) PageHeader(title, onBack)
+        BoxWithConstraints(Modifier.weight(1f)) {
+            Column(
+                Modifier.scrollingPage(minHeight = maxHeight),
+                verticalArrangement = if (title == null) Arrangement.Center else Arrangement.Top,
+            ) {
+                content()
+                if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+            }
+            LocalPageFoot.current(this)
+        }
+        if (!typing && bottom != null) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottomRow() }
         }
     }
 }
 
 /**
  * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
- * title. With no [onClose] the title stands alone.
+ * title, or Back where it [closes] nothing. With no [onClose] the title stands alone; the phone's Back is the app's.
  */
 @Composable
 fun PageHeader(
     title: String,
     onClose: (() -> Unit)?,
     sheet: Boolean = false,
+    closes: Boolean = sheet,
 ) {
     val type = MaterialTheme.typography
     Row(
@@ -86,7 +115,7 @@ fun PageHeader(
     ) {
         when {
             onClose == null -> Spacer(Modifier.width(Space.Large))
-            sheet -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
+            closes -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
             else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
         }
         Text(

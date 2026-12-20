@@ -13,8 +13,9 @@ ENV CMDLINE_TOOLS_ZIP=commandlinetools-linux-11076708_latest.zip \
     SYSTEM_IMAGE="system-images;android-35;google_apis;x86_64" \
     SYSTEM_IMAGE_ZIP=sys-img/google_apis/x86_64-35_r09.zip \
     SYSTEM_IMAGE_SHA256=c67b9ba0ff5bc0eb6d046871bfa228af14d4d47b02f0cdae94f048e511b7566e
-# The libraries after python3 are what the Android emulator needs to start.
+# scrcpy, Xvfb, x11vnc, noVNC and websockify serve `view`; the libraries after them are what the emulator needs.
 RUN apt-get update && apt-get install -y --no-install-recommends unzip curl git python3 ffmpeg shellcheck \
+    scrcpy xvfb x11vnc novnc websockify \
     libpulse0 libgl1 libx11-6 libxcb1 libxdamage1 libnss3 libxcomposite1 libxcursor1 libxi6 libxext6 \
     libxfixes3 libxkbfile1 libxcb-cursor0 libxrender1 libxtst6 libdbus-1-3 libfontconfig1 libasound2t64 libdrm2 libgbm1 \
     && rm -rf /var/lib/apt/lists/*

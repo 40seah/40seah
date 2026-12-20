@@ -1,7 +1,11 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.design.res.back
+import app.fortyseah.design.res.cancel
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
@@ -10,16 +14,27 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.entry.ShailahCard
 import app.fortyseah.ui.entry.ShailahListScreen
+import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.StatusLine
+import app.fortyseah.ui.parts.LocalPageFoot
+import app.fortyseah.ui.parts.UndoBar
+import app.fortyseah.ui.parts.markedTerms
+import app.fortyseah.ui.parts.plainTerms
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.answer_confirm
+import app.fortyseah.ui.res.answer_niddah
+import app.fortyseah.ui.today.BedikahWeekScreen
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** Drawing the shailah screens also checks every text they use exists and every layout measures. */
 class ShailahScreenshotTest : ScreenshotTests() {
@@ -53,53 +68,86 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val state = assertNotNull(model.today(now))
         assertEquals(StatusLine.ShailahPending, state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
-        lightAndDark("shailah-list-$suffix", rtl) {
-            ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, null, {})
+        // However large the text, the bell stays at the end of the date's line; the shailah line may go under it.
+        val bellName = string(assertNotNull(CardKind.NOTIFICATIONS.title))
+        val where =
+            nodesDrawn(rtl, LARGEST_FONT, { TodayShot(state, openShailahs = open.size) }) { node ->
+                (textsOf(node) + descriptionsOf(node)).map { it to node.boundsInRoot }
+            }.toMap()
+        val bell = where.getValue(bellName)
+        val date = where.filterKeys { it != bellName }.values.minBy { it.top }
+        assertTrue(bell.top < date.bottom, "the bell is on the date's line in $suffix")
+        assertTrue(if (rtl) bell.right <= date.left else bell.left >= date.right, "the bell is at the end in $suffix")
+        val list = @Composable { ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}) }
+        lightAndDark("shailah-list-$suffix", rtl, content = list)
+        val week = @Composable { BedikahWeekScreen(model.bedikahDays(now), { _, _ -> }, {}, {}) }
+        lightAndDark("bedikah-week-$suffix", rtl, content = week)
+        // Places gone into, so Back as on the Settings pages, not the entry screen's Close.
+        for (page in listOf(list, week)) {
+            val described = nodesDrawn(rtl, content = page, read = ::descriptionsOf)
+            assertTrue(string(DesignRes.string.back) in described, "Back in $suffix")
+            assertFalse(string(DesignRes.string.cancel) in described, "no Close in $suffix")
         }
-        model.openAnswer(open.first().id, fromList = true)
-        model.pickAnswer(ShailahOutcome.NIDDAH)
-        model.answer.tick(3.seconds)
-        val card = assertNotNull(model.answer.draft)
-        themed("shailah-card-$suffix", rtl) {
-            ShailahCard(
-                card,
-                false,
-                true,
-                { model.previewAnswer(card.shailah.id, it) },
-                NoAnswerActions,
-                NoCountdownActions,
-            )
-        }
+        // Niddah, swiped, asks first with what it would change.
+        val shailah = open.first()
+        val effect =
+            composed { keep ->
+                keep(
+                    answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
+                        model.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
+                    },
+                )
+            }
+        val niddah = string(Res.string.answer_niddah)
+        val asked =
+            whileComposed(rtl = rtl, content = list) { scene ->
+                val row = scene.placedNodes().first { SemanticsActions.CustomActions in it.config }
+                row.config[SemanticsActions.CustomActions].first { it.label == niddah }.action()
+                scene.settle(0)
+                scene.texts()
+            }
+        assertTrue(string(Res.string.answer_confirm) in asked, "Niddah asks first in $suffix")
+        assertTrue(effect.isNotEmpty() && asked.containsAll(effect.map(::plainTerms)), "what Niddah changes in $suffix")
+        assertTrue(asked.none { markedTerms(it).isNotEmpty() }, "no term marks in $suffix")
+        // Opened from Today or the list, a shailah is on the entry screen, as any saved entry is.
+        model.openEntry(shailah.id)
+        model.pickOutcome(ShailahOutcome.NIDDAH)
+        val editing = assertNotNull(model.entry.draft)
+        themed("shailah-edit-$suffix", rtl) { Entry(editing) }
         model.cancel()
         val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
-        themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}, {}) }
-        themed("shailah-entry-$suffix", rtl) { Entry() }
+        themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
+        themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
-            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, null, {})
+            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {})
         }
         // Last, because it changes the history: one shailah answered from the list, with Undo offered.
         model.answerNow(open.last().id, ShailahOutcome.CONTINUE)
+        val saved = assertNotNull(model.justSaved)
         val undo =
             @Composable {
-                ShailahListScreen(model.openShailahs(), model::previewAnswer, {}, { _, _ -> }, {}, model.justSaved, {})
+                CompositionLocalProvider(LocalPageFoot provides { UndoBar(saved, {}) }) {
+                    ShailahListScreen(model.openShailahs(), model::previewAnswer, {}, { _, _ -> }, {})
+                }
             }
         lightAndDark("shailah-list-undo-$suffix", rtl, content = undo)
-        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = 2f, content = undo)
+        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = LARGEST_FONT, content = undo)
     }
 
+    private val newShailah =
+        EntryDraft(
+            EntryType.SHAILAH,
+            now,
+            brooklyn,
+            AutoSave(10.seconds).pause(),
+            ownTime = now,
+            kind = ShailahKind.STAIN,
+            outcome = ShailahOutcome.NIDDAH,
+            note = "After the second bedikah",
+        )
+
     @Composable
-    private fun Entry() {
-        val draft =
-            EntryDraft(
-                EntryType.SHAILAH,
-                now,
-                brooklyn,
-                AutoSave(10.seconds).pause(),
-                ownTime = now,
-                kind = ShailahKind.STAIN,
-                outcome = ShailahOutcome.NIDDAH,
-                note = "After the second bedikah",
-            )
+    private fun Entry(draft: EntryDraft) {
         EntryScreen(
             draft = draft,
             now = now,

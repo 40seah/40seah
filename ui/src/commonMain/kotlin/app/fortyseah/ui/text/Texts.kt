@@ -8,12 +8,15 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.model.OnahDetail
 import app.fortyseah.ui.model.SUNSET_SLOT
 import app.fortyseah.ui.model.StatusLine
+import app.fortyseah.ui.model.WhyLine
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
+import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
@@ -25,10 +28,10 @@ import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
+import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_stain
-import app.fortyseah.ui.res.shailah_pending
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
@@ -67,9 +70,28 @@ import app.fortyseah.ui.res.type_pregnancy
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.res.type_stopped_nursing
+import app.fortyseah.ui.res.weekday_time
+import app.fortyseah.ui.res.why_bedikah_onah
+import app.fortyseah.ui.res.why_earlier_entry
+import app.fortyseah.ui.res.why_haflagah
+import app.fortyseah.ui.res.why_haflagah_onahs
+import app.fortyseah.ui.res.why_kavua
+import app.fortyseah.ui.res.why_kavua_date
+import app.fortyseah.ui.res.why_kavua_interval
+import app.fortyseah.ui.res.why_kavua_interval_onahs
+import app.fortyseah.ui.res.why_onah_beinonis
+import app.fortyseah.ui.res.why_or_zarua
+import app.fortyseah.ui.res.why_yom_hachodesh
+import app.fortyseah.ui.res.why_yom_hachodesh_carried
+import app.fortyseah.ui.res.why_yom_hachodesh_moved
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @Composable
 fun typeName(type: EntryType): String = stringResource(typeNameResource(type))
@@ -118,10 +140,10 @@ fun answerName(outcome: ShailahOutcome): String =
         },
     )
 
-/** A shailah's state in a line about it: "pending", "OK" or "Niddah". */
+/** A shailah's state on a line of its own: "Waiting for the rav’s answer", "OK" or "Niddah". */
 @Composable
 fun answerState(outcome: ShailahOutcome): String =
-    if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.shailah_pending) else answerName(outcome)
+    if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
 
 /** One status line in the user's language. */
 @Composable
@@ -281,3 +303,89 @@ fun kavuaText(pattern: KavuaPattern): String {
 @Composable
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
+
+/** A parsha's name; the library's list starts with NONE, which a named week never is. */
+@Composable
+fun parshaName(parsha: JewishCalendar.Parsha): String = stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1]
+
+/** What the day card's row and Today's Why say of an onah under its name: its times, then every reason for it. */
+@Composable
+fun onahText(
+    onah: OnahDetail,
+    tz: TimeZone,
+): String =
+    (
+        listOf(
+            stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz)),
+        ) +
+            onah.why.map { whyText(it) }
+    ).joinToString("\n")
+
+/**
+ * One end of an onah. A night onah crosses midnight, so both ends carry their weekday ("Thu 4:29 PM to
+ * Fri 7:16 AM"); otherwise last night's onah and tonight's would read the same on the day card.
+ */
+@Composable
+private fun onahTime(
+    at: Instant,
+    onah: OnahDetail,
+    tz: TimeZone,
+): String {
+    val crossesMidnight = onah.start.toLocalDateTime(tz).date != onah.end.toLocalDateTime(tz).date
+    if (!crossesMidnight) return timeText(at, tz)
+    return stringResource(Res.string.weekday_time, shortWeekdayText(at.toLocalDateTime(tz).dayOfWeek), timeText(at, tz))
+}
+
+@Composable
+private fun date(d: LocalDate?): String = d?.let { shortDateText(it) } ?: stringResource(Res.string.why_earlier_entry)
+
+@Composable
+private fun whyText(line: WhyLine): String =
+    when (line) {
+        is WhyLine.OnahBeinonis -> {
+            stringResource(Res.string.why_onah_beinonis, line.day.toString(), date(line.from))
+        }
+
+        is WhyLine.Haflagah -> {
+            stringResource(
+                if (line.inOnahs) Res.string.why_haflagah_onahs else Res.string.why_haflagah,
+                line.interval.toString(),
+                date(line.from),
+            )
+        }
+
+        is WhyLine.YomHachodesh -> {
+            stringResource(
+                when {
+                    line.carried -> Res.string.why_yom_hachodesh_carried
+                    line.moved -> Res.string.why_yom_hachodesh_moved
+                    else -> Res.string.why_yom_hachodesh
+                },
+                date(line.from),
+            )
+        }
+
+        is WhyLine.Kavua -> {
+            stringResource(Res.string.why_kavua, kavuaText(line.pattern))
+        }
+
+        is WhyLine.KavuaInterval -> {
+            stringResource(
+                if (line.inOnahs) Res.string.why_kavua_interval_onahs else Res.string.why_kavua_interval,
+                line.interval.toString(),
+                line.times.toString(),
+            )
+        }
+
+        is WhyLine.KavuaDate -> {
+            stringResource(Res.string.why_kavua_date, line.dayOfMonth.toString(), line.times.toString())
+        }
+
+        is WhyLine.OrZarua -> {
+            stringResource(Res.string.why_or_zarua, whyText(line.of))
+        }
+
+        is WhyLine.BedikahOnah -> {
+            stringResource(Res.string.why_bedikah_onah, whyText(line.of))
+        }
+    }

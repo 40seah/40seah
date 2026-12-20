@@ -1,6 +1,6 @@
 # 0015. Calendar, settings cards, first run and the rolling reminder schedule
 
-- Status: Accepted; the preset is Chassidish since [0028](0028-chassidish-preset.md); the city list ships in the app since [0033](0033-city-list-ships-in-the-app.md)
+- Status: Accepted; the preset is Chassidish since [0028](0028-chassidish-preset.md); the city list ships in the app since [0033](0033-city-list-ships-in-the-app.md), amended by [0057](0057-first-run-welcome-and-shorter-setup.md), amended by [0066](0066-common-parlance-for-halachic-terms.md), amended by [0068](0068-tap-a-term-to-see-what-it-means.md)
 - Date: 2026-12-12
 
 ## Context

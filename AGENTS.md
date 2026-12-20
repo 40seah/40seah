@@ -37,14 +37,15 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 ## Workflow
 
 - Branch from `develop` and open pull requests against `develop`. Never push or merge to `main`.
-- Run Gradle and the app only through `docker/dev.sh`, never on the host. Run `docker/dev.sh quick` before pushing,
-  and push finished work in one push: every push starts a CI run.
+- Run Gradle and the app only through `docker/dev.sh`, never on the host, except the iPhone app, which builds on a
+  Mac (README.md). Run `docker/dev.sh quick` before pushing, and push finished work in one push: every push starts
+  a CI run.
 - Before calling a pull request ready, have it reviewed against the
   [review checklist](CONTRIBUTING.md#review-checklist) by a reviewer who sees only the diff and the repository, not
   the author's reasoning: run the `review-pr` skill (and `review-halacha` for a rule change) in a fresh agent given
   only the branch name, and fix every finding.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
-- Never call the seven days "clean". Nothing visible on a locked phone may say what the app is for.
+- Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
 - In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset". Resource keys and code names keep their current spelling.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 

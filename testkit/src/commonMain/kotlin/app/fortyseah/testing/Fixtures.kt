@@ -4,6 +4,8 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.LuachZman
+import app.fortyseah.engine.time.Shita
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -34,3 +36,6 @@ expect fun emptyDriver(): SqlDriver
 /** A store on an in-memory database of its own, with the current schema. */
 fun freshStore(clock: Clock = TestClock()): LocalStore =
     LocalStore(emptyDriver().also { FortyseahDatabase.Schema.create(it) }, clock)
+
+/** Every luach time's starting shitos: what a phone shows before any is chosen. */
+val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.starting }

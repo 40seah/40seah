@@ -1,34 +1,45 @@
 package app.fortyseah.ui.setup
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
+import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.MainButtonOrSkip
-import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.setup_continue
-import app.fortyseah.ui.res.setup_places_title
-import app.fortyseah.ui.res.setup_ready
-import app.fortyseah.ui.res.setup_start
+import app.fortyseah.ui.res.setup_later
+import app.fortyseah.ui.res.welcome_line
+import app.fortyseah.ui.res.welcome_private
+import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.HomeChoices
-import app.fortyseah.ui.settings.HomeRow
 import app.fortyseah.ui.settings.LanguageChoices
-import app.fortyseah.ui.settings.LanguageRow
-import app.fortyseah.ui.settings.PastPeriodsCard
-import app.fortyseah.ui.settings.PastPeriodsRow
-import app.fortyseah.ui.settings.PlaceLookupChoices
-import app.fortyseah.ui.settings.PresetRow
 import app.fortyseah.ui.settings.cardTitle
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The first run: language, places, home location and past periods, then a Ready summary. Each step is the same
- * card as in Settings; everything else keeps its default and is set later in Settings.
+ * The first run: Welcome, the language where the phone offers a choice, then the home location. Each step after
+ * Welcome is the same card as in Settings; everything else keeps its default and is set later in Settings.
  */
 @Composable
 fun FirstRun(
@@ -36,10 +47,14 @@ fun FirstRun(
     model: AppModel,
     platform: Platform,
 ) {
-    val back: (() -> Unit)? = if (model.hasOverlay) model::back else null
+    val back = model.stepBack
     val next = model::nextStep
     val proceed = stringResource(Res.string.setup_continue)
     when (step) {
+        SetupStep.WELCOME -> {
+            Welcome(onStart = next)
+        }
+
         SetupStep.LANGUAGE -> {
             // No Skip: one tap on Continue accepts the phone's language.
             CardPage(cardTitle(Card(CardKind.LANGUAGE)), back, bottom = { MainButton(proceed, next) }) {
@@ -47,51 +62,47 @@ fun FirstRun(
             }
         }
 
-        SetupStep.PLACES -> {
-            CardPage(
-                stringResource(Res.string.setup_places_title),
-                back,
-                bottom = { MainButtonOrSkip(proceed, next, onSkip = next) },
-            ) { PlaceLookupChoices(model, platform) }
-        }
-
         SetupStep.HOME -> {
             CardPage(
                 cardTitle(Card(CardKind.HOME)),
                 back,
-                bottom = { MainButtonOrSkip(proceed, next, onSkip = next) },
+                bottom = {
+                    MainButtonOrSkip(proceed, next, onSkip = next, skipLabel = stringResource(Res.string.setup_later))
+                },
             ) {
                 HomeChoices(model, platform, onDone = {})
             }
         }
-
-        SetupStep.PAST_PERIODS -> {
-            PastPeriodsCard(model, onBack = back, onDone = next, onSkip = next)
-        }
-
-        SetupStep.READY -> {
-            Ready(model, platform, back)
-        }
     }
 }
 
+/** The first screen: the app's mark and name, what it is for, that it is private, and the testing notice. */
 @Composable
-private fun Ready(
-    model: AppModel,
-    platform: Platform,
-    back: (() -> Unit)?,
-) {
-    CardPage(
-        stringResource(Res.string.setup_ready),
-        back,
-        bottom = { MainButton(stringResource(Res.string.setup_start), model::nextStep) },
-    ) {
-        Section(null) {
-            LanguageRow(platform) { model.goToStep(SetupStep.LANGUAGE) }
-            HomeRow(model) { model.goToStep(SetupStep.HOME) }
-            // The rules are only seen here; they are changed later, in Settings.
-            PresetRow(model, onClick = null)
-            PastPeriodsRow(model) { model.goToStep(SetupStep.PAST_PERIODS) }
+private fun Welcome(onStart: () -> Unit) {
+    val p = LocalPalette.current
+    val type = MaterialTheme.typography
+    CardPage(null, null, bottom = { MainButton(stringResource(Res.string.welcome_start), onStart) }) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.Small),
+        ) {
+            AppMark(Modifier.padding(bottom = Space.Small))
+            Text(
+                stringResource(Res.string.app_name),
+                style = type.headlineMedium,
+                color = color(p.text),
+                modifier = Modifier.semantics { heading() },
+            )
+            listOf(Res.string.welcome_line, Res.string.welcome_private).forEach {
+                Text(
+                    stringResource(it),
+                    style = type.bodyLarge,
+                    color = color(p.textMuted),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            TestingNotice(Modifier.padding(top = Space.Section))
         }
     }
 }

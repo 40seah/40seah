@@ -4,23 +4,25 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,10 +35,12 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.engine.time.hebrewDate
+import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.monthsBetween
+import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.GoToDate
 import app.fortyseah.ui.parts.HomePager
 import app.fortyseah.ui.parts.PagerHeading
@@ -46,6 +50,7 @@ import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.parts.raised
 import app.fortyseah.ui.parts.rememberHomePager
 import app.fortyseah.ui.parts.softTint
+import app.fortyseah.ui.parts.sunken
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_dates_shown
@@ -59,6 +64,7 @@ import app.fortyseah.ui.text.civilMonthYear
 import app.fortyseah.ui.text.civilSpan
 import app.fortyseah.ui.text.hebrewMonthYear
 import app.fortyseah.ui.text.hebrewSpan
+import app.fortyseah.ui.text.parshaName
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
@@ -66,6 +72,7 @@ import app.fortyseah.ui.theme.OneLine
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -118,15 +125,24 @@ fun CalendarScreen(
         ) { toggle ->
             HomePager(pager, Modifier.weight(1f).fillMaxWidth()) { offset ->
                 val grid = remember(offset, hebrew, revision) { month(offset) }
-                if (grid != null) MonthSheet(grid, selected, otherDates, onSelect, pager.toToday(offset), toggle)
+                if (grid != null) {
+                    MonthSheet(
+                        grid,
+                        selected,
+                        otherDates,
+                        onSelect,
+                        pager.toToday(offset),
+                        toggle,
+                    ) { pager.settled == offset }
+                }
             }
         }
     }
 }
 
 /**
- * The weeks share the sheet's height, so five-week and six-week months end at the same place. [toToday] is null on
- * today's month.
+ * One scroll level: the weeks share the height the heading and key leave, down to the week floor, and the whole sheet
+ * scrolls below it. [toToday] is null on today's month; once [settled], the selected or today's week is in view.
  */
 @Composable
 private fun MonthSheet(
@@ -136,76 +152,78 @@ private fun MonthSheet(
     onSelect: (LocalDate) -> Unit,
     toToday: (() -> Unit)?,
     onHandle: () -> Unit,
+    settled: () -> Boolean,
 ) {
     val p = LocalPalette.current
     val type = MaterialTheme.typography
     val shape = RoundedCornerShape(Corner.Sheet)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(start = Space.Small, end = Space.Small, top = Space.Small, bottom = Space.Tight)
-            // The edges of two more sheets under this one: a calendar to page through.
-            .drawBehind {
-                // Each sheet underneath shows this far below the one on top.
-                val edge = Sizes.SheetEdge.toPx()
-                listOf(2 to p.border, 1 to p.surfaceMuted).forEach { (depth, rgb) ->
-                    val inset = edge * depth * 1.2f
-                    drawRoundRect(
-                        color(rgb),
-                        topLeft = Offset(inset, size.height / 2),
-                        size = Size(size.width - inset * 2, size.height / 2 - edge * (2 - depth)),
-                        cornerRadius = CornerRadius(Corner.Sheet.toPx()),
-                    )
-                }
-            }.padding(bottom = Sizes.SheetEdge * 2)
-            .raised(shape),
-    ) {
-        PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
-        PagerHeading(
-            if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
-            if (grid.hebrew) civilSpan(grid.first, grid.last) else hebrewSpan(grid.hebrewFirst, grid.hebrewLast),
-            toToday,
-            Modifier.padding(start = Space.Large, end = Space.Medium, bottom = Space.Medium),
-        )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(
-                    color(p.background),
-                ).padding(horizontal = Space.Tight, vertical = Space.Small),
-        ) {
-            // Sunday first: the list is Monday-first, as kotlinx-datetime numbers the days.
-            val names = stringArrayResource(Res.array.weekdays_calendar)
-            (listOf(names[6]) + names.take(6)).forEach { d ->
-                Text(
-                    d,
-                    style = type.labelSmall,
-                    color = color(p.textMuted),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+    val (circle, weekFloor) =
+        with(LocalDensity.current) {
+            val circle = (type.titleMedium.lineHeight.toDp() + Space.Small).coerceIn(Sizes.DayMark, Sizes.Touch)
+            // The taller of a day's two second-line styles, so every month's weeks have the same floor; on the
+            // Hebrew grid, a line more for the week's parsha.
+            val day = maxOf(Sizes.Touch, circle + type.labelMedium.lineHeight.toDp())
+            circle to if (grid.hebrew) day + type.labelSmall.lineHeight.toDp() else day
         }
-        // Rows grow with the phone's font size (up to GRID_FONT_SCALE), so larger text is never cut off.
-        val circle =
-            with(LocalDensity.current) {
-                (type.titleMedium.lineHeight.toDp() + Space.Small).coerceIn(Sizes.DayMark, Sizes.Touch)
-            }
-        val secondLine = with(LocalDensity.current) { type.labelMedium.lineHeight.toDp() }
-        val smallestRow = maxOf(Sizes.WeekRow, circle + secondLine + Space.Medium)
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.Tight)) {
-            // The weeks share the sheet. Only where they cannot all fit at their smallest do they scroll.
-            val rowHeight = maxOf(smallestRow, maxHeight / grid.weeks.size)
-            val line = color(p.border)
-            Column(Modifier.verticalScroll(rememberScrollState(), enabled = rowHeight * grid.weeks.size > maxHeight)) {
-                grid.weeks.forEachIndexed { w, week ->
-                    val ruled = w < grid.weeks.lastIndex
-                    Row(
-                        Modifier.fillMaxWidth().drawBehind {
+    val inView = remember { BringIntoViewRequester() }
+    val shownWeek = { find: (DayCell) -> Boolean -> grid.weeks.indexOfFirst { week -> week.any(find) } }
+    val keyWeek = shownWeek { it.date == selected }.takeIf { it >= 0 } ?: shownWeek { it.isToday }
+    if (keyWeek >= 0) {
+        LaunchedEffect(Unit) {
+            // Only once the month first settles: a neighbour's request would move the pager, and a later one could
+            // scroll back past the top and open the strip. A request before the row is placed is dropped.
+            snapshotFlow(settled).first { it }
+            withFrameNanos {}
+            inView.bringIntoView()
+        }
+    }
+    FillOrScroll(
+        floor = weekFloor * grid.weeks.size,
+        above = {
+            PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
+            PagerHeading(
+                if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
+                if (grid.hebrew) civilSpan(grid.first, grid.last) else hebrewSpan(grid.hebrewFirst, grid.hebrewLast),
+                toToday,
+                Modifier.padding(start = Space.Large, end = Space.Medium, bottom = Space.Medium),
+            )
+            Weekdays()
+        },
+        below = { Key() },
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(start = Space.Small, end = Space.Small, top = Space.Small, bottom = Space.Tight)
+                // The edges of two more sheets under this one: a calendar to page through.
+                .drawBehind {
+                    // Each sheet underneath shows this far below the one on top.
+                    val edge = Sizes.SheetEdge.toPx()
+                    listOf(2 to p.border, 1 to p.surfaceMuted).forEach { (depth, rgb) ->
+                        val inset = edge * depth * 1.2f
+                        drawRoundRect(
+                            color(rgb),
+                            topLeft = Offset(inset, size.height / 2),
+                            size = Size(size.width - inset * 2, size.height / 2 - edge * (2 - depth)),
+                            cornerRadius = CornerRadius(Corner.Sheet.toPx()),
+                        )
+                    }
+                }.padding(bottom = Sizes.SheetEdge * 2)
+                .raised(shape),
+    ) {
+        val line = color(p.border)
+        Column(Modifier.fillMaxSize().padding(horizontal = Space.Tight)) {
+            grid.weeks.forEachIndexed { w, week ->
+                val ruled = w < grid.weeks.lastIndex
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .then(if (w == keyWeek) Modifier.bringIntoViewRequester(inView) else Modifier)
+                        .drawBehind {
                             if (ruled) drawLine(line, Offset(0f, size.height), Offset(size.width, size.height))
                         },
-                    ) {
+                ) {
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
                         week.forEachIndexed { i, cell ->
                             DaySquare(
                                 cell = cell,
@@ -216,30 +234,80 @@ private fun MonthSheet(
                                 weekEnd = i == week.lastIndex,
                                 circle = circle,
                                 onClick = { onSelect(cell.date) },
-                                modifier = Modifier.weight(1f).height(rowHeight),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
                     }
+                    if (grid.hebrew) Parsha(week)
                 }
             }
         }
-        // The key: what each tint means, in one quiet line along the foot of the sheet.
-        FlowRow(
-            Modifier
-                .fillMaxWidth()
-                .background(color(p.background))
-                .padding(horizontal = Space.Small, vertical = Space.Medium),
-            horizontalArrangement = Arrangement.spacedBy(Space.Large, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(Space.Tight),
-        ) {
-            Tint.entries.forEach { tint ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Space.Tight),
-                ) {
-                    Box(Modifier.size(Sizes.Swatch).softTint(color(tint.rgb(p)), RoundedCornerShape(Corner.Tiny)))
-                    Text(stringResource(tint.keyName), style = type.labelMedium, color = color(p.textMuted))
-                }
+    }
+}
+
+/**
+ * The week's parsha on a line of its own under its days, at Shabbos's end: a day's square is too narrow for names such
+ * as Mishpatim. Blank, keeping its line, in a week with none.
+ */
+@Composable
+private fun Parsha(week: List<DayCell>) {
+    val name = week.firstNotNullOfOrNull { it.parsha }?.let { parshaName(it) }
+    OneLine(
+        name.orEmpty(),
+        MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.End),
+        color(LocalPalette.current.textMuted),
+        Modifier.fillMaxWidth().padding(horizontal = Space.Small),
+    )
+}
+
+/** The days' names over the weeks, Sunday first. */
+@Composable
+private fun Weekdays() {
+    val p = LocalPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(color(p.background))
+            .padding(horizontal = Space.Tight, vertical = Space.Small),
+    ) {
+        // Sunday first: the list is Monday-first, as kotlinx-datetime numbers the days.
+        val names = stringArrayResource(Res.array.weekdays_calendar)
+        (listOf(names[6]) + names.take(6)).forEach { d ->
+            Text(
+                d,
+                style = MaterialTheme.typography.labelSmall,
+                color = color(p.textMuted),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+/** The key: what each tint means, in one quiet line along the foot of the sheet. */
+@Composable
+private fun Key() {
+    val p = LocalPalette.current
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .background(color(p.background))
+            .padding(horizontal = Space.Small, vertical = Space.Medium),
+        horizontalArrangement = Arrangement.spacedBy(Space.Large, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(Space.Tight),
+    ) {
+        Tint.entries.forEach { tint ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.Tight),
+            ) {
+                Box(Modifier.size(Sizes.Swatch).softTint(color(tint.rgb(p)), RoundedCornerShape(Corner.Tiny)))
+                Text(
+                    stringResource(tint.keyName),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = color(p.textMuted),
+                )
             }
         }
     }
@@ -254,7 +322,7 @@ private fun CalendarIcons(
 ) {
     val p = LocalPalette.current
     Row(
-        Modifier.clip(RoundedCornerShape(Corner.Card)).background(color(p.surfaceMuted)).padding(Space.Tight),
+        Modifier.sunken().padding(Space.Tight),
         horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {
         listOf(false, true).forEach { isHebrew ->

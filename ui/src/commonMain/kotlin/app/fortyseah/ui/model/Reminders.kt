@@ -107,11 +107,15 @@ sealed interface ReminderText {
     ) : ReminderText
 }
 
-/** One scheduled notification. [exact] asks the phone not to move it (the hefsek deadline). */
+/**
+ * One scheduled notification. [ends] is when what it is about is over: until then, once due, Today's notifications
+ * card shows it again. [exact] asks the phone not to move it (the hefsek deadline).
+ */
 data class Reminder(
     val kind: ReminderKind,
     val at: Instant,
     val text: ReminderText,
+    val ends: Instant,
     val exact: Boolean = false,
 ) {
     /** Stable for the same reminder from one rebuild to the next, so a rebuild replaces rather than adds. */
@@ -120,6 +124,15 @@ data class Reminder(
     /** The bedikah this reminds of, which its Done button checks off; null for the other kinds. */
     val bedikahSlot: BedikahSlot? get() = (text as? ReminderText.Bedikah)?.slot
 }
+
+/**
+ * The reminders from now on: [ahead] for the phone to send, in order; [earlier] already due and still about
+ * something to come or under way, latest first, for Today's notifications card.
+ */
+data class ReminderSchedule(
+    val ahead: List<Reminder>,
+    val earlier: List<Reminder>,
+)
 
 /** The per-phone notification settings: never backed up or synced. */
 data class NotificationPrefs(
@@ -179,7 +192,10 @@ object Reminders {
     /** iPhones keep at most 64 pending notifications; the same rolling limit is used on both phones. */
     const val MAX_REMINDERS: Int = 48
 
-    /** [checkedOff] holds the day's bedikos already checked off or asked about, which need no reminder. */
+    /**
+     * [checkedOff] holds the day's bedikos already checked off or asked about, which need no reminder. A hefsek or
+     * mikvah once recorded, and a bedikah once checked off, drop out of both lists.
+     */
     fun schedule(
         entries: List<Entry>,
         settings: HalachicSettings,
@@ -189,23 +205,28 @@ object Reminders {
         days: Int = DAYS,
         clock: HalachicClock = HalachicClock(settings.time),
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
-    ): List<Reminder> {
+    ): ReminderSchedule {
         val tz = place.timeZone
         val today = now.toLocalDateTime(tz).date
         val last = today.plusDays(days)
         val until = last.atStartOfDayIn(tz)
-        val timeline = Engine.computeTimeline(entries, settings, place, today.plusDays(-1), last, clock)
-        val windows = clock.restWindows(today, last, place)
+        val yesterday = today.plusDays(-1)
+        // From yesterday, so a reminder that fell inside one that just ended is not listed as earlier.
+        val windows = clock.restWindows(yesterday, last, place)
+        // From the eve of a Shabbos or Yom Tov under way, for its status.
+        val from = windows.firstOrNull()?.let { minOf(it.start.toLocalDateTime(tz).date, yesterday) } ?: yesterday
+        val timeline = Engine.computeTimeline(entries, settings, place, from, last, clock)
         val status = Engine.status(entries, settings, place, now, clock)
         val out = mutableListOf<Reminder>()
 
-        /** A reminder of [kind], its lead time before [at]. */
+        /** A reminder of [kind], its lead time before [at], about something over at [ends]. */
         fun before(
             kind: ReminderKind,
             at: Instant,
             text: ReminderText,
+            ends: Instant = at,
             exact: Boolean = false,
-        ) = Reminder(kind, at - prefs.lead(kind), text, exact)
+        ) = Reminder(kind, at - prefs.lead(kind), text, ends, exact)
 
         val next = status.next
         if (prefs.on(ReminderKind.HEFSEK) && next is NextEntry.Hefsek) {
@@ -220,13 +241,18 @@ object Reminders {
         if (prefs.on(ReminderKind.MIKVAH) && next is NextEntry.Mikvah &&
             status.cycle?.pendingShailahIds.isNullOrEmpty()
         ) {
-            out += before(ReminderKind.MIKVAH, next.night, ReminderText.Mikvah(next.night))
+            // Mikvah night lasts until dawn.
+            val night = next.night.toLocalDateTime(tz).date
+            val dawn = clock.boundaries(night.plusDays(1), place).dawn
+            out += before(ReminderKind.MIKVAH, next.night, ReminderText.Mikvah(next.night), ends = dawn)
         }
 
         if (prefs.on(ReminderKind.ONAH) && !status.vestosPaused) {
             timeline.onahs
-                .filter { it.start > now && kindAt(timeline, it.start) == PeriodKind.PERMITTED }
-                .forEach { out += before(ReminderKind.ONAH, it.start, ReminderText.OnahStart(it.slot.onah, it.start)) }
+                .filter { it.end > now && kindAt(timeline, it.start) == PeriodKind.PERMITTED }
+                .forEach {
+                    out += before(ReminderKind.ONAH, it.start, ReminderText.OnahStart(it.slot.onah, it.start), it.end)
+                }
         }
 
         if (prefs.on(ReminderKind.BEDIKAH)) {
@@ -239,20 +265,31 @@ object Reminders {
                         val at = prefs.bedikahAt(date, slot.number, sunset, tz)
                         if ((date to slot) !in checkedOff) {
                             val before = sunset.takeIf { slot.number == SUNSET_SLOT }
-                            out += Reminder(ReminderKind.BEDIKAH, at, ReminderText.Bedikah(slot, index + 1, before))
+                            val text = ReminderText.Bedikah(slot, index + 1, before)
+                            out += Reminder(ReminderKind.BEDIKAH, at, text, ends = sunset)
                         }
                     }
                 }
             }
-            // The bedikah after an onah that calls for one, as the onah ends.
+            // The bedikah after an onah that calls for one, as the onah ends, for as long as Today asks for it.
             timeline.onahs
                 .filter { it.bedikah != null && it.bedikahAt == null }
                 .filter { kindAt(timeline, it.end) == PeriodKind.PERMITTED }
-                .forEach { out += Reminder(ReminderKind.BEDIKAH, it.end, ReminderText.Bedikah(BedikahSlot.AfterOnah)) }
+                .forEach {
+                    val text = ReminderText.Bedikah(BedikahSlot.AfterOnah)
+                    out +=
+                        Reminder(
+                            ReminderKind.BEDIKAH,
+                            it.end,
+                            text,
+                            ends =
+                                it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE,
+                        )
+                }
         }
 
         if (prefs.on(ReminderKind.REST_STATUS)) {
-            windows.filter { it.start > now }.forEach { window ->
+            windows.filter { it.end > now }.forEach { window ->
                 out +=
                     before(
                         ReminderKind.REST_STATUS,
@@ -269,15 +306,17 @@ object Reminders {
                                             c.preparationOn(window.start.toLocalDateTime(tz).date) != null
                                     }?.mikvahNight,
                         ),
+                        ends = window.end,
                     )
             }
         }
 
-        return out
-            .filter { r -> r.at > now && r.at < until && windows.none { r.at in it } }
-            .distinctBy { it.key }
-            .sortedBy { it.at }
-            .take(MAX_REMINDERS)
+        // None goes inside a window, so none is listed as earlier from one.
+        val listed = out.filter { r -> windows.none { r.at in it } }.distinctBy { it.key }.sortedBy { it.at }
+        return ReminderSchedule(
+            ahead = listed.filter { it.at > now && it.at < until }.take(MAX_REMINDERS),
+            earlier = listed.filter { it.at <= now && it.ends > now }.asReversed(),
+        )
     }
 
     /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */
