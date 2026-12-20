@@ -43,9 +43,7 @@ class SharedModulesTest {
                     .walkTopDown()
                     .filter { it.extension == "kt" || it.extension == "xml" }
                     .flatMap { file ->
-                        file.readLines().mapIndexedNotNull { i, line ->
-                            niddahWord(line)?.let { "${SourceScan.path(file)}:${i + 1}: $it" }
-                        }
+                        SourceScan.lineHits(SourceScan.path(file), file.readLines()) { listOfNotNull(niddahWord(it)) }
                     }
             }
         assertTrue(found.isEmpty(), "Keep these in 40seah's own modules (ADR 0039):\n" + found.joinToString("\n"))

@@ -869,23 +869,23 @@ internal class TimelineCalculator(
         val date =
             (dateNextMonth(o.dayDate)?.let(::listOf) ?: aroundMissingDate(o.dayDate))
                 .map { Reason.OnahBeinonis(sightingId, o, o.dayDate.dayNumberOn(it), byDate = true) }
-        val day30 = day(Reason.OnahBeinonis.DAY_30)
-        val day31 = day(Reason.OnahBeinonis.DAY_31)
+        val first = day(fixed.beinonisDay)
+        val second = day(fixed.beinonisSecondDay)
         return when (ves.onahBeinonisDays) {
             BeinonisDays.DAYS_30_AND_31 -> {
-                listOf(day30, day31)
+                listOf(first, second)
             }
 
             BeinonisDays.DAY_30 -> {
-                listOf(day30)
+                listOf(first)
             }
 
             BeinonisDays.DAY_31 -> {
-                listOf(day31)
+                listOf(second)
             }
 
             BeinonisDays.DAY_31_AND_30_AFTER_SHORT_MONTH -> {
-                listOfNotNull(day30.takeIf { clock.hebrewDate(o.dayDate).monthLength == SHORT_MONTH }, day31)
+                listOfNotNull(first.takeIf { clock.hebrewDate(o.dayDate).monthLength == SHORT_MONTH }, second)
             }
 
             BeinonisDays.DATE_ONLY -> {
@@ -893,7 +893,7 @@ internal class TimelineCalculator(
             }
 
             BeinonisDays.DAY_30_AND_DATE -> {
-                listOf(day30) + date.filter { it.day != day30.day }
+                listOf(first) + date.filter { it.day != first.day }
             }
         }
     }
@@ -939,7 +939,7 @@ internal class TimelineCalculator(
             if (days == null) recent.clear() else recent.addLast(days)
             if (inARow != null && recent.size > inARow) recent.removeFirst()
             val full = recent.size == inARow
-            val day30 = Reason.OnahBeinonis.DAY_30
+            val first = fixed.beinonisDay
 
             // Exempt after enough in a row past [day], until as many come back by it.
             fun afterRunPast(day: Int) = full && if (exempt) recent.any { it > day } else recent.all { it > day }
@@ -950,18 +950,18 @@ internal class TimelineCalculator(
                     }
 
                     LongCycles.AFTER_THREE_LONG -> {
-                        afterRunPast(Reason.OnahBeinonis.DAY_31)
+                        afterRunPast(fixed.beinonisSecondDay)
                     }
 
                     // YT 189:1, from day 31; when it ends is not stated, so as the option above (ADR 0044).
                     LongCycles.AFTER_THREE_PAST_30 -> {
-                        afterRunPast(day30)
+                        afterRunPast(first)
                     }
 
                     // Far enough from day 30, all on one side.
                     LongCycles.TWO_DAYS_AWAY, LongCycles.THREE_AWAY_HAFLAGAH_ONLY -> {
                         val away = ves.onahBeinonisLongCycles.daysAway
-                        full && away != null && (recent.all { it <= day30 - away } || recent.all { it >= day30 + away })
+                        full && away != null && (recent.all { it <= first - away } || recent.all { it >= first + away })
                     }
                 }
         }
@@ -1570,12 +1570,18 @@ internal class TimelineCalculator(
     /** The onah of the cycle's mikvah night, as the hefsek planned it at its place. */
     private val Cycle.mikvahNightSlot: OnahSlot? get() = hefsekId?.let(mikvahNightSlots::get)
 
+    /**
+     * The second day of onah beinonis by count, which needs less than its first day or the date: on mikvah night (BB
+     * 18:6) and for its bedikah by the setting (BB 11:1).
+     */
+    private val Reason.OnahBeinonis.isSecondDay: Boolean get() = !byDate && day == fixed.beinonisSecondDay
+
     /** Whether [reason] keeps her from immersing on its night: a vest's own onah, the night of day 30 (18:5). */
     private fun blocksMikvahNight(reason: Reason): Boolean =
         when (reason) {
             is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.KEPT
             is Reason.BedikahOnah -> blocksMikvahNight(reason.of)
-            is Reason.OnahBeinonis -> !reason.isDay31
+            is Reason.OnahBeinonis -> !reason.isSecondDay
             else -> true
         }
 
@@ -1642,7 +1648,7 @@ internal class TimelineCalculator(
         slot: OnahSlot,
         reason: Reason.OnahBeinonis,
     ): Boolean {
-        val onDay = ves.beinonisBedikahDays == BeinonisBedikahDays.DAYS_30_AND_31 || !reason.isDay31
+        val onDay = ves.beinonisBedikahDays == BeinonisBedikahDays.DAYS_30_AND_31 || !reason.isSecondDay
         // Once or twice in the onah kept: the day, or the sighting's onah alone.
         val inOnah =
             ves.beinonisBedikah == BeinonisBedikah.EACH_ONAH || slot.onah == Onah.DAY ||
