@@ -610,7 +610,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `utcDate`: the date an instant falls on in UTC, for a file's name or a date picker.
 - `plusDays`: a date some days later or earlier.
-- `dayNumberOn`: the number a date has in a count that starts with this day as day 1. Halacha counts both days.
+- `dayNumberOn`, `dayNumbered`: the number a date has in a count that starts with this day as day 1, and the date
+  that has a number. Halacha counts both days: count forward with these, never with a +1 or -1 of your own.
 - `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.
@@ -667,7 +668,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
-  begins).
+  begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,

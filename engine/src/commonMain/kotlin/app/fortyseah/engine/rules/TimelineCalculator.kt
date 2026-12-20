@@ -8,6 +8,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.OnahWindow
 import app.fortyseah.engine.time.civilDays
 import app.fortyseah.engine.time.dayNumberOn
+import app.fortyseah.engine.time.dayNumbered
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
@@ -330,6 +331,7 @@ internal class TimelineCalculator(
 
             PeriodKind.NIDDAH -> {
                 val current = cycle!!
+                // Days after the period began, that day not counted.
                 val days = current.startSlot.dayDate.daysUntil(item.slot.dayDate)
                 when {
                     days >= fixed.missingEntriesDays -> {
@@ -351,6 +353,7 @@ internal class TimelineCalculator(
                 val current = cycle!!
                 pendingBeforeMikvah = null
                 if (state == PeriodKind.BEFORE_MIKVAH &&
+                    // Days after the last clean day, that day not counted.
                     current.sevenDays.last().daysUntil(item.slot.dayDate) >= fixed.missingEntriesDays
                 ) {
                     // Weeks after mikvah night, most likely a mikvah not entered: a period of its own, with its days.
@@ -377,7 +380,7 @@ internal class TimelineCalculator(
         val firstDay = item.slot.dayDate.plusDays(if (dayBefore) -1 else 0)
         // The hefsek on its earliest day by the setting, after a stain too; after a sighting in the seven days or
         // before the mikvah, the same day (Code of Jewish Family Purity, pp. 25 and 33 to 34).
-        val earliest = if (isRestart) firstDay else firstDay.plusDays(sep.hefsekEarliestDay.day - 1)
+        val earliest = if (isRestart) firstDay else firstDay.dayNumbered(sep.hefsekEarliestDay.day)
         cycle =
             Cycle(
                 startEntryId = e.id,
@@ -458,8 +461,8 @@ internal class TimelineCalculator(
         }
         val night = clock.boundaries(evening, e.place)
         val mikvahNight = night.nightfall
-        mikvahNightSlots[e.id] = OnahSlot(evening.plusDays(1), Onah.NIGHT)
-        if (tishaBavStays(clock.calendarDay(evening.plusDays(1), e.place))) {
+        mikvahNightSlots[e.id] = OnahSlot.nightAfter(evening)
+        if (tishaBavStays(dayOfNightAfter(evening, e.place))) {
             flags += Flag(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, mikvahNight, e.id)
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
@@ -484,9 +487,8 @@ internal class TimelineCalculator(
         evening: LocalDate,
         place: Place,
     ): FlagKind? {
-        val nightDay = evening.plusDays(1)
-        val night = clock.calendarDay(nightDay, place)
-        val next = clock.calendarDay(nightDay.plusDays(1), place)
+        val night = dayOfNightAfter(evening, place)
+        val next = dayOfNightAfter(night.date, place)
         val afterRestDay =
             sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
                 restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
@@ -495,7 +497,7 @@ internal class TimelineCalculator(
                 FlagKind.MIKVAH_NIGHT_MOVED
             }
 
-            blockedNights?.contains(OnahSlot(nightDay, Onah.NIGHT)) == true -> {
+            blockedNights?.contains(OnahSlot.nightAfter(evening)) == true -> {
                 FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH
             }
 
@@ -517,7 +519,7 @@ internal class TimelineCalculator(
         evening: LocalDate,
         place: Place,
     ): MikvahPreparation? {
-        val night = clock.calendarDay(evening.plusDays(1), place)
+        val night = dayOfNightAfter(evening, place)
         val holy = if (night.isRestDay) night.takeUnless { it.isYomKippur } else restDayEndingOn(evening, place)
         val after = !night.isRestDay
         // After Shabbos or Yom Tov she may prepare that night, by the setting (SA 199:4).
@@ -529,12 +531,17 @@ internal class TimelineCalculator(
         return MikvahPreparation(eve, yomTov = holy.yomTov != null, after = after)
     }
 
+    /** The Hebrew day whose night begins on the civil [evening]. */
+    private fun dayOfNightAfter(
+        evening: LocalDate,
+        place: Place,
+    ): CalendarDay = clock.calendarDay(OnahSlot.nightAfter(evening).dayDate, place)
+
     /** The Shabbos or Yom Tov on the civil date [evening] when the night that follows is not one, else null. */
     private fun restDayEndingOn(
         evening: LocalDate,
         place: Place,
-    ): CalendarDay? =
-        clock.calendarDay(evening, place).takeIf { it.endsBefore(clock.calendarDay(evening.plusDays(1), place)) }
+    ): CalendarDay? = clock.calendarDay(evening, place).takeIf { it.endsBefore(dayOfNightAfter(evening, place)) }
 
     private fun mikvah(item: Item) {
         val e = item.entry
@@ -601,7 +608,7 @@ internal class TimelineCalculator(
     private fun List<Source>.intervalAt(j: Int): Int? {
         val previous = previousOf(j) ?: return null
         if (!inOnahs) return daysAt(j)
-        return countStart(previous)?.let { (this[j].slot.index - it.index + 1).toInt() }?.takeIf { it > 0 }
+        return countStart(previous)?.onahNumberOn(this[j].slot)?.takeIf { it > 0 }
     }
 
     private val inOnahs get() = ves.haflagahCount == HaflagahCount.ONAHS_FROM_END_OF_FLOW
@@ -614,12 +621,15 @@ internal class TimelineCalculator(
             ?.firstOrNull()
             ?.let { OnahSlot(it, Onah.NIGHT) }
 
-    /** The onah [interval] after [s]: counted in days from [origin], or in onahs from its hefsek. */
+    /** The onah numbered [interval] in a count from [s]: in days from [origin], or in onahs from its hefsek. */
     private fun afterInterval(
         s: Source,
         origin: OnahSlot,
         interval: Int,
-    ): OnahSlot? = if (inOnahs) countStart(s)?.plusOnahs(interval - 1) else origin.plusDays(interval - 1)
+    ): OnahSlot? {
+        if (!inOnahs) return OnahSlot(origin.dayDate.dayNumbered(interval), origin.onah)
+        return countStart(s)?.onahNumbered(interval)
+    }
 
     /** Onah slots with their reasons, in the order the reasons were found. */
     private fun projectVestos(
@@ -704,7 +714,7 @@ internal class TimelineCalculator(
                     val early = alsoDays.map { Reason.OnahBeinonis(s.id, o, it, byDate = false) }
                     val days =
                         (beinonisDays(s.id, o) + early).map { reason ->
-                            val date = o.dayDate.plusDays(reason.day - 1)
+                            val date = o.dayDate.dayNumbered(reason.day)
                             val slots =
                                 when (ves.onahBeinonisSpan) {
                                     VestSpan.NIGHT_AND_DAY -> Onah.entries.map { OnahSlot(date, it) }
@@ -818,6 +828,7 @@ internal class TimelineCalculator(
             val gap =
                 bloodOnBedikah
                     .lastOrNull { (cycle, slot) -> cycle == s.cycle && slot < s.slot }
+                    // How many onahs before the flow's own onah: 1 for the one just before it.
                     ?.let { (s.slot.index - it.second.index).toInt() }
                     ?.takeIf { it <= onahs }
             if (gap == null) {
@@ -995,8 +1006,8 @@ internal class TimelineCalculator(
         fun inEffectAt(slot: OnahSlot): Boolean = slot >= setSlot && aside.none { slot in it } && !waitsAt(slot)
 
         /**
-         * For intervals: the onah [interval] after [s], in the kavua's own onah, where every period on it must fall
-         * (Code of Jewish Family Purity, p. 80).
+         * For intervals: the onah numbered [interval] from [s], in the kavua's own onah, where every period on it
+         * must fall (Code of Jewish Family Purity, p. 80).
          */
         fun after(
             s: Source,
@@ -1441,7 +1452,7 @@ internal class TimelineCalculator(
     private fun dayOfMonth(
         first: LocalDate,
         day: Int,
-    ): LocalDate? = first.plusDays(day - 1).takeIf { day <= clock.hebrewDate(first).monthLength }
+    ): LocalDate? = first.dayNumbered(day).takeIf { day <= clock.hebrewDate(first).monthLength }
 
     /** The same Hebrew date as [date] a month later, or null when that month is too short to have it. */
     private fun dateNextMonth(date: LocalDate): LocalDate? =
@@ -1539,8 +1550,6 @@ internal class TimelineCalculator(
                     } else {
                         ONE_BEDIKAH
                     }
-                // An onah before the range still belongs to it while its bedikah is awaited, as she is separated.
-                if (window.end <= rangeStart && !needsBedikah) return@mapNotNull null
                 // An onah kept before a vest that is also a vest of its own lists that vest first.
                 val ordered = reasons.sortedBy { it is Reason.Before }
                 VesesOnah(
@@ -1554,7 +1563,9 @@ internal class TimelineCalculator(
                     bedikos = bedikos,
                     bedikahAt = bedikahs.filter { it >= window.start }.getOrNull(bedikos - 1)?.takeIf { needsBedikah },
                 )
-            }.filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
+            }
+            // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
+            .filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
 
     /** The onah of the cycle's mikvah night, as the hefsek planned it at its place. */
     private val Cycle.mikvahNightSlot: OnahSlot? get() = hefsekId?.let(mikvahNightSlots::get)
