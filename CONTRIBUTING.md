@@ -27,7 +27,8 @@ so the bar for privacy and correctness is high.
   pull request is accepted.
 - **Halachic rules** change only with a source and with test cases. A rule where anyone holds otherwise
   is a setting, valued in every preset, with its sources, in the table `docs/presets/presets.md` (ADR 0083);
-  only what nobody disputes is fixed in code (ADR 0041). A change to either needs review by the project's rav.
+  only what nobody disputes is fixed in code (ADR 0041), or what the owner fixed until it becomes a setting, marked
+  so in its row (ADR 0082). A change to either needs review by the project's rav.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which

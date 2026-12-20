@@ -17,7 +17,8 @@ For each rule the change adds, changes or removes, check:
    rule fixed in code, beside its field in `FixedRules` or its option's entry (ADR 0075). Check the citation names the
    same value the code sets, and that the calculator writes no halachic number of its own.
 2. **Setting or fixed.** If anyone in `docs/presets/presets.md` holds otherwise, it is a key in
-   `SettingsCodec.rules`, not a constant. A fixed rule names no dissent anywhere.
+   `SettingsCodec.rules`, not a constant. A fixed rule names no dissent anywhere, unless its row marks it as the
+   owner's decision until it becomes a setting (ADR 0082).
 3. **Every preset.** Every root preset has a cell in the rule's row of `docs/presets/presets.md`; a child has one
    where it differs or has its own source. No rule class gained a default value, and no preset value is written
    in code.

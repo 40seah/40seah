@@ -49,6 +49,7 @@
     <string name="status_caution_mikvah_early">[טבילה](mikvah) לפני [ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">[הפסק טהרה](hefsek) לפני היום המוקדם ביותר אינו נחשב</string>
     <string name="status_caution_hefsek_late">[הפסק הטהרה](hefsek) היה אחרי השקיעה או [הדלקת הנרות](candle_lighting) · יש לשאול [רב](rav)</string>
+    <string name="status_caution_seven_days_end_sooner_here">[שבעה נקיים](seven_clean_days) מסתיימים כאן מוקדם יותר מאשר במקום שבו נעשה [הפסק הטהרה](hefsek) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_again">[הפסק טהרה](hefsek) נוסף · [שבעה נקיים](seven_clean_days) נספרים מהאחרון</string>
     <string name="status_caution_bein_hashmashos">[הראייה](sighting) הייתה ב[בין השמשות](bein_hashmashos) · יש לשאול [רב](rav)</string>
     <string name="status_caution_onah_on_mikvah_night">עונת [אור זרוע](or_zarua) חלה ב[ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>

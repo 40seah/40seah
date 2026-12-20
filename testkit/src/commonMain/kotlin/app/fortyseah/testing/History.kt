@@ -47,19 +47,21 @@ class History(
         aboutBedikah: Boolean = false,
     ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah)
 
-    private fun add(
+    /** An entry at [at], recorded [where] she was: by default this history's place. */
+    fun add(
         type: EntryType,
         at: Instant,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
+        where: Place = place,
     ): Entry {
         val entry =
             Entry(
                 "${type.name.lowercase()}-${entries.size + 1}",
                 type,
                 at,
-                place,
+                where,
                 outcome = outcome,
                 countsForVestos = countsForVestos,
                 aboutBedikah = aboutBedikah,
@@ -114,11 +116,13 @@ class History(
         mikvah("${after.sevenDays.last()}T23:30")
     }
 
+    /** The timeline from [from] to [to], worked out [where] she is now: by default this history's place. */
     fun timeline(
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         from: LocalDate,
         to: LocalDate,
-    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), place, from, to)
+        where: Place = place,
+    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), where, from, to)
 
     fun timeline(
         from: String,
@@ -149,16 +153,22 @@ class History(
         )
 }
 
-/** The synthetic sample in Brooklyn: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
-fun sampleSighting() = History().apply { sighting("2026-11-29T10:00") }
+/** The synthetic sample, in Brooklyn by default: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
+fun sampleSighting(place: Place = TestPlaces.brooklyn) = History(place).apply { sighting("2026-11-29T10:00") }
 
 /** The sample sighting and a hefsek, by default on Thursday Dec 3 at 3 PM. */
-fun sampleSeparation(hefsekAt: String = "2026-12-03T15:00") = sampleSighting().apply { hefsek(hefsekAt) }
+fun sampleSeparation(
+    hefsekAt: String = "2026-12-03T15:00",
+    place: Place = TestPlaces.brooklyn,
+) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 
 private val testClock = HalachicClock()
+
+/** A clock with the Chassidish preset's times, for a test that works one out itself. */
+val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
 
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(

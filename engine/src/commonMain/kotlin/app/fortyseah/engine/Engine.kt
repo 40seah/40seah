@@ -37,8 +37,8 @@ object Engine {
     const val LOOK_BACK_DAYS: Int = 45
 
     /**
-     * Projected onahs take their times from [place], where she is now; entries use their own. A [clock] the caller
-     * keeps (matching [settings]) lets its cached zmanim serve the next run.
+     * Projected onahs and the open cycle take [place]'s times, and entries and closed cycles where she was (ADR 0082).
+     * A [clock] the caller keeps (matching [settings]) lets its cached zmanim serve the next run.
      */
     @EngineOnly
     fun computeTimeline(

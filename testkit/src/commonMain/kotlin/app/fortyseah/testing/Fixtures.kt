@@ -17,6 +17,7 @@ object TestPlaces {
     val helsinki = Place(60.1699, 24.9384, "Europe/Helsinki", label = "Helsinki")
     val tromso = Place(69.6492, 18.9553, "Europe/Oslo", label = "Tromsø")
     val london = Place(51.5074, -0.1278, "Europe/London", label = "London")
+    val boston = Place(42.3601, -71.0589, "America/New_York", label = "Boston")
 }
 
 /** A wall clock the test moves by hand. */

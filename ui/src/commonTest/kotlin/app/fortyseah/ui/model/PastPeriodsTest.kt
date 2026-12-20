@@ -3,9 +3,9 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chassidishClock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
@@ -26,7 +26,6 @@ class PastPeriodsTest {
 
     @Test
     fun savedTimesFallInTheirOnah() {
-        val clock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
         val date = LocalDate(2026, 11, 2)
         val snapshot =
             Engine.snapshot(
@@ -37,8 +36,8 @@ class PastPeriodsTest {
             )
         val dayAt = snapshot.pastPeriodTime(date, Onah.DAY)
         val nightAt = snapshot.pastPeriodTime(date, Onah.NIGHT)
-        assertEquals(Onah.DAY, clock.classify(dayAt, brooklyn).onah)
-        assertEquals(Onah.NIGHT, clock.classify(nightAt, brooklyn).onah)
+        assertEquals(Onah.DAY, chassidishClock.classify(dayAt, brooklyn).onah)
+        assertEquals(Onah.NIGHT, chassidishClock.classify(nightAt, brooklyn).onah)
         assertEquals(date, nightAt.toLocalDateTime(brooklyn.timeZone).date)
     }
 }

@@ -1,6 +1,6 @@
 # 0074. One source of truth for every calculation
 
-- Status: Accepted
+- Status: Accepted; amended by [0082](0082-the-open-cycle-follows-where-she-is-now.md)
 - Date: 2026-12-20
 - Amends: [0047](0047-a-sighting-after-sunset-counts-the-day-before.md)
 
