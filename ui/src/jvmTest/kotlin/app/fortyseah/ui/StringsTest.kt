@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.ui.model.changelog
 import app.fortyseah.ui.parts.markedTerms
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.parts.termWords
@@ -9,6 +10,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import app.fortyseah.ui.text.ENGLISH as ENGLISH_CODE
 
 /** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words; the parshiyos in order. */
 class StringsTest {
@@ -63,7 +65,9 @@ class StringsTest {
             HEBREW to listOf("שבעת הימים", "נידה"),
             YIDDISH to listOf("טבילה נאכט", "טבילה־נאכט", "העברעיש", "יידיש", "אפגעלייגט", "געזען", "אריבער"),
         ).forEach { (language, words) ->
-            val text = text(language)
+            // What's new shows the changelogs too (ADR 0073).
+            val changelog = changelog(language.substringAfter("values-", ENGLISH_CODE))
+            val text = text(language) + SourceScan.file(changelog).readText()
             words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADR 0066)") }
         }
     }

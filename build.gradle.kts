@@ -72,8 +72,8 @@ subprojects {
             }
         }
 
-        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. The text
-        // is written once, in values-he and values-yi, and each module with text gets a copy under each old code.
+        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
+        // module with text gets values-he and values-yi copied under each old code, and may add files (ui does).
         pluginManager.withPlugin("org.jetbrains.compose") {
             val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
             if (texts.asFile.isDirectory) {

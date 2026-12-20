@@ -1,8 +1,10 @@
 # Changelog
 
 What changed in each release of 40seah, newest first. Each version's section, headed `## <versionName>` and
-nothing else, is that release's notes on GitHub; add it on `develop` before releasing (CONTRIBUTING.md). Write each
-item on one line, since GitHub shows every line break in release notes.
+nothing else, is that release's notes on GitHub; add it on `develop` before releasing (CONTRIBUTING.md), here and
+under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yiddish in
+[CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
+each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
 ## 0.1.2
 

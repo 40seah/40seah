@@ -101,6 +101,7 @@ import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
+import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.measureText
 import app.fortyseah.ui.text.named
@@ -384,12 +385,8 @@ fun SettingCard(
 
 /** The app's languages, each named in itself; null is the phone's own. */
 private val LANGUAGES =
-    listOf(
-        null to Res.string.language_system,
-        "en" to Res.string.lang_en,
-        "he" to Res.string.lang_he,
-        "yi" to Res.string.lang_yi,
-    )
+    listOf(null to Res.string.language_system) +
+        APP_LANGUAGES.zip(listOf(Res.string.lang_en, Res.string.lang_he, Res.string.lang_yi))
 
 @Composable
 fun languageName(tag: String?): String =

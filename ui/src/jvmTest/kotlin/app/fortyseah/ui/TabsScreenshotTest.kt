@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.parts.pagePadding
@@ -43,6 +45,9 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.today.NotificationList
+import app.fortyseah.ui.today.WhatsNewList
+import app.fortyseah.ui.today.WhatsNewSheet
+import app.fortyseah.ui.today.notesOf
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DayOfWeek
@@ -121,17 +126,40 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
-        themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, platform) }
+        // On a phone with a version, so About offers What's new.
+        themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, VersionedPhone("0.1.2")) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
         val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
         assertTrue(onShabbos.earlier.isNotEmpty())
-        lightAndDark("notifications-$suffix", rtl) {
-            // On the sheet's own background, as the app shows it.
-            Column(Modifier.background(color(LocalPalette.current.background)).pagePadding()) {
-                NotificationList(onShabbos)
-            }
-        }
+        onSheet("notifications-$suffix", rtl) { NotificationList(onShabbos) }
+        whatsNewShots(suffix, rtl)
         firstRunShots(suffix, rtl)
+    }
+
+    /** A sheet's content, light and dark, on the sheet's own background, as the app shows it. */
+    private fun onSheet(
+        name: String,
+        rtl: Boolean,
+        content: @Composable ColumnScope.() -> Unit,
+    ) = lightAndDark(name, rtl) {
+        Column(Modifier.background(color(LocalPalette.current.background)).pagePadding(), content = content)
+    }
+
+    /** What's new after skipping 0.1.1, then 0.1.2's alone, from the changelogs the build bundles (ADR 0073). */
+    private fun whatsNewShots(
+        language: String,
+        rtl: Boolean,
+    ) {
+        val notes = runBlocking { notesOf(WhatsNew("0.1.2", "0.1.0"), language) }
+        assertEquals(listOf("0.1.2", "0.1.1"), notes.map { it.version })
+        val card =
+            whileComposed(content = { WhatsNewSheet(WhatsNew("0.1.2")) {} }) {
+                it.settle(0)
+                it.texts()
+            }
+        assertTrue(notes.first().items.first() in card, "the card reads the app's language's changelog")
+        onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, language) }
+        onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
     }
 
     /** Welcome, at a large font too, then Language and Home, on a phone that has not been set up. */

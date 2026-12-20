@@ -1,0 +1,43 @@
+package app.fortyseah.ui.model
+
+import app.fortyseah.ui.Platform
+import app.fortyseah.ui.text.ENGLISH
+
+/** One release's section of a changelog: its version and its items, in the file's order. */
+data class ReleaseNotes(
+    val version: String,
+    val items: List<String>,
+)
+
+/** An update to [running] from [seen], the version whose notes were last shown, if known: what "What's new" shows. */
+data class WhatsNew(
+    val running: String,
+    val seen: String? = null,
+) {
+    /** The sections of [changelog]'s releases since [seen], newest first; only [running]'s when [seen] is unknown. */
+    fun notes(changelog: String): List<ReleaseNotes> {
+        val all = releases(changelog)
+        val from = all.indexOfFirst { it.version == running }
+        if (from < 0) return emptyList()
+        val upTo = all.indexOfFirst { it.version == seen }.takeIf { it > from } ?: (from + 1)
+        return all.subList(from, upTo).filter { it.items.isNotEmpty() }
+    }
+}
+
+/**
+ * Every release in a changelog, newest first: each `## <version>` heading and the `- ` items under it, up to the next.
+ * The changelogs are the app's own files, plain enough that no Markdown library is needed for two kinds of line.
+ */
+fun releases(changelog: String): List<ReleaseNotes> =
+    changelog.split(SECTION).drop(1).map { section ->
+        val lines = section.lines()
+        ReleaseNotes(lines.first().trim(), lines.filter { it.startsWith("- ") }.map { it.removePrefix("- ") })
+    }
+
+private val SECTION = Regex("^## ", RegexOption.MULTILINE)
+
+/** The version the store lists, without the build CI adds to a test build's name (0.1.2+pr71.57); "" if none. */
+val Platform.release: String get() = appVersion.substringBefore('+')
+
+/** A language's changelog, as both the repository and the app's files name it: CHANGELOG.md, CHANGELOG.he.md. */
+fun changelog(language: String) = if (language == ENGLISH) "CHANGELOG.md" else "CHANGELOG.$language.md"

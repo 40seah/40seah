@@ -48,6 +48,9 @@ class SettingsRepository internal constructor(
             ?.takeUnless { it.deleted }
             ?.let { recordJson.parseToJsonElement(it.value_) }
 
+    /** The text stored for [key], or null when there is none or it holds something else. */
+    fun text(key: String): String? = get(key).textOrNull()
+
     /** Every setting kept, this phone's own too, by key: for a problem report. */
     fun all(): Map<String, JsonElement> =
         queries.active().executeAsList().associate { it.key to recordJson.parseToJsonElement(it.value_) }
@@ -99,13 +102,13 @@ class SettingsRepository internal constructor(
      */
     fun halachic(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
-        val time = if (settings.isEditable) ZmanimTable.timeRules { get(it).textOrNull() } else settings.time
+        val time = if (settings.isEditable) ZmanimTable.timeRules(::text) else settings.time
         return settings.copy(time = time, kavuaDecisions = kavuaDecisions())
     }
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */
     fun storedRules(): Map<String, String> =
-        SettingsCodec.names.mapNotNull { key -> get(key).textOrNull()?.let { key to it } }.toMap()
+        SettingsCodec.names.mapNotNull { key -> text(key)?.let { key to it } }.toMap()
 
     /**
      * Saves [settings] in one transaction: their rule rows ([SettingsCodec.rows]) and their times in the zmanim table,

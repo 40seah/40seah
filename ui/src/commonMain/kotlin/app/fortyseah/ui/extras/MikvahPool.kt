@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,17 +26,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.REPOSITORY
+import app.fortyseah.ui.model.WhatsNew
+import app.fortyseah.ui.model.release
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.linkOpener
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_issues
 import app.fortyseah.ui.res.about_license
@@ -43,20 +47,18 @@ import app.fortyseah.ui.res.about_source
 import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
+import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.motion
+import app.fortyseah.ui.today.WhatsNewSheet
 import org.jetbrains.compose.resources.stringResource
 
 /** The seah of water a mikvah needs, and the taps on the version that fill the pool. */
 const val SEAH = 40
 
-/** The project's code on GitHub. */
-private const val REPOSITORY = "https://github.com/40seah/40seah"
-
-/** The About card's links, each opened outside the app, in the browser or the GitHub app. */
 private val LINKS =
     listOf(
         Res.string.about_source to REPOSITORY,
@@ -67,7 +69,8 @@ private val LINKS =
 @Composable
 fun AboutChoices(platform: Platform) {
     var seah by remember { mutableIntStateOf(0) }
-    val browser = LocalUriHandler.current
+    var whatsNew by remember { mutableStateOf(false) }
+    val open = linkOpener()
     Section(null) {
         ListRow(
             stringResource(Res.string.about_version),
@@ -75,13 +78,12 @@ fun AboutChoices(platform: Platform) {
             onClick = { if (seah < SEAH) seah++ },
             opens = false,
         )
-        // openUri throws where nothing can open a link, such as a phone with no browser; then the tap does nothing.
-        LINKS.forEach { (title, url) ->
-            ListRow(stringResource(title), onClick = { val _ = runCatching { browser.openUri(url) } })
-        }
+        if (platform.release.isNotEmpty()) ListRow(stringResource(Res.string.whats_new), onClick = { whatsNew = true })
+        LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { open(url) }) }
     }
     Note(stringResource(Res.string.about_license))
     if (seah > 0) MikvahPool(seah)
+    if (whatsNew) WhatsNewSheet(WhatsNew(platform.release)) { whatsNew = false }
 }
 
 /** A pool [seah] fortieths full, with its count below, or a ripple and the full line at [SEAH]. */

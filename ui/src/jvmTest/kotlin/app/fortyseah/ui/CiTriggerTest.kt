@@ -28,7 +28,7 @@ class CiTriggerTest {
             ci.single { it.trim().startsWith("$name=") }.substringAfter('=').trim('\'', '"')
         }
         val skipJvm = Regex(script("skip_jvm").replace("\$not_built", script("not_built")))
-        val testedDocs = Regex(script("tested_docs"))
+        val testedDocs = Regex(script("tested_docs") + "|" + script("app_docs"))
         // The files the tests read, as Gradle's input tree finds them: no build output, no hidden folder.
         val files =
             SourceScan

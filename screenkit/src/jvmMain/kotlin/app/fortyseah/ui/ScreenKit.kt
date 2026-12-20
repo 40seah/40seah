@@ -40,6 +40,7 @@ import app.fortyseah.design.res.tab_today
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.parts.FrameTab
 import app.fortyseah.ui.parts.TabFrame
+import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LineIcon
@@ -293,7 +294,7 @@ abstract class ScreenshotTests {
 
     /** [inLanguage] in English, Hebrew and Yiddish in turn. */
     protected fun inEveryLanguage(shots: (suffix: String, rtl: Boolean) -> Unit) =
-        listOf("en", "he", "yi").forEach { inLanguage(it, shots) }
+        APP_LANGUAGES.forEach { inLanguage(it, shots) }
 
     /**
      * [check] on each of [pages] in every [TestWindow], at the normal and the largest font size, in English, Hebrew and

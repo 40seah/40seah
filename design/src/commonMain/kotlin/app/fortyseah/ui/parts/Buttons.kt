@@ -231,18 +231,19 @@ private fun ButtonIcon(icon: LineIcon) = LineIconView(icon, LocalContentColor.cu
 fun LinkLine(
     text: String,
     onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
     strong: Boolean = false,
     label: String? = null,
 ) {
     val p = LocalPalette.current
     Row(
         onClick?.let {
-            Modifier
+            modifier
                 .clip(RoundedCornerShape(Corner.Small))
                 .press(it, label = label)
                 .heightIn(min = Sizes.Touch)
                 .padding(horizontal = Space.Small)
-        } ?: Modifier,
+        } ?: modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.Tight),
     ) {

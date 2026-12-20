@@ -40,6 +40,7 @@ import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TodayScreen
+import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
@@ -241,6 +242,7 @@ private fun TabPage(
                 today = { state?.let { model.day(it.date, now) } },
                 notifications = { recentNotifications(model, clock24) },
             )
+            remember(model.revision) { model.whatsNew() }?.let { WhatsNewSheet(it, model::sawWhatsNew) }
         }
 
         Tab.Calendar -> {

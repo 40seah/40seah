@@ -41,6 +41,15 @@ compose.resources {
     publicResClass = false
 }
 
+// What's new reads each language's changelog from the repository's root, copied among the app's files (ADR 0073).
+val changelogs = "CHANGELOG*.md"
+tasks.named<Sync>("aliasLanguageResources") {
+    from(rootDir) {
+        include(changelogs)
+        into("files")
+    }
+}
+
 // The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
 // the presets' tables, each app's manifest, resources and versions, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmTest") {
@@ -49,6 +58,7 @@ tasks.named<Test>("jvmTest") {
             "**/*.kt",
             "**/*.kts",
             "**/composeResources/**/*.xml",
+            changelogs,
             "docs/HELPERS.md",
             "docs/presets/**",
             "*/src/main/AndroidManifest.xml",
