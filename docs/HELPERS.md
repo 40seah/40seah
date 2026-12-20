@@ -146,6 +146,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LinkLine`: a short line of text with a chevron that opens something, such as "2 Shailos" or a day ahead on
   Today. `strong` puts it in full ink; with no tap it is the same line as plain text.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Links.kt`
+
+- `linkOpener`: opens a link outside the app, in the browser or the GitHub app, doing nothing where no app can open
+  it, such as About's links and What's new's link to the changelogs. Never call `openUri` in a screen.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 
 - `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
@@ -344,6 +349,8 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
+- `ENGLISH`, `APP_LANGUAGES`: English's code, the default and the language text is first written in, and the app's
+  three languages, English first. Never write the codes out.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/text/Words.kt`
 
@@ -428,6 +435,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
+- `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
 - `report`: a tester's problem report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
@@ -533,6 +541,14 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `beforeDeadline`, `intoNight`: where an entry with no time of its own goes, half an hour ahead of a deadline or
   into the night.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/WhatsNew.kt`
+
+- `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
+  shows (ADR 0073).
+- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items.
+- `release`: the platform's app version without the `+` build CI adds to a test build, as the changelogs name it.
+- `changelog`: a language's changelog file, as the repository and the app's files name it.
+
 ## Shared screen parts
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
@@ -551,6 +567,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/WhatsNewSheet.kt` _(selected)_
+
+- `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
 
@@ -693,6 +713,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
 - `all`: every setting kept, this phone's own too, for a problem report.
+- `text`: the text a setting holds, or null when it holds none.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
 multiplatform module has (root `build.gradle.kts`).
@@ -795,6 +816,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Thorough.kt`
 
 - `thorough`: whether the long loops run in full (on the JVM) or trimmed (on the iPhone simulator).
+
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
+
+- `VersionedPhone`: a phone running an app version, which a test can change as an update would.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/HistoryViews.kt`
 

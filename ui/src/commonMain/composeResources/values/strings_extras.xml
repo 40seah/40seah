@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The About card and two hidden extras. Kept apart from strings.xml so they rarely touch it. -->
+<!-- The About card, What's new and two hidden extras. Kept apart from strings.xml so they rarely touch it. -->
 <resources>
     <string name="settings_about">About</string>
     <string name="about_version">Version</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="about_issues">Report a problem or suggest an idea</string>
     <string name="about_license">Free and open source under the GPL-3.0 license. Place names from GeoNames (geonames.org), under CC BY 4.0.</string>
+    <string name="whats_new">What’s new</string>
+    <string name="whats_new_in">What’s new in %1$s</string>
+    <string name="whats_new_all">All changes on GitHub</string>
     <string name="pool_count">%1$s of 40 seah</string>
     <string name="pool_full">40 seah, the water a mikvah holds: roughly 330 to 575 liters of rain, by the common shiurim.</string>
     <string name="celebration">Kiyum mitzvas onah! 🎉</string>

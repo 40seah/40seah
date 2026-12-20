@@ -34,12 +34,18 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
+/** English's code: the app's language when the phone's is none of its own, and the one its text is first written in. */
+const val ENGLISH = "en"
+
+/** The app's languages, English first. */
+val APP_LANGUAGES = listOf(ENGLISH, "he", "yi")
+
 /** The app's language, "en", "he" or "yi", for a language code, current or old (Android reports iw and ji). */
 fun appLanguageOf(code: String): String =
     when (code) {
         "iw", "he" -> "he"
         "ji", "yi" -> "yi"
-        else -> "en"
+        else -> ENGLISH
     }
 
 /** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */

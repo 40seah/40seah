@@ -72,6 +72,7 @@ import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
+import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.dayCounts
@@ -82,6 +83,7 @@ import app.fortyseah.ui.model.on
 import app.fortyseah.ui.model.onahsOn
 import app.fortyseah.ui.model.preparationOn
 import app.fortyseah.ui.model.problemSections
+import app.fortyseah.ui.model.release
 import app.fortyseah.ui.model.sevenDaysOn
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.todayView
@@ -130,7 +132,6 @@ import kotlinx.datetime.yearMonth
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
@@ -145,6 +146,9 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
 const val APP_NAME = "40seah"
+
+/** The project's code on GitHub, which every link to it starts from. */
+const val REPOSITORY = "https://github.com/40seah/40seah"
 
 /** What each phone supplies to the shared screens. */
 interface Platform {
@@ -216,7 +220,7 @@ interface Platform {
         onOpened(null)
     }
 
-    /** The app's version as the store lists it, or "" where there is none. */
+    /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
     val appVersion: String get() = ""
 
     /** Whether the user turned animations off on the phone. */
@@ -612,9 +616,21 @@ class AppModel(
             // Reminders are on by default; finishing is when the phone asks to allow them.
             platform.requestNotifications()
             setFlag(Flag.PAST_PERIODS_OFFER, true)
+            // A new phone has nothing new to see: What's new waits for the next update.
+            sawWhatsNew()
         }
         setup = next
     }
+
+    /** What Today shows once after an update, past the first run and the lock; null until the next update. */
+    fun whatsNew(): WhatsNew? {
+        val seen = store.settings.text(WHATS_NEW_KEY)
+        val running = platform.release
+        return WhatsNew(running, seen).takeIf { running.isNotEmpty() && running != seen && setup == null && !locked }
+    }
+
+    /** What's new was closed, or had nothing to show for this version. */
+    fun sawWhatsNew() = put(WHATS_NEW_KEY, JsonPrimitive(platform.release))
 
     /** Whether Today offers past periods; [entriesChanged] ends the offer for good once any entry is recorded. */
     fun pastPeriodsOffer(): Boolean = flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
@@ -752,8 +768,7 @@ class AppModel(
         revision++
     }
 
-    fun placeLookup(): PlaceLookup =
-        PlaceLookup.of(store.settings[PlaceLookup.SETTING_KEY]?.jsonPrimitive?.contentOrNull)
+    fun placeLookup(): PlaceLookup = PlaceLookup.of(store.settings.text(PlaceLookup.SETTING_KEY))
 
     fun setPlaceLookup(lookup: PlaceLookup) = put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
 
@@ -1708,6 +1723,9 @@ class AppModel(
         const val HOME_KEY = "home-place"
         const val LAST_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
+
+        /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */
+        const val WHATS_NEW_KEY = "whats-new-seen"
 
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"
