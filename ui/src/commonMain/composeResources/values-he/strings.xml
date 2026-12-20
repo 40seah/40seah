@@ -153,6 +153,7 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">מותאם אישית</string>
     <string name="preset_chassidish">חסידי</string>
+    <string name="preset_chabad">חב״ד</string>
     <string name="preset_shulchan_aruch">שולחן ערוך</string>
     <string name="preset_ovadia_yosef">ספרדי (הרב עובדיה יוסף)</string>
     <string name="preset_mordechai_eliyahu">ספרדי (הרב מרדכי אליהו)</string>
@@ -559,8 +560,10 @@
     <string name="source_mikvah_night_onah_ruling">כשעונת הווסת עצמה, או ליל יום ל׳, חלה בליל הטבילה, היא טובלת בלילה הבא שאין בו עונה כזו; אפשר לשאול רב. כשליל יום ל״א או עונת אור זרוע חלה בו, ליל הטבילה נשאר ושואלים רב. זו ברירת המחדל; במותאם אישית אפשר להשאיר את ליל הטבילה ולפרוש באותו לילה. ליל טבילה שנדחה יכול לחול בליל שבת, כי לא יכלה לטבול קודם לכן; היא מתכוננת לפני הדלקת נרות. בליל יום טוב שואלים רב.</string>
     <string name="source_mikvah_night_onah_citation">בנה ביתך יח, ה; יח, ו; יא, יג; חוות דעת קפד, ביאורים יג; סדרי טהרה קפד, ס״ק יד; בינת אדם; חתם סופר יו״ד קע, קעט; חכמת אדם קח, ז. כנסת יחזקאל לג מתיר לטבול באותו לילה. בליל שבת: בנה ביתך יח, ד והערה יא*; רמ״א יו״ד קצז, ב. בליל יום טוב: בנה ביתך יח, הערה יב.</string>
     <string name="source_during_the_onah">מה אסור בעונה</string>
-    <string name="source_during_the_onah_ruling">בעונה, וגם בעונת אור זרוע, אין משמשים, אין ישנים במיטה אחת, ונמנעים משחוק וקלות ראש. כברירת מחדל חיבוק ונישוק אינם אסורים, אבל המחמיר בהם תבוא עליו ברכה. שאר ההרחקות של ימי הנדה אינן צריכות.</string>
-    <string name="source_during_the_onah_citation">בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. חיבוק ונישוק אסורים: ט״ז קפד, ג. מותרים: בית יוסף.</string>
+    <string name="source_during_the_onah_affection_a_stringency_ruling">בעונה, וגם בעונת אור זרוע למי ששומרת אותה, אין משמשים, אין ישנים במיטה אחת, ונמנעים משחוק וקלות ראש. חיבוק ונישוק אינם אסורים, אבל המחמיר בהם תבוא עליו ברכה. שאר ההרחקות של ימי הנדה אינן צריכות.</string>
+    <string name="source_during_the_onah_affection_a_stringency_citation">בנה ביתך יא, א. חיבוק ונישוק חומרא, ומיטה אחת: קיצור דיני טהרה ט, ב; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. אסורים: ט״ז קפד, ג. מותרים: בית יוסף.</string>
+    <string name="source_during_the_onah_affection_forbidden_ruling">בעונה אין משמשים, אין ישנים במיטה אחת, נמנעים משחוק וקלות ראש, וחיבוק ונישוק אסורים.</string>
+    <string name="source_during_the_onah_affection_forbidden_citation">חיבוק ונישוק אסורים: ט״ז קפד, ג; תרומת הדשן רנ. מיטה אחת ושחוק וקלות ראש: בנה ביתך יא, א; שו״ע הרב יו״ד קפד, ס״ק ו. חיבוק ונישוק חומרא בלבד: ש״ך קפד, ו.</string>
     <string name="source_during_the_onah_relations_only_ruling">בעונה אסור רק תשמיש. ההרחקות של ימי הנדה אינן צריכות.</string>
     <string name="source_during_the_onah_relations_only_citation">שו״ע יו״ד קפד, ב; רמ״א קפד, י. חיבוק ונישוק אסורים: ט״ז קפד, ג.</string>
     <string name="source_during_the_onah_affection_permitted_ruling">בעונה אין משמשים ואין ישנים במיטה אחת. חיבוק ונישוק מותרים.</string>

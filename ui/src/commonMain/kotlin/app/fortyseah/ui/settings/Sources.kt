@@ -13,18 +13,19 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.source_label
+import app.fortyseah.ui.text.namedOrNull
 import app.fortyseah.ui.text.termsByTitle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A ruling where the poskim differ, with its source, under Help, Sources, in order: `source_<name>`, `_ruling` and
- * `_citation`, as Chassidish has it. [rule] is the Custom rule that changes it; options in [ownText] have their own.
+ * A ruling where the poskim differ, under Help, Sources: `source_<name>`, `_ruling` and `_citation` as Chassidish has
+ * it, or an option's own `source_<name>_<option>_ruling` and `_citation`. [rule] is the Custom rule that changes it.
  */
 enum class Source(
     val rule: String,
-    private vararg val ownText: String,
 ) {
     WHOLE_DAYS("vestos.onah-beinonis-length"),
     DAY_29("vestos.onah-before-beinonis"),
@@ -32,7 +33,7 @@ enum class Source(
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
     SIGHTING_AFTER_SUNSET("separation.sighting-after-sunset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
-    DURING_THE_ONAH("vestos.during-the-onah", "relations-only", "affection-permitted"),
+    DURING_THE_ONAH("vestos.during-the-onah"),
     MISSING_30TH("vestos.missing-30th"),
     ;
 
@@ -47,9 +48,9 @@ enum class Source(
         textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }.orEmpty()
 
     private fun textKey(settings: HalachicSettings): String? {
-        val value = SettingsCodec.rule(rule).value(settings)
+        val own = "${key}_${SettingsCodec.rule(rule).value(settings)}"
         return when {
-            value in ownText -> "${key}_$value"
+            Res.allStringResources.namedOrNull("${own}_ruling") != null -> own
             settings.base == PresetId.CHASSIDISH -> key
             else -> null
         }

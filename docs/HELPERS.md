@@ -356,6 +356,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 
 - `named`: a module's text by name (`Res.allStringResources.named("rule_$key")`), dots and dashes read as
   underscores, so a rule, preset or time named by its key needs only its strings.
+- `namedOrNull`: the same, or null where the module has no such text.
 - `onOff`: "On" or "Off" under a switch's row.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/text/ZmanimTexts.kt`
@@ -443,7 +444,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the Custom rule that
   can change it. A new source is one entry here, naming its rule, and its three `source_<name>` strings.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
-  option named in the entry has its own `source_<name>_<option>_ruling` and `_citation`. The plain text is
+  option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
   Chassidish's: other presets get none.
 - `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
 

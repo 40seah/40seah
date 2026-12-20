@@ -134,6 +134,11 @@ class SettingsTest {
     }
 
     @Test
+    fun chabadIsOffered() {
+        assertTrue(PresetId.CHABAD in PresetId.choices(PresetId.entries, PresetId.DEFAULT))
+    }
+
+    @Test
     fun customStartsFromEveryNamedPresetAndKeepsItsBase() {
         assertEquals(PresetId.entries - PresetId.CUSTOM, PresetId.bases)
         PresetId.bases.forEach { base ->

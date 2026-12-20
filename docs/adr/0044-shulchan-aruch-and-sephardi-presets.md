@@ -1,7 +1,8 @@
 # 0044. The Shulchan Aruch root and the two Sephardi presets
 
 - Status: Accepted; amends [0041](0041-presets-as-layers-bneh-beisecha.md); amended by
-  [0048](0048-two-presets-offered-for-now.md) and [0083](0083-every-preset-in-one-table.md)
+  [0048](0048-two-presets-offered-for-now.md), [0083](0083-every-preset-in-one-table.md) and
+  [0085](0085-the-chabad-preset.md)
 - Date: 2026-12-15
 
 ## Context
