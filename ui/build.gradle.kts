@@ -79,3 +79,11 @@ tasks.named<Test>("jvmTest") {
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("allSources")
 }
+
+// Writes docs/presets/<preset>.md from the table in docs/presets/presets.md; PresetDocsTest fails until they match.
+tasks.register<JavaExec>("presetDocs") {
+    group = "documentation"
+    val test = kotlin.jvm().compilations.getByName("test")
+    classpath(test.output.allOutputs, test.runtimeDependencyFiles)
+    mainClass = "app.fortyseah.ui.PresetDocsKt"
+}

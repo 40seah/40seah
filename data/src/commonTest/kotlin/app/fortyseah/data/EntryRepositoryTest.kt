@@ -2,6 +2,7 @@ package app.fortyseah.data
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
@@ -233,7 +234,7 @@ class EntryRepositoryTest {
         val direct =
             Engine.status(
                 entries.active().map { it.toEngineEntry() },
-                Presets.chassidish,
+                Presets.of(PresetId.CHASSIDISH),
                 brooklyn,
                 now,
             )

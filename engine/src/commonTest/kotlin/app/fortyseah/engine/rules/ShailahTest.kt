@@ -49,7 +49,7 @@ class ShailahTest {
         val ok =
             app.fortyseah.engine.Engine.previewShailah(
                 h.entries,
-                Presets.chassidish,
+                Presets.of(PresetId.CHASSIDISH),
                 h.place,
                 now,
                 "shailah-3",
@@ -66,7 +66,7 @@ class ShailahTest {
         val niddah =
             app.fortyseah.engine.Engine.previewShailah(
                 h.entries,
-                Presets.chassidish,
+                Presets.of(PresetId.CHASSIDISH),
                 h.place,
                 now,
                 "shailah-3",

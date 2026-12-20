@@ -5,6 +5,7 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.time.HalachicClock
@@ -22,7 +23,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class RemindersTest {
-    private val settings = Presets.chassidish
+    private val settings = Presets.of(PresetId.CHASSIDISH)
     private val clock = HalachicClock(settings.time)
     private val sighting = sampleSighting().entries
     private val separation = sampleSeparation().entries

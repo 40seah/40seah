@@ -4,8 +4,8 @@ import app.fortyseah.engine.time.TimeRules
 import kotlin.time.Duration.Companion.hours
 
 /**
- * Every rule the engine counts by, with no defaults, so every root preset names every value: the rules where poskim
- * differ (ADR 0041), sourced under docs/presets/, and in [fixed] the numbers no single option owns (ADR 0075).
+ * Every rule the engine counts by, with no defaults: the rules where poskim differ (ADR 0041), each preset's value
+ * read from [PresetTable], and in [fixed] the numbers no single option owns (ADR 0075).
  */
 data class HalachicSettings(
     val preset: PresetId,
@@ -32,12 +32,12 @@ data class HalachicSettings(
 }
 
 /**
- * The presets the user can choose. More (Chabad, Belz) are added as more values with their tests; each new one is
- * listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
+ * The presets the user can choose. More (Chabad, Belz) are added as columns of [PresetTable] with their tests; each
+ * new one is listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
  */
 enum class PresetId(
     val key: String,
-    /** The root preset a child is a `copy()` of, with its overrides (ADR 0041); null for a root. */
+    /** The root preset whose cells a child takes where it has none of its own (ADR 0041); null for a root. */
     val root: PresetId? = null,
     /** Whether the Minhag card and Custom's "Start from" list it; a hidden one still works on a phone that has it. */
     val offered: Boolean = true,
@@ -73,164 +73,62 @@ enum class PresetId(
     }
 }
 
+/** The named presets, read from [PresetTable], and Custom, which starts from one of them. */
 object Presets {
     /** Set true once a rav has reviewed the presets: the testing notice then disappears everywhere. */
     const val REVIEWED_BY_RAV = false
 
-    /** Chassidish, after Bneh Beisecha: every value is named, with its source in docs/presets/chassidish.md. */
-    val chassidish: HalachicSettings =
-        HalachicSettings(
-            preset = PresetId.CHASSIDISH,
-            separation =
-                SeparationRules(
-                    mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_BEFORE,
-                    vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES,
-                    day31OnMikvahNight = AskOrWaive.ASK_RAV,
-                    tishaBavPutOff = TishaBavPutOff.MOVES,
-                    hefsekEarliestDay = HefsekEarliestDay.DAY_5,
-                    sightingAfterSunset = SightingAfterSunset.EARLIER_DAY,
-                ),
-            vestos =
-                VestosRules(
-                    onahBeinonisDays = BeinonisDays.DAYS_30_AND_31,
-                    onahBeinonisSpan = VestSpan.NIGHT_AND_DAY,
-                    orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER,
-                    onahBeinonisLongCycles = LongCycles.ALWAYS_KEPT,
-                    beinonisBedikahDays = BeinonisBedikahDays.DAYS_30_AND_31,
-                    beinonisBedikah = BeinonisBedikah.ONCE_IN_DAY_ONAH,
-                    orZaruaFor = OrZaruaFor.EVERY_VEST,
-                    orZaruaCarriedOver = Kept.KEPT,
-                    orZaruaOnMikvahNight = OrZaruaOnMikvahNight.ASK_RAV,
-                    beinHashmashosSighting = BeinHashmashosSighting.NIGHT_ONLY,
-                    haflagahCount = HaflagahCount.DAYS_ONSET_TO_ONSET,
-                    haflagahKept = HaflagahKept.UNTIL_PASSED,
-                    yomHachodeshDuringFlow = Kept.KEPT,
-                    yomHachodeshMissingDay = MissingMonthDay.BOTH_AND_NEXT_30TH,
-                    onahRestriction = OnahRestriction.AFFECTION_A_STRINGENCY,
-                    pregnancyStops = PregnancyStops.AT_THREE_MONTHS,
-                    afterBirth = AfterBirth.EXEMPT_24_MONTHS,
-                    kavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE,
-                    yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.KEPT_ONCE,
-                    besideKavua = BesideKavua.STRAY_KEPT,
-                    bedikahBlood = BedikahBlood.NO_VEST,
-                    beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAY_30,
-                ),
-            onahTimes =
-                OnahTimes(
-                    edges = OnahEdges.SUNRISE_AND_SUNSET,
-                    twelveHours = Kept.NOT_KEPT,
-                ),
-            fixed = FixedRules.SHARED,
-        )
+    /** Every preset's rulings, with their sources: docs/presets/presets.md. */
+    val table: PresetTable by lazy { PresetTable.parse(PRESET_TABLE) }
 
-    /** The Shulchan Aruch with the Beis Yosef, the root of the Sephardi presets (docs/presets/shulchan-aruch.md). */
-    val shulchanAruch: HalachicSettings =
-        HalachicSettings(
-            preset = PresetId.SHULCHAN_ARUCH,
-            separation =
-                SeparationRules(
-                    mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_THAT_NIGHT,
-                    vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES,
-                    day31OnMikvahNight = AskOrWaive.WAIVED,
-                    tishaBavPutOff = TishaBavPutOff.MOVES,
-                    hefsekEarliestDay = HefsekEarliestDay.DAY_4,
-                    sightingAfterSunset = SightingAfterSunset.LATER_DAY,
-                ),
-            vestos =
-                VestosRules(
-                    onahBeinonisDays = BeinonisDays.DAY_30,
-                    onahBeinonisSpan = VestSpan.SIGHTING_ONAH,
-                    orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER,
-                    onahBeinonisLongCycles = LongCycles.ALWAYS_KEPT,
-                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30,
-                    beinonisBedikah = BeinonisBedikah.ONCE_NEAR_END,
-                    orZaruaFor = OrZaruaFor.NONE,
-                    orZaruaCarriedOver = Kept.NOT_KEPT,
-                    orZaruaOnMikvahNight = OrZaruaOnMikvahNight.WAIVED,
-                    beinHashmashosSighting = BeinHashmashosSighting.NIGHT_ONLY,
-                    haflagahCount = HaflagahCount.DAYS_ONSET_TO_ONSET,
-                    haflagahKept = HaflagahKept.UPROOTED,
-                    yomHachodeshDuringFlow = Kept.NOT_KEPT,
-                    yomHachodeshMissingDay = MissingMonthDay.FIRST_OF_FOLLOWING_MONTH,
-                    onahRestriction = OnahRestriction.RELATIONS_ONLY,
-                    pregnancyStops = PregnancyStops.AT_THREE_MONTHS,
-                    afterBirth = AfterBirth.EXEMPT_24_MONTHS,
-                    kavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE,
-                    yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.KEPT_ONCE,
-                    besideKavua = BesideKavua.STRAY_KEPT,
-                    bedikahBlood = BedikahBlood.AS_A_SIGHTING,
-                    beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAY_30,
-                ),
-            onahTimes =
-                OnahTimes(
-                    edges = OnahEdges.SUNRISE_AND_SUNSET,
-                    twelveHours = Kept.NOT_KEPT,
-                ),
-            fixed = FixedRules.SHARED,
-        )
-
-    /** R. Ovadia Yosef: the root with the overrides in docs/presets/ovadia-yosef.md. */
-    val ovadiaYosef: HalachicSettings =
-        child(
-            PresetId.OVADIA_YOSEF,
-            { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY) },
-        ) {
-            it.copy(
-                onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30,
-                yomHachodeshAfterNewFlow = YomHachodeshAfterNewFlow.LATEST_ONLY,
-                onahRestriction = OnahRestriction.AFFECTION_PERMITTED,
-                afterBirth = AfterBirth.WHILE_NURSING,
-                bedikahBlood = BedikahBlood.AFTER_THREE,
-            )
+    private val named: Map<PresetId, HalachicSettings> by lazy {
+        PresetId.bases.associateWith { id ->
+            SettingsCodec.withValues(unset.copy(preset = id, base = id), table.values(id)::get)
         }
-
-    /** R. Mordechai Eliyahu: the root with the overrides in docs/presets/mordechai-eliyahu.md. */
-    val mordechaiEliyahu: HalachicSettings =
-        child(
-            PresetId.MORDECHAI_ELIYAHU,
-            {
-                it.copy(
-                    vestOnahOnMikvahNight = VestOnahOnMikvahNight.ASK_RAV,
-                    hefsekEarliestDay = HefsekEarliestDay.DAY_5,
-                )
-            },
-        ) {
-            it.copy(
-                orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS,
-                onahBeinonisLongCycles = LongCycles.THREE_AWAY_HAFLAGAH_ONLY,
-                beinonisBedikah = BeinonisBedikah.START_AND_END,
-                orZaruaFor = OrZaruaFor.KAVUA_ONLY,
-                orZaruaOnMikvahNight = OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH,
-                onahRestriction = OnahRestriction.AFFECTION_PERMITTED,
-                afterBirth = AfterBirth.KAVUA_WITHIN_24_MONTHS,
-                bedikahBlood = BedikahBlood.NO_VEST,
-                beinonisInEarlyPregnancy = EarlyPregnancyBeinonis.DAYS_60_AND_90,
-            )
-        }
-
-    /** The child preset [id]: its root's values with only the [separation] and [vestos] it overrides (ADR 0041). */
-    private fun child(
-        id: PresetId,
-        separation: (SeparationRules) -> SeparationRules,
-        vestos: (VestosRules) -> VestosRules,
-    ): HalachicSettings =
-        of(checkNotNull(id.root)).let {
-            it.copy(preset = id, base = id, separation = separation(it.separation), vestos = vestos(it.vestos))
-        }
+    }
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
     fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =
         of(base).copy(preset = PresetId.CUSTOM, base = base)
 
     /** The fixed values of a named preset; Custom has none of its own and starts from its base. */
-    fun of(id: PresetId): HalachicSettings =
-        when (id) {
-            PresetId.CHASSIDISH -> chassidish
-            PresetId.SHULCHAN_ARUCH -> shulchanAruch
-            PresetId.OVADIA_YOSEF -> ovadiaYosef
-            PresetId.MORDECHAI_ELIYAHU -> mordechaiEliyahu
-            PresetId.CUSTOM -> custom()
-        }
+    fun of(id: PresetId): HalachicSettings = if (id == PresetId.CUSTOM) custom() else named.getValue(id)
+
+    /** A start that [named] sets every rule on: a root has a cell for every rule, so no value here is ever kept. */
+    private val unset =
+        HalachicSettings(
+            preset = PresetId.DEFAULT,
+            separation = SeparationRules(first(), first(), first(), first(), first(), first()),
+            vestos =
+                VestosRules(
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                ),
+            onahTimes = OnahTimes(first(), first()),
+            fixed = FixedRules.SHARED,
+        )
+
+    private inline fun <reified E : Enum<E>> first(): E = enumValues<E>().first()
 }
 
 /** Whether a rule that some keep and others do not is kept. */

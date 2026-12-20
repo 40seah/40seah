@@ -20,7 +20,8 @@ import kotlin.time.Duration.Companion.hours
 /** The numbers the calculator does not write itself (ADR 0075); histories are synthetic. */
 class FixedRulesTest {
     /** Chassidish with its fixed numbers changed: no Custom page or stored value changes them (ADR 0075). */
-    private fun fixed(change: (FixedRules) -> FixedRules) = Presets.chassidish.copy(fixed = change(FixedRules.SHARED))
+    private fun fixed(change: (FixedRules) -> FixedRules) =
+        Presets.of(PresetId.CHASSIDISH).copy(fixed = change(FixedRules.SHARED))
 
     @Test
     fun theNumbersAreUnchangedByThisReleaseAndEveryPresetSharesThem() {
@@ -91,7 +92,7 @@ class FixedRulesTest {
 
         fun flagged(settings: HalachicSettings) =
             FlagKind.MISSING_ENTRIES in h.timeline("2027-01-01", "2027-01-31", settings).flagKinds()
-        assertFalse(flagged(Presets.chassidish))
+        assertFalse(flagged(Presets.of(PresetId.CHASSIDISH)))
         assertTrue(flagged(fixed { it.copy(missingEntriesDays = 10) }))
     }
 
@@ -102,7 +103,7 @@ class FixedRulesTest {
 
         fun haflagah(settings: HalachicSettings) =
             h.timeline("2027-03-01", "2027-03-31", settings).kavuahs.any { it.pattern.kind == KavuaKind.HAFLAGAH }
-        assertFalse(haflagah(Presets.chassidish))
+        assertFalse(haflagah(Presets.of(PresetId.CHASSIDISH)))
         assertTrue(haflagah(fixed { it.copy(kavuaTimes = 2) }))
     }
 
@@ -127,7 +128,7 @@ class FixedRulesTest {
                 .timeline(
                     "2027-04-01",
                     "2027-05-31",
-                    misses?.let { n -> fixed { it.copy(uprootingMisses = n) } } ?: Presets.chassidish,
+                    misses?.let { n -> fixed { it.copy(uprootingMisses = n) } } ?: Presets.of(PresetId.CHASSIDISH),
                 ).kavuahs
                 .first { it.pattern.kind == KavuaKind.HAFLAGAH }
                 .uprootedFrom
@@ -149,7 +150,7 @@ class FixedRulesTest {
         fun History.sirug(settings: HalachicSettings) =
             timeline("$first", "${dates.last()}", settings).kavuaSuggestions.filter { it.kind == KavuaKind.SIRUG }
         val h = history()
-        assertTrue(h.sirug(Presets.chassidish).isEmpty())
+        assertTrue(h.sirug(Presets.of(PresetId.CHASSIDISH)).isEmpty())
         val found = h.sirug(everyThird).single()
         assertEquals(10 to 3, found.value to found.step)
         h.decide(found, KavuaChoice.ACCEPTED)

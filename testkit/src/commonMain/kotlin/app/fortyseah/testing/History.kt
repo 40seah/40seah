@@ -115,7 +115,7 @@ class History(
     }
 
     fun timeline(
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         from: LocalDate,
         to: LocalDate,
     ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), place, from, to)
@@ -123,23 +123,23 @@ class History(
     fun timeline(
         from: String,
         to: String,
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): Timeline = timeline(settings, LocalDate.parse(from), LocalDate.parse(to))
 
     fun status(
         now: String,
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): Status = status(at(now), settings)
 
     fun status(
         now: Instant,
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): Status = Engine.status(entries, withDecisions(settings), place, now)
 
     /** What Today shows at [now], a local time in its place. */
     fun todayView(
         now: String,
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): TodayView = Engine.snapshot(entries, withDecisions(settings), place, at(now)).today.view
 
     private fun withDecisions(settings: HalachicSettings) =

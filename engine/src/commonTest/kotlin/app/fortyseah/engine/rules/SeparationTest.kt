@@ -373,7 +373,7 @@ class SeparationTest {
     /** The earliest hefsek date and the flags of a sighting [minutes] after sunset on [date]. */
     private fun afterSunset(
         minutes: Int,
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         h: History = History(),
         date: LocalDate = LocalDate(2027, 1, 3),
     ): Pair<LocalDate, List<FlagKind>> {

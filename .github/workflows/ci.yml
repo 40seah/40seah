@@ -80,8 +80,9 @@ jobs:
           # The files the trigger's paths list above leaves out, and the docs that tests read.
           not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
-          # The changelogs: the JVM tests read them, and the app shows them (What's new), so Android builds again too.
-          app_docs='^CHANGELOG[^/]*\.md$'
+          # The changelogs, which the app shows (What's new), and the presets' table, which the engine is built from: the
+          # JVM tests read them, and the app holds them, so Android builds again too.
+          app_docs='^CHANGELOG[^/]*\.md$|^docs/presets/presets\.md$'
           # Per job, the files that cannot change its result, so a path these lists do not know runs every job. JVM
           # tests also read androidApp/ and iosApp/project.yml (CiTriggerTest checks); only iPhone code is spared.
           skip_jvm="^iosApp/iosApp/|$not_built"

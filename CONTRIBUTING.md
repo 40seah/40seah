@@ -26,8 +26,8 @@ so the bar for privacy and correctness is high.
   it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
 - **Halachic rules** change only with a source and with test cases. A rule where anyone holds otherwise
-  is a setting, valued in every preset, with its sources in each file under `docs/presets/`; only what nobody
-  disputes is fixed in code (ADR 0041). A change to either needs review by the project's rav.
+  is a setting, valued in every preset, with its sources, in the table `docs/presets/presets.md` (ADR 0083);
+  only what nobody disputes is fixed in code (ADR 0041). A change to either needs review by the project's rav.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which
@@ -77,7 +77,8 @@ so the bar for privacy and correctness is high.
 The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
 desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux). Changes only
 to docs, Markdown and the `docker/` developer tools start no run, except `docs/HELPERS.md` and `docs/presets/`,
-which tests read. Each job keeps two caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
+which tests read; the app is built from `docs/presets/presets.md`, so it builds Android too. Each job keeps two
+caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
 (Gradle's build and configuration caches). A module whose inputs did not change is not compiled, linted or tested
 again (on the iPhone simulator too), so a run costs about what the change touches, and each job saves only the
 build cache entries it used. A release run on `main` uses neither cache, so the release is built from clean. Each

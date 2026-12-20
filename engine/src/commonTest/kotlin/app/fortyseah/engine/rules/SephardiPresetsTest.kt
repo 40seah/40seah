@@ -29,9 +29,9 @@ import kotlin.test.assertTrue
 private const val DATE_KAVUA = "kavua-hachodesh10"
 
 class SephardiPresetsTest {
-    private val root = Presets.shulchanAruch
-    private val roy = Presets.ovadiaYosef
-    private val rme = Presets.mordechaiEliyahu
+    private val root = Presets.of(PresetId.SHULCHAN_ARUCH)
+    private val roy = Presets.of(PresetId.OVADIA_YOSEF)
+    private val rme = Presets.of(PresetId.MORDECHAI_ELIYAHU)
 
     private fun History.bloodOnBedikah(t: String) =
         add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
@@ -120,7 +120,7 @@ class SephardiPresetsTest {
         assertEquals(LocalDate.parse("2027-01-07"), earliest(root))
         assertEquals(LocalDate.parse("2027-01-07"), earliest(roy))
         assertEquals(LocalDate.parse("2027-01-08"), earliest(rme))
-        assertEquals(LocalDate.parse("2027-01-08"), earliest(Presets.chassidish))
+        assertEquals(LocalDate.parse("2027-01-08"), earliest(Presets.of(PresetId.CHASSIDISH)))
     }
 
     @Test

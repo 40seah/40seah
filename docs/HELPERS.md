@@ -736,6 +736,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
+- `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
+
+- `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
+  `cell` gives a preset's own cell or its root's, and `values` a preset's value of every rule.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
@@ -747,12 +753,14 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
-- `SettingsCodec`: a new halachic rule is one field in the rules class, given its value in each preset of
-  `Presets` (no defaults), plus one line here, built from its topic's section, in the order the Custom page lists
-  it. Its options come from the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three
-  languages, and its row with sources in each file under docs/presets/; a new topic also needs a `group_` string. A time
+- `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
+  plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
+  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, and its row in
+  docs/presets/presets.md, with a cell for every root preset; a new topic also needs a `group_` string. A time
   is not a rule: it goes in the zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base.
+- `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
+  them.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 

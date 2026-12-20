@@ -2,6 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Shade
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.time.KosherZmanim
@@ -21,7 +22,7 @@ import kotlin.time.Instant
 
 class CalendarGridTest {
     private val tz = brooklyn.timeZone
-    private val settings = Presets.chassidish
+    private val settings = Presets.of(PresetId.CHASSIDISH)
     private val zmanim = KosherZmanim(settings.time)
 
     private val entries = sampleCycle().entries
