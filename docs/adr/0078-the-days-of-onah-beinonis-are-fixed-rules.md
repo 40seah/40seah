@@ -1,6 +1,6 @@
 # 0078. The days of onah beinonis are fixed rules
 
-- Status: Accepted
+- Status: Accepted; amended by [0080](0080-the-number-guard-covers-the-zmanim-time-folder.md)
 - Date: 2026-12-20
 - Amends: [0075](0075-halachic-numbers-are-named-outside-the-calculator.md)
 

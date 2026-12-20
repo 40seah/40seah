@@ -12,7 +12,7 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
 - Rule and preset text follows the pattern `RuleText.kt` reads: `rule_<key>`, `option_<value>`,
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells
-  שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0078, `StringsTest`). Keys and code names keep their
+  שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0077, `StringsTest`). Keys and code names keep their
   current spelling.
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
   "seven clean days", שבעה נקיים, די זיבן ריינע טעג; "Apart" or "Permitted", אסורה or מותרת, אפגעשיידט or מותר;

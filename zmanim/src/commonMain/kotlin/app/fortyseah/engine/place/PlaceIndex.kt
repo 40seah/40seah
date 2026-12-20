@@ -244,13 +244,18 @@ internal fun distanceKm(
     lat2: Double,
     lng2: Double,
 ): Double {
-    val p1 = lat1 * PI / 180
-    val p2 = lat2 * PI / 180
+    val p1 = radians(lat1)
+    val p2 = radians(lat2)
     val dp = p2 - p1
-    val dl = (lng2 - lng1) * PI / 180
+    val dl = radians(lng2 - lng1)
     val a = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
     return 2 * EARTH_RADIUS_KM * asin(min(1.0, sqrt(a)))
 }
+
+/** The common standard library has no `toRadians`. */
+private fun radians(degrees: Double): Double = degrees * PI / HALF_TURN_DEGREES
+
+private const val HALF_TURN_DEGREES = 180
 
 private const val EARTH_RADIUS_KM = 6371.0
 private const val KM_PER_DEGREE = 111.19
@@ -297,10 +302,10 @@ private class Grid(
         val latSpan = (bestKm / KM_PER_DEGREE).toInt() + 1
         val coldest = abs(latitude) + latSpan
         val lngSpan =
-            if (coldest >= 89.0) {
+            if (coldest >= LATITUDES.endInclusive - 1) {
                 COLS / 2
             } else {
-                min(COLS / 2, (bestKm / (KM_PER_DEGREE * cos(coldest * PI / 180))).toInt() + 1)
+                min(COLS / 2, (bestKm / (KM_PER_DEGREE * cos(radians(coldest)))).toInt() + 1)
             }
         for (r in row - latSpan..row + latSpan) {
             for (c in col - lngSpan..col + lngSpan) {
@@ -331,12 +336,13 @@ private class Grid(
     }
 
     companion object {
-        const val ROWS = 180
-        const val COLS = 360
+        /** One row or column per whole degree. */
+        val ROWS = (LATITUDES.endInclusive - LATITUDES.start).toInt()
+        val COLS = (LONGITUDES.endInclusive - LONGITUDES.start).toInt()
 
-        fun rowOf(latitude: Double): Int = (floor(latitude) + 90).toInt().coerceIn(0, ROWS - 1)
+        fun rowOf(latitude: Double): Int = (floor(latitude) - LATITUDES.start).toInt().coerceIn(0, ROWS - 1)
 
-        fun colOf(longitude: Double): Int = (floor(longitude) + 180).toInt().mod(COLS)
+        fun colOf(longitude: Double): Int = (floor(longitude) - LONGITUDES.start).toInt().mod(COLS)
 
         fun build(
             lat: IntArray,

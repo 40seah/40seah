@@ -595,6 +595,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `dateOf`: the calendar date an instant falls on at a place, such as the date an entry was made on where it was
   made. Use it rather than converting the instant by hand.
+- `LATITUDES`, `LONGITUDES` (internal to zmanim): the degrees a place's coordinates lie in, for `Place`, the city
+  list's file and its grid.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/EngineOnly.kt`
 
@@ -624,7 +626,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `encodeTwilight`, `decodeTwilight`: a twilight's stored form, "minutes:72" or "degrees:8.5".
 - `validOrNull`: a stored or typed value read, or null when it does not parse or fit (an `IllegalArgumentException`).
 - `measure`: how a twilight is measured, for its label.
-- `roundToTenth`: a number to a tenth, as fine as a degree setting goes.
+- `roundToTenth`, `STEPS_PER_DEGREE`: a number to a tenth, as fine as a degree setting goes, and the steps in a degree.
+- `RABBEINU_TAM_MINUTES`: Rabbeinu Tam's minutes from sunset to nightfall.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Luach.kt`
 

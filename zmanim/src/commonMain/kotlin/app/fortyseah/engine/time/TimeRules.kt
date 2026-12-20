@@ -9,7 +9,9 @@ sealed interface TwilightRule {
         val degrees: Double,
     ) : TwilightRule {
         init {
-            require(degrees > 0.0 && degrees < 30.0) { "Degrees below the horizon must be between 0 and 30" }
+            require(degrees > 0.0 && degrees < TimeRules.DEGREES_LIMIT) {
+                "Degrees below the horizon must be more than 0 and less than ${TimeRules.DEGREES_LIMIT}"
+            }
         }
     }
 
@@ -18,7 +20,9 @@ sealed interface TwilightRule {
         val minutes: Int,
     ) : TwilightRule {
         init {
-            require(minutes in 1..180) { "Minutes after sunset must be between 1 and 180" }
+            require(minutes in TimeRules.MINUTES_AFTER_SUNSET) {
+                "Minutes after sunset must be in ${TimeRules.MINUTES_AFTER_SUNSET}"
+            }
         }
     }
 }
@@ -32,10 +36,13 @@ val TwilightRule.measure: Measure
         }
 
 /** Rounded to a tenth, as fine as a degree setting goes. */
-fun Double.roundToTenth(): Double = (this * 10).roundToInt() / 10.0
+fun Double.roundToTenth(): Double = (this * STEPS_PER_DEGREE).roundToInt() / STEPS_PER_DEGREE
 
 private const val DEGREES = "degrees"
 private const val MINUTES = "minutes"
+
+/** The steps in a degree that a twilight setting goes by. */
+const val STEPS_PER_DEGREE = 10.0
 
 /** The stored form of a twilight: "minutes:72" or "degrees:8.5". */
 fun encodeTwilight(rule: TwilightRule): String =
@@ -45,7 +52,8 @@ fun encodeTwilight(rule: TwilightRule): String =
     }
 
 fun decodeTwilight(value: String): TwilightRule {
-    val (kind, amount) = value.split(':', limit = 2).also { require(it.size == 2) { "Bad twilight: $value" } }
+    val kind = value.substringBefore(':', missingDelimiterValue = "")
+    val amount = value.substringAfter(':', missingDelimiterValue = "")
     return when (kind) {
         DEGREES -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
         MINUTES -> TwilightRule.MinutesAfterSunset(amount.toInt())
@@ -70,20 +78,31 @@ inline fun <T> validOrNull(read: () -> T): T? =
  */
 data class TimeRules(
     /**
-     * Nightfall (tzais): the end of bein hashmashos and of Shabbos and Yom Tov. Rabbeinu Tam's 72 minutes by
-     * default; it can be set in minutes or degrees.
+     * Nightfall (tzais): the end of bein hashmashos and of Shabbos and Yom Tov, in minutes or degrees; by default
+     * Rabbeinu Tam's [RABBEINU_TAM_MINUTES] minutes after sunset.
      */
-    val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(72),
+    val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
     /** Minutes before sea-level sunset for candle lighting. */
-    val candleLightingMinutes: Int = 18,
+    val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
 ) {
     init {
         require(
             candleLightingMinutes in CANDLE_LIGHTING_MINUTES,
-        ) { "Candle lighting must be 0 to 90 minutes before sunset" }
+        ) { "Candle lighting must be in $CANDLE_LIGHTING_MINUTES minutes before sunset" }
     }
 
     companion object {
         val CANDLE_LIGHTING_MINUTES = 0..90
+
+        internal val MINUTES_AFTER_SUNSET = 1..180
+
+        /** A twilight's depression is less than this, and more than 0. */
+        internal const val DEGREES_LIMIT = 30.0
+
+        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet, for the rav. */
+        const val RABBEINU_TAM_MINUTES = 72
+
+        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited, for the rav. */
+        private const val CANDLE_LIGHTING_DEFAULT = 18
     }
 }

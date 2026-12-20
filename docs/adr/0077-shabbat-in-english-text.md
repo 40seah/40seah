@@ -1,4 +1,4 @@
-# 0078. English text says Shabbat
+# 0077. English text says Shabbat
 
 - Status: Accepted
 - Date: 2026-12-20

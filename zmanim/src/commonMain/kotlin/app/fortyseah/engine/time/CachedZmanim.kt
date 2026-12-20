@@ -11,18 +11,17 @@ import kotlinx.datetime.LocalDate
  */
 class CachedZmanim(
     private val zmanim: Zmanim,
-    private val capacity: Int = 4096,
+    private val capacity: Int = CAPACITY,
 ) : Zmanim {
     private val days = HashMap<Pair<LocalDate, Place>, DayZmanim>()
     private val calendarDays = HashMap<Pair<LocalDate, Boolean>, CalendarDay>()
 
-    /** Hebrew months already seen, by the epoch day of their first day. */
+    /** Hebrew months already seen, as their civil days. */
     private val months = ArrayList<MonthSpan>()
 
     private class MonthSpan(
-        val firstEpochDay: Long,
+        val span: ClosedRange<LocalDate>,
         val first: HebrewLocalDate,
-        val length: Int = first.monthLength,
     )
 
     init {
@@ -39,13 +38,10 @@ class CachedZmanim(
      * the library once per Hebrew month and counts days within a month it has seen.
      */
     override fun hebrewDate(date: LocalDate): HebrewLocalDate {
-        val epochDay = date.toEpochDays()
-        months.firstOrNull { epochDay >= it.firstEpochDay && epochDay < it.firstEpochDay + it.length }?.let {
-            return it.first.withDayOfMonth((epochDay - it.firstEpochDay).toInt() + 1)
-        }
+        months.firstOrNull { date in it.span }?.let { return it.first.withDayOfMonth(it.span.start.dayNumberOn(date)) }
         val hebrew = zmanim.hebrewDate(date)
         if (months.size >= capacity) months.clear()
-        months += MonthSpan(hebrewMonthDays(date) { hebrew }.start.toEpochDays(), hebrew.withDayOfMonth(1))
+        months += MonthSpan(hebrewMonthDays(date) { hebrew }, hebrew.withDayOfMonth(1))
         return hebrew
     }
 
@@ -64,6 +60,9 @@ class CachedZmanim(
 
     private companion object {
         val HOLIDAY_MONTHS = setOf(HebrewMonth.TISHREI, HebrewMonth.NISSAN, HebrewMonth.SIVAN, HebrewMonth.AV)
+
+        /** By default, the entries each of its caches holds before it is cleared. */
+        const val CAPACITY = 4096
     }
 
     private inline fun <K, V> HashMap<K, V>.remember(
