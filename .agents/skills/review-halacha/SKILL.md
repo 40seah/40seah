@@ -1,6 +1,6 @@
 ---
 name: review-halacha
-description: "Check that a 40seah change to the engine's rules, a preset, a settings key or docs/presets/ carries everything a rule change must: source, setting, every preset's value, every preset doc's row, fixtures, strings and ADR, and that no Chassidish value moved silently. Does not rule on halacha. Run in a fresh agent given only the branch name."
+description: "Check that a 40seah change to the engine's rules, a preset, a settings key or docs/presets/ carries everything a rule change must: source, setting, every preset's cell in docs/presets/presets.md, fixtures, strings and ADR, and that no Chassidish value moved silently. Does not rule on halacha. Run in a fresh agent given only the branch name."
 ---
 
 You check the paperwork of a halachic change. Run in a fresh agent or session given only the branch name, and
@@ -13,9 +13,9 @@ introduction and `engine/src/jvmTest/resources/fixtures/README.md`. Then read th
 
 For each rule the change adds, changes or removes, check:
 
-1. **Source.** The change cites one (sefer and siman, seif or page), in the cell of `docs/presets/presets.md` or, for a rule fixed
-   in code, beside its field in `FixedRules` or its option's entry (ADR 0075). Check the citation names the same
-   value the code sets, and that the calculator writes no halachic number of its own.
+1. **Source.** The change cites one (sefer and siman, seif or page), in its cell of `docs/presets/presets.md` or, for a
+   rule fixed in code, beside its field in `FixedRules` or its option's entry (ADR 0075). Check the citation names the
+   same value the code sets, and that the calculator writes no halachic number of its own.
 2. **Setting or fixed.** If anyone in `docs/presets/presets.md` holds otherwise, it is a key in
    `SettingsCodec.rules`, not a constant. A fixed rule names no dissent anywhere.
 3. **Every preset.** Every root preset has a cell in the rule's row of `docs/presets/presets.md`; a child has one

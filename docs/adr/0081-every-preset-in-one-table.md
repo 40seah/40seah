@@ -24,7 +24,10 @@ docs all read, so that every ruling change shows as one reviewable line.
   `PresetTable.parse` reads it. `Presets.of` sets each rule from it, own cell or root's, and Custom starts from that.
   The rules, keys and options still come only from `SettingsCodec.rules`, and the calculations stay in the engine.
   Rule classes still have no defaults: `Presets` starts from a value with every rule at its first option, which the
-  table then sets in full, since a root must give every rule.
+  table then sets in full, since a root must give every rule. So a root missing a rule, which once failed to
+  compile, now fails `PresetTableTest` and the app's start. The owner chose on 20 December 2026 to keep this start
+  rather than rework every rule class to build its own part for now, and to clean it up as housekeeping once the
+  rabbanim have settled the minhag rulings.
 - **It is checked.** `PresetTable.parse` refuses a key, preset or option the code lacks, a cell that names no one
   option of its rule, a cell without its sources, and a root preset without a cell for a rule (`PresetTableTest`).
   The app parses the same table, so a table that slipped past the tests would stop it at once rather than load a

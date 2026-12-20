@@ -14,8 +14,8 @@ Never fill a value in from memory or from another app.
 
 ## 1. Decide: setting or fixed
 
-Read the rule's row in `docs/presets/presets.md`, every preset's cell. If anyone holds otherwise, it is a setting. If nobody
-does, it may be fixed in code, with its source beside it: a number an option states goes on that option's enum
+Read the rule's row in `docs/presets/presets.md`, every preset's cell. If anyone holds otherwise, it is a setting. If
+nobody does, it may be fixed in code, with its source beside it: a number an option states goes on that option's enum
 entry (`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRules`, read as `settings.fixed`
 (ADR 0075). Never write the number in the calculator.
 
@@ -23,10 +23,10 @@ entry (`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRu
 
 | Where | What |
 |---|---|
-| `engine/.../rules/Settings.kt` | the field on its rule class, with no default; the option enum if new; `Presets`' start |
+| `engine/.../rules/Settings.kt` | the field on its rule class, with no default; the option enum if new |
 | `SettingsCodec.rules` | the key and its options. A new meaning gets a new key, never an old one |
 | The engine | the behaviour, reading the setting |
-| `docs/presets/presets.md` | the rule's row: a cell for every root preset, and for a child only where it differs or has its own source, each with the value (the option's name in code), who holds it and who holds otherwise |
+| `docs/presets/presets.md` | the row: a cell per root preset, value (the option's name in code) and who holds what |
 | `docs/presets/<preset>.md` | written again from the table: `docker/dev.sh gradle :ui:presetDocs` |
 | `ui/.../composeResources/values{,-he,-yi}/strings.xml` | `rule_<key>`, `option_<value>`, in all three |
 | `engine/src/jvmTest/resources/fixtures/` | synthetic golden fixtures for each option that changes the result |

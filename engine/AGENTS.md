@@ -11,8 +11,9 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
 - Never change a rule's value, a default or what the engine computes without a source (sefer, siman, seif or page)
   and test cases in the same change. If you have no source, stop and ask. Never pick a value yourself.
 - A rule where anyone holds otherwise is a setting in `SettingsCodec.rules`, valued in every root preset, with its
-  sources, in the table of rulings, `docs/presets/presets.md` (ADR 0081). Only what nobody disputes is fixed in code: a number in
-  `FixedRules`, or on the entry of the options that use it, with its source there (ADR 0075). Never a literal.
+  sources, in the table of rulings, `docs/presets/presets.md` (ADR 0081). Only what nobody disputes is fixed in code:
+  a number in `FixedRules`, or on the entry of the options that use it, with its source there (ADR 0075). Never a
+  literal.
 - Never change a Chassidish value silently. If you must, say so at the top of the pull request with the source,
   and update `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` in the same change.
 - Every rule change needs review by the project's rav. Say so in the pull request; never call it ready without it.

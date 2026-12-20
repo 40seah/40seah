@@ -120,7 +120,7 @@ class SephardiPresetsTest {
         assertEquals(LocalDate.parse("2027-01-07"), earliest(root))
         assertEquals(LocalDate.parse("2027-01-07"), earliest(roy))
         assertEquals(LocalDate.parse("2027-01-08"), earliest(rme))
-        assertEquals(LocalDate.parse("2027-01-08"), earliest(Presets.chassidish))
+        assertEquals(LocalDate.parse("2027-01-08"), earliest(Presets.of(PresetId.CHASSIDISH)))
     }
 
     @Test

@@ -174,7 +174,14 @@ object SettingsCodec {
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
         )
 
-    fun rule(key: String): Rule = rules.first { it.key == key }
+    /** The rule stored as [key]; throws [IllegalArgumentException] for a key the app lacks. */
+    fun rule(key: String): Rule = requireNotNull(rules.firstOrNull { it.key == key }) { "Unknown rule: $key" }
+
+    /** [settings] with each rule that [values] gives a value set to it. */
+    fun withValues(
+        settings: HalachicSettings,
+        values: (Rule) -> String?,
+    ): HalachicSettings = rules.fold(settings) { s, rule -> values(rule)?.let { rule.with(s, it) } ?: s }
 
     /**
      * [settings] with the rule [key] set to [value], or null when the value does not parse or is out of range. Only
@@ -218,8 +225,6 @@ object SettingsCodec {
         // A base this version does not know falls back to the default, and the rules she did not edit take its
         // values. An unknown preset still throws: its rules cannot be guessed.
         val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.DEFAULT
-        return rules.fold(Presets.custom(base)) { settings, rule ->
-            values[rule.key]?.let { rule.with(settings, it) } ?: settings
-        }
+        return withValues(Presets.custom(base)) { values[it.key] }
     }
 }

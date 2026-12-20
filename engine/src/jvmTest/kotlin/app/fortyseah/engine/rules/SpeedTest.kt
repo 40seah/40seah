@@ -33,7 +33,7 @@ class SpeedTest {
         fun run() =
             Engine.computeTimeline(
                 h.entries,
-                Presets.chassidish,
+                Presets.of(PresetId.CHASSIDISH),
                 h.place,
                 LocalDate(2026, 12, 1),
                 LocalDate(2027, 2, 28),

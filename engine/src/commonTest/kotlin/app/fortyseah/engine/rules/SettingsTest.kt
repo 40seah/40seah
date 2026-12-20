@@ -15,7 +15,7 @@ class SettingsTest {
     /** A value other than the Chassidish one for every rule, taken from the rule's own options. */
     private val changed: Map<String, String> =
         SettingsCodec.rules.associate { rule ->
-            rule.key to rule.options.first { it != rule.value(Presets.chassidish) }
+            rule.key to rule.options.first { it != rule.value(Presets.of(PresetId.CHASSIDISH)) }
         }
 
     @Test
@@ -45,7 +45,7 @@ class SettingsTest {
 
     @Test
     fun theChassidishDefaultsAreUnchangedByThisRelease() {
-        // Every value of the Chassidish preset, as docs/presets/chassidish.md lists it with its source (ADR 0041). A
+        // Every value of the Chassidish preset, as docs/presets/presets.md lists it with its source (ADR 0081). A
         // change here is a change of the preset: say so in the pull request, with its source.
         val expected =
             mapOf(
@@ -82,24 +82,29 @@ class SettingsTest {
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
             )
-        assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
+        assertEquals(expected, SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH)))
         // Its times are kept in the zmanim table (ADR 0042), where ZmanimTableTest pins their starting values.
-        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.chassidish.time)
+        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.of(PresetId.CHASSIDISH).time)
     }
 
     @Test
     fun theChassidishPresetRoundTrips() {
-        val encoded = SettingsCodec.encode(Presets.chassidish)
+        val encoded = SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH))
         assertEquals("chassidish", encoded[SettingsCodec.PRESET])
-        assertEquals(Presets.chassidish, SettingsCodec.decode(encoded))
-        assertEquals(Presets.chassidish, SettingsCodec.decode(emptyMap()))
+        assertEquals(Presets.of(PresetId.CHASSIDISH), SettingsCodec.decode(encoded))
+        assertEquals(Presets.of(PresetId.CHASSIDISH), SettingsCodec.decode(emptyMap()))
     }
 
     @Test
     fun theStandardAshkenaziKeyIsReadAsChassidish() {
         // The preset it replaced: phones, backups and exports may still hold its key (ADR 0028).
         assertEquals(PresetId.CHASSIDISH, PresetId.of("standard-ashkenazi"))
-        assertEquals(Presets.chassidish, SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "standard-ashkenazi")))
+        assertEquals(
+            Presets.of(PresetId.CHASSIDISH),
+            SettingsCodec.decode(
+                mapOf(SettingsCodec.PRESET to "standard-ashkenazi"),
+            ),
+        )
     }
 
     @Test
@@ -166,7 +171,7 @@ class SettingsTest {
     @Test
     fun aNamedPresetAndBadValuesAreRefused() {
         val key = "separation.mikvah-night-after-rest-day"
-        assertNull(SettingsCodec.change(Presets.chassidish, key, "next-night"))
+        assertNull(SettingsCodec.change(Presets.of(PresetId.CHASSIDISH), key, "next-night"))
         val custom = Presets.custom()
         assertNull(SettingsCodec.change(custom, key, "maybe"))
         val changed = assertNotNull(SettingsCodec.change(custom, key, "next-night"))
@@ -176,7 +181,7 @@ class SettingsTest {
     @Test
     fun customStoresOnlyTheRulesSheEdited() {
         val rows = { settings: HalachicSettings -> SettingsCodec.rows(settings).filterValues { it != null } }
-        assertEquals(mapOf(SettingsCodec.PRESET to "chassidish"), rows(Presets.chassidish))
+        assertEquals(mapOf(SettingsCodec.PRESET to "chassidish"), rows(Presets.of(PresetId.CHASSIDISH)))
         assertEquals(
             mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to "chassidish"),
             rows(Presets.custom()),
@@ -192,7 +197,7 @@ class SettingsTest {
     @Test
     fun aNamedPresetIgnoresStoredValues() {
         val decoded = SettingsCodec.decode(changed + (SettingsCodec.PRESET to "chassidish"))
-        assertEquals(Presets.chassidish, decoded)
+        assertEquals(Presets.of(PresetId.CHASSIDISH), decoded)
         assertFalse(decoded.isEditable)
         assertTrue(Presets.custom().isEditable)
     }

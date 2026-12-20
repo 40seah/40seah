@@ -755,6 +755,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   docs/presets/presets.md, with a cell for every root preset; a new topic also needs a `group_` string. A time
   is not a rule: it goes in the zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base.
+- `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
+  them.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 

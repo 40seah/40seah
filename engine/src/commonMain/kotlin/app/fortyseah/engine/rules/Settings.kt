@@ -83,14 +83,9 @@ object Presets {
 
     private val named: Map<PresetId, HalachicSettings> by lazy {
         PresetId.bases.associateWith { id ->
-            table.values(id).entries.fold(unset.copy(preset = id, base = id)) { settings, (rule, value) ->
-                rule.with(settings, value)
-            }
+            SettingsCodec.withValues(unset.copy(preset = id, base = id), table.values(id)::get)
         }
     }
-
-    /** The default preset, Chassidish, after Bneh Beisecha. */
-    val chassidish: HalachicSettings get() = of(PresetId.CHASSIDISH)
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
     fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =

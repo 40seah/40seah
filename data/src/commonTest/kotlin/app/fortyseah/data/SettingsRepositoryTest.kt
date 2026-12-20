@@ -26,14 +26,14 @@ class SettingsRepositoryTest {
 
     @Test
     fun startsAtChassidish() {
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
 
     @Test
     fun aStoredStandardAshkenaziLoadsAsChassidish() {
         // The preset Chassidish replaced (ADR 0028): kept on a phone, with no migration.
         settings.put(SettingsCodec.PRESET, JsonPrimitive("standard-ashkenazi"))
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
 
     @Test
@@ -74,14 +74,14 @@ class SettingsRepositoryTest {
         settings.saveHalachic(Presets.custom())
         settings.remove(SettingsCodec.PRESET)
         assertNull(settings[SettingsCodec.PRESET])
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
         settings.remove(SettingsCodec.PRESET)
         assertEquals(3L, store.changeLog.size())
     }
 
     @Test
     fun customKeepsItsTimesInSharedRowsOnlyWhenChanged() {
-        settings.saveHalachic(Presets.chassidish)
+        settings.saveHalachic(Presets.of(PresetId.CHASSIDISH))
         assertEquals(1L, store.changeLog.size(), "the preset alone")
         val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
         settings.saveHalachic(Presets.custom().copy(time = rules))
@@ -98,7 +98,7 @@ class SettingsRepositoryTest {
     fun aNamedPresetAlwaysCountsByItsOwnTimes() {
         // A row left by another phone, as a sync could merge it, never changes what a named preset means.
         settings.put(CalendarTime.NIGHTFALL.key, JsonPrimitive("minutes:50"))
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
         settings.put(SettingsCodec.PRESET, JsonPrimitive("custom"))
         assertEquals(TwilightRule.MinutesAfterSunset(50), settings.halachic().time.nightfall)
     }

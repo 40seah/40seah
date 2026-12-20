@@ -64,6 +64,28 @@ class PresetTableTest {
     }
 
     @Test
+    fun aCellWithoutItsSourcesIsRefused() {
+        val line = PRESET_TABLE.first { it.startsWith("  - Who holds it: ") }
+        assertFailsWith<IllegalArgumentException> { PresetTable.parse(edited(line) { "  - Who holds it:" }) }
+    }
+
+    @Test
+    fun aPresetWithTwoCellsInARowIsRefused() {
+        val line = PRESET_TABLE.first { it.startsWith("- `ovadia-yosef`: ") }
+        assertFailsWith<IllegalArgumentException> {
+            PresetTable.parse(edited(line) { it.replace("ovadia-yosef", "shulchan-aruch") })
+        }
+    }
+
+    @Test
+    fun aLineThatIsNoPartOfTheTableIsRefused() {
+        val line = PRESET_TABLE.first { it.startsWith("  - Who holds otherwise: ") }
+        assertFailsWith<IllegalArgumentException> {
+            PresetTable.parse(edited(line) { "$it\nA stray line" }.flatMap(String::lines))
+        }
+    }
+
+    @Test
     fun aPresetTheAppLacksIsRefused() {
         val table = edited("## Preset `chassidish`: Chassidish") { it.replace("chassidish", "chabad") }
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }

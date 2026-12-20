@@ -69,10 +69,7 @@ class PresetTable private constructor(
         fun parse(lines: List<String>): PresetTable = Reader(lines).read()
 
         private fun preset(key: String): PresetId =
-            requireNotNull(PresetId.bases.firstOrNull { it.key == key }) { "Unknown preset: $key" }
-
-        private fun rule(key: String): Rule =
-            requireNotNull(SettingsCodec.rules.firstOrNull { it.key == key }) { "Unknown rule: $key" }
+            PresetId.of(key).also { require(it != PresetId.CUSTOM) { "Custom has no column" } }
 
         /** The one option of [rule] that [value] names; every code it names must be one of the rule's options. */
         private fun option(
@@ -132,7 +129,7 @@ class PresetTable private constructor(
         private fun row(): Row? {
             val line = skipBlank() ?: return null
             val keyed = ruleRow.matchEntire(line)
-            val rule = keyed?.let { rule(it.groupValues[1]) }
+            val rule = keyed?.let { SettingsCodec.rule(it.groupValues[1]) }
             val label = keyed?.groupValues?.get(2) ?: line.takeIf { it.startsWith(FIXED_ROW) } ?: return null
             at++
             val cells = generateSequence { cell(rule) }.toList()

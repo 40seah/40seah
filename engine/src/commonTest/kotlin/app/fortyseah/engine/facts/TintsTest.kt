@@ -2,6 +2,7 @@ package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.time.plusDays
@@ -23,7 +24,7 @@ import kotlin.time.Instant
 /** The calendar's tints and the day card's onahs, from the engine. */
 class TintsTest {
     private val tz = brooklyn.timeZone
-    private val settings = Presets.chassidish
+    private val settings = Presets.of(PresetId.CHASSIDISH)
     private val entries = sampleCycle().entries
 
     private fun timeline(

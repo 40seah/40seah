@@ -2,6 +2,7 @@ package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.time.HalachicClock
@@ -25,7 +26,7 @@ import kotlin.time.Instant
 
 /** The snapshot screens read. The histories are synthetic. */
 class SnapshotTest {
-    private val settings = Presets.chassidish
+    private val settings = Presets.of(PresetId.CHASSIDISH)
     private val clock = HalachicClock(settings.time)
 
     private fun snapshot(

@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
-/** The onah rules of the Chassidish preset, each with its source in docs/presets/chassidish.md, and their options. */
+/** The onah rules of the Chassidish preset, each with its source in docs/presets/presets.md, and their options. */
 class OnahRulesTest {
     private val brooklyn = TestPlaces.brooklyn
 
@@ -206,7 +206,7 @@ class OnahRulesTest {
             h.timeline("2027-02-01", "2027-03-31", settings).onahs.any { o ->
                 o.reasons.any { it is Reason.OrZarua && (it.of as? Reason.YomHachodesh)?.carried == true }
             }
-        assertTrue(carriedOrZarua(Presets.chassidish))
+        assertTrue(carriedOrZarua(Presets.of(PresetId.CHASSIDISH)))
         assertFalse(carriedOrZarua(customVestos { it.copy(orZaruaCarriedOver = Kept.NOT_KEPT) }))
         val notCarried =
             h.timeline(
@@ -302,7 +302,7 @@ class OnahRulesTest {
         // Intervals of 36, 37 and 35 days: the Median Rule still applies with no vest kavua (p. 79).
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-02-07", "2027-03-15", "2027-04-18") }
 
-        fun beinonis(settings: HalachicSettings = Presets.chassidish) =
+        fun beinonis(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
             h.timeline("2027-05-01", "2027-05-31", settings).onahs.filter { o ->
                 o.kinds().any { it.startsWith("beinonis") }
             }
@@ -341,7 +341,7 @@ class OnahRulesTest {
         h.hefsek("2027-01-07T15:00")
         h.mikvah("2027-01-14T21:00")
 
-        fun bedikos(settings: HalachicSettings = Presets.chassidish) =
+        fun bedikos(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
             h
                 .timeline("2027-01-30", "2027-02-04", settings)
                 .onahs
@@ -459,7 +459,8 @@ class OnahRulesTest {
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-24T15:00")
 
-        fun result(settings: HalachicSettings = Presets.chassidish) = h.timeline("2027-01-25", "2027-02-03", settings)
+        fun result(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
+            h.timeline("2027-01-25", "2027-02-03", settings)
         val moved = result()
         assertEquals(LocalDate(2027, 2, 1), moved.mikvahNightDate(), "to the night of day 31")
         assertEquals(
@@ -530,7 +531,7 @@ class OnahRulesTest {
                 .sevenDays
                 .last()
                 .plusDays(1)
-        val paused = HalachicClock(Presets.chassidish.time).classify(later.vestosPausedFrom!!, h.place)
+        val paused = HalachicClock(Presets.of(PresetId.CHASSIDISH).time).classify(later.vestosPausedFrom!!, h.place)
         assertEquals(OnahSlot(mikvahDay.plusHebrewMonths(3), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
         assertTrue(h.status("2027-05-01T12:00").vestosPaused)
     }
@@ -612,7 +613,7 @@ class OnahRulesTest {
             one()
                 .timeline("2027-02-01", "2027-02-01", Presets.custom().copy(onahTimes = times))
                 .onah("day of 2027-02-01")!!
-        val plain = Presets.chassidish.onahTimes
+        val plain = Presets.of(PresetId.CHASSIDISH).onahTimes
         val day = HalachicClock().boundaries(LocalDate(2027, 2, 1), brooklyn)
         val wide = dayOnah(plain.copy(edges = OnahEdges.DAWN_AND_NIGHTFALL))
         assertEquals(day.dawn, wide.start)
