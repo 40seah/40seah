@@ -267,24 +267,19 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** While permitted the face is the quiet wash; under any other ring it is the sighting's own fill. */
+    /** While permitted the face is the quiet wash; under any other ring, or none, it is the sighting's own fill. */
     @Test
     fun theFaceIsQuietOnlyWhilePermitted() {
         val size = Sizes.RoundButton.value.toInt()
-        for ((dark, p) in listOf(false to Palette.LIGHT, true to Palette.DARK)) {
-            for ((ring, fill) in listOf(
-                Ring.Countdown(1f) to p.status.quietSighting,
-                Ring.Solid(Tone.ONAH) to p.status.sighting,
-            )) {
-                val name = "round-button-face-${ring.tone.name.lowercase()}-${if (dark) "dark" else "light"}"
-                val image =
-                    themed(
-                        name,
-                        dark = dark,
-                        width = size,
-                        height = size,
-                    ) { RoundButton(Action.SIGHTING, "Sighting", ring, {}) }
-                assertClose(fill, Bitmap.makeFromImage(image).around(FACE_SAMPLE, FACE_SAMPLE_ANGLE), name)
+        for (ring in listOf(Ring.Countdown(1f), Ring.Solid(Tone.ONAH), null)) {
+            val name = "round-button-face-${ring?.tone?.name?.lowercase() ?: "plain"}"
+            lightAndDark(name, width = size, height = size) {
+                RoundButton(Action.SIGHTING, "Sighting", ring, {})
+            }.forEach { (p, image) ->
+                val face = if (ring is Ring.Countdown) p.status.quietSighting else p.status.sighting
+                // A plain button's face fills the whole of it, so the same spot sits a little further out.
+                val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
+                assertClose(face, Bitmap.makeFromImage(image).around(at, FACE_SAMPLE_ANGLE), name)
             }
         }
     }
@@ -347,8 +342,8 @@ class ScreenshotTest : ScreenshotTests() {
 
         const val TOLERANCE = 12
 
-        /** A spot on the face clear of its label and nearly clear of its highlight and shade. */
-        val FACE_SAMPLE = 64.dp
+        /** A spot on a ringed face clear of its label and nearly clear of its highlight and shade. */
+        val FACE_SAMPLE = Sizes.RoundButton * INNER_SHARE / 2 * 0.58f
         const val FACE_SAMPLE_ANGLE = 60.0
     }
 }

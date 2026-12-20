@@ -17,7 +17,7 @@ data class StatusColors(
     val onHefsek: Int,
     val onMikvah: Int,
     val onShailah: Int,
-    /** The round button's face while permitted: a pale wash of the sighting's color, as nothing is due yet. */
+    /** The round button's face while permitted: a pale wash of the sighting's color, off the page by [TINT_CONTRAST]. */
     val quietSighting: Int,
     /** Ring segments and their light tracks. */
     val niddahRing: Int,
@@ -57,7 +57,7 @@ data class StatusColors(
                 onHefsek = 0x2B1D05,
                 onMikvah = Palette.LIGHT.onAccent,
                 onShailah = 0xFFFFFF,
-                quietSighting = 0xF4DADD,
+                quietSighting = 0xF0CED2,
                 niddahRing = 0xB23A48,
                 niddahTrack = 0xEBC4C9,
                 sevenDaysRing = 0xC98A1B,
@@ -86,7 +86,7 @@ data class StatusColors(
                 onHefsek = 0x1F1503,
                 onMikvah = Palette.DARK.onAccent,
                 onShailah = 0xFFFFFF,
-                quietSighting = 0x3A2328,
+                quietSighting = 0x4A2A31,
                 niddahRing = 0xC24F5D,
                 niddahTrack = 0x4A2A30,
                 sevenDaysRing = 0xC99433,
@@ -133,13 +133,32 @@ fun Palette.onFill(type: EntryType): Int =
 /** Every color that shows [tone]: the ring, its track, the status word and any glow behind the button. */
 fun Palette.tone(tone: Tone): ToneColors =
     with(status) {
-        val quiet = FaceColors(quietSighting, niddahText)
         when (tone) {
-            Tone.NIDDAH -> ToneColors(niddahRing, niddahTrack, niddahText, glow = niddahTint)
-            Tone.SEVEN_DAYS -> ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
-            Tone.ONAH -> ToneColors(onahRing, onahRing, onahText, glow = onahTint)
-            Tone.PERMITTED -> ToneColors(permittedRing, permittedTrack, permittedText, glow = null, face = quiet)
-            Tone.SHAILAH_HELD -> ToneColors(pendingRing, pendingRing, pendingText, glow = null)
+            Tone.NIDDAH -> {
+                ToneColors(niddahRing, niddahTrack, niddahText, glow = niddahTint)
+            }
+
+            Tone.SEVEN_DAYS -> {
+                ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
+            }
+
+            Tone.ONAH -> {
+                ToneColors(onahRing, onahRing, onahText, glow = onahTint)
+            }
+
+            Tone.PERMITTED -> {
+                ToneColors(
+                    permittedRing,
+                    permittedTrack,
+                    permittedText,
+                    glow = null,
+                    face = FaceColors(quietSighting, niddahText),
+                )
+            }
+
+            Tone.SHAILAH_HELD -> {
+                ToneColors(pendingRing, pendingRing, pendingText, glow = null)
+            }
         }
     }
 

@@ -54,14 +54,14 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
+import app.fortyseah.ui.theme.fadingColor
 import app.fortyseah.ui.theme.layoutIsRtl
 import app.fortyseah.ui.theme.motion
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The round entry button and its status ring. The fill is what comes next, quiet while permitted, when nothing is
- * due; the ring is where things stand now.
- * The same button is used on the Today screen and, later, on the day card (spec: "One way to add").
+ * The round entry button and its status ring: the fill is what comes next, quiet while nothing is due; the ring is
+ * where things stand now. The same button is on Today and the day card (spec: "One way to add").
  */
 @Composable
 fun RoundButton(
@@ -108,7 +108,7 @@ fun RoundButton(
             WholeWords(
                 label,
                 style = if (small) type.labelMedium else type.titleLarge,
-                color = color(face?.label ?: p.onFill(action.type)),
+                color = fadingColor(color(face?.label ?: p.onFill(action.type))),
                 modifier =
                     give
                         .sizeIn(maxWidth = inner * LABEL_SHARE, maxHeight = inner)
@@ -131,6 +131,8 @@ private fun ButtonFace(
     tap: Modifier,
 ) {
     val p = LocalPalette.current
+    val wash = fadingColor(color(fill))
+    val shade = fadingColor(color(p.shadowUnder(fill)))
     val shape = morphingShape(outline(action))
     Box(
         Modifier
@@ -139,7 +141,7 @@ private fun ButtonFace(
                 shape,
                 Shadow(
                     radius = face * SHADOW_BLUR,
-                    color = color(p.shadowUnder(fill)),
+                    color = shade,
                     offset = DpOffset.Zero.copy(y = face * SHADOW_DROP),
                     alpha = SHADOW_ALPHA,
                 ),
@@ -148,7 +150,7 @@ private fun ButtonFace(
             .then(give)
             .clip(shape)
             .drawBehind {
-                drawRect(color(fill))
+                drawRect(wash)
                 // Soft depth: a gentle highlight top left and a little shade bottom right; not flat, not glassy.
                 drawRect(
                     Brush.radialGradient(

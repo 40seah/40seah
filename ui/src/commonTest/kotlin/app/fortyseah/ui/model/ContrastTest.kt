@@ -69,7 +69,15 @@ class ContrastTest {
             assertContrast("$theme $tone status word", c.text, p.background, 4.5)
             // The word sits above the glow's faded edge; it must read on the glow at full strength too.
             c.glow?.let { assertContrast("$theme $tone status word on its glow", c.text, it, 3.0) }
-            c.face?.let { assertContrast("$theme $tone round button label", it.label, it.fill, 4.5) }
+            c.face?.let {
+                assertContrast("$theme $tone round button label", it.label, it.fill, 4.5)
+                assertContrast(
+                    "$theme $tone round button against the page",
+                    it.fill,
+                    p.background,
+                    StatusColors.TINT_CONTRAST,
+                )
+            }
         }
     }
 
