@@ -10,7 +10,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** The two onahs of a Hebrew day. */
+/** The two onahs of a Hebrew day, in order: night first. Callers may count onahs by this order. */
 enum class Onah {
     NIGHT,
     DAY,
@@ -47,6 +47,8 @@ data class RestWindow(
     val end: Instant,
     /** The civil dates whose daytime is Shabbos or Yom Tov, in order. */
     val days: List<CalendarDay>,
+    /** The civil evening it begins on, before the first of [days]. */
+    val eve: LocalDate,
     val isApproximate: Boolean,
 ) {
     val span: OpenEndRange<Instant> get() = start..<end
@@ -132,7 +134,7 @@ class HalachicClock(
         val tz = place.timeZone
         val date = instant.toLocalDateTime(tz).date
         val today = boundaries(date, place)
-        val yesterday = boundaries(date.plusDays(-1), place)
+        val yesterday = boundaries(date.eveningBefore(), place)
 
         val onah: Onah
         val hebrewDayDate: LocalDate
@@ -151,7 +153,7 @@ class HalachicClock(
 
             else -> {
                 onah = Onah.NIGHT
-                hebrewDayDate = date.plusDays(1)
+                hebrewDayDate = date.dayOfNightAfter()
                 approximate = approximate || boundaries(hebrewDayDate, place).isApproximate
             }
         }
@@ -182,7 +184,7 @@ class HalachicClock(
         val today = boundaries(dayDate, place)
         return when (onah) {
             Onah.NIGHT -> {
-                val eve = boundaries(dayDate.plusDays(-1), place)
+                val eve = boundaries(dayDate.eveningBefore(), place)
                 OnahWindow(eve.sunset, today.sunrise, eve.isApproximate || today.isApproximate)
             }
 
@@ -197,6 +199,25 @@ class HalachicClock(
         date: LocalDate,
         place: Place,
     ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+
+    /** The Shabbos, Yom Tov and fast-day facts of the Hebrew day whose night begins on the civil [evening]. */
+    @EngineOnly
+    fun calendarDayOfNightAfter(
+        evening: LocalDate,
+        place: Place,
+    ): CalendarDay = calendarDay(evening.dayOfNightAfter(), place)
+
+    /** Whether candles are lit on the civil [evening] at [place] before sunset, for a Shabbos or Yom Tov night. */
+    fun lightsCandlesBeforeSunsetOn(
+        evening: LocalDate,
+        place: Place,
+    ): Boolean = calendarDay(evening, place).lightsCandlesBefore(calendarDayOfNightAfter(evening, place))
+
+    /** The Shabbos or Yom Tov on the civil [evening] at [place] that ends that night before a weekday, else null. */
+    fun restDayEndingOn(
+        evening: LocalDate,
+        place: Place,
+    ): CalendarDay? = calendarDay(evening, place).takeIf { it.endsBefore(calendarDayOfNightAfter(evening, place)) }
 
     /** The Hebrew date whose daytime falls on the civil [date]. */
     fun hebrewDate(date: LocalDate): HebrewLocalDate = zmanim.hebrewDate(date)
@@ -235,7 +256,7 @@ class HalachicClock(
         date: LocalDate,
         place: Place,
     ): Instant {
-        val nextSunrise = zmanim.day(date.plusDays(1), place).sunrise
+        val nextSunrise = zmanim.day(date.dayOfNightAfter(), place).sunrise
         return if (nextSunrise != null && nextSunrise > sunset) {
             halfway(sunset, nextSunrise)
         } else {
@@ -247,13 +268,15 @@ class HalachicClock(
         days: List<CalendarDay>,
         place: Place,
     ): RestWindow {
-        val eve = boundaries(days.first().date.plusDays(-1), place)
+        val evening = days.first().date.eveningBefore()
+        val eveTimes = boundaries(evening, place)
         val lastDay = boundaries(days.last().date, place)
         return RestWindow(
-            start = eve.candleLighting,
+            start = eveTimes.candleLighting,
             end = lastDay.nightfall,
             days = days.toList(),
-            isApproximate = eve.isApproximate || lastDay.isApproximate,
+            eve = evening,
+            isApproximate = eveTimes.isApproximate || lastDay.isApproximate,
         )
     }
 

@@ -45,7 +45,7 @@ class SettingsTest {
 
     @Test
     fun theChassidishDefaultsAreUnchangedByThisRelease() {
-        // Every value of the Chassidish preset, as docs/presets/presets.md lists it with its source (ADR 0081). A
+        // Every value of the Chassidish preset, as docs/presets/presets.md lists it with its source (ADR 0083). A
         // change here is a change of the preset: say so in the pull request, with its source.
         val expected =
             mapOf(

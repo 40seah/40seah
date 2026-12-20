@@ -2,7 +2,7 @@
 
 These rules add to the root AGENTS.md, which applies here too.
 
-Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0081.
+Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0083.
 `SettingsTest`, `PresetTableTest` and `GoldenFixtureTest` check part of this. To change a rule, use the
 `rule-change` skill.
 
@@ -11,9 +11,9 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
 - Never change a rule's value, a default or what the engine computes without a source (sefer, siman, seif or page)
   and test cases in the same change. If you have no source, stop and ask. Never pick a value yourself.
 - A rule where anyone holds otherwise is a setting in `SettingsCodec.rules`, valued in every root preset, with its
-  sources, in the table of rulings, `docs/presets/presets.md` (ADR 0081). Only what nobody disputes is fixed in code:
-  a number in `FixedRules`, or on the entry of the options that use it, with its source there (ADR 0075). Never a
-  literal.
+  sources, in the table of rulings, `docs/presets/presets.md` (ADR 0083). Only what nobody disputes is fixed in code:
+  a number in `FixedRules`, or on the entry of the options that use it (a setting's, or one the calculator picks), with
+  its source there (ADRs 0075, 0081). Never a literal.
 - Never change a Chassidish value silently. If you must, say so at the top of the pull request with the source,
   and update `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` in the same change.
 - Every rule change needs review by the project's rav. Say so in the pull request; never call it ready without it.
@@ -31,6 +31,9 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   refused. Never add a default to a rule class. A child preset's empty cell takes its root's value.
 - A settings key is never reused when its values change meaning. Make a new key; the old one is read as unknown.
 - Onahs are named by Hebrew day and onah (`OnahSlot`). Never count them in civil days or hours.
+- `TimelineCalculator.kt`, `Timeline.kt` and the `facts` folder write no number but 0 and 1 outside a named constant:
+  in the calculator, in its companion only; in the others, in a companion or named object or at the top level.
+  `NamedNumbersTest` checks it (ADRs 0080, 0081).
 - Hebrew dates, months and parshiyos are KosherKotlin's own types, used directly (ADR 0032). Never wrap them in
   types of your own.
 

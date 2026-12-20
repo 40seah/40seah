@@ -584,6 +584,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `utcDate`: the date an instant falls on in UTC, for a file's name or a date picker.
 - `plusDays`: a date some days later or earlier.
+- `dayOfNightAfter`, `eveningBefore`: the civil date of the Hebrew day whose night begins on a civil evening, and the
+  evening on which a Hebrew day's night begins.
 - `dayNumberOn`, `dayNumbered`: the number a date has in a count that starts with this day as day 1, and the date
   that has a number. Halacha counts both days: count forward with these, never with a +1 or -1 of your own.
 - `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
@@ -605,15 +607,16 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HalachicClock.kt` _(selected)_
 
-- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov.
+- `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov; `calendarDayOfNightAfter`, the facts of
+  the Hebrew day whose night begins on a civil evening; `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`, whether
+  candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it.
 - `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and
   `isRabbeinuTamBeinHashmashos`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Zmanim.kt` _(selected)_
 
-- `CalendarDay`, `lightsCandlesBefore`, `endsBefore`: what kind of day a date is; whether candles for the next day
-  are lit before sunset (on a weekday, or on Yom Tov before Shabbos), not after nightfall; and whether Shabbos or Yom
-  Tov ends with havdalah before a weekday.
+- `CalendarDay`: what kind of day a date is. Whether candles are lit before sunset or a rest day ends on an evening
+  is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/HebrewDate.kt`
 
@@ -691,8 +694,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahDeadline`: an entry's day and
     usual time, and a bedikah's day and deadline.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
-- `Estimates`, `beforeDeadline`, `intoNight`: where an entry with no time of its own goes, half an hour ahead of a
-  deadline or into the night.
+- `Estimates`, `beforeDeadline`, `intoNight`, and internal to the engine `hefsekBefore`, `mikvahBefore` and `MOMENT`:
+  where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, or just before a
+  limit; and a moment past an entry.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 
@@ -736,7 +740,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
-- `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0081).
+- `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
   `cell` gives a preset's own cell or its root's, and `values` a preset's value of every rule.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`

@@ -4,7 +4,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.PresetTable
 import app.fortyseah.engine.rules.Presets
 
-/** docs/presets/<preset>.md, one preset's view of the table in docs/presets/presets.md (ADR 0081). */
+/** docs/presets/<preset>.md, one preset's view of the table in docs/presets/presets.md (ADR 0083). */
 internal object PresetDocs {
     fun path(preset: PresetId): String = "docs/presets/${preset.key}.md"
 

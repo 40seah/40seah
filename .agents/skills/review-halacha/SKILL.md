@@ -7,7 +7,7 @@ You check the paperwork of a halachic change. Run in a fresh agent or session gi
 never edit a file. You never decide what the halacha is; that is the rav's. Use the shell for git, gh and grep
 only.
 
-Read `AGENTS.md` "Halachic rules", `engine/AGENTS.md`, ADRs 0041 and 0081, `docs/presets/presets.md`'s
+Read `AGENTS.md` "Halachic rules", `engine/AGENTS.md`, ADRs 0041 and 0083, `docs/presets/presets.md`'s
 introduction and `engine/src/jvmTest/resources/fixtures/README.md`. Then read the diff
 (`git -C <repo> diff develop...HEAD`, plus unstaged and staged work).
 

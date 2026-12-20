@@ -12,7 +12,6 @@ import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.RestWindow
-import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Instant
@@ -124,23 +123,20 @@ internal fun occasions(
         .filter { it.end > from.atStartOfDayIn(place.timeZone) }
         .forEach { out += Occasion.BedikahAfterOnah(it.end, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE) }
     clock.restWindows(from, last, place).forEach { window ->
-        val eve =
-            window.days
-                .first()
-                .date
-                .plusDays(-1)
         out +=
             Occasion.Rest(
                 window.start,
                 window.end,
                 yomTov = window.days.any { it.yomTov != null },
                 state = restState(timeline, window),
-                hefsekDue = hefsekDueBefore(timeline, window, eve),
+                hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
                     timeline.cycles
                         .filter { it.mikvahNightAhead }
-                        .firstOrNull { c -> c.mikvahNight?.let { it in window } == true || c.preparation?.date == eve }
-                        ?.mikvahNight,
+                        .firstOrNull { c ->
+                            c.mikvahNight?.let { it in window } == true ||
+                                c.preparation?.date == window.eve
+                        }?.mikvahNight,
             )
     }
     return out
@@ -161,15 +157,14 @@ internal fun restState(
 }
 
 /**
- * A hefsek can be done on the [eve] of [window] and has not been, as things stood then: the note before it keeps
- * saying so during the window, while the hefsek reminders follow how things stand now.
+ * A hefsek can be done on [window]'s eve and has not been, as things stood then: the note before it keeps saying so
+ * during the window, while the hefsek reminders follow how things stand now.
  */
 private fun hefsekDueBefore(
     timeline: Timeline,
     window: RestWindow,
-    eve: LocalDate,
 ): Boolean {
     if (timeline.periodAt(window.start)?.kind != PeriodKind.NIDDAH) return false
     val cycle = timeline.cycles.lastOrNull { it.start < window.start } ?: return false
-    return cycle.earliestHefsekDate <= eve
+    return cycle.earliestHefsekDate <= window.eve
 }

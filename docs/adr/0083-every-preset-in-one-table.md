@@ -1,4 +1,4 @@
-# 0081. Every preset's rulings live in one table
+# 0083. Every preset's rulings live in one table
 
 - Status: Accepted
 - Date: 2026-12-20

@@ -2,7 +2,7 @@
 
 <!-- The master copy: edit this file, never the preset files beside it. -->
 
-Every preset's ruling on every rule, with its source, in one table (ADR 0081). A rule is a row: each `###` heading
+Every preset's ruling on every rule, with its source, in one table (ADR 0083). A rule is a row: each `###` heading
 below, under its topic. A preset is a column: each bullet under a row is that preset's cell, with its value, who holds
 it and who holds otherwise. A child preset (R. Ovadia Yosef and R. Mordechai Eliyahu, children of Shulchan Aruch)
 leaves its cell out where it takes its root's, so a ruling they share is written once.
