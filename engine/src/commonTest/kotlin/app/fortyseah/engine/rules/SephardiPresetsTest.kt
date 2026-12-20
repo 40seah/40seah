@@ -29,9 +29,9 @@ import kotlin.test.assertTrue
 private const val DATE_KAVUA = "kavua-hachodesh10"
 
 class SephardiPresetsTest {
-    private val root = Presets.shulchanAruch
-    private val roy = Presets.ovadiaYosef
-    private val rme = Presets.mordechaiEliyahu
+    private val root = Presets.of(PresetId.SHULCHAN_ARUCH)
+    private val roy = Presets.of(PresetId.OVADIA_YOSEF)
+    private val rme = Presets.of(PresetId.MORDECHAI_ELIYAHU)
 
     private fun History.bloodOnBedikah(t: String) =
         add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)

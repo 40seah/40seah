@@ -1,0 +1,71 @@
+package app.fortyseah.engine.rules
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+/** docs/presets/presets.md, built in as [PRESET_TABLE]: every preset's values, and what the table may not hold. */
+class PresetTableTest {
+    private val longCycles = SettingsCodec.rule("vestos.long-cycles")
+
+    /** The table with [line] changed by [change], which must change it. */
+    private fun edited(
+        line: String,
+        change: (String) -> String,
+    ): List<String> {
+        val at = PRESET_TABLE.indexOf(line).also { check(it >= 0) { line } }
+        return PRESET_TABLE.toMutableList().apply { set(at, change(line)) }
+    }
+
+    /** The table without [preset]'s cell (its value and two lines of sources) in the row of [rule]. */
+    private fun withoutCell(
+        rule: Rule,
+        preset: PresetId,
+    ): List<String> {
+        val row = PRESET_TABLE.indexOfFirst { it.startsWith("### `${rule.key}`") }
+        val cell = (row until PRESET_TABLE.size).first { PRESET_TABLE[it].startsWith("- `${preset.key}`: ") }
+        return PRESET_TABLE.filterIndexed { i, _ -> i !in cell..cell + 2 }
+    }
+
+    @Test
+    fun everyPresetHasAValueForEveryRule() {
+        PresetId.bases.forEach { preset ->
+            assertEquals(SettingsCodec.rules.toSet(), Presets.table.values(preset).keys, preset.key)
+        }
+    }
+
+    @Test
+    fun aChildWithoutACellTakesItsRootsValue() {
+        val ovadiaYosef = PresetTable.parse(withoutCell(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals("always-kept", ovadiaYosef.values(PresetId.OVADIA_YOSEF).getValue(longCycles))
+        assertEquals("after-three-past-30", Presets.table.values(PresetId.OVADIA_YOSEF).getValue(longCycles))
+    }
+
+    @Test
+    fun aRootWithoutACellForARuleIsRefused() {
+        assertFailsWith<IllegalArgumentException> { PresetTable.parse(withoutCell(longCycles, PresetId.CHASSIDISH)) }
+    }
+
+    @Test
+    fun aRuleTheAppLacksIsRefused() {
+        val table = edited("### `vestos.long-cycles`: Long cycles") { it.replace("long-cycles", "longer-cycles") }
+        assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }
+    }
+
+    @Test
+    fun aValueTheRuleLacksIsRefused() {
+        val line = PRESET_TABLE.first { it.startsWith("- `chassidish`: Always kept") }
+        assertFailsWith<IllegalArgumentException> {
+            PresetTable.parse(edited(line) { it.replace("`ALWAYS_KEPT`", "`NEVER_KEPT`") })
+        }
+        assertFailsWith<IllegalArgumentException> {
+            PresetTable.parse(edited(line) { it.replace("`ALWAYS_KEPT`", "always kept") })
+        }
+    }
+
+    @Test
+    fun aPresetTheAppLacksIsRefused() {
+        val table = edited("## Preset `chassidish`: Chassidish") { it.replace("chassidish", "chabad") }
+        assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }
+    }
+}

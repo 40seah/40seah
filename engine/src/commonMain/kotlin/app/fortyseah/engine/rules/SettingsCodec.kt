@@ -72,7 +72,10 @@ object SettingsCodec {
     }
 
     /** The stored form of an enum value: its name in lower case with dashes, such as "sunset-or-candle-lighting". */
-    fun optionKey(value: Enum<*>): String = value.name.lowercase().replace('_', '-')
+    fun optionKey(value: Enum<*>): String = optionKey(value.name)
+
+    /** The stored form of the enum value named [name] in code, such as `DAY_30`. */
+    fun optionKey(name: String): String = name.lowercase().replace('_', '-')
 
     private val sep =
         Section("separation", RuleGroup.MIKVAH_NIGHT, { it.separation }, { s, v: SeparationRules ->

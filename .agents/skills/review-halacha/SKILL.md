@@ -7,21 +7,22 @@ You check the paperwork of a halachic change. Run in a fresh agent or session gi
 never edit a file. You never decide what the halacha is; that is the rav's. Use the shell for git, gh and grep
 only.
 
-Read `AGENTS.md` "Halachic rules", `engine/AGENTS.md`, ADR 0041, `docs/presets/chassidish.md`'s
+Read `AGENTS.md` "Halachic rules", `engine/AGENTS.md`, ADRs 0041 and 0081, `docs/presets/presets.md`'s
 introduction and `engine/src/jvmTest/resources/fixtures/README.md`. Then read the diff
 (`git -C <repo> diff develop...HEAD`, plus unstaged and staged work).
 
 For each rule the change adds, changes or removes, check:
 
-1. **Source.** The change cites one (sefer and siman, seif or page), in the preset docs' row or, for a rule fixed
+1. **Source.** The change cites one (sefer and siman, seif or page), in the cell of `docs/presets/presets.md` or, for a rule fixed
    in code, beside its field in `FixedRules` or its option's entry (ADR 0075). Check the citation names the same
    value the code sets, and that the calculator writes no halachic number of its own.
-2. **Setting or fixed.** If anyone in any `docs/presets/` file holds otherwise, it is a key in
+2. **Setting or fixed.** If anyone in `docs/presets/presets.md` holds otherwise, it is a key in
    `SettingsCodec.rules`, not a constant. A fixed rule names no dissent anywhere.
-3. **Every preset.** Every root preset in `Presets` gives the new rule a value; child presets override with
-   `copy()`. No rule class gained a default value.
-4. **Every preset doc.** Each file under `docs/presets/` has the rule's row, with the key, the value in code
-   (the option's name) and who holds what. A changed value updates the row.
+3. **Every preset.** Every root preset has a cell in the rule's row of `docs/presets/presets.md`; a child has one
+   where it differs or has its own source. No rule class gained a default value, and no preset value is written
+   in code.
+4. **Every cell.** Each cell names its value in code (the option's name) and who holds what. A changed value
+   updates its cell, and the preset files beside the table were written again from it.
 5. **Keys.** No key was reused with a changed meaning. A removed key is read as unknown, not migrated.
 6. **Chassidish.** If any Chassidish value changed, the pull request says so at the top with its source, and
    `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` changed with it. A silent change is the worst
