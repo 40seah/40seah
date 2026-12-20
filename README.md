@@ -8,6 +8,15 @@ apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shab
 - **Free and open source** under the GNU GPL v3.0.
 - **Android first**, with iOS to follow on the same shared engine.
 
+## Get the app
+
+<a href="https://play.google.com/store/apps/details?id=app.fortyseah"><img alt="Get it on Google Play" height="60" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"></a>
+<a href="APP_STORE_URL"><img alt="Download on the App Store" height="40" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us"></a>
+
+On Google Play the app is invite only for now. To get an invite, email [invite@40seah.org](mailto:invite@40seah.org)
+with the email address of the Google account you use on Google Play. Once you're added, the Google Play link above
+installs the app on that account.
+
 > Status: early development (milestones M5 to M9: Today, entry, calendar, zmanim, settings, first run, reminders, backup, export and app lock). Not ready for use.
 
 ## Project layout
