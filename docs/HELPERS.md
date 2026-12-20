@@ -220,7 +220,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `Chip`: the one chip. It can be one of a few choices, or a small button. It can be outlined or filled, with an
   optional dot or `LineIcon` and its own tint.
-- `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title.
+- `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
+  a row's gap above it.
   With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Notes.kt`
@@ -820,7 +821,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
 - `tapOn`: a finger's tap at the middle of a node of a scene kept on screen.
-- `middleOf`: where a screen draws the middle of a node, such as a button's text, to pass as `tap` to `themed`.
+- `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
+  `themed`.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
   (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
