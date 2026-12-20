@@ -18,7 +18,8 @@ with the email address of the Google account you use on Google Play. Once you're
 <https://play.google.com/apps/testing/app.fortyseah> with that account, then install the app from the Google Play
 link above.
 
-<sub>Google Play and the Google Play logo are trademarks of Google LLC. App Store is a service mark of Apple Inc.</sub>
+<sub>Google Play and the Google Play logo are trademarks of Google LLC. Apple, the Apple logo and App Store are trademarks of
+Apple Inc., registered in the U.S. and other countries.</sub>
 
 > Status: early development (milestones M5 to M9: Today, entry, calendar, zmanim, settings, first run, reminders, backup, export and app lock). The store versions are early releases.
 

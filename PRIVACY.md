@@ -60,13 +60,13 @@ your fingerprint or face.
 
 While the app is invite only on Google Play, an email you send to invite@40seah.org is used only to add the Google
 account address you give to the app's tester list in the Google Play Console, so that Google Play lets that account
-install the app. It is not shared or used for anything else. To have your address taken off the list, write to the
-same address.
+install the app. That gives the address to Google, which handles it under its own
+[privacy policy](https://policies.google.com/privacy). It is not shared with anyone else or used for anything else.
 
 ## Sharing and selling
 
 The 40seah project does not collect, share or sell your data. A problem report you choose to send it is used only to
-look into that problem.
+look into that problem, and an invite request only as described under Google Play invites.
 
 ## Keeping and deleting your data
 
@@ -74,7 +74,8 @@ Your data stays on your phone until you delete it. You can delete single entries
 or on Android clearing its storage in the phone's settings, deletes everything it kept on the phone. A backup in your
 Google account is managed, and can be deleted, in your Google account's backup settings. Export files are yours to
 keep or delete. A problem report you send the 40seah project is kept only until the root cause of the problem is
-found, then deleted; to have yours deleted sooner, ask.
+found, then deleted; to have yours deleted sooner, ask. An address on the Google Play tester list stays there until
+you ask to be removed, by writing to invite@40seah.org, or until the app is open to everyone on Google Play.
 
 ## Children
 
