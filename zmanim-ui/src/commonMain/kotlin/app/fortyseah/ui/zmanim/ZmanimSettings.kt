@@ -49,7 +49,6 @@ import app.fortyseah.zmanim.ui.res.zmanim_tonight
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -128,7 +127,7 @@ fun ZmanimCard(
     onRules: (TimeRules) -> Unit,
     onShitos: (LuachZman, List<Shita>) -> Unit,
 ) {
-    val today = place?.let { now.toLocalDateTime(it.timeZone).date }
+    val today = place?.dateOf(now)
     when (CalendarTime.of(key)) {
         CalendarTime.NIGHTFALL -> {
             NightfallEditor(rules, onRules)

@@ -1,5 +1,7 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.Tone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -23,6 +23,10 @@ enum class EntryType {
      * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
      */
     SHAILAH,
+    ;
+
+    /** A hefsek or mikvah: of a day or a night, with no time of its own, so it has its own date ([entryDate]). */
+    val isOfADay: Boolean get() = this == HEFSEK || this == MIKVAH
 }
 
 /** The rav's answer to a [EntryType.SHAILAH], saved on the same entry. */

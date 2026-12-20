@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
@@ -16,7 +17,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title

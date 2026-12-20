@@ -11,14 +11,17 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
 - Never change a rule's value, a default or what the engine computes without a source (sefer, siman, seif or page)
   and test cases in the same change. If you have no source, stop and ask. Never pick a value yourself.
 - A rule where anyone holds otherwise is a setting in `SettingsCodec.rules`, valued in every root preset, with its
-  row of sources in every file under `docs/presets/`. Only what nobody disputes is fixed in code, with its source
-  in a comment beside the constant.
+  row of sources in every file under `docs/presets/`. Only what nobody disputes is fixed in code: a number in
+  `FixedRules`, or on the entry of the options that use it, with its source there (ADR 0075). Never a literal.
 - Never change a Chassidish value silently. If you must, say so at the top of the pull request with the source,
   and update `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` in the same change.
 - Every rule change needs review by the project's rav. Say so in the pull request; never call it ready without it.
 
 ## How the engine is written
 
+- Every question (the day of a moment, a count, a deadline, a period's end, when she is separated) has exactly one
+  function, and everything else is derived from it. Before writing a calculation, find the one that answers it; a
+  second way to the same answer, even a matching one, is a bug.
 - `Engine.computeTimeline` stays one pure function of entries, settings and place: no clock, no I/O, no platform
   call, no stored result. A rule change recalculates history; it never migrates stored results.
 - The engine flags a case it cannot decide (a pending shailah, bein hashmashos, a missing entry). It never guesses.

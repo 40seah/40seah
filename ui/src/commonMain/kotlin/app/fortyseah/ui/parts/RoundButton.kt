@@ -41,8 +41,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
-import app.fortyseah.ui.model.Action
-import app.fortyseah.ui.model.Ring
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.tone
 import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone

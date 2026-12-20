@@ -12,12 +12,12 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.DAY_SLOTS
-import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
@@ -196,7 +196,7 @@ fun EntryScreen(
                 value = dayValue,
                 onClick = { open(Picker.DATE) },
             )
-            if (!draft.dayOnly) {
+            if (!draft.type.isOfADay) {
                 ListRow(
                     stringResource(Res.string.entry_time),
                     value =
@@ -243,7 +243,7 @@ fun EntryScreen(
                 if (effect.isEmpty() &&
                     draft.timeChosen &&
                     draft.autoSave.total != null &&
-                    !draft.dayOnly
+                    !draft.type.isOfADay
                 ) {
                     add(stringResource(Res.string.entry_time_note))
                 }

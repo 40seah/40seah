@@ -17,9 +17,6 @@ object EntryChoices {
             EntryType.STOPPED_NURSING,
         )
 
-    /** Entries of a day, not a moment: saved at their usual time (AppModel.usualTime), with no time row. */
-    val dayOnly: Set<EntryType> = setOf(EntryType.HEFSEK, EntryType.MIKVAH)
-
     /**
      * Places of earlier entries to offer on the location row, newest first and without repeats: two places
      * within about a kilometer with the same label are the same place.

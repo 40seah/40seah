@@ -5,7 +5,6 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -42,7 +41,7 @@ data class StoredEntry(
     val deleted: Boolean = false,
 ) {
     /** The civil date it happened on, in its own place's time zone. */
-    val date: LocalDate get() = at.toLocalDateTime(place.timeZone).date
+    val date: LocalDate get() = place.dateOf(at)
 
     /** A note the user typed, if any. */
     val note: String? get() = text(NOTE)

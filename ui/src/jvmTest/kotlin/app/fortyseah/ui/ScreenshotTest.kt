@@ -11,24 +11,25 @@ import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.OnahReason
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.Tone
+import app.fortyseah.engine.facts.tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
-import app.fortyseah.ui.model.OnahReason
 import app.fortyseah.ui.model.Palette
-import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.assertContrast
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
@@ -90,19 +91,22 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.HEFSEK,
                     Ring.Segments(Tone.NIDDAH, 5, 5),
-                    listOf(StatusLine.HefsekToday, StatusLine.HefsekBy(Instant.parse("2026-12-10T21:29:00Z"))),
+                    listOf(
+                        StatusLine.HefsekToday,
+                        StatusLine.HefsekBy(Instant.parse("2026-12-10T21:29:00Z"), LocalDate(2026, 12, 10)),
+                    ),
                 ),
             "5-seven-days" to
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 3),
-                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(night)),
+                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(night, LocalDate(2026, 12, 17))),
                 ),
             "6-mikvah-night" to
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 7),
-                    listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night)),
+                    listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, LocalDate(2026, 12, 17))),
                 ),
             "7-shailah" to
                 TodayView(
@@ -116,7 +120,7 @@ class ScreenshotTest : ScreenshotTests() {
         TodayState(
             view,
             LocalDate(2026, 12, 11),
-            DayOfWeek.FRIDAY,
+            DayName.Weekday(DayOfWeek.FRIDAY),
             HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,
         )

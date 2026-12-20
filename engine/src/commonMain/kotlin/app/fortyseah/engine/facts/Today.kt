@@ -1,7 +1,6 @@
-package app.fortyseah.ui.model
+package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
@@ -10,36 +9,15 @@ import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.VesesOnah
+import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.dayNumberOn
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.reason_bedikah_onah
-import app.fortyseah.ui.res.reason_haflagah
-import app.fortyseah.ui.res.reason_onah_beinonis
-import app.fortyseah.ui.res.reason_or_zarua
-import app.fortyseah.ui.res.reason_veses_kavua
-import app.fortyseah.ui.res.reason_yom_hachodesh
-import app.fortyseah.ui.res.status_caution_bein_hashmashos
-import app.fortyseah.ui.res.status_caution_day_31_on_mikvah_night
-import app.fortyseah.ui.res.status_caution_hefsek_again
-import app.fortyseah.ui.res.status_caution_hefsek_late
-import app.fortyseah.ui.res.status_caution_hefsek_too_early
-import app.fortyseah.ui.res.status_caution_mikvah_early
-import app.fortyseah.ui.res.status_caution_missing_entries
-import app.fortyseah.ui.res.status_caution_moved_for_onah
-import app.fortyseah.ui.res.status_caution_moved_onto_day_31
-import app.fortyseah.ui.res.status_caution_onah_on_mikvah_night
-import app.fortyseah.ui.res.status_caution_or_zarua_bedikah
-import app.fortyseah.ui.res.status_caution_tisha_bav_on_mikvah_night
-import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night
-import app.fortyseah.ui.res.status_caution_vest_on_mikvah_night_ask_rav
+import app.fortyseah.engine.time.plusDays
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
 /** What the round button records next. Its fill color is the entry type's color. */
@@ -53,40 +31,36 @@ enum class Action(
 }
 
 /**
- * An engine flag of the period in progress that Today names, most needing a rav first, with its flags and text;
- * [together] when it needs all its flags at once.
+ * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together]
+ * when it needs all its flags at once.
  */
 enum class Caution(
-    val text: StringResource,
     vararg val flags: FlagKind,
     val together: Boolean = false,
 ) {
-    MIKVAH_EARLY(Res.string.status_caution_mikvah_early, FlagKind.MIKVAH_EARLY),
-    HEFSEK_AGAIN(Res.string.status_caution_hefsek_again, FlagKind.HEFSEK_AGAIN),
+    MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
+    HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     HEFSEK_LATE(
-        Res.string.status_caution_hefsek_late,
         FlagKind.HEFSEK_AFTER_DEADLINE,
         FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING,
     ),
     MOVED_ONTO_DAY_31(
-        Res.string.status_caution_moved_onto_day_31,
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
         FlagKind.DAY_31_ON_MIKVAH_NIGHT,
         together = true,
     ),
-    DAY_31_ON_MIKVAH_NIGHT(Res.string.status_caution_day_31_on_mikvah_night, FlagKind.DAY_31_ON_MIKVAH_NIGHT),
-    ONAH_ON_MIKVAH_NIGHT(Res.string.status_caution_onah_on_mikvah_night, FlagKind.ONAH_ON_MIKVAH_NIGHT),
-    OR_ZARUA_BEDIKAH(Res.string.status_caution_or_zarua_bedikah, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
-    VEST_ON_MIKVAH_NIGHT(Res.string.status_caution_vest_on_mikvah_night, FlagKind.VEST_ON_MIKVAH_NIGHT),
+    DAY_31_ON_MIKVAH_NIGHT(FlagKind.DAY_31_ON_MIKVAH_NIGHT),
+    ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT),
+    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
+    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT),
     VEST_ON_MIKVAH_NIGHT_ASK_RAV(
-        Res.string.status_caution_vest_on_mikvah_night_ask_rav,
         FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
     ),
-    TISHA_BAV_ON_MIKVAH_NIGHT(Res.string.status_caution_tisha_bav_on_mikvah_night, FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT),
-    MOVED_FOR_ONAH(Res.string.status_caution_moved_for_onah, FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
-    HEFSEK_TOO_EARLY(Res.string.status_caution_hefsek_too_early, FlagKind.HEFSEK_TOO_EARLY),
-    BEIN_HASHMASHOS(Res.string.status_caution_bein_hashmashos, FlagKind.BEIN_HASHMASHOS_SIGHTING),
-    MISSING_ENTRIES(Res.string.status_caution_missing_entries, FlagKind.MISSING_ENTRIES),
+    TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT),
+    MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
+    HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
+    BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
+    MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
     companion object {
@@ -144,15 +118,13 @@ val Ring.tone: Tone
         }
 
 /** The rule an onah comes from, for its short reason on Today, in order: a vest kavua, then as a rav lists them. */
-enum class OnahReason(
-    val text: StringResource,
-) {
-    VESES_KAVUA(Res.string.reason_veses_kavua),
-    ONAH_BEINONIS(Res.string.reason_onah_beinonis),
-    HAFLAGAH(Res.string.reason_haflagah),
-    YOM_HACHODESH(Res.string.reason_yom_hachodesh),
-    OR_ZARUA(Res.string.reason_or_zarua),
-    BEDIKAH_ONAH(Res.string.reason_bedikah_onah),
+enum class OnahReason {
+    VESES_KAVUA,
+    ONAH_BEINONIS,
+    HAFLAGAH,
+    YOM_HACHODESH,
+    OR_ZARUA,
+    BEDIKAH_ONAH,
 }
 
 /**
@@ -165,16 +137,22 @@ sealed interface StatusLine {
         val day: Int,
     ) : StatusLine
 
+    /** A line about a day ahead, [date], which tapping it opens in the calendar. */
+    sealed interface Dated : StatusLine {
+        val date: LocalDate
+    }
+
     data class EarliestHefsek(
-        val date: LocalDate,
-    ) : StatusLine
+        override val date: LocalDate,
+    ) : Dated
 
     data object HefsekToday : StatusLine
 
-    /** The hefsek must be done by [deadline] today: sunset, or candle lighting before Shabbos or Yom Tov. */
+    /** The hefsek must be done by [deadline] today: sunset, or candle lighting before Shabbat or Yom Tov. */
     data class HefsekBy(
         val deadline: Instant,
-    ) : StatusLine
+        override val date: LocalDate,
+    ) : Dated
 
     /** After the hefsek, until day 1 begins at sunset. */
     data object SevenDaysBegin : StatusLine
@@ -184,15 +162,18 @@ sealed interface StatusLine {
         val day: Int,
     ) : StatusLine
 
+    /** Mikvah night begins at [night], on the evening of [date]. */
     data class MikvahNight(
         val night: Instant,
-    ) : StatusLine
+        override val date: LocalDate,
+    ) : Dated
 
     data object MikvahTonight : StatusLine
 
     data class AfterNightfall(
         val at: Instant,
-    ) : StatusLine
+        override val date: LocalDate,
+    ) : Dated
 
     /** After mikvah night, before a mikvah is entered. */
     data object BeforeMikvah : StatusLine
@@ -210,13 +191,14 @@ sealed interface StatusLine {
     data class NextOnahToday(
         val onah: Onah,
         val start: Instant,
-    ) : StatusLine
+        override val date: LocalDate,
+    ) : Dated
 
     /** The next onah begins on the evening or day of [date], a day or more from now. */
     data class NextOnah(
         val onah: Onah,
-        val date: LocalDate,
-    ) : StatusLine
+        override val date: LocalDate,
+    ) : Dated
 
     data object ShailahPending : StatusLine
 
@@ -245,31 +227,8 @@ sealed interface StatusLine {
     ) : StatusLine
 }
 
-/**
- * The day a line points ahead to, which tapping it opens in the calendar: the hefsek, mikvah night or next onah.
- * Null for a line about how things stand now.
- */
-fun StatusLine.day(tz: TimeZone): LocalDate? =
-    when (this) {
-        is StatusLine.EarliestHefsek -> date
-
-        is StatusLine.HefsekBy -> deadline.toLocalDateTime(tz).date
-
-        is StatusLine.MikvahNight -> night.toLocalDateTime(tz).date
-
-        is StatusLine.AfterNightfall -> at.toLocalDateTime(tz).date
-
-        is StatusLine.NextOnahToday -> start.toLocalDateTime(tz).date
-
-        is StatusLine.NextOnah -> date
-
-        is StatusLine.Separated, StatusLine.HefsekToday, StatusLine.SevenDaysBegin, is StatusLine.DayOfSeven,
-        StatusLine.MikvahTonight,
-        StatusLine.BeforeMikvah, is StatusLine.OnahNow, is StatusLine.OnahTimes, StatusLine.ShailahPending,
-        StatusLine.PredictionsPaused, StatusLine.BedikahNeeded, StatusLine.KavuaSuggested, is StatusLine.PrepareMikvah,
-        is StatusLine.BedikahMissing, is StatusLine.Cautioned,
-        -> null
-    }
+/** The day a line points ahead to, which tapping it opens in the calendar; null for how things stand now. */
+val StatusLine.day: LocalDate? get() = (this as? StatusLine.Dated)?.date
 
 /** Everything the Today screen shows below the date line. */
 data class TodayView(
@@ -286,18 +245,13 @@ data class TodayView(
     val tone: Tone get() = ring.tone
 }
 
-/**
- * [lastOnahEnd] lets the green ring count down from the latest onah's end rather than the start of the permitted
- * time.
- */
-fun todayView(
+/** What Today shows at [now], from the engine's [status] then. */
+internal fun todayView(
     status: Status,
     place: Place,
     now: Instant,
-    lastOnahEnd: Instant? = null,
 ): TodayView {
-    val tz = place.timeZone
-    val today = now.toLocalDateTime(tz).date
+    val today = place.dateOf(now)
     val cycle = status.cycle
     val action =
         when (status.next) {
@@ -311,13 +265,14 @@ fun todayView(
     val lines = mutableListOf<StatusLine>()
     when (status.kind) {
         PeriodKind.NIDDAH -> {
-            val day = status.niddahDay ?: 1
-            val segments = cycle?.let { hefsekSegments(it) } ?: DEFAULT_NIDDAH_SEGMENTS
+            // The engine begins every niddah period with its cycle, and counts its day.
+            val day = checkNotNull(status.niddahDay)
+            val segments = checkNotNull(cycle).daysBeforeHefsek
             ring = Ring.Segments(Tone.NIDDAH, segments, day.coerceIn(0, segments))
             val next = status.next as? NextEntry.Hefsek
             if (next?.deadlineToday != null) {
                 lines += StatusLine.HefsekToday
-                lines += StatusLine.HefsekBy(next.deadlineToday!!)
+                lines += StatusLine.HefsekBy(next.deadlineToday, today)
             } else {
                 lines += StatusLine.Separated(day)
                 next?.let { lines += StatusLine.EarliestHefsek(it.nextDate) }
@@ -326,57 +281,58 @@ fun todayView(
 
         PeriodKind.SEVEN_DAYS -> {
             val day = status.sevenDaysDay
-            ring = Ring.Segments(Tone.SEVEN_DAYS, SEVEN, (day ?: SEVEN).coerceIn(0, SEVEN))
+            val days = checkNotNull(cycle).sevenDays.size
+            ring = Ring.Segments(Tone.SEVEN_DAYS, days, day ?: days)
             val count =
                 when (day) {
                     null -> StatusLine.BeforeMikvah
                     0 -> StatusLine.SevenDaysBegin
                     else -> StatusLine.DayOfSeven(day)
                 }
-            lines += mikvahLines(cycle?.mikvahNight, tz, today, count)
+            lines += mikvahLines(cycle, today, count)
         }
 
         PeriodKind.BEFORE_MIKVAH -> {
-            ring = Ring.Segments(Tone.SEVEN_DAYS, SEVEN, SEVEN)
-            lines += mikvahLines(cycle?.mikvahNight, tz, today, StatusLine.BeforeMikvah)
+            val days = checkNotNull(cycle).sevenDays.size
+            ring = Ring.Segments(Tone.SEVEN_DAYS, days, days)
+            lines += mikvahLines(cycle, today, StatusLine.BeforeMikvah)
         }
 
         PeriodKind.PERMITTED -> {
-            val onah = status.onah
             val next = status.nextOnah
-            val shailah = status.pendingShailah
+            val onahDate = next?.let { place.dateOf(it.start) }
             when {
-                onah != null -> {
+                status.separatedBy == SeparatedBy.ONAH -> {
                     ring = Ring.Solid(Tone.ONAH)
-                    lines += StatusLine.OnahNow(onah.slot.onah)
-                    lines += StatusLine.OnahTimes(onah.start, onah.end, mainReason(onah))
+                    // Past its end she is held only by the bedikah it requires.
+                    val onah = status.onah
+                    if (onah != null) {
+                        lines += StatusLine.OnahNow(onah.slot.onah)
+                        lines += StatusLine.OnahTimes(onah.start, onah.end, mainReason(onah))
+                    } else {
+                        lines += StatusLine.BedikahNeeded
+                    }
                 }
 
-                status.bedikahNeeded?.bedikah == BedikahOnOnah.REQUIRED -> {
-                    ring = Ring.Solid(Tone.ONAH)
-                    lines += StatusLine.BedikahNeeded
-                }
-
-                shailah != null -> {
+                status.separatedBy == SeparatedBy.SHAILAH -> {
                     // Separated until the rav answers.
                     ring = Ring.Solid(Tone.SHAILAH_HELD)
                 }
 
-                status.vestosPaused || next == null -> {
+                status.vestosPaused || next == null || onahDate == null -> {
                     ring = Ring.Countdown(1f)
                     if (status.vestosPaused) lines += StatusLine.PredictionsPaused
                 }
 
                 else -> {
-                    val from = listOfNotNull(status.period.start, lastOnahEnd).max()
+                    val from = listOfNotNull(status.period.start, status.lastOnahEnd).max()
+                    val days = today.daysUntil(onahDate)
                     ring = Ring.Countdown(fractionRemaining(from, next.start, now))
-                    val startDate = next.start.toLocalDateTime(tz).date
-                    val days = today.daysUntil(startDate)
                     if (days <= 0) {
-                        lines += StatusLine.NextOnahToday(next.slot.onah, next.start)
+                        lines += StatusLine.NextOnahToday(next.slot.onah, next.start, onahDate)
                     } else {
                         permittedDays = days
-                        lines += StatusLine.NextOnah(next.slot.onah, startDate)
+                        lines += StatusLine.NextOnah(next.slot.onah, onahDate)
                     }
                 }
             }
@@ -428,27 +384,22 @@ fun todayView(
  * The line to prepare on [date] for a mikvah night on Shabbos or Yom Tov or after one, unless a sighting ended the
  * cycle.
  */
-fun Cycle.preparationOn(date: LocalDate): StatusLine.PrepareMikvah? =
+internal fun Cycle.preparationOn(date: LocalDate): StatusLine.PrepareMikvah? =
     preparation?.takeIf { it.date == date && !endedBySighting }?.let(StatusLine::PrepareMikvah)
 
-/** "Mikvah tonight" with its time on the day of mikvah [night]; before that, [otherwise] and when the night is. */
+/** "Mikvah tonight" with its time on the day of [cycle]'s mikvah night; before that, [otherwise] and when it is. */
 private fun mikvahLines(
-    night: Instant?,
-    tz: TimeZone,
+    cycle: Cycle?,
     today: LocalDate,
     otherwise: StatusLine,
-): List<StatusLine> =
-    when {
-        night == null -> listOf(otherwise)
-        night.toLocalDateTime(tz).date == today -> listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night))
-        else -> listOf(otherwise, StatusLine.MikvahNight(night))
+): List<StatusLine> {
+    val night = cycle?.mikvahNight ?: return listOf(otherwise)
+    return if (cycle.mikvahNightDate == today) {
+        listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, today))
+    } else {
+        listOf(otherwise, StatusLine.MikvahNight(night, checkNotNull(cycle.mikvahNightDate)))
     }
-
-/** Segments in the niddah ring: one per day from the sighting's day to the earliest hefsek day. */
-internal fun hefsekSegments(cycle: Cycle): Int =
-    cycle.firstDay
-        .dayNumberOn(cycle.earliestHefsekDate)
-        .coerceIn(1, MAX_NIDDAH_SEGMENTS)
+}
 
 /** The share of the time from [from] to [to] still left at [now], between 0 and 1. */
 internal fun fractionRemaining(
@@ -463,7 +414,7 @@ internal fun fractionRemaining(
 }
 
 /** The reason to name on the Today screen, the first of [OnahReason]'s order. */
-internal fun mainReason(onah: VesesOnah): OnahReason? = onah.reasons.minOfOrNull { kindOf(it) }
+private fun mainReason(onah: VesesOnah): OnahReason? = onah.reasons.minOfOrNull { kindOf(it) }
 
 private fun kindOf(reason: Reason): OnahReason =
     when (reason) {
@@ -483,7 +434,42 @@ private fun kindOf(reason: Reason): OnahReason =
         is Reason.FromEntry, is Reason.SevenDaysEnded, Reason.NoEntries -> OnahReason.ONAH_BEINONIS
     }
 
-private const val SEVEN = 7
-private const val DEFAULT_NIDDAH_SEGMENTS = 5
-private const val MAX_NIDDAH_SEGMENTS = 14
 private const val MAX_LINES = 2
+
+/** What people call the day at a moment: the calendar's weekday, except on Shabbos and Yom Tov and the night after. */
+sealed interface DayName {
+    data class Weekday(
+        val day: DayOfWeek,
+    ) : DayName
+
+    /** From candle lighting until nightfall at its end. */
+    data object Shabbos : DayName
+
+    data object YomTov : DayName
+
+    /** From nightfall at the end of Shabbos until midnight. */
+    data object MotzeiShabbos : DayName
+
+    data object MotzeiYomTov : DayName
+}
+
+/** What people call the day at [now] at [place]: a weekday changes at midnight, as people speak (owner, 2026-12-20). */
+internal fun dayName(
+    now: Instant,
+    place: Place,
+    clock: HalachicClock,
+): DayName {
+    val date = place.dateOf(now)
+    val windows = clock.restWindows(date.plusDays(-1), date, place)
+    windows.firstOrNull { now in it }?.let { w ->
+        val day = clock.classify(now, place).dayDate
+        val rest = w.days.firstOrNull { it.date == day } ?: w.days.first()
+        return if (rest.isShabbos) DayName.Shabbos else DayName.YomTov
+    }
+    val ended = windows.lastOrNull { it.end <= now && place.dateOf(it.end) == date }
+    return when {
+        ended == null -> DayName.Weekday(date.dayOfWeek)
+        ended.days.last().isShabbos -> DayName.MotzeiShabbos
+        else -> DayName.MotzeiYomTov
+    }
+}

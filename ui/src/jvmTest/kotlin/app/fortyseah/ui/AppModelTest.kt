@@ -3,6 +3,9 @@ package app.fortyseah.ui
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -14,11 +17,8 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toLocalDateTime
@@ -88,7 +88,7 @@ class AppModelTest {
         // 6 PM on Friday Dec 4 in Brooklyn: Shabbos has begun.
         now = Instant.parse("2026-12-04T23:00:00Z")
         val today = assertNotNull(model.today(now))
-        assertEquals(DayOfWeek.SATURDAY, today.weekday)
+        assertEquals(DayName.Shabbos, today.dayName)
         assertEquals(25, today.hebrewDate.dayOfMonth) // 25 Kislev
     }
 

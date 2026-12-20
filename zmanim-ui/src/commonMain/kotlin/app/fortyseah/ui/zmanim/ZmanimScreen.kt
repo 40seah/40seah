@@ -52,7 +52,6 @@ import app.fortyseah.zmanim.ui.res.zmanim_settings_open
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -77,7 +76,7 @@ fun ZmanimScreen(
     modifier: Modifier = Modifier,
     onStripHinted: (() -> Unit)? = null,
 ) {
-    val today = now.toLocalDateTime(place.timeZone).date
+    val today = place.dateOf(now)
     // Another city can be a day ahead: the pages follow its today, keeping the day on show.
     val pager =
         key(place.timeZone) { rememberHomePager(remember { shownDay?.let(today::daysUntil) ?: 0 }, DAYS_EACH_WAY) }
@@ -146,7 +145,7 @@ fun ZmanRows(
     )
 }
 
-/** "Shabbos", "Pesach" or null on a weekday. */
+/** "Shabbat", "Pesach" or null on a weekday. */
 @Composable
 private fun restDayName(day: CalendarDay): String? {
     val yomTov = day.yomTov

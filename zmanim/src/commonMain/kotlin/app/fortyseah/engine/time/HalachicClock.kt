@@ -17,6 +17,7 @@ enum class Onah {
 }
 
 /** What an instant at a place is, halachically. */
+@EngineOnly
 data class HalachicMoment(
     val instant: Instant,
     val place: Place,
@@ -123,6 +124,7 @@ class HalachicClock(
     }
 
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
+    @EngineOnly
     fun classify(
         instant: Instant,
         place: Place,
@@ -171,6 +173,7 @@ class HalachicClock(
      * When the [onah] of the Hebrew day whose daytime is the civil [dayDate] begins and ends at [place]: the night
      * from the previous sunset to sunrise, the day from sunrise to sunset (Code of Jewish Family Purity, p. 63).
      */
+    @EngineOnly
     fun onahWindow(
         dayDate: LocalDate,
         onah: Onah,

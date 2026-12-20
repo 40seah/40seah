@@ -18,9 +18,11 @@ fun Instant.utcDate(): LocalDate = toLocalDateTime(TimeZone.UTC).date
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
 
 /** The number [date] has in a count that starts with this day as day 1: halacha counts both days (p. 65). */
+@EngineOnly
 fun LocalDate.dayNumberOn(date: LocalDate): Int = daysUntil(date) + 1
 
 /** The date numbered [number] in a count that starts with this day as day 1: the reverse of [dayNumberOn]. */
+@EngineOnly
 fun LocalDate.dayNumbered(number: Int): LocalDate = plusDays(number - 1)
 
 /** The same day [months] Hebrew months later (a missing 30th becomes the 29th): halacha counts no civil months. */

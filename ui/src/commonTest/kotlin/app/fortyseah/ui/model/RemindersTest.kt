@@ -2,6 +2,8 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Occasion
+import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
@@ -31,7 +33,7 @@ class RemindersTest {
         now: Instant,
         prefs: NotificationPrefs = NotificationPrefs(),
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
-    ) = Reminders.schedule(entries, settings, prefs, brooklyn, now, checkedOff = checkedOff)
+    ) = Reminders.schedule(Engine.snapshot(entries, settings, brooklyn, now, clock), prefs, checkedOff = checkedOff)
 
     private fun date(at: Instant): LocalDate = at.toLocalDateTime(brooklyn.timeZone).date
 
@@ -110,17 +112,17 @@ class RemindersTest {
         val fridayMikvah = history.mikvah("2026-12-11T19:00")
         val again = history.sighting("2026-12-12T14:00")
         val window = clock.restWindows(LocalDate(2026, 12, 11), LocalDate(2026, 12, 12), brooklyn).single()
-        val timeline =
-            Engine.computeTimeline(
+        val snapshot =
+            Engine.snapshot(
                 history.entries,
                 settings,
                 brooklyn,
-                LocalDate(2026, 11, 29),
-                LocalDate(2026, 12, 20),
+                Instant.parse("2026-12-11T12:00:00Z"),
                 clock,
             )
+        val rest = snapshot.occasions(Reminders.DAYS).filterIsInstance<Occasion.Rest>().single { it.at == window.start }
         val spans = listOf(window.start..<fridayMikvah.at, again.at..<window.end)
-        assertEquals(RestState.SeparatedPart(spans), Reminders.restState(timeline, window))
+        assertEquals(RestState.SeparatedPart(spans), rest.state)
     }
 
     @Test

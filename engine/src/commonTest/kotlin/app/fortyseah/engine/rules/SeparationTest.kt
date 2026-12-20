@@ -8,12 +8,14 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.sampleSeparation
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
@@ -307,11 +309,23 @@ class SeparationTest {
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00").missingBedikahDay)
-        // Day 7 is Thursday 14 January. A bedikah after sunset counts for the next day.
+        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it.
         h.bedikah("2027-01-14T20:00")
         assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
         h.bedikah("2027-01-14T15:00")
         assertNull(h.status("2027-01-15T12:00").missingBedikahDay)
+    }
+
+    @Test
+    fun aBedikahAfterSunsetCountsForNoDay() {
+        // Synthetic. Checked off on day 6 at 5:05 PM, after its sunset: too late for day 6, and not day 7's either.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                bedikah("2027-01-13T17:05")
+            }
+        assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
     }
 
     @Test
@@ -401,6 +415,42 @@ class SeparationTest {
         val (earliest, flags) = afterSunset(30, h = h, date = LocalDate(2027, 6, 20))
         assertEquals(LocalDate(2027, 6, 25), earliest)
         assertTrue(FlagKind.BEIN_HASHMASHOS_SIGHTING in flags)
+    }
+
+    @Test
+    fun todayCountsTheDayASightingNowWouldCountAs() {
+        // Synthetic: seen 10 minutes after sunset on Sunday Jan 3, it counts as Sunday (BB 14:3), and so does now.
+        val sunday = LocalDate(2027, 1, 3)
+        val h = History().apply { sightingAfterSunset(sunday, 10) }
+        val sunset = HalachicClock().boundaries(sunday, TestPlaces.brooklyn).sunset
+        val soon = h.status(sunset + 15.minutes)
+        assertEquals(1, soon.niddahDay)
+        assertEquals(LocalDate(2027, 1, 7), assertIs<NextEntry.Hefsek>(soon.next).earliestDate)
+        // From Rabbeinu Tam's bein hashmashos, 58.5 minutes after sunset, Monday has begun.
+        val later = h.status(sunset + 65.minutes)
+        assertEquals(2, later.niddahDay)
+        // With the later day from sunset, the sighting is Monday's, and so is now: day 1.
+        val atSunset = customSeparation { it.copy(sightingAfterSunset = SightingAfterSunset.LATER_DAY) }
+        assertEquals(1, h.status(sunset + 15.minutes, atSunset).niddahDay)
+    }
+
+    @Test
+    fun everyEveningOfTheNiddahDaysCountsAsADaySightingThenWould() {
+        // Synthetic: a daytime sighting on Sunday Jan 3; on Tuesday the count moves on at Rabbeinu Tam's bein
+        // hashmashos, as the day a sighting then would count as (BB 14:3), not at sunset.
+        val h = History().apply { sighting("2027-01-03T10:00") }
+        val sunset = HalachicClock().boundaries(LocalDate(2027, 1, 5), TestPlaces.brooklyn).sunset
+        assertEquals(3, h.status(sunset + 15.minutes).niddahDay)
+        assertEquals(4, h.status(sunset + 65.minutes).niddahDay)
+    }
+
+    @Test
+    fun aSightingInTheSevenDaysCountsFromSunsetOnToday() {
+        // Synthetic. BB 14:4: a sighting in the seven days has no five days, so it and Today go by sunset.
+        val day3 = LocalDate(2026, 12, 6)
+        val h = sampleSeparation().apply { sightingAfterSunset(day3, 10) }
+        val now = h.status(HalachicClock().boundaries(day3, TestPlaces.brooklyn).sunset + 15.minutes)
+        assertEquals(1, now.niddahDay)
     }
 
     @Test

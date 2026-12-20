@@ -1,5 +1,6 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 
 /**

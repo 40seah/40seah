@@ -1,6 +1,6 @@
 # 0047. A sighting after sunset counts the day before for the five days (Chassidish)
 
-- Status: Accepted
+- Status: Accepted, amended by [0074](0074-one-source-of-truth-for-every-calculation.md)
 - Date: 2026-12-15
 
 ## Context

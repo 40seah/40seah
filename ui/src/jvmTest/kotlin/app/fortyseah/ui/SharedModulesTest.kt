@@ -9,10 +9,6 @@ class SharedModulesTest {
     private val shared =
         listOf("zmanim", "design", "zmanim-ui", "diagnostics", "screenkit").map(SourceScan::file)
 
-    /** [module]'s source sets that ship, such as commonMain, jvmMain and Android's main. */
-    private fun mainFolders(module: File): List<File> =
-        File(module, "src").listFiles { f -> f.name.endsWith("Main") || f.name == "main" }.orEmpty().toList()
-
     /**
      * Words of 40seah's own rules, in English; the other languages hold the same keys (StringsTest). The day's two
      * onahs stay, because the halachic clock in :zmanim gives their bounds.
@@ -54,7 +50,8 @@ class SharedModulesTest {
     fun noSourceFileIsInTwoModules() {
         val paths =
             SourceScan.root.listFiles()!!.flatMap { module ->
-                mainFolders(module)
+                SourceScan
+                    .mainFolders(module)
                     .flatMap { folder ->
                         val kotlin = File(folder, "kotlin")
                         SourceScan.kotlinFiles(kotlin).map { SourceScan.path(it, kotlin) }.toList()
