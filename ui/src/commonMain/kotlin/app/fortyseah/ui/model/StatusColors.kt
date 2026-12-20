@@ -175,7 +175,7 @@ data class ToneColors(
     val face: FillColors? = null,
 )
 
-/** A fill and the text on it. */
+/** A fill and the text on it, which must read at 4.5:1 there (`ContrastTest`). */
 data class FillColors(
     val fill: Int,
     val onFill: Int,

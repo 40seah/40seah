@@ -2,8 +2,13 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.rules.EntryType
@@ -33,6 +38,7 @@ import app.fortyseah.ui.res.offer_past_dismiss
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.text.typeName
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
@@ -40,6 +46,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -254,9 +261,8 @@ class ScreenshotTest : ScreenshotTests() {
     fun ringFillsInTheReadingDirection() {
         val p = Palette.LIGHT
         for (rtl in listOf(false, true)) {
-            val size = Sizes.RoundButton.value.toInt()
             val image =
-                themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = size, height = size) {
+                themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = SIZE, height = SIZE) {
                     RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                 }
             val bitmap = Bitmap.makeFromImage(image)
@@ -268,38 +274,56 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** While permitted the face is the quiet wash; under any other ring, or none, it is the sighting's own fill. */
+    /**
+     * Permitted alone quiets the face, and the quiet label reads at 4.5:1 on it as lit, beside the label; every other
+     * tone, and no ring, keep the sighting's own fill.
+     */
     @Test
     fun theFaceIsQuietOnlyWhilePermitted() {
-        val size = Sizes.RoundButton.value.toInt()
-        for (ring in listOf(Ring.Countdown(1f), Ring.Solid(Tone.ONAH), null)) {
+        for (ring in Tone.entries.map { if (it == Tone.PERMITTED) Ring.Countdown(1f) else Ring.Solid(it) } + null) {
             val name = "round-button-face-${ring?.tone?.name?.lowercase() ?: "plain"}"
-            lightAndDark(name, width = size, height = size) {
+            lightAndDark(name, width = SIZE, height = SIZE) {
                 RoundButton(Action.SIGHTING, "Sighting", ring, {})
             }.forEach { (p, image) ->
-                val face = if (ring is Ring.Countdown) p.status.quietSighting else p.status.sighting
+                val bitmap = Bitmap.makeFromImage(image)
+                val quiet = ring?.tone == Tone.PERMITTED
                 // A plain button's face fills the whole of it, so the same spot sits a little further out.
                 val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
-                assertClose(face, Bitmap.makeFromImage(image).around(at, FACE_SAMPLE_ANGLE), name)
+                val face = if (quiet) p.status.quietSighting else p.status.sighting
+                assertClose(face, bitmap.around(at, FACE_SAMPLE_ANGLE), name)
+                if (quiet) {
+                    // Just above and below the label, from a third of the face left of center to a third right of it.
+                    for (x in -3..3) {
+                        for (y in listOf(-1, 1)) {
+                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                            val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
+                            assertContrast(where, p.status.onQuietSighting, lit, 4.5)
+                        }
+                    }
+                }
             }
         }
     }
 
-    /** The quiet label reads at 4.5:1 on the face around it as drawn, its highlight and shade included. */
+    /** The face fades from quiet to full as permitted ends, and changes at once when animations are off. */
     @Test
-    fun theQuietLabelReadsOnItsLitFace() {
-        val size = Sizes.RoundButton.value.toInt()
-        val face = Sizes.RoundButton * INNER_SHARE
-        lightAndDark("round-button-quiet-label", width = size, height = size) {
-            RoundButton(Action.SIGHTING, "Sighting", Ring.Countdown(1f), {})
-        }.forEach { (p, image) ->
-            val bitmap = Bitmap.makeFromImage(image)
-            // Just above and below the label, from a third of the face left of center to a third right of it.
-            for (x in -3..3) {
-                for (y in listOf(-1, 1)) {
-                    val at = bitmap.at(face * x / 10, face * y / 10)
-                    assertContrast("label at ($x, $y) on ${p.background}", p.status.onQuietSighting, at, 4.5)
+    fun theFaceFadesAsPermittedEnds() {
+        val p = Palette.LIGHT
+        for (reduced in listOf(false, true)) {
+            var ring: Ring by mutableStateOf(Ring.Countdown(1f))
+            val face = { image: Image -> Bitmap.makeFromImage(image).around(FACE_SAMPLE, FACE_SAMPLE_ANGLE) }
+            whileComposed(SIZE * SCALE, SIZE * SCALE, Density(SCALE.toFloat()), content = {
+                CompositionLocalProvider(LocalReduceMotion provides reduced) {
+                    RoundButton(Action.SIGHTING, "Sighting", ring, {})
                 }
+            }) { scene ->
+                assertClose(p.status.quietSighting, face(scene.render()), "quiet before, reduced=$reduced")
+                ring = Ring.Solid(Tone.ONAH)
+                val partway = scene.runOn(FADE_FRAMES, scene.render(FRAME_NANOS), FRAME_NANOS)
+                val full = p.status.sighting
+                assertEquals(reduced, close(full, face(partway)), "full partway only when reduced")
+                val settled = scene.runOn(SETTLING_FRAMES, partway, (FADE_FRAMES + 1) * FRAME_NANOS)
+                assertClose(full, face(settled), "full once settled, reduced=$reduced")
             }
         }
     }
@@ -344,20 +368,31 @@ class ScreenshotTest : ScreenshotTests() {
         return getColor((c + dx.value * SCALE).toInt(), (c + dy.value * SCALE).toInt())
     }
 
+    /** Whether every channel of [argb] is within [TOLERANCE] of [expected]'s. */
+    private fun close(
+        expected: Int,
+        argb: Int,
+    ) = listOf(16, 8, 0).all { abs((expected shr it and 0xFF) - (argb shr it and 0xFF)) <= TOLERANCE }
+
     private fun assertClose(
         expected: Int,
         argb: Int,
         what: String,
-    ) {
-        val channels = listOf(16, 8, 0)
-        val close = channels.all { abs((expected shr it and 0xFF) - (argb shr it and 0xFF)) <= TOLERANCE }
-        assertTrue(close, "$what: expected #${expected.toString(16)}, got #${(argb and 0xFFFFFF).toString(16)}")
-    }
+    ) = assertTrue(
+        close(expected, argb),
+        "$what: expected #${expected.toString(16)}, got #${(argb and 0xFFFFFF).toString(16)}",
+    )
 
     private companion object {
         /** The round button's least and full sizes, in dp. */
         val LEAST = Sizes.SmallRoundButton.value
         val FULL = Sizes.RoundButton.value
+
+        /** The full button's square, in whole dp, for an image of it alone. */
+        val SIZE = FULL.toInt()
+
+        /** A ringed button's face, the part that is tapped. */
+        val FACE = Sizes.RoundButton * INNER_SHARE
 
         /** From the button's center to the middle of its ring. */
         val RING_RADIUS = Sizes.RoundButton / 2 - Sizes.RingInset - Sizes.RingWidth / 2
@@ -371,7 +406,10 @@ class ScreenshotTest : ScreenshotTests() {
         const val TOLERANCE = 12
 
         /** A spot on a ringed face clear of its label and nearly clear of its highlight and shade. */
-        val FACE_SAMPLE = Sizes.RoundButton * INNER_SHARE / 2 * 0.58f
+        val FACE_SAMPLE = FACE / 2 * 0.58f
+
+        /** A tenth of a second of frames: partway through any of the theme's fades. */
+        const val FADE_FRAMES = 6
         const val FACE_SAMPLE_ANGLE = 60.0
     }
 }

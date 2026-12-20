@@ -21,9 +21,9 @@ still hints what comes next, at a lower emphasis.
   pale color, so no crimson halo is left around the button while permitted.
 - **The tone owns it.** `ToneColors.face` holds a tone's face and label as `FillColors`, the same pair
   `Palette.fillColors` gives an entry type; only `Tone.PERMITTED` has one, and every other tone keeps the next entry's
-  own fill. `RoundButton` takes the face from its ring's tone, so
-  the day card's button, which has no ring, keeps the full fill. A permitted status always has a sighting next, as
-  `TodayViewTest` checks.
+  own fill. `RoundButton` takes the face from its ring's tone, so the day card's button, which has no ring, keeps the
+  full fill. A permitted status always has a sighting next: the engine's `status` counts a permitted period as out of
+  a cycle, and out of a cycle the next entry is a sighting.
 - **Read where it is lit.** The face's highlight and shade change it under the label, so the label is held to 4.5:1
   on the drawn face around it (`ScreenshotTest.theQuietLabelReadsOnItsLitFace`), not only on the flat color.
   `ContrastTest` holds the face to `TINT_CONTRAST` against the page, as a calendar tint, in both themes.
