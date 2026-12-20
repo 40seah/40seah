@@ -154,7 +154,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 40seah's own piece, so it stays in the `ui` module.
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
-  twelve lobes that morphs on a spring), with an optional ring. At any size from the small to the full one it is the
+  twelve lobes that morphs on a spring), with an optional ring, whose tone can quiet the fill (ADR 0071). At any size from the small to the full one it is the
   full one scaled, and its label fits its face.
 - `StatusRing`: the ring around it, in segments for the status.
 - `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
@@ -504,7 +504,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `StatusColors`, `status`: 40seah's own colors (the entry types' fills, the ring, the status word, the calendar's
   tints) and the set that goes with a palette, as `LocalPalette.current.status`.
   - `fill` and `onFill`: an entry type's color and the text on it.
-  - `tone`: a status's ring, track, word and glow colors.
+  - `tone`: a status's ring, track, word and glow colors, and the round button's `face` (`FaceColors`) where the
+    status has its own, as permitted's quiet one.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/TodayView.kt` _(selected)_
 

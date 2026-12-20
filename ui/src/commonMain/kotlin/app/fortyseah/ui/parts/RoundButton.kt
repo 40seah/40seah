@@ -59,7 +59,8 @@ import app.fortyseah.ui.theme.motion
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The round entry button and its status ring. The fill is what comes next; the ring is where things stand now.
+ * The round entry button and its status ring. The fill is what comes next, quiet while permitted, when nothing is
+ * due; the ring is where things stand now.
  * The same button is used on the Today screen and, later, on the day card (spec: "One way to add").
  */
 @Composable
@@ -74,6 +75,8 @@ fun RoundButton(
     val p = LocalPalette.current
     val description = stringResource(Res.string.record_action, label)
     val rtl = layoutIsRtl()
+    val face = ring?.let { p.tone(it.tone).face }
+    val fill = face?.fill ?: p.fill(action.type)
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         if (ring != null) StatusRing(ring, rtl, Modifier.fillMaxSize())
         val interaction = remember { MutableInteractionSource() }
@@ -92,6 +95,7 @@ fun RoundButton(
         val inner = if (ring != null) diameter * INNER_SHARE else diameter
         ButtonFace(
             action,
+            fill,
             inner,
             give,
             Modifier.press(onClick, description = description, interactionSource = interaction),
@@ -104,7 +108,7 @@ fun RoundButton(
             WholeWords(
                 label,
                 style = if (small) type.labelMedium else type.titleLarge,
-                color = color(p.onFill(action.type)),
+                color = color(face?.label ?: p.onFill(action.type)),
                 modifier =
                     give
                         .sizeIn(maxWidth = inner * LABEL_SHARE, maxHeight = inner)
@@ -115,18 +119,18 @@ fun RoundButton(
 }
 
 /**
- * The button's face in [action]'s outline and fill, on its own so that a morph recomposes only the face. [tap] sits
+ * The button's face in [action]'s outline and [fill], on its own so that a morph recomposes only the face. [tap] sits
  * outside [give], so a finger that drifts while the face gives still counts, and inside the outline for its ripple.
  */
 @Composable
 private fun ButtonFace(
     action: Action,
+    fill: Int,
     face: Dp,
     give: Modifier,
     tap: Modifier,
 ) {
     val p = LocalPalette.current
-    val fill = color(p.fill(action.type))
     val shape = morphingShape(outline(action))
     Box(
         Modifier
@@ -135,7 +139,7 @@ private fun ButtonFace(
                 shape,
                 Shadow(
                     radius = face * SHADOW_BLUR,
-                    color = color(p.shadowUnder(p.fill(action.type))),
+                    color = color(p.shadowUnder(fill)),
                     offset = DpOffset.Zero.copy(y = face * SHADOW_DROP),
                     alpha = SHADOW_ALPHA,
                 ),
@@ -144,7 +148,7 @@ private fun ButtonFace(
             .then(give)
             .clip(shape)
             .drawBehind {
-                drawRect(fill)
+                drawRect(color(fill))
                 // Soft depth: a gentle highlight top left and a little shade bottom right; not flat, not glassy.
                 drawRect(
                     Brush.radialGradient(

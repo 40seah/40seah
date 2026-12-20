@@ -22,6 +22,7 @@ import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.Tone
 import app.fortyseah.ui.model.status
+import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
@@ -266,6 +267,28 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
+    /** While permitted the face is the quiet wash; under any other ring it is the sighting's own fill. */
+    @Test
+    fun theFaceIsQuietOnlyWhilePermitted() {
+        val size = Sizes.RoundButton.value.toInt()
+        for ((dark, p) in listOf(false to Palette.LIGHT, true to Palette.DARK)) {
+            for ((ring, fill) in listOf(
+                Ring.Countdown(1f) to p.status.quietSighting,
+                Ring.Solid(Tone.ONAH) to p.status.sighting,
+            )) {
+                val name = "round-button-face-${ring.tone.name.lowercase()}-${if (dark) "dark" else "light"}"
+                val image =
+                    themed(
+                        name,
+                        dark = dark,
+                        width = size,
+                        height = size,
+                    ) { RoundButton(Action.SIGHTING, "Sighting", ring, {}) }
+                assertClose(fill, Bitmap.makeFromImage(image).around(FACE_SAMPLE, FACE_SAMPLE_ANGLE), name)
+            }
+        }
+    }
+
     /** At every size, every action's outline stays inside the ring: just past the face's circle, nothing is opaque. */
     @Test
     fun everyOutlineFitsInsideTheRing() {
@@ -323,5 +346,9 @@ class ScreenshotTest : ScreenshotTests() {
         const val SEE_THROUGH = 200
 
         const val TOLERANCE = 12
+
+        /** A spot on the face clear of its label and nearly clear of its highlight and shade. */
+        val FACE_SAMPLE = 64.dp
+        const val FACE_SAMPLE_ANGLE = 60.0
     }
 }
