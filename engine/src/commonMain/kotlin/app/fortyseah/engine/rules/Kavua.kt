@@ -17,13 +17,13 @@ enum class KavuaKind(
     /** The same interval between periods (189:2). */
     HAFLAGAH("haflagah", byInterval = true, simple = true),
 
-    /** The same day of the Hebrew month, month after month. */
+    /** The same day of the Hebrew month, in each month that has it (ADR 0076). */
     YOM_HACHODESH("hachodesh", simple = true),
 
     /** The same day of the week, a fixed number of weeks apart (189:6). */
     DAY_OF_WEEK("weekday"),
 
-    /** The same day of the month every second month (sirug, 189:12). */
+    /** The same day of the month every second month, counting the months that have it (sirug, 189:12; ADR 0076). */
     SIRUG("sirug"),
 
     /** Intervals that grow or shrink by a fixed step (dilug, 189:5 and 7 to 11). */

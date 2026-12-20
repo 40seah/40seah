@@ -1232,7 +1232,7 @@ internal class TimelineCalculator(
             }
 
             KavuaKind.SIRUG -> {
-                monthDates(date).elementAtOrNull(p.step)
+                monthDates(date).elementAt(p.step)
             }
 
             KavuaKind.DAY_OF_WEEK -> {
@@ -1241,7 +1241,7 @@ internal class TimelineCalculator(
 
             // A stepping date carries on past the end of the month into the next.
             KavuaKind.DILUG_YOM_HACHODESH -> {
-                nextMonthDate(date)?.plusDays(p.step)
+                dilugMonthDate(date)?.plusDays(p.step)
             }
 
             KavuaKind.HAFLAGAH, KavuaKind.DILUG_HAFLAGAH -> {
@@ -1362,7 +1362,7 @@ internal class TimelineCalculator(
 
         /** The period on [date], in the onah and segment of [like]. */
         fun periodOn(
-            date: LocalDate?,
+            date: LocalDate,
             like: Source,
         ): Source? = byDay[date]?.firstOrNull { it.slot.onah == like.slot.onah && it.segment == like.segment }
 
@@ -1381,14 +1381,13 @@ internal class TimelineCalculator(
             }
         }
 
-        // Day of the month: the same day in consecutive months; a period on another day between changes nothing
-        // (Code of Jewish Family Purity, pp. 71 and 82).
+        // Day of the month: the same day in each next month that has it; a period on another day between changes
+        // nothing (Code of Jewish Family Purity, pp. 71 and 82; past a month without it, ADR 0076).
         chains(KavuaKind.YOM_HACHODESH, 0) { periodOn(nextMonthDate(it.slot.dayDate), like = it) }
         // Sirug: the same day every few months, with no period on it in the months between.
         chains(KavuaKind.SIRUG, fixed.sirugMonths) { s ->
             val dates = monthDates(s.slot.dayDate).drop(1).take(fixed.sirugMonths).toList()
-            val between = dates.dropLast(1)
-            periodOn(dates.getOrNull(fixed.sirugMonths - 1), like = s)?.takeIf { between.none { it in byDay } }
+            periodOn(dates.last(), like = s)?.takeIf { dates.dropLast(1).none { it in byDay } }
         }
 
         // Day of the month that steps, in consecutive months.
@@ -1399,7 +1398,7 @@ internal class TimelineCalculator(
             val day = clock.hebrewDate(ks[j].slot.dayDate).dayOfMonth
             val prev = ks.getOrNull(j - 1)?.takeIf { it.segment == ks[j].segment }
             val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).dayOfMonth }
-            val sameDayNext = prev?.let { nextMonthDate(it.slot.dayDate) }
+            val sameDayNext = prev?.let { dilugMonthDate(it.slot.dayDate) }
             val nextMonth = sameDayNext?.let { clock.hebrewDate(it) }
             val here = clock.hebrewDate(ks[j].slot.dayDate)
             val inNextMonth = nextMonth != null && here.month == nextMonth.month && here.year == nextMonth.year
@@ -1455,20 +1454,22 @@ internal class TimelineCalculator(
     }
 
     /**
-     * The same day of the Hebrew month as [date] in the next month that has it. Looks [MONTHS_SEARCHED] months on:
-     * null for a 30th followed by that many months of 29 days.
+     * The same day of the Hebrew month as [date] in the next month that has it. It always ends: Tishrei, Shevat,
+     * Nisan, Sivan and Av have 30 days, so no more than three months of 29 days come in a row.
      */
-    private fun nextMonthDate(date: LocalDate): LocalDate? {
+    private fun nextMonthDate(date: LocalDate): LocalDate = sameDayInMonthsAfter(date).filterNotNull().first()
+
+    /** [nextMonthDate] for a dilug of the date, kept to [DILUG_MONTHS_SEARCHED] months as before ADR 0076. */
+    private fun dilugMonthDate(date: LocalDate): LocalDate? =
+        sameDayInMonthsAfter(date).take(DILUG_MONTHS_SEARCHED).filterNotNull().firstOrNull()
+
+    /** The same day of the Hebrew month as [date] in each month after it, without end; null where a month lacks it. */
+    private fun sameDayInMonthsAfter(date: LocalDate): Sequence<LocalDate?> {
         val day = clock.hebrewDate(date).dayOfMonth
-        var first = nextMonthStart(date)
-        repeat(MONTHS_SEARCHED) {
-            dayOfMonth(first, day)?.let { return it }
-            first = nextMonthStart(first)
-        }
-        return null
+        return generateSequence(nextMonthStart(date), ::nextMonthStart).map { dayOfMonth(it, day) }
     }
 
-    /** [date], then the same day in each next month that has it, by [nextMonthDate], until it finds none. */
+    /** [date], then the same day in each next month that has it, by [nextMonthDate], without end. */
     private fun monthDates(date: LocalDate): Sequence<LocalDate> = generateSequence(date, ::nextMonthDate)
 
     /**
@@ -1480,11 +1481,7 @@ internal class TimelineCalculator(
         val (the29th, the1st) = aroundMissingDate(date).map { it to true }
         return when (ves.yomHachodeshMissingDay) {
             MissingMonthDay.BOTH_AND_NEXT_30TH -> {
-                listOfNotNull(
-                    the29th,
-                    the1st,
-                    nextMonthDate(date)?.let { it to false },
-                )
+                listOf(the29th, the1st, nextMonthDate(date) to false)
             }
 
             MissingMonthDay.BOTH -> {
@@ -1658,8 +1655,8 @@ internal class TimelineCalculator(
         /** Days past each end of the range that vestos are projected for, so no onah reaching into it is missed. */
         const val PROJECTION_MARGIN_DAYS = 2
 
-        /** Months [nextMonthDate] looks through for one that has the day: too few after 30 Tishrei in a short year. */
-        const val MONTHS_SEARCHED = 3
+        /** The months a dilug of the date looks ahead: a stand-in, until it takes the very next month (ADR 0076). */
+        const val DILUG_MONTHS_SEARCHED = 3
 
         /** The most dates a kavua of the calendar is followed for, a bound should [REPEAT_AHEAD_DAYS] not end it. */
         const val MAX_REPEATS = 400
