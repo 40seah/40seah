@@ -352,7 +352,7 @@
     <string name="notifications_off">Every notification is turned off</string>
     <string name="notifications_nothing">Nothing due in the coming days</string>
     <string name="settings_shabbos">Shabbos mode</string>
-    <string name="settings_discreet">Discreet wording</string>
+    <string name="settings_discreet">Hide notification details</string>
     <string name="notif_hefsek">Hefsek deadline</string>
     <string name="notif_onah">Onah start</string>
     <string name="notif_bedikos">Bedikos in the seven clean days</string>
@@ -369,9 +369,9 @@
     <string name="shabbos_explain">Nothing is scheduled during Shabbos or Yom Tov. One notification before candle lighting gives the status until havdalah.</string>
     <string name="shabbos_status">Status before Shabbos and Yom Tov</string>
     <string name="shabbos_lead">How long before candle lighting</string>
-    <string name="discreet_explain">Locked, notifications already say only "Reminder". With this on, the unlocked text is your own wording too.</string>
-    <string name="discreet_on">Use my own wording</string>
-    <string name="discreet_text">Wording</string>
+    <string name="discreet_explain">Locked, notifications already say only "Reminder". With this on, they say only that when unlocked too, or your own words if you write some below.</string>
+    <string name="discreet_on">Hide the details when unlocked too</string>
+    <string name="discreet_text">Your own words instead</string>
 
     <!-- App lock and backup -->
     <string name="settings_app_lock">App lock</string>

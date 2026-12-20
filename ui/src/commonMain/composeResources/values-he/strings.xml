@@ -344,7 +344,7 @@
     <string name="notifications_off">כל ההתראות כבויות</string>
     <string name="notifications_nothing">אין התראות בימים הקרובים</string>
     <string name="settings_shabbos">מצב שבת</string>
-    <string name="settings_discreet">ניסוח דיסקרטי</string>
+    <string name="settings_discreet">הסתרת פרטים בהתראות</string>
     <string name="notif_hefsek">מועד הפסק טהרה</string>
     <string name="notif_onah">תחילת עונה</string>
     <string name="notif_bedikos">בדיקות בשבעה נקיים</string>
@@ -361,9 +361,9 @@
     <string name="shabbos_explain">שום דבר לא מתוזמן בשבת וביום טוב. התראה אחת לפני הדלקת נרות נותנת את המצב עד ההבדלה.</string>
     <string name="shabbos_status">מצב לפני שבת ויום טוב</string>
     <string name="shabbos_lead">כמה זמן לפני הדלקת נרות</string>
-    <string name="discreet_explain">כשהטלפון נעול ההתראות כבר אומרות רק "תזכורת". כשזה פעיל, גם הטקסט כשהטלפון פתוח הוא הניסוח שלך.</string>
-    <string name="discreet_on">שימוש בניסוח שלי</string>
-    <string name="discreet_text">ניסוח</string>
+    <string name="discreet_explain">כשהטלפון נעול ההתראות כבר אומרות רק "תזכורת". כשזה פעיל, הן אומרות רק את זה גם כשהטלפון פתוח, או את המילים שלך אם כתבת למטה.</string>
+    <string name="discreet_on">הסתרת הפרטים גם כשהטלפון פתוח</string>
+    <string name="discreet_text">המילים שלך במקום</string>
 
     <!-- App lock and backup -->
     <string name="settings_app_lock">נעילת האפליקציה</string>
