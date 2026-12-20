@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 17, 2026
+Last updated: December 20, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
@@ -9,7 +9,7 @@ in this repository.
 ## In short
 
 - What you enter stays on your phone. The 40seah project runs no server and never receives your data, unless you
-  send it a problem report yourself.
+  send it a problem report or a Google Play invite request yourself.
 - There are no accounts, no sign-in, no ads, no analytics and no automatic crash reporting.
 - On Android, two optional features, both off until you turn them on, send data to Google: place lookup by Google,
   and the phone's own backup. Both are described below. The iPhone app has neither.
@@ -55,6 +55,13 @@ Each of these is off unless you turn it on.
 Reminders are scheduled on the phone and involve no server. While the phone is locked, a reminder says only
 "Reminder". The optional app lock uses the phone's own fingerprint, face or screen lock prompt. The app never sees
 your fingerprint or face.
+
+## Google Play invites
+
+While the app is invite only on Google Play, an email you send to invite@40seah.org is used only to add the Google
+account address you give to the app's tester list in the Google Play Console, so that Google Play lets that account
+install the app. It is not shared or used for anything else. To have your address taken off the list, write to the
+same address.
 
 ## Sharing and selling
 
