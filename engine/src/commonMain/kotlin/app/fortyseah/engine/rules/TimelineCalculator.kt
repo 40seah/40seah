@@ -66,7 +66,9 @@ internal class TimelineCalculator(
         /** The cycle it began in, counted from 0. */
         val cycle: Int,
         /** Blood found on a bedikah, kept once for its date and haflagah ([BedikahBlood.KEEP_THAT_ONAH]). */
-        val fromBedikah: Boolean = false,
+        val fromBedikah: Boolean,
+        /** Where it was recorded. */
+        val place: Place,
     )
 
     /**
@@ -313,12 +315,12 @@ internal class TimelineCalculator(
         }
     }
 
-    /** The times of an onah, where the user is now, widened by [OnahTimes]. */
-    private fun OnahSlot.window(): OnahWindow {
-        var window = clock.onahWindow(dayDate, onah, place)
+    /** The times of an onah [at] a place, by default where the user is now, widened by [OnahTimes]. */
+    private fun OnahSlot.window(at: Place = place): OnahWindow {
+        var window = clock.onahWindow(dayDate, onah, at)
         val edges = times.edges
         if (onah == Onah.DAY && (edges.dayFromDawn || edges.dayToNightfall)) {
-            val day = clock.boundaries(dayDate, place)
+            val day = clock.boundaries(dayDate, at)
             window =
                 OnahWindow(
                     if (edges.dayFromDawn) day.dawn else window.start,
@@ -442,7 +444,8 @@ internal class TimelineCalculator(
         // p. 75); blood on a bedikah is kept once, outside every pattern.
         val fromBedikah = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH
         val forKavua = !stopped && !fromBedikah && e.countsForKavua
-        sources += Source(e.id, e.at, onset.slot, origins, segment, forKavua, stopped, cycles.size, fromBedikah)
+        sources +=
+            Source(e.id, e.at, onset.slot, origins, segment, forKavua, stopped, cycles.size, fromBedikah, e.place)
     }
 
     private fun hefsek(item: Item) {
@@ -487,10 +490,10 @@ internal class TimelineCalculator(
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
         // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
-        val atHefsek = daySeven(sevenDays, e.place)
         flags.removeAll { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE && it.entryId == current.hefsekId }
-        val sooner = sevenDaysEnd < atHefsek.nightfall && !dayEnd.isApproximate && !atHefsek.isApproximate
-        if (sooner && !sameClock(timesAt, e.place, sevenDaysEnd)) {
+        val atHefsek = daySeven(sevenDays, e.place)
+        val approximate = dayEnd.isApproximate || atHefsek.isApproximate
+        if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
             flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
         }
         cycle =
@@ -569,14 +572,16 @@ internal class TimelineCalculator(
     ): DayBoundaries = clock.boundaries(sevenDays.last(), at)
 
     /**
-     * Whether [a] and [b] keep one clock at [moment]: by UTC offset, not the zone's name, so two zones on one clock
-     * count as one time zone for the caution (ADR 0082).
+     * Whether [here] at [hereAt] comes before [there] at [thereAt] on another clock, with neither a fallback: the case to
+     * ask a rav (ADRs 0082, 0084). Clocks compare by UTC offset: two zones on one clock are one.
      */
-    private fun sameClock(
-        a: Place,
-        b: Place,
-        moment: Instant,
-    ): Boolean = a.timeZone.offsetAt(moment) == b.timeZone.offsetAt(moment)
+    private fun soonerOnAnotherClock(
+        hereAt: Place,
+        here: Instant,
+        thereAt: Place,
+        there: Instant,
+        approximate: Boolean,
+    ): Boolean = !approximate && here < there && hereAt.timeZone.offsetAt(here) != thereAt.timeZone.offsetAt(here)
 
     /** The same spot for the times: a label is display only. */
     private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)
@@ -1606,6 +1611,7 @@ internal class TimelineCalculator(
                     end = window.end,
                     reasons = ordered,
                     isApproximate = window.isApproximate,
+                    startsSoonerHere = startsSoonerHere(slot, window),
                     bedikah = bedikah,
                     bedikos = bedikos,
                     bedikahAt = bedikahs.filter { it >= window.start }.getOrNull(bedikos - 1)?.takeIf { needsBedikah },
@@ -1613,6 +1619,22 @@ internal class TimelineCalculator(
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
             .filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
+
+    /** Whether [slot], at [window] here, after her latest period, begins sooner on another clock than at its place. */
+    private fun startsSoonerHere(
+        slot: OnahSlot,
+        window: OnahWindow,
+    ): Boolean {
+        val last = sources.lastOrNull()?.takeIf { slot > it.slot } ?: return false
+        val there = slot.window(last.place)
+        return soonerOnAnotherClock(
+            place,
+            window.start,
+            last.place,
+            there.start,
+            window.isApproximate || there.isApproximate,
+        )
+    }
 
     /** The onah of the cycle's mikvah night, as the hefsek planned it at its place. */
     private val Cycle.mikvahNightSlot: OnahSlot? get() = mikvahNightDate?.let(OnahSlot::nightAfter)

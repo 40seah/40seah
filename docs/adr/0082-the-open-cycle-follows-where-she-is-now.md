@@ -1,6 +1,6 @@
 # 0082. The open cycle follows where she is now
 
-- Status: Accepted
+- Status: Accepted; amended by [0084](0084-a-vest-onah-after-travel-east-asks-a-rav.md)
 - Date: 2026-12-20
 - Amends: [0011](0011-halachic-engine-and-defaults.md), [0041](0041-presets-as-layers-bneh-beisecha.md),
   [0074](0074-one-source-of-truth-for-every-calculation.md),

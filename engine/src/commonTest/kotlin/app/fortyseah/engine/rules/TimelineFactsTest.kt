@@ -30,6 +30,7 @@ class TimelineFactsTest {
         end,
         emptyList(),
         isApproximate = false,
+        startsSoonerHere = false,
         bedikah = bedikah,
     )
 

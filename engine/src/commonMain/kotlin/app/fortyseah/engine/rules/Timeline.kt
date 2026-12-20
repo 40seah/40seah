@@ -295,6 +295,8 @@ data class VesesOnah(
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
+    /** On another clock, it begins sooner here than where her latest period was: ask a rav (ADR 0084). */
+    val startsSoonerHere: Boolean,
     /**
      * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua, and after onah
      * beinonis by the setting; a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.

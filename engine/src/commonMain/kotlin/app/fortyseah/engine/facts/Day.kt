@@ -67,6 +67,8 @@ data class OnahDetail(
     val end: Instant,
     val why: List<WhyLine>,
     val approximate: Boolean,
+    /** On another clock, it begins sooner here than where her latest period was: ask a rav. */
+    val startsSoonerHere: Boolean,
 )
 
 /** Turns the engine's reasons into "Why" lines, naming each sighting by its civil date. */
@@ -128,4 +130,13 @@ internal fun onahsOn(
         .civilDays(tz)
         .let { (start, end) ->
             onahs.filter { it.start < end && it.end > start }
-        }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
+        }.map {
+            OnahDetail(
+                it.slot.onah,
+                it.start,
+                it.end,
+                whyLines(it, entryDate),
+                it.isApproximate,
+                it.startsSoonerHere,
+            )
+        }

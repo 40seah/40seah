@@ -113,6 +113,7 @@
     <string name="day_next">קומענדיגער טאג</string>
     <string name="day_entries">רעקארדס</string>
     <string name="day_times">זמנים</string>
+    <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו [זי האט לעצטנס געזעהן](sighting) · פרעגט א [רב](rav)</string>
     <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
     <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
     <string name="day_intervals">לעצטע הפלגות: %1$s טעג</string>

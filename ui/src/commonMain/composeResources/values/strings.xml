@@ -123,6 +123,7 @@
     <string name="day_next">Next day</string>
     <string name="day_entries">Entries</string>
     <string name="day_times">Times</string>
+    <string name="onah_sooner_here">An [onah](onah) begins sooner here than where the last [sighting](sighting) was · ask your [rav](rav)</string>
     <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
     <string name="day_counts">Day %1$s since the sighting on %2$s</string>
     <string name="day_intervals">Recent intervals: %1$s days</string>
