@@ -372,6 +372,9 @@ class SeparationTest {
         // And day 7: one more day, its last (BB 16:2).
         h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
         assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 16)).toList(), days())
+        // By R. Ovadia Yosef's preset, a missed day 7 starts the seven days again, from 16 January (TH 2, 13:5).
+        val recount = Presets.of(PresetId.OVADIA_YOSEF)
+        assertEquals((LocalDate(2027, 1, 16)..LocalDate(2027, 1, 22)).toList(), days(recount))
         // By the lenient option her answer changes nothing.
         val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
         assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), days(askRav))

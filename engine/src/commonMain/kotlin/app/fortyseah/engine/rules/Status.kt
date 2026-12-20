@@ -91,8 +91,8 @@ internal fun NextEntry.Hefsek.deadlines(
     }
 
 /**
- * Day [day] of the seven days had no bedikah recorded. For day 1 or the last, by [MissedBedikahDay.ADD_A_DAY], she
- * is [asked] whether she checked (BB 16:1 to 2; rav question 16); else it is a question for a rav.
+ * Day [day] of the seven days had no bedikah recorded. For day 1 or the last, by [MissedBedikahDay.asksHer], she is
+ * [asked] whether she checked (BB 16:1 to 2; rav question 16); else it is a question for a rav.
  */
 data class MissingBedikah(
     val day: Int,

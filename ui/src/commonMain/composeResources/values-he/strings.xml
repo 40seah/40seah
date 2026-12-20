@@ -261,6 +261,7 @@
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
+    <string name="option_recount">אם לא בדקה, חוזרת וסופרת</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
     <string name="option_ask_rav">לשאול רב; ליל הטבילה נשאר</string>

@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.MissedBedikahDay
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
@@ -217,7 +216,7 @@ object Engine {
                 .map { it.date }
         if (days[i] in checked || days[i] in missedBedikahDates(entries)) return null
         val firstOrLast = i == 0 || i == days.lastIndex
-        return MissingBedikah(i + 1, asked = firstOrLast && sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY)
+        return MissingBedikah(i + 1, asked = firstOrLast && sep.missedBedikahDay.asksHer)
     }
 
     /**

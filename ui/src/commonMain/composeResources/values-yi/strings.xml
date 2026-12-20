@@ -259,6 +259,7 @@
     <string name="bedikah_before_sunrise">%1$s · פאר הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
+    <string name="option_recount">אויב זי האט נישט געבדקט, ציילט זי איבער</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>

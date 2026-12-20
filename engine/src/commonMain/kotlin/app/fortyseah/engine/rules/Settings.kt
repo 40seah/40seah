@@ -281,13 +281,19 @@ enum class BedikahFrom {
     DAWN,
 }
 
-/** Day 1 or 7 of the seven days with no bedikah recorded (BB 16:1 to 2). */
-enum class MissedBedikahDay {
-    /** She is asked; until she answers it is taken as done, and if she missed it a day is added (rav question 16). */
+/** Day 1 or 7 of the seven days with no bedikah recorded. */
+enum class MissedBedikahDay(
+    /** She is asked whether she checked; until she answers it is taken as done. */
+    val asksHer: Boolean = true,
+) {
+    /** If she missed it, a day is added (BB 16:1 to 2; rav question 16). */
     ADD_A_DAY,
 
+    /** If she missed it, the seven days start again after it (TH 2, 13:5). */
+    RECOUNT,
+
     /** A note to ask a rav. */
-    ASK_RAV,
+    ASK_RAV(asksHer = false),
 }
 
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */

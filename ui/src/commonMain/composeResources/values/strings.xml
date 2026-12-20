@@ -269,6 +269,7 @@
     <string name="bedikah_before_sunrise">%1$s · before sunrise</string>
     <string name="bedikah_before_dawn">%1$s · before dawn</string>
     <string name="type_missed_bedikah">Bedikah missed</string>
+    <string name="option_recount">If she missed it, she counts the seven clean days again</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>

@@ -38,7 +38,9 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   of the seven with no bedikah, Today says so: for day 1 or the last she is asked whether she checked, and until she
   answers it is taken as done; for a day between, she is to ask a rav. Her answer that she missed it is a
   `MISSED_BEDIKAH` entry: a missed day 1 starts the count a day later, a missed last day adds a day, and mikvah night
-  moves with it (question 16, BB 16:1 to 2). The popup that asks her comes with the shared one for rav questions.
+  moves with it (question 16, BB 16:1 to 2). R. Ovadia Yosef's and R. Mordechai Eliyahu's presets start the seven days
+  again after it instead, as their sources do (TH 2, 13:5; DT pp. קלד to קלה). The popup that asks her comes with the
+  shared one for rav questions.
 
 ## Consequences
 
