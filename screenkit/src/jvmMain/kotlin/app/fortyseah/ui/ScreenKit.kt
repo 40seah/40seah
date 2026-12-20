@@ -469,15 +469,26 @@ fun <T> nodesDrawn(
 /** Every text this scene shows now, such as after a tap. */
 fun ImageComposeScene.texts(): List<String> = placedNodes().flatMap(::textsOf)
 
+/** Where [content] draws the one node [which] picks, right to left if [rtl], in px at a density of 1. */
+fun boundsOf(
+    rtl: Boolean = false,
+    content: @Composable () -> Unit,
+    which: (SemanticsNode) -> Boolean,
+): Rect =
+    nodesDrawn(rtl, content = content) { node ->
+        listOfNotNull(
+            node.boundsInRoot.takeIf {
+                which(node)
+            },
+        )
+    }.single()
+
 /** The middle of the one node [which] picks where [content] draws it, right to left if [rtl], for a `tap`. */
 fun middleOf(
     rtl: Boolean = false,
     content: @Composable () -> Unit,
     which: (SemanticsNode) -> Boolean,
-): DpOffset =
-    nodesDrawn(rtl, content = content) { node -> listOfNotNull(node.boundsInRoot.center.takeIf { which(node) }) }
-        .single()
-        .let { DpOffset(it.x.dp, it.y.dp) }
+): DpOffset = boundsOf(rtl, content, which).center.let { DpOffset(it.x.dp, it.y.dp) }
 
 /**
  * Every node of this scene's semantics placed on screen. Not Compose's ui-test, which the app does not take: on the

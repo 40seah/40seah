@@ -77,10 +77,7 @@ class ExplanationsTest : ScreenshotTests() {
     fun tappingATermOpensItsPage() {
         var opened = 0
         val note = @Composable { Explained(glossary, { opened++ }) { Note("[Dusk](dusk) comes before night") } }
-        val word =
-            nodesDrawn(content = note) { node ->
-                listOfNotNull(node.boundsInRoot.takeIf { textsOf(node) == listOf("Dusk comes before night") })
-            }.single()
+        val word = boundsOf(content = note) { textsOf(it) == listOf("Dusk comes before night") }
         themed("explanation-open", tap = DpOffset((word.left + 8).dp, word.center.y.dp), content = note)
         assertEquals(1, opened)
     }

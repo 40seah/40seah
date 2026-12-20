@@ -63,9 +63,7 @@ class FillOrScrollTest {
                     Box(Modifier.fillMaxWidth().height(50.dp).testTag(MIDDLE))
                 }
             }
-        val top =
-            nodesDrawn(content = page) { node -> listOfNotNull(node.boundsInRoot.top.takeIf { node.tagged(MIDDLE) }) }
-        assertEquals(listOf(40f + (804f - 550f) / 2 + 300f), top)
+        assertEquals(40f + (804f - 550f) / 2 + 300f, boundsOf(content = page) { it.tagged(MIDDLE) }.top)
     }
 
     /** Why a scroll into view keeps Compose's spring when the phone asks for less motion (ADR 0064). */

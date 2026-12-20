@@ -45,9 +45,7 @@ class SecretFieldTest : ScreenshotTests() {
                             Text(below)
                         }
                     }
-                    nodesDrawn(rtl, content = content) { node ->
-                        listOfNotNull(node.boundsInRoot.top.takeIf { textsOf(node) == listOf(below) })
-                    }.single()
+                    boundsOf(rtl, content) { textsOf(it) == listOf(below) }.top
                 }
             assertEquals(tops.first(), tops.last(), "what is below stays put in $suffix")
         }
