@@ -27,7 +27,7 @@ enum class SettingScope(
     /** The custom and its rule values: backed up, and synced between spouses after the MVP. */
     SHARED("shared"),
 
-    /** Notifications, discreet wording, Shabbos mode, app lock, role: never leave the phone. */
+    /** Notifications, Shabbos mode, app lock, last place, role: never leave the phone. */
     DEVICE("device"),
 }
 

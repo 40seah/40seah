@@ -388,7 +388,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
   scheduler, with what a bedikah's Done checks off.
 - `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
   notification and those already due that still matter, each with when it goes or went, in full words even with
-  discreet wording on.
+  Hide notification details on.
 - `checkOffReminder`: Done on a bedikah reminder, from what `ScheduledReminder.done` gave the notification.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
