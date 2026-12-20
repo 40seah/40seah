@@ -46,11 +46,20 @@ data class OnahSlot(
     /** The same onah [days] Hebrew days later. */
     fun plusDays(days: Int): OnahSlot = OnahSlot(dayDate.plusDays(days), onah)
 
+    /** The number [slot] has in a count of onahs that starts with this one as onah 1. */
+    fun onahNumberOn(slot: OnahSlot): Int = (slot.index - index + 1).toInt()
+
+    /** The onah numbered [number] in a count that starts with this one as onah 1: the reverse of [onahNumberOn]. */
+    fun onahNumbered(number: Int): OnahSlot = plusOnahs(number - 1)
+
     override fun compareTo(other: OnahSlot): Int = index.compareTo(other.index)
 
     override fun toString(): String = if (onah == Onah.NIGHT) "night of $startDate" else "day of $dayDate"
 
     companion object {
+        /** The night onah that begins on the civil [evening]: the reverse of [startDate]. */
+        fun nightAfter(evening: LocalDate): OnahSlot = OnahSlot(evening.plusDays(1), Onah.NIGHT)
+
         fun ofIndex(index: Long): OnahSlot {
             val day = index.floorDiv(2L)
             val onah = if (index.mod(2L) == 0L) Onah.NIGHT else Onah.DAY

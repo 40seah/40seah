@@ -253,9 +253,9 @@ class OnahRulesTest {
             )
         // From the night of 7 January to the day of 30 January: 46 onahs; again from the night of 3 February.
         val start = OnahSlot(LocalDate(2027, 1, 8), Onah.NIGHT)
-        val n = (OnahSlot(LocalDate(2027, 1, 30), Onah.DAY).index - start.index + 1).toInt()
+        val n = start.onahNumberOn(OnahSlot(LocalDate(2027, 1, 30), Onah.DAY))
         assertEquals(46, n)
-        val expected = OnahSlot(LocalDate(2027, 2, 4), Onah.NIGHT).plusOnahs(n - 1)
+        val expected = OnahSlot(LocalDate(2027, 2, 4), Onah.NIGHT).onahNumbered(n)
         assertTrue("haflagah46-onahs" in t.kinds(expected.toString()))
     }
 
