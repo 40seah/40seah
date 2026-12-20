@@ -54,12 +54,24 @@ internal object SourceScan {
         return found
     }
 
-    /** Every Kotlin file under [root], leaving out build output. */
-    fun kotlinFiles(root: File): Sequence<File> =
+    /** The project's file at [path], such as `docs/HELPERS.md`. */
+    fun file(path: String): File = File(root, path)
+
+    /** [pattern]'s first group, where it first matches the project's file at [path]; fails naming both if nowhere. */
+    fun firstGroup(
+        pattern: Regex,
+        path: String,
+    ): String = checkNotNull(pattern.find(file(path).readText())) { "$path has no $pattern" }.groupValues[1]
+
+    /** Every file under [root], leaving out build output and hidden folders. */
+    fun files(root: File): Sequence<File> =
         root
             .walkTopDown()
             .onEnter { it == root || (it.name != "build" && !it.name.startsWith(".")) }
-            .filter { it.isFile && (it.extension == "kt" || it.extension == "kts") }
+            .filter { it.isFile }
+
+    /** Every Kotlin file under [root], leaving out build output. */
+    fun kotlinFiles(root: File): Sequence<File> = files(root).filter { it.extension == "kt" || it.extension == "kts" }
 
     /**
      * [text] with comments blanked, and string literals too when [strings] is true; line breaks stay, so line

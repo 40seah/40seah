@@ -42,7 +42,7 @@ compose.resources {
 }
 
 // The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
-// the presets' source tables, each app's manifest and resources, and CI's workflow; a change to any reruns them.
+// the presets' tables, each app's manifest, resources and versions, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmTest") {
     val read =
         listOf(
@@ -54,6 +54,7 @@ tasks.named<Test>("jvmTest") {
             "*/src/main/AndroidManifest.xml",
             "*/src/main/res/**",
             "*/src/androidMain/res/**",
+            "iosApp/project.yml",
         )
     // CiTriggerTest checks that CI runs these tests for each doc on the list, reading the list and CI's workflow.
     systemProperty("fortyseah.read", read.joinToString(","))

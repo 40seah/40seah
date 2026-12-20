@@ -1,6 +1,5 @@
 package app.fortyseah.ui
 
-import java.io.File
 import java.nio.file.FileSystems
 import java.nio.file.Path
 import java.nio.file.PathMatcher
@@ -18,7 +17,7 @@ class CiTriggerTest {
             checkNotNull(
                 System.getProperty("fortyseah.read"),
             ) { "run through Gradle's jvmTest" }.split(',').map(::glob)
-        val ci = File(SourceScan.root, ".github/workflows/ci.yml").readLines()
+        val ci = SourceScan.file(".github/workflows/ci.yml").readLines()
         val trigger =
             ci
                 .dropWhile { "paths: &built" !in it }
@@ -32,10 +31,8 @@ class CiTriggerTest {
         val testedDocs = Regex(script("tested_docs"))
         // The files the tests read, as Gradle's input tree finds them: no build output, no hidden folder.
         val files =
-            SourceScan.root
-                .walkTopDown()
-                .onEnter { it == SourceScan.root || (it.name != "build" && !it.name.startsWith(".")) }
-                .filter { it.isFile }
+            SourceScan
+                .files(SourceScan.root)
                 .map { SourceScan.path(it) }
                 .filter { path -> read.any { it.matches(Path.of(path)) } }
                 .toList()
