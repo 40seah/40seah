@@ -101,7 +101,6 @@ class ExplanationsTest : ScreenshotTests() {
     @Test
     fun whenTheTextThatUnderlinedATermLeavesTheNextOneUnderlinesIt() {
         var first by mutableStateOf(true)
-        val phone = TestWindow.PHONE
         val notes =
             @Composable {
                 Explained(glossary, {}) {
@@ -111,7 +110,7 @@ class ExplanationsTest : ScreenshotTests() {
                     }
                 }
             }
-        whileComposed(phone.width, phone.height, content = notes) { scene ->
+        whileComposed(content = notes) { scene ->
             first = false
             scene.settle(0)
             assertEquals(
@@ -125,7 +124,6 @@ class ExplanationsTest : ScreenshotTests() {
     fun aTermInABottomCardOpensInItsPlaceAndBackComesBackToTheCard() {
         var opened = 0
         lateinit var inTheCard: Explainer
-        val phone = TestWindow.PHONE
         val card =
             @Composable {
                 Explained(glossary, { opened++ }) {
@@ -135,17 +133,19 @@ class ExplanationsTest : ScreenshotTests() {
                     }
                 }
             }
-        whileComposed(phone.width, phone.height, frames = SETTLING_FRAMES, content = card) { scene ->
-            val texts = { scene.placedNodes().flatMap(::textsOf) }
+        whileComposed(frames = SETTLING_FRAMES, content = card) { scene ->
             inTheCard.open(assertNotNull(glossary.page("dusk")))
             val time = scene.settle(SETTLING_FRAMES * FRAME_NANOS)
-            assertTrue("After sunset, before night. Dusk is short." in texts(), "the page shows: ${texts()}")
-            assertTrue("Dusk soon" !in texts(), "the page shows in place of the card's content, not over it")
+            assertTrue(
+                "After sunset, before night. Dusk is short." in scene.texts(),
+                "the page shows: ${scene.texts()}",
+            )
+            assertTrue("Dusk soon" !in scene.texts(), "the page shows in place of the card's content, not over it")
             assertEquals(1, opened, "the app is told the page opened")
             val back = scene.placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.back)) }
             assertNotNull(back.config[SemanticsActions.OnClick].action).invoke()
             scene.settle(time)
-            assertTrue("Dusk soon" in texts(), "Back comes back to the card: ${texts()}")
+            assertTrue("Dusk soon" in scene.texts(), "Back comes back to the card: ${scene.texts()}")
         }
     }
 }

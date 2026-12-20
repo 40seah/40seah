@@ -28,9 +28,6 @@ object Space {
 
     /** At the foot of a scrolling page, so the last card does not sit on the edge. */
     val End = 32.dp
-
-    /** How far down an empty list's one line sits, about a third of the way down a phone. */
-    val EmptyList = 160.dp
 }
 
 /** Corner rounding, from the smallest to the largest surface. */

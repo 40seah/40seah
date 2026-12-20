@@ -25,6 +25,7 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.parts.Explained
+import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.parts.UndoBar
@@ -92,7 +93,7 @@ private fun Screens(
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    // The Undo bar's time runs from the save, also while another tab or the open-shailos list is open.
+    // The Undo bar's time runs from the save, whichever page is open.
     val pendingUndo = model.justSaved
     if (pendingUndo != null) {
         LaunchedEffect(pendingUndo) {
@@ -123,9 +124,23 @@ private fun Screens(
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
                     val lessMotion = LocalReduceMotion.current
-                    NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
-                        NavEntry(page, metadata = motionOf(page, lessMotion)) {
-                            TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
+                    // Undo, after a save, delete or answer, at the foot of Today and of every page gone into.
+                    CompositionLocalProvider(
+                        LocalPageFoot provides { model.justSaved?.let { UndoBar(it, model::undo) } },
+                    ) {
+                        NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
+                            NavEntry(page, metadata = motionOf(page, lessMotion)) {
+                                TermPage {
+                                    PageContent(
+                                        page,
+                                        model,
+                                        platform,
+                                        now,
+                                        modifier,
+                                        zmanimDay,
+                                    ) { zmanimDay = it }
+                                }
+                            }
                         }
                     }
                 }
@@ -177,9 +192,7 @@ private fun PageContent(
                 preview = model::previewAnswer,
                 onOpen = model::openEntry,
                 onAnswer = model::answerNow,
-                onClose = model::closeShailahList,
-                justSaved = model.justSaved,
-                onUndo = model::undo,
+                onBack = model::closeShailahList,
             )
         }
 
@@ -188,9 +201,7 @@ private fun PageContent(
                 days = remember(model.revision, now) { model.bedikahDays(now) },
                 onTick = { date, tick -> model.tapBedikah(tick, date) },
                 onAsk = model::askAboutBedikah,
-                onClose = model::closeBedikahWeek,
-                justSaved = model.justSaved,
-                onUndo = model::undo,
+                onBack = model::closeBedikahWeek,
             )
         }
     }
@@ -210,15 +221,12 @@ private fun TabPage(
     when (tab) {
         Tab.Today -> {
             val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
-            val saved = model.justSaved
             val clock24 = LocalUses24HourClock.current
             TodayScreen(
                 state = state,
                 onPress = model::press,
                 canRequestLocation = platform.canRequestLocation,
                 onRequestLocation = platform::requestLocation,
-                justSaved = saved,
-                onUndo = model::undo,
                 onShowDay = model::showDay,
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.openShailahs().size },
@@ -339,7 +347,10 @@ private fun NoPlaceYet(
     model: AppModel,
     platform: Platform,
     modifier: Modifier,
-) = TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, null, {}, modifier)
+) = // Without Today's Undo: the Calendar shows its own.
+    CompositionLocalProvider(LocalPageFoot provides {}) {
+        TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, modifier)
+    }
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 

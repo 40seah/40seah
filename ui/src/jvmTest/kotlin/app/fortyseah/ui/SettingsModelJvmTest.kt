@@ -20,7 +20,10 @@ import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.undo
 import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.text.shortDateText
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -255,13 +258,42 @@ class SettingsModelJvmTest {
 
     @Test
     fun pastPeriodsSkipDatesAlreadySaved() {
-        val model = modelInBrooklyn()
-        model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY)), wentToMikvah = true)
+        val model = modelInBrooklyn().withPastPeriod(LocalDate(2026, 11, 8))
         model.savePastPeriods(
             listOf(PastPeriod(LocalDate(2026, 11, 8), Onah.DAY), PastPeriod(LocalDate(2026, 10, 10), Onah.DAY)),
             wentToMikvah = true,
         )
-        assertEquals(listOf(LocalDate(2026, 11, 8), LocalDate(2026, 10, 10)), model.sightingDates())
+        assertEquals(listOf(LocalDate(2026, 11, 8), LocalDate(2026, 10, 10)), model.sightings().map { it.date })
+    }
+
+    @Test
+    fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItOffersUndoThere() {
+        val model = modelInBrooklyn().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
+        val sighting = model.sightings().single()
+        val card = Card(CardKind.PAST_PERIODS)
+        model.open(card)
+        val row = composed { keep -> keep(shortDateText(sighting.date)) }
+        val undo = string(Res.string.undo)
+        drawingApp(model) {
+            tap(row)
+            assertEquals(sighting.id, model.entry.draft?.editing)
+            assertEquals(Page.Entry, model.pages.last())
+            model.deleteEditing()
+            render()
+            assertEquals(Page.Setting(card), model.pages.last())
+            assertTrue(undo in texts(), "Undo on the card after a delete")
+        }
+    }
+
+    @Test
+    fun aTabWithNoPlaceYetShowsUndoOnceAfterADelete() {
+        val model = model().pastFirstRun()
+        val sighting = store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        model.openEntry(sighting.id)
+        model.deleteEditing()
+        model.selectTab(Tab.Calendar)
+        val undo = string(Res.string.undo)
+        drawingApp(model) { assertEquals(1, texts().count { it == undo }, "Undo once on the Calendar with no place") }
     }
 
     @Test

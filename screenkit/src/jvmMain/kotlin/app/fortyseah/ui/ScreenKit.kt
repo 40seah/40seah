@@ -267,9 +267,6 @@ abstract class ScreenshotTests {
         }
     }
 
-    /** The text of [key] in the language the test is in. */
-    protected fun string(key: StringResource): String = runBlocking { getString(key) }
-
     /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
     protected fun inLanguage(
         tag: String,
@@ -333,6 +330,9 @@ abstract class ScreenshotTests {
     }
 }
 
+/** The text of [key] in the language the test is in. */
+fun string(key: StringResource): String = runBlocking { getString(key) }
+
 /** Two seconds of frames at 60 a second: long enough for any of the app's motion to settle. */
 const val SETTLING_FRAMES = 120
 
@@ -382,6 +382,12 @@ fun ImageComposeScene.touch(
     return now
 }
 
+/** A finger's tap at the middle of [node] at [time]; hands back the time after it. */
+fun ImageComposeScene.tapOn(
+    node: SemanticsNode,
+    time: Long,
+): Long = touch(node.boundsInRoot.center, Offset.Zero, 0, time)
+
 /**
  * Draws [frames] from [time] on this scene's clock, by default until what the last step set going has settled; hands
  * back the time after them, for the next step.
@@ -407,12 +413,12 @@ fun <T> composed(
 }
 
 /**
- * Composes [content] in a [width] by [height] px scene at [density] with [insets], in the light theme, right to left if
- * [rtl], [frames] frames on, then hands back what [then] makes of the scene while it is still on screen.
+ * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right
+ * to left if [rtl], [frames] frames on, then hands back what [then] makes of the scene while it is still on screen.
  */
 fun <T> whileComposed(
-    width: Int = 1,
-    height: Int = 1,
+    width: Int = TestWindow.PHONE.width,
+    height: Int = TestWindow.PHONE.height,
     density: Density = Density(1f),
     rtl: Boolean = false,
     insets: TestInsets = TestInsets(),
@@ -459,6 +465,19 @@ fun <T> nodesDrawn(
         it.placedNodes().flatMap(read)
     }
 }
+
+/** Every text this scene shows now, such as after a tap. */
+fun ImageComposeScene.texts(): List<String> = placedNodes().flatMap(::textsOf)
+
+/** The middle of the one node [which] picks where [content] draws it, right to left if [rtl], for a `tap`. */
+fun middleOf(
+    rtl: Boolean = false,
+    content: @Composable () -> Unit,
+    which: (SemanticsNode) -> Boolean,
+): DpOffset =
+    nodesDrawn(rtl, content = content) { node -> listOfNotNull(node.boundsInRoot.center.takeIf { which(node) }) }
+        .single()
+        .let { DpOffset(it.x.dp, it.y.dp) }
 
 /**
  * Every node of this scene's semantics placed on screen. Not Compose's ui-test, which the app does not take: on the

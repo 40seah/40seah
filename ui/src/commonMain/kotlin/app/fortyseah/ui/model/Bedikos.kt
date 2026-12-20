@@ -29,7 +29,7 @@ data class BedikahTick(
     val afterSunset: Boolean = false,
 )
 
-/** One day of the seven days on the week sheet: its [number], 1 to 7, and its bedikos. */
+/** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */
 data class BedikahDay(
     val date: LocalDate,
     val number: Int,
@@ -64,7 +64,7 @@ fun sevenDaysOn(
 
 /**
  * The cycle whose seven days hold [date] at the moment of this status: none once the mikvah has ended them, even on
- * the evening of day 7, so Today, the week sheet and a new entry find no bedikos to check off after it.
+ * the evening of day 7, so Today, the week page and a new entry find no bedikos to check off after it.
  */
 fun Status.sevenDaysOn(
     date: LocalDate,

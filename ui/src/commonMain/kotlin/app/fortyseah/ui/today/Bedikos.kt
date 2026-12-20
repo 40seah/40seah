@@ -1,21 +1,16 @@
 package app.fortyseah.ui.today
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.status
+import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.SheetPage
-import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_after_sunset
 import app.fortyseah.ui.res.bedikah_week
@@ -34,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * One bedikah as a chip: open, checked off (filled, with its time), or held by a shailah about it. Today and the week
- * sheet both use it, so a tick looks the same wherever it is.
+ * page both use it, so a tick looks the same wherever it is.
  */
 @Composable
 fun BedikahChip(
@@ -82,7 +77,7 @@ fun tickValue(tick: BedikahTick): String? {
 }
 
 /**
- * The week sheet (spec, "Check-off screens"): each day of the seven days so far with its bedikos, to fill in a
+ * The week page (spec, "Check-off screens"): each day of the seven days so far with its bedikos, to fill in a
  * missed one or fix one, and on each day a Shailah chip to ask about one that is not clear.
  */
 @Composable
@@ -90,28 +85,22 @@ fun BedikahWeekScreen(
     days: List<BedikahDay>,
     onTick: (LocalDate, BedikahTick) -> Unit,
     onAsk: (BedikahDay) -> Unit,
-    onClose: () -> Unit,
-    justSaved: JustSaved?,
-    onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
 ) {
-    Box(modifier.fillMaxSize()) {
-        SheetPage(stringResource(Res.string.bedikah_week), onClose) {
-            Section(null) {
-                days.asReversed().forEach { day ->
-                    // The days run up to today, which comes first.
-                    val date = if (day.isToday) stringResource(Res.string.entry_today) else shortDateText(day.date)
-                    ChipsBlock(
-                        stringResource(Res.string.bedikah_week_day, day.number.toString(), date),
-                        choices = false,
-                    ) {
-                        day.ticks.forEach { tick -> BedikahChip(tick) { onTick(day.date, tick) } }
-                        // Not sure about one of the day's bedikos: a shailah about it.
-                        ShailahPill(typeName(EntryType.SHAILAH), { onAsk(day) }, icon = LineIcon.QUESTION)
-                    }
+    CardPage(stringResource(Res.string.bedikah_week), onBack) {
+        Section(null) {
+            days.asReversed().forEach { day ->
+                // The days run up to today, which comes first.
+                val date = if (day.isToday) stringResource(Res.string.entry_today) else shortDateText(day.date)
+                ChipsBlock(
+                    stringResource(Res.string.bedikah_week_day, day.number.toString(), date),
+                    choices = false,
+                ) {
+                    day.ticks.forEach { tick -> BedikahChip(tick) { onTick(day.date, tick) } }
+                    // Not sure about one of the day's bedikos: a shailah about it.
+                    ShailahPill(typeName(EntryType.SHAILAH), { onAsk(day) }, icon = LineIcon.QUESTION)
                 }
             }
         }
-        if (justSaved != null) UndoBar(justSaved, onUndo)
     }
 }

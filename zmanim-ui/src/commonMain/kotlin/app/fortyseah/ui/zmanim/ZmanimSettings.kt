@@ -90,7 +90,7 @@ fun ZmanimSettingsPage(
         askFirst<Unit>(
             stringResource(Res.string.zmanim_reset_list_title),
             stringResource(Res.string.zmanim_reset_confirm),
-            { stringResource(Res.string.zmanim_reset_list_text) },
+            { listOf(stringResource(Res.string.zmanim_reset_list_text)) },
         ) { onResetList() }
     ActionRow(stringResource(Res.string.zmanim_reset_list)) { reset(Unit) }
 }

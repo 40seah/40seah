@@ -3,6 +3,7 @@ package app.fortyseah.ui.parts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -49,14 +51,19 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A setting card or first-run step: a title with Back, a scrolling body, and a [bottom] row that scrolls after the
- * body while the keyboard is open. With no [title], the body sits in the middle of the page, as on Welcome.
+ * What Today and every [CardPage] show at the foot of their body, above a bottom row: the Undo `App` provides. Not
+ * Scaffold's snackbarHost, as Undo is the app's state, not a queued message, and stays as pages open over each other.
+ */
+val LocalPageFoot = staticCompositionLocalOf<@Composable BoxScope.() -> Unit> { {} }
+
+/**
+ * A place gone into, such as a setting card, a list or a first-run step: a title with Back, a scrolling body, and a
+ * [bottom] row that scrolls after the body while the keyboard is open. With no [title], the body sits in the middle.
  */
 @Composable
 fun CardPage(
     title: String?,
     onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -69,7 +76,7 @@ fun CardPage(
     // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
     val latestBottom by rememberUpdatedState(bottom)
     val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
-    Column(modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
         if (title != null) PageHeader(title, onBack)
         BoxWithConstraints(Modifier.weight(1f)) {
             Column(
@@ -79,6 +86,7 @@ fun CardPage(
                 content()
                 if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
             }
+            LocalPageFoot.current(this)
         }
         if (!typing && bottom != null) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottomRow() }

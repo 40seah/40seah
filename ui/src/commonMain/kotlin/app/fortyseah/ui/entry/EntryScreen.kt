@@ -28,7 +28,6 @@ import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SheetPage
 import app.fortyseah.ui.parts.TextDialog
 import app.fortyseah.ui.parts.TimeDialog
@@ -63,7 +62,6 @@ import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -124,7 +122,6 @@ fun EntryScreen(
     entryDay: (EntryType, Instant, Place?) -> LocalDate,
     actions: EntryActions,
     countdown: CountdownActions,
-    modifier: Modifier = Modifier,
     preview: (EntryDraft) -> TodayView? = { null },
     shailahOpen: Boolean = false,
 ) {
@@ -152,9 +149,7 @@ fun EntryScreen(
     SheetPage(
         title = stringResource(title),
         onClose = actions::cancel,
-        modifier = modifier,
         onTap = countdown::pause,
-        bodySpacing = Space.Section,
         footer = { CountdownArea(draft, actions, countdown) },
     ) {
         Column {

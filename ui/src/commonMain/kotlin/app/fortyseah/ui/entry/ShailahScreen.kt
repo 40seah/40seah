@@ -1,40 +1,21 @@
 package app.fortyseah.ui.entry
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.design.res.cancel
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.parts.BottomSheet
+import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.QuietButton
-import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.parts.SheetPage
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwipeAction
 import app.fortyseah.ui.parts.SwipeRow
-import app.fortyseah.ui.parts.UndoBar
-import app.fortyseah.ui.parts.pagePadding
+import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
@@ -49,12 +30,10 @@ import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
-import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * What an answer would change, in a line or two; nothing while it waits. The engine runs only for Niddah, once
@@ -128,60 +107,32 @@ fun ShailahListScreen(
     preview: (String, ShailahOutcome) -> TodayView?,
     onOpen: (String) -> Unit,
     onAnswer: (String, ShailahOutcome) -> Unit,
-    onClose: () -> Unit,
-    justSaved: JustSaved?,
-    onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
 ) {
-    val p = LocalPalette.current
-    var confirming by remember { mutableStateOf<StoredEntry?>(null) }
-    Box(modifier.fillMaxSize()) {
-        SheetPage(stringResource(Res.string.shailos_title), onClose, bodySpacing = Space.Small) {
-            if (shailahs.isEmpty()) {
-                Text(
-                    stringResource(Res.string.shailos_none),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = color(p.textMuted),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = Space.EmptyList),
-                )
-            } else {
-                RowsCard {
-                    shailahs.forEach { shailah ->
-                        key(shailah.id) {
-                            ShailahRow(
-                                shailah = shailah,
-                                onOpen = { onOpen(shailah.id) },
-                                onOk = { onAnswer(shailah.id, ShailahOutcome.CONTINUE) },
-                                onNiddah = { confirming = shailah },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if (justSaved != null) {
-            UndoBar(justSaved, onUndo)
-        }
-    }
-    // Niddah is confirmed in a sheet rather than with askFirst: it lists what the answer will change, which needs the
-    // room.
-    confirming?.let { shailah ->
-        BottomSheet({ confirming = null }) {
-            Column(
-                Modifier.fillMaxWidth().pagePadding(),
-                verticalArrangement = Arrangement.spacedBy(Space.Small),
-            ) {
-                Text(answerName(ShailahOutcome.NIDDAH), style = MaterialTheme.typography.titleSmall)
+    val confirmNiddah =
+        askFirst<StoredEntry>(
+            answerName(ShailahOutcome.NIDDAH),
+            stringResource(Res.string.answer_confirm),
+            { shailah ->
                 answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
                     preview(shailah.id, ShailahOutcome.NIDDAH)
-                }.forEach { Note(it, Modifier) }
-                Row(Modifier.fillMaxWidth().padding(top = Space.Small), horizontalArrangement = Arrangement.End) {
-                    QuietButton(stringResource(DesignRes.string.cancel), { confirming = null })
-                    QuietButton(stringResource(Res.string.answer_confirm), {
-                        confirming = null
-                        onAnswer(shailah.id, ShailahOutcome.NIDDAH)
-                    }, tint = color(p.status.sighting))
+                }
+            },
+        ) { onAnswer(it.id, ShailahOutcome.NIDDAH) }
+    CardPage(stringResource(Res.string.shailos_title), onBack) {
+        if (shailahs.isEmpty()) {
+            Note(stringResource(Res.string.shailos_none))
+        } else {
+            Section(null) {
+                shailahs.forEach { shailah ->
+                    key(shailah.id) {
+                        ShailahRow(
+                            shailah = shailah,
+                            onOpen = { onOpen(shailah.id) },
+                            onOk = { onAnswer(shailah.id, ShailahOutcome.CONTINUE) },
+                            onNiddah = { confirmNiddah(shailah) },
+                        )
+                    }
                 }
             }
         }

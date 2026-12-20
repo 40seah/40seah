@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.time.Onah
@@ -43,12 +45,24 @@ import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
+/** Periods not yet saved, as each one's day number and onah, for the card's saved state. */
+private val pastPeriodsSaver =
+    listSaver<List<PastPeriod>, Any>(
+        save = { periods -> periods.flatMap { listOf(it.date.toEpochDays(), it.onah.name) } },
+        restore = { saved ->
+            saved.chunked(2).map { (day, onah) ->
+                PastPeriod(LocalDate.fromEpochDays(day as Long), Onah.valueOf(onah as String))
+            }
+        },
+    )
+
 /**
  * The Past periods card: the last few start dates, each by day or at night, newest first, up to six, and whether
- * she went to the mikvah since the latest. Saving adds them as sightings; ones saved before show above.
+ * she went to the mikvah since the latest. Saving adds them as sightings; saved ones show above and open their entry.
  */
 @Composable
 fun PastPeriodsCard(
@@ -57,15 +71,16 @@ fun PastPeriodsCard(
     onDone: () -> Unit,
 ) {
     val p = LocalPalette.current
-    var periods by remember { mutableStateOf(emptyList<PastPeriod>()) }
-    var went by remember { mutableStateOf<Boolean?>(null) }
+    // Saved, so they are still there when a saved period's entry, opened over the card, closes.
+    var periods by rememberSaveable(stateSaver = pastPeriodsSaver) { mutableStateOf(emptyList<PastPeriod>()) }
+    var went by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var picking by remember { mutableStateOf(false) }
     val place = model.rememberPlace()
     val hasPlace = place != null
     val today = remember(place) { place?.let { model.now().toLocalDateTime(it.timeZone).date } }
-    val saved = remember(model.revision) { model.sightingDates().take(PastPeriods.MAX) }
+    val saved = remember(model.revision) { model.sightings().take(PastPeriods.MAX) }
     // Only the newest period needs the question; one already saved and newer has its own entries.
-    val asks = periods.isNotEmpty() && saved.none { it > periods.first().date }
+    val asks = periods.isNotEmpty() && saved.none { it.date > periods.first().date }
 
     CardPage(
         stringResource(Res.string.settings_past_periods),
@@ -81,8 +96,9 @@ fun PastPeriodsCard(
         Note(stringResource(Res.string.past_intro))
         if (!hasPlace) Note(stringResource(Res.string.past_needs_place))
         if (saved.isNotEmpty()) {
-            // Saved periods are entries now: they change or go from the calendar, so here they only show.
-            Section(stringResource(Res.string.past_already)) { saved.forEach { ListRow(shortDateText(it)) } }
+            Section(stringResource(Res.string.past_already)) {
+                saved.forEach { ListRow(shortDateText(it.date), onClick = { model.openEntry(it.id) }) }
+            }
         }
         if (periods.isNotEmpty()) {
             Section(null) {
@@ -132,8 +148,10 @@ fun PastPeriodsCard(
             initial = null,
             latest = today,
             confirm = stringResource(Res.string.past_add),
-            onDone = {
-                if (it != null && it !in saved) periods = PastPeriods.add(periods, PastPeriod(it, Onah.DAY))
+            onDone = { date ->
+                if (date != null && saved.none { it.date == date }) {
+                    periods = PastPeriods.add(periods, PastPeriod(date, Onah.DAY))
+                }
                 picking = false
             },
         )

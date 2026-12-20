@@ -24,9 +24,7 @@ class BottomSheetTest : ScreenshotTests() {
         val tall = "A line of a card taller than the phone. ".repeat(60)
         var closed = false
         whileComposed(
-            phone.width,
-            phone.height,
-            density,
+            density = density,
             insets = TestInsets(statusBar = bar),
             content = { BottomSheet({ closed = true }, "Title") { Note(tall) } },
         ) { scene ->
@@ -35,7 +33,7 @@ class BottomSheetTest : ScreenshotTests() {
             val sheet = scene.placedNodes().single { SemanticsProperties.PaneTitle in it.config }
             assertEquals(with(density) { bar.toPx() }, sheet.boundsInRoot.top)
             val close = scene.placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.cancel)) }
-            time = scene.touch(close.boundsInRoot.center, Offset.Zero, 0, time)
+            time = scene.tapOn(close, time)
             scene.settle(time)
         }
         assertTrue(closed, "Close lowers the sheet")

@@ -1,8 +1,6 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.ok
 import app.fortyseah.ui.parts.SaveFileButton
@@ -20,11 +18,8 @@ class SaveFileButtonTest : ScreenshotTests() {
                 @Composable {
                     SaveFileButton(label, { "synthetic" to ByteArray(0) }, { _, _, done -> done(written) }) { after++ }
                 }
-            val center =
-                nodesDrawn(content = button) { node ->
-                    listOfNotNull(node.boundsInRoot.center.takeIf { textsOf(node) == listOf(label) })
-                }.single()
-            themed("save-file-$written", tap = DpOffset(center.x.dp, center.y.dp), content = button)
+            val middle = middleOf(content = button) { textsOf(it) == listOf(label) }
+            themed("save-file-$written", tap = middle, content = button)
             assertEquals(if (written) 1 else 0, after, "the step after saving, with the file written: $written")
         }
     }

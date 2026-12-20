@@ -16,6 +16,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -23,6 +24,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import kotlinx.datetime.LocalDate
@@ -54,8 +56,7 @@ fun <T> drawingApp(
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    val phone = TestWindow.PHONE
-    return whileComposed(phone.width, phone.height, content = { app.Content(model) }) { app.on(it).act() }
+    return whileComposed(content = { app.Content(model) }) { app.on(it).act() }
 }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
@@ -96,6 +97,15 @@ class AppScene internal constructor(
         return leftToThePhone
     }
 
+    /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
+    fun tap(text: String) {
+        time = scene.tapOn(scene.placedNodes().last { text in textsOf(it) }, time)
+        render()
+    }
+
+    /** [ImageComposeScene.texts] of the app as it is drawn now. */
+    fun texts(): List<String> = scene.texts()
+
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
         page().config[SemanticsActions.ScrollBy].action?.invoke(0f, px)
@@ -115,6 +125,10 @@ class AppScene internal constructor(
             .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
             .maxBy { it.size.width * it.size.height }
 }
+
+/** [this] model with one past period saved, by day on [date], with the mikvah after it. */
+fun AppModel.withPastPeriod(date: LocalDate) =
+    apply { savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true) }
 
 /** The sample history in Brooklyn, on a phone whose clock reads [at]. */
 fun sampleModel(at: Instant): AppModel {
@@ -142,8 +156,6 @@ fun TodayShot(
     state,
     {},
     false,
-    {},
-    null,
     {},
     openShailahs = openShailahs,
     pastPeriodsOffer = pastPeriodsOffer,

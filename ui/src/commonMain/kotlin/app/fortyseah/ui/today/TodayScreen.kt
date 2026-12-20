@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.ui.DayState
-import app.fortyseah.ui.JustSaved
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.SecretCountdown
@@ -52,9 +51,9 @@ import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
+import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RoundButton
-import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
@@ -95,8 +94,6 @@ fun TodayScreen(
     onPress: (Action) -> Unit,
     canRequestLocation: Boolean,
     onRequestLocation: () -> Unit,
-    justSaved: JustSaved?,
-    onUndo: () -> Unit,
     modifier: Modifier = Modifier,
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
@@ -154,7 +151,7 @@ fun TodayScreen(
                 )
             }
         }
-        if (justSaved != null) UndoBar(justSaved, onUndo)
+        LocalPageFoot.current(this)
         countdown.left?.let {
             Text(
                 it.toString(),
@@ -240,7 +237,7 @@ private fun StatusLines(
             ChipsBlock(null, choices = false, centered = true) {
                 state.ticks.forEach { BedikahChip(it) { onTick(it) } }
             }
-            // The week sheet is for the seven days' bedikos, not the one after an onah.
+            // The week page is for the seven days' bedikos, not the one after an onah.
             if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
                 LinkLine(stringResource(Res.string.bedikah_week), onWeek)
             }
