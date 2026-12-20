@@ -108,9 +108,12 @@ object SettingsCodec {
             sep.choice<VestOnahOnMikvahNight>("vest-onah-on-mikvah-night", {
                 it.vestOnahOnMikvahNight
             }, { r, v -> r.copy(vestOnahOnMikvahNight = v) }),
-            sep.choice<AskOrWaive>("day-31-on-mikvah-night", {
+            sep.choice<Day31OnMikvahNight>("day-31-on-mikvah-night", {
                 it.day31OnMikvahNight
             }, { r, v -> r.copy(day31OnMikvahNight = v) }),
+            sep.choice<MovedOntoYomTov>("moved-onto-yom-tov", {
+                it.movedOntoYomTov
+            }, { r, v -> r.copy(movedOntoYomTov = v) }),
             sep.choice<TishaBavPutOff>("tisha-bav-put-off", {
                 it.tishaBavPutOff
             }, { r, v -> r.copy(tishaBavPutOff = v) }),
@@ -126,6 +129,7 @@ object SettingsCodec {
             beinonis.choice<BeinonisDays>("onah-beinonis-days", {
                 it.onahBeinonisDays
             }, { r, v -> r.copy(onahBeinonisDays = v) }),
+            beinonis.choice<Day31Alone>("day-31-alone", { it.day31Alone }, { r, v -> r.copy(day31Alone = v) }),
             beinonis.choice<VestSpan>("onah-beinonis-length", {
                 it.onahBeinonisSpan
             }, { r, v -> r.copy(onahBeinonisSpan = v) }),

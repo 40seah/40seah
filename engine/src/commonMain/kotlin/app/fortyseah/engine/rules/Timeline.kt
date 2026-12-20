@@ -474,6 +474,9 @@ enum class FlagKind {
     /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
+    /** The app took the stricter side of an open question for the rav, [Flag.question]: ask your rav (ADR 0086). */
+    STRICTER_DEFAULT,
+
     /**
      * A sighting fell outside a vest kavua that cancels onah beinonis: the user is offered to keep onah beinonis
      * again for it.
@@ -491,6 +494,8 @@ data class Flag(
     val kind: FlagKind,
     val at: Instant,
     val entryId: String? = null,
+    /** The open question a [FlagKind.STRICTER_DEFAULT] is about. */
+    val question: RavQuestion? = null,
 )
 
 /** Where a period that sets vestos began, and its interval in days from the one before; null across a pause. */

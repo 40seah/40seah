@@ -233,6 +233,11 @@
     <string name="option_confirm_all">נאר ווען איך נעם עס אן</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו דער קומענדיגער נאכט</string>
+    <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
+    <string name="option_stays">ליל טבילה בלייבט</string>
+    <string name="rule_vestos_day_31_alone">טאג ל״א ווען ער איז דער איינציגער טאג פון דער עונה בינונית</string>
+    <string name="option_full_rules">אלע דינים פון דער עונה בינונית</string>
+    <string name="option_like_a_second_day">די גרינגערע דינים פון א צווייטן טאג</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>

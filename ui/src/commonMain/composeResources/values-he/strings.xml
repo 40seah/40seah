@@ -235,6 +235,11 @@
     <string name="option_confirm_all">רק כשאני מאשרת</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">עונת הווסת עצמה, או ליל יום ל׳, בליל הטבילה</string>
     <string name="option_moves">ליל הטבילה נדחה ללילה הבא</string>
+    <string name="rule_separation_moved_onto_yom_tov">ליל טבילה שנדחה לליל יום טוב</string>
+    <string name="option_stays">ליל הטבילה נשאר</string>
+    <string name="rule_vestos_day_31_alone">יום ל״א כשהוא היום היחיד של העונה הבינונית</string>
+    <string name="option_full_rules">כל דיני העונה הבינונית</string>
+    <string name="option_like_a_second_day">הדינים הקלים של יום שני</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
     <string name="option_ask_rav">לשאול רב; ליל הטבילה נשאר</string>

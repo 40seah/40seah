@@ -862,7 +862,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
-- `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
+- `flagKinds`, `ravQuestions`, `mikvahNightDate`: a timeline's flags, the open rav questions they carry, and the civil
+  date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 
 ### `testkit/src/jvmMain/kotlin/app/fortyseah/testing/CpuTime.kt`

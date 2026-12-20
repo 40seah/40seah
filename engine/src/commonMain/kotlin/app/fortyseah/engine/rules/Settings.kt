@@ -99,9 +99,10 @@ object Presets {
     private val unset =
         HalachicSettings(
             preset = PresetId.DEFAULT,
-            separation = SeparationRules(first(), first(), first(), first(), first(), first()),
+            separation = SeparationRules(first(), first(), first(), first(), first(), first(), first()),
             vestos =
                 VestosRules(
+                    first(),
                     first(),
                     first(),
                     first(),
@@ -138,11 +139,32 @@ enum class Kept {
     NOT_KEPT,
 }
 
-/** Whether a question about an onah on mikvah night is shown, or the onah is waived there. */
-enum class AskOrWaive {
+/** The night of day 31 on mikvah night, when day 31 is the second day of onah beinonis. */
+enum class Day31OnMikvahNight {
+    /** It keeps her from immersing, as day 30 does: mikvah night moves, by the vest's setting (rav question 10). */
+    MOVES,
+
     /** Mikvah night stays, with a note to ask a rav. */
     ASK_RAV,
     WAIVED,
+}
+
+/** A mikvah night moved for an onah or a fast onto Yom Tov night: not in its time (BB 18 n. יב). */
+enum class MovedOntoYomTov {
+    /** It moves past Yom Tov (rav question 17). */
+    MOVES,
+
+    /** She immerses on Yom Tov night. */
+    STAYS,
+}
+
+/** Day 31 when it is her onah beinonis without day 30 before it (the options with day 31 alone). */
+enum class Day31Alone {
+    /** It keeps every rule of onah beinonis, as day 30 would (rav question 24). */
+    FULL_RULES,
+
+    /** It keeps a second day's lighter rules: mikvah night by the setting, and no bedikah when day 30 needs one. */
+    LIKE_A_SECOND_DAY,
 }
 
 /** What happens when mikvah night is the night after Shabbos or Yom Tov. */
@@ -209,10 +231,11 @@ data class SeparationRules(
     val mikvahNightAfterRestDay: MikvahNightAfterRestDay,
     val vestOnahOnMikvahNight: VestOnahOnMikvahNight,
     /** The night of day 31 on mikvah night. */
-    val day31OnMikvahNight: AskOrWaive,
+    val day31OnMikvahNight: Day31OnMikvahNight,
     val tishaBavPutOff: TishaBavPutOff,
     val hefsekEarliestDay: HefsekEarliestDay,
     val sightingAfterSunset: SightingAfterSunset,
+    val movedOntoYomTov: MovedOntoYomTov,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */
@@ -505,6 +528,7 @@ data class VestosRules(
     val besideKavua: BesideKavua,
     val bedikahBlood: BedikahBlood,
     val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,
+    val day31Alone: Day31Alone,
 )
 
 /** Where an onah's separation begins and ends. */

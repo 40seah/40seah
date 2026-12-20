@@ -29,8 +29,8 @@ internal class TimelineCalculator(
     private val settings: HalachicSettings,
     private val place: Place,
     private val clock: HalachicClock = HalachicClock(settings.time),
-    /** Nights a vest's own onah keeps her from immersing, found by a first pass; null in the first pass. */
-    private val blockedNights: Set<OnahSlot>? = null,
+    /** Nights a vest's own onah keeps her from immersing, with the reasons, found by a first pass; else null. */
+    private val blockedNights: Map<OnahSlot, List<Reason>>? = null,
     /** The start of the cycle still open, whose times are [place]'s, where she is now (ADR 0082); null at first. */
     private val openFrom: Instant? = null,
     /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
@@ -474,9 +474,11 @@ internal class TimelineCalculator(
         // Each move is checked again on the night it reaches, with one note for each reason it moved.
         var evening = sevenDays.last()
         while (evening < sevenDays.last().plusDays(MAX_MOVE_DAYS)) {
-            val kind = mikvahNightMove(evening, timesAt) ?: break
-            if (flags.none { it.kind == kind && it.entryId == e.id }) {
-                flags += Flag(kind, clock.boundaries(evening, timesAt).nightfall, e.id)
+            val (kind, questions) = mikvahNightMove(evening, timesAt, inItsTime = evening == sevenDays.last()) ?: break
+            val at = clock.boundaries(evening, timesAt).nightfall
+            if (flags.none { it.kind == kind && it.entryId == e.id }) flags += Flag(kind, at, e.id)
+            questions.filter { q -> flags.none { it.question == q && it.entryId == e.id } }.forEach {
+                flags += Flag(FlagKind.STRICTER_DEFAULT, at, e.id, it)
             }
             evening = evening.plusDays(1)
         }
@@ -514,25 +516,32 @@ internal class TimelineCalculator(
     }
 
     /**
-     * Why mikvah night cannot be the night after [evening], if it cannot: a fast (Code of Jewish Family Purity, p. 49);
-     * after a rest day, by the setting, onto a plain night (p. 42); a vest's own onah, with a note for a rav (18:5).
+     * Why mikvah night cannot be the night after [evening], and the open questions whose stricter side moved it: a fast
+     * (CJFP p. 49); after a rest day (p. 42); Yom Tov night not [inItsTime] (BB 18 n. יב); a vest's own onah (18:5).
      */
     private fun mikvahNightMove(
         evening: LocalDate,
         place: Place,
-    ): FlagKind? {
+        inItsTime: Boolean,
+    ): Pair<FlagKind, List<RavQuestion>>? {
         val night = clock.calendarDayOfNightAfter(evening, place)
         val next = clock.calendarDayOfNightAfter(night.date, place)
         val afterRestDay =
             sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
                 clock.restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
+        val ontoYomTov = !inItsTime && night.yomTov != null && sep.movedOntoYomTov == MovedOntoYomTov.MOVES
+        val blocking = blockedNights?.get(OnahSlot.nightAfter(evening))
         return when {
             night.isYomKippur || (night.isTishaBav && !tishaBavStays(night)) || afterRestDay -> {
-                FlagKind.MIKVAH_NIGHT_MOVED
+                FlagKind.MIKVAH_NIGHT_MOVED to emptyList()
             }
 
-            blockedNights?.contains(OnahSlot.nightAfter(evening)) == true -> {
-                FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH
+            ontoYomTov -> {
+                FlagKind.MIKVAH_NIGHT_MOVED to listOf(RavQuestion.MOVED_ONTO_YOM_TOV)
+            }
+
+            blocking != null -> {
+                FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH to blocking.mapNotNull(::stricterBlock).distinct()
             }
 
             else -> {
@@ -572,8 +581,8 @@ internal class TimelineCalculator(
     ): DayBoundaries = clock.boundaries(sevenDays.last(), at)
 
     /**
-     * Whether [here] at [hereAt] comes before [there] at [thereAt] on another clock, with neither a fallback: the case to
-     * ask a rav (ADRs 0082, 0084). Clocks compare by UTC offset: two zones on one clock are one.
+     * Whether [here] at [hereAt] comes before [there] at [thereAt] on another clock, neither a fallback: the case to ask
+     * a rav (ADRs 0082, 0084). Clocks compare by UTC offset: two zones on one clock are one.
      */
     private fun soonerOnAnotherClock(
         hereAt: Place,
@@ -1641,26 +1650,39 @@ internal class TimelineCalculator(
 
     /**
      * The second day of onah beinonis by count, which needs less than its first day or the date: on mikvah night (BB
-     * 18:6) and for its bedikah by the setting (BB 11:1).
+     * 18:6) and for its bedikah by the setting (BB 11:1). Day 31 alone is one only by the setting (rav question 24).
      */
-    private val Reason.OnahBeinonis.isSecondDay: Boolean get() = !byDate && day == fixed.beinonisSecondDay
+    private val Reason.OnahBeinonis.isSecondDay: Boolean
+        get() =
+            !byDate && day == fixed.beinonisSecondDay &&
+                (ves.onahBeinonisDays == BeinonisDays.DAYS_30_AND_31 || ves.day31Alone == Day31Alone.LIKE_A_SECOND_DAY)
 
     /** Whether [reason] keeps her from immersing on its night: a vest's own onah, the night of day 30 (18:5). */
     private fun blocksMikvahNight(reason: Reason): Boolean =
         when (reason) {
             is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.KEPT
             is Reason.BedikahOnah -> blocksMikvahNight(reason.of)
-            is Reason.OnahBeinonis -> !reason.isSecondDay
+            is Reason.OnahBeinonis -> !reason.isSecondDay || sep.day31OnMikvahNight == Day31OnMikvahNight.MOVES
             else -> true
         }
 
+    /** The open question whose stricter side has [reason], an onah on mikvah night, keep her from immersing. */
+    private fun stricterBlock(reason: Reason): RavQuestion? =
+        when {
+            reason is Reason.OrZarua -> RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT
+            reason is Reason.BedikahOnah -> stricterBlock(reason.of)
+            reason !is Reason.OnahBeinonis || reason.byDate || reason.day != fixed.beinonisSecondDay -> null
+            reason.isSecondDay -> RavQuestion.DAY_31_ON_MIKVAH_NIGHT
+            else -> RavQuestion.DAY_31_ALONE
+        }
+
     /** The nights a vest's own onah keeps her from immersing on, from the mikvah night still ahead, if any. */
-    private fun blockedNights(kavuahs: KavuaResult): Set<OnahSlot> {
-        val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot
-        if (ahead == null) return emptySet()
+    private fun blockedNights(kavuahs: KavuaResult): Map<OnahSlot, List<Reason>> {
+        val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
         return projectVestos(ahead.dayDate, ahead.dayDate.plusDays(MAX_MOVE_DAYS), kavuahs)
-            .filter { (slot, reasons) -> slot.onah == Onah.NIGHT && reasons.any(::blocksMikvahNight) }
-            .keys
+            .filterKeys { it.onah == Onah.NIGHT }
+            .mapValues { (_, reasons) -> reasons.filter(::blocksMikvahNight) }
+            .filterValues { it.isNotEmpty() }
     }
 
     /** A note on each mikvah night that falls in an onah, by what the onah is and what the settings do with it. */
@@ -1686,12 +1708,18 @@ internal class TimelineCalculator(
                 } else {
                     listOfNotNull(
                         FlagKind.DAY_31_ON_MIKVAH_NIGHT.takeIf {
-                            sep.day31OnMikvahNight == AskOrWaive.ASK_RAV && reasons.any { it is Reason.OnahBeinonis }
+                            sep.day31OnMikvahNight == Day31OnMikvahNight.ASK_RAV &&
+                                reasons.any { it is Reason.OnahBeinonis && it.isSecondDay }
                         },
                         orZarua?.takeIf { reasons.any { it is Reason.OrZarua } },
                     )
                 }
             flags += kinds.map { Flag(it, night, c.hefsekId) }
+            // A vest's onah that stays apart on mikvah night by a stricter default: the question for the rav too.
+            if (onVest != null) {
+                val questions = reasons.filter(::blocksMikvahNight).mapNotNull(::stricterBlock).distinct()
+                flags += questions.map { Flag(FlagKind.STRICTER_DEFAULT, night, c.hefsekId, it) }
+            }
         }
     }
 

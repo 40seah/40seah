@@ -12,6 +12,7 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -264,6 +265,9 @@ fun Timeline.vestSlots(): List<String> =
 
 /** The kinds of the flags, in time order. */
 fun Timeline.flagKinds(): List<FlagKind> = flags.map { it.kind }
+
+/** The open questions whose stricter side the timeline took, in the order of its flags. */
+fun Timeline.ravQuestions(): List<RavQuestion> = flags.mapNotNull { it.question }
 
 /** The calendar date whose evening the last cycle's mikvah night begins on. */
 fun Timeline.mikvahNightDate(): LocalDate? = cycles.lastOrNull()?.mikvahNightDate

@@ -161,6 +161,18 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
   - Who holds it: KDH 155 n. ד, pp. תקצז to תקצח [619 to 620] ("שאנו נוהגים יום ל', ולא יום ל"א ... ומונים את היום של הראיה כיום הראשון"); DTH 7:10, p. 102 [100] (and Q&A ג there: "ת: האשכנזים מהדין ינהגו עו"ב ביום 30 בלבד", posthumous edition only); DT p. סו [75]; SA 189:1
   - Who holds otherwise: Days 30 and 31: BB 8:13. Some say day 31, "ואין מחמירים כמותם": DT p. סו [75] and DTH 7:10, p. 102 [100]
 
+### `vestos.day-31-alone`: Day 31 when it is her only day of onah beinonis
+
+- `chassidish`: Every rule of onah beinonis, as day 30 would have (`FULL_RULES`); moot, as day 30 is kept too: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 18:6 and 11:1 give the second day's leniency only to day 31 beside day 30; alone, it is the day itself
+  - Who holds otherwise: A second day's lighter rules (`LIKE_A_SECOND_DAY`): the app before this setting
+- `chabad`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+
 ### `vestos.onah-beinonis-length`: How long
 
 - `chassidish`: Night and day (24 hours) on each, whatever the onset (`NIGHT_AND_DAY`)
@@ -297,9 +309,9 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 
 ### `vestos.or-zarua-on-mikvah-night`: On mikvah night
 
-- `chassidish`: Ask a rav; the app keeps the date and flags it (`ASK_RAV`)
-  - Who holds it: BB 18:6, 11:13 ("תעשה שאלת חכם"); if the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת" (BB 11:13, p. קטז [136]); OH 184:4 (a rav may permit)
-  - Who holds otherwise: Not waived: Agurah (pos 67, "וכן המנהג להחמיר"). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
+- `chassidish`: Kept like the vest itself, so mikvah night moves by the vest's setting (`KEPT`): the stricter side of an open question, awaiting the rav (rulings-log question 9) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 11:13, p. קטז [136]: where the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת"; Agurah (pos 67, "וכן המנהג להחמיר")
+  - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 (a rav may permit). Not waived: Agurah (pos 67, "וכן המנהג להחמיר"). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
 - `chabad`: Waived (`WAIVED`); moot, as no vest has an Or Zarua onah
   - Who holds it: as above
   - Who holds otherwise: Ask a rav: BB 18:6
@@ -364,9 +376,9 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### `separation.day-31-on-mikvah-night`: The night of day 31
 
-- `chassidish`: Ask a rav; mikvah night stays (`ASK_RAV`)
-  - Who holds it: BB 18:6, p. ריט [239] ("תעשה שאלת חכם"); n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael)
-  - Who holds otherwise: Agurah: lenient only in great need; Megged: more widely
+- `chassidish`: Kept like day 30, so mikvah night moves (`MOVES`): the stricter side of an open question, awaiting the rav (rulings-log question 10) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 18:6, p. ריט [239], leaves it to a rav ("תעשה שאלת חכם"); the stricter side keeps day 31 as day 30 (BB 18:5)
+  - Who holds otherwise: Ask a rav, mikvah night stays (`ASK_RAV`): BB 18:6; n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael). Agurah: lenient only in great need; Megged: more widely
 - `chabad`: Waived (`WAIVED`); moot, as day 31 is not kept
   - Who holds it: SAH 189 s.k. 1 ("ולהלכה אין לנו אלא דברי השלחן ערוך", day 30 only); KDT 8:7
   - Who holds otherwise: Ask a rav: BB 18:6
@@ -379,6 +391,18 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `mordechai-eliyahu`: Waived (`WAIVED`); moot, as day 31 is not kept
   - Who holds it: KDH 155 n. ד, pp. תקצז to תקצח [619 to 620] ("שאנו נוהגים יום ל', ולא יום ל"א"); DT p. סו [75] and DTH 7:10, p. 102 [100] ("ואין מחמירים כמותם")
   - Who holds otherwise: For an Ashkenazi woman who also keeps day 31: only a bedikah, without the moch dachuk or white garment through the onah, and permitted after the fact without it (DTH Q&A on 7:10 and DTH 6:11 Q&A ט, quoted under Bedikah: which days; posthumous edition only); neither speaks of mikvah night
+
+### `separation.moved-onto-yom-tov`: A mikvah night moved onto Yom Tov night
+
+- `chassidish`: Moves past Yom Tov (`MOVES`): the stricter side of an open question, awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086)**
+  - Who holds it: BB 18 n. יב, pp. ריז-ריח [237-238]: "ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח", with Chut Hashani stringent lechatchilah, and worse when Yom Tov follows Shabbos
+  - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): Toras Shelamim, Sidrei Taharah, Chochmas Adam 118:8, the Gra in Daas Torah, Taharas Yisrael (BB 18 n. יב); the app before this setting (ADR 0043)
+- `chabad`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish; not searched in the Chabad sefarim
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: awaiting the rav (rulings-log question 17) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish; SA and Rema 197:2 name only Friday night
+  - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): Beis Yosef 197 ("לעולם יכולה לטבול בשבת"), as for Shabbos
 
 ### `separation.tisha-bav-put-off`: The night of a Tisha B'Av put off from Shabbos to Sunday
 

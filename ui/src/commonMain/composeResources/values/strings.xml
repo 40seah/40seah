@@ -243,6 +243,11 @@
     <string name="option_confirm_all">Only when I accept it</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">A vest’s own onah, or the night of day 30, on mikvah night</string>
     <string name="option_moves">Mikvah night is postponed to the next night</string>
+    <string name="rule_separation_moved_onto_yom_tov">A mikvah night moved onto Yom Tov night</string>
+    <string name="option_stays">Mikvah night stays</string>
+    <string name="rule_vestos_day_31_alone">Day 31 when it is the only day of onah beinonis</string>
+    <string name="option_full_rules">Every rule of onah beinonis</string>
+    <string name="option_like_a_second_day">A second day’s lighter rules</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>
