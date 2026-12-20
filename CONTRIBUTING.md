@@ -46,8 +46,9 @@ so the bar for privacy and correctness is high.
    of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
    and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
-5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts` and add the version's section
-   to `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
+5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
+   `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
+   `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
    CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
    changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
    section is missing, the release job fails and publishes nothing.

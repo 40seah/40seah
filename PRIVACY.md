@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
