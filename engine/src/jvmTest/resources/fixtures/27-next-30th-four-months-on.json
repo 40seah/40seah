@@ -1,0 +1,16 @@
+{
+  "name": "A sighting on 30 Tishrei before three months of 29 days keeps 30 Shevat",
+  "notes": "Synthetic: one sighting by day on 30 Tishrei 5784 in Brooklyn. Cheshvan, Kislev and Teves 5784 have 29 days each, so the next 30th is 30 Shevat, four months on; the Chassidish missing-30th setting keeps it (ADR 0031, BB 10:5 n. ג; past three such months, ADR 0076), with its Or Zarua the night before. Checked by hand against KosherKotlin's dates (NextThirtiethTest).",
+  "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
+  "range": ["2024-02-08", "2024-02-10"],
+  "entries": [
+    {"type": "sighting", "at": "2023-10-15T10:00"}
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2024-02-08": ["or-zarua"],
+      "day of 2024-02-09": ["hachodesh"]
+    },
+    "onahsComplete": true
+  }
+}

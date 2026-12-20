@@ -1,6 +1,6 @@
 # 0075. Halachic numbers are named outside the calculator
 
-- Status: Accepted
+- Status: Accepted; amended by [0076](0076-the-next-30th-is-searched-until-found.md)
 - Date: 2026-12-20
 - Amends: [0031](0031-booklet-rules-fixed-in-code.md), [0041](0041-presets-as-layers-bneh-beisecha.md)
 
