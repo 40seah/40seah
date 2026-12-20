@@ -6,9 +6,12 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.dayNumberOn
+import app.fortyseah.engine.time.dayOfNightAfter
+import app.fortyseah.engine.time.eveningBefore
 import app.fortyseah.engine.time.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
@@ -26,8 +29,7 @@ fun HalachicClock.hefsekDeadline(
     place: Place,
 ): Instant {
     val day = boundaries(date, place)
-    val candles = calendarDay(date, place).lightsCandlesBefore(calendarDay(date.plusDays(1), place))
-    return if (candles) day.candleLighting else day.sunset
+    return if (lightsCandlesBeforeSunsetOn(date, place)) day.candleLighting else day.sunset
 }
 
 /**
@@ -43,7 +45,8 @@ fun HalachicClock.entryDate(
 
 /** The civil date an entry of [type], a hefsek or mikvah, at this moment is for: see [HalachicClock.entryDate]. */
 @EngineOnly
-fun HalachicMoment.entryDate(type: EntryType): LocalDate = dayDate.plusDays(if (type == EntryType.MIKVAH) -1 else 0)
+fun HalachicMoment.entryDate(type: EntryType): LocalDate =
+    if (type == EntryType.MIKVAH) dayDate.eveningBefore() else dayDate
 
 /**
  * The civil date she most likely means by an entry of [type] at [at]: for a hefsek after sunset or before sunrise,
@@ -112,7 +115,7 @@ fun SeparationRules.dayOf(
     isRestart: Boolean,
 ): LocalDate {
     val dayBefore = !isRestart && type == EntryType.SIGHTING && moment.isBeinHashmashos && !dayInDoubt(moment)
-    return moment.dayDate.plusDays(if (dayBefore) -1 else 0)
+    return if (dayBefore) moment.dayDate.plusDays(-1) else moment.dayDate
 }
 
 /**
@@ -125,10 +128,10 @@ data class OnahSlot(
     val onah: Onah,
 ) : Comparable<OnahSlot> {
     /** Counts onahs: consecutive slots differ by one. */
-    val index: Long get() = dayDate.toEpochDays() * 2 + if (onah == Onah.NIGHT) 0 else 1
+    val index: Long get() = dayDate.toEpochDays() * ONAHS_PER_DAY + onah.ordinal
 
     /** The civil date on which this onah begins: the evening before [dayDate] for a night onah. */
-    val startDate: LocalDate get() = if (onah == Onah.NIGHT) dayDate.plusDays(-1) else dayDate
+    val startDate: LocalDate get() = if (onah == Onah.NIGHT) dayDate.eveningBefore() else dayDate
 
     /** The slot [count] onahs later (or earlier, when negative). */
     fun plusOnahs(count: Int): OnahSlot = ofIndex(index + count)
@@ -148,13 +151,15 @@ data class OnahSlot(
 
     companion object {
         /** The night onah that begins on the civil [evening]: the reverse of [startDate]. */
-        fun nightAfter(evening: LocalDate): OnahSlot = OnahSlot(evening.plusDays(1), Onah.NIGHT)
+        fun nightAfter(evening: LocalDate): OnahSlot = OnahSlot(evening.dayOfNightAfter(), Onah.NIGHT)
 
-        fun ofIndex(index: Long): OnahSlot {
-            val day = index.floorDiv(2L)
-            val onah = if (index.mod(2L) == 0L) Onah.NIGHT else Onah.DAY
-            return OnahSlot(LocalDate.fromEpochDays(day), onah)
-        }
+        private val ONAHS_PER_DAY = Onah.entries.size.toLong()
+
+        fun ofIndex(index: Long): OnahSlot =
+            OnahSlot(
+                LocalDate.fromEpochDays(index.floorDiv(ONAHS_PER_DAY)),
+                Onah.entries[index.mod(ONAHS_PER_DAY).toInt()],
+            )
     }
 }
 
@@ -266,12 +271,18 @@ sealed interface Reason {
 }
 
 /** What a bedikah after the onah of a vest does. */
-enum class BedikahOnOnah {
-    /** A reminder only, for the day after the onah; it never changes the status. */
-    REMINDER_ONLY,
+enum class BedikahOnOnah(
+    /** How long after the onah it is asked for, or null for until it is recorded. */
+    val awaitedFor: Duration?,
+) {
+    /**
+     * A reminder only, for a day after the onah, after which the vest lapses (Code of Jewish Family Purity, p. 69; for
+     * the rav); it never changes the status.
+     */
+    REMINDER_ONLY(1.days),
 
     /** Needed: until one is recorded, she stays separated (SA 184:9 with the Rema). */
-    REQUIRED,
+    REQUIRED(null),
 }
 
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
@@ -284,10 +295,13 @@ data class VesesOnah(
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
-    /** Onah beinonis and vest kavua call for a bedikah after the onah. Null when none is, or a period began since. */
+    /**
+     * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua, and after onah
+     * beinonis by the setting; a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
+     */
     val bedikah: BedikahOnOnah? = null,
     /** How many bedikos it calls for, from its start: two at its start and its end, by the setting. */
-    val bedikos: Int = 1,
+    val bedikos: Int = ONE_BEDIKAH,
     /** The last of the bedikos recorded from the onah's start, once all are, if they are called for. */
     val bedikahAt: Instant? = null,
 ) {
@@ -299,11 +313,11 @@ data class VesesOnah(
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
 
     /**
-     * Until when the bedikah after it is asked for: a reminder for a day, after which the vest lapses (Code of Jewish
-     * Family Purity, p. 69); null for a required one, asked for until recorded.
+     * Until when the bedikah after it is asked for, by [BedikahOnOnah.awaitedFor]: null when it is asked for until
+     * recorded, or when none is called for.
      */
     val bedikahAwaitedUntil: Instant?
-        get() = if (bedikah == BedikahOnOnah.REQUIRED) null else end + 1.days
+        get() = bedikah?.awaitedFor?.let { end + it }
 
     /** It calls for a bedikah after it, and none is recorded. */
     val bedikahMissing: Boolean get() = bedikah != null && bedikahAt == null
@@ -496,7 +510,9 @@ data class Timeline(
     val flags: List<Flag>,
     /** Vestos are paused from this instant (pregnancy, birth, miscarriage), or null. */
     val vestosPausedFrom: Instant?,
-    /** Under [AfterBirth.WHILE_NURSING], from the latest birth until its 24 months end or "stopped nursing". */
+    /**
+     * Under [AfterBirth.WHILE_NURSING], from the latest birth until its [AfterBirth.months] end or "stopped nursing".
+     */
     val nursing: OpenEndRange<Instant>? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),

@@ -12,7 +12,8 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   and test cases in the same change. If you have no source, stop and ask. Never pick a value yourself.
 - A rule where anyone holds otherwise is a setting in `SettingsCodec.rules`, valued in every root preset, with its
   row of sources in every file under `docs/presets/`. Only what nobody disputes is fixed in code: a number in
-  `FixedRules`, or on the entry of the options that use it, with its source there (ADR 0075). Never a literal.
+  `FixedRules`, or on the entry of the options that use it (a setting's, or one the calculator picks), with its source
+  there (ADRs 0075, 0081). Never a literal.
 - Never change a Chassidish value silently. If you must, say so at the top of the pull request with the source,
   and update `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` in the same change.
 - Every rule change needs review by the project's rav. Say so in the pull request; never call it ready without it.
@@ -29,6 +30,9 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   add a default to make it compile. A child preset is its parent's `copy()` with overrides.
 - A settings key is never reused when its values change meaning. Make a new key; the old one is read as unknown.
 - Onahs are named by Hebrew day and onah (`OnahSlot`). Never count them in civil days or hours.
+- `TimelineCalculator.kt`, `Timeline.kt` and the `facts` folder write no number but 0 and 1 outside a named constant:
+  in the calculator, in its companion only; in the others, in a companion or named object or at the top level.
+  `NamedNumbersTest` checks it (ADRs 0080, 0081).
 - Hebrew dates, months and parshiyos are KosherKotlin's own types, used directly (ADR 0032). Never wrap them in
   types of your own.
 

@@ -448,8 +448,8 @@ internal class TimelineCalculator(
         }
         val night = clock.boundaries(evening, e.place)
         val mikvahNight = night.nightfall
-        val nightDay = OnahSlot.nightAfter(evening).dayDate
-        if (tishaBavStays(dayOfNightAfter(evening, e.place))) {
+        val nightDay = clock.calendarDayOfNightAfter(evening, e.place)
+        if (tishaBavStays(nightDay)) {
             flags += Flag(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, mikvahNight, e.id)
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
@@ -462,7 +462,7 @@ internal class TimelineCalculator(
                 mikvahNight = mikvahNight,
                 mikvahNightDate = evening,
                 // Until the dawn after it, as its reminder runs (ADR 0067).
-                mikvahNightEnd = clock.boundaries(nightDay, e.place).dawn,
+                mikvahNightEnd = clock.boundaries(nightDay.date, e.place).dawn,
                 preparation = preparation(night.date, e.place),
             )
         state = PeriodKind.SEVEN_DAYS
@@ -478,11 +478,11 @@ internal class TimelineCalculator(
         evening: LocalDate,
         place: Place,
     ): FlagKind? {
-        val night = dayOfNightAfter(evening, place)
-        val next = dayOfNightAfter(night.date, place)
+        val night = clock.calendarDayOfNightAfter(evening, place)
+        val next = clock.calendarDayOfNightAfter(night.date, place)
         val afterRestDay =
             sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
-                restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
+                clock.restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
         return when {
             night.isYomKippur || (night.isTishaBav && !tishaBavStays(night)) || afterRestDay -> {
                 FlagKind.MIKVAH_NIGHT_MOVED
@@ -510,8 +510,8 @@ internal class TimelineCalculator(
         evening: LocalDate,
         place: Place,
     ): MikvahPreparation? {
-        val night = dayOfNightAfter(evening, place)
-        val holy = if (night.isRestDay) night.takeUnless { it.isYomKippur } else restDayEndingOn(evening, place)
+        val night = clock.calendarDayOfNightAfter(evening, place)
+        val holy = if (night.isRestDay) night.takeUnless { it.isYomKippur } else clock.restDayEndingOn(evening, place)
         val after = !night.isRestDay
         // After Shabbos or Yom Tov she may prepare that night, by the setting (SA 199:4).
         if (holy == null || (after && sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)) {
@@ -521,18 +521,6 @@ internal class TimelineCalculator(
         while (clock.calendarDay(eve, place).isRestDay) eve = eve.plusDays(-1)
         return MikvahPreparation(eve, yomTov = holy.yomTov != null, after = after)
     }
-
-    /** The Hebrew day whose night begins on the civil [evening]. */
-    private fun dayOfNightAfter(
-        evening: LocalDate,
-        place: Place,
-    ): CalendarDay = clock.calendarDay(OnahSlot.nightAfter(evening).dayDate, place)
-
-    /** The Shabbos or Yom Tov on the civil date [evening] when the night that follows is not one, else null. */
-    private fun restDayEndingOn(
-        evening: LocalDate,
-        place: Place,
-    ): CalendarDay? = clock.calendarDay(evening, place).takeIf { it.endsBefore(dayOfNightAfter(evening, place)) }
 
     private fun mikvah(item: Item) {
         val e = item.entry
