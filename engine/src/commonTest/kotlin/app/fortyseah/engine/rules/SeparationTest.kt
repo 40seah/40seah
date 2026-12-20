@@ -13,6 +13,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
@@ -298,22 +299,26 @@ class SeparationTest {
     }
 
     @Test
-    fun aMissingBedikahOnDayOneOrSevenIsWarnedOf() {
+    fun aDayOfTheSevenWithNoBedikahIsAskedAboutTheDayAfter() {
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-07T15:00")
-        // Day 1 is Friday 8 January: nothing to say on the day, then, the day after, a question for a rav.
-        assertNull(h.status("2027-01-08T12:00").missingBedikahDay)
-        assertEquals(1, h.status("2027-01-09T12:00").missingBedikahDay)
-        assertNull(h.status("2027-01-10T12:00").missingBedikahDay, "only the day after")
+        // Day 1 is Friday 8 January: nothing to say on the day; the day after, she is asked (rav question 16).
+        assertNull(h.status("2027-01-08T12:00").missingBedikah)
+        assertEquals(MissingBedikah(1, asked = true), h.status("2027-01-09T12:00").missingBedikah)
+        // By the lenient option, it is a question for a rav.
+        val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
+        assertEquals(MissingBedikah(1, asked = false), h.status("2027-01-09T12:00", askRav).missingBedikah)
+        // A day between: a question for a rav.
+        assertEquals(MissingBedikah(2, asked = false), h.status("2027-01-10T12:00").missingBedikah)
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
-        assertNull(h.status("2027-01-09T12:00").missingBedikahDay)
+        assertNull(h.status("2027-01-09T12:00").missingBedikah)
         // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it.
         h.bedikah("2027-01-14T20:00")
-        assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
+        assertEquals(MissingBedikah(7, asked = true), h.status("2027-01-15T12:00").missingBedikah)
         h.bedikah("2027-01-14T15:00")
-        assertNull(h.status("2027-01-15T12:00").missingBedikahDay)
+        assertNull(h.status("2027-01-15T12:00").missingBedikah)
     }
 
     @Test
@@ -325,7 +330,51 @@ class SeparationTest {
                 hefsek("2027-01-07T15:00")
                 bedikah("2027-01-13T17:05")
             }
-        assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
+        assertEquals(MissingBedikah(7, asked = true), h.status("2027-01-15T12:00").missingBedikah)
+    }
+
+    @Test
+    fun aBedikahBeforeSunriseCountsForNoDayByTheStricterDefault() {
+        // Synthetic. Day 1, Friday 8 January 2027, checked at 7:00 AM: after dawn, before sunrise (7:20 AM).
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                bedikah("2027-01-08T07:00")
+            }
+        assertEquals(MissingBedikah(1, asked = true), h.status("2027-01-09T12:00").missingBedikah)
+        val fromDawn = customSeparation { it.copy(bedikahFrom = BedikahFrom.DAWN) }
+        assertNull(h.status("2027-01-09T12:00", fromDawn).missingBedikah)
+        // At night it counts for no day by either.
+        val night = History().apply { cycle("2027-01-03T10:00") }
+        night.bedikah("2027-01-08T03:00")
+        assertNotNull(night.status("2027-01-09T12:00", fromDawn).missingBedikah)
+    }
+
+    @Test
+    fun aMissedFirstOrLastDayAddsADayToTheSevenByTheStricterDefault() {
+        // Synthetic. A hefsek on 7 January: the seven days are 8 to 14 January, mikvah night after the 14th.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+            }
+
+        fun days(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
+            h
+                .timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
+                .cycles
+                .single()
+                .sevenDays
+        // She says she missed day 1: the count starts a day later (BB 16:1; rav question 16).
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), days())
+        // And day 7: one more day, its last (BB 16:2).
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 16)).toList(), days())
+        // By the lenient option her answer changes nothing.
+        val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
+        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), days(askRav))
     }
 
     @Test

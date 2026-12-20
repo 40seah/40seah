@@ -99,7 +99,18 @@ object Presets {
     private val unset =
         HalachicSettings(
             preset = PresetId.DEFAULT,
-            separation = SeparationRules(first(), first(), first(), first(), first(), first(), first()),
+            separation =
+                SeparationRules(
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                ),
             vestos =
                 VestosRules(
                     first(),
@@ -261,6 +272,24 @@ enum class HefsekEarliestDay(
     DAY_4(4),
 }
 
+/** From when a bedikah counts for its day of the seven days; one at night counts for none (SA 196:4). */
+enum class BedikahFrom {
+    /** From sunrise: one before it counts for no day (rav question 15). */
+    SUNRISE,
+
+    /** From dawn. */
+    DAWN,
+}
+
+/** Day 1 or 7 of the seven days with no bedikah recorded (BB 16:1 to 2). */
+enum class MissedBedikahDay {
+    /** She is asked; until she answers it is taken as done, and if she missed it a day is added (rav question 16). */
+    ADD_A_DAY,
+
+    /** A note to ask a rav. */
+    ASK_RAV,
+}
+
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
 enum class SightingAfterSunset {
     /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after, with a note to ask a rav. */
@@ -289,6 +318,8 @@ data class SeparationRules(
     val hefsekEarliestDay: HefsekEarliestDay,
     val sightingAfterSunset: SightingAfterSunset,
     val movedOntoYomTov: MovedOntoYomTov,
+    val bedikahFrom: BedikahFrom,
+    val missedBedikahDay: MissedBedikahDay,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */

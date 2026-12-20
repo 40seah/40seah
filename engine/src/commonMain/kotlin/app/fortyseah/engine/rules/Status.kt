@@ -65,8 +65,8 @@ data class Status(
      * latest. With [BedikahOnOnah.REQUIRED] (its [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
-    /** Day 1 or day 7 of the seven days, on the day after it, when it had no bedikah recorded: a question for a rav. */
-    val missingBedikahDay: Int? = null,
+    /** A day of the seven days, on the day after it, when it had no bedikah recorded. */
+    val missingBedikah: MissingBedikah? = null,
     /** Patterns that look like a vest kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /**
@@ -89,3 +89,12 @@ internal fun NextEntry.Hefsek.deadlines(
     generateSequence(nextDate to nextDeadline) { (date, _) ->
         date.plusDays(1).let { it to clock.hefsekDeadline(it, place) }
     }
+
+/**
+ * Day [day] of the seven days had no bedikah recorded. For day 1 or the last, by [MissedBedikahDay.ADD_A_DAY], she
+ * is [asked] whether she checked (BB 16:1 to 2; rav question 16); else it is a question for a rav.
+ */
+data class MissingBedikah(
+    val day: Int,
+    val asked: Boolean,
+)

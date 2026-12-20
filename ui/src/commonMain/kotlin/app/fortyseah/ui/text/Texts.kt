@@ -42,6 +42,7 @@ import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_bedikah_missing
+import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
 import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
@@ -71,6 +72,7 @@ import app.fortyseah.ui.res.type_birth
 import app.fortyseah.ui.res.type_hefsek
 import app.fortyseah.ui.res.type_mikvah
 import app.fortyseah.ui.res.type_miscarriage
+import app.fortyseah.ui.res.type_missed_bedikah
 import app.fortyseah.ui.res.type_pregnancy
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
@@ -116,6 +118,7 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.BIRTH -> Res.string.type_birth
         EntryType.MISCARRIAGE -> Res.string.type_miscarriage
         EntryType.STOPPED_NURSING -> Res.string.type_stopped_nursing
+        EntryType.MISSED_BEDIKAH -> Res.string.type_missed_bedikah
     }
 
 /** What a shailah is about: "Stain". */
@@ -262,7 +265,9 @@ fun statusText(
         }
 
         is StatusLine.BedikahMissing -> {
-            stringResource(Res.string.status_bedikah_missing, line.day)
+            val missing = line.missing
+            val text = if (missing.asked) Res.string.status_bedikah_missing_asked else Res.string.status_bedikah_missing
+            stringResource(text, missing.day)
         }
 
         is StatusLine.Cautioned -> {

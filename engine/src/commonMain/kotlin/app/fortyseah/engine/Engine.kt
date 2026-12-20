@@ -7,6 +7,8 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.MissedBedikahDay
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -16,6 +18,7 @@ import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.missedBedikahDates
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.time.EngineOnly
 import app.fortyseah.engine.time.HalachicClock
@@ -184,8 +187,8 @@ object Engine {
                 timeline.onahsAwaitingBedikah
                     .filter { it.awaitsBedikah(now) && timeline.periodAt(it.start) == period }
                     .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
-            missingBedikahDay =
-                cycle?.takeIf { inCycle }?.let { missingBedikahDay(it, entries, moment.dayDate, clock) },
+            missingBedikah =
+                cycle?.takeIf { inCycle }?.let { missingBedikah(it, entries, settings, moment.dayDate, clock) },
             kavuaSuggestions = timeline.kavuaSuggestions,
             pendingShailah = timeline.pendingShailahs.lastOrNull(),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
@@ -193,25 +196,28 @@ object Engine {
     }
 
     /**
-     * Day 1 or 7 of the seven days with no bedikah before its sunset (Code of Jewish Family Purity, pp. 32-33); one
-     * held by a pending shailah counts.
+     * Yesterday, a day of the seven days with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33), and
+     * not one she said she missed; one held by a pending shailah counts.
      */
-    private fun missingBedikahDay(
+    private fun missingBedikah(
         cycle: Cycle,
         entries: List<Entry>,
+        settings: HalachicSettings,
         today: LocalDate,
         clock: HalachicClock,
-    ): Int? {
-        if (cycle.sevenDays.isEmpty()) return null
+    ): MissingBedikah? {
         val days = cycle.sevenDays
-        val n = listOf(1, days.size).firstOrNull { days[it - 1].plusDays(1) == today } ?: return null
-        val bedikahDays =
+        val i = days.indexOf(today.plusDays(-1)).takeIf { it >= 0 } ?: return null
+        val sep = settings.separation
+        val checked =
             clock
-                .bedikahDates(entries)
+                .bedikahDates(entries, sep.bedikahFrom)
                 .values
-                .filterNot { it.afterSunset }
+                .filter { it.counts }
                 .map { it.date }
-        return n.takeIf { days[it - 1] !in bedikahDays }
+        if (days[i] in checked || days[i] in missedBedikahDates(entries)) return null
+        val firstOrLast = i == 0 || i == days.lastIndex
+        return MissingBedikah(i + 1, asked = firstOrLast && sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY)
     }
 
     /**

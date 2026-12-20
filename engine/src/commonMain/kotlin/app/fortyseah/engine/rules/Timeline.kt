@@ -63,7 +63,12 @@ fun HalachicClock.meantDate(
 data class BedikahDate(
     val date: LocalDate,
     val afterSunset: Boolean,
-)
+    /** Before the day's bedikah may begin, by [BedikahFrom]; null when it is not. */
+    val tooEarly: BedikahFrom? = null,
+) {
+    /** It counts for [date]. */
+    val counts: Boolean get() = !afterSunset && tooEarly == null
+}
 
 /** A day's bedikah is done by its sunset (Shulchan Aruch, Yoreh De'ah 196:4). */
 @EngineOnly
@@ -72,14 +77,20 @@ fun HalachicClock.bedikahDeadline(
     place: Place,
 ): Instant = boundaries(date, place).sunset
 
-/** A bedikah at [at] is for its calendar date at [place], the day she checked it off, and counts by its deadline. */
+/**
+ * A bedikah at [at] is for its calendar date at [place], the day she checked it off, and counts from sunrise or dawn,
+ * by [from], until its deadline.
+ */
 @EngineOnly
 fun HalachicClock.bedikahDate(
     at: Instant,
     place: Place,
+    from: BedikahFrom,
 ): BedikahDate {
     val date = place.dateOf(at)
-    return BedikahDate(date, at >= bedikahDeadline(date, place))
+    val day = boundaries(date, place)
+    val start = if (from == BedikahFrom.SUNRISE) day.sunrise else day.dawn
+    return BedikahDate(date, at >= bedikahDeadline(date, place), from.takeIf { at < start })
 }
 
 /**
@@ -87,10 +98,13 @@ fun HalachicClock.bedikahDate(
  * still waiting, which holds its place.
  */
 @EngineOnly
-fun HalachicClock.bedikahDates(entries: List<Entry>): Map<String, BedikahDate> =
+fun HalachicClock.bedikahDates(
+    entries: List<Entry>,
+    from: BedikahFrom,
+): Map<String, BedikahDate> =
     entries
         .filter { it.isBedikah || it.asksAboutBedikah(ShailahOutcome.PENDING) }
-        .associate { it.id to bedikahDate(it.at, it.place) }
+        .associate { it.id to bedikahDate(it.at, it.place, from) }
 
 /**
  * Whether the day of a sighting at [moment] is a question for a rav: with [SightingAfterSunset.EARLIER_DAY], in

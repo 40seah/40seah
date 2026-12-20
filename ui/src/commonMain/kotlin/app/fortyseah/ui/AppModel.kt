@@ -917,7 +917,7 @@ class AppModel(
         stored: List<StoredEntry>,
     ): List<BedikahTick> {
         val facts = day.bedikos.associateBy { it.entryId }
-        return bedikahTicks(DAY_SLOTS, stored.filter { it.id in facts }) { facts.getValue(it.id).tooLate }
+        return bedikahTicks(DAY_SLOTS, stored.filter { it.id in facts }) { facts.getValue(it.id) }
     }
 
     /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */

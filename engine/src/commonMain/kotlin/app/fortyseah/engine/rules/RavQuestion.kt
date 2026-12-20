@@ -22,6 +22,12 @@ enum class RavQuestion(
     /** The night of day 31 on mikvah night keeps her from immersing. */
     DAY_31_ON_MIKVAH_NIGHT(10),
 
+    /** A bedikah before sunrise counts for no day of the seven days. */
+    BEDIKAH_BEFORE_SUNRISE(15),
+
+    /** Day 1 or 7 of the seven days with no bedikah: she is asked, and a day she missed is added. */
+    MISSED_BEDIKAH_DAY(16),
+
     /** A vest kavua from sightings within the months after a birth is kept lechumra. */
     KAVUA_WITHIN_24_MONTHS(19),
 

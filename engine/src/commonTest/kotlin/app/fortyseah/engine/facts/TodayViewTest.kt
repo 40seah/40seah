@@ -4,6 +4,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
@@ -21,8 +22,8 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 class TodayViewTest {
-    // The sample separation, and the bedikah of day 1, Friday, so no warning is due.
-    private fun hefsekAndDay1() = sampleSeparation().apply { bedikah("2026-12-04T09:00") }
+    /** The sample separation, its seven days from Friday 4 December 2026, checked days 1 to 6: no note is due. */
+    private fun checkedThroughDay6() = sampleSeparation().apply { (4..9).forEach { bedikah("2026-12-0${it}T09:00") } }
 
     @Test
     fun noEntriesIsPermittedWithTheSightingButton() {
@@ -53,7 +54,7 @@ class TodayViewTest {
 
     @Test
     fun sevenDaysCountUpAndNameMikvahNight() {
-        val v = hefsekAndDay1().todayView("2026-12-06T10:00")
+        val v = checkedThroughDay6().todayView("2026-12-06T10:00")
         assertEquals(Action.MIKVAH, v.action)
         // Day 1 is Friday 2026-12-04, so Sunday is day 3.
         assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 3), v.ring)
@@ -64,7 +65,7 @@ class TodayViewTest {
     @Test
     fun mikvahNightDaySaysTonight() {
         // Day 7 is Thursday 2026-12-10; mikvah night is that evening.
-        val v = hefsekAndDay1().todayView("2026-12-10T10:00")
+        val v = checkedThroughDay6().todayView("2026-12-10T10:00")
         assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 7), v.ring)
         assertEquals(StatusLine.MikvahTonight, v.lines[0])
         assertIs<StatusLine.AfterNightfall>(v.lines[1])
@@ -103,15 +104,15 @@ class TodayViewTest {
 
     @Test
     fun anEarlyMikvahOrASecondHefsekShowsWhyOnTheSecondLine() {
-        val early = hefsekAndDay1().apply { mikvah("2026-12-06T20:00") }.todayView("2026-12-06T21:00")
+        val early = checkedThroughDay6().apply { mikvah("2026-12-06T20:00") }.todayView("2026-12-06T21:00")
         assertEquals(Action.MIKVAH, early.action)
         assertEquals(StatusLine.Cautioned(Caution.MIKVAH_EARLY), early.lines[1])
-        val again = hefsekAndDay1().apply { hefsek("2026-12-05T15:00") }.todayView("2026-12-06T10:00")
+        val again = checkedThroughDay6().apply { hefsek("2026-12-05T15:00") }.todayView("2026-12-06T10:00")
         assertEquals(StatusLine.DayOfSeven(1), again.lines[0])
         assertEquals(StatusLine.Cautioned(Caution.HEFSEK_AGAIN), again.lines[1])
         // Once she is permitted the period's cautions are gone.
         val later =
-            hefsekAndDay1()
+            checkedThroughDay6()
                 .apply {
                     mikvah("2026-12-06T20:00")
                     mikvah("2026-12-10T20:00")
@@ -137,7 +138,7 @@ class TodayViewTest {
     @Test
     fun aShailahAskedWhilePermittedKeepsHerSeparated() {
         val asked =
-            hefsekAndDay1().apply {
+            checkedThroughDay6().apply {
                 mikvah("2026-12-10T20:00")
                 shailah("2026-12-15T10:00")
             }
@@ -174,10 +175,10 @@ class TodayViewTest {
     fun aDayOfTheSevenWithNoBedikahIsAQuestion() {
         // After sunset on day 1, Friday Dec 4, with no bedikah recorded.
         val v = sampleSeparation().todayView("2026-12-05T10:00")
-        assertEquals(StatusLine.BedikahMissing(1), v.lines[1])
+        assertEquals(StatusLine.BedikahMissing(MissingBedikah(1, asked = true)), v.lines[1])
         // On mikvah night, between sunset and nightfall, the time of nightfall stays.
-        val night = hefsekAndDay1().todayView("2026-12-10T17:00")
-        assertEquals(StatusLine.BedikahMissing(7), night.lines.first())
+        val night = checkedThroughDay6().todayView("2026-12-10T17:00")
+        assertEquals(StatusLine.BedikahMissing(MissingBedikah(7, asked = true)), night.lines.first())
         assertIs<StatusLine.AfterNightfall>(night.lines.last())
         assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 7), night.ring)
     }
@@ -219,7 +220,7 @@ class TodayViewTest {
         assertNull(v.lines[0].day)
         assertEquals(LocalDate(2026, 12, 3), v.lines[1].day)
         // Mikvah night names the evening it begins on, as the engine gives it.
-        val mikvahNight = sampleSeparation().todayView("2026-12-08T10:00").lines.last()
+        val mikvahNight = checkedThroughDay6().todayView("2026-12-08T10:00").lines.last()
         assertEquals(LocalDate(2026, 12, 10), mikvahNight.day)
         assertNull(StatusLine.MikvahTonight.day)
     }

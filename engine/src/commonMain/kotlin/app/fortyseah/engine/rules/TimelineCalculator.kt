@@ -125,6 +125,9 @@ internal class TimelineCalculator(
     private var awaitingResume = false
     private var lastMikvahDate: LocalDate? = null
     private val bedikahs = mutableListOf<Instant>()
+
+    /** Days of the seven days she said she did not check on, by [MissedBedikahDay.ADD_A_DAY]. */
+    private val missedDays = mutableSetOf<LocalDate>()
     private val pregnancies = mutableListOf<OnahSlot>()
 
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
@@ -148,10 +151,11 @@ internal class TimelineCalculator(
     ): Timeline {
         require(from <= to) { "from must not be after to" }
         bedikahs += entries.filter { it.isBedikah }.map { it.at }.sorted()
+        if (sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY) missedDays += missedBedikahDates(entries)
         val items =
             entries
                 .asSequence()
-                .filter { !it.deleted && it.type != EntryType.BEDIKAH }
+                .filter { !it.deleted && it.type != EntryType.BEDIKAH && it.type != EntryType.MISSED_BEDIKAH }
                 .sortedWith(compareBy<Entry>({ it.at }, { it.id }))
                 .map { Item(it, clock.classify(it.at, it.place)) }
                 .toList()
@@ -273,7 +277,7 @@ internal class TimelineCalculator(
                 mikvah(item)
             }
 
-            EntryType.BEDIKAH -> {}
+            EntryType.BEDIKAH, EntryType.MISSED_BEDIKAH -> {}
         }
     }
 
@@ -504,7 +508,12 @@ internal class TimelineCalculator(
         }
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
         if (state != PeriodKind.NIDDAH) flags += Flag(FlagKind.HEFSEK_AGAIN, e.at, e.id)
-        val sevenDays = (1..fixed.cleanDays).map { day.plusDays(it) }
+        // A missed day 1 starts the count a day later; a missed last day adds one (BB 16:1 to 2; rav question 16).
+        var first = day.plusDays(1)
+        while (first in missedDays) first = first.plusDays(1)
+        var last = first.plusDays(fixed.cleanDays - 1)
+        while (last in missedDays) last = last.plusDays(1)
+        val sevenDays = (first..last).toList()
         val timesAt = mikvahPlaces?.get(e.id) ?: timesPlace(current.start, e.place)
         // Each move is checked again on the night it reaches, with one note for each reason it moved.
         var evening = sevenDays.last()

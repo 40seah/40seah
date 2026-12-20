@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Reason
@@ -214,9 +215,9 @@ sealed interface StatusLine {
         val preparation: MikvahPreparation,
     ) : StatusLine
 
-    /** Day [day] of the seven days, 1 or 7, had no bedikah recorded: ask a rav, on the day after it. */
+    /** On the day after it, a day of the seven days with no bedikah recorded: she is asked, or to ask a rav. */
     data class BedikahMissing(
-        val day: Int,
+        val missing: MissingBedikah,
     ) : StatusLine
 
     /** A pattern looks like a vest kavua and waits for her answer, in Settings. */
@@ -360,7 +361,7 @@ internal fun todayView(
     // with no bedikah; else something to ask about.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
-    val missing = status.missingBedikahDay
+    val missing = status.missingBedikah
     when {
         status.pendingShailah != null -> {
             second(StatusLine.ShailahPending)

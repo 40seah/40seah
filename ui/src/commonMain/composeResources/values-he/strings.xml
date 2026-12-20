@@ -252,6 +252,15 @@
     <string name="rule_vestos_kavua_within_24_months">וסת קבוע מראיות בתוך כ״ד חודש אחר לידה</string>
     <string name="option_no_kavua">אינה קובעת וסת בתוכם</string>
     <string name="rule_vestos_findings_set_a_vest">דם על עד הבדיקה ג׳ פעמים באותו יום או הפלגה</string>
+    <string name="rule_separation_bedikah_from">מאימתי בדיקה עולה ליומה</string>
+    <string name="option_sunrise">מהנץ החמה</string>
+    <string name="option_dawn">מעלות השחר</string>
+    <string name="rule_separation_missed_bedikah_day">יום א׳ או ז׳ בלי בדיקה</string>
+    <string name="option_add_a_day">שואלים אותה; אם לא בדקה, מוסיפים יום</string>
+    <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
+    <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
+    <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
+    <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
     <string name="option_ask_rav">לשאול רב; ליל הטבילה נשאר</string>

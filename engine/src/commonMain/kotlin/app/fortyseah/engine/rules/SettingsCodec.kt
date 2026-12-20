@@ -102,6 +102,10 @@ object SettingsCodec {
             hefsek.choice<SightingAfterSunset>("sighting-after-sunset", {
                 it.sightingAfterSunset
             }, { r, v -> r.copy(sightingAfterSunset = v) }),
+            hefsek.choice<BedikahFrom>("bedikah-from", { it.bedikahFrom }, { r, v -> r.copy(bedikahFrom = v) }),
+            hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
+                it.missedBedikahDay
+            }, { r, v -> r.copy(missedBedikahDay = v) }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),

@@ -33,6 +33,12 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   checked.
 - **A weekday vest from three periods** (question 7, BB 30:1), offered as before. The thresholds of a dilug wait on
   the rav (questions 1 to 6 and 23) and are unchanged.
+- **The bedikos of the seven days.** A bedikah counts for its day from sunrise, so one before sunrise, or at night,
+  counts for none (question 15; the app had counted any of the calendar date before its sunset). The day after a day
+  of the seven with no bedikah, Today says so: for day 1 or the last she is asked whether she checked, and until she
+  answers it is taken as done; for a day between, she is to ask a rav. Her answer that she missed it is a
+  `MISSED_BEDIKAH` entry: a missed day 1 starts the count a day later, a missed last day adds a day, and mikvah night
+  moves with it (question 16, BB 16:1 to 2). The popup that asks her comes with the shared one for rav questions.
 
 ## Consequences
 
@@ -46,4 +52,6 @@ past Yom Tov too. New rules start at their chumra in every preset: `vestos.kavua
 bedikah is already a sighting). For a Chassidish woman, a vest kavua stays in effect until three of its onahs pass,
 each with a bedikah; a weekday vest is offered after three periods; a kavua of the 30th past a short month, and
 patterns in the 24 months after a birth or of blood on a bedikah, add their onahs and keep onah beinonis. Every change
-awaits the rav. The later groups of questions are recorded here as they are built.
+awaits the rav. `separation.bedikah-from` (`sunrise`) and `separation.missed-bedikah-day` (`add-a-day`) are new too:
+a morning bedikah before sunrise no longer counts, a missing day between now has a note, and a day 1 or 7 she says
+she missed moves mikvah night a day. The later groups of questions are recorded here as they are built.

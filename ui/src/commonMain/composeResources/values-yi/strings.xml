@@ -250,6 +250,15 @@
     <string name="rule_vestos_kavua_within_24_months">א וסת קבוע פון ראיות אין די כ״ד חדשים נאך א לידה</string>
     <string name="option_no_kavua">מען שטעלט נישט קיין וסת אין זיי</string>
     <string name="rule_vestos_findings_set_a_vest">בלוט אויף א בדיקה דריי מאל אויף איין טאג אדער הפלגה</string>
+    <string name="rule_separation_bedikah_from">פון ווען א בדיקה ציילט פאר איר טאג</string>
+    <string name="option_sunrise">פון הנץ החמה</string>
+    <string name="option_dawn">פון עלות השחר</string>
+    <string name="rule_separation_missed_bedikah_day">טאג א׳ אדער ז׳ אן א בדיקה</string>
+    <string name="option_add_a_day">מען פרעגט זי; אויב זי האט נישט געבדקט, לייגט מען צו א טאג</string>
+    <string name="status_bedikah_missing_asked">קיין בדיקה נישט פארשריבן אויף טאג %1$s · האסטו געבדקט?</string>
+    <string name="bedikah_before_sunrise">%1$s · פאר הנץ החמה</string>
+    <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
+    <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>

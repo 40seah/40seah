@@ -2,7 +2,9 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
@@ -22,6 +24,8 @@ data class BedikahTick(
     val entry: StoredEntry? = null,
     /** Checked off after that day's sunset: a quiet hint, so she can fix the time if it was earlier. */
     val afterSunset: Boolean = false,
+    /** Checked off before the day's bedikah may begin, by the setting: a quiet hint too. */
+    val tooEarly: BedikahFrom? = null,
 )
 
 /** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */
@@ -43,19 +47,20 @@ val DAY_SLOTS: List<BedikahSlot.OfDay> = listOf(BedikahSlot.OfDay(1), BedikahSlo
 
 /**
  * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A
- * shailah holds its slot until answered OK. With [tooLate], a bedikah too late for its day is marked.
+ * shailah holds its slot until answered OK. With [fact], a bedikah too late or too early for its day is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,
     entries: List<StoredEntry>,
-    tooLate: ((StoredEntry) -> Boolean)? = null,
+    fact: ((StoredEntry) -> BedikahFact)? = null,
 ): List<BedikahTick> =
     slots.mapIndexed { i, slot ->
         val turn = slots.subList(0, i).count { it == slot }
         val mine = entries.filter { it.bedikahSlot == slot }
         val done = mine.filter { it.checksOff }
         done.getOrNull(turn)?.let {
-            BedikahTick(slot, TickState.DONE, it, afterSunset = tooLate?.invoke(it) == true)
+            val f = fact?.invoke(it)
+            BedikahTick(slot, TickState.DONE, it, afterSunset = f?.tooLate == true, tooEarly = f?.tooEarly)
         }
             ?: mine.filter { it.asksAboutBedikah }.getOrNull(turn - done.size)?.let {
                 BedikahTick(slot, TickState.QUESTION, it)

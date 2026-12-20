@@ -1,6 +1,7 @@
 package app.fortyseah.ui.today
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.BedikahDay
@@ -13,6 +14,8 @@ import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_after_sunset
+import app.fortyseah.ui.res.bedikah_before_dawn
+import app.fortyseah.ui.res.bedikah_before_sunrise
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.entry_today
@@ -67,7 +70,12 @@ fun tickValue(tick: BedikahTick): String? {
 
         TickState.DONE -> {
             val time = timeText(entry.at, entry.place.timeZone)
-            if (tick.afterSunset) stringResource(Res.string.bedikah_after_sunset, time) else time
+            when {
+                tick.afterSunset -> stringResource(Res.string.bedikah_after_sunset, time)
+                tick.tooEarly == BedikahFrom.SUNRISE -> stringResource(Res.string.bedikah_before_sunrise, time)
+                tick.tooEarly == BedikahFrom.DAWN -> stringResource(Res.string.bedikah_before_dawn, time)
+                else -> time
+            }
         }
 
         TickState.QUESTION -> {

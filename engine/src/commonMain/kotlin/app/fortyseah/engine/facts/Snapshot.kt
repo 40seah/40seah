@@ -3,6 +3,7 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahDate
+import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
@@ -38,10 +39,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** A bedikah entry of a day of the seven days, and whether it came too late for that day ([BedikahDate]). */
+/** A bedikah entry of a day of the seven days, and whether it came too late or too early for that day ([BedikahDate]). */
 data class BedikahFact(
     val entryId: String,
     val tooLate: Boolean,
+    val tooEarly: BedikahFrom?,
 )
 
 /** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
@@ -152,7 +154,7 @@ class Snapshot internal constructor(
     fun bedikahDate(
         at: Instant,
         where: Place,
-    ): BedikahDate = clock.bedikahDate(at, where)
+    ): BedikahDate = clock.bedikahDate(at, where, settings.separation.bedikahFrom)
 
     /** The civil date an entry of [type] at [at] in [where] is for ([HalachicClock.entryDate]). */
     fun entryDate(
@@ -291,12 +293,17 @@ class Snapshot internal constructor(
         cycle: Cycle,
         date: LocalDate,
     ): SevenDay {
-        val bedikos = bedikahDates.filterValues { it.date == date }.map { (id, d) -> BedikahFact(id, d.afterSunset) }
+        val bedikos =
+            bedikahDates.filterValues { it.date == date }.map { (id, d) ->
+                BedikahFact(id, d.afterSunset, d.tooEarly)
+            }
         return SevenDay(date, cycle.dayOfSevenOn(date), bedikos)
     }
 
     /** Every bedikah entry's day, by id. */
-    private val bedikahDates: Map<String, BedikahDate> by lazy { clock.bedikahDates(entries) }
+    private val bedikahDates: Map<String, BedikahDate> by lazy {
+        clock.bedikahDates(entries, settings.separation.bedikahFrom)
+    }
 
     /**
      * For the days ahead, the next steps on time: while a hefsek is due, one half an hour before its next deadline
