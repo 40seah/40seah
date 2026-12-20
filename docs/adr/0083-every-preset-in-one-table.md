@@ -1,6 +1,6 @@
 # 0083. Every preset's rulings live in one table
 
-- Status: Accepted
+- Status: Accepted; amended by [0082](0082-the-open-cycle-follows-where-she-is-now.md)
 - Date: 2026-12-20
 - Amends: [0041](0041-presets-as-layers-bneh-beisecha.md) and [0044](0044-shulchan-aruch-and-sephardi-presets.md)
 

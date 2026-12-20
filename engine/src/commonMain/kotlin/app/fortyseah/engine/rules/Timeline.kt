@@ -347,7 +347,7 @@ data class Cycle(
     val hefsekAt: Instant? = null,
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
-    /** Nightfall after day 7, where the hefsek was entered: when the seven days end. */
+    /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
     val sevenDaysEnd: Instant? = null,
     /** Nightfall after day 7, or the night it moved to: the earliest time for the mikvah. */
     val mikvahNight: Instant? = null,
@@ -444,6 +444,9 @@ enum class FlagKind {
 
     /** Mikvah night falls on a Tisha B'Av put off from Shabbos, and stays: ask a rav (DT p. קעא). */
     TISHA_BAV_ON_MIKVAH_NIGHT,
+
+    /** Nightfall ending day 7 comes sooner where her times are than at the hefsek's place: ask a rav (BB 18:10). */
+    SEVEN_DAYS_END_SOONER_HERE,
 
     /** Mikvah night moved off a vest's own onah or the night of day 30; a rav can be asked (Bneh Beisecha 18:5). */
     MIKVAH_NIGHT_MOVED_FOR_ONAH,

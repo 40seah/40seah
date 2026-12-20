@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.CalendarDay
+import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.HalachicMoment
 import app.fortyseah.engine.time.Onah
@@ -21,7 +22,7 @@ import kotlin.time.Instant
 
 /**
  * One per calculation (caches zmanim, not thread-safe). Walks the whole history, since vestos depend on earlier
- * periods; projected onahs take [place]'s times, entries their own.
+ * periods; onahs and the open cycle take [place]'s times, and entries and closed cycles where she was (ADR 0082).
  */
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
@@ -29,6 +30,10 @@ internal class TimelineCalculator(
     private val clock: HalachicClock = HalachicClock(settings.time),
     /** Nights a vest's own onah keeps her from immersing, found by a first pass; null in the first pass. */
     private val blockedNights: Set<OnahSlot>? = null,
+    /** The start of the cycle still open, whose times are [place]'s, where she is now (ADR 0082); null at first. */
+    private val openFrom: Instant? = null,
+    /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
+    private val mikvahPlaces: Map<String, Place>? = null,
 ) {
     private val sep = settings.separation
     private val ves = settings.vestos
@@ -117,6 +122,9 @@ internal class TimelineCalculator(
     private val bedikahs = mutableListOf<Instant>()
     private val pregnancies = mutableListOf<OnahSlot>()
 
+    /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
+    private val mikvahsAt = mutableMapOf<String, Place>()
+
     /** Each time a bedikah found blood, with the cycle it was in, counted from 0. */
     private val bloodOnBedikah = mutableListOf<Pair<Int, OnahSlot>>()
 
@@ -137,6 +145,20 @@ internal class TimelineCalculator(
 
         periods += Period(PeriodKind.PERMITTED, Instant.DISTANT_PAST, null, Reason.NoEntries)
         for (item in items) process(item)
+        val open = cycle
+        val openElsewhere = open != null && items.any { it.entry.at >= open.start && !it.entry.place.sameSpot(place) }
+        val closedElsewhere = items.any { item -> mikvahsAt[item.entry.id]?.sameSpot(item.entry.place) == false }
+        if (mikvahPlaces == null && (openElsewhere || closedElsewhere)) {
+            val openStart = open?.start ?: Instant.DISTANT_FUTURE
+            return TimelineCalculator(
+                settings,
+                place,
+                clock,
+                blockedNights,
+                openStart,
+                mikvahsAt,
+            ).compute(entries, from, to)
+        }
         pendingBeforeMikvah?.let { beginBeforeMikvah(it) }
         cycle?.let { cycles += it }
 
@@ -146,7 +168,14 @@ internal class TimelineCalculator(
         if (blockedNights == null && sep.vestOnahOnMikvahNight == VestOnahOnMikvahNight.MOVES) {
             val blocked = blockedNights(kavuahs)
             if (cycles.lastOrNull()?.mikvahNightSlot in blocked) {
-                return TimelineCalculator(settings, place, clock, blocked).compute(entries, from, to)
+                return TimelineCalculator(
+                    settings,
+                    place,
+                    clock,
+                    blocked,
+                    openFrom,
+                    mikvahPlaces,
+                ).compute(entries, from, to)
             }
         }
         flagOnahsOnMikvahNight(vestos)
@@ -377,7 +406,7 @@ internal class TimelineCalculator(
                 isRestart = isRestart,
                 firstDay = firstDay,
                 earliestHefsekDate = earliest,
-                earliestHefsekDeadline = clock.hefsekDeadline(earliest, e.place),
+                earliestHefsekDeadline = clock.hefsekDeadline(earliest, timesPlace(e.at, e.place)),
             )
         state = PeriodKind.NIDDAH
         begin(PeriodKind.NIDDAH, e.at, Reason.FromEntry(e.id, e.type))
@@ -437,33 +466,42 @@ internal class TimelineCalculator(
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
         if (state != PeriodKind.NIDDAH) flags += Flag(FlagKind.HEFSEK_AGAIN, e.at, e.id)
         val sevenDays = (1..fixed.cleanDays).map { day.plusDays(it) }
+        val timesAt = mikvahPlaces?.get(e.id) ?: timesPlace(current.start, e.place)
         // Each move is checked again on the night it reaches, with one note for each reason it moved.
         var evening = sevenDays.last()
         while (evening < sevenDays.last().plusDays(MAX_MOVE_DAYS)) {
-            val kind = mikvahNightMove(evening, e.place) ?: break
+            val kind = mikvahNightMove(evening, timesAt) ?: break
             if (flags.none { it.kind == kind && it.entryId == e.id }) {
-                flags += Flag(kind, clock.boundaries(evening, e.place).nightfall, e.id)
+                flags += Flag(kind, clock.boundaries(evening, timesAt).nightfall, e.id)
             }
             evening = evening.plusDays(1)
         }
-        val night = clock.boundaries(evening, e.place)
+        val night = clock.boundaries(evening, timesAt)
         val mikvahNight = night.nightfall
-        val nightDay = clock.calendarDayOfNightAfter(evening, e.place)
+        val nightDay = clock.calendarDayOfNightAfter(evening, timesAt)
         if (tishaBavStays(nightDay)) {
             flags += Flag(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, mikvahNight, e.id)
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
+        val dayEnd = daySeven(sevenDays, timesAt)
+        val sevenDaysEnd = dayEnd.nightfall
+        // Where nightfall ending day 7 comes sooner than at the hefsek's place: ask a rav (BB 18:10).
+        val atHefsek = daySeven(sevenDays, e.place)
+        flags.removeAll { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE && it.entryId == current.hefsekId }
+        if (sevenDaysEnd < atHefsek.nightfall && !dayEnd.isApproximate && !atHefsek.isApproximate) {
+            flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
+        }
         cycle =
             current.copy(
                 hefsekId = e.id,
                 hefsekAt = e.at,
                 sevenDays = sevenDays,
-                sevenDaysEnd = clock.boundaries(sevenDays.last(), e.place).nightfall,
+                sevenDaysEnd = sevenDaysEnd,
                 mikvahNight = mikvahNight,
                 mikvahNightDate = evening,
                 // Until the dawn after it, as its reminder runs (ADR 0067).
-                mikvahNightEnd = clock.boundaries(nightDay.date, e.place).dawn,
-                preparation = preparation(night.date, e.place),
+                mikvahNightEnd = clock.boundaries(nightDay.date, timesAt).dawn,
+                preparation = preparation(night.date, timesAt),
             )
         state = PeriodKind.SEVEN_DAYS
         begin(PeriodKind.SEVEN_DAYS, e.at, Reason.FromEntry(e.id, e.type))
@@ -522,6 +560,21 @@ internal class TimelineCalculator(
         return MikvahPreparation(eve, yomTov = holy.yomTov != null, after = after)
     }
 
+    /** The times of day 7 of [sevenDays] at [at], whose nightfall ends them. */
+    private fun daySeven(
+        sevenDays: List<LocalDate>,
+        at: Place,
+    ): DayBoundaries = clock.boundaries(sevenDays.last(), at)
+
+    /** The same spot for the times: a label is display only. */
+    private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)
+
+    /** Where the times of a cycle begun at [start] go: where this phone is for the open one, else [recorded]. */
+    private fun timesPlace(
+        start: Instant,
+        recorded: Place,
+    ): Place = if (openFrom != null && start >= openFrom) place else recorded
+
     private fun mikvah(item: Item) {
         val e = item.entry
         val current = cycle
@@ -529,11 +582,14 @@ internal class TimelineCalculator(
             flags += Flag(FlagKind.MIKVAH_NOT_EXPECTED, e.at, e.id)
             return
         }
-        val afterSevenDays = current.sevenDaysEnd
-        // Before mikvah night it is asked about; before nightfall after day 7, or with no hefsek, it is no tevilah
-        // and changes nothing (Code of Jewish Family Purity, pp. 36 and 50).
-        if (current.mikvahNight.let { it == null || e.at < it }) flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
-        if (afterSevenDays == null || e.at < afterSevenDays) return
+        // Before mikvah night it is asked about; before nightfall after day 7 where she immersed, or with no hefsek,
+        // it is no tevilah and changes nothing (Code of Jewish Family Purity, pp. 36 and 50; ADR 0082).
+        val counts = current.sevenDays.isNotEmpty() && e.at >= daySeven(current.sevenDays, e.place).nightfall
+        if (!counts || current.mikvahNight.let { it == null || e.at < it }) {
+            flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
+        }
+        if (!counts) return
+        current.hefsekId?.let { mikvahsAt[it] = e.place }
         if (current.mikvahNightHeld) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate

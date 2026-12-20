@@ -6,6 +6,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.flagKinds
@@ -531,7 +532,7 @@ class OnahRulesTest {
                 .sevenDays
                 .last()
                 .plusDays(1)
-        val paused = HalachicClock(Presets.of(PresetId.CHASSIDISH).time).classify(later.vestosPausedFrom!!, h.place)
+        val paused = chassidishClock.classify(later.vestosPausedFrom!!, h.place)
         assertEquals(OnahSlot(mikvahDay.plusHebrewMonths(3), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
         assertTrue(h.status("2027-05-01T12:00").vestosPaused)
     }

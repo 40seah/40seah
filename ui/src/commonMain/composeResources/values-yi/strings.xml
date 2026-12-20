@@ -48,6 +48,7 @@
     <string name="status_caution_mikvah_early">א [טבילה](mikvah) פאר [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">א [הפסק טהרה](hefsek) פארן ערשטן מעגלעכן טאג ציילט נישט</string>
     <string name="status_caution_hefsek_late">דער [הפסק טהרה](hefsek) איז געווען נאך שקיעה אדער [ליכט צינדן](candle_lighting) · פרעגט א [רב](rav)</string>
+    <string name="status_caution_seven_days_end_sooner_here">[די זיבן ריינע טעג](seven_clean_days) ענדיגן זיך דא פריער ווי וואו דער [הפסק טהרה](hefsek) איז געווען · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_again">נאך א [הפסק טהרה](hefsek) · [די זיבן ריינע טעג](seven_clean_days) ציילן זיך פונעם לעצטן</string>
     <string name="status_caution_bein_hashmashos">[זי האט געזעהן](sighting) אין [בין השמשות](bein_hashmashos) · פרעגט א [רב](rav)</string>
     <string name="status_caution_onah_on_mikvah_night">די עונת [אור זרוע](or_zarua) פאלט אויף [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>

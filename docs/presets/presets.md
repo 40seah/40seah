@@ -15,8 +15,8 @@ leaves its cell out where it takes its root's, so a ruling they share is written
 - **The preset files are views of it.** `chassidish.md`, `shulchan-aruch.md`, `ovadia-yosef.md` and
   `mordechai-eliyahu.md` are written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails
   until they match it.
-- **A "Fixed in code" row** is a ruling nobody disputes, kept in the engine rather than as a setting (ADR 0075); it is
-  here for its sources.
+- **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
+  or, where it says so, one the owner fixed until it becomes a setting (ADR 0082); it is here for its sources.
 - **To change a value,** use the `rule-change` skill.
 
 ## Preset `chassidish`: Chassidish
@@ -309,6 +309,18 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `mordechai-eliyahu`: Moves to the next night, as on any Tisha B'Av (`MOVES`), as the root **(owner's decision, ADR 0046)**
   - Who holds it: DT p. קעא [180] and DTH 17:כד, p. 236 [232] ("אין לאשה לטבול בליל תשעה באב ... שהרי אינה יכולה לשמש בהם"), with no exception for a fast put off to Sunday. The dispute he records for a Tisha B'Av put off from Shabbos ("ט' באב, שחל בשבת ונדחה ליום ראשון, יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים", DT p. קעא [180]) is about the Friday night (DT p. קעא refers to pp. רא to רב; DTH 17:כה: "בליל שבת"). There, on mikvah night, she immerses: DT pp. רא to רב [210 to 211] ("יש אוסרים תשמיש בשבת זו, ונוהגים כמותם. אשה שהגיעה טבילתה בליל שבת זה, תטבול ותשמש"); DTH 17:25, p. 236 [232] ("יש מתירים לטבל ולשמש בליל שבת"); DTH 22:יט, p. 274 [269]; Kitzur 125:ב with KDH n. ג, p. תעג [495]
   - Who holds otherwise: None found in DT, DTH or KDH for the night of the fast, nor a source for asking a rav on it in the sefarim of any of the four presets ([ADR 0046](../adr/0046-source-check-corrections.md)). ROY YT 195 n. רט moves it, as the root does
+
+### Fixed in code: Times after travel
+
+- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed; "ask your rav" when the seven days end sooner there than where the hefsek was **(owner's decision, ADR 0082)**
+  - Who holds it: BB 18:10, pp. רכא to רכב [241 to 242], on travel east during the seven days ("תעשה ש"ח אי צריכה להמתין בטבילתה כדי להשלים השעות החסרים לה"), and siman 9 after n. יא, pp. צו to צז [116 to 117], on onahs: both ask a rav; RME DT p. פז, each day by its own sunset and sunrise. The hefsek deadline, travel west and a mikvah judged where she immersed have no source: the owner's choice
+  - Who holds otherwise: Wait out the missing hours before the mikvah: Kinyan Torah (BB 18 n. כא; Shevet HaLevi lenient there). Keep both places' onah: Migdalos Merkachim (BB siman 9 after n. יא). To become a setting with these as options; awaits the rav (rulings-log question 31)
+- `shulchan-aruch`: The same as Chassidish **(owner's decision, ADR 0082)**
+  - Who holds it: As Chassidish; SA itself says nothing on travel
+  - Who holds otherwise: As Chassidish
+- `mordechai-eliyahu`: The same as Chassidish **(owner's decision, ADR 0082)**
+  - Who holds it: DT p. פז, each day by its own sunset and sunrise
+  - Who holds otherwise: As Chassidish
 
 ### Note: `chassidish`
 

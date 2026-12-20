@@ -54,6 +54,7 @@
     <string name="status_caution_mikvah_early">A [mikvah](mikvah) before [mikvah night](mikvah_night) · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_too_early">A [hefsek](hefsek) before the earliest day does not count</string>
     <string name="status_caution_hefsek_late">The [hefsek](hefsek) was after sunset or [candle lighting](candle_lighting) · ask your [rav](rav)</string>
+    <string name="status_caution_seven_days_end_sooner_here">The [seven clean days](seven_clean_days) end sooner here than where the [hefsek](hefsek) was · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_again">Another [hefsek](hefsek) · the [seven clean days](seven_clean_days) count from the latest</string>
     <string name="status_caution_bein_hashmashos">The [sighting](sighting) was during [bein hashmashos](bein_hashmashos) · ask your [rav](rav)</string>
     <string name="status_caution_onah_on_mikvah_night">The [Or Zarua](or_zarua) onah falls on [mikvah night](mikvah_night) · ask your [rav](rav)</string>

@@ -39,6 +39,7 @@ enum class Caution(
     val together: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
+    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     HEFSEK_LATE(
         FlagKind.HEFSEK_AFTER_DEADLINE,

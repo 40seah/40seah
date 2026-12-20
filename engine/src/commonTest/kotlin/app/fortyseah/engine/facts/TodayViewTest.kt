@@ -129,6 +129,9 @@ class TodayViewTest {
         val moved = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, at)
         assertEquals(Caution.MOVED_FOR_ONAH, Caution.of(listOf(moved)))
         assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at))))
+        // A second hefsek after travel: the rav question comes before "another hefsek".
+        val sooner = listOf(Flag(FlagKind.HEFSEK_AGAIN, at), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, at))
+        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(sooner))
     }
 
     @Test
