@@ -861,6 +861,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,
   `HelpersDocTest`, `ConfigChangesTest` and `VersionsTest`.
+- `file`, `firstGroup`: the project's file at a path, and a pattern's first group where it first matches in one.
+- `files`: every file under a folder, leaving out build output and hidden folders, as Gradle's input trees do.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
   `composeResources` folder, and each one's `app.fortyseah.ui` package folder, which the tests expect every one to have.

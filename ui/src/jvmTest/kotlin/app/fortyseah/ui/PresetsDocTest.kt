@@ -3,7 +3,6 @@ package app.fortyseah.ui
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,7 +17,8 @@ class PresetsDocTest {
 
     /** A row: | rule | `key` | value | who holds it | who holds otherwise |. */
     private fun rows(preset: PresetId): List<List<String>> =
-        File(SourceScan.root, "docs/presets/${preset.key}.md")
+        SourceScan
+            .file("docs/presets/${preset.key}.md")
             .readLines()
             .map { line -> line.split('|').map(String::trim) }
             .filter { cells -> cells.size > 2 && cells[2].matches(Regex("`[\\w.-]+`")) }

@@ -87,7 +87,7 @@ class StringsTest {
         val used =
             Regex("""Res\.(?:string|plurals)\.(\w+)""")
                 .findAll(
-                    File(SourceScan.root, "ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt").readText(),
+                    SourceScan.file("ui/src/commonMain/kotlin/app/fortyseah/ui/text/ReminderTexts.kt").readText(),
                 ).map { it.groupValues[1] }
                 .toSet()
         val texts = texts(ENGLISH)
