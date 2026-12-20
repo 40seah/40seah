@@ -14,7 +14,8 @@ introduction and `engine/src/jvmTest/resources/fixtures/README.md`. Then read th
 For each rule the change adds, changes or removes, check:
 
 1. **Source.** The change cites one (sefer and siman, seif or page), in the preset docs' row or, for a rule fixed
-   in code, in a comment beside the constant. Check the citation names the same value the code sets.
+   in code, beside its field in `FixedRules` or its option's entry (ADR 0075). Check the citation names the same
+   value the code sets, and that the calculator writes no halachic number of its own.
 2. **Setting or fixed.** If anyone in any `docs/presets/` file holds otherwise, it is a key in
    `SettingsCodec.rules`, not a constant. A fixed rule names no dissent anywhere.
 3. **Every preset.** Every root preset in `Presets` gives the new rule a value; child presets override with
