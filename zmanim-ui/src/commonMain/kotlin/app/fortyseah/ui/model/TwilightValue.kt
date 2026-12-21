@@ -1,5 +1,7 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.time.STEPS_PER_DEGREE
+import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.roundToTenth
 import kotlin.math.roundToInt
@@ -19,7 +21,7 @@ data class TwilightValue(
 
     /** One step up or down: a minute, or a tenth of a degree. */
     fun step(up: Boolean): TwilightValue {
-        val delta = if (degrees) 0.1 else 1.0
+        val delta = if (degrees) 1 / STEPS_PER_DEGREE else 1.0
         return copy(amount = (amount + if (up) delta else -delta).roundToTenth())
     }
 
@@ -28,7 +30,7 @@ data class TwilightValue(
         if (degrees) TwilightValue(false, DEFAULT_MINUTES) else TwilightValue(true, DEFAULT_DEGREES)
 
     companion object {
-        const val DEFAULT_MINUTES = 72.0
+        const val DEFAULT_MINUTES = TimeRules.RABBEINU_TAM_MINUTES.toDouble()
         const val DEFAULT_DEGREES = 8.5
 
         fun of(rule: TwilightRule): TwilightValue =

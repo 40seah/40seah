@@ -1,6 +1,6 @@
 # 0037. Soft depth and springy motion
 
-- Status: Accepted, amended by [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md), [0064](0064-pages-scroll-where-the-room-is-short.md)
+- Status: Accepted, amended by [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md), [0064](0064-pages-scroll-where-the-room-is-short.md), [0071](0071-a-quiet-button-while-permitted.md)
 - Date: 2026-12-14
 
 ## Context

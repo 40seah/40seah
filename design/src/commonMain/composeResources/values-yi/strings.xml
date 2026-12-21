@@ -2,23 +2,23 @@
 <!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
 <resources>
     <!-- Buttons, dialogs and pagers -->
-    <string name="cancel">אנולירן</string>
+    <string name="cancel">קענסל</string>
     <string name="ok">גוט</string>
     <string name="back">צוריק</string>
     <string name="increase">מער</string>
-    <string name="decrease">ווייניקער</string>
-    <string name="setup_skip">איבערהיפּן</string>
+    <string name="decrease">ווייניגער</string>
+    <string name="setup_skip">איבערשפרינגען</string>
     <string name="tab_today">היינט</string>
     <string name="go_to_date">גיין צו א דאטום</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
-    <string name="am">פארמיטאג</string>
+    <string name="am">אינדערפרי</string>
     <string name="pm">נאכמיטאג</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %3$s %2$s</string>
-    <string name="date_time">%1$s, %2$s</string>
+    <string name="two_parts">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">
         <item>ניסן</item>
@@ -89,5 +89,5 @@
     <string name="value_off">אויס</string>
     <string name="file_working">ארבעט…</string>
     <string name="file_saved">אפגעהיטן.</string>
-    <string name="file_not_saved">די טעקע איז נישט אפגעהיטן געווארן.</string>
+    <string name="file_not_saved">דער פייל איז נישט אפגעהיטן געווארן.</string>
 </resources>

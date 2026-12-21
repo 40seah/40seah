@@ -2,8 +2,10 @@
 
 - Status: Accepted; amends [0027](0027-booklet-bedikah-and-shailah-rules.md),
   [0028](0028-chassidish-preset.md) and [0031](0031-booklet-rules-fixed-in-code.md); amended by
-  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md), [0044](0044-shulchan-aruch-and-sephardi-presets.md)
-  and [0048](0048-two-presets-offered-for-now.md)
+  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md), [0044](0044-shulchan-aruch-and-sephardi-presets.md),
+  [0048](0048-two-presets-offered-for-now.md), [0075](0075-halachic-numbers-are-named-outside-the-calculator.md),
+  [0082](0082-the-open-cycle-follows-where-she-is-now.md), [0083](0083-every-preset-in-one-table.md),
+  [0085](0085-the-chabad-preset.md) and [0086](0086-open-rav-questions-take-the-stricter-side.md)
 - Date: 2026-12-14
 
 ## Context

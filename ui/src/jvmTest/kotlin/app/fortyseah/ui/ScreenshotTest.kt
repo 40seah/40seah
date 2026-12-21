@@ -2,25 +2,33 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.OnahReason
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.Tone
+import app.fortyseah.engine.facts.tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
-import app.fortyseah.ui.model.OnahReason
 import app.fortyseah.ui.model.Palette
-import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.StatusLine
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.Tone
+import app.fortyseah.ui.model.assertContrast
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
@@ -31,6 +39,7 @@ import app.fortyseah.ui.res.offer_past_dismiss
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.text.typeName
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
@@ -38,7 +47,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.Bitmap
-import kotlin.math.PI
+import org.jetbrains.skia.Image
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -81,19 +90,22 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.HEFSEK,
                     Ring.Segments(Tone.NIDDAH, 5, 5),
-                    listOf(StatusLine.HefsekToday, StatusLine.HefsekBy(Instant.parse("2026-12-10T21:29:00Z"))),
+                    listOf(
+                        StatusLine.HefsekToday,
+                        StatusLine.HefsekBy(Instant.parse("2026-12-10T21:29:00Z"), LocalDate(2026, 12, 10)),
+                    ),
                 ),
             "5-seven-days" to
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 3),
-                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(night)),
+                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(night, LocalDate(2026, 12, 17))),
                 ),
             "6-mikvah-night" to
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 7),
-                    listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night)),
+                    listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, LocalDate(2026, 12, 17))),
                 ),
             "7-shailah" to
                 TodayView(
@@ -107,7 +119,7 @@ class ScreenshotTest : ScreenshotTests() {
         TodayState(
             view,
             LocalDate(2026, 12, 11),
-            DayOfWeek.FRIDAY,
+            DayName.Weekday(DayOfWeek.FRIDAY),
             HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,
         )
@@ -162,7 +174,11 @@ class ScreenshotTest : ScreenshotTests() {
             "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
             "full" to {
                 val ticks = DAY_SLOTS.map { BedikahTick(it, TickState.OPEN) }
-                TodayShot(today(states.getValue("5-seven-days")).copy(ticks = ticks), 2, pastPeriodsOffer = true)
+                TodayShot(
+                    today(states.getValue("5-seven-days")).copy(ticks = ticks, inSevenDays = true),
+                    2,
+                    pastPeriodsOffer = true,
+                )
             },
         )
 
@@ -252,9 +268,8 @@ class ScreenshotTest : ScreenshotTests() {
     fun ringFillsInTheReadingDirection() {
         val p = Palette.LIGHT
         for (rtl in listOf(false, true)) {
-            val size = Sizes.RoundButton.value.toInt()
             val image =
-                themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = size, height = size) {
+                themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = SIZE, height = SIZE) {
                     RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                 }
             val bitmap = Bitmap.makeFromImage(image)
@@ -263,6 +278,60 @@ class ScreenshotTest : ScreenshotTests() {
             val at = { deg: Double -> bitmap.around(RING_RADIUS, if (rtl) -deg else deg) }
             assertClose(p.status.sevenDaysRing, at(first), "first segment, rtl=$rtl")
             assertClose(p.status.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
+        }
+    }
+
+    /**
+     * Permitted alone quiets the face, and the quiet label reads at 4.5:1 on it as lit, beside the label; every other
+     * tone, and no ring, keep the sighting's own fill.
+     */
+    @Test
+    fun theFaceIsQuietOnlyWhilePermitted() {
+        for (ring in Tone.entries.map { if (it == Tone.PERMITTED) Ring.Countdown(1f) else Ring.Solid(it) } + null) {
+            val name = "round-button-face-${ring?.tone?.name?.lowercase() ?: "plain"}"
+            lightAndDark(name, width = SIZE, height = SIZE) {
+                RoundButton(Action.SIGHTING, "Sighting", ring, {})
+            }.forEach { (p, image) ->
+                val bitmap = Bitmap.makeFromImage(image)
+                val quiet = ring?.tone == Tone.PERMITTED
+                // A plain button's face fills the whole of it, so the same spot sits a little further out.
+                val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
+                val face = if (quiet) p.status.quietSighting else p.status.sighting
+                assertClose(face, bitmap.around(at, FACE_SAMPLE_ANGLE), name)
+                if (quiet) {
+                    // Just above and below the label, from a third of the face left of center to a third right of it.
+                    for (x in -3..3) {
+                        for (y in listOf(-1, 1)) {
+                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                            val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
+                            assertContrast(where, p.status.onQuietSighting, lit, 4.5)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The face fades from quiet to full as permitted ends, and changes at once when animations are off. */
+    @Test
+    fun theFaceFadesAsPermittedEnds() {
+        val p = Palette.LIGHT
+        for (reduced in listOf(false, true)) {
+            var ring: Ring by mutableStateOf(Ring.Countdown(1f))
+            val face = { image: Image -> Bitmap.makeFromImage(image).around(FACE_SAMPLE, FACE_SAMPLE_ANGLE) }
+            whileComposed(SIZE * SCALE, SIZE * SCALE, Density(SCALE.toFloat()), content = {
+                CompositionLocalProvider(LocalReduceMotion provides reduced) {
+                    RoundButton(Action.SIGHTING, "Sighting", ring, {})
+                }
+            }) { scene ->
+                assertClose(p.status.quietSighting, face(scene.render()), "quiet before, reduced=$reduced")
+                ring = Ring.Solid(Tone.ONAH)
+                val partway = scene.runOn(FADE_FRAMES, scene.render(FRAME_NANOS), FRAME_NANOS)
+                val full = p.status.sighting
+                assertEquals(reduced, close(full, face(partway)), "full partway only when reduced")
+                val settled = scene.runOn(SETTLING_FRAMES, partway, (FADE_FRAMES + 1) * FRAME_NANOS)
+                assertClose(full, face(settled), "full once settled, reduced=$reduced")
+            }
         }
     }
 
@@ -292,26 +361,45 @@ class ScreenshotTest : ScreenshotTests() {
         deg: Double,
         diameter: Float = FULL,
     ): Int {
-        val a = (deg - 90) * PI / 180
-        val r = radius.value * SCALE
-        val c = diameter / 2.0 * SCALE
-        return getColor((c + r * cos(a)).toInt(), (c + r * sin(a)).toInt())
+        val a = Math.toRadians(deg - 90)
+        return at(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
     }
+
+    /** The pixel [dx] right of and [dy] below the center of a button [diameter] wide. */
+    private fun Bitmap.at(
+        dx: Dp,
+        dy: Dp,
+        diameter: Float = FULL,
+    ): Int {
+        val c = diameter / 2f * SCALE
+        return getColor((c + dx.value * SCALE).toInt(), (c + dy.value * SCALE).toInt())
+    }
+
+    /** Whether every channel of [argb] is within [TOLERANCE] of [expected]'s. */
+    private fun close(
+        expected: Int,
+        argb: Int,
+    ) = listOf(16, 8, 0).all { abs((expected shr it and 0xFF) - (argb shr it and 0xFF)) <= TOLERANCE }
 
     private fun assertClose(
         expected: Int,
         argb: Int,
         what: String,
-    ) {
-        val channels = listOf(16, 8, 0)
-        val close = channels.all { abs((expected shr it and 0xFF) - (argb shr it and 0xFF)) <= TOLERANCE }
-        assertTrue(close, "$what: expected #${expected.toString(16)}, got #${(argb and 0xFFFFFF).toString(16)}")
-    }
+    ) = assertTrue(
+        close(expected, argb),
+        "$what: expected #${expected.toString(16)}, got #${(argb and 0xFFFFFF).toString(16)}",
+    )
 
     private companion object {
         /** The round button's least and full sizes, in dp. */
         val LEAST = Sizes.SmallRoundButton.value
         val FULL = Sizes.RoundButton.value
+
+        /** The full button's square, in whole dp, for an image of it alone. */
+        val SIZE = FULL.toInt()
+
+        /** A ringed button's face, the part that is tapped. */
+        val FACE = Sizes.RoundButton * INNER_SHARE
 
         /** From the button's center to the middle of its ring. */
         val RING_RADIUS = Sizes.RoundButton / 2 - Sizes.RingInset - Sizes.RingWidth / 2
@@ -323,5 +411,12 @@ class ScreenshotTest : ScreenshotTests() {
         const val SEE_THROUGH = 200
 
         const val TOLERANCE = 12
+
+        /** A spot on a ringed face clear of its label and nearly clear of its highlight and shade. */
+        val FACE_SAMPLE = FACE / 2 * 0.58f
+
+        /** A tenth of a second of frames: partway through any of the theme's fades. */
+        const val FADE_FRAMES = 6
+        const val FACE_SAMPLE_ANGLE = 60.0
     }
 }

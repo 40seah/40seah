@@ -34,6 +34,7 @@ tasks.register("quick") {
 }
 
 val kotlinTest = libs.kotlin.test
+val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
     // shared fixtures in :testkit (ADR 0024), and its JVM tests run in `quick`.
@@ -64,6 +65,13 @@ subprojects {
             jvm()
             iosArm64()
             iosSimulatorArm64()
+            // Only the calculators use the engine's building blocks; other modules' tests may, to check its answers.
+            val engineOnly = "app.fortyseah.engine.time.EngineOnly"
+            if (path in calculators) {
+                compilerOptions { optIn.add(engineOnly) }
+            } else {
+                sourceSets.matching { it.name.endsWith("Test") }.configureEach { languageSettings.optIn(engineOnly) }
+            }
             sourceSets.named("commonTest") {
                 dependencies {
                     implementation(kotlinTest)
@@ -72,8 +80,8 @@ subprojects {
             }
         }
 
-        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. The text
-        // is written once, in values-he and values-yi, and each module with text gets a copy under each old code.
+        // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
+        // module with text gets values-he and values-yi copied under each old code, and may add files (ui does).
         pluginManager.withPlugin("org.jetbrains.compose") {
             val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
             if (texts.asFile.isDirectory) {

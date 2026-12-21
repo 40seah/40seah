@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.Dawn
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import kotlin.test.Test
@@ -15,7 +16,7 @@ class SettingsTest {
     /** A value other than the Chassidish one for every rule, taken from the rule's own options. */
     private val changed: Map<String, String> =
         SettingsCodec.rules.associate { rule ->
-            rule.key to rule.options.first { it != rule.value(Presets.chassidish) }
+            rule.key to rule.options.first { it != rule.value(Presets.of(PresetId.CHASSIDISH)) }
         }
 
     @Test
@@ -33,7 +34,7 @@ class SettingsTest {
             mapOf<String, (HalachicSettings) -> Any>(
                 "separation" to { it.separation },
                 "vestos" to { it.vestos },
-                "time" to { it.onahTimes },
+                "time" to { it.onahTimes to it.time },
             )
         for ((key, value) in changed) {
             val edited = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", key to value))
@@ -45,7 +46,7 @@ class SettingsTest {
 
     @Test
     fun theChassidishDefaultsAreUnchangedByThisRelease() {
-        // Every value of the Chassidish preset, as docs/presets/chassidish.md lists it with its source (ADR 0041). A
+        // Every value of the Chassidish preset, as docs/presets/presets.md lists it with its source (ADR 0083). A
         // change here is a change of the preset: say so in the pull request, with its source.
         val expected =
             mapOf(
@@ -53,53 +54,73 @@ class SettingsTest {
                 "custom-base" to "chassidish",
                 "separation.hefsek-earliest-day" to "day-5",
                 "separation.sighting-after-sunset" to "earlier-day",
+                "separation.bedikah-from" to "sunrise",
+                "separation.missed-bedikah-day" to "add-a-day",
+                "separation.missed-middle-day" to "ask-rav",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.vest-onah-on-mikvah-night" to "moves",
-                "separation.day-31-on-mikvah-night" to "ask-rav",
+                "separation.day-31-on-mikvah-night" to "kept",
+                "separation.moved-onto-yom-tov" to "moves",
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
+                "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
+                "vestos.findings-set-a-vest" to "lechumra",
                 "vestos.during-the-onah" to "affection-a-stringency",
                 "vestos.onah-beinonis-days" to "days-30-and-31",
+                "vestos.day-31-alone" to "full-rules",
                 "vestos.onah-beinonis-length" to "night-and-day",
                 "vestos.long-cycles" to "always-kept",
                 "vestos.beinonis-bedikah-days" to "days-30-and-31",
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
+                "vestos.reminder-bedikah-until" to "second-onah-or-a-day",
                 "vestos.or-zarua-vestos" to "every-vest",
-                "vestos.onah-before-beinonis" to "never",
+                "vestos.onah-before-beinonis" to "after-night-onset",
                 "vestos.or-zarua-carried-over" to "kept",
-                "vestos.or-zarua-on-mikvah-night" to "ask-rav",
+                "vestos.or-zarua-on-mikvah-night" to "kept",
                 "vestos.haflagah-counted" to "days-onset-to-onset",
                 "vestos.longer-interval" to "until-passed",
                 "vestos.yom-hachodesh-after-new-flow" to "kept-once",
                 "vestos.yom-hachodesh-carried" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
+                "vestos.kavua-past-a-short-month" to "lechumra",
                 "vestos.kavua-activation" to "automatic-simple",
                 "vestos.beside-kavua" to "stray-kept",
+                "vestos.kavua-uprooting" to "needs-bedikah",
+                "vestos.weekday-vest" to "three-periods",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
+                "vestos.kavua-within-24-months" to "lechumra",
             )
-        assertEquals(expected, SettingsCodec.encode(Presets.chassidish))
-        // Its times are kept in the zmanim table (ADR 0042), where ZmanimTableTest pins their starting values.
-        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.chassidish.time)
+        assertEquals(expected, SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH)))
+        // Nightfall and candle lighting are kept in the zmanim table (ADR 0042); dawn is the preset's (ADR 0086).
+        assertEquals(
+            TimeRules(TwilightRule.MinutesAfterSunset(72), 18, Dawn.DEGREES_19_8),
+            Presets.of(PresetId.CHASSIDISH).time,
+        )
     }
 
     @Test
     fun theChassidishPresetRoundTrips() {
-        val encoded = SettingsCodec.encode(Presets.chassidish)
+        val encoded = SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH))
         assertEquals("chassidish", encoded[SettingsCodec.PRESET])
-        assertEquals(Presets.chassidish, SettingsCodec.decode(encoded))
-        assertEquals(Presets.chassidish, SettingsCodec.decode(emptyMap()))
+        assertEquals(Presets.of(PresetId.CHASSIDISH), SettingsCodec.decode(encoded))
+        assertEquals(Presets.of(PresetId.CHASSIDISH), SettingsCodec.decode(emptyMap()))
     }
 
     @Test
     fun theStandardAshkenaziKeyIsReadAsChassidish() {
         // The preset it replaced: phones, backups and exports may still hold its key (ADR 0028).
         assertEquals(PresetId.CHASSIDISH, PresetId.of("standard-ashkenazi"))
-        assertEquals(Presets.chassidish, SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "standard-ashkenazi")))
+        assertEquals(
+            Presets.of(PresetId.CHASSIDISH),
+            SettingsCodec.decode(
+                mapOf(SettingsCodec.PRESET to "standard-ashkenazi"),
+            ),
+        )
     }
 
     @Test
@@ -126,6 +147,11 @@ class SettingsTest {
             assertFalse(hidden in PresetId.choices(PresetId.entries, PresetId.CUSTOM), hidden.key)
             assertTrue(hidden in PresetId.choices(PresetId.bases, hidden), hidden.key)
         }
+    }
+
+    @Test
+    fun chabadIsOffered() {
+        assertTrue(PresetId.CHABAD in PresetId.choices(PresetId.entries, PresetId.DEFAULT))
     }
 
     @Test
@@ -166,7 +192,7 @@ class SettingsTest {
     @Test
     fun aNamedPresetAndBadValuesAreRefused() {
         val key = "separation.mikvah-night-after-rest-day"
-        assertNull(SettingsCodec.change(Presets.chassidish, key, "next-night"))
+        assertNull(SettingsCodec.change(Presets.of(PresetId.CHASSIDISH), key, "next-night"))
         val custom = Presets.custom()
         assertNull(SettingsCodec.change(custom, key, "maybe"))
         val changed = assertNotNull(SettingsCodec.change(custom, key, "next-night"))
@@ -176,7 +202,7 @@ class SettingsTest {
     @Test
     fun customStoresOnlyTheRulesSheEdited() {
         val rows = { settings: HalachicSettings -> SettingsCodec.rows(settings).filterValues { it != null } }
-        assertEquals(mapOf(SettingsCodec.PRESET to "chassidish"), rows(Presets.chassidish))
+        assertEquals(mapOf(SettingsCodec.PRESET to "chassidish"), rows(Presets.of(PresetId.CHASSIDISH)))
         assertEquals(
             mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to "chassidish"),
             rows(Presets.custom()),
@@ -192,7 +218,7 @@ class SettingsTest {
     @Test
     fun aNamedPresetIgnoresStoredValues() {
         val decoded = SettingsCodec.decode(changed + (SettingsCodec.PRESET to "chassidish"))
-        assertEquals(Presets.chassidish, decoded)
+        assertEquals(Presets.of(PresetId.CHASSIDISH), decoded)
         assertFalse(decoded.isEditable)
         assertTrue(Presets.custom().isEditable)
     }

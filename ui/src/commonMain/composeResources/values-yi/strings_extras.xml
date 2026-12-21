@@ -6,6 +6,9 @@
     <string name="about_source">דער פראיעקט’ס קאד אויף GitHub</string>
     <string name="about_issues">מעלדן א פראבלעם אדער פארשלאגן אן אידעע</string>
     <string name="about_license">פריי און אפענער קאד, אונטער דעם GPL-3.0 לייסענס. די נעמען פון ערטער קומען פון GeoNames (geonames.org), אונטער CC BY 4.0.</string>
+    <string name="whats_new">וואס איז ניי</string>
+    <string name="whats_new_in">וואס איז ניי אין ווערסיע %1$s</string>
+    <string name="whats_new_all">אלע ענדערונגען אויף GitHub</string>
     <string name="pool_count">%1$s פון 40 סאה</string>
     <string name="pool_full">40 סאה, דער שיעור וואסער פון א מקוה: בערך 330 ביז 575 ליטער רעגן־וואסער, לויט די געווענליכע שיעורים.</string>
     <string name="celebration">קיום מצוות עונה! 🎉</string>

@@ -9,8 +9,11 @@ enum class EntryType {
     HEFSEK,
     MIKVAH,
 
-    /** A personal record only: bedikah entries never change any calculation. */
+    /** Read where a rule asks for a bedikah: an onah's, uprooting a vest kavua, and the days of the seven. */
     BEDIKAH,
+
+    /** Her answer that she did not check on a day of the seven days: by [MissedBedikahDay] it adds a day, or restarts. */
+    MISSED_BEDIKAH,
     PREGNANCY,
     BIRTH,
     MISCARRIAGE,
@@ -23,6 +26,10 @@ enum class EntryType {
      * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
      */
     SHAILAH,
+    ;
+
+    /** A hefsek or mikvah: of a day or a night, with no time of its own, so it has its own date ([entryDate]). */
+    val isOfADay: Boolean get() = this == HEFSEK || this == MIKVAH
 }
 
 /** The rav's answer to a [EntryType.SHAILAH], saved on the same entry. */
@@ -57,6 +64,8 @@ data class Entry(
     val countsForKavua: Boolean = true,
     /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
+    /** A hefsek or mikvah the app expects, for the days ahead: it shows nothing she has done or that time has passed. */
+    val estimated: Boolean = false,
 )
 
 /** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */

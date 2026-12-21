@@ -1,5 +1,6 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 
 /**
@@ -17,6 +18,9 @@ data class StatusColors(
     val onHefsek: Int,
     val onMikvah: Int,
     val onShailah: Int,
+    /** The round button's face while permitted, a pale wash of the sighting's, and its label, kept 4.5:1 when lit. */
+    val quietSighting: Int,
+    val onQuietSighting: Int,
     /** Ring segments and their light tracks. */
     val niddahRing: Int,
     val niddahTrack: Int,
@@ -55,6 +59,8 @@ data class StatusColors(
                 onHefsek = 0x2B1D05,
                 onMikvah = Palette.LIGHT.onAccent,
                 onShailah = 0xFFFFFF,
+                quietSighting = 0xF0CED2,
+                onQuietSighting = 0x8A2833,
                 niddahRing = 0xB23A48,
                 niddahTrack = 0xEBC4C9,
                 sevenDaysRing = 0xC98A1B,
@@ -83,6 +89,8 @@ data class StatusColors(
                 onHefsek = 0x1F1503,
                 onMikvah = Palette.DARK.onAccent,
                 onShailah = 0xFFFFFF,
+                quietSighting = 0x44262C,
+                onQuietSighting = 0xF7C4CA,
                 niddahRing = 0xC24F5D,
                 niddahTrack = 0x4A2A30,
                 sevenDaysRing = 0xC99433,
@@ -106,35 +114,47 @@ data class StatusColors(
 /** 40seah's colors that go with a palette: the dark ones with the dark palette. */
 val Palette.status: StatusColors get() = if (this == Palette.DARK) StatusColors.DARK else StatusColors.LIGHT
 
-/** The fill for an entry type: the main types' own colors, a quiet gray for the rest (bedikah, birth…). */
-fun Palette.fill(type: EntryType): Int =
-    when (type) {
-        EntryType.SIGHTING -> status.sighting
-        EntryType.HEFSEK -> status.hefsek
-        EntryType.MIKVAH -> status.mikvah
-        EntryType.SHAILAH -> status.shailah
-        else -> textMuted
-    }
-
-/** Text on [fill] for an entry type: white on the quiet gray. */
-fun Palette.onFill(type: EntryType): Int =
-    when (type) {
-        EntryType.SIGHTING -> status.onSighting
-        EntryType.HEFSEK -> status.onHefsek
-        EntryType.MIKVAH -> status.onMikvah
-        EntryType.SHAILAH -> status.onShailah
-        else -> WHITE
+/** An entry type's fill and the text on it: the main types' own colors, white on a quiet gray for the rest. */
+fun Palette.fillColors(type: EntryType): FillColors =
+    with(status) {
+        when (type) {
+            EntryType.SIGHTING -> FillColors(sighting, onSighting)
+            EntryType.HEFSEK -> FillColors(hefsek, onHefsek)
+            EntryType.MIKVAH -> FillColors(mikvah, onMikvah)
+            EntryType.SHAILAH -> FillColors(shailah, onShailah)
+            else -> FillColors(textMuted, WHITE)
+        }
     }
 
 /** Every color that shows [tone]: the ring, its track, the status word and any glow behind the button. */
 fun Palette.tone(tone: Tone): ToneColors =
     with(status) {
         when (tone) {
-            Tone.NIDDAH -> ToneColors(niddahRing, niddahTrack, niddahText, glow = niddahTint)
-            Tone.SEVEN_DAYS -> ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
-            Tone.ONAH -> ToneColors(onahRing, onahRing, onahText, glow = onahTint)
-            Tone.PERMITTED -> ToneColors(permittedRing, permittedTrack, permittedText, glow = null)
-            Tone.SHAILAH_HELD -> ToneColors(pendingRing, pendingRing, pendingText, glow = null)
+            Tone.NIDDAH -> {
+                ToneColors(niddahRing, niddahTrack, niddahText, glow = niddahTint)
+            }
+
+            Tone.SEVEN_DAYS -> {
+                ToneColors(sevenDaysRing, sevenDaysTrack, sevenDaysText, glow = sevenDaysTint)
+            }
+
+            Tone.ONAH -> {
+                ToneColors(onahRing, onahRing, onahText, glow = onahTint)
+            }
+
+            Tone.PERMITTED -> {
+                ToneColors(
+                    permittedRing,
+                    permittedTrack,
+                    permittedText,
+                    glow = null,
+                    face = FillColors(quietSighting, onQuietSighting),
+                )
+            }
+
+            Tone.SHAILAH_HELD -> {
+                ToneColors(pendingRing, pendingRing, pendingText, glow = null)
+            }
         }
     }
 
@@ -149,6 +169,17 @@ data class ToneColors(
      * around the button means there is something to keep track of, and a plain screen means there is not.
      */
     val glow: Int?,
+    /**
+     * The round button's face and label in this tone, in place of the next entry's own [fillColors]; null keeps those.
+     * Permitted's is quiet: the next entry is a sighting, but nothing is due.
+     */
+    val face: FillColors? = null,
+)
+
+/** A fill and the text on it, which must read at 4.5:1 there (`ContrastTest`). */
+data class FillColors(
+    val fill: Int,
+    val onFill: Int,
 )
 
 private const val WHITE = 0xFFFFFF

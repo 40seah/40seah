@@ -1,0 +1,244 @@
+package app.fortyseah.engine.rules
+
+import app.fortyseah.engine.facts.Caution
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
+import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.chassidishClock
+import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.sampleCycle
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
+
+/** Times after travel: open cycle where she is, closed where she was; onahs marked (ADRs 0082, 0084); made-up. */
+class TravelTest {
+    /** Mikvah night of the samples' hefsek on 3 December: the evening of day 7. */
+    private val mikvahEvening = LocalDate(2026, 12, 10)
+
+    private fun History.timelineAt(where: Place): Timeline =
+        timeline(from = LocalDate(2026, 11, 25), to = LocalDate(2027, 12, 31), where = where)
+
+    private fun nightfall(place: Place) = chassidishClock.boundaries(mikvahEvening, place).nightfall
+
+    private fun Timeline.soonerFlags() = flags.filter { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE }
+
+    @Test
+    fun theOpenCycleTakesTheTimesOfWhereSheIsAndAsksARavWhenTheDaysEndSooner() {
+        val timeline = sampleSeparation().timelineAt(TestPlaces.jerusalem)
+        assertEquals(nightfall(TestPlaces.jerusalem), timeline.cycles.last().mikvahNight)
+        assertEquals(nightfall(TestPlaces.jerusalem), timeline.cycles.last().sevenDaysEnd)
+        assertEquals(1, timeline.soonerFlags().size)
+    }
+
+    @Test
+    fun theHefsekDeadlineOfAnOpenCycleIsWhereSheIsNow() {
+        val cycle = sampleSighting().timelineAt(TestPlaces.jerusalem).cycles.last()
+        assertEquals(
+            chassidishClock.hefsekDeadline(cycle.earliestHefsekDate, TestPlaces.jerusalem),
+            cycle.earliestHefsekDeadline,
+        )
+    }
+
+    @Test
+    fun aHefseksOwnCheckStaysWhereItWasRecorded() {
+        // Friday 4 December: after candle lighting in Brooklyn, before its sunset.
+        val h = sampleSighting().apply { hefsek("2026-12-04T16:20") }
+        assertTrue(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING in h.timelineAt(TestPlaces.jerusalem).flagKinds())
+    }
+
+    @Test
+    fun aClosedCycleKeepsItsTimesWhereverSheIsNow() {
+        val timeline = sampleCycle().timelineAt(TestPlaces.jerusalem)
+        assertEquals(nightfall(TestPlaces.brooklyn), timeline.cycles.last().mikvahNight)
+        assertTrue(timeline.soonerFlags().isEmpty())
+    }
+
+    @Test
+    fun aCycleALaterSightingEndedKeepsTheHefseksPlace() {
+        val h = sampleSeparation().apply { sighting("2026-12-20T10:00") }
+        val ended = h.timelineAt(TestPlaces.jerusalem).cycles.first()
+        assertEquals(nightfall(TestPlaces.brooklyn), ended.mikvahNight)
+    }
+
+    @Test
+    fun aMikvahAtTheNewPlaceStillCountsAfterSheFliesHomeAndAnEarlyOneBeforeItIsSkipped() {
+        val h = sampleSeparation()
+        h.add(EntryType.MIKVAH, nightfall(TestPlaces.brooklyn) - 1.days)
+        val real = h.add(EntryType.MIKVAH, nightfall(TestPlaces.jerusalem), where = TestPlaces.jerusalem)
+        val home = h.timelineAt(TestPlaces.brooklyn)
+        assertEquals(real.id, home.cycles.last().mikvahId)
+        assertEquals(nightfall(TestPlaces.jerusalem), home.cycles.last().mikvahNight)
+        assertEquals(1, home.soonerFlags().size)
+    }
+
+    @Test
+    fun aMikvahBeforeNightfallWhereSheImmersedIsEarlyThere() {
+        val h = sampleSeparation(place = TestPlaces.jerusalem)
+        h.add(EntryType.MIKVAH, nightfall(TestPlaces.jerusalem), where = TestPlaces.brooklyn)
+        for (where in listOf(TestPlaces.brooklyn, TestPlaces.jerusalem)) {
+            val timeline = h.timelineAt(where)
+            assertNull(timeline.cycles.last().mikvahId)
+            assertTrue(FlagKind.MIKVAH_EARLY in timeline.flagKinds())
+        }
+    }
+
+    @Test
+    fun aLaterHefsekReplacesTheEarlierOnesNotice() {
+        val h = sampleSeparation().apply { hefsek("2026-12-05T15:00") }
+        val sooner = h.timelineAt(TestPlaces.jerusalem).soonerFlags()
+        assertEquals(listOf(h.entries.last().id), sooner.map { it.entryId })
+    }
+
+    @Test
+    fun noNoticeComparesAFallbackNightfall() {
+        assertTrue(sampleSeparation().timelineAt(TestPlaces.tromso).soonerFlags().isEmpty())
+    }
+
+    @Test
+    fun movingWestTakesTheNewPlacesTimesWithNoNotice() {
+        val timeline = sampleSeparation(place = TestPlaces.jerusalem).timelineAt(TestPlaces.brooklyn)
+        assertEquals(nightfall(TestPlaces.brooklyn), timeline.cycles.last().mikvahNight)
+        assertTrue(timeline.soonerFlags().isEmpty())
+    }
+
+    @Test
+    fun aVisitorToEretzYisraelKeepsOneDayOfYomTovForMikvahNight() {
+        // The first 2027 day that is Yom Tov in Brooklyn but not in Jerusalem: the second day abroad.
+        var secondDay = LocalDate(2027, 1, 1)
+        while (!chassidishClock.calendarDay(secondDay, TestPlaces.brooklyn).isRestDay ||
+            chassidishClock.calendarDay(secondDay, TestPlaces.jerusalem).isRestDay
+        ) {
+            secondDay = secondDay.plusDays(1)
+        }
+        // Mikvah night is the evening the second day's night begins: day 7 is the first day of Yom Tov.
+        val hefsekDay = secondDay.plusDays(-8)
+        val h =
+            History().apply {
+                sighting("${hefsekDay.plusDays(-6)}T10:00")
+                hefsek("${hefsekDay}T15:00")
+            }
+        val home = h.timelineAt(TestPlaces.brooklyn).cycles.last()
+        val visiting = h.timelineAt(TestPlaces.jerusalem).cycles.last()
+        // At home the second day's night is Yom Tov: she prepares before it. Visiting, it is a weekday night after Yom Tov.
+        assertEquals(false, home.preparation?.after)
+        assertEquals(true, visiting.preparation?.after)
+    }
+
+    @Test
+    fun aMoveEastInsideOneTimeZoneTakesItsTimesButAsksNothing() {
+        val timeline = sampleSeparation().timelineAt(TestPlaces.boston)
+        assertEquals(nightfall(TestPlaces.boston), timeline.cycles.last().mikvahNight)
+        assertTrue(nightfall(TestPlaces.boston) < nightfall(TestPlaces.brooklyn))
+        assertTrue(timeline.soonerFlags().isEmpty())
+    }
+
+    @Test
+    fun twoZonesOnOneClockCountAsOneTimeZone() {
+        // Jerusalem and Helsinki both keep UTC+2 in December; Helsinki's nightfall comes much sooner.
+        val timeline = sampleSeparation(place = TestPlaces.jerusalem).timelineAt(TestPlaces.helsinki)
+        assertEquals(nightfall(TestPlaces.helsinki), timeline.cycles.last().mikvahNight)
+        assertTrue(nightfall(TestPlaces.helsinki) < nightfall(TestPlaces.jerusalem))
+        assertTrue(timeline.soonerFlags().isEmpty())
+    }
+
+    @Test
+    fun aVestOnahReachedOnAnotherClockAsksARavButNotAtHomeInsideOneZoneOrWest() {
+        val h = sampleSighting()
+        val east = h.timelineAt(TestPlaces.jerusalem).onahs
+        assertTrue(east.isNotEmpty() && east.all { it.startsSoonerHere })
+        assertTrue(h.timelineAt(TestPlaces.brooklyn).onahs.none { it.startsSoonerHere })
+        assertTrue(h.timelineAt(TestPlaces.boston).onahs.none { it.startsSoonerHere })
+        assertTrue(
+            sampleSighting(TestPlaces.jerusalem).timelineAt(TestPlaces.brooklyn).onahs.none { it.startsSoonerHere },
+        )
+    }
+
+    @Test
+    fun onlyOnahsAfterHerLatestPeriodAreMarkedAndNeverOnOneClockOrAFallback() {
+        val h = sampleSighting().apply { sighting("2027-01-10T10:00") }
+        val latest = h.entries.last().at
+        val onahs = h.timelineAt(TestPlaces.jerusalem).onahs
+        assertTrue(onahs.any { it.start < latest } && onahs.filter { it.start < latest }.none { it.startsSoonerHere })
+        assertTrue(
+            onahs.filter { it.start > latest }.let { after ->
+                after.isNotEmpty() &&
+                    after.all { it.startsSoonerHere }
+            },
+        )
+        assertTrue(
+            sampleSighting(TestPlaces.jerusalem).timelineAt(TestPlaces.helsinki).onahs.none { it.startsSoonerHere },
+        )
+        assertTrue(sampleSighting().timelineAt(TestPlaces.tromso).onahs.none { it.startsSoonerHere })
+    }
+
+    /** Synthetic: a night sighting; the night of day 30 falls on mikvah night after a hefsek on its 22nd day. */
+    private fun movedByAVestOnah() =
+        History().apply {
+            sighting("2026-11-28T20:00")
+            hefsek("2026-12-20T15:00")
+        }
+
+    @Test
+    fun aVestOnahStillMovesMikvahNightAfterTravel() {
+        val h = movedByAVestOnah()
+        val timeline = h.timelineAt(TestPlaces.jerusalem)
+        val moved = timeline.cycles.last().mikvahNightDate
+        assertTrue(moved != null && moved > LocalDate(2026, 12, 27))
+        assertEquals(
+            h
+                .timelineAt(TestPlaces.brooklyn)
+                .cycles
+                .last()
+                .mikvahNightDate,
+            moved,
+        )
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in timeline.flagKinds())
+        assertEquals(1, timeline.soonerFlags().size)
+        // The onah that moved it is marked too.
+        assertTrue(timeline.onahs.single { it.slot == OnahSlot.nightAfter(LocalDate(2026, 12, 27)) }.startsSoonerHere)
+    }
+
+    /** What Today shows an hour into mikvah night, in Jerusalem, with no bedikah recorded. */
+    private fun History.onMikvahNightInJerusalem(): List<StatusLine> {
+        val night = timelineAt(TestPlaces.jerusalem).cycles.last().mikvahNight!!
+        return snapshot(night + 1.hours, where = TestPlaces.jerusalem).today.view.lines
+    }
+
+    @Test
+    fun theSevenDaysEndingSoonerStandsBesideTheQuestionOnlyOnAMikvahNightNotMoved() {
+        val kept = sampleSeparation().onMikvahNightInJerusalem()
+        assertTrue(kept[0] is StatusLine.BedikahMissing, "$kept")
+        assertEquals(StatusLine.Cautioned(Caution.SEVEN_DAYS_END_SOONER_HERE), kept[1])
+        val moved = movedByAVestOnah().onMikvahNightInJerusalem()
+        assertTrue(moved.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$moved")
+        assertTrue(moved.none { it is StatusLine.Cautioned }, "$moved")
+    }
+
+    @Test
+    fun theDayOfAMarkedOnahCarriesTheMark() {
+        val day =
+            sampleSighting()
+                .snapshot(Instant.parse("2026-12-20T12:00:00Z"), where = TestPlaces.jerusalem)
+                .day(LocalDate(2026, 12, 28))
+        assertTrue(day.onahs.isNotEmpty() && day.onahs.all { it.startsSoonerHere })
+    }
+
+    @Test
+    fun theMarkGoesByHerLatestPeriodsPlace() {
+        // A first period in Jerusalem, the latest in Brooklyn, and she is in Jerusalem again.
+        val h = sampleSighting(TestPlaces.jerusalem)
+        h.add(EntryType.SIGHTING, Instant.parse("2027-01-10T15:00:00Z"), where = TestPlaces.brooklyn)
+        val after = h.timelineAt(TestPlaces.jerusalem).onahs.filter { it.start > h.entries.last().at }
+        assertTrue(after.isNotEmpty() && after.all { it.startsSoonerHere })
+    }
+}

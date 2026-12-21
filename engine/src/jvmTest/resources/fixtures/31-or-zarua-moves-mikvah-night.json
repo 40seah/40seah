@@ -1,0 +1,16 @@
+{
+  "name": "An Or Zarua onah on mikvah night moves it, by the stricter default",
+  "notes": "Synthetic. Sightings on 3 and 20 January 2027 and a hefsek on 24 January put mikvah night on the night of 31 January, the Or Zarua onah before the day onah of 24 Shevat, the yom hachodesh of 3 January (24 Teves), kept once after the new flow. The Chassidish default keeps that onah like its vest (BB 11:13 and 18:6; rav question 9), so mikvah night moves to the next night, with a notice for the rav at the hefsek (question 9). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-01-24", "2027-02-02"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-20T10:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-02-01",
+    "flags": ["stricter-default", "mikvah-night-moved-for-onah"],
+    "questions": ["OR_ZARUA_ON_MIKVAH_NIGHT"]
+  }
+}

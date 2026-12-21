@@ -2,20 +2,30 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.text.named
+import app.fortyseah.ui.text.namedOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** `rule_<key>`, `option_<value>`, `preset_<key>` and `source_<name>`: a new rule needs only its strings. */
 internal fun textNamed(name: String): StringResource = Res.allStringResources.named(name)
 
+/** As [textNamed], or null where there is no string called [name]. */
+internal fun textNamedOrNull(name: String): StringResource? = Res.allStringResources.namedOrNull(name)
+
 fun ruleTitle(key: String): StringResource = textNamed("rule_$key")
 
 /** The heading of one topic of the Custom page: `group_<topic>`. */
 fun groupTitle(group: RuleGroup): StringResource = textNamed("group_${group.name.lowercase()}")
+
+/** A question for her rav: its rule's title, or `rav_question_<key>` for one with no rule (ADR 0087). */
+fun ravQuestionTitle(question: RavQuestion): StringResource =
+    SettingsCodec.ruleFor(question)?.let { ruleTitle(it.key) } ?: textNamed("rav_question_${question.name.lowercase()}")
 
 /** The label of one option of a choice rule. */
 fun optionLabel(option: String): StringResource = textNamed("option_$option")

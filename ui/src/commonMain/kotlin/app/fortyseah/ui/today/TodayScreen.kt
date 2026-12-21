@@ -1,6 +1,5 @@
 package app.fortyseah.ui.today
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,24 +29,26 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
-import app.fortyseah.data.BedikahSlot
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.Tone
+import app.fortyseah.engine.facts.day
+import app.fortyseah.engine.facts.tone
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.TodayState
 import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.BedikahTick
-import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.TodayView
-import app.fortyseah.ui.model.Tone
-import app.fortyseah.ui.model.day
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ExplainPage
 import app.fortyseah.ui.parts.Explanation
 import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.Hint
+import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
@@ -62,18 +63,19 @@ import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
+import app.fortyseah.ui.res.status_ask_rav
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.dateLineText
+import app.fortyseah.ui.text.dayNameText
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.text.weekdayText
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
@@ -81,9 +83,10 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.motion
+import app.fortyseah.ui.theme.fadingColor
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -98,6 +101,7 @@ fun TodayScreen(
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
     pastPeriodsOffer: Boolean = false,
@@ -106,6 +110,7 @@ fun TodayScreen(
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
+    onAskRav: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     val explainer = LocalExplainer.current
@@ -134,9 +139,11 @@ fun TodayScreen(
                 DateLine(state, openShailahs, onOpenShailahs, notifications.takeIf { state != null })
                 if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
             },
-            above = { StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }) },
+            above = {
+                StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }, onAskRav)
+            },
             below = {
-                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onTick, onWeek, termsHint)
+                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onLine, onTick, onWeek, termsHint)
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -192,7 +199,7 @@ private fun DateLine(
 ) {
     // As tall as the bell, so the date stays level with it.
     Text(
-        state?.let { dateLineText(weekdayText(it.weekday), hebrewDateText(it.hebrewDate)) } ?: "",
+        state?.let { dateLineText(dayNameText(it.dayName), hebrewDateText(it.hebrewDate)) } ?: "",
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
         modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
@@ -206,6 +213,7 @@ private fun StatusLines(
     canRequestLocation: Boolean,
     onRequestLocation: () -> Unit,
     onShowDay: (LocalDate) -> Unit,
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
     termsHint: Boolean,
@@ -225,11 +233,12 @@ private fun StatusLines(
     } else {
         val tz = state.place.timeZone
         state.view.lines.forEachIndexed { i, line ->
+            val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
             LinkLine(
                 statusText(line, tz),
-                line.day(tz)?.let { day -> { onShowDay(day) } },
+                tap?.second,
                 strong = i == 0,
-                label = stringResource(Res.string.show_day),
+                label = tap?.let { stringResource(it.first) },
             )
         }
         if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
@@ -237,11 +246,9 @@ private fun StatusLines(
             ChipsBlock(null, choices = false, centered = true) {
                 state.ticks.forEach { BedikahChip(it) { onTick(it) } }
             }
-            // The week page is for the seven days' bedikos, not the one after an onah.
-            if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
-                LinkLine(stringResource(Res.string.bedikah_week), onWeek)
-            }
         }
+        // The week page is for the seven days' bedikos, also on a day she keeps none.
+        if (state.inSevenDays) LinkLine(stringResource(Res.string.bedikah_week), onWeek)
     }
 }
 
@@ -253,10 +260,11 @@ private fun StatusLines(
 private fun StatusWord(
     view: TodayView?,
     onWhy: (() -> Unit)?,
+    onAskRav: () -> Unit,
 ) {
     val p = LocalPalette.current
     val tone = view?.tone
-    val ink = toneColor(color(p.tone(tone ?: Tone.PERMITTED).text))
+    val ink = fadingColor(color(p.tone(tone ?: Tone.PERMITTED).text))
     val permitted = tone == Tone.PERMITTED
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -282,6 +290,8 @@ private fun StatusWord(
                 MaterialTheme.typography.displaySmall,
                 ink,
             )
+            // A question for her rav: the mark opens the questions page, and never takes a line's place.
+            if (view?.askRav == true) IconAction(LineIcon.QUESTION, stringResource(Res.string.status_ask_rav), onAskRav)
         }
         val days = view?.permittedDays
         if (permitted && days != null) {
@@ -324,7 +334,7 @@ private fun whyPage(
 private fun Modifier.statusGlow(tone: Tone?): Modifier {
     val p = LocalPalette.current
     val glow =
-        toneColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
+        fadingColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
     return drawBehind {
         drawCircle(
             Brush.radialGradient(
@@ -346,11 +356,3 @@ private const val GLOW_SOLID = 0.5f
 
 /** Light enough that the ring's track, which is the same tint, still shows on it. */
 private const val GLOW_STRENGTH = 0.55f
-
-/** Moves to [target] as the status changes; at once when motion is reduced. */
-@Composable
-private fun toneColor(target: Color): Color =
-    animateColorAsState(
-        target,
-        motion(MaterialTheme.motionScheme.slowEffectsSpec()),
-    ).value

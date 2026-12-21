@@ -1,0 +1,29 @@
+{
+  "name": "Chabad: a date that fell during a later flow is carried, and a sighting after sunset counts as the later day",
+  "notes": "Synthetic: a sighting about 15 minutes after sunset on 20 October 2023 (the night of 6 Cheshvan 5784) and one by day on 15 November 2023 (2 Kislev) in Brooklyn. For the hefsek the first counts from 21 October, so its earliest hefsek is 25 October (Chassidish counts it from 20 October, before Rabbeinu Tam's bein hashmashos, and allows 24 October). For vestos it is a night onset. The night of 6 Kislev falls in the second flow (it is still shown there), so that date is carried to the night of 6 Teves. The haflagah is 42 onahs, from the night after the 25 October hefsek through the day of 15 November. Checked by hand against KosherKotlin's dates.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2023-10-20", "2024-01-10"],
+  "entries": [
+    { "type": "sighting", "at": "2023-10-20T18:20" },
+    { "type": "hefsek", "at": "2023-10-25T16:00" },
+    { "type": "mikvah", "at": "2023-11-01T20:00" },
+    { "type": "sighting", "at": "2023-11-15T10:00" },
+    { "type": "hefsek", "at": "2023-11-19T15:30" },
+    { "type": "mikvah", "at": "2023-11-26T20:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2023-10-25" },
+      { "earliestHefsek": "2023-11-19" }
+    ],
+    "onahs": {
+      "night of 2023-11-18": ["hachodesh"],
+      "day of 2023-12-10": ["haflagah42-onahs"],
+      "night of 2023-12-13": ["beinonis30"],
+      "day of 2023-12-14": ["beinonis30", "hachodesh"],
+      "night of 2023-12-17": ["hachodesh-carried"]
+    },
+    "onahsComplete": true
+  }
+}

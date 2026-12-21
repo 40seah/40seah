@@ -161,6 +161,7 @@ class HalachicClockTest {
         assertEquals(1, windows.size)
         val shabbos = windows.single()
         assertEquals(listOf(LocalDate(2026, 12, 12)), shabbos.days.map { it.date })
+        assertEquals(LocalDate(2026, 12, 11), shabbos.eve)
         val friday = clock.boundaries(LocalDate(2026, 12, 11), brooklyn)
         val saturday = clock.boundaries(LocalDate(2026, 12, 12), brooklyn)
         assertEquals(friday.sunset - 18.minutes, shabbos.start)
@@ -178,6 +179,7 @@ class HalachicClockTest {
             listOf(LocalDate(2026, 4, 2), LocalDate(2026, 4, 3), LocalDate(2026, 4, 4)),
             pesach.days.map { it.date },
         )
+        assertEquals(LocalDate(2026, 4, 1), pesach.eve)
         assertEquals(clock.boundaries(LocalDate(2026, 4, 1), brooklyn).candleLighting, pesach.start)
         assertEquals(clock.boundaries(LocalDate(2026, 4, 4), brooklyn).nightfall, pesach.end)
     }

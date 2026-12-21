@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.ui.model.changelog
 import app.fortyseah.ui.parts.markedTerms
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.parts.termWords
@@ -9,6 +10,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import app.fortyseah.ui.text.ENGLISH as ENGLISH_CODE
 
 /** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words; the parshiyos in order. */
 class StringsTest {
@@ -56,16 +58,39 @@ class StringsTest {
         assertTrue(twice.isEmpty(), "Keep each text in one module, the lowest that shows it: $twice")
     }
 
+    /** All of [language]'s text and its changelog, which What's new shows too (ADR 0073). */
+    private fun shown(language: String): String =
+        text(language) + SourceScan.file(changelog(language.substringAfter("values-", ENGLISH_CODE))).readText()
+
     @Test
     fun noTextKeepsAWordAdr0066Replaced() {
         mapOf(
-            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off"),
+            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos"),
             HEBREW to listOf("שבעת הימים", "נידה"),
-            YIDDISH to listOf("טבילה נאכט", "טבילה־נאכט", "העברעיש", "יידיש", "אפגעלייגט", "געזען", "אריבער"),
         ).forEach { (language, words) ->
-            val text = text(language)
-            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADR 0066)") }
+            val text = shown(language)
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0077)") }
         }
+    }
+
+    /** The Never column of docs/rules/yiddish.md, less each word wrong only in the sense in brackets after it. */
+    private fun forbiddenYiddish(): List<String> =
+        SourceScan
+            .file("docs/rules/yiddish.md")
+            .readLines()
+            .filter { it.startsWith("| ") }
+            .drop(1)
+            .flatMap { it.split('|')[2].split(',') }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && '(' !in it }
+
+    @Test
+    fun noYiddishTextUsesAWordTheRulesForbid() {
+        val text = shown(YIDDISH)
+        val words = forbiddenYiddish()
+        assertTrue(words.isNotEmpty(), "docs/rules/yiddish.md has no Never column to read")
+        val found = words.filter { Regex("""(?<![\p{L}\p{M}])""" + Regex.escape(it)).containsMatchIn(text) }
+        assertTrue(found.isEmpty(), "Yiddish says words docs/rules/yiddish.md forbids (ADR 0089): $found")
     }
 
     @Test

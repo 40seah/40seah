@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,8 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -179,23 +182,74 @@ fun ListRow(
 ) {
     val p = LocalPalette.current
     val tap = onClick?.let { Modifier.press(it) } ?: Modifier
-    val valueText: (@Composable () -> Unit)? =
-        value?.let {
-            {
-                // With large text the value grows more slowly than the title, so the title stays the first thing read.
-                CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = if (strong) FontWeight.SemiBold else null,
-                        color = color(if (strong) p.text else p.textMuted),
-                    )
-                }
-            }
-        }
+    val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong) } }
     RowFrame(title, modifier.then(tap), icon, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
+}
+
+/** A row's value, muted or [strong]. */
+@Composable
+private fun RowValue(
+    text: String,
+    strong: Boolean,
+) {
+    val p = LocalPalette.current
+    // With large text the value grows more slowly than the title, so the title stays the first thing read.
+    CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (strong) FontWeight.SemiBold else null,
+            color = color(if (strong) p.text else p.textMuted),
+        )
+    }
+}
+
+/**
+ * A row folded at first, [label] at its end: a tap opens [more] in place under it, and another folds it. Screen
+ * readers hear it as expandable. With no [more], a plain row.
+ */
+@Composable
+fun FoldingRow(
+    title: String,
+    detail: String,
+    label: String,
+    more: String,
+) {
+    if (more.isEmpty()) return RowFrame(title, detail = detail)
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(
+        Modifier
+            .semantics {
+                if (open) {
+                    collapse {
+                        open = false
+                        true
+                    }
+                } else {
+                    expand {
+                        open = true
+                        true
+                    }
+                }
+            }.press({ open = !open }, label = label),
+    ) {
+        // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
+        RowFrame(title, detail = detail) { RowValue(label, strong = true) }
+        if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
+    }
+}
+
+/** A row's detail: small muted text, its terms underlined, in the disabled ink when not [enabled]. */
+@Composable
+fun DetailText(
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val p = LocalPalette.current
+    TermText(text, MaterialTheme.typography.bodySmall, color(if (enabled) p.textMuted else p.textDisabled), modifier)
 }
 
 /** A row alone in its card that acts at once and opens nothing, such as a reset. */
@@ -222,10 +276,7 @@ fun RowFrame(
     val p = LocalPalette.current
     val ink = color(if (enabled) p.text else p.textDisabled)
     LineWithEnd(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.Row)
-            .padding(horizontal = Space.Large, vertical = Space.Small),
+        modifier.heightIn(min = Sizes.Row).rowSpace(),
         start =
             icon?.let {
                 {
@@ -243,13 +294,7 @@ fun RowFrame(
     ) {
         Column {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
-            if (detail != null) {
-                TermText(
-                    detail,
-                    MaterialTheme.typography.bodySmall,
-                    color(if (enabled) p.textMuted else p.textDisabled),
-                )
-            }
+            if (detail != null) DetailText(detail, enabled = enabled)
         }
     }
 }
@@ -318,6 +363,9 @@ fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)
 
 /** A page's side margins, a row's, for what sits above a scrolling page, such as the zmanim page's place. */
 fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
+
+/** A row's width and padding, shared by [RowFrame] and a row of headings such as [CheckGrid]'s. */
+internal fun Modifier.rowSpace(): Modifier = fillMaxWidth().pageSides().padding(vertical = Space.Small)
 
 /** A full-width page that scrolls, with [pagePadding]; a short page still takes [minHeight], margins and all. */
 @Composable

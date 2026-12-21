@@ -46,7 +46,7 @@ class GoldenFixtureTest {
         val place = Place(p.num("lat"), p.num("lng"), p.str("tz"), label = p["label"]?.jsonPrimitive?.content)
         val settings =
             json["settings"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }?.let { SettingsCodec.decode(it) }
-                ?: Presets.chassidish
+                ?: Presets.of(PresetId.CHASSIDISH)
         val entries =
             json.getValue("entries").jsonArray.mapIndexed { i, e ->
                 val o = e.jsonObject
@@ -117,6 +117,7 @@ class GoldenFixtureTest {
         expect["flags"]?.let { flags ->
             assertEquals(flags.list().map { it.uppercase().replace('-', '_') }, t.flags.map { it.kind.name }, "flags")
         }
+        expect["questions"]?.let { assertEquals(it.list(), t.ravQuestions().map { q -> q.name }, "questions") }
         expect["pendingShailahs"]?.let { assertEquals(it.list(), t.pendingShailahIds, "pending shailahs") }
         expect["kavuaSuggestions"]?.let {
             assertEquals(
@@ -129,7 +130,7 @@ class GoldenFixtureTest {
         }
         expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.key }, "kavuahs") }
         expect["mikvahNight"]?.let {
-            assertEquals(it.jsonPrimitive.content, t.mikvahNightDate(place)?.toString(), "mikvah night")
+            assertEquals(it.jsonPrimitive.content, t.mikvahNightDate()?.toString(), "mikvah night")
         }
     }
 

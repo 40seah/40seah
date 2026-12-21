@@ -1,7 +1,11 @@
 package app.fortyseah.testing
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FlagKind
@@ -9,6 +13,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Reason
@@ -24,7 +29,6 @@ import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -47,19 +51,21 @@ class History(
         aboutBedikah: Boolean = false,
     ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah)
 
-    private fun add(
+    /** An entry at [at], recorded [where] she was: by default this history's place. */
+    fun add(
         type: EntryType,
         at: Instant,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
+        where: Place = place,
     ): Entry {
         val entry =
             Entry(
                 "${type.name.lowercase()}-${entries.size + 1}",
                 type,
                 at,
-                place,
+                where,
                 outcome = outcome,
                 countsForVestos = countsForVestos,
                 aboutBedikah = aboutBedikah,
@@ -98,6 +104,9 @@ class History(
 
     fun bedikah(t: String) = add(EntryType.BEDIKAH, t)
 
+    /** Blood found on a bedikah: a shailah about it, answered niddah. */
+    fun bloodOnBedikah(t: String) = add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
     fun shailah(
@@ -114,22 +123,42 @@ class History(
         mikvah("${after.sevenDays.last()}T23:30")
     }
 
+    /** The timeline from [from] to [to], worked out [where] she is now: by default this history's place. */
     fun timeline(
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         from: LocalDate,
         to: LocalDate,
-    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), place, from, to)
+        where: Place = place,
+    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), where, from, to)
 
     fun timeline(
         from: String,
         to: String,
-        settings: HalachicSettings = Presets.chassidish,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): Timeline = timeline(settings, LocalDate.parse(from), LocalDate.parse(to))
 
     fun status(
         now: String,
-        settings: HalachicSettings = Presets.chassidish,
-    ): Status = Engine.status(entries, withDecisions(settings), place, at(now))
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+    ): Status = status(at(now), settings)
+
+    fun status(
+        now: Instant,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+    ): Status = Engine.status(entries, withDecisions(settings), place, now)
+
+    /** What Today shows at [now], a local time in its place. */
+    fun todayView(
+        now: String,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+    ): TodayView = snapshot(at(now), settings).today.view
+
+    /** The engine's snapshot at [now], worked out [where] she is then. */
+    fun snapshot(
+        now: Instant,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+        where: Place = place,
+    ): Snapshot = Engine.snapshot(entries, withDecisions(settings), where, now)
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(
@@ -138,16 +167,25 @@ class History(
         )
 }
 
-/** The synthetic sample in Brooklyn: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
-fun sampleSighting() = History().apply { sighting("2026-11-29T10:00") }
+/** The synthetic sample, in Brooklyn by default: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
+fun sampleSighting(place: Place = TestPlaces.brooklyn) = History(place).apply { sighting("2026-11-29T10:00") }
 
 /** The sample sighting and a hefsek, by default on Thursday Dec 3 at 3 PM. */
-fun sampleSeparation(hefsekAt: String = "2026-12-03T15:00") = sampleSighting().apply { hefsek(hefsekAt) }
+fun sampleSeparation(
+    hefsekAt: String = "2026-12-03T15:00",
+    place: Place = TestPlaces.brooklyn,
+) = sampleSighting(place).apply { hefsek(hefsekAt) }
+
+/** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin (ADR 0088). */
+fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(time) })
 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 
 private val testClock = HalachicClock()
+
+/** A clock with the Chassidish preset's times, for a test that works one out itself. */
+val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
 
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(
@@ -171,6 +209,10 @@ fun customVestos(
     base: PresetId = PresetId.DEFAULT,
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
+
+/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them (rav question 8). */
+fun HalachicSettings.uprootedByPasses(): HalachicSettings =
+    copy(vestos = vestos.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF))
 
 /** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
 fun customSeparation(
@@ -203,7 +245,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$interval" + if (inOnahs) "-onahs" else ""
+            "kavua-haflagah$interval" + if (pattern.inOnahs) "-onahs" else ""
         }
 
         is Reason.Kavua -> {
@@ -211,7 +253,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHachodesh -> {
-            "kavua-hachodesh$dayOfMonth"
+            "kavua-hachodesh${pattern.value}"
         }
 
         is Reason.OrZarua -> {
@@ -244,13 +286,8 @@ fun Timeline.vestSlots(): List<String> =
 /** The kinds of the flags, in time order. */
 fun Timeline.flagKinds(): List<FlagKind> = flags.map { it.kind }
 
-/** The civil date at [place] of the last cycle's mikvah night. */
-fun Timeline.mikvahNightDate(place: Place = TestPlaces.brooklyn): LocalDate? =
-    cycles
-        .lastOrNull()
-        ?.mikvahNight
-        ?.toLocalDateTime(place.timeZone)
-        ?.date
+/** The calendar date whose evening the last cycle's mikvah night begins on. */
+fun Timeline.mikvahNightDate(): LocalDate? = cycles.lastOrNull()?.mikvahNightDate
 
 /** The reason codes on [slot], none when no onah is kept there. */
 fun Timeline.kinds(slot: String): List<String> = onah(slot)?.kinds().orEmpty()

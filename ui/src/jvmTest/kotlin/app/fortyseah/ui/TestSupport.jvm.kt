@@ -15,6 +15,7 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.History
@@ -130,10 +131,14 @@ class AppScene internal constructor(
 fun AppModel.withPastPeriod(date: LocalDate) =
     apply { savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true) }
 
-/** The sample history in Brooklyn, on a phone whose clock reads [at]. */
-fun sampleModel(at: Instant): AppModel {
+/** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
+fun sampleModel(
+    at: Instant,
+    bedikos: BedikahPlan? = null,
+): AppModel {
     val clock = TestClock(at)
     val store = freshStore(clock).also { it.add(sampleCycle()) }
+    bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, NoPlatform, clock).also {
         it.currentPlace = brooklyn
         it.setHomePlace(brooklyn)

@@ -21,7 +21,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %2$s %3$s</string>
-    <string name="date_time">%1$s, %2$s</string>
+    <string name="two_parts">%1$s, %2$s</string>
     <string name="adar_one">Adar I</string>
     <string-array name="hebrew_months">
         <item>Nisan</item>
@@ -44,7 +44,7 @@
         <item>Wednesday</item>
         <item>Thursday</item>
         <item>Friday</item>
-        <item>Shabbos</item>
+        <item>Shabbat</item>
         <item>Sunday</item>
     </string-array>
     <string-array name="weekdays_short">
@@ -53,7 +53,7 @@
         <item>Wed</item>
         <item>Thu</item>
         <item>Fri</item>
-        <item>Shabbos</item>
+        <item>Shabbat</item>
         <item>Sun</item>
     </string-array>
     <string-array name="months_short">

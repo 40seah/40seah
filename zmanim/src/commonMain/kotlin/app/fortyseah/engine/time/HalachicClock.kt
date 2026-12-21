@@ -10,13 +10,14 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** The two onahs of a Hebrew day. */
+/** The two onahs of a Hebrew day, in order: night first. Callers may count onahs by this order. */
 enum class Onah {
     NIGHT,
     DAY,
 }
 
 /** What an instant at a place is, halachically. */
+@EngineOnly
 data class HalachicMoment(
     val instant: Instant,
     val place: Place,
@@ -46,6 +47,8 @@ data class RestWindow(
     val end: Instant,
     /** The civil dates whose daytime is Shabbos or Yom Tov, in order. */
     val days: List<CalendarDay>,
+    /** The civil evening it begins on, before the first of [days]. */
+    val eve: LocalDate,
     val isApproximate: Boolean,
 ) {
     val span: OpenEndRange<Instant> get() = start..<end
@@ -84,8 +87,9 @@ class HalachicClock(
                 date.atTime(time).toInstant(tz)
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
-        // Where the sun never gets there; flagged on its own, as only some onahs use it.
-        val dawn = z.dawn ?: (sunrise - FALLBACK_DAWN_MINUTES.minutes)
+        // Where the sun stays above it, the earlier of a shallower dawn and the fallback minutes; flagged on its own.
+        val fallback = sunrise - rules.dawn.fallbackMinutes.minutes
+        val dawn = listOfNotNull(z.dawn, fallback.takeIf { z.dawnIsFallback }).min()
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
 
         fun afterSunset(
@@ -118,11 +122,12 @@ class HalachicClock(
             nightfall,
             candleLighting,
             approximate,
-            dawnIsApproximate = z.dawn == null,
+            dawnIsApproximate = z.dawnIsFallback,
         )
     }
 
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
+    @EngineOnly
     fun classify(
         instant: Instant,
         place: Place,
@@ -130,7 +135,7 @@ class HalachicClock(
         val tz = place.timeZone
         val date = instant.toLocalDateTime(tz).date
         val today = boundaries(date, place)
-        val yesterday = boundaries(date.plusDays(-1), place)
+        val yesterday = boundaries(date.eveningBefore(), place)
 
         val onah: Onah
         val hebrewDayDate: LocalDate
@@ -149,7 +154,7 @@ class HalachicClock(
 
             else -> {
                 onah = Onah.NIGHT
-                hebrewDayDate = date.plusDays(1)
+                hebrewDayDate = date.dayOfNightAfter()
                 approximate = approximate || boundaries(hebrewDayDate, place).isApproximate
             }
         }
@@ -171,6 +176,7 @@ class HalachicClock(
      * When the [onah] of the Hebrew day whose daytime is the civil [dayDate] begins and ends at [place]: the night
      * from the previous sunset to sunrise, the day from sunrise to sunset (Code of Jewish Family Purity, p. 63).
      */
+    @EngineOnly
     fun onahWindow(
         dayDate: LocalDate,
         onah: Onah,
@@ -179,7 +185,7 @@ class HalachicClock(
         val today = boundaries(dayDate, place)
         return when (onah) {
             Onah.NIGHT -> {
-                val eve = boundaries(dayDate.plusDays(-1), place)
+                val eve = boundaries(dayDate.eveningBefore(), place)
                 OnahWindow(eve.sunset, today.sunrise, eve.isApproximate || today.isApproximate)
             }
 
@@ -194,6 +200,29 @@ class HalachicClock(
         date: LocalDate,
         place: Place,
     ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+
+    /** Whether [date] is Yom Tov in Israel or abroad, but not in both. */
+    fun yomTovOnOneSideOnly(date: LocalDate): Boolean =
+        (zmanim.calendarDay(date, true).yomTov == null) != (zmanim.calendarDay(date, false).yomTov == null)
+
+    /** The Shabbos, Yom Tov and fast-day facts of the Hebrew day whose night begins on the civil [evening]. */
+    @EngineOnly
+    fun calendarDayOfNightAfter(
+        evening: LocalDate,
+        place: Place,
+    ): CalendarDay = calendarDay(evening.dayOfNightAfter(), place)
+
+    /** Whether candles are lit on the civil [evening] at [place] before sunset, for a Shabbos or Yom Tov night. */
+    fun lightsCandlesBeforeSunsetOn(
+        evening: LocalDate,
+        place: Place,
+    ): Boolean = calendarDay(evening, place).lightsCandlesBefore(calendarDayOfNightAfter(evening, place))
+
+    /** The Shabbos or Yom Tov on the civil [evening] at [place] that ends that night before a weekday, else null. */
+    fun restDayEndingOn(
+        evening: LocalDate,
+        place: Place,
+    ): CalendarDay? = calendarDay(evening, place).takeIf { it.endsBefore(calendarDayOfNightAfter(evening, place)) }
 
     /** The Hebrew date whose daytime falls on the civil [date]. */
     fun hebrewDate(date: LocalDate): HebrewLocalDate = zmanim.hebrewDate(date)
@@ -226,15 +255,15 @@ class HalachicClock(
         return windows.filter { it.end > rangeStart && it.start < rangeEnd }
     }
 
-    /** Halfway between [sunset] and the next day's sunrise; 72 minutes after sunset if there is no sunrise. */
+    /** Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. */
     private fun solarMidnightAfter(
         sunset: Instant,
         date: LocalDate,
         place: Place,
     ): Instant {
-        val nextSunrise = zmanim.day(date.plusDays(1), place).sunrise
+        val nextSunrise = zmanim.day(date.dayOfNightAfter(), place).sunrise
         return if (nextSunrise != null && nextSunrise > sunset) {
-            sunset + (nextSunrise - sunset) / 2
+            halfway(sunset, nextSunrise)
         } else {
             sunset + FALLBACK_NIGHTFALL_MINUTES.minutes
         }
@@ -244,13 +273,15 @@ class HalachicClock(
         days: List<CalendarDay>,
         place: Place,
     ): RestWindow {
-        val eve = boundaries(days.first().date.plusDays(-1), place)
+        val evening = days.first().date.eveningBefore()
+        val eveTimes = boundaries(evening, place)
         val lastDay = boundaries(days.last().date, place)
         return RestWindow(
-            start = eve.candleLighting,
+            start = eveTimes.candleLighting,
             end = lastDay.nightfall,
             days = days.toList(),
-            isApproximate = eve.isApproximate || lastDay.isApproximate,
+            eve = evening,
+            isApproximate = eveTimes.isApproximate || lastDay.isApproximate,
         )
     }
 
@@ -258,8 +289,9 @@ class HalachicClock(
         const val MAX_REST_RUN = 3
         val FALLBACK_SUNRISE = LocalTime(6, 0)
         val FALLBACK_SUNSET = LocalTime(18, 0)
-        const val FALLBACK_NIGHTFALL_MINUTES = 72
-        const val FALLBACK_DAWN_MINUTES = 72
+
+        /** Where sunset or a nightfall in degrees is missing and no sunrise follows: Rabbeinu Tam's minutes. */
+        const val FALLBACK_NIGHTFALL_MINUTES = TimeRules.RABBEINU_TAM_MINUTES
     }
 }
 
@@ -282,7 +314,7 @@ data class DayBoundaries(
     val dawnIsApproximate: Boolean,
 ) {
     /** Halfway between sunrise and sunset. */
-    val midday: Instant get() = sunrise + (sunset - sunrise) / 2
+    val midday: Instant get() = halfway(sunrise, sunset)
 
     /** Between sunset and nightfall of this date. */
     fun isBeinHashmashos(instant: Instant): Boolean = instant in sunset..<nightfall
@@ -291,7 +323,18 @@ data class DayBoundaries(
      * Rabbeinu Tam's bein hashmashos: 3¼ of the 4 mil to nightfall, 58.5 minutes at 72 as KosherJava has it; its
      * `ComplexZmanimCalendar` costs ~1000x more. The app scales it the same way for any other nightfall (ADR 0047).
      */
-    val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * 13 / 16
+    val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * MIL_SIXTEENTHS / SIXTEENTHS
 
     fun isRabbeinuTamBeinHashmashos(instant: Instant): Boolean = instant in rabbeinuTamBeinHashmashos..<nightfall
 }
+
+private fun halfway(
+    from: Instant,
+    to: Instant,
+): Instant = from + (to - from) / HALVES
+
+private const val HALVES = 2
+
+/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet, for the rav. */
+private const val MIL_SIXTEENTHS = 13
+private const val SIXTEENTHS = 16

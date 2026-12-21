@@ -43,9 +43,12 @@ object ZmanimTable {
     /** Null for a key that names no luach time, such as one a later version renamed. */
     fun zmanOf(key: String): LuachZman? = LuachZman.entries.firstOrNull { key(it) == key }
 
-    /** The calendar's times from [stored] rows by key. */
-    fun timeRules(stored: (String) -> String?): TimeRules =
-        CalendarTime.entries.fold(TimeRules()) { rules, time ->
+    /** The calendar's times from [stored] rows by key, over [base] for what the table does not hold. */
+    fun timeRules(
+        base: TimeRules,
+        stored: (String) -> String?,
+    ): TimeRules =
+        CalendarTime.entries.fold(base) { rules, time ->
             stored(time.key)?.let { validOrNull { time.read(rules, it) } } ?: rules
         }
 

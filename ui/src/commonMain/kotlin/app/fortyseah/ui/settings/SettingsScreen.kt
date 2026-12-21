@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import app.fortyseah.data.slot
 import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
@@ -25,9 +28,13 @@ import app.fortyseah.ui.diagnostics.ReportPage
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.setByRav
+import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.parts.ActionRow
 import app.fortyseah.ui.parts.CardPage
+import app.fortyseah.ui.parts.CheckGrid
 import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
@@ -51,8 +58,8 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.bedikos_day
 import app.fortyseah.ui.res.bedikos_explain
-import app.fortyseah.ui.res.bedikos_on_today
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
@@ -72,6 +79,7 @@ import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
 import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_ignore
+import app.fortyseah.ui.res.kavua_in_doubt
 import app.fortyseah.ui.res.kavua_in_effect
 import app.fortyseah.ui.res.kavua_none
 import app.fortyseah.ui.res.kavua_stop
@@ -88,6 +96,7 @@ import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
+import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
@@ -101,10 +110,12 @@ import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
+import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.measureText
 import app.fortyseah.ui.text.named
 import app.fortyseah.ui.text.onOff
+import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.zmanim.CalendarTimeRows
 import app.fortyseah.ui.zmanim.ZmanimCard
 import app.fortyseah.ui.zmanim.ZmanimSettingsPage
@@ -138,7 +149,7 @@ fun SettingsScreen(
             val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
             Opens(CardKind.CALENDAR, calendarName(hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
-            Opens(CardKind.BEDIKOS, onOff(model.rememberFlag(Flag.BEDIKAH_TICKS)))
+            Opens(CardKind.BEDIKOS, onOff(!model.rememberHalachic().bedikos.keepsNone))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
@@ -148,6 +159,8 @@ fun SettingsScreen(
                 CardKind.KAVUA,
                 stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
             )
+            val asks = remember(revision) { model.ravQuestions().size }
+            Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
@@ -318,6 +331,10 @@ fun SettingCard(
                 KavuaChoices(model)
             }
 
+            CardKind.RAV -> {
+                RavQuestionsPage(model)
+            }
+
             CardKind.NOTIFICATIONS -> {
                 NotificationChoices(model, platform)
             }
@@ -384,12 +401,8 @@ fun SettingCard(
 
 /** The app's languages, each named in itself; null is the phone's own. */
 private val LANGUAGES =
-    listOf(
-        null to Res.string.language_system,
-        "en" to Res.string.lang_en,
-        "he" to Res.string.lang_he,
-        "yi" to Res.string.lang_yi,
-    )
+    listOf(null to Res.string.language_system) +
+        APP_LANGUAGES.zip(listOf(Res.string.lang_en, Res.string.lang_he, Res.string.lang_yi))
 
 @Composable
 fun languageName(tag: String?): String =
@@ -447,7 +460,7 @@ private fun MinhagCard(model: AppModel) {
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
-        if (preset != PresetId.CUSTOM && Presets.of(preset).time != settings.time) {
+        if (preset != PresetId.CUSTOM && timesDiffer(Presets.of(preset).time, settings.time)) {
             replace(preset)
         } else {
             model.choosePreset(preset)
@@ -473,7 +486,7 @@ private fun CustomPage(model: AppModel) {
             { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
             model::startCustomFrom,
         )
-    val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
+    val changed = settings.editedFromBase()
     Choices(
         PresetId.choices(PresetId.bases, settings.base),
         settings.base,
@@ -502,12 +515,16 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
     }
-    SettingsCodec.rules.groupBy { it.group }.forEach { (group, rules) ->
+    // A rule this preset leaves to the rav, or that he answered, is changed only on the questions page (ADR 0087).
+    SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it) } }
     }
 }
 
-/** A rule with its value in [settings]; under Custom it opens the rule's card. */
+/**
+ * A rule with its value in [settings], marked when her rav's answer set it; under Custom it opens the rule's card,
+ * unless an open question for the rav sets it.
+ */
 @Composable
 internal fun RuleRow(
     model: AppModel,
@@ -515,8 +532,9 @@ internal fun RuleRow(
     rule: Rule,
 ) = ListRow(
     stringResource(ruleTitle(rule.key)),
+    detail = ravChangedMark(rule.question, settings),
     value = stringResource(optionLabel(rule.value(settings))),
-    onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
+    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
@@ -600,29 +618,35 @@ private fun KavuaChoices(model: AppModel) {
             }
         }
     }
-    state.kavuahs.forEachIndexed { i, kavua ->
+    // One kept lechumra that gave way to the same vest kavua in full is shown as that one.
+    state.kavuahs.filterNot { it.gaveWay }.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
         val uprooted = kavua.uprootedBy(state.now)
         val labels =
             listOfNotNull(
-                stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic },
+                stringResource(Res.string.option_lechumra).takeIf { pattern.lechumra },
+                stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic && !pattern.lechumra },
+                stringResource(Res.string.kavua_in_doubt).takeIf { kavua.inDoubt && !uprooted },
                 stringResource(Res.string.kavua_uprooted).takeIf { uprooted },
             )
-        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop.
+        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept lechumra
+        // until the rav answers has neither, as it cancels nothing and is kept whatever she decides.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
             ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
-            if (!uprooted) {
-                ToggleRow(
-                    stringResource(Res.string.kavua_cancels_beinonis),
-                    kavua.cancelsOnahBeinonis,
-                    { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
+            if (!pattern.lechumra) {
+                if (!uprooted) {
+                    ToggleRow(
+                        stringResource(Res.string.kavua_cancels_beinonis),
+                        kavua.cancelsOnahBeinonis,
+                        { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
+                    )
+                }
+                ListRow(
+                    stringResource(Res.string.kavua_stop),
+                    onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
+                    opens = false,
                 )
             }
-            ListRow(
-                stringResource(Res.string.kavua_stop),
-                onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
-                opens = false,
-            )
         }
     }
 }
@@ -688,14 +712,18 @@ private fun AutoSaveChoices(model: AppModel) {
     Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
 }
 
-/** The Bedikos card: whether the day's bedikos show on Today to check off. They are a personal record. */
+/** The Bedikos card: the bedikos of the seven days she keeps, by day and time (ADR 0088). */
 @Composable
 private fun BedikosChoices(model: AppModel) {
+    val plan = model.rememberHalachic().bedikos
     Note(stringResource(Res.string.bedikos_explain))
-    SwitchCard(
-        stringResource(Res.string.bedikos_on_today),
-        model.rememberFlag(Flag.BEDIKAH_TICKS),
-        { model.setFlag(Flag.BEDIKAH_TICKS, it) },
+    CheckGrid(
+        BedikahPlan.DAYS.toList(),
+        BedikahTime.entries,
+        { stringResource(Res.string.bedikos_day, it.toString()) },
+        { slotName(it.slot) },
+        { day, time -> time in plan.on(day) },
+        model::keepBedikah,
     )
 }
 

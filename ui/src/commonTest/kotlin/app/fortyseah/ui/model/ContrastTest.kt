@@ -1,7 +1,9 @@
 package app.fortyseah.ui.model
 
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Tone
+import app.fortyseah.engine.facts.tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.parts.softTintColors
 import app.fortyseah.ui.theme.color
@@ -11,20 +13,6 @@ import kotlin.test.assertTrue
 
 /** Every text the app draws meets WCAG AA (4.5:1) on its background, in both themes. */
 class ContrastTest {
-    /** WCAG relative luminance of a palette value: Compose's own. */
-    private fun luminance(rgb: Int) = color(rgb).luminance()
-
-    private fun assertContrast(
-        name: String,
-        fg: Int,
-        bg: Int,
-        min: Double,
-    ) {
-        val (darker, lighter) = listOf(luminance(fg), luminance(bg)).sorted()
-        val ratio = (lighter + 0.05) / (darker + 0.05)
-        assertTrue(ratio >= min, "$name: ${(ratio * 100).toInt() / 100.0}:1 is below $min:1")
-    }
-
     private fun check(
         theme: String,
         p: Palette,
@@ -36,7 +24,8 @@ class ContrastTest {
         assertContrast("$theme accent text", p.accentText, p.background, 4.5)
         assertContrast("$theme accent text on surface", p.accentText, p.surface, 4.5)
         (Action.entries.map { it.type } + EntryType.SHAILAH).forEach {
-            assertContrast("$theme Submit text on $it", p.onFill(it), p.fill(it), 4.5)
+            val c = p.fillColors(it)
+            assertContrast("$theme Submit text on $it", c.onFill, c.fill, 4.5)
         }
         Tint.entries.map { it.rgb(p) }.forEach {
             val tint = "tint #${it.toString(16)}"
@@ -69,6 +58,15 @@ class ContrastTest {
             assertContrast("$theme $tone status word", c.text, p.background, 4.5)
             // The word sits above the glow's faded edge; it must read on the glow at full strength too.
             c.glow?.let { assertContrast("$theme $tone status word on its glow", c.text, it, 3.0) }
+            c.face?.let {
+                assertContrast("$theme $tone round button label", it.onFill, it.fill, 4.5)
+                assertContrast(
+                    "$theme $tone round button against the page",
+                    it.fill,
+                    p.background,
+                    StatusColors.TINT_CONTRAST,
+                )
+            }
         }
     }
 

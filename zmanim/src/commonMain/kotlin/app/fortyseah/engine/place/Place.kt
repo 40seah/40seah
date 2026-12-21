@@ -1,7 +1,10 @@
 package app.fortyseah.engine.place
 
 import kotlinx.datetime.IllegalTimeZoneException
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** [tzId] is an IANA zone, never a fixed offset, so daylight saving works for any date. [label] is display only. */
 data class Place(
@@ -11,13 +14,16 @@ data class Place(
     val label: String? = null,
 ) {
     init {
-        require(latitude in -90.0..90.0) { "Latitude must be between -90 and 90, was $latitude" }
-        require(longitude in -180.0..180.0) { "Longitude must be between -180 and 180, was $longitude" }
+        require(latitude in LATITUDES) { "Latitude must be in $LATITUDES, was $latitude" }
+        require(longitude in LONGITUDES) { "Longitude must be in $LONGITUDES, was $longitude" }
         require(isValidTimeZoneId(tzId)) { "Not a known IANA time zone ID: $tzId" }
     }
 
     // Kept, not looked up per call: on iOS each TimeZone.of reads and parses the zone's file again.
     val timeZone: TimeZone by lazy { TimeZone.of(ON_ISRAELS_CLOCK[tzId] ?: tzId) }
+
+    /** The calendar date [instant] falls on here. */
+    fun dateOf(instant: Instant): LocalDate = instant.toLocalDateTime(timeZone).date
 
     companion object {
         /** Time zone IDs in Eretz Yisrael, for one-day Yom Tov; Asia/Hebron is the West Bank's (ADR 0033). */
@@ -44,3 +50,7 @@ data class Place(
         }
     }
 }
+
+internal val LATITUDES = -90.0..90.0
+
+internal val LONGITUDES = -180.0..180.0

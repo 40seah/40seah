@@ -14,7 +14,6 @@ import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.engine.time.measure
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.text.named
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
@@ -92,10 +91,16 @@ fun zmanimDay(
     shitos: Map<LuachZman, List<Shita>>,
 ): ZmanimDay {
     val today = clock.calendarDay(date, place)
-    val tomorrow = clock.calendarDay(date.plusDays(1), place)
     val zmanim = KosherZmanim(clock.rules)
     val luach = if (shitos.isEmpty()) emptyList() else zmanim.luach(date, place, shitos)
-    val rows = zmanimRows(zmanim.day(date, place), clock.rules, luach, today, tomorrow)
+    val rows =
+        zmanimRows(
+            zmanim.day(date, place),
+            clock.rules,
+            luach,
+            candles = clock.lightsCandlesBeforeSunsetOn(date, place),
+            havdalah = clock.restDayEndingOn(date, place) != null,
+        )
     return ZmanimDay(date, today.hebrewDate, today, rows, place)
 }
 
@@ -107,11 +112,9 @@ private fun zmanimRows(
     times: DayZmanim,
     rules: TimeRules,
     luach: List<LuachTime>,
-    today: CalendarDay,
-    tomorrow: CalendarDay,
+    candles: Boolean,
+    havdalah: Boolean,
 ): List<ZmanRow> {
-    val candles = today.lightsCandlesBefore(tomorrow)
-    val havdalah = today.endsBefore(tomorrow)
     val night = if (havdalah) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))

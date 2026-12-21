@@ -1,8 +1,8 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.rules.PeriodKind
-import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.time.civilDays
+import app.fortyseah.engine.facts.DayTints
+import app.fortyseah.engine.facts.Shade
+import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
@@ -15,39 +15,36 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateRange
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.StringResource
-import kotlin.time.Instant
 
 /**
  * The light tints of the calendar, matching the entry that began each stretch, in the order they happen, with
  * each one's name in the calendar's key.
  */
 enum class Tint(
+    private val by: SeparatedBy,
     val keyName: StringResource,
     private val inColors: (StatusColors) -> Int,
 ) {
-    NIDDAH(Res.string.calendar_key_niddah, StatusColors::niddahTint),
-    SEVEN_DAYS(Res.string.calendar_key_seven_days, StatusColors::sevenDaysTint),
-    ONAH(Res.string.calendar_key_onah, StatusColors::onahTint),
+    NIDDAH(SeparatedBy.NIDDAH, Res.string.calendar_key_niddah, StatusColors::niddahTint),
+    SEVEN_DAYS(SeparatedBy.SEVEN_DAYS, Res.string.calendar_key_seven_days, StatusColors::sevenDaysTint),
+    ONAH(SeparatedBy.ONAH, Res.string.calendar_key_onah, StatusColors::onahTint),
     ;
 
     fun rgb(p: Palette): Int = inColors(p.status)
+
+    companion object {
+        /** The tint of a stretch separated [by] that; none for a pending shailah, which is hatched instead. */
+        fun of(by: SeparatedBy): Tint? = entries.firstOrNull { it.by == by }
+    }
 }
 
-/**
- * A tint across part of a day square. [start] and [end] run from 0 (midnight starting the day) to 1 (the next
- * midnight), in the reading direction, so a shade can begin at sunset or at the time of an entry.
- */
-data class Shade(
-    val start: Float,
-    val end: Float,
-    val tint: Tint,
-)
+/** A shade's colour and key: a shailah's wait is hatched, never a shade. */
+val Shade.tint: Tint get() = checkNotNull(Tint.of(by)) { "A shailah is hatched, not tinted" }
 
 /** Whether a tint's band is rounded where it starts and where it ends, in the reading direction. */
 data class BandEnds(
@@ -187,25 +184,23 @@ fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
     return days.start.plusDays(-back)..days.endInclusive.plusDays(forward)
 }
 
-/** [timeline] must cover [gridRange]. Shades are placed by actual times in [tz]; with [now], see [dayShades]. */
+/** The month running over [days] as the calendar draws it, each day with its [tints] from the engine. */
 fun spanGrid(
     days: ClosedRange<LocalDate>,
     hebrew: Boolean,
-    timeline: Timeline,
-    tz: TimeZone,
     today: LocalDate,
     hebrewDate: (LocalDate) -> HebrewLocalDate,
     parsha: (LocalDate) -> JewishCalendar.Parsha?,
-    now: Instant? = null,
-    projection: Timeline? = null,
+    tints: (LocalDate) -> DayTints,
 ): MonthGrid {
     val cells =
         gridRange(days).map { date ->
+            val dayTints = tints(date)
             DayCell(
                 date = date,
                 inMonth = date in days,
-                shades = dayShades(date, timeline, tz, now, projection),
-                pending = pendingSpans(date, timeline, tz, now),
+                shades = dayTints.shades,
+                pending = dayTints.pending,
                 isToday = date == today,
                 hebrewDay = hebrewDate(date).dayOfMonth,
                 parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
@@ -220,117 +215,3 @@ fun spanGrid(
         last = days.endInclusive,
     )
 }
-
-/**
- * Separation covers an overlapping onah. With [now], the past comes from [timeline] and the future from
- * [projection], which has the next steps on time; days already past mikvah night stay amber.
- */
-fun dayShades(
-    date: LocalDate,
-    timeline: Timeline,
-    tz: TimeZone,
-    now: Instant? = null,
-    projection: Timeline? = null,
-): List<Shade> {
-    val (start, end) = date.civilDays(tz)
-
-    fun spans(
-        source: Timeline,
-        from: Instant?,
-        to: Instant?,
-    ): List<Shade> =
-        source.periods.mapNotNull { period ->
-            val tint =
-                when (period.kind) {
-                    PeriodKind.NIDDAH -> Tint.NIDDAH
-                    PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> Tint.SEVEN_DAYS
-                    PeriodKind.PERMITTED -> return@mapNotNull null
-                }
-            val a = if (from == null) period.start else maxOf(period.start, from)
-            val b = period.end
-            val until =
-                if (to == null) {
-                    b
-                } else if (b == null) {
-                    to
-                } else {
-                    minOf(b, to)
-                }
-            if (until != null && until <= a) return@mapNotNull null
-            clip(a, until, start, end)?.let { Shade(it.start, it.endInclusive, tint) }
-        }
-    val separation =
-        if (now == null) {
-            spans(timeline, null, null)
-        } else {
-            spans(timeline, null, now) + spans(projection ?: timeline, now, null)
-        }
-    // An onah that needs a bedikah after it stays tinted until one is recorded: she is still separated.
-    val onahs =
-        timeline.onahs
-            .mapNotNull { onah ->
-                val until = onah.heldUntil ?: now?.let { maxOf(onah.end, it) } ?: onah.end
-                clip(onah.start, until, start, end)
-            }.flatMap { span -> subtract(span, separation.map { it.start..it.end }) }
-            .map { Shade(it.start, it.endInclusive, Tint.ONAH) }
-    return mergeTouching(separation + onahs).sortedBy { it.start }
-}
-
-/**
- * Where a shailah waits on [date]: up to mikvah night in the seven days, or up to [now] when asked while permitted,
- * until it is answered.
- */
-private fun pendingSpans(
-    date: LocalDate,
-    timeline: Timeline,
-    tz: TimeZone,
-    now: Instant?,
-): List<ClosedFloatingPointRange<Float>> {
-    val (start, end) = date.civilDays(tz)
-    return timeline.pendingShailahs.mapNotNull { p -> (p.until ?: now)?.let { clip(p.at, it, start, end) } }
-}
-
-/** The part of [from]..[to] inside the day [dayStart]..[dayEnd], as fractions of the day; null if none. */
-internal fun clip(
-    from: Instant,
-    to: Instant?,
-    dayStart: Instant,
-    dayEnd: Instant,
-): ClosedFloatingPointRange<Float>? {
-    val length = (dayEnd - dayStart).inWholeMilliseconds.toFloat()
-    val a = maxOf(from, dayStart)
-    val b = if (to == null) dayEnd else minOf(to, dayEnd)
-    if (b <= a || a >= dayEnd) return null
-    val s = (a - dayStart).inWholeMilliseconds / length
-    val e = (b - dayStart).inWholeMilliseconds / length
-    return s.coerceIn(0f, 1f)..e.coerceIn(0f, 1f)
-}
-
-/** [span] less every range in [cut]. */
-private fun subtract(
-    span: ClosedFloatingPointRange<Float>,
-    cut: List<ClosedFloatingPointRange<Float>>,
-): List<ClosedFloatingPointRange<Float>> {
-    var pieces = listOf(span)
-    for (c in cut) {
-        pieces =
-            pieces.flatMap { p ->
-                if (c.endInclusive <= p.start || c.start >= p.endInclusive) {
-                    listOf(p)
-                } else {
-                    listOfNotNull(
-                        (p.start..c.start).takeIf { c.start > p.start },
-                        (c.endInclusive..p.endInclusive).takeIf { c.endInclusive < p.endInclusive },
-                    )
-                }
-            }
-    }
-    return pieces
-}
-
-/** Joins shades of one tint that meet, so a stretch of days draws without seams. */
-private fun mergeTouching(shades: List<Shade>): List<Shade> =
-    shades
-        .groupBy { it.tint }
-        .values
-        .flatMap { list -> list.joinTouching({ it.start }, { it.end }) { s, end -> s.copy(end = end) } }

@@ -29,6 +29,8 @@ data class Palette(
     fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
 
     companion object {
+        fun of(dark: Boolean): Palette = if (dark) DARK else LIGHT
+
         /**
          * The app icon's ring and its tile, the same on both pages, as in androidApp's res/values/colors.xml and
          * res/drawable/ic_launcher_foreground.xml; `LauncherIconTest` keeps them in step.

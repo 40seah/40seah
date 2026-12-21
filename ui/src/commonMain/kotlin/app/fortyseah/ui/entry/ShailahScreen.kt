@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.ui.model.StatusLine
-import app.fortyseah.ui.model.TodayView
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Chip

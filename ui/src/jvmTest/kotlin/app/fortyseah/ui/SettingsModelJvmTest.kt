@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
@@ -16,7 +17,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
-import app.fortyseah.ui.model.Action
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
@@ -349,7 +349,8 @@ class SettingsModelJvmTest {
         val nightfall = TwilightRule.DegreesBelowHorizon(8.5)
         model.setCalendarTimes(TimeRules(nightfall))
         val settings = model.halachic()
-        assertEquals(Presets.custom(PresetId.CHASSIDISH).copy(time = TimeRules(nightfall)), settings)
+        val custom = Presets.custom(PresetId.CHASSIDISH)
+        assertEquals(custom.copy(time = custom.time.copy(nightfall = nightfall)), settings)
         // Custom's rules she never edited keep following the base, so no rule row is stored for them.
         SettingsCodec.rules.forEach { assertNull(store.settings[it.key], it.key) }
         // Under Custom the next change keeps the minhag as it is.
@@ -363,7 +364,7 @@ class SettingsModelJvmTest {
         val model = model()
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.choosePreset(PresetId.CHASSIDISH)
-        assertEquals(Presets.chassidish, model.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), model.halachic())
         assertNull(store.settings[CalendarTime.CANDLE_LIGHTING.key])
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.startCustomFrom(PresetId.CHASSIDISH)
@@ -379,7 +380,7 @@ class SettingsModelJvmTest {
         model.choosePreset(PresetId.CHASSIDISH)
         model.choosePreset(PresetId.CUSTOM)
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
-        assertEquals(TimeRules(), model.halachic().time)
+        assertEquals(Presets.custom().time, model.halachic().time)
     }
 
     @Test
@@ -387,7 +388,7 @@ class SettingsModelJvmTest {
         val model = model()
         model.setShitos(LuachZman.MIDDAY, emptyList())
         model.setShitos(LuachZman.DAWN, LuachZman.DAWN.shitos)
-        assertEquals(Presets.chassidish, model.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), model.halachic())
         assertEquals(emptyList(), model.shitos().getValue(LuachZman.MIDDAY))
         model.resetShitos()
         assertEquals(startingShitos, model.shitos())

@@ -25,9 +25,12 @@ internal object SourceScan {
     /** Each of those modules' package folder; a file's path under it (`parts/Lists.kt`) is the same in every one. */
     val screenFolders: List<File> = screenModules.map { File(it, "src/commonMain/kotlin/app/fortyseah/ui") }
 
-    /** String literals (raw ones first), then comments; one pass, so a "//" inside a string is no comment. */
+    /** String literals (raw ones first), char literals, then comments; one pass, so a "//" in one is no comment. */
     private val stringOrComment =
-        Regex(""""{3}[\s\S]*?"{3}|"(\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/""")
+        Regex(""""{3}[\s\S]*?"{3}|"(\\.|[^"\\\n])*"|'(\\(?:u[0-9a-fA-F]{4}|.)|[^'\\\n])'|//[^\n]*|/\*[\s\S]*?\*/""")
+
+    /** Whether a [stringOrComment] match is a string or char literal rather than a comment. */
+    private fun isLiteral(match: String): Boolean = match.startsWith("\"") || match.startsWith("'")
 
     /** A comment's first line and how many lines of text it has. */
     data class Comment(
@@ -40,7 +43,7 @@ internal object SourceScan {
         val found = mutableListOf<Comment>()
         var lastLine = -1
         for (m in stringOrComment.findAll(text)) {
-            if (m.value.startsWith("\"")) continue
+            if (isLiteral(m.value)) continue
             val line = text.take(m.range.first).count { it == '\n' } + 1
             val ownLine = text.substring(text.lastIndexOf('\n', m.range.first) + 1, m.range.first).isBlank()
             val lines = m.value.lines().count { it.trim().trim('/', '*').isNotBlank() }
@@ -53,6 +56,10 @@ internal object SourceScan {
         }
         return found
     }
+
+    /** [module]'s source sets that ship, such as commonMain, jvmMain and Android's main. */
+    fun mainFolders(module: File): List<File> =
+        File(module, "src").listFiles { f -> f.name.endsWith("Main") || f.name == "main" }.orEmpty().toList()
 
     /** The project's file at [path], such as `docs/HELPERS.md`. */
     fun file(path: String): File = File(root, path)
@@ -74,15 +81,21 @@ internal object SourceScan {
     fun kotlinFiles(root: File): Sequence<File> = files(root).filter { it.extension == "kt" || it.extension == "kts" }
 
     /**
-     * [text] with comments blanked, and string literals too when [strings] is true; line breaks stay, so line
-     * numbers do not move.
+     * [text] with comments blanked, and string and char literals too when [strings] is true; line breaks stay, so
+     * line numbers do not move.
      */
     fun code(
         text: String,
         strings: Boolean,
     ): String =
         stringOrComment.replace(text) { m ->
-            val isString = m.value.startsWith("\"")
-            if (isString && !strings) m.value else "\n".repeat(m.value.count { it == '\n' })
+            if (isLiteral(m.value) && !strings) m.value else "\n".repeat(m.value.count { it == '\n' })
         }
+
+    /** "[where]:<line>: <hit>" for every hit [find] gives on each of [lines], counting lines from 1. */
+    fun lineHits(
+        where: String,
+        lines: List<String>,
+        find: (String) -> List<String>,
+    ): List<String> = lines.flatMapIndexed { i, line -> find(line).map { "$where:${i + 1}: $it" } }
 }

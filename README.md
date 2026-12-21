@@ -1,14 +1,27 @@
 # 40seah
 
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
-apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
+apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbat and Yom Tov on the phone.
 
 - **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone. See the
   [privacy policy](PRIVACY.md).
 - **Free and open source** under the GNU GPL v3.0.
-- **Android first**, with iOS to follow on the same shared engine.
+- **Android and iPhone**, on one shared engine.
 
-> Status: early development (milestones M5 to M9: Today, entry, calendar, zmanim, settings, first run, reminders, backup, export and app lock). Not ready for use.
+## Get the app
+
+<a href="https://play.google.com/store/apps/details?id=app.fortyseah"><img alt="Get it on Google Play" height="60" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"></a>
+<a href="https://apps.apple.com/us/app/40seah-mikvah-calendar/id6848382223"><img alt="Download on the App Store" height="40" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us"></a>
+
+On Google Play the app is invite only for now. To get an invite, email [invite@40seah.org](mailto:invite@40seah.org)
+with the email address of the Google account you use on Google Play. Once you're added, join the test at
+<https://play.google.com/apps/testing/app.fortyseah> with that account, then install the app from the Google Play
+link above.
+
+<sub>Google Play and the Google Play logo are trademarks of Google LLC. Apple, the Apple logo and App Store are trademarks of
+Apple Inc., registered in the U.S. and other countries.</sub>
+
+> Status: early development (milestones M5 to M9: Today, entry, calendar, zmanim, settings, first run, reminders, backup, export and app lock). The store versions are early releases.
 
 ## Project layout
 

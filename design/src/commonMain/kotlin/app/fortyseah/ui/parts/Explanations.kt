@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -160,10 +161,12 @@ internal fun ExplanationHost(
                 opened()
             }
         }
+    // Keeps what the content saved, such as its scroll and an open row, for when Back comes back to it.
+    val saved = rememberSaveableStateHolder()
     CompositionLocalProvider(LocalExplainer provides explainer) {
         val page = pages.lastOrNull()
         if (page == null) {
-            TermPage(content)
+            saved.SaveableStateProvider(CONTENT) { TermPage(content) }
         } else {
             val closes = start != null && pages.size == 1
             ExplanationPage(page, closes) { if (closes) onClose() else pages.removeAt(pages.lastIndex) }
@@ -240,3 +243,6 @@ fun TermText(
 
 /** A term's plain underline, in the text's own color. */
 private val linkStyle = SpanStyle(textDecoration = TextDecoration.Underline)
+
+/** The key of what a card saved under its explanations, a type the phone can save. */
+private const val CONTENT = "content"

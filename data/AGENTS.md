@@ -9,7 +9,7 @@ Source: ADRs 0003, 0012, 0016, 0051, PRIVACY.md. `MigrationTest` and `verifyMigr
 - Every write runs in one transaction that takes a new clock value, writes the row and appends its change record.
   Never write a table outside that path, and never from more than one thread.
 - Halachic rule keys are `shared` and logged. Everything else is `device` and never logged, so it never leaves the
-  phone (lock, discreet wording, last place, notification preferences).
+  phone (`SettingScope.DEVICE` lists them).
 - Delete sets `deleted`; rows are never purged, except as ADR 0051 says at pairing.
 - A schema change is a new numbered `.sqm` migration plus its snapshot in
   `data/src/commonMain/sqldelight/databases`. Never edit a released migration or snapshot. Add the released

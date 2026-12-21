@@ -27,15 +27,21 @@ interface Zmanim {
 /** The times the calendar counts by, on one civil day at one place; the others are [LuachZman]s. */
 data class DayZmanim(
     val date: LocalDate,
-    /** Dawn, as the luach first gives it ([LuachZman.DAWN]), for those who keep the day onah from dawn. */
+    /** Dawn by [TimeRules.dawn], for the rules that count from it. */
     val dawn: Instant?,
+    /** The sun stays above that dawn's depression: [dawn] is a shallower one it reaches, or null. */
+    val dawnIsFallback: Boolean,
     val sunrise: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */
     val nightfall: Instant?,
     /** By [TimeRules.candleLightingMinutes] before sea-level sunset; given for every day. */
     val candleLighting: Instant?,
-)
+) {
+    init {
+        require(dawn != null || dawnIsFallback) { "A missing dawn is a fallback" }
+    }
+}
 
 /** Yom Tov days on which melacha is forbidden. */
 enum class YomTov {
@@ -67,10 +73,10 @@ data class CalendarDay(
      * Whether candles for [next] are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After
      * Shabbos, or from one day of Yom Tov into the next, they are lit after nightfall.
      */
-    fun lightsCandlesBefore(next: CalendarDay): Boolean = next.isRestDay && (!isRestDay || next.isShabbos)
+    internal fun lightsCandlesBefore(next: CalendarDay): Boolean = next.isRestDay && (!isRestDay || next.isShabbos)
 
     /** Whether Shabbos or Yom Tov ends tonight, with havdalah, before [next], a weekday. */
-    fun endsBefore(next: CalendarDay): Boolean = isRestDay && !next.isRestDay
+    internal fun endsBefore(next: CalendarDay): Boolean = isRestDay && !next.isRestDay
 
     /** Tisha B'Av put off from Shabbos to Sunday, the 10th of Av. */
     val isTishaBavPutOff: Boolean get() = isTishaBav && hebrewDate.dayOfMonth == PUT_OFF_DAY

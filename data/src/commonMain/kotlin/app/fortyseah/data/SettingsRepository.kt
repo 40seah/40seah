@@ -2,9 +2,12 @@ package app.fortyseah.data
 
 import app.fortyseah.data.db.Settings
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
@@ -27,7 +30,7 @@ enum class SettingScope(
     /** The custom and its rule values: backed up, and synced between spouses after the MVP. */
     SHARED("shared"),
 
-    /** Notifications, discreet wording, Shabbos mode, app lock, role: never leave the phone. */
+    /** Notifications, Shabbos mode, app lock, last place, role: never leave the phone. */
     DEVICE("device"),
 }
 
@@ -47,6 +50,9 @@ class SettingsRepository internal constructor(
             .executeAsOneOrNull()
             ?.takeUnless { it.deleted }
             ?.let { recordJson.parseToJsonElement(it.value_) }
+
+    /** The text stored for [key], or null when there is none or it holds something else. */
+    fun text(key: String): String? = get(key).textOrNull()
 
     /** Every setting kept, this phone's own too, by key: for a problem report. */
     fun all(): Map<String, JsonElement> =
@@ -95,25 +101,75 @@ class SettingsRepository internal constructor(
 
     /**
      * The halachic settings the engine uses: a named preset as it is, or Custom with the rules she edited and the
-     * times in the zmanim table; with the user's kavua decisions.
+     * times in the zmanim table; with the user's kavua decisions and her rav's answers.
      */
     fun halachic(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
-        val time = if (settings.isEditable) ZmanimTable.timeRules { get(it).textOrNull() } else settings.time
-        return settings.copy(time = time, kavuaDecisions = kavuaDecisions())
+        val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
+        val hers = settings.copy(time = time, kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan())
+        return SettingsCodec.withRavAnswers(hers, ravAnswers())
     }
+
+    /**
+     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
+     * unless this phone [startsWithNone]; with one this version cannot read, every one, the cautious reading.
+     */
+    fun bedikahPlan(): BedikahPlan {
+        val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
+        return stored.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
+            BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
+        } ?: BedikahPlan.EVERY
+    }
+
+    fun saveBedikahPlan(plan: BedikahPlan) =
+        put(
+            BEDIKOS_KEY,
+            recordJson.encodeToJsonElement(
+                plan.times.mapValues { (_, t) ->
+                    t.sorted().map { it.number }
+                },
+            ),
+        )
+
+    /**
+     * Marks this phone, and only it, as keeping no bedikah until she ticks one: a new phone. With [on] false, as after
+     * a backup is restored, no plan stored means every one again.
+     */
+    fun startsWithNone(on: Boolean) = if (on) put(START_NONE_KEY, JsonPrimitive(true)) else remove(START_NONE_KEY)
+
+    /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
+    fun ravAnswers(): Map<RavQuestion, String> =
+        RavQuestion.entries.mapNotNull { q -> text(ravKey(q))?.let { q to it } }.toMap()
+
+    /**
+     * Saves her rav's [answer] to [question], and clears a Custom value of its rule, so taking the answer back leaves the
+     * preset; null clears the answer, so the preset's way is kept again.
+     */
+    fun answerRav(
+        question: RavQuestion,
+        answer: String?,
+    ) {
+        store.transaction {
+            putOrRemove(ravKey(question), answer?.let(::JsonPrimitive))
+            SettingsCodec.ruleFor(question)?.let { remove(it.key) }
+        }
+    }
+
+    private fun ravKey(question: RavQuestion): String = RAV_PREFIX + SettingsCodec.optionKey(question)
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */
     fun storedRules(): Map<String, String> =
-        SettingsCodec.names.mapNotNull { key -> get(key).textOrNull()?.let { key to it } }.toMap()
+        SettingsCodec.names.mapNotNull { key -> text(key)?.let { key to it } }.toMap()
 
     /**
      * Saves [settings] in one transaction: their rule rows ([SettingsCodec.rows]) and their times in the zmanim table,
      * writing only the rows whose value changed.
      */
     fun saveHalachic(settings: HalachicSettings) {
+        // Her rav's answers as stored and as read, whatever [settings] carry, so no rule he set is written as Custom's.
+        val rows = SettingsCodec.rows(settings.copy(ravAnswers = SettingsCodec.fitting(ravAnswers())))
         store.transaction {
-            (SettingsCodec.rows(settings) + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
+            (rows + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
                 putOrRemove(key, value?.let(::JsonPrimitive))
             }
         }
@@ -224,10 +280,20 @@ class SettingsRepository internal constructor(
         /** Each kavua decision is stored under this prefix and the pattern's key. */
         const val KAVUA_PREFIX = "kavua."
 
-        /** Halachic rule keys, the calendar's times and kavua decisions are shared; every other key stays here. */
+        /** Each answer of her rav is stored under this prefix and the question's key. */
+        const val RAV_PREFIX = "rav."
+
+        /** The bedikos she keeps: each day's number to its times' numbers. */
+        const val BEDIKOS_KEY = "bedikos"
+
+        /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
+        private const val START_NONE_KEY = "bedikos-start-none"
+
+        /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
         fun scopeOf(key: String): SettingScope {
             val shared =
-                key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX)
+                key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||
+                    key.startsWith(RAV_PREFIX) || key == BEDIKOS_KEY
             return if (shared) SettingScope.SHARED else SettingScope.DEVICE
         }
     }

@@ -15,14 +15,20 @@ so the bar for privacy and correctness is high.
 > Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
 > check every change for reinvented wheels.
 
+> **Critical: one source of truth for every calculation.** Only the engine works out a halachic fact or a time
+> (the day or onah of a moment, a count, a deadline, when she is separated, what comes next), each in one function
+> that every other answer is derived from. Screens, reminders and notifications only read and format its answers.
+> A missing answer is added to the engine, never worked out beside it.
+
 ## Before you start
 
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before
   it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
 - **Halachic rules** change only with a source and with test cases. A rule where anyone holds otherwise
-  is a setting, valued in every preset, with its sources in each file under `docs/presets/`; only what nobody
-  disputes is fixed in code (ADR 0041). A change to either needs review by the project's rav.
+  is a setting, valued in every preset, with its sources, in the table `docs/presets/presets.md` (ADR 0083);
+  only what nobody disputes is fixed in code (ADR 0041), or what the owner fixed until it becomes a setting, marked
+  so in its row (ADR 0082). A change to either needs review by the project's rav.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which
@@ -48,7 +54,8 @@ so the bar for privacy and correctness is high.
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
 5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
    `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
-   `CHANGELOG.md` on `develop`, then the owner opens a pull request from `develop` to `main` and squashes it.
+   `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md` on `develop` (the app shows it after an update, ADR
+   0073), then the owner opens a pull request from `develop` to `main` and squashes it.
    CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
    changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
    section is missing, the release job fails and publishes nothing.
@@ -71,7 +78,8 @@ so the bar for privacy and correctness is high.
 The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
 desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux). Changes only
 to docs, Markdown and the `docker/` developer tools start no run, except `docs/HELPERS.md` and `docs/presets/`,
-which tests read. Each job keeps two caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
+which tests read; the app is built from `docs/presets/presets.md`, so it builds Android too. Each job keeps two
+caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
 (Gradle's build and configuration caches). A module whose inputs did not change is not compiled, linted or tested
 again (on the iPhone simulator too), so a run costs about what the change touches, and each job saves only the
 build cache entries it used. A release run on `main` uses neither cache, so the release is built from clean. Each
@@ -122,16 +130,18 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 
 1. **Correct.** It does what its description says, with tests for what changed. A halachic rule change has a source
    and test cases.
-2. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
+2. **One source of truth.** Every halachic fact and time comes from one engine function; nothing outside the engine
+   works it out again, and nothing inside it is computed twice.
+3. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
-3. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
+4. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
    it. docs/HELPERS.md is up to date.
-4. **No needless comments.** Every comment says something the code cannot, in at most two lines.
-5. **One design.** Screens use the shared tokens and pieces (above).
-6. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
+5. **No needless comments.** Every comment says something the code cannot, in at most two lines.
+6. **One design.** Screens use the shared tokens and pieces (above).
+7. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
    and Yiddish.
-7. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
-8. **Easy to review.** The description says where the real changes are: which files hold the logic.
+8. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
+9. **Easy to review.** The description says where the real changes are: which files hold the logic.
 
 ## Privacy and security rules
 
@@ -146,6 +156,7 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 ## Wording
 
 - Use common parlance for halachic terms: "seven clean days", שבעה נקיים, די זיבן ריינע טעג (ADR 0066).
+- Write Yiddish in the words and spelling of [docs/rules/yiddish.md](docs/rules/yiddish.md).
 - Notifications and anything visible on a locked screen must not reveal what the app is about.
 
 ## Reporting security problems

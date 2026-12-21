@@ -8,7 +8,7 @@ on:
   push:
     branches: ["**"] # not tags: a tag points at a commit that already ran
     # A push of only these files starts no run (docker/ is a developer tool CI never runs), except the docs tests
-    # read, which ui/build.gradle.kts lists as test inputs and CiTriggerTest checks. Later patterns win.
+    # read and the changelogs the app shows (ui/build.gradle.kts's test inputs, CiTriggerTest). Later patterns win.
     paths: &built
       - "**"
       - ".github/**"
@@ -21,6 +21,7 @@ on:
       - "!.github/workflows/places.yml"
       - "docs/HELPERS.md"
       - "docs/presets/**"
+      - "CHANGELOG*.md"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: *built
@@ -79,6 +80,9 @@ jobs:
           # The files the trigger's paths list above leaves out, and the docs that tests read.
           not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
+          # The changelogs, which the app shows (What's new), and the presets' table, which the engine is built from: the
+          # JVM tests read them, and the app holds them, so Android builds again too.
+          app_docs='^CHANGELOG[^/]*\.md$|^docs/presets/presets\.md$'
           # Per job, the files that cannot change its result, so a path these lists do not know runs every job. JVM
           # tests also read androidApp/ and iosApp/project.yml (CiTriggerTest checks); only iPhone code is spared.
           skip_jvm="^iosApp/iosApp/|$not_built"
@@ -107,9 +111,9 @@ jobs:
             fi
           fi
           platforms=()
-          if outside "$skip_jvm" || touches "$tested_docs"; then platforms+=('"jvm"'); fi
+          if outside "$skip_jvm" || touches "$tested_docs|$app_docs"; then platforms+=('"jvm"'); fi
           # A release is built by the Android job.
-          if outside "$skip_android" || [ "$publish" = true ]; then platforms+=('"android"'); fi
+          if outside "$skip_android" || touches "$app_docs" || [ "$publish" = true ]; then platforms+=('"android"'); fi
           # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
           if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"

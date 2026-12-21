@@ -5,21 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.dp
-import app.fortyseah.design.res.Res
-import app.fortyseah.design.res.back
 import app.fortyseah.ui.parts.BottomSheet
-import app.fortyseah.ui.parts.ExplainPage
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.Explainer
-import app.fortyseah.ui.parts.Explanation
-import app.fortyseah.ui.parts.Glossary
 import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.TermPage
@@ -30,14 +22,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Marked terms in the shared text pieces, with a synthetic glossary of one term. */
+/** Marked terms in the shared text pieces, with [duskGlossary]. */
 class ExplanationsTest : ScreenshotTests() {
-    private val glossary =
-        Glossary { key ->
-            ExplainPage(key) { Explanation("Dusk", "After sunset, before [night](night). [Dusk](dusk) is short.") }
-                .takeIf { key == "dusk" }
-        }
-
     /** The terms [node]'s texts underline, by key. */
     private fun linksOf(node: SemanticsNode): List<String> =
         node.config
@@ -49,14 +35,14 @@ class ExplanationsTest : ScreenshotTests() {
 
     /** The terms [content] underlines, by key, as the texts it draws carry them. */
     private fun linksDrawn(content: @Composable () -> Unit): List<String> =
-        nodesDrawn(content = { Explained(glossary, {}, content) }, read = ::linksOf)
+        nodesDrawn(content = { Explained(duskGlossary, {}, content) }, read = ::linksOf)
 
     @Test
     fun aMarkShowsOnlyItsWords() {
         assertEquals("Wait for dusk here", plainTerms("Wait for [dusk](dusk) here"))
         assertEquals(listOf("dusk", "night"), markedTerms("[Dusk](dusk) then [night](night)"))
         assertTrue(
-            "Wait for dusk here" in textsDrawn { Explained(glossary, {}) { Note("Wait for [dusk](dusk) here") } },
+            "Wait for dusk here" in textsDrawn { Explained(duskGlossary, {}) { Note("Wait for [dusk](dusk) here") } },
         )
     }
 
@@ -76,9 +62,9 @@ class ExplanationsTest : ScreenshotTests() {
     @Test
     fun tappingATermOpensItsPage() {
         var opened = 0
-        val note = @Composable { Explained(glossary, { opened++ }) { Note("[Dusk](dusk) comes before night") } }
+        val note = @Composable { Explained(duskGlossary, { opened++ }) { Note("[Dusk](dusk) comes before night") } }
         val word = boundsOf(content = note) { textsOf(it) == listOf("Dusk comes before night") }
-        themed("explanation-open", tap = DpOffset((word.left + 8).dp, word.center.y.dp), content = note)
+        themed("explanation-open", tap = word.firstWord(), content = note)
         assertEquals(1, opened)
     }
 
@@ -100,7 +86,7 @@ class ExplanationsTest : ScreenshotTests() {
         var first by mutableStateOf(true)
         val notes =
             @Composable {
-                Explained(glossary, {}) {
+                Explained(duskGlossary, {}) {
                     Column {
                         if (first) Note("[Dusk](dusk) first")
                         Note("[Dusk](dusk) second")
@@ -123,7 +109,7 @@ class ExplanationsTest : ScreenshotTests() {
         lateinit var inTheCard: Explainer
         val card =
             @Composable {
-                Explained(glossary, { opened++ }) {
+                Explained(duskGlossary, { opened++ }) {
                     BottomSheet({}) {
                         inTheCard = assertNotNull(LocalExplainer.current)
                         Note("[Dusk](dusk) soon")
@@ -131,7 +117,7 @@ class ExplanationsTest : ScreenshotTests() {
                 }
             }
         whileComposed(frames = SETTLING_FRAMES, content = card) { scene ->
-            inTheCard.open(assertNotNull(glossary.page("dusk")))
+            inTheCard.open(assertNotNull(duskGlossary.page("dusk")))
             val time = scene.settle(SETTLING_FRAMES * FRAME_NANOS)
             assertTrue(
                 "After sunset, before night. Dusk is short." in scene.texts(),
@@ -139,9 +125,7 @@ class ExplanationsTest : ScreenshotTests() {
             )
             assertTrue("Dusk soon" !in scene.texts(), "the page shows in place of the card's content, not over it")
             assertEquals(1, opened, "the app is told the page opened")
-            val back = scene.placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.back)) }
-            assertNotNull(back.config[SemanticsActions.OnClick].action).invoke()
-            scene.settle(time)
+            scene.pressBack(time)
             assertTrue("Dusk soon" in scene.texts(), "Back comes back to the card: ${scene.texts()}")
         }
     }

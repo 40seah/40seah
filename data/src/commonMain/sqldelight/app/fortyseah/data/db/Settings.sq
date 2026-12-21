@@ -1,6 +1,6 @@
 -- One row per setting; one card in Settings edits one row. `value` is JSON.
 -- `scope` is 'shared' (the custom and its rule values: backed up, and synced between spouses after the MVP)
--- or 'device' (notifications, discreet wording, Shabbos mode, app lock, role: never leave the phone).
+-- or 'device' (never leave the phone; SettingScope.DEVICE lists them).
 CREATE TABLE settings (
     key TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL,

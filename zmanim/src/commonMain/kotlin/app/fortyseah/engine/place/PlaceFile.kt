@@ -149,8 +149,8 @@ object PlaceFile {
         }
 
         val n = r.count()
-        val lat = r.coordinates(n, 90.0)
-        val lng = r.coordinates(n, 180.0)
+        val lat = r.coordinates(n, LATITUDES)
+        val lng = r.coordinates(n, LONGITUDES)
         // Each town's elevation stays in the file for zmanim opinions that will use it; nothing reads it yet.
         repeat(n) { r.i16() }
         val tz = IntArray(n) { r.index(timeZones.size) }
@@ -178,8 +178,8 @@ object PlaceFile {
         }
 
         val z = r.count()
-        val zipLat = r.coordinates(z, 90.0)
-        val zipLng = r.coordinates(z, 180.0)
+        val zipLat = r.coordinates(z, LATITUDES)
+        val zipLng = r.coordinates(z, LONGITUDES)
         val zipCountry = IntArray(z) { r.index(countryCount) }
         val zipAdmin1 = IntArray(z) { r.optionalIndex(admin1Count) }
         val zipCodes = r.column(z)
@@ -346,10 +346,10 @@ object PlaceFile {
 
         fun coordinates(
             n: Int,
-            limit: Double,
+            range: ClosedRange<Double>,
         ): IntArray {
-            val max = (limit * SCALE).toInt()
-            return IntArray(n) { i32().also { if (it < -max || it > max) throw PlaceFileException("Bad coordinate") } }
+            val bounds = coordinate(range.start)..coordinate(range.endInclusive)
+            return IntArray(n) { i32().also { if (it !in bounds) throw PlaceFileException("Bad coordinate") } }
         }
 
         fun column(n: Int): Column {

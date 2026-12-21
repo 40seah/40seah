@@ -1,5 +1,6 @@
 package app.fortyseah.data
 
+import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.Presets
@@ -7,6 +8,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -201,5 +203,21 @@ class ReplayTest {
             assertEquals(0, target.changeLog.size())
             assertEquals(emptyList(), target.entries.active())
         }
+    }
+
+    @Test
+    fun aRestoreClearsANewPhonesStartWithNoneAndAPlanInItWins() {
+        // Synthetic. Every restore, from Settings or the phone's own backup, goes through RecordsFile.apply (ADR 0088).
+        val old =
+            freshStore(
+                clock,
+            ).also { it.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn) }
+        val newPhone = freshStore(clock).also { it.settings.startsWithNone(true) }
+        RecordsFile.apply(newPhone, RecordsFile.write(old))
+        assertEquals(BedikahPlan.EVERY, newPhone.settings.bedikahPlan(), "no plan in it: every one, as before")
+        old.settings.saveBedikahPlan(days147())
+        val another = freshStore(clock).also { it.settings.startsWithNone(true) }
+        RecordsFile.apply(another, RecordsFile.write(old))
+        assertEquals(days147(), another.settings.bedikahPlan())
     }
 }

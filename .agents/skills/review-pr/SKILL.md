@@ -25,21 +25,25 @@ repository. Assume nothing the code does not show.
 
 1. **Correct.** It does what the description says. Each change of behaviour has a test. A halachic change has a
    source and test cases, and says it needs the rav.
-2. **Built-ins first.** For every new function, class or extension, name what in the Kotlin standard library,
+2. **One source of truth.** Every halachic fact and time (the day or onah of a moment, a count, a deadline, when
+   she is separated, what comes next) is worked out in exactly one engine function. Code outside the engine that
+   works one out, or a second calculation of the same answer inside the engine, even a matching one, is a finding.
+3. **Built-ins first.** For every new function, class or extension, name what in the Kotlin standard library,
    kotlinx, Compose, Material, the platform or `gradle/libs.versions.toml` could do it. If one can, it is a finding.
    Our own version needs a comment beside it saying why.
-3. **No boilerplate, always DRY.** Search the repository for each new block of three or more lines and each new
+4. **No boilerplate, always DRY.** Search the repository for each new block of three or more lines and each new
    helper's job. A repeated block, a pasted-and-edited copy, a hand-built version of something in docs/HELPERS.md,
    a wrapper that adds nothing, a parameter or layer with no caller, an unused import, or a list that must stay in
    step with another list is a finding. So is old code that could now share the new helper. docs/HELPERS.md is
    updated for every helper added, renamed or removed.
-4. **Comments.** Each says what the code cannot, in at most two lines. A comment that restates a name is a finding.
-5. **One design.** The rules in `docs/rules/screens.md` hold.
-6. **Text, privacy, security.** Every new text is in English, Hebrew and Yiddish, in the common terms
-   `docs/rules/text.md` lists. "Veses" and "veset" appear in no new text. Nothing on a locked phone says what the app is
-   for. No new SDK, permission, network call or secret without its reason.
-7. **Decisions recorded.** A change to architecture, privacy or a rule has a new file in `docs/adr/`.
-8. **Easy to review.** The description says which files hold the logic.
+5. **Comments.** Each says what the code cannot, in at most two lines. A comment that restates a name is a finding.
+6. **One design.** The rules in `docs/rules/screens.md` hold.
+7. **Text, privacy, security.** Every new text is in English, Hebrew and Yiddish, in the common terms
+   `docs/rules/text.md` lists, and Yiddish in the words of `docs/rules/yiddish.md`. "Veses" and "veset" appear in no
+   new text. Nothing on a locked phone says what the app is for. No new SDK, permission, network call or secret
+   without its reason.
+8. **Decisions recorded.** A change to architecture, privacy or a rule has a new file in `docs/adr/`.
+9. **Easy to review.** The description says which files hold the logic.
 
 Also check the workflow: the branch is off `develop`, commit subjects are under 100 characters, and nothing names
 an AI tool as author.

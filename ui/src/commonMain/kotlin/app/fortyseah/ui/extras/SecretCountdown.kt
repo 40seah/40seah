@@ -3,8 +3,8 @@ package app.fortyseah.ui.extras
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.fortyseah.ui.model.Ring
-import app.fortyseah.ui.model.TodayView
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.TodayView
 
 /** The hidden countdown on Today (ADR 0019). Lives only in memory: never stored, logged, exported or backed up. */
 class SecretCountdown(

@@ -1,0 +1,15 @@
+{
+  "name": "A missed bedikah on day 1 starts the seven clean days a day later",
+  "notes": "Synthetic. A hefsek on 7 January 2027; she says she did not check on day 1, 8 January, so the count starts on 9 January and mikvah night moves a night later (BB 16:1 to 2; rav question 16, the Chassidish default). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-01-07", "2027-01-17"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "missed_bedikah", "at": "2027-01-08T12:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-09", "day7": "2027-01-15" }],
+    "mikvahNight": "2027-01-15"
+  }
+}

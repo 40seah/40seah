@@ -1,0 +1,154 @@
+package app.fortyseah.engine.facts
+
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.SeparatedBy
+import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.sampleCycle
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
+
+/** The calendar's tints and the day card's onahs, from the engine. */
+class TintsTest {
+    private val tz = brooklyn.timeZone
+    private val settings = Presets.of(PresetId.CHASSIDISH)
+    private val entries = sampleCycle().entries
+
+    private fun timeline(
+        list: List<Entry>,
+        range: ClosedRange<LocalDate> = LocalDate(2026, 11, 29)..LocalDate(2027, 1, 2),
+    ) = Engine.computeTimeline(list, settings, brooklyn, range.start, range.endInclusive)
+
+    @Test
+    fun theSightingDayIsShadedFromTheTimeOfTheSighting() {
+        val shade = dayShades(LocalDate(2026, 11, 29), timeline(entries), tz).single()
+        assertEquals(SeparatedBy.NIDDAH, shade.by)
+        // 10:00 AM is 10/24 of the way across the square.
+        assertEquals(10f / 24f, shade.start, 0.001f)
+        assertEquals(1f, shade.end)
+    }
+
+    @Test
+    fun theHefsekDayTurnsFromNiddahToTheSevenDays() {
+        val thursday = dayShades(LocalDate(2026, 12, 3), timeline(entries), tz)
+        assertEquals(listOf(SeparatedBy.NIDDAH, SeparatedBy.SEVEN_DAYS), thursday.map { it.by })
+        assertEquals(thursday[0].end, thursday[1].start)
+    }
+
+    @Test
+    fun afterTheMikvahTheDaysAreUnshadedUntilAnOnah() {
+        assertTrue(dayShades(LocalDate(2026, 12, 14), timeline(entries), tz).isEmpty())
+        // Onah beinonis: day 30 from the sighting is Monday 2026-12-28, day onah.
+        assertTrue(dayShades(LocalDate(2026, 12, 28), timeline(entries), tz).any { it.by == SeparatedBy.ONAH })
+    }
+
+    @Test
+    fun aShailahAskedWhilePermittedIsHatchedUpToNow() {
+        val timeline = timeline(sampleCycle().apply { shailah("2026-12-15T10:00") }.entries)
+        val now = Instant.parse("2026-12-16T17:00:00Z")
+        assertTrue(dayTints(LocalDate(2026, 12, 15), timeline, tz, now).pending.isNotEmpty())
+        assertTrue(dayTints(LocalDate(2026, 12, 16), timeline, tz, now).pending.single().endInclusive < 1f, "up to now")
+        assertTrue(dayTints(LocalDate(2026, 12, 17), timeline, tz, now).pending.isEmpty())
+    }
+
+    @Test
+    fun anOnahStaysTintedUntilItsBedikah() {
+        // Onah beinonis, around day 30 from the sighting: the day after its last onah stays tinted until a bedikah.
+        val now = Instant.parse("2027-01-02T17:00:00Z")
+
+        fun tints(
+            list: List<Entry>,
+            date: LocalDate,
+        ) = dayShades(date, timeline(list), tz, now).map { it.by }.toSet()
+        val last = timeline(entries).onahs.last { it.bedikah != null }
+        val ended = last.end.toLocalDateTime(tz)
+        val after = ended.date.plusDays(1)
+        assertEquals(setOf(SeparatedBy.ONAH), tints(entries, after), "no bedikah yet: up to now")
+        val checked = sampleCycle().apply { bedikah("${(last.end + 1.hours).toLocalDateTime(tz)}") }.entries
+        assertEquals(emptySet(), tints(checked, after), "the bedikah ends it")
+    }
+
+    @Test
+    fun clipKeepsOnlyThePartInsideTheDay() {
+        val start = LocalDate(2026, 12, 14).atStartOfDayIn(tz)
+        val end = LocalDate(2026, 12, 15).atStartOfDayIn(tz)
+        assertNull(clip(end, null, start, end))
+        assertEquals(0f..1f, clip(start, null, start, end))
+        assertNotNull(clip(Instant.parse("2026-12-14T17:00:00Z"), Instant.parse("2026-12-15T12:00:00Z"), start, end))
+    }
+
+    @Test
+    fun whyNamesTheRuleAndTheSighting() {
+        val timeline =
+            timeline(entries, LocalDate(2026, 12, 27)..LocalDate(2026, 12, 29))
+        val dates = entries.associate { it.id to LocalDate(2026, 11, 29) }
+        val onahs = onahsOn(LocalDate(2026, 12, 28), timeline.onahs, tz) { dates[it] }
+        val why = onahs.flatMap { it.why }
+        assertTrue(why.contains(WhyLine.OnahBeinonis(30, LocalDate(2026, 11, 29))), "$why")
+    }
+
+    @Test
+    fun withNoMikvahEnteredTheFutureIsDrawnAsIfSheWent() {
+        // The same cycle, but no mikvah entered: mikvah night was Thursday, Dec 10.
+        val noMikvah = sampleSeparation().entries
+        val timeline = timeline(noMikvah)
+        // The projection has the mikvah on mikvah night.
+        val projection = timeline(sampleCycle().entries)
+        val now = Instant.parse("2026-12-12T17:00:00Z")
+
+        fun shades(
+            date: LocalDate,
+            at: Instant?,
+        ) = dayShades(date, timeline, tz, at, projection)
+        // Days already past mikvah night stay amber; today is amber up to now; the future is clear.
+        assertEquals(listOf(Shade(0f, 1f, SeparatedBy.SEVEN_DAYS)), shades(LocalDate(2026, 12, 11), now))
+        val today = shades(LocalDate(2026, 12, 12), now).single()
+        assertEquals(SeparatedBy.SEVEN_DAYS, today.by)
+        assertTrue(today.end < 1f)
+        assertTrue(shades(LocalDate(2026, 12, 14), now).none { it.by == SeparatedBy.SEVEN_DAYS })
+        // Without a time, the engine's open-ended separation is drawn as it is.
+        assertEquals(listOf(Shade(0f, 1f, SeparatedBy.SEVEN_DAYS)), shades(LocalDate(2026, 12, 14), null))
+        // Before mikvah night, the future is clear from mikvah night on.
+        val before = Instant.parse("2026-12-08T17:00:00Z")
+        assertTrue(shades(LocalDate(2026, 12, 12), before).none { it.by == SeparatedBy.SEVEN_DAYS })
+    }
+
+    @Test
+    fun theDaysAheadFollowTheProjectionAndThePastWhatWasEntered() {
+        // A sighting Sunday, Nov 29 and nothing after; now is Tuesday, Dec 1.
+        val sighting = sampleSighting().entries
+        // The projection: the hefsek and the mikvah on time.
+        val projected = sampleCycle().entries
+        val actual = timeline(sighting)
+        val projection = timeline(projected)
+        val now = Instant.parse("2026-12-01T17:00:00Z")
+
+        fun tints(date: LocalDate) = dayShades(date, actual, tz, now, projection).map { it.by }.toSet()
+        assertEquals(setOf(SeparatedBy.NIDDAH), tints(LocalDate(2026, 11, 30)))
+        // Crimson up to the projected hefsek, then the seven days, then clear after mikvah night.
+        assertEquals(setOf(SeparatedBy.NIDDAH), tints(LocalDate(2026, 12, 2)))
+        assertEquals(setOf(SeparatedBy.SEVEN_DAYS), tints(LocalDate(2026, 12, 6)))
+        assertTrue(
+            SeparatedBy.NIDDAH !in tints(LocalDate(2026, 12, 15)) &&
+                SeparatedBy.SEVEN_DAYS !in tints(LocalDate(2026, 12, 15)),
+        )
+        // Without a projection the open niddah runs on.
+        assertEquals(
+            setOf(SeparatedBy.NIDDAH),
+            dayShades(LocalDate(2026, 12, 15), actual, tz, now).map { it.by }.toSet(),
+        )
+    }
+}

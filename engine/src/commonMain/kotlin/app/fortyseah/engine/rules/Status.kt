@@ -1,9 +1,14 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.EngineOnly
+import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** What the round button offers next: its fill color. */
+@EngineOnly
 sealed interface NextEntry {
     /** Permitted: the next entry expected is a sighting. */
     data object Sighting : NextEntry
@@ -17,15 +22,19 @@ sealed interface NextEntry {
         val earliestDeadline: Instant,
         val deadlineToday: Instant?,
         val nextDate: LocalDate,
+        /** The deadline on [nextDate]: always ahead. */
+        val nextDeadline: Instant,
     ) : NextEntry
 
-    /** The seven days or after them: the mikvah, from [night]. */
+    /** The seven days or after them: the mikvah, from [night] until [until], dawn after it. */
     data class Mikvah(
         val night: Instant,
+        val until: Instant,
     ) : NextEntry
 }
 
 /** Where things stand at one instant: the Today screen and the status ring. */
+@EngineOnly
 data class Status(
     val kind: PeriodKind,
     val period: Period,
@@ -34,10 +43,14 @@ data class Status(
     /** Hebrew day of the niddah days, counting the sighting's day as 1. */
     val niddahDay: Int?,
     /**
-     * Day n of the seven days, 1 to 7: 0 from the hefsek until day 1 begins at sunset, 7 until nightfall after it,
-     * and null after that while a moved mikvah night is still to come.
+     * Day n of the seven days by [day], 1 to 7: 0 from the hefsek until day 1 begins, 7 until nightfall after it, and
+     * null after that while a moved mikvah night is still to come.
      */
     val sevenDaysDay: Int?,
+    /** What keeps her separated now, if anything ([Timeline.separatedBy]). */
+    val separatedBy: SeparatedBy?,
+    /** When the latest onah before now ended: the permitted ring counts down from it. */
+    val lastOnahEnd: Instant?,
     /** The onah in effect now, if any. */
     val onah: VesesOnah?,
     /** The next onah to begin after [at], within the look-ahead. */
@@ -52,8 +65,10 @@ data class Status(
      * latest. With [BedikahOnOnah.REQUIRED] (its [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
-    /** Day 1 or day 7 of the seven days, on the day after it, when it had no bedikah recorded: a question for a rav. */
-    val missingBedikahDay: Int? = null,
+    /** A day of the seven days with no bedikah that counts: day 1 or 7 until she answers; else for the rav. */
+    val missingBedikah: MissingBedikah? = null,
+    /** Open questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
+    val ravQuestions: List<RavQuestion> = emptyList(),
     /** Patterns that look like a vest kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /**
@@ -66,4 +81,27 @@ data class Status(
      * may need to ask about. None when permitted.
      */
     val warnings: List<Flag> = emptyList(),
+)
+
+/** The hefsek's deadline on [NextEntry.Hefsek.nextDate] and on each day after it, at [place], with its date. */
+internal fun NextEntry.Hefsek.deadlines(
+    clock: HalachicClock,
+    place: Place,
+): Sequence<Pair<LocalDate, Instant>> =
+    generateSequence(nextDate to nextDeadline) { (date, _) ->
+        date.plusDays(1).let { it to clock.hefsekDeadline(it, place) }
+    }
+
+/**
+ * Day [day] of the seven days had no bedikah that counts. For day 1 or the last with none recorded, by
+ * [MissedBedikahDay.asksHer], she is [asked] whether she checked (BB 16:1 to 2; rav question 16); else for a rav.
+ */
+data class MissingBedikah(
+    val day: Int,
+    val asked: Boolean,
+    val date: LocalDate,
+    /** One is recorded, but too early or too late for the day. */
+    val recorded: Boolean = false,
+    /** Day 1 or the last whose bedikos all counted for no day, so it counts as missed ([Cycle.countedAsMissed]). */
+    val countedAsMissed: Boolean = false,
 )

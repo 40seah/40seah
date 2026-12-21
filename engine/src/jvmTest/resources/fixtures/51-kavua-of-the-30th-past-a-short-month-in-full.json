@@ -1,0 +1,16 @@
+{
+  "name": "With a vest kavua of the 30th past a short month taken in full, it is kept like any other",
+  "notes": "Synthetic. As fixture 34, by the option that takes it as a vest kavua like any other. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.kavua-past-a-short-month": "full" },
+  "range": ["2024-02-09", "2024-02-09"],
+  "entries": [
+    { "type": "sighting", "at": "2023-06-19T10:00" },
+    { "type": "sighting", "at": "2023-08-17T10:00" },
+    { "type": "sighting", "at": "2023-10-15T10:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2024-02-09": ["kavua-hachodesh30"] },
+    "kavuahs": ["hachodesh:30:0:day:1"]
+  }
+}

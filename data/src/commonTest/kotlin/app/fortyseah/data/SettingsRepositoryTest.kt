@@ -1,15 +1,19 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.OrZaruaBeforeBeinonis
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RAV_NOTED
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -26,14 +30,14 @@ class SettingsRepositoryTest {
 
     @Test
     fun startsAtChassidish() {
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
 
     @Test
     fun aStoredStandardAshkenaziLoadsAsChassidish() {
         // The preset Chassidish replaced (ADR 0028): kept on a phone, with no migration.
         settings.put(SettingsCodec.PRESET, JsonPrimitive("standard-ashkenazi"))
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
 
     @Test
@@ -74,16 +78,20 @@ class SettingsRepositoryTest {
         settings.saveHalachic(Presets.custom())
         settings.remove(SettingsCodec.PRESET)
         assertNull(settings[SettingsCodec.PRESET])
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
         settings.remove(SettingsCodec.PRESET)
         assertEquals(3L, store.changeLog.size())
     }
 
     @Test
     fun customKeepsItsTimesInSharedRowsOnlyWhenChanged() {
-        settings.saveHalachic(Presets.chassidish)
+        settings.saveHalachic(Presets.of(PresetId.CHASSIDISH))
         assertEquals(1L, store.changeLog.size(), "the preset alone")
-        val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
+        val rules =
+            Presets.custom().time.copy(
+                nightfall = TwilightRule.DegreesBelowHorizon(8.5),
+                candleLightingMinutes = 40,
+            )
         settings.saveHalachic(Presets.custom().copy(time = rules))
         assertEquals(rules, settings.halachic().time)
         // The preset, its base and the two times, logged so they back up and sync.
@@ -91,14 +99,14 @@ class SettingsRepositoryTest {
         CalendarTime.entries.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it.key)) }
         settings.saveHalachic(Presets.custom())
         assertNull(settings[CalendarTime.NIGHTFALL.key])
-        assertEquals(TimeRules(), settings.halachic().time)
+        assertEquals(Presets.custom().time, settings.halachic().time)
     }
 
     @Test
     fun aNamedPresetAlwaysCountsByItsOwnTimes() {
         // A row left by another phone, as a sync could merge it, never changes what a named preset means.
         settings.put(CalendarTime.NIGHTFALL.key, JsonPrimitive("minutes:50"))
-        assertEquals(Presets.chassidish, settings.halachic())
+        assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
         settings.put(SettingsCodec.PRESET, JsonPrimitive("custom"))
         assertEquals(TwilightRule.MinutesAfterSunset(50), settings.halachic().time.nightfall)
     }
@@ -126,6 +134,63 @@ class SettingsRepositoryTest {
         assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
         settings.decideKavua(ignored.key, null)
         assertEquals(listOf(accepted), settings.kavuaDecisions())
+    }
+
+    @Test
+    fun herRavsAnswersAreSharedRowsAppliedOverThePreset() {
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.YOM_TOV_FOR_A_VISITOR, RAV_NOTED)
+        assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
+        val answered = settings.halachic()
+        assertEquals(PresetId.CHASSIDISH, answered.preset)
+        assertEquals(OrZaruaBeforeBeinonis.NEVER, answered.vestos.orZaruaBeforeBeinonis)
+        assertEquals(
+            setOf(RavQuestion.ONAH_BEFORE_BEINONIS, RavQuestion.YOM_TOV_FOR_A_VISITOR),
+            answered.ravAnswers.keys,
+        )
+        // Under Custom an answered rule is not stored as hers: taking his answer back restores the base.
+        settings.saveHalachic(Presets.custom().copy(ravAnswers = answered.ravAnswers))
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+        // A value she set on Custom before he answered goes too, with no other save between.
+        val own =
+            Presets.custom().let {
+                it.copy(vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS))
+            }
+        settings.saveHalachic(own)
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+    }
+
+    @Test
+    fun theBedikosSheKeepsAreASharedRowAndANewPhoneStartsWithNone() {
+        // None stored, as on a phone set up before the plan (ADR 0088): every one, as before.
+        assertEquals(BedikahPlan.EVERY, settings.halachic().bedikos)
+        val plan = BedikahPlan.NONE.keeping(1, BedikahTime.MORNING, true).keeping(7, BedikahTime.BEFORE_SUNSET, true)
+        settings.saveBedikahPlan(plan)
+        assertEquals(plan, settings.halachic().bedikos)
+        assertEquals(1L, store.changeLog.size(), "logged, so it backs up and syncs")
+        assertEquals(
+            """{"1":[1],"7":[2]}""",
+            store.db.settingsQueries
+                .byKey(SettingsRepository.BEDIKOS_KEY)
+                .executeAsOne()
+                .value_,
+        )
+        // Days or times this version does not know are skipped; a row it cannot read at all keeps every one.
+        settings.put(SettingsRepository.BEDIKOS_KEY, JsonPrimitive("every"))
+        assertEquals(BedikahPlan.EVERY, settings.bedikahPlan())
+        settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
+        assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
+
+        // A new phone keeps none until she ticks one, a mark that stays on the phone; cleared, every one again.
+        val newPhone = freshStore()
+        newPhone.settings.startsWithNone(true)
+        assertEquals(BedikahPlan.NONE, newPhone.settings.bedikahPlan())
+        assertEquals(0L, newPhone.changeLog.size(), "never in a backup")
+        newPhone.settings.startsWithNone(false)
+        assertEquals(BedikahPlan.EVERY, newPhone.settings.bedikahPlan())
     }
 
     @Test

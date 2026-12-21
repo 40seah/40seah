@@ -1,6 +1,9 @@
 package app.fortyseah.engine.time
 
+import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
+import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
 import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 /** How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset. */
 sealed interface TwilightRule {
@@ -9,7 +12,9 @@ sealed interface TwilightRule {
         val degrees: Double,
     ) : TwilightRule {
         init {
-            require(degrees > 0.0 && degrees < 30.0) { "Degrees below the horizon must be between 0 and 30" }
+            require(degrees > 0.0 && degrees < TimeRules.DEGREES_LIMIT) {
+                "Degrees below the horizon must be more than 0 and less than ${TimeRules.DEGREES_LIMIT}"
+            }
         }
     }
 
@@ -18,7 +23,9 @@ sealed interface TwilightRule {
         val minutes: Int,
     ) : TwilightRule {
         init {
-            require(minutes in 1..180) { "Minutes after sunset must be between 1 and 180" }
+            require(minutes in TimeRules.MINUTES_AFTER_SUNSET) {
+                "Minutes after sunset must be in ${TimeRules.MINUTES_AFTER_SUNSET}"
+            }
         }
     }
 }
@@ -32,10 +39,13 @@ val TwilightRule.measure: Measure
         }
 
 /** Rounded to a tenth, as fine as a degree setting goes. */
-fun Double.roundToTenth(): Double = (this * 10).roundToInt() / 10.0
+fun Double.roundToTenth(): Double = (this * STEPS_PER_DEGREE).roundToInt() / STEPS_PER_DEGREE
 
 private const val DEGREES = "degrees"
 private const val MINUTES = "minutes"
+
+/** The steps in a degree that a twilight setting goes by. */
+const val STEPS_PER_DEGREE = 10.0
 
 /** The stored form of a twilight: "minutes:72" or "degrees:8.5". */
 fun encodeTwilight(rule: TwilightRule): String =
@@ -45,7 +55,8 @@ fun encodeTwilight(rule: TwilightRule): String =
     }
 
 fun decodeTwilight(value: String): TwilightRule {
-    val (kind, amount) = value.split(':', limit = 2).also { require(it.size == 2) { "Bad twilight: $value" } }
+    val kind = value.substringBefore(':', missingDelimiterValue = "")
+    val amount = value.substringAfter(':', missingDelimiterValue = "")
     return when (kind) {
         DEGREES -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
         MINUTES -> TwilightRule.MinutesAfterSunset(amount.toInt())
@@ -64,26 +75,63 @@ inline fun <T> validOrNull(read: () -> T): T? =
         null
     }
 
+/** Dawn, for the rules that count from it, deepest first; the Zmanim page shows the luach's own dawns. */
+enum class Dawn(
+    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
+    val fallbackMinutes: Int,
+    /** Its time on a day, or null where the sun stays above it. */
+    internal val at: (ZmanimCalendar) -> Instant?,
+) {
+    /**
+     * The earlier dawn, or 90 minutes. KosherKotlin's `alos19Point8Degrees` is on the `ComplexZmanimCalendar` only,
+     * which [KosherZmanim] does not build, so it is found by degrees here.
+     */
+    DEGREES_19_8(EARLY_DAWN_MINUTES, {
+        it.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + EARLY_DAWN_DEGREES)
+    }),
+
+    /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72`. */
+    DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
+}
+
+// The earlier dawn and its fallback: no sefer read yet, for the rav (rav question 26, ADR 0086).
+private const val EARLY_DAWN_DEGREES = 19.8
+private const val EARLY_DAWN_MINUTES = 90
+private const val DAWN_MINUTES = 72
+
 /**
  * Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
  * Purity, pp. 25, 63), at sea level as printed calendars give them.
  */
 data class TimeRules(
     /**
-     * Nightfall (tzais): the end of bein hashmashos and of Shabbos and Yom Tov. Rabbeinu Tam's 72 minutes by
-     * default; it can be set in minutes or degrees.
+     * Nightfall (tzais): the end of bein hashmashos and of Shabbos and Yom Tov, in minutes or degrees; by default
+     * Rabbeinu Tam's [RABBEINU_TAM_MINUTES] minutes after sunset.
      */
-    val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(72),
+    val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
     /** Minutes before sea-level sunset for candle lighting. */
-    val candleLightingMinutes: Int = 18,
+    val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
+    /** Set by each preset, not in the zmanim table; the luach's first dawn for a clock made without one. */
+    val dawn: Dawn = Dawn.DEGREES_16_1,
 ) {
     init {
         require(
             candleLightingMinutes in CANDLE_LIGHTING_MINUTES,
-        ) { "Candle lighting must be 0 to 90 minutes before sunset" }
+        ) { "Candle lighting must be in $CANDLE_LIGHTING_MINUTES minutes before sunset" }
     }
 
     companion object {
         val CANDLE_LIGHTING_MINUTES = 0..90
+
+        internal val MINUTES_AFTER_SUNSET = 1..180
+
+        /** A twilight's depression is less than this, and more than 0. */
+        internal const val DEGREES_LIMIT = 30.0
+
+        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet, for the rav. */
+        const val RABBEINU_TAM_MINUTES = 72
+
+        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited, for the rav. */
+        private const val CANDLE_LIGHTING_DEFAULT = 18
     }
 }

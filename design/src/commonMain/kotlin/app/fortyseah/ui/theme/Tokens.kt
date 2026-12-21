@@ -118,6 +118,9 @@ object Sizes {
     /** The least circle around a day number on the calendar. */
     val DayMark = 36.dp
 
+    /** A check grid's column, wide enough for a heading of two words such as "Before sunset". */
+    val GridColumn = 88.dp
+
     /** A calendar key's swatch. */
     val Swatch = DpSize(18.dp, 12.dp)
 

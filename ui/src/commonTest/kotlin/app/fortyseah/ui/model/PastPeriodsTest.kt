@@ -1,13 +1,16 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chassidishClock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class PastPeriodsTest {
     @Test
@@ -23,14 +26,18 @@ class PastPeriodsTest {
 
     @Test
     fun savedTimesFallInTheirOnah() {
-        val rules = Presets.chassidish.time
-        val clock = HalachicClock(rules)
         val date = LocalDate(2026, 11, 2)
-        val day = clock.boundaries(date, brooklyn)
-        val dayAt = PastPeriods.instant(PastPeriod(date, Onah.DAY), day)
-        val nightAt = PastPeriods.instant(PastPeriod(date, Onah.NIGHT), day)
-        assertEquals(Onah.DAY, clock.classify(dayAt, brooklyn).onah)
-        assertEquals(Onah.NIGHT, clock.classify(nightAt, brooklyn).onah)
+        val snapshot =
+            Engine.snapshot(
+                emptyList(),
+                Presets.of(PresetId.CHASSIDISH),
+                brooklyn,
+                Instant.parse("2026-12-01T12:00:00Z"),
+            )
+        val dayAt = snapshot.pastPeriodTime(date, Onah.DAY)
+        val nightAt = snapshot.pastPeriodTime(date, Onah.NIGHT)
+        assertEquals(Onah.DAY, chassidishClock.classify(dayAt, brooklyn).onah)
+        assertEquals(Onah.NIGHT, chassidishClock.classify(nightAt, brooklyn).onah)
         assertEquals(date, nightAt.toLocalDateTime(brooklyn.timeZone).date)
     }
 }

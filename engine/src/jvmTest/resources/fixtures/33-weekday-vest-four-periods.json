@@ -1,0 +1,16 @@
+{
+  "name": "With four periods to find a weekday vest, three set none",
+  "notes": "Synthetic. As fixture 32, by the option the app had before rav question 7 became a setting: no weekday vest yet. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.weekday-vest": "four-periods" },
+  "range": ["2027-03-28", "2027-03-29"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-03-28": ["haflagah29"], "day of 2027-03-29": ["beinonis30"] },
+    "kavuahs": []
+  }
+}

@@ -3,10 +3,12 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
+import app.fortyseah.ui.model.changedByRav
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.Note
@@ -19,12 +21,11 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A ruling where the poskim differ, with its source, under Help, Sources, in order: `source_<name>`, `_ruling` and
- * `_citation`, as Chassidish has it. [rule] is the Custom rule that changes it; options in [ownText] have their own.
+ * A ruling where the poskim differ, under Help, Sources: `source_<name>`, `_ruling` and `_citation` as Chassidish has
+ * it, or an option's own `source_<name>_<option>_ruling` and `_citation`. [rule] sets it, on Custom or by her rav.
  */
 enum class Source(
     val rule: String,
-    private vararg val ownText: String,
 ) {
     WHOLE_DAYS("vestos.onah-beinonis-length"),
     DAY_29("vestos.onah-before-beinonis"),
@@ -32,25 +33,37 @@ enum class Source(
     BEIN_HASHMASHOS("vestos.bein-hashmashos-onset"),
     SIGHTING_AFTER_SUNSET("separation.sighting-after-sunset"),
     MIKVAH_NIGHT_ONAH("separation.vest-onah-on-mikvah-night"),
-    DURING_THE_ONAH("vestos.during-the-onah", "relations-only", "affection-permitted"),
+    DURING_THE_ONAH("vestos.during-the-onah"),
     MISSING_30TH("vestos.missing-30th"),
     ;
 
     private val key get() = "source_${name.lowercase()}"
     val title: StringResource get() = textNamed(key)
 
-    /** Whether [settings] have a ruling here: none under another preset's base, until its rulings are written. */
-    fun shown(settings: HalachicSettings): Boolean = textKey(settings) != null
+    /**
+     * Whether [settings] have a ruling here, or her rav's answer changed it: none under another preset's base, until
+     * its rulings are written.
+     */
+    fun shown(settings: HalachicSettings): Boolean = textKey(settings) != null || byRav(settings)
 
-    /** The ruling as [settings] have it, then its citation. */
+    /** The ruling as [settings] have it, then its citation; after his answer with no text of its own, the citation. */
     fun notes(settings: HalachicSettings): List<StringResource> =
-        textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }.orEmpty()
+        textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }
+            ?: listOf(textNamed("${key}_citation")).takeIf { byRav(settings) }.orEmpty()
+
+    private val setting get() = SettingsCodec.rule(rule)
+
+    private fun byRav(settings: HalachicSettings): Boolean =
+        setting.question?.let { changedByRav(it, settings) } == true
 
     private fun textKey(settings: HalachicSettings): String? {
-        val value = SettingsCodec.rule(rule).value(settings)
+        val value = setting.value(settings)
+        val own = "${key}_$value"
+        // The plain text is Chassidish's ruling: only where that is the value in force, not after an edit or a rav.
+        val chassidish = setting.value(Presets.of(PresetId.CHASSIDISH))
         return when {
-            value in ownText -> "${key}_$value"
-            settings.base == PresetId.CHASSIDISH -> key
+            textNamedOrNull("${own}_ruling") != null -> own
+            settings.base == PresetId.CHASSIDISH && value == chassidish -> key
             else -> null
         }
     }

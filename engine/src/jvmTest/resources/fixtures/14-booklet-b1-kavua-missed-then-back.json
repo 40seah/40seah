@@ -1,7 +1,8 @@
 {
   "name": "Booklet B1: a vest kavua missed twice, then kept again",
-  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix B, pp. 73 to 75 and 90 to 91. The kavua of 20 from A5, then periods on 28 Sivan, 27 Tammuz and 17 Av. After a miss the kavua is counted from the latest period, with the monthly and interval vestos but no day 30. A period on the kavua ends the others: after 17 Av, 6 Elul alone (20 days on, inferred). Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand.",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix B, pp. 73 to 75 and 90 to 91. The kavua of 20 from A5, then periods on 28 Sivan, 27 Tammuz and 17 Av. After a miss the kavua is counted from the latest period, with the monthly and interval vestos but no day 30. A period on the kavua ends the others: after 17 Av, 6 Elul alone (20 days on, inferred). Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. The booklet counts an onah passing with no period as a miss, with no bedikah asked for, so this runs with a bedikah not needed (rav question 8).",
   "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
+  "settings": { "preset": "custom", "vestos.kavua-uprooting": "by-itself" },
   "range": ["2027-06-05", "2027-10-01"],
   "entries": [
     {"type": "sighting", "at": "2027-04-08T10:00"},

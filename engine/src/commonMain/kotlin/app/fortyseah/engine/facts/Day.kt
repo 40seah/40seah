@@ -1,15 +1,12 @@
-package app.fortyseah.ui.model
+package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
-import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.civilDays
-import app.fortyseah.engine.time.dayNumberOn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
 import kotlin.time.Instant
 
 /** One "Why" line on the day card: the rule behind an onah and the entry it counts from. */
@@ -34,23 +31,26 @@ sealed interface WhyLine {
         val carried: Boolean = false,
     ) : WhyLine
 
+    /** A vest kavua's own onah, of its [pattern]. */
+    sealed interface OfKavua : WhyLine {
+        val pattern: KavuaPattern
+    }
+
     /** Any other vest kavua: a day of the week, sirug or dilug. */
     data class Kavua(
-        val pattern: KavuaPattern,
-    ) : WhyLine
+        override val pattern: KavuaPattern,
+    ) : OfKavua
 
-    /** A fixed [interval] in days (onahs when [inOnahs]), set by [times] sightings. */
+    /** A fixed [interval], in days or onahs, of the vest kavua [pattern]. */
     data class KavuaInterval(
         val interval: Int,
-        val times: Int,
-        val inOnahs: Boolean,
-    ) : WhyLine
+        override val pattern: KavuaPattern,
+    ) : OfKavua
 
-    /** A fixed day [dayOfMonth] of the Hebrew month, set by [times] sightings. */
+    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
     data class KavuaDate(
-        val dayOfMonth: Int,
-        val times: Int,
-    ) : WhyLine
+        override val pattern: KavuaPattern,
+    ) : OfKavua
 
     /** Or Zarua: the onah before the vest that [of] explains. */
     data class OrZarua(
@@ -70,19 +70,12 @@ data class OnahDetail(
     val end: Instant,
     val why: List<WhyLine>,
     val approximate: Boolean,
-)
-
-/** Day counts on the day card: the day since the last sighting that set vestos, and the intervals before it. */
-data class DayCounts(
-    /** Day n since that sighting, counting its own day as 1. */
-    val sinceSighting: Int,
-    val sightingDate: LocalDate,
-    /** The latest intervals between periods, newest first, in days. */
-    val intervals: List<Int>,
+    /** On another clock, it begins sooner here than where her latest period was: ask a rav. */
+    val startsSoonerHere: Boolean,
 )
 
 /** Turns the engine's reasons into "Why" lines, naming each sighting by its civil date. */
-fun whyLines(
+internal fun whyLines(
     onah: VesesOnah,
     entryDate: (String) -> LocalDate?,
 ): List<WhyLine> = onah.reasons.mapNotNull { whyLine(it, entryDate) }
@@ -109,11 +102,11 @@ private fun whyLine(
         }
 
         is Reason.KavuaHaflagah -> {
-            WhyLine.KavuaInterval(reason.interval, reason.sightingIds.size, reason.inOnahs)
+            WhyLine.KavuaInterval(reason.interval, reason.pattern)
         }
 
         is Reason.KavuaHachodesh -> {
-            WhyLine.KavuaDate(reason.dayOfMonth, reason.sightingIds.size)
+            WhyLine.KavuaDate(reason.pattern)
         }
 
         is Reason.OrZarua -> {
@@ -130,7 +123,7 @@ private fun whyLine(
     }
 
 /** The onahs that touch [date] in [tz], in order. */
-fun onahsOn(
+internal fun onahsOn(
     date: LocalDate,
     onahs: List<VesesOnah>,
     tz: TimeZone,
@@ -140,19 +133,13 @@ fun onahsOn(
         .civilDays(tz)
         .let { (start, end) ->
             onahs.filter { it.start < end && it.end > start }
-        }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
-
-/**
- * The day count on [date] from the latest period that set vestos on or before it, as onah beinonis counts, with the
- * engine's intervals up to it. [starts] is the whole history, oldest first. Null before the first such period.
- */
-fun dayCounts(
-    date: LocalDate,
-    starts: List<VestStart>,
-    maxIntervals: Int = 3,
-): DayCounts? {
-    val before = starts.filter { it.slot.dayDate <= date }
-    val last = before.lastOrNull()?.slot?.dayDate ?: return null
-    val intervals = before.asReversed().mapNotNull { it.interval }.take(maxIntervals)
-    return DayCounts(last.dayNumberOn(date), last, intervals)
-}
+        }.map {
+            OnahDetail(
+                it.slot.onah,
+                it.start,
+                it.end,
+                whyLines(it, entryDate),
+                it.isApproximate,
+                it.startsSoonerHere,
+            )
+        }

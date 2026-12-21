@@ -1,6 +1,6 @@
 # 0042. The zmanim table, and its link with the minhag
 
-- Status: Accepted
+- Status: Accepted, amended by [0086](0086-open-rav-questions-take-the-stricter-side.md)
 - Date: 2026-12-14
 
 ## Context
