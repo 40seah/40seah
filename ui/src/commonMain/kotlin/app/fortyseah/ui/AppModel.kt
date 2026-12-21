@@ -349,7 +349,13 @@ data class Card(
 )
 
 /** Where a [Location] came from: she picked it, or the phone found it. */
-enum class LocationSource { CHOSEN, PHONE }
+enum class LocationSource(
+    /** The settings row its place is kept in. */
+    val key: String,
+) {
+    CHOSEN("home-place"),
+    PHONE("last-place"),
+}
 
 /** Where she is, as last known. */
 data class Location(
@@ -502,23 +508,20 @@ class AppModel(
     }
 
     private fun keep(kept: Location) {
-        val keys = listOf(DEFAULT_PLACE_KEY, LAST_KNOWN_PLACE_KEY)
-        val (key, other) = if (kept.source == LocationSource.CHOSEN) keys else keys.reversed()
-        store.settings.putPlace(key, kept.place, replacing = other)
+        val other = LocationSource.entries.single { it != kept.source }
+        store.settings.putPlace(kept.source.key, kept.place, replacing = other.key)
         location = kept
     }
 
-    private fun storedLocation(
-        key: String,
-        source: LocationSource,
-    ): Location? = store.settings.place(key)?.let { Location(it, source) }
+    private fun storedLocation(source: LocationSource): Location? =
+        store.settings.place(source.key)?.let { Location(it, source) }
 
     /** A phone from before one location may hold both rows: the phone's stays only while location is allowed. */
     private fun settleLocation() {
         val allowed = platform.locationAllowed
         locationOff = !allowed
-        val chosen = storedLocation(DEFAULT_PLACE_KEY, LocationSource.CHOSEN) ?: return
-        val found = storedLocation(LAST_KNOWN_PLACE_KEY, LocationSource.PHONE) ?: return
+        val chosen = storedLocation(LocationSource.CHOSEN) ?: return
+        val found = storedLocation(LocationSource.PHONE) ?: return
         keep(if (allowed) found else chosen)
     }
 
@@ -604,8 +607,7 @@ class AppModel(
         private set
 
     init {
-        location = storedLocation(LAST_KNOWN_PLACE_KEY, LocationSource.PHONE)
-            ?: storedLocation(DEFAULT_PLACE_KEY, LocationSource.CHOSEN)
+        location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
@@ -1626,8 +1628,6 @@ class AppModel(
 
     internal companion object {
         const val SETUP_DONE_KEY = "setup-done"
-        const val DEFAULT_PLACE_KEY = "home-place"
-        const val LAST_KNOWN_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
 
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */

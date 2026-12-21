@@ -28,8 +28,8 @@ class LocationTest {
 
     /** A phone from before one location: it kept both a home and the last place found. */
     private fun oldPhone(): AppModel {
-        store.settings.putPlace(AppModel.DEFAULT_PLACE_KEY, jerusalem)
-        store.settings.putPlace(AppModel.LAST_KNOWN_PLACE_KEY, brooklyn)
+        store.settings.putPlace(LocationSource.CHOSEN.key, jerusalem)
+        store.settings.putPlace(LocationSource.PHONE.key, brooklyn)
         return model().pastFirstRun()
     }
 
@@ -50,7 +50,7 @@ class LocationTest {
         model.returnToApp()
         assertEquals(Location(jerusalem, LocationSource.CHOSEN), model.location)
         assertFalse(model.placeNeeded)
-        assertNull(store.settings.place(AppModel.LAST_KNOWN_PLACE_KEY))
+        assertNull(store.settings.place(LocationSource.PHONE.key))
     }
 
     @Test
@@ -59,7 +59,7 @@ class LocationTest {
         platform.locationAllowed = true
         model.returnToApp()
         assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
-        assertNull(store.settings.place(AppModel.DEFAULT_PLACE_KEY))
+        assertNull(store.settings.place(LocationSource.CHOSEN.key))
     }
 
     @Test
