@@ -158,7 +158,13 @@ internal class TimelineCalculator(
         require(from <= to) { "from must not be after to" }
         bedikahEntries += entries.filter { it.isBedikah }.sortedBy { it.at }
         entered = entries.filter { !it.deleted }.maxOfOrNull { clock.classify(it.at, it.place).slot }
-        if (sep.missedBedikahDay.asksHer) missedDays += clock.missedBedikahDates(entries)
+        if (sep.missedBedikahDay.asksHer) {
+            missedDays += clock.missedBedikahDates(entries)
+            // A day whose bedikos all count for no day, too early or late, is missed too: the stricter side of rav
+            // questions 15 and 16 together. Only day 1 and the last day move the count.
+            val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
+            missedDays += dates.map { it.date }.toSet() - dates.countedDays
+        }
         val items =
             entries
                 .asSequence()
@@ -2002,14 +2008,18 @@ internal class TimelineCalculator(
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting (question 15). */
     private fun flagBedikosBeforeSunrise(entries: List<Entry>) {
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
-        // The days whose bedikah matters: day 1 and the last, and the days between where they have a note.
+        // The days whose bedikah matters: day 1 and the last, one it made missed, and the days between with a note.
         val sevenDays =
             cycles
                 .flatMap { c ->
-                    c.sevenDays.filter {
-                        sep.missedMiddleDay == MissedMiddleDay.ASK_RAV || it == c.sevenDays.first() ||
-                            it == c.sevenDays.last()
-                    }
+                    // Day 1 or the last that counted for nothing and so was made up after it.
+                    val dates = c.hefsekDate?.let { (it.plusDays(1)..c.sevenDays.last()).toList() }.orEmpty()
+                    val skipped = dates.filter { it in missedDays && it !in c.sevenDays }
+                    skipped +
+                        c.sevenDays.filter {
+                            sep.missedMiddleDay == MissedMiddleDay.ASK_RAV || it == c.sevenDays.first() ||
+                                it == c.sevenDays.last()
+                        }
                 }.toSet()
         val dates = clock.bedikahDates(entries, sep.bedikahFrom)
         val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
