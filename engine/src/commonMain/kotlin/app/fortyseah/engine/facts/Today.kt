@@ -32,16 +32,17 @@ enum class Action(
 }
 
 /**
- * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together]
- * when it needs all its flags at once; [onMikvahNight] when it is about that night itself.
+ * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together] when
+ * it needs them all; [onMikvahNight] when about that night itself, [atItsTime] only where its flag's time is that night.
  */
 enum class Caution(
     vararg val flags: FlagKind,
     val together: Boolean = false,
     val onMikvahNight: Boolean = false,
+    val atItsTime: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
-    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE, onMikvahNight = true),
+    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE, onMikvahNight = true, atItsTime = true),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     HEFSEK_LATE(
         FlagKind.HEFSEK_AFTER_DEADLINE,
@@ -65,27 +66,21 @@ enum class Caution(
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
-    companion object {
-        /** The first caution, in this order, that [flags] call for, of those [among]. */
-        fun of(
-            flags: List<Flag>,
-            among: (Caution) -> Boolean = { true },
-        ): Caution? {
-            val kinds = flags.map { it.kind }
-            return entries.filter(among).firstOrNull { c ->
-                if (c.together) c.flags.all(kinds::contains) else c.flags.any(kinds::contains)
-            }
-        }
+    private fun calledFor(flags: List<Flag>): Boolean {
+        val kinds = flags.map { it.kind }
+        return if (together) this.flags.all(kinds::contains) else this.flags.any(kinds::contains)
+    }
 
-        /**
-         * The first caution about mikvah night at [night] that [flags] call for. The seven days ending sooner here is
-         * about it only where mikvah night was not moved past that evening.
-         */
+    companion object {
+        /** The first caution, in this order, that [flags] call for. */
+        fun of(flags: List<Flag>): Caution? = entries.firstOrNull { it.calledFor(flags) }
+
+        /** The first caution about mikvah night at [night] that [flags] call for. */
         fun aboutTonight(
             flags: List<Flag>,
-            night: Instant?,
+            night: Instant,
         ): Caution? =
-            of(flags.filter { it.kind != FlagKind.SEVEN_DAYS_END_SOONER_HERE || it.at == night }) { it.onMikvahNight }
+            entries.firstOrNull { c -> c.onMikvahNight && c.calledFor(flags.filter { !c.atItsTime || it.at == night }) }
     }
 }
 
@@ -376,10 +371,7 @@ internal fun todayView(
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else for the rav.
     val caution = Caution.of(status.warnings)
     val tonight =
-        Caution.aboutTonight(status.warnings, cycle?.mikvahNight)?.takeIf {
-            cycle?.isMikvahNight(today) ==
-                true
-        }
+        cycle?.takeIf { it.isMikvahNight(today) }?.mikvahNight?.let { Caution.aboutTonight(status.warnings, it) }
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
     when {

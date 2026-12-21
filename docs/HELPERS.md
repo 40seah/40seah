@@ -740,7 +740,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
   separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
-- `Caution`, `of`: the engine flag Today names in its second line, the one most needing a rav first.
+- `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
+  and the first about mikvah night at a given night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Tints.kt` _(selected)_

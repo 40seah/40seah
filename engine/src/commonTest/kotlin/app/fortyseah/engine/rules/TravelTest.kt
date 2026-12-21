@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
@@ -16,6 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /** Times after travel: open cycle where she is, closed where she was; onahs marked (ADRs 0082, 0084); made-up. */
@@ -179,14 +181,16 @@ class TravelTest {
         assertTrue(sampleSighting().timelineAt(TestPlaces.tromso).onahs.none { it.startsSoonerHere })
     }
 
+    /** Synthetic: a night sighting; the night of day 30 falls on mikvah night after a hefsek on its 22nd day. */
+    private fun movedByAVestOnah() =
+        History().apply {
+            sighting("2026-11-28T20:00")
+            hefsek("2026-12-20T15:00")
+        }
+
     @Test
     fun aVestOnahStillMovesMikvahNightAfterTravel() {
-        // A night sighting: the night of day 30 falls on mikvah night after a hefsek on its 22nd day.
-        val h =
-            History().apply {
-                sighting("2026-11-28T20:00")
-                hefsek("2026-12-20T15:00")
-            }
+        val h = movedByAVestOnah()
         val timeline = h.timelineAt(TestPlaces.jerusalem)
         val moved = timeline.cycles.last().mikvahNightDate
         assertTrue(moved != null && moved > LocalDate(2026, 12, 27))
@@ -202,6 +206,27 @@ class TravelTest {
         assertEquals(1, timeline.soonerFlags().size)
         // The onah that moved it is marked too.
         assertTrue(timeline.onahs.single { it.slot == OnahSlot.nightAfter(LocalDate(2026, 12, 27)) }.startsSoonerHere)
+    }
+
+    @Test
+    fun onAMovedMikvahNightTheSevenDaysEndingSoonerDoesNotStandBesideTheQuestion() {
+        val h = movedByAVestOnah()
+        val night =
+            h
+                .timelineAt(TestPlaces.jerusalem)
+                .cycles
+                .last()
+                .mikvahNight!!
+        val lines =
+            Engine
+                .snapshot(
+                    h.entries,
+                    Presets.of(PresetId.CHASSIDISH),
+                    TestPlaces.jerusalem,
+                    night + 1.hours,
+                ).today.view.lines
+        assertTrue(lines.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$lines")
+        assertTrue(lines.none { it is StatusLine.Cautioned }, "$lines")
     }
 
     @Test

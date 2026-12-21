@@ -280,8 +280,8 @@ internal class TimelineCalculator(
                 // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 val months = ves.afterBirth.months
                 if (e.type == EntryType.BIRTH && months != null) {
-                    // Only where they reach a leap year's Adar does counting the leap month matter. Adar I comes just before
-                    // Adar II, so an Adar II up to a month past them stands for either; one in the birth's month does not.
+                    // Only where they reach a leap year's Adar does counting the leap month matter. Adar I comes
+                    // just before Adar II, so an Adar II up to a month past them stands for either; the birth's not.
                     val leap =
                         (1..months + 1).any {
                             clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
