@@ -450,7 +450,7 @@
     <string name="app_lock_unavailable">Set a screen lock on the phone first.</string>
     <string name="lock_unlock">Unlock</string>
     <string name="settings_backup">Backup</string>
-    <string name="backup_explain">Once a day, your entries and custom go to your Google account, end-to-end encrypted with your phone’s screen lock. Phones that cannot encrypt their backup are not backed up. Notifications, app lock and other settings of this phone are never included. On a new phone, they come back when the app is restored.</string>
+    <string name="backup_explain">Once a day, your entries and custom go to your Google account, end-to-end encrypted with your phone’s screen lock. Phones that cannot encrypt their backup are not backed up. Notifications, app lock and other settings of this phone are never included. On a new phone, your entries and custom come back when the app is restored.</string>
     <string name="backup_on">Back up with %1$s</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_not_yet">Not backed up yet. The first backup runs overnight while the phone is charging on Wi-Fi.</string>

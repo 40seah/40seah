@@ -409,7 +409,7 @@
     <string name="motzei_shabbos">מוצאי שבת</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
     <string name="settings_notifications">התראות</string>
-    <string name="notifications_next">הבאות</string>
+    <string name="notifications_next">הבאה</string>
     <string name="notifications_earlier">קודמות</string>
     <string name="notifications_off">כל ההתראות כבויות</string>
     <string name="notifications_nothing">אין התראות בימים הקרובים</string>
@@ -649,7 +649,7 @@
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד [הפסק הטהרה](hefsek); גם ב[שבעה נקיים](seven_clean_days) שאחריו היא עדיין נדה.</string>
     <string name="term_sighting">ראיית דם שמתחילה את הווסת. מרגע זה היא [נדה](niddah), והאפליקציה סופרת ממנה את הימים ואת [הווסתות](vestos), ולכן רושמים אותה עם השעה שבה נראתה.</string>
-    <string name="term_apart">בני הזוג אסורים זה לזה עכשיו. כשהיא [נדה](niddah), גם ב[שבעה נקיים](seven_clean_days), שומרים גם את ההרחקות. ב[עונה](onah) נוהגים רק בדיני העונה.</string>
+    <string name="term_apart">אסור לבני הזוג להיות יחד עכשיו. כשהיא [נדה](niddah), גם ב[שבעה נקיים](seven_clean_days), שומרים גם את ההרחקות. ב[עונה](onah) נוהגים רק בדיני העונה.</string>
     <string name="term_permitted">בני הזוג מותרים זה לזה. השורה שמתחת סופרת את הימים עד [העונה](onah) הבאה.</string>
     <string name="term_hefsek">[בדיקה](bedikah) סמוך לשקיעה שמראה שהדם פסק. עושים אותה מהיום המוקדם שהאפליקציה מראה, לפי [המנהג](minhag), ו[שבעה נקיים](seven_clean_days) מתחילים באותו ערב. בערב שבת ויום טוב עושים אותה לפני [הדלקת נרות](candle_lighting).</string>
     <string name="term_seven_clean_days">שבעה ימים אחרי [הפסק הטהרה](hefsek), מהערב שאחריו. בכל יום עושים [בדיקות](bedikah); אם נמצא דם יש לשאול [רב](rav), כי ייתכן שצריך הפסק טהרה וספירה חדשים. הטבילה ב[מקווה](mikvah) רק אחרי כל השבעה.</string>
