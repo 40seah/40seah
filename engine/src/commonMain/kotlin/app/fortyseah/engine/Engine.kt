@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.MissedMiddleDay
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
@@ -211,11 +212,13 @@ object Engine {
         val sep = settings.separation
         val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
         val counted = dates.countedDays
+        val noted = sep.missedMiddleDay == MissedMiddleDay.ASK_RAV
         val missing =
-            days.filter { it < today && it !in counted }.map { date ->
+            days.filter { it < today && it !in counted }.mapNotNull { date ->
                 val recorded = dates.filter { it.date == date }
                 // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
                 val firstOrLast = date == days.first() || date == days.last()
+                if (!firstOrLast && !noted) return@mapNotNull null
                 val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer
                 MissingBedikah(cycle.dayOfSevenOn(date), asked, date, recorded = recorded.isNotEmpty())
             }

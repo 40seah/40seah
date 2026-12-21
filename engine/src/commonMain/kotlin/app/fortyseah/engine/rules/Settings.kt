@@ -121,6 +121,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             vestos =
                 VestosRules(
@@ -314,6 +315,15 @@ enum class MissedBedikahDay(
     ASK_RAV(asksHer = false),
 }
 
+/** A day of the seven between day 1 and day 7 with no bedikah that counts. */
+enum class MissedMiddleDay {
+    /** A note to ask a rav, the day after. */
+    ASK_RAV,
+
+    /** Nothing: bedieved, day 1 and day 7 are enough (SA 196:4). */
+    DAY_1_AND_7_ENOUGH,
+}
+
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
 enum class SightingAfterSunset {
     /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after, with a note to ask a rav. */
@@ -344,6 +354,7 @@ data class SeparationRules(
     val movedOntoYomTov: MovedOntoYomTov,
     val bedikahFrom: BedikahFrom,
     val missedBedikahDay: MissedBedikahDay,
+    val missedMiddleDay: MissedMiddleDay,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */

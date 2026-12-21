@@ -348,6 +348,8 @@ class SeparationTest {
             MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
             h.status("2027-01-10T12:00").missingBedikah,
         )
+        // Where bedieved day 1 and day 7 are enough, as for Shulchan Aruch (SA 196:4), a day between has no note.
+        assertNull(h.status("2027-01-10T12:00", Presets.of(PresetId.SHULCHAN_ARUCH)).missingBedikah)
         // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it: a question for the rav.
         h.bedikah("2027-01-14T20:00")
         assertEquals(

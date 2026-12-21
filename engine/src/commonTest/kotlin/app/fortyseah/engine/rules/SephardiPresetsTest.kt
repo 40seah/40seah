@@ -59,7 +59,6 @@ class SephardiPresetsTest {
                 .keys
         assertEquals(
             setOf(
-                "separation.missed-bedikah-day",
                 "separation.vest-onah-on-mikvah-night",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
@@ -74,7 +73,6 @@ class SephardiPresetsTest {
         assertEquals(
             setOf(
                 "separation.hefsek-earliest-day",
-                "separation.missed-bedikah-day",
                 "separation.vest-onah-on-mikvah-night",
                 "vestos.onah-before-beinonis",
                 "vestos.long-cycles",

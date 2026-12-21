@@ -957,18 +957,30 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 - `chassidish`: She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): BB's ruling, stricter than a note only, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**. A day between with no bedikah is a note to ask a rav
   - Who holds it: BB 16:1 to 2, with the repair of n. ד*; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל")
   - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before this setting; no sefer read for it yet, for the rav. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
-- `chabad`: As Chassidish (`ADD_A_DAY`): BB's ruling, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
-  - Who holds it: as Chassidish. Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
-  - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish (`ADD_A_DAY`): BB's ruling, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`)
+- `chabad`: She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`): the stricter side of an open question, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"). Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
+  - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
+- `shulchan-aruch`: She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as its own source rules **(owner's decision, ADR 0086: the preset follows its own posek)**
+  - Who holds it: SA 196:4, pp. קסד and קסו [187, 189] ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"); ROY TH 2, 13:5
+  - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
+- `ovadia-yosef`: She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as the root
   - Who holds it: TH 2, 13:5, pp. שיז to שיח [345 to 346] ("אבל אם לא בדקה בראשון או בשביעי, לא עלו לה לשבעה נקיים, וצריכה לחזור ולספור")
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 - `mordechai-eliyahu`: The seven days start again (`RECOUNT`), as in most cases by his source, which has her ask a chacham: awaiting the rav (rulings-log question 16) **(inferred: his "in most cases")**
   - Who holds it: DT pp. קלד to קלה [143 to 144]: with no bedikah on the first and last day, ask a chacham, as in most cases she counts again
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
+
+### `separation.missed-middle-day`: A day between day 1 and day 7 with no bedikah
+
+- `chassidish`: A note to ask a rav, the day after (`ASK_RAV`) **(owner's decision, ADR 0086: as BB has it; for the rav)**
+  - Who holds it: BB 16:1, as the rulings log reads it: a day between with no bedikah is a question for a rav
+  - Who holds otherwise: Nothing, as bedieved day 1 and day 7 are enough (`DAY_1_AND_7_ENOUGH`): SA 196:4; KDT 4:11 to 12; TH 2, 13:5; DT p. קלה
+- `chabad`: Nothing: bedieved one on day 1 and one on day 7 are enough (`DAY_1_AND_7_ENOUGH`) **(owner's decision, ADR 0086: the preset follows its own posek)**
+  - Who holds it: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1, the hefsek not counted, and one on day 7)
+  - Who holds otherwise: A note to ask a rav: BB 16:1 (Chassidish)
+- `shulchan-aruch`: Nothing: at least day 1 and day 7 (`DAY_1_AND_7_ENOUGH`) **(owner's decision, ADR 0086: the preset follows its own posek)**
+  - Who holds it: SA 196:4, pp. קסד and קסו [187, 189]; ROY TH 2, 13:5 ("bedieved once a day; at least day 1 and day 7"); RME DT p. קלה (only one bedikah, or two not on day 1 and day 7, goes to a chacham)
+  - Who holds otherwise: A note to ask a rav: BB 16:1 (Chassidish)
 
 ### Fixed in code: Bedikos in the seven days
 

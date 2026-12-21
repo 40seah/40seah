@@ -25,12 +25,13 @@ raised again, and that a rav who rules case by case can be asked each time.
   back up and sync like kavua decisions. `SettingsRepository.saveHalachic` stores rules by the answers it holds, so a
   rule he set is never written as Custom's own, and taking his answer back restores the preset.
 - **A settled question is not raised.** The calculator drops the notices of every answered question but those asked each
-  time (`settled`). `Status.ravQuestions` holds the rest up to now; Today's last line says "A question for your rav"
-  (`StatusLine.AskRav`) and opens the questions page (`CardKind.RAV`, also in Settings, Halacha). The page lists the
-  questions raised now, then every other rule her preset leaves to the rav not yet answered, so any can be answered,
-  then his answers; a notice only is listed when it is raised. Each opens a `ChoiceDialog` of what he may answer, the
-  one in force marked. Each answer is taken back after `askFirst`; one that changed a rule is marked "Changed by your
-  rav's answer" wherever the rule is shown.
+  time (`settled`). `Status.ravQuestions` holds the rest up to now; a mark beside Today's status word
+  (`TodayView.askRav`), "A question for your rav", opens the questions page (`CardKind.RAV`, also in Settings, Halacha),
+  so it never takes the place of a line such as the hefsek's deadline or mikvah night (the owner's choice, 20 December
+  2026). The page lists the questions raised now, then every other rule her preset leaves to the rav not yet answered,
+  so any can be answered, then his answers; a notice only is listed when it is raised. Each opens a `ChoiceDialog` of
+  what he may answer, the one in force marked. Each answer is taken back after `askFirst`; one that changed a rule is
+  marked "Changed by your rav's answer" wherever the rule is shown.
 - **Her answer about a missed bedikah.** Day 1 or 7 of the seven with no bedikah opens "Did you check?" from Today, from
   the day after until she answers. Yes saves a bedikah at that day's midday (`Snapshot.bedikahTimeOf`), which counts for
   it; no saves a `MISSED_BEDIKAH` entry, and the engine adds a day or starts again (ADR 0086). Either can be undone.

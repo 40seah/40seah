@@ -267,12 +267,14 @@
     <string name="option_sunrise">From sunrise</string>
     <string name="option_dawn">From dawn</string>
     <string name="rule_separation_missed_bedikah_day">Day 1 or 7 with no bedikah</string>
+    <string name="rule_separation_missed_middle_day">A day between day 1 and 7 with no bedikah</string>
     <string name="option_add_a_day">Ask her; if she missed it, add a day</string>
     <string name="status_bedikah_missing_asked">No bedikah recorded on day %1$s · did you check?</string>
     <string name="bedikah_before_sunrise">%1$s · before sunrise</string>
     <string name="bedikah_before_dawn">%1$s · before dawn</string>
     <string name="type_missed_bedikah">Bedikah missed</string>
     <string name="option_recount">Ask her; if she missed it, she counts the seven clean days again</string>
+    <string name="option_day_1_and_7_enough">Bedieved, day 1 and day 7 are enough</string>
     <string name="rule_time_dawn">Dawn</string>
     <string name="option_degrees_19_8">19.8°, or where the sun stays higher, the earlier of 16.1° and 90 minutes before sunrise</string>
     <string name="option_degrees_16_1">16.1°, or 72 minutes before sunrise</string>

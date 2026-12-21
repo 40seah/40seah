@@ -220,9 +220,6 @@ sealed interface StatusLine {
         val missing: MissingBedikah,
     ) : StatusLine
 
-    /** The app took the stricter side of a question her rav has not answered: to ask him (ADR 0087). */
-    data object AskRav : StatusLine
-
     /** A pattern looks like a vest kavua and waits for her answer, in Settings. */
     data object KavuaSuggested : StatusLine
 
@@ -245,6 +242,8 @@ data class TodayView(
     val permittedDays: Int? = null,
     /** Where things stand, before a note took its place: the day card's line. */
     val standing: StatusLine? = lines.firstOrNull(),
+    /** The app took the stricter side of a question her rav has not answered (ADR 0087): a mark asks her to ask him. */
+    val askRav: Boolean = false,
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */
     val tone: Tone get() = ring.tone
@@ -360,8 +359,8 @@ internal fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah; preparing for mikvah night; a day of the seven with no bedikah; something to ask about;
-    // else a question for her rav, which never hides the hefsek's deadline or mikvah night.
+    // The pending shailah; preparing for mikvah night; something to ask about, such as staying apart tonight; else a
+    // day of the seven with no bedikah, asked about until she answers.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
@@ -374,19 +373,22 @@ internal fun todayView(
             second(preparation)
         }
 
-        missing != null -> {
-            second(StatusLine.BedikahMissing(missing))
-        }
-
         caution != null -> {
             second(StatusLine.Cautioned(caution))
         }
 
-        status.ravQuestions.isNotEmpty() && lines.none { it.isAboutTheHefsekOrMikvah } -> {
-            second(StatusLine.AskRav)
+        missing != null -> {
+            second(StatusLine.BedikahMissing(missing))
         }
     }
-    return TodayView(action, ring, lines.take(MAX_LINES), permittedDays, standing)
+    return TodayView(
+        action,
+        ring,
+        lines.take(MAX_LINES),
+        permittedDays,
+        standing,
+        askRav = status.ravQuestions.isNotEmpty(),
+    )
 }
 
 /**
@@ -444,9 +446,6 @@ private fun kindOf(reason: Reason): OnahReason =
     }
 
 private const val MAX_LINES = 2
-
-private val StatusLine.isAboutTheHefsekOrMikvah: Boolean
-    get() = this is StatusLine.HefsekBy || this is StatusLine.AfterNightfall || this is StatusLine.MikvahNight
 
 /** What people call the day at a moment: the calendar's weekday, except on Shabbos and Yom Tov and the night after. */
 sealed interface DayName {

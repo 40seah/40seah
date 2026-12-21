@@ -257,12 +257,14 @@
     <string name="option_sunrise">פון נץ החמה</string>
     <string name="option_dawn">פון עלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">טאג א׳ אדער ז׳ אן א בדיקה</string>
+    <string name="rule_separation_missed_middle_day">א טאג צווישן א׳ און ז׳ אן א בדיקה</string>
     <string name="option_add_a_day">מען פרעגט זי; אויב זי האט נישט געבדקט, לייגט מען צו א טאג</string>
     <string name="status_bedikah_missing_asked">קיין בדיקה נישט פארשריבן אויף טאג %1$s · האסטו געבדקט?</string>
     <string name="bedikah_before_sunrise">%1$s · פאר נץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_recount">מען פרעגט זי; אויב זי האט נישט געבדקט, ציילט זי איבער</string>
+    <string name="option_day_1_and_7_enough">בדיעבד איז גענוג טאג א׳ און טאג ז׳</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 90 מינוט פאר נץ החמה</string>
     <string name="option_degrees_16_1">16.1°, אדער 72 מינוט פאר נץ החמה</string>

@@ -49,6 +49,7 @@ import app.fortyseah.ui.parts.ExplainPage
 import app.fortyseah.ui.parts.Explanation
 import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.Hint
+import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
@@ -63,6 +64,7 @@ import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_needed
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
+import app.fortyseah.ui.res.status_ask_rav
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.why
@@ -109,6 +111,7 @@ fun TodayScreen(
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
+    onAskRav: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     val explainer = LocalExplainer.current
@@ -137,7 +140,9 @@ fun TodayScreen(
                 DateLine(state, openShailahs, onOpenShailahs, notifications.takeIf { state != null })
                 if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
             },
-            above = { StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }) },
+            above = {
+                StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }, onAskRav)
+            },
             below = {
                 StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onLine, onTick, onWeek, termsHint)
             },
@@ -258,6 +263,7 @@ private fun StatusLines(
 private fun StatusWord(
     view: TodayView?,
     onWhy: (() -> Unit)?,
+    onAskRav: () -> Unit,
 ) {
     val p = LocalPalette.current
     val tone = view?.tone
@@ -287,6 +293,8 @@ private fun StatusWord(
                 MaterialTheme.typography.displaySmall,
                 ink,
             )
+            // A question for her rav: the mark opens the questions page, and never takes a line's place.
+            if (view?.askRav == true) IconAction(LineIcon.QUESTION, stringResource(Res.string.status_ask_rav), onAskRav)
         }
         val days = view?.permittedDays
         if (permitted && days != null) {

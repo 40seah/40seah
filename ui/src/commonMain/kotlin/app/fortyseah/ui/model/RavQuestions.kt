@@ -49,21 +49,5 @@ fun changedByRav(
 fun Rule.setByRav(settings: HalachicSettings): Boolean =
     question?.let { it in settings.awaitingRav || it in settings.ravAnswers } == true
 
-/** The page or dialog a line on Today opens, worked out here so a test can check it. */
-sealed interface LineTap {
-    /** The "Questions for your rav" page in Settings. */
-    data object RavQuestions : LineTap
-
-    /** The question whether she checked on a day of the seven days. */
-    data class AskMissing(
-        val missing: MissingBedikah,
-    ) : LineTap
-}
-
-/** What a tap on Today's [line] opens, if anything, for a line not about a day (a dated line opens its day). */
-fun lineTap(line: StatusLine): LineTap? =
-    when (line) {
-        StatusLine.AskRav -> LineTap.RavQuestions
-        is StatusLine.BedikahMissing -> line.missing.takeIf { it.asked }?.let(LineTap::AskMissing)
-        else -> null
-    }
+/** The day Today's [line] asks her whether she checked on, which a tap opens the question for; else null. */
+fun askedAbout(line: StatusLine): MissingBedikah? = (line as? StatusLine.BedikahMissing)?.missing?.takeIf { it.asked }

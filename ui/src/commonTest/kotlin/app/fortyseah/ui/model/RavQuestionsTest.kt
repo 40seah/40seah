@@ -61,10 +61,9 @@ class RavQuestionsTest {
     }
 
     @Test
-    fun aQuestionForTheRavAndAMissedDayThatSheIsAskedAboutAreTappable() {
-        assertEquals(LineTap.RavQuestions, lineTap(StatusLine.AskRav))
+    fun aMissedDayThatSheIsAskedAboutIsTappable() {
         val asked = MissingBedikah(1, asked = true, LocalDate(2027, 1, 8))
-        assertEquals(LineTap.AskMissing(asked), lineTap(StatusLine.BedikahMissing(asked)))
-        assertEquals(null, lineTap(StatusLine.BedikahMissing(asked.copy(asked = false))))
+        assertEquals(asked, askedAbout(StatusLine.BedikahMissing(asked)))
+        assertEquals(null, askedAbout(StatusLine.BedikahMissing(asked.copy(asked = false))))
     }
 }

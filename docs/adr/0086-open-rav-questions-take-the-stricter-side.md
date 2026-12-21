@@ -64,9 +64,13 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   checked, and until she answers it is taken as done; for a day between, or one whose bedikah came too early or too
   late, she is to ask a rav. Her answer that she missed it is a `MISSED_BEDIKAH` entry: a missed day 1 starts the count
   a day later, a missed last day is made up by a day added after it and is no longer one of the seven, and mikvah night
-  moves with it (question 16, BB 16:1 to 2). R. Ovadia Yosef's and R. Mordechai Eliyahu's presets start the seven days
-  again after it instead (TH 2, 13:5; for R. Mordechai Eliyahu inferred from DT pp. קלד to קלה, awaiting the rav). Her
-  answer is asked on Today (ADR 0087).
+  moves with it (question 16, BB 16:1 to 2). Shulchan Aruch's preset and its children start the seven days again after
+  it instead, as SA 196:4 ("ואין להקל") and TH 2, 13:5 rule (for R. Mordechai Eliyahu inferred from DT pp. קלד to קלה,
+  awaiting the rav); Chabad's does too, as the stricter side awaiting the rav, no Chabad sefer having been read on it. A
+  day between day 1 and 7 with no bedikah has a note to ask a rav the day after in the Chassidish preset (BB 16:1,
+  `separation.missed-middle-day`); the other presets' poskim have day 1 and day 7 enough bedieved, so they have none.
+  The owner decided both on 20 December 2026, by his rule that a preset follows its own posek. Her answer is asked on
+  Today (ADR 0087).
 - **Onahs and times.** After a night onset the day onah before onah beinonis is kept too, with a notice (question 11,
   Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8° (question 26); where the sun never gets so low, the earlier of
   16.1° and 90 minutes before sunrise, so never later than the old dawn. It is a rule set with the preset
@@ -104,8 +108,10 @@ mikvah night, a day onah from dawn and a bedikah from dawn go by the earlier daw
 Known limits, for the rav and later work: the bedikah the app asks for after a vest kavua's onah comes once the onah has
 ended, so by question 8 it does not count toward uprooting, and each such pass raises the question, as the owner chose
 on 20 December 2026 to keep until the rav answers, rather than ask for it before the onah ends; a vest kavua's interval
-from findings ends only by later findings, so it is kept; a day added for a missed bedikah is taken as mikvah night in
+from findings, kept lechumra, ends only by later findings; a day added for a missed bedikah is taken as mikvah night in
 its time, even on Yom Tov or Friday night; question 16 is asked on Today rather than by a notice; a question with no
 rule, a notice only, is listed while it is raised, which is up to 45 days after the entry that raised it, though the
-onah it is about may come later; and a bedikah from dawn, the lenient option of question 15 for a rav who answers so,
-counts from the same earlier dawn, which for it is the lenient side of question 26.
+onah it is about may come later; a bedikah from dawn, the lenient option of question 15 for a rav who answers so, counts
+from the same earlier dawn, which for it is the lenient side of question 26; and two left for a follow-up: by R.
+Mordechai Eliyahu's preset the first date after the 24 months needs three checked misses to uproot, not DT p. 94's one,
+and the travel note marks onahs after her latest period that had already passed before she travelled.

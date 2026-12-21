@@ -259,12 +259,14 @@
     <string name="option_sunrise">מהנץ החמה</string>
     <string name="option_dawn">מעלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">יום א׳ או ז׳ בלי בדיקה</string>
+    <string name="rule_separation_missed_middle_day">יום בין א׳ לז׳ בלי בדיקה</string>
     <string name="option_add_a_day">שואלים אותה; אם לא בדקה, מוסיפים יום</string>
     <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">שואלים אותה; אם לא בדקה, חוזרת וסופרת</string>
+    <string name="option_day_1_and_7_enough">בדיעבד, די ביום א׳ וביום ז׳</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
     <string name="option_degrees_16_1">16.1°, או 72 דקות לפני הנץ</string>

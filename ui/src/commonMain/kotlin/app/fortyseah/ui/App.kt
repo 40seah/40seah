@@ -25,9 +25,8 @@ import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
-import app.fortyseah.ui.model.LineTap
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.lineTap
+import app.fortyseah.ui.model.askedAbout
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.TabFrame
@@ -35,7 +34,6 @@ import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
-import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -238,7 +236,8 @@ private fun TabPage(
                 canRequestLocation = platform.canRequestLocation,
                 onRequestLocation = platform::requestLocation,
                 onShowDay = model::showDay,
-                onLine = { line -> lineAction(model, line) { missing = it } },
+                onLine = { line -> lineAction(line) { missing = it } },
+                onAskRav = { model.open(Card(CardKind.RAV)) },
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.openShailahs().size },
                 onOpenShailahs = model::openShailahList,
@@ -370,17 +369,11 @@ private fun NoPlaceYet(
         TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, modifier)
     }
 
-/** What a tap on Today's [line] does, with its label for a screen reader ([lineTap]); [ask] opens the question. */
+/** What a tap on Today's [line] does, with its label for a screen reader ([askedAbout]); [ask] opens the question. */
 private fun lineAction(
-    model: AppModel,
     line: StatusLine,
     ask: (MissingBedikah) -> Unit,
-): Pair<StringResource, () -> Unit>? =
-    when (val tap = lineTap(line)) {
-        LineTap.RavQuestions -> Res.string.settings_rav to { model.open(Card(CardKind.RAV)) }
-        is LineTap.AskMissing -> Res.string.entry_answer to { ask(tap.missing) }
-        null -> null
-    }
+): Pair<StringResource, () -> Unit>? = askedAbout(line)?.let { missing -> Res.string.entry_answer to { ask(missing) } }
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 
