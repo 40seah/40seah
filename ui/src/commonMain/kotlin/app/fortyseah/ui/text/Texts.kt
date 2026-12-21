@@ -3,6 +3,7 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.slot
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahDetail
@@ -15,7 +16,6 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.model.slot
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah

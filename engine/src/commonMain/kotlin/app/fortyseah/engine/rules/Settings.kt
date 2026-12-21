@@ -340,21 +340,32 @@ enum class BedikahTime(
 data class BedikahPlan(
     val times: Map<Int, Set<BedikahTime>>,
 ) {
+    init {
+        require(
+            times.all { (day, kept) ->
+                day in DAYS && kept.isNotEmpty()
+            },
+        ) { "Days 1 to 7, each with a time: $times" }
+    }
+
+    val keepsNone: Boolean get() = times.isEmpty()
+
     /** The times she keeps on day [day] of the seven, in the day's order. */
     fun on(day: Int): List<BedikahTime> = times[day].orEmpty().sorted()
 
     /** This plan with [time] of day [day] [kept] or not. */
-    fun with(
+    fun keeping(
         day: Int,
         time: BedikahTime,
         kept: Boolean,
-    ): BedikahPlan {
-        val ofDay = times[day].orEmpty().let { if (kept) it + time else it - time }
-        return BedikahPlan((times + (day to ofDay)).filterValues { it.isNotEmpty() })
-    }
+    ): BedikahPlan = of(times + (day to times[day].orEmpty().let { if (kept) it + time else it - time }))
 
     companion object {
         val DAYS = 1..FixedRules.SHARED.cleanDays
+
+        /** The plan of [times], leaving out a day with none and a number that is no day of the seven. */
+        fun of(times: Map<Int, Set<BedikahTime>>): BedikahPlan =
+            BedikahPlan(times.filter { (day, kept) -> day in DAYS && kept.isNotEmpty() })
 
         /** Twice on every day, as the Shulchan Aruch has it lechatchilah (YD 196:4). */
         val EVERY = BedikahPlan(DAYS.associateWith { BedikahTime.entries.toSet() })

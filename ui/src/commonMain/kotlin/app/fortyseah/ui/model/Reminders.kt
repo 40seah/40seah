@@ -1,6 +1,7 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.slot
 import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Snapshot

@@ -116,10 +116,8 @@ class SettingsRepository internal constructor(
      */
     fun bedikahPlan(): BedikahPlan {
         val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
-        return stored.readAs<Map<String, List<Int>>, BedikahPlan> { days ->
-            BedikahPlan.DAYS.fold(BedikahPlan.NONE) { plan, day ->
-                days[day.toString()].orEmpty().mapNotNull(BedikahTime::of).fold(plan) { p, t -> p.with(day, t, true) }
-            }
+        return stored.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
+            BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
         } ?: BedikahPlan.EVERY
     }
 
@@ -127,7 +125,7 @@ class SettingsRepository internal constructor(
         put(
             BEDIKOS_KEY,
             recordJson.encodeToJsonElement(
-                plan.times.mapKeys { it.key.toString() }.mapValues { (_, t) ->
+                plan.times.mapValues { (_, t) ->
                     t.sorted().map { it.number }
                 },
             ),
@@ -138,12 +136,6 @@ class SettingsRepository internal constructor(
      * a backup is restored, no plan stored means every one again.
      */
     fun startsWithNone(on: Boolean) = if (on) put(START_NONE_KEY, JsonPrimitive(true)) else remove(START_NONE_KEY)
-
-    /**
-     * Drops the per-phone switch that only hid Today's check-offs before the plan. Her reminders and questions went on,
-     * so she keeps every bedikah, as before, until she unticks one.
-     */
-    fun dropTicksSwitch() = remove(TICKS_HIDDEN_KEY)
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
@@ -296,9 +288,6 @@ class SettingsRepository internal constructor(
 
         /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
         private const val START_NONE_KEY = "bedikos-start-none"
-
-        /** The switch that hid Today's check-offs before the plan, dropped by [dropTicksSwitch]. */
-        private const val TICKS_HIDDEN_KEY = "bedikah-ticks-hidden"
 
         /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
         fun scopeOf(key: String): SettingScope {

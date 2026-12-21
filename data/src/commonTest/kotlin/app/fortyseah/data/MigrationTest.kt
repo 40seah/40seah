@@ -17,11 +17,11 @@ import kotlin.test.assertTrue
  * [released].
  */
 class MigrationTest {
-    private val released: Map<Int, List<String>> = mapOf(1 to SchemaV1.statements)
+    private val released: Map<Int, List<String>> = mapOf(1 to SchemaV1.statements, 2 to SchemaV2.statements)
 
     @Test
     fun theCurrentSchemaIsTheLastReleasedOneOrOneAfterIt() {
-        assertEquals(2, LocalStore.SCHEMA_VERSION)
+        assertEquals(3, LocalStore.SCHEMA_VERSION)
         assertTrue(LocalStore.SCHEMA_VERSION - released.keys.max() in 0..1)
     }
 
@@ -31,6 +31,7 @@ class MigrationTest {
             val driver = emptyDriver()
             statements.forEach { driver.execute(null, it, 0) }
             driver.execute(null, SAMPLE_ENTRY, 0)
+            driver.execute(null, OLD_TICKS_SWITCH, 0)
             driver.execute(
                 null,
                 "INSERT INTO meta(key, value) VALUES ('schema_version', '$version'), ('device_id', 'old-phone')",
@@ -47,6 +48,8 @@ class MigrationTest {
             assertEquals(EntryType.SIGHTING, entry.type)
             assertEquals("Brooklyn, NY", entry.place.label)
             assertEquals("America/New_York", entry.place.tzId)
+            // The switch that hid Today's check-offs is gone (ADR 0088).
+            assertEquals(null, store.settings["bedikah-ticks-hidden"])
             // The migrated database takes new writes.
             store.entries.delete(entry.id)
             assertEquals(1, store.entries.recentlyDeleted().size)
@@ -93,6 +96,10 @@ class MigrationTest {
             ).value
 
     private companion object {
+        const val OLD_TICKS_SWITCH =
+            "INSERT INTO settings(key, value, scope, hlc, device_id) " +
+                "VALUES ('bedikah-ticks-hidden', 'true', 'device', '001761926400000:00000', 'old-phone')"
+
         const val SAMPLE_ENTRY =
             "INSERT INTO entries(id, type, effective_epoch, lat, lng, place_label, tz_id, " +
                 "created_epoch, updated_epoch, hlc, device_id, author_role) " +

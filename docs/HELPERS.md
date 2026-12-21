@@ -123,6 +123,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
+- `rowSpace`: a row's width and padding, shared by `RowFrame` and a row of headings such as `CheckGrid`'s.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/FillOrScroll.kt`
 
@@ -494,7 +495,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `BedikahTick`, `TickState`, `BedikahDay`: a bedikah to check off, whether it is done or asked about, and a day
   of them.
-- `DAY_SLOTS`, `slot`: a day's two bedikos, morning and before sunset, and the slot each is checked off in.
+- `DAY_SLOTS`: a day's two bedikos, morning and before sunset.
 - `bedikahTicks`: the ticks of some slots, from the entries that fill them; a slot listed twice takes its entries in
   turn. Given the engine's word on each, it marks one checked off too late or too early for its day.
 - `handledBedikos`: the bedikos checked off or asked about, by the engine's day of each, which need no reminder.
@@ -786,9 +787,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 - `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
-- `BedikahPlan`, `BedikahTime`, `on`, `with`, `BedikahTime.of`: the bedikos of the seven days she keeps (ADR 0088), read as
-  `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the week and reminders read its
-  `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
+- `BedikahPlan`, `of`, `on`, `keeping`, `keepsNone`, `BedikahTime`, `BedikahTime.of`: the bedikos of the seven days
+  she keeps (ADR 0088), read as `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the
+  week and reminders read its `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
@@ -825,6 +826,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `date`: the civil date of an entry, where it was made.
 - `BedikahSlot`, `bedikahSlot`: which bedikah of the day an entry checks off, kept in its payload.
+- `slot`, `time`: the slot a bedikah of the seven days is checked off in, and a slot's time, one numbering.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
@@ -832,8 +834,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
-- `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`, `dropTicksSwitch`: the bedikos of the seven days she keeps,
-  one shared row (ADR 0088); a new phone's start with none, on that phone only; and the old check-offs switch gone.
+- `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`: the bedikos of the seven days she keeps, one shared row
+  (ADR 0088), and a new phone's start with none, on that phone only; `RecordsFile.apply` clears it on a restore.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
 - `all`: every setting kept, this phone's own too, for a problem report.

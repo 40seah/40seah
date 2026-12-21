@@ -244,16 +244,19 @@ fun <R, C> CheckGrid(
     val p = LocalPalette.current
     val cell = Modifier.width(Sizes.GridColumn)
     Section(null) {
-        RowFrame("") {
-            columns.forEach {
-                WholeWords(
-                    columnName(it),
-                    MaterialTheme.typography.labelMedium,
-                    color(p.textMuted),
-                    cell,
-                )
-            }
-        }
+        LineWithEnd(
+            Modifier.rowSpace(),
+            end = {
+                columns.forEach {
+                    WholeWords(
+                        columnName(it),
+                        MaterialTheme.typography.labelMedium,
+                        color(p.textMuted),
+                        cell.semantics { heading() },
+                    )
+                }
+            },
+        ) {}
         rows.forEach { row ->
             val title = rowName(row)
             RowFrame(title) {
@@ -273,6 +276,7 @@ fun <R, C> CheckGrid(
                             colors =
                                 CheckboxDefaults.colors(
                                     checkedColor = color(p.text),
+                                    uncheckedColor = color(p.textMuted),
                                     checkmarkColor = color(p.background),
                                 ),
                         )

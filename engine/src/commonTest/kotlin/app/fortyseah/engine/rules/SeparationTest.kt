@@ -414,8 +414,21 @@ class SeparationTest {
             MissingBedikah(6, asked = false, LocalDate(2027, 1, 13), recorded = true),
             h.status("2027-01-14T12:00", none).missingBedikah,
         )
-        // Recorded bedikos count whatever she keeps: the count and mikvah night are the same.
-        assertEquals(h.timeline("2027-01-01", "2027-01-31").cycles, h.timeline("2027-01-01", "2027-01-31", none).cycles)
+    }
+
+    @Test
+    fun aRecordedBedikahThatDidNotCountStillMovesMikvahNightOnADayNotTicked() {
+        // Synthetic: day 1's only bedikah before sunrise, nothing ticked, under the Chassidish add-a-day (ADR 0088).
+        val h = earlyDayOne().apply { bedikah("2027-01-09T09:00") }
+        val none = Presets.of(PresetId.CHASSIDISH).copy(bedikos = BedikahPlan.NONE)
+        val cycle = h.timeline("2027-01-01", "2027-01-31", none).cycles.single()
+        // Day 1 counts as missed: the seven days start on 9 January, and mikvah night moves a night later.
+        assertEquals(LocalDate(2027, 1, 9), cycle.sevenDays.first())
+        assertEquals(LocalDate(2027, 1, 15), cycle.mikvahNightDate)
+        assertEquals(
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8), recorded = true, countedAsMissed = true),
+            h.status("2027-01-10T12:00", none).missingBedikah,
+        )
     }
 
     @Test

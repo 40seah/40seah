@@ -128,8 +128,8 @@ fun Cycle.keptOn(
 ): List<BedikahTime> = plan.on(bedikahDayNumber(date))
 
 /**
- * Whether [date], with no bedikah that counts, is asked about or noted: [bedikahMatters], and one was recorded that
- * did not count ([recorded]), or the day was counted as missed, or she keeps a bedikah on it (ADR 0088).
+ * Whether [date], with no bedikah that counts, is asked about or noted, where it [bedikahMatters]: one was recorded that
+ * did not count ([recorded]), she answered that she missed it (it is counted as missed), or she keeps one on it.
  */
 fun Cycle.missingIsRaised(
     date: LocalDate,

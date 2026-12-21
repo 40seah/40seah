@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
 import app.fortyseah.engine.rules.BedikahPlan
-import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.time.CalendarTime
@@ -76,10 +75,6 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     private fun model(at: Instant = now) = sampleModel(at)
 
-    /** Ticks just the bedikos of [plan] on the Bedikos card. */
-    private fun AppModel.keepOnly(plan: BedikahPlan) =
-        BedikahPlan.DAYS.forEach { d -> BedikahTime.entries.forEach { keepBedikah(d, it, it in plan.on(d)) } }
-
     /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
     private val largeFont = 1.5f
 
@@ -114,8 +109,8 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
-        model.keepOnly(days147())
-        lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), model, platform) }
+        val keeps147 = sampleModel(now, days147())
+        lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), keeps147, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
@@ -141,9 +136,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         // Keeping none, the bedikah reminders say where to tick them; keeping some, they do not.
         val none = string(Res.string.notif_bedikos_none)
         assertTrue(none !in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) })
-        model.keepOnly(BedikahPlan.NONE)
-        assertTrue(none in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) })
-        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
+        val keepsNone = sampleModel(now, BedikahPlan.NONE).also { it.setNotificationPrefs(model.notificationPrefs()) }
+        assertTrue(none in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) })
+        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) }
         // On a phone with a version, so About offers What's new.
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, VersionedPhone("0.1.2")) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.

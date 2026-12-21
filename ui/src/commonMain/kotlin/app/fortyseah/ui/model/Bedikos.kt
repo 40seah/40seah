@@ -2,6 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.slot
 import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahTime
@@ -39,9 +40,6 @@ data class BedikahDay(
  * Family Purity, p. 31). Whether each day has one that counts is the engine's ([Snapshot.bedikahCounts]).
  */
 val DAY_SLOTS: List<BedikahSlot.OfDay> = BedikahTime.entries.map { it.slot }
-
-/** The slot a bedikah of the seven days is checked off in. */
-val BedikahTime.slot: BedikahSlot.OfDay get() = BedikahSlot.OfDay(number)
 
 /**
  * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A

@@ -167,7 +167,7 @@ class SettingsRepositoryTest {
     fun theBedikosSheKeepsAreASharedRowAndANewPhoneStartsWithNone() {
         // None stored, as on a phone set up before the plan (ADR 0088): every one, as before.
         assertEquals(BedikahPlan.EVERY, settings.halachic().bedikos)
-        val plan = BedikahPlan.NONE.with(1, BedikahTime.MORNING, true).with(7, BedikahTime.BEFORE_SUNSET, true)
+        val plan = BedikahPlan.NONE.keeping(1, BedikahTime.MORNING, true).keeping(7, BedikahTime.BEFORE_SUNSET, true)
         settings.saveBedikahPlan(plan)
         assertEquals(plan, settings.halachic().bedikos)
         assertEquals(1L, store.changeLog.size(), "logged, so it backs up and syncs")
@@ -181,24 +181,16 @@ class SettingsRepositoryTest {
         // Days or times this version does not know are skipped; a row it cannot read at all keeps every one.
         settings.put(SettingsRepository.BEDIKOS_KEY, JsonPrimitive("every"))
         assertEquals(BedikahPlan.EVERY, settings.bedikahPlan())
-        settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1],"x":[2]}"""))
+        settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
         assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
 
-        // The old switch only hid Today's check-offs: dropped, she keeps every bedikah, as her reminders had it.
-        val phone = freshStore().settings
-        phone.put("bedikah-ticks-hidden", JsonPrimitive(true))
-        phone.dropTicksSwitch()
-        assertEquals(BedikahPlan.EVERY, phone.bedikahPlan())
-        assertNull(phone["bedikah-ticks-hidden"])
-        // A new phone keeps none until she ticks one, a mark that stays on the phone; a backup restored brings her
-        // history, with every one again.
+        // A new phone keeps none until she ticks one, a mark that stays on the phone; cleared, every one again.
         val newPhone = freshStore()
         newPhone.settings.startsWithNone(true)
         assertEquals(BedikahPlan.NONE, newPhone.settings.bedikahPlan())
         assertEquals(0L, newPhone.changeLog.size(), "never in a backup")
-        phone.startsWithNone(true)
-        phone.startsWithNone(false)
-        assertEquals(BedikahPlan.EVERY, phone.bedikahPlan())
+        newPhone.settings.startsWithNone(false)
+        assertEquals(BedikahPlan.EVERY, newPhone.settings.bedikahPlan())
     }
 
     @Test

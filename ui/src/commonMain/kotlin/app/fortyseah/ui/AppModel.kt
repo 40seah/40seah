@@ -16,6 +16,8 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.exportCipher
+import app.fortyseah.data.slot
+import app.fortyseah.data.time
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.res.report_problem
@@ -79,7 +81,6 @@ import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
-import app.fortyseah.ui.model.slot
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.zmanimDay
 import app.fortyseah.ui.place.BundledPlaces
@@ -361,6 +362,8 @@ data class TodayState(
     val place: Place,
     /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
     val ticks: List<BedikahTick> = emptyList(),
+    /** Today is a day of the seven days, ticked or not: the week page is open to her. */
+    val inSevenDays: Boolean = false,
 )
 
 /** The entry being made: everything filled in from the button press, editable until it saves. */
@@ -563,7 +566,6 @@ class AppModel(
                 store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
             }
         }
-        store.settings.dropTicksSwitch()
     }
 
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
@@ -748,7 +750,7 @@ class AppModel(
         time: BedikahTime,
         on: Boolean,
     ) {
-        store.settings.saveBedikahPlan(halachic().bedikos.with(day, time, on))
+        store.settings.saveBedikahPlan(halachic().bedikos.keeping(day, time, on))
         revision++
     }
 
@@ -810,10 +812,13 @@ class AppModel(
         // She is asked only about a day she keeps with none recorded, so its first kept slot is open.
         if (checked) {
             val first =
-                snapshot.sevenDaysSoFar
-                    .firstOrNull { it.date == date }
-                    ?.times
-                    ?.firstOrNull() ?: BedikahTime.MORNING
+                checkNotNull(
+                    snapshot
+                        .day(date)
+                        .sevenDay
+                        ?.times
+                        ?.firstOrNull(),
+                ) { "Asked about a day she keeps" }
             return checkOff(first.slot, date) { it.bedikahTimeOf(date) }
         }
         saved(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place))
@@ -955,7 +960,15 @@ class AppModel(
         val snapshot = snapshot(now) ?: return null
         val today = snapshot.today
         val ticks = ticksAt(today.afterOnah, today.sevenDay)
-        return TodayState(today.view, snapshot.date, today.dayName, today.hebrewDate, snapshot.place, ticks)
+        return TodayState(
+            today.view,
+            snapshot.date,
+            today.dayName,
+            today.hebrewDate,
+            snapshot.place,
+            ticks,
+            inSevenDays = today.sevenDay != null,
+        )
     }
 
     /** The bedikos to check off: those an onah calls for while it does, else those she keeps that day of the seven. */
@@ -1069,7 +1082,7 @@ class AppModel(
         day: LocalDate,
         snapshot: Snapshot,
     ): Instant {
-        val time = (slot as? BedikahSlot.OfDay)?.let { BedikahTime.of(it.number) }
+        val time = (slot as? BedikahSlot.OfDay)?.time
         if (day == snapshot.date || time == null) return snapshot.now
         val deadline = snapshot.bedikahDeadline(day)
         return notificationPrefs().bedikahAt(
@@ -1377,8 +1390,6 @@ class AppModel(
             }
         try {
             RecordsFile.apply(store, text)
-            // Her own history: with no plan in it, she keeps every bedikah, as before the plan (ADR 0088).
-            store.settings.startsWithNone(false)
             DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW

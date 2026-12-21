@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.DAY_SLOTS
@@ -78,8 +77,7 @@ private fun BedikahSwitch(
     prefs: NotificationPrefs,
 ) {
     // With none kept (ADR 0088), say why none comes and where to tick them.
-    val none = model.rememberHalachic().bedikos == BedikahPlan.NONE
-    val note = stringResource(Res.string.notif_bedikos_none).takeIf { none }
+    val note = stringResource(Res.string.notif_bedikos_none).takeIf { model.rememberHalachic().bedikos.keepsNone }
     ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, note) {
         ChipsBlock(slotName(DAY_SLOTS.first()), choices = false) {
             TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }

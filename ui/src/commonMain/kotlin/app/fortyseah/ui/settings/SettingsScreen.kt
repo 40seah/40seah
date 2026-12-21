@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import app.fortyseah.data.slot
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
@@ -29,7 +30,6 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
 import app.fortyseah.ui.model.setByRav
-import app.fortyseah.ui.model.slot
 import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.parts.ActionRow
@@ -149,7 +149,7 @@ fun SettingsScreen(
             val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
             Opens(CardKind.CALENDAR, calendarName(hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
-            Opens(CardKind.BEDIKOS, onOff(model.rememberHalachic().bedikos != BedikahPlan.NONE))
+            Opens(CardKind.BEDIKOS, onOff(!model.rememberHalachic().bedikos.keepsNone))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))

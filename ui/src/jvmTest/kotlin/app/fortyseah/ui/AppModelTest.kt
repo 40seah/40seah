@@ -581,6 +581,20 @@ class AppModelTest {
     }
 
     @Test
+    fun onANewPhoneNothingIsAskedAboutADayWithNoBedikahButTheWeekIsOpen() {
+        // Synthetic: the seven days from Friday 4 December 2026 under Chassidish, nothing recorded, nothing ticked.
+        val phone = freshStore(clock)
+        val fresh = AppModel(phone, platform, clock).pastFirstRun().also { it.currentPlace = brooklyn }
+        phone.add(sampleSeparation())
+        now = Instant.parse("2026-12-08T15:00:00Z")
+        val today = assertNotNull(fresh.today(now))
+        // No day 1 question (rav question 16, add a day) and no note for the days between (ask your rav).
+        assertTrue(today.view.lines.none { it is StatusLine.BedikahMissing }, "${today.view.lines}")
+        assertTrue(today.ticks.isEmpty())
+        assertTrue(today.inSevenDays, "the week page is still a tap away")
+    }
+
+    @Test
     fun aNewPhoneKeepsNoBedikahUntilSheTicksOneAndHerYesFillsOneSheKeeps() {
         assertEquals(BedikahPlan.NONE, AppModel(freshStore(clock), platform, clock).pastFirstRun().halachic().bedikos)
         // Synthetic: the seven days from Friday 4 December 2026; on Sunday, day 3, she keeps only its bedikah before sunset.

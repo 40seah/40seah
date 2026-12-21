@@ -990,51 +990,51 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 
 ### `separation.missed-bedikah-day`: Day 1 or day 7 of the seven days with no bedikah recorded
 
-- `chassidish`: She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): BB's ruling, stricter than a note only, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**. A day between with no bedikah is a note to ask a rav
+- `chassidish`: On a day she ticks (ADR 0088): She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): BB's ruling, stricter than a note only, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**. A day between with no bedikah is a note to ask a rav
   - Who holds it: BB 16:1 to 2, with the repair of n. ד*; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל")
   - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before this setting; no sefer read for it yet, for the rav. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
-- `chabad`: She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`): the stricter side of an open question, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+- `chabad`: On a day she ticks (ADR 0088): She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`): the stricter side of an open question, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"). Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
-- `shulchan-aruch`: She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as its own source rules **(owner's decision, ADR 0086: the preset follows its own posek)**
+- `shulchan-aruch`: On a day she ticks (ADR 0088): She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as its own source rules **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: SA 196:4, pp. קסד and קסו [187, 189] ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"); ROY TH 2, 13:5
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
-- `ovadia-yosef`: She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as the root
+- `ovadia-yosef`: On a day she ticks (ADR 0088): She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as the root
   - Who holds it: TH 2, 13:5, pp. שיז to שיח [345 to 346] ("אבל אם לא בדקה בראשון או בשביעי, לא עלו לה לשבעה נקיים, וצריכה לחזור ולספור")
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
-- `mordechai-eliyahu`: The seven days start again (`RECOUNT`), as in most cases by his source, which has her ask a chacham: awaiting the rav (rulings-log question 16) **(inferred: his "in most cases")**
+- `mordechai-eliyahu`: On a day she ticks (ADR 0088): The seven days start again (`RECOUNT`), as in most cases by his source, which has her ask a chacham: awaiting the rav (rulings-log question 16) **(inferred: his "in most cases")**
   - Who holds it: DT pp. קלד to קלה [143 to 144]: with no bedikah on the first and last day, ask a chacham, as in most cases she counts again
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 
 ### `separation.missed-middle-day`: A day between day 1 and day 7 with no bedikah
 
-- `chassidish`: A note to ask a rav, from the day after until mikvah night (`ASK_RAV`) **(owner's decision, ADR 0086: as BB has it; for the rav)**
+- `chassidish`: On a day she ticks (ADR 0088): A note to ask a rav, from the day after until mikvah night (`ASK_RAV`) **(owner's decision, ADR 0086: as BB has it; for the rav)**
   - Who holds it: BB 16:1, as the rulings log reads it: a day between with no bedikah is a question for a rav
   - Who holds otherwise: Nothing, as bedieved day 1 and day 7 are enough (`DAY_1_AND_7_ENOUGH`): SA 196:4; KDT 4:11 to 12; TH 2, 13:5; DT p. קלה
-- `chabad`: Nothing: bedieved one on day 1 and one on day 7 are enough (`DAY_1_AND_7_ENOUGH`) **(owner's decision, ADR 0086: the preset follows its own posek)**
+- `chabad`: On a day she ticks (ADR 0088): Nothing: bedieved one on day 1 and one on day 7 are enough (`DAY_1_AND_7_ENOUGH`) **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1, the hefsek not counted, and one on day 7)
   - Who holds otherwise: A note to ask a rav: BB 16:1 (Chassidish)
-- `shulchan-aruch`: Nothing: at least day 1 and day 7 (`DAY_1_AND_7_ENOUGH`) **(owner's decision, ADR 0086: the preset follows its own posek)**
+- `shulchan-aruch`: On a day she ticks (ADR 0088): Nothing: at least day 1 and day 7 (`DAY_1_AND_7_ENOUGH`) **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: SA 196:4, pp. קסד and קסו [187, 189]; ROY TH 2, 13:5 ("bedieved once a day; at least day 1 and day 7"); RME DT p. קלה (only one bedikah, or two not on day 1 and day 7, goes to a chacham)
   - Who holds otherwise: A note to ask a rav: BB 16:1 (Chassidish)
 
 ### Fixed in code: Bedikos in the seven days
 
-- `chassidish`: Lechatchilah twice a day, in the morning and before sunset; bedieved day 1 and day 7. In every preset, the bedikos the app reminds of and asks about are the ones she ticks, as her rav told her, and with none ticked it asks about no day, day 1 and day 7 included; a bedikah she records counts ticked or not **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**. When one counts for its day, and what a missed day she ticked does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day`
+- `chassidish`: Lechatchilah twice a day, in the morning and before sunset; bedieved day 1 and day 7. In every preset, the bedikos the app reminds of and asks about are the ones she ticks, as her rav told her, and with none ticked it asks about no day with none recorded, day 1 and day 7 included; a bedikah she records counts ticked or not **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**. When one counts for its day, and what a missed day she ticked does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day`
   - Who holds it: SA 196:4, pp. קסד and קסו [187, 189] (twice a day lechatchilah); testers' rabbanim, to women with sensitive skin: days 1, 4 and 7 (no sefer found)
   - Who holds otherwise: Against no gate on day 1 or day 7, every preset's posek requires them at least: SA 196:4 ("ואין להקל"); KDT 4:11 to 12; TH 2, 13:5; DT p. קלה
-- `chabad`: Lechatchilah twice a day, in the morning and before sunset; bedieved one on day 1 (the hefsek does not count) and one on day 7, at any time of day. Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088). When one counts for its day, and what a missed day does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day`
+- `chabad`: Lechatchilah twice a day, in the morning and before sunset; bedieved one on day 1 (the hefsek does not count) and one on day 7, at any time of day. Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088). With none ticked it asks about no day with none recorded, day 1 and day 7 included. When one counts for its day, and what a missed day she ticked does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day` **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**
   - Who holds it: KDT 4:11 to 12, p. יד [181658:30] ("פעמיים ביום, אחת בבוקר ... ואחת לפני שקיעת החמה")
-  - Who holds otherwise:
-- `shulchan-aruch`: Lechatchilah twice a day; at least day 1 and day 7. Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088)
+  - Who holds otherwise: Against no gate on day 1 or day 7, KDT 4:11 to 12, p. יד [181658:30] requires one on each at least
+- `shulchan-aruch`: Lechatchilah twice a day; at least day 1 and day 7. Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088). With none ticked it asks about no day with none recorded, day 1 and day 7 included **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**
   - Who holds it: SA 196:4, pp. קסד and קסו [187, 189] ("צריכה להיות בודקת לכתחלה פעמים בכל יום אחת שחרית ואחת סמוך לבין השמשות"; "ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"); ROY TH 2, 13:5; RME DT p. קלה
-  - Who holds otherwise: Same in all three
-- `ovadia-yosef`: Lechatchilah twice a day (on rising, near bein hashmashos); bedieved once a day; at least day 1 and day 7; a woman prone to stains from a wound inside: day 1 and day 7 even lechatchilah (same seif). Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088)
+  - Who holds otherwise: Against no gate on day 1 or day 7, SA 196:4 requires them ("ואין להקל"); ROY TH 2, 13:5; RME DT p. קלה
+- `ovadia-yosef`: Lechatchilah twice a day (on rising, near bein hashmashos); bedieved once a day; at least day 1 and day 7; a woman prone to stains from a wound inside: day 1 and day 7 even lechatchilah (same seif). Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088). With none ticked it asks about no day with none recorded, day 1 and day 7 included **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**
   - Who holds it: TH 2, 13:5, pp. שיז to שיח [345 to 346] ("אבל אם לא בדקה בראשון או בשביעי, לא עלו לה לשבעה נקיים, וצריכה לחזור ולספור"); bedieved, a moch dachuk left in through all of bein hashmashos into the night counts as the day 1 bedikah, with a bedikah on day 7 (same seif, p. שיח [346])
-  - Who holds otherwise:
-- `mordechai-eliyahu`: Lechatchilah twice a day; bedieved day 1 and day 7, once each, the last before sunset; the hefsek does not count; only one in all seven, or two not on the first and last day: ask a chacham, as in most cases she counts again. Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088)
+  - Who holds otherwise: Against no gate on day 1 or day 7, TH 2, 13:5 requires them ("לא עלו לה לשבעה נקיים")
+- `mordechai-eliyahu`: Lechatchilah twice a day; bedieved day 1 and day 7, once each, the last before sunset; the hefsek does not count; only one in all seven, or two not on the first and last day: ask a chacham, as in most cases she counts again. Which of them the app reminds of and asks about is the ones she ticks, as her rav told her (ADR 0088). With none ticked it asks about no day with none recorded, day 1 and day 7 included **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**
   - Who holds it: DT pp. קלד to קלה [143 to 144]; KDH 159 n. ז, p. תרז [629]
-  - Who holds otherwise: The same in the root and ROY
+  - Who holds otherwise: Against no gate on day 1 or day 7, DT pp. קלד to קלה [143 to 144] requires them, else ask a chacham
 
 ### Fixed in code: Hefsek time and moch dachuk
 
