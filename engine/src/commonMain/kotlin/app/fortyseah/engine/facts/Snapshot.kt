@@ -3,7 +3,6 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahDate
-import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
@@ -18,7 +17,6 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.bedikahDate
-import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
@@ -41,12 +39,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** A bedikah entry of a day of the seven days, and whether it came too late or too early for that day ([BedikahDate]). */
+/** A bedikah entry of a day of the seven days, and its [day] ([BedikahDate]): whether it counts, or came too late or early. */
 data class BedikahFact(
     val entryId: String,
-    val tooLate: Boolean,
-    val tooEarly: BedikahFrom?,
-    val counts: Boolean,
+    val day: BedikahDate,
 )
 
 /** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
@@ -124,7 +120,7 @@ class Snapshot internal constructor(
         )
     }
 
-    private val status: Status by lazy { Engine.status(timeline, entries, settings, place, now, clock) }
+    private val status: Status by lazy { Engine.status(timeline, settings, place, now, clock) }
 
     val today: Today by lazy {
         Today(
@@ -146,7 +142,6 @@ class Snapshot internal constructor(
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
 
-    /** The questions for her rav that the notices raise up to now ([Status.ravQuestions]). */
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
 
@@ -160,10 +155,10 @@ class Snapshot internal constructor(
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
-    fun bedikahDayOf(entryId: String): LocalDate? = bedikahDates[entryId]?.date
+    fun bedikahDayOf(entryId: String): LocalDate? = timeline.bedikahDates[entryId]?.date
 
     /** Whether the bedikah entry [entryId] counts for its day: not too early or too late for it. */
-    fun bedikahCounts(entryId: String): Boolean = bedikahDates[entryId]?.counts == true
+    fun bedikahCounts(entryId: String): Boolean = timeline.bedikahDates[entryId]?.counts == true
 
     /** The day a bedikah at [at] in [where] is for, and whether it came too late or too early for it. */
     fun bedikahDate(
@@ -318,15 +313,10 @@ class Snapshot internal constructor(
         date: LocalDate,
     ): SevenDay {
         val bedikos =
-            bedikahDates.filterValues { it.date == date }.map { (id, d) ->
-                BedikahFact(id, d.afterSunset, d.tooEarly, d.counts)
+            timeline.bedikahDates.filterValues { it.date == date }.map { (id, d) ->
+                BedikahFact(id, d)
             }
         return SevenDay(date, cycle.bedikahDayNumber(date), bedikos)
-    }
-
-    /** Every bedikah entry's day, by id. */
-    private val bedikahDates: Map<String, BedikahDate> by lazy {
-        timeline.bedikahDates
     }
 
     /**
@@ -358,7 +348,7 @@ class Snapshot internal constructor(
         before: List<Entry>,
         hefsekAt: Instant,
     ): Instant? {
-        val hefsek = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, hefsekAt, place)
+        val hefsek = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, hefsekAt, place, estimated = true)
         val after = Engine.status(before + hefsek, settings, place, hefsekAt + Estimates.MOMENT, clock)
         return (after.next as? NextEntry.Mikvah)?.night?.let(Estimates::intoNight)
     }

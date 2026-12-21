@@ -775,7 +775,6 @@ class AppModel(
         return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
     }
 
-    /** The questions for her rav that the notices raise up to now (ADR 0087). */
     fun ravQuestions(now: Instant = clock.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()
 
     /** Saves her rav's [answer] to [question], one of [SettingsCodec.answersTo]; null takes it back. */
@@ -789,7 +788,7 @@ class AppModel(
 
     /**
      * Her answer about a day of the seven with no bedikah: she [checked] it, saved as a bedikah at a time that counts
-     * for it, or missed it, saved so the engine adds a day (rav question 16); either can be undone.
+     * for it, or missed it, saved so the engine adds a day or starts again, by her preset (question 16); either undone.
      */
     fun answerMissingBedikah(
         date: LocalDate,

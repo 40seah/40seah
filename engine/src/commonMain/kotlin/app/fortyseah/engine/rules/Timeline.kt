@@ -43,7 +43,6 @@ fun HalachicClock.entryDate(
     place: Place,
 ): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
 
-/** The dates she said she did not check on, from [EntryType.MISSED_BEDIKAH] entries. */
 @EngineOnly
 fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
     entries
@@ -76,7 +75,7 @@ data class BedikahDate(
     val date: LocalDate,
     val afterSunset: Boolean,
     /** Before the day's bedikah may begin, by [BedikahFrom]; null when it is not. */
-    val tooEarly: BedikahFrom? = null,
+    val tooEarly: BedikahFrom?,
 ) {
     /** Neither after sunset nor before the day's bedikah may begin. */
     val counts: Boolean get() = !afterSunset && tooEarly == null

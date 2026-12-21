@@ -454,9 +454,15 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Fixed in code: Yom Tov near mikvah night for a visitor between Eretz Yisrael and abroad
 
-- `chassidish`: Yom Tov is taken where mikvah night is; when her hefsek and mikvah night are on different sides and Yom Tov is kept on one side only, a notice for the rav (rulings-log question 29) **(owner's decision, ADR 0086; no sefer read yet, for the rav)**
+- `chassidish`: Yom Tov is taken where mikvah night is; when her hefsek and mikvah night are on different sides and Yom Tov is kept on one side only, a notice for the rav (rulings-log question 29), the same for every preset **(owner's decision until it becomes a setting, ADR 0086; no sefer read yet, for the rav)**
   - Who holds it: No sefer read yet
   - Who holds otherwise: Yom Tov where her home is: no sefer read yet
+- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
 
 ### Note: `chassidish`
 
@@ -709,7 +715,7 @@ line on it.
 ### `vestos.kavua-uprooting`: What uproots a vest kavua
 
 - `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`); while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua: the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086)**
-  - Who holds it: BB 11:9 and n. יח, pp. קיא-קיב [131-132]: Chavos Daas, "וסת קבוע לא נעקר אם לא בדקה באותו היום". A bedikah after the day is a question for the rav (11:9 n. כ), so it does not count here
+  - Who holds it: BB 11:9 and n. יח, pp. קיא-קיב [131-132]: Chavos Daas, "וסת קבוע לא נעקר אם לא בדקה באותו היום". A bedikah after the day is a question for the rav (11:9 n. כ), so it does not count here. The app counts only a bedikah within the onah itself, stricter than "that day", for the rav
   - Who holds otherwise: A bedikah at least after the day counts: Divrei Chaim and Beis Shlomo (BB 11:9 n. יח), with no option for it. The onah passing is enough (`BY_ITSELF`): the app before this setting; no sefer read for it yet, for the rav
 - `chabad`: As Chassidish (`NEEDS_BEDIKAH`): the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish. Related: KDT 8:11 sends uprooting a vest kavua to a rav (rulings-log question 39)
@@ -726,7 +732,7 @@ line on it.
 
 ### Fixed in code: Uprooting a vest kavua
 
-- `chabad`: Three misses uproot a vest kavua by themselves, as for every preset (`FixedRules.uprootingMisses`, SA 189:2) **(owner's decision until it becomes a setting, ADR 0082; for the rav)**
+- `chabad`: Three passes uproot a vest kavua with no rav, as for every preset (`FixedRules.uprootingMisses`, SA 189:2), each counted only as `vestos.kavua-uprooting` allows **(owner's decision until it becomes a setting, ADRs 0085 and 0086; for the rav)**
   - Who holds it: SA 189:2; THK 16:8
   - Who holds otherwise: Uprooted only with a rav: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה")
 
@@ -741,6 +747,9 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: As the root (`THREE_PERIODS`), awaiting the rav (rulings-log question 7): his own posek sets every kind of vest, the weekday included, in full at three, which the app has no option for **(for the rav)**
+  - Who holds it: THK 16:2 to 16:7 (every kind, set three times in a row), as cited for `vestos.kavua-activation`
+  - Who holds otherwise: Kept lechumra at three: the root's stricter default
 
 ### `vestos.beside-kavua`: A stray flow beside a vest kavua
 
@@ -787,9 +796,15 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: The months after a birth
 
-- `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted; a notice for the rav where a leap month falls in them (rulings-log question 28) **(owner's decision, ADR 0086; for the rav)**
+- `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted; a notice for the rav where a leap month falls in them (rulings-log question 28), the same for every preset **(owner's decision until it becomes a setting, ADR 0086; for the rav)**
   - Who holds it: SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app
-  - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: TK n. 152 on the months of pregnancy; the Chabad cell of `vestos.kavua-after-birth` asks it
+  - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; the Chabad cell of `vestos.kavua-after-birth` asks it, and TK n. 152 on the months of pregnancy may bear on it
+- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
 
 ### `vestos.in-pregnancy`: Pregnancy
 

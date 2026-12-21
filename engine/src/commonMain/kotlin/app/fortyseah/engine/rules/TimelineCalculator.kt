@@ -14,6 +14,7 @@ import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -137,11 +138,11 @@ internal class TimelineCalculator(
     /** Days of the seven days she said she did not check on, when [MissedBedikahDay.asksHer]. */
     private val missedDays = mutableSetOf<LocalDate>()
 
-    /** Days whose recorded bedikos all count for no day, by [SeparationRules.bedikahFrom]. */
-    private val uncountedDays = mutableSetOf<LocalDate>()
+    /** Days already over whose recorded bedikos all count for no day, by [SeparationRules.bedikahFrom]. */
+    private val overUncounted = mutableSetOf<LocalDate>()
 
-    /** Each bedikah entry's day, by [SeparationRules.bedikahFrom] ([bedikahDates]). */
-    private var bedikahDays: Map<String, BedikahDate> = emptyMap()
+    /** Each bedikah entry's day, by [SeparationRules.bedikahFrom]. */
+    private var bedikahDates: Map<String, BedikahDate> = emptyMap()
     private val pregnancies = mutableListOf<OnahSlot>()
 
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
@@ -156,7 +157,6 @@ internal class TimelineCalculator(
     /** The periods a vest kavua from [findings] meets: a flow in the period a finding began is that finding's. */
     private val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.cycle == s.cycle } }
 
-    /** [afterFindings] that count toward a vest kavua. */
     private val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
 
     fun compute(
@@ -166,16 +166,15 @@ internal class TimelineCalculator(
     ): Timeline {
         require(from <= to) { "from must not be after to" }
         bedikahEntries += entries.filter { it.isBedikah }.sortedBy { it.at }
-        val real = entries.filter { !it.deleted && !it.estimated }
-        entered = real.maxOfOrNull { clock.classify(it.at, it.place).slot }
-        bedikahDays = clock.bedikahDates(entries, sep.bedikahFrom)
+        entered = entries.filter { !it.deleted && !it.estimated }.maxOfOrNull { clock.classify(it.at, it.place).slot }
+        bedikahDates = clock.bedikahDates(entries, sep.bedikahFrom)
         if (sep.missedBedikahDay.asksHer) {
             missedDays += clock.missedBedikahDates(entries)
             // A day whose bedikos all count for no day, too early or late, is missed too, once it is over (an entry made on
-            // a later civil date): the stricter side of rav questions 15 and 16 together. Only day 1 and the last move it.
-            val over = real.maxOfOrNull { it.place.dateOf(it.at) }
-            uncountedDays += bedikahDays.values.uncountedDays.filter { over != null && it < over }
-            missedDays += uncountedDays
+            // a later Hebrew day): the stricter side of rav questions 15 and 16 together. Only day 1 and the last move it.
+            val over = entered?.dayDate
+            overUncounted += bedikahDates.values.uncountedDays.filter { over != null && it < over }
+            missedDays += overUncounted
         }
         val items =
             entries
@@ -249,7 +248,7 @@ internal class TimelineCalculator(
                 sources.indices
                     .filterNot { sources[it].keptOnce }
                     .map { VestStart(sources[it].slot, sources.daysAt(it)) },
-            bedikahDates = bedikahDays,
+            bedikahDates = bedikahDates,
         )
     }
 
@@ -278,7 +277,12 @@ internal class TimelineCalculator(
                 // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 val months = ves.afterBirth.months
                 if (e.type == EntryType.BIRTH && months != null) {
-                    flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
+                    // Only where a leap month falls in them does how they count change anything.
+                    val leap =
+                        (0 until months).any {
+                            clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
+                        }
+                    if (leap) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
                     val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
                     if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
                     nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
@@ -576,7 +580,7 @@ internal class TimelineCalculator(
             date: LocalDate,
             number: Int,
         ) {
-            if (date in uncountedDays) countedAsMissed[date] = number
+            if (date in overUncounted) countedAsMissed[date] = number
         }
         while (true) {
             while (first in missedDays) {
@@ -692,9 +696,10 @@ internal class TimelineCalculator(
         }
     }
 
-    /** The questions [cycle]'s hefsek raised about a mikvah night that a later hefsek or a sighting has cancelled. */
+    /** The notes and questions about a mikvah night [cycle]'s hefsek set, which a later hefsek or a sighting cancelled. */
     private fun dropMikvahNightQuestions(cycle: Cycle) {
-        flags.removeAll { it.question != null && it.entryId != null && it.entryId == cycle.hefsekId }
+        val night = cycle.mikvahNight ?: return
+        flags.removeAll { it.entryId == cycle.hefsekId && (it.question != null || it.at >= night) }
     }
 
     /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
@@ -2049,9 +2054,9 @@ internal class TimelineCalculator(
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
         val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
         // Only where the day has no bedikah that counts, and matters: then the question changes whether it does.
-        val counted = bedikahDays.values.countedDays
+        val counted = bedikahDates.values.countedDays
         for (e in entries) {
-            val fromSunrise = bedikahDays[e.id] ?: continue
+            val fromSunrise = bedikahDates[e.id] ?: continue
             // Not for a count a sighting cancelled.
             val matters = cycles.any { !it.endedBySighting && it.bedikahMatters(fromSunrise.date, sep.missedMiddleDay) }
             if (!matters || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue

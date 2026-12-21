@@ -75,9 +75,9 @@ fun tickValue(tick: BedikahTick): String? {
 
         TickState.DONE -> {
             val time = timeText(entry.at, entry.place.timeZone)
-            val early = tick.fact?.tooEarly
+            val early = tick.fact?.day?.tooEarly
             when {
-                tick.fact?.tooLate == true -> {
+                tick.fact?.day?.afterSunset == true -> {
                     stringResource(Res.string.bedikah_after_sunset, time)
                 }
 

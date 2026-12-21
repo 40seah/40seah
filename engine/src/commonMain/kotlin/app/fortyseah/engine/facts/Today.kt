@@ -360,16 +360,17 @@ internal fun todayView(
         second(StatusLine.KavuaSuggested)
     }
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
-    // on it; preparing for mikvah night; something to ask about, such as staying apart tonight; else for the rav.
+    // on it, but not over a caution on mikvah night itself, such as staying apart tonight; preparing; a caution; a rav.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
+    val tonight = lines.any { it is StatusLine.AfterNightfall }
     when {
         status.pendingShailah != null -> {
             second(StatusLine.ShailahPending)
         }
 
-        missing?.asked == true -> {
+        missing?.asked == true && !(tonight && caution != null) -> {
             second(StatusLine.BedikahMissing(missing))
         }
 

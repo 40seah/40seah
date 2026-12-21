@@ -60,7 +60,8 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 - **A weekday vest from three periods** (question 7, BB 30:1) is kept lechumra; at four it is offered as before, and
   once accepted takes the lechumra one's place. Where the haflagah of its weeks is set by itself, the lechumra one is
   kept beside it, as their onahs part after a period off the pattern. The thresholds of a dilug wait on the rav
-  (questions 1 to 6 and 23) and are unchanged.
+  (questions 1 to 6 and 23) and are unchanged. Here and for blood on a bedikah (question 20) the app departs from BB,
+  which sets a full vest at three, by keeping it only lechumra, as the owner decided; no sefer gives that, for the rav.
 - **The bedikos of the seven days.** A bedikah counts for its day from sunrise, so one before sunrise, or at night,
   counts for none (question 15, noted where it was after dawn; the app had counted any of the calendar date before its
   sunset). The morning reminder and a bedikah saved for an earlier day are never before that start. The day after a day
@@ -76,9 +77,9 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   none. The owner decided both on 20 December 2026, by his rule that a preset follows its own posek. Her answer is asked
   on Today (ADR 0087). A day 1 or last day whose recorded bedikos all count for no day, too early or after sunset, is
   missed the same way (`Cycle.countedAsMissed`) once the day is over, which the app knows from an entry made on a later
-  day, with a line on Today to ask the rav that stays until mikvah night and, for one before sunrise, question 15's
-  notice; it still shows on the week page: both questions on their stricter side (the owner's chumra rule, 20 December
-  2026).
+  Hebrew day, with a line on Today to ask the rav that stays until mikvah night and, for one before sunrise, question
+  15's notice; it still shows on the week page: both questions on their stricter side (the owner's chumra rule, 20
+  December 2026).
 - **Onahs and times.** After a night onset the day onah before onah beinonis is kept too, with a notice (question 11,
   Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8° (question 26); where the sun never gets so low, the earlier of
   16.1° and 90 minutes before sunrise, so never later than the old dawn. It is a rule set with the preset
@@ -121,7 +122,7 @@ its time, even on Yom Tov or Friday night; question 16 is asked on Today rather 
 rule, a notice only, is listed while it is raised, which is up to 45 days after the entry that raised it, though the
 onah it is about may come later; a bedikah from dawn, the lenient option of question 15 for a rav who answers so, counts
 from the same earlier dawn, which for it is the lenient side of question 26; a day 1 or 7 whose bedikos all count for no
-day is judged only once an entry is made on a later date, so until then mikvah night follows the count as if it were
-done; and two left for a follow-up: by R. Mordechai Eliyahu's preset the first date after the 24 months needs three
-checked misses to uproot, not DT p. 94's one, and the travel note marks onahs after her latest period that had already
-passed before she travelled.
+day is judged only once an entry is made on a later Hebrew day, so until then mikvah night follows the count as if it
+were done; an entry after its sunset, a mikvah included, already counts; and two left for a follow-up: by R. Mordechai
+Eliyahu's preset the first date after the 24 months needs three checked misses to uproot, not DT p. 94's one, and the
+travel note marks onahs after her latest period that had already passed before she travelled.

@@ -104,7 +104,7 @@ class AppModelTest {
             todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
-        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.tooLate == true })
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.day?.afterSunset == true })
     }
 
     @Test
@@ -115,9 +115,24 @@ class AppModelTest {
         now = Instant.parse("2026-12-04T16:00:00Z")
         val day1 = LocalDate(2026, 12, 4)
         model.checkOff(BedikahSlot.OfDay(1), day1) { Instant.parse("2026-12-04T11:30:00Z") }
-        assertEquals(false, card(4).first().fact?.counts, "not over yet, so still day 1, with its tick")
+        assertEquals(
+            false,
+            card(4)
+                .first()
+                .fact
+                ?.day
+                ?.counts,
+            "not over yet, so still day 1, with its tick",
+        )
         model.checkOff(BedikahSlot.OfDay(1), day1)
-        assertNull(card(4).first().fact?.tooEarly, "the one in time shows")
+        assertNull(
+            card(4)
+                .first()
+                .fact
+                ?.day
+                ?.tooEarly,
+            "the one in time shows",
+        )
     }
 
     @Test
@@ -626,10 +641,10 @@ class AppModelTest {
         now = Instant.parse("2026-12-06T23:00:00Z")
         model.tapBedikah(todayTicks()[0])
         val marks = listOf(true, false)
-        assertEquals(marks, todayTicks().map { it.fact?.tooLate == true })
+        assertEquals(marks, todayTicks().map { it.fact?.day?.afterSunset == true })
         val week = model.bedikahDays(now).last()
-        assertEquals(marks, week.ticks.map { it.fact?.tooLate == true })
-        assertEquals(marks, card(6).map { it.fact?.tooLate == true })
+        assertEquals(marks, week.ticks.map { it.fact?.day?.afterSunset == true })
+        assertEquals(marks, card(6).map { it.fact?.day?.afterSunset == true })
         assertTrue(todayTicks().all { it.state == TickState.DONE })
     }
 

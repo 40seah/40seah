@@ -14,7 +14,6 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
-import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.bedikahMatters
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayOf
@@ -82,6 +81,7 @@ object Engine {
                 "Kavua suggestion" to timeline.kavuaSuggestions,
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
+                "Bedikah" to timeline.bedikahDates.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
         val paused = listOf("Vestos paused from: ${timeline.vestosPausedFrom}", "Nursing: ${timeline.nursing}")
         return (listOf("Now: $now", "Rules: $settings", "Status: $status") + paused + items).joinToString("\n")
@@ -115,13 +115,12 @@ object Engine {
                 today.plusDays(LOOK_AHEAD_DAYS),
                 clock,
             )
-        return status(timeline, entries, settings, place, now, clock)
+        return status(timeline, settings, place, now, clock)
     }
 
-    /** [status] from a [timeline] already worked out from [entries], for a moment inside its range. */
+    /** [status] from a [timeline] already worked out, for a moment inside its range. */
     internal fun status(
         timeline: Timeline,
-        entries: List<Entry>,
         settings: HalachicSettings,
         place: Place,
         now: Instant,
@@ -200,7 +199,7 @@ object Engine {
 
     /**
      * A day of the seven days before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): one
-     * she is asked about until she answers, then one counted as missed, else the latest left to the rav.
+     * she is asked about until she answers, then the latest counted as missed, else the latest left to the rav.
      */
     private fun missingBedikah(
         cycle: Cycle,
@@ -223,7 +222,7 @@ object Engine {
                     val asked = !missed && firstOrLast && date !in uncounted && sep.missedBedikahDay.asksHer
                     MissingBedikah(cycle.bedikahDayNumber(date), asked, date, date in uncounted, missed)
                 }
-        return missing.firstOrNull { it.asked } ?: missing.firstOrNull { it.countedAsMissed } ?: missing.lastOrNull()
+        return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed } ?: missing.lastOrNull()
     }
 
     /**

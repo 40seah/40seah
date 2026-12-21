@@ -16,7 +16,7 @@ enum class TickState {
     QUESTION,
 }
 
-/** A personal record (spec, "Check-off screens"): it changes no calculation, except the bedikah an onah requires. */
+/** A bedikah checked off (spec, "Check-off screens"): by its time it counts for its day of the seven, or for none. */
 data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,
@@ -38,7 +38,7 @@ const val SUNSET_SLOT = 2
 
 /**
  * The day's bedikos in the seven days: morning and before sunset (Shulchan Aruch, Yoreh De'ah 196:4; Code of Jewish
- * Family Purity, p. 31). A personal record: only a missing one on day 1 or 7 changes what Today says.
+ * Family Purity, p. 31). Whether each day has one that counts is the engine's ([Snapshot.bedikahCounts]).
  */
 val DAY_SLOTS: List<BedikahSlot.OfDay> = listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(SUNSET_SLOT))
 
@@ -55,7 +55,7 @@ fun bedikahTicks(
         val turn = slots.subList(0, i).count { it == slot }
         val mine = entries.filter { it.bedikahSlot == slot }
         // One that counts first: after a bedikah too early or late, the one done again in time shows.
-        val done = mine.filter { it.checksOff }.sortedBy { e -> fact?.invoke(e)?.counts == false }
+        val done = mine.filter { it.checksOff }.sortedBy { e -> fact?.invoke(e)?.day?.counts == false }
         done.getOrNull(turn)?.let {
             BedikahTick(slot, TickState.DONE, it, fact?.invoke(it))
         }
