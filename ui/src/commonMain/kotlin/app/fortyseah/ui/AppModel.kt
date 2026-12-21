@@ -124,6 +124,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.PairSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -304,6 +305,9 @@ enum class CardKind(
 
     /** "Where are you?", on the first run and whenever no location is known too. */
     WHERE(Res.string.where_title, LineIcon.HOME),
+
+    /** Where one entry was made: "Where are you?" or, for an earlier day, "Where were you?". */
+    ENTRY_PLACE(null),
     PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
     PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
     CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
@@ -424,6 +428,8 @@ data class EntryDraft(
      * changes nothing; Stopped nursing except after a birth whose 24 months it can still change.
      */
     val hidden: Set<EntryType> = emptySet(),
+    /** She picked [place] herself: one the phone finds later does not replace it. */
+    val placeChosen: Boolean = false,
 ) {
     /** The type chips: the main ones, and the rest once More… is open; an answer saved as an entry, its own. */
     val types: List<EntryType>
@@ -495,8 +501,25 @@ class AppModel(
         locationOff = false
         val found = Location(place, LocationSource.PHONE)
         // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
-        if (found != location) keep(found)
+        if (found == location) return
+        val moved = place != location?.place
+        keep(found)
+        if (moved) cityArrivedLate(place)
     }
+
+    /** An entry made for now before the phone found [place] takes it, unless she chose its city or edited it. */
+    private fun cityArrivedLate(place: Place) {
+        val draft = entry.draft?.takeIf { it.editing == null && !it.placeChosen && isForNow(it) }
+        if (draft != null) {
+            entry.draft = draft.inPlace(place)
+        } else if (confirmingIsForNow) {
+            val saved = confirming.single()
+            if (saved.createdAt >= returnedAt && saved.id !in settledByHer) moveConfirming(place)
+        }
+    }
+
+    /** The entries saved since the app started that she edited or chose the city of. */
+    private val settledByHer = mutableSetOf<String>()
 
     private fun keep(kept: Location) {
         val other = LocationSource.entries.single { it != kept.source }
@@ -535,6 +558,9 @@ class AppModel(
         private set
 
     private var leftAt: Instant? = null
+
+    /** When the app last came to the front, or else started. */
+    private var returnedAt: Instant = clock.now()
 
     /** The app is on screen: false between [leaveApp] and [returnToApp], when nothing needs to keep time. */
     var inFront: Boolean by mutableStateOf(true)
@@ -671,19 +697,64 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
-    /** The entries saved and not yet confirmed, a group for each save, oldest first; those gone or deleted left out. */
-    private val toConfirm: List<List<StoredEntry>>
-        get() =
-            validOrNull { store.settings[TO_CONFIRM_KEY]?.let { Json.decodeFromJsonElement(groupsOfIds, it) } }
-                .orEmpty()
-                .map { ids -> ids.mapNotNull { id -> store.entries.get(id)?.takeUnless { it.deleted } } }
-                .filter { it.isNotEmpty() }
+    /** The [entries] of one save, waiting to be confirmed; for [pastPeriods] the app chose the times. */
+    private data class Waiting(
+        val entries: List<StoredEntry>,
+        val pastPeriods: Boolean = false,
+    )
 
-    private fun keepToConfirm(groups: List<List<StoredEntry>>) =
-        put(TO_CONFIRM_KEY, Json.encodeToJsonElement(groupsOfIds, groups.map { group -> group.map { it.id } }))
+    /** The saves not yet confirmed, oldest first; entries gone or deleted left out. */
+    private val toConfirm: List<Waiting>
+        get() =
+            validOrNull { store.settings[TO_CONFIRM_KEY]?.let { Json.decodeFromJsonElement(waitingIds, it) } }
+                .orEmpty()
+                .map { (ids, pastPeriods) -> Waiting(ids.mapNotNull(::standing), pastPeriods) }
+                .filter { it.entries.isNotEmpty() }
+
+    private fun keepToConfirm(saves: List<Waiting>) =
+        put(
+            TO_CONFIRM_KEY,
+            Json.encodeToJsonElement(waitingIds, saves.map { save -> save.entries.map { it.id } to save.pastPeriods }),
+        )
 
     /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
-    val confirming: List<StoredEntry> get() = toConfirm.firstOrNull().orEmpty()
+    val confirming: List<StoredEntry> get() = toConfirm.firstOrNull()?.entries.orEmpty()
+
+    /** Whether [confirming] is one entry made for now, so its city is where she is. */
+    val confirmingIsForNow: Boolean get() = confirming.singleOrNull()?.let { isToday(it.at, it.place) } == true
+
+    /** Whether [draft] is of today, so its city is where she is. */
+    fun isForNow(draft: EntryDraft): Boolean = isToday(draft.at, draft.place)
+
+    private fun isToday(
+        at: Instant,
+        place: Place,
+    ): Boolean = place.dateOf(at) == place.dateOf(clock.now())
+
+    /** She said [confirming] was made at [to]. With location off, an entry made for now moves where she is too. */
+    fun correctPlace(to: Place) {
+        val isWhereSheIs = confirmingIsForNow && !platform.locationAllowed
+        settledByHer += confirming.map { it.id }
+        moveConfirming(to)
+        if (isWhereSheIs) chooseDefaultPlace(to)
+    }
+
+    /** Moves [confirming] to [to] as [inPlace] does, but a time the app chose keeps its clock time, not its moment. */
+    private fun moveConfirming(to: Place) {
+        val save = toConfirm.firstOrNull() ?: return
+        save.entries.forEach { e ->
+            val moved = draftOf(e).inPlace(to)
+            val keepsClock = !e.type.isOfADay && (save.pastPeriods || e.timeIsTheApps)
+            val at = if (keepsClock) e.at.toLocalDateTime(e.place.timeZone).toInstant(to.timeZone) else moved.at
+            store.entries.edit(e.id, at = at, place = moved.place)
+        }
+        entriesChanged()
+    }
+
+    /** The app chose its time: a missed bedikah's, or that of one ticked for an earlier day than it was saved. */
+    private val StoredEntry.timeIsTheApps: Boolean
+        get() =
+            type == EntryType.MISSED_BEDIKAH || (type == EntryType.BEDIKAH && date < place.dateOf(createdAt))
 
     /** She confirmed [confirming]: the next save waiting, if any, shows. */
     fun confirmed() = keepToConfirm(toConfirm.drop(1))
@@ -696,9 +767,13 @@ class AppModel(
     }
 
     /** After [entries] are saved together or answered: they wait to be confirmed, an entry already waiting only once. */
-    private fun saved(entries: List<StoredEntry>) {
+    private fun saved(
+        entries: List<StoredEntry>,
+        pastPeriods: Boolean = false,
+    ) {
         val ids = entries.map { it.id }
-        keepToConfirm(toConfirm.filter { group -> group.map { it.id } != ids } + listOf(entries))
+        val others = toConfirm.filter { save -> save.entries.map { it.id } != ids }
+        keepToConfirm(others + Waiting(entries, pastPeriods))
         entriesChanged()
     }
 
@@ -963,7 +1038,7 @@ class AppModel(
                 made += closePeriod(start, next, fitsOnly = true, place)
             }
         }
-        saved(made)
+        saved(made, pastPeriods = true)
         return true
     }
 
@@ -1241,19 +1316,18 @@ class AppModel(
         }
     }
 
+    override fun pickPlace(to: Place) = entry.edit { it.inPlace(to).copy(placeChosen = true) }
+
     /**
-     * The entry's place changed. A time she set keeps its moment; a hefsek or mikvah, or a day still waiting for its
-     * time, stays on the day it showed, at that day's time there.
+     * This entry [to] another place. A time she set keeps its moment; a hefsek or mikvah, or a day still waiting for
+     * its time, stays on the day it showed, at that day's time there.
      */
-    override fun pickPlace(to: Place) {
-        entry.edit { d ->
-            when {
-                to == d.place -> d
-                d.type.isOfADay || !d.timeChosen -> d.copy(place = to).movedTo(d.type, entryDay(d))
-                else -> d.copy(place = to)
-            }
+    private fun EntryDraft.inPlace(to: Place): EntryDraft =
+        when {
+            to == place -> this
+            type.isOfADay || !timeChosen -> copy(place = to).movedTo(type, entryDay(this))
+            else -> copy(place = to)
         }
-    }
 
     /**
      * A hefsek or mikvah takes its [usualTime], unless saved and still on its own day. Others keep their time, or noon
@@ -1418,6 +1492,7 @@ class AppModel(
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
         settleLocation()
+        returnedAt = clock.now()
         platform.onReturn()
         inFront = true
         val left = leftAt
@@ -1453,6 +1528,7 @@ class AppModel(
             val edited =
                 if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing, d.outcome) else counted
             entry.draft = null
+            settledByHer += edited.id
             closeListWhenNoneOpen()
             saved(listOf(edited))
             return
@@ -1461,6 +1537,7 @@ class AppModel(
         entry.draft = null
         val made =
             store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
+        if (d.placeChosen) settledByHer += made.id
         saved(listOf(made))
     }
 
@@ -1476,26 +1553,32 @@ class AppModel(
 
     /** Opens a saved entry to change or delete it, in place of a day's card. Only Save saves: there is no countdown. */
     fun openEntry(id: String) {
-        val e = store.entries.get(id)?.takeUnless { it.deleted } ?: return
+        val e = standing(id) ?: return
         calendarDay = null
-        entry.draft =
-            EntryDraft(
-                e.type,
-                e.at,
-                e.place,
-                AutoSave(null),
-                ownTime = e.at.takeUnless { e.type.isOfADay },
-                editing = e.id,
-                countsForVestos = e.countsForVestos,
-                countsForKavua = e.countsForKavua,
-                // A shailah has one note; one on its answer, saved before, joins it.
-                note = listOfNotNull(e.note, e.answerNote).joinToString("\n"),
-                kind = e.shailahKind,
-                outcome = e.shailahOutcome,
-                slot = e.bedikahSlot,
-                hidden = hiddenTypes(),
-            )
+        entry.draft = draftOf(e)
     }
+
+    /** The entry [id], unless it is gone or deleted. */
+    private fun standing(id: String): StoredEntry? = store.entries.get(id)?.takeUnless { it.deleted }
+
+    /** The saved entry [e] as the entry screen changes it. */
+    private fun draftOf(e: StoredEntry): EntryDraft =
+        EntryDraft(
+            e.type,
+            e.at,
+            e.place,
+            AutoSave(null),
+            ownTime = e.at.takeUnless { e.type.isOfADay },
+            editing = e.id,
+            countsForVestos = e.countsForVestos,
+            countsForKavua = e.countsForKavua,
+            // A shailah has one note; one on its answer, saved before, joins it.
+            note = listOfNotNull(e.note, e.answerNote).joinToString("\n"),
+            kind = e.shailahKind,
+            outcome = e.shailahOutcome,
+            slot = e.bedikahSlot,
+            hidden = hiddenTypes(),
+        )
 
     /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]) by the [status] now. */
     private fun hiddenTypes(today: () -> Today? = { snapshot()?.today }): Set<EntryType> {
@@ -1583,10 +1666,11 @@ class AppModel(
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */
         const val WHATS_NEW_KEY = "whats-new-seen"
 
-        /** The ids of the entries waiting to be confirmed, in their groups; kept on the phone only too. */
+        /** The saves waiting to be confirmed, each its entries' ids and whether they are past periods; per phone too. */
         const val TO_CONFIRM_KEY = "to-confirm"
 
-        private val groupsOfIds = ListSerializer(ListSerializer(String.serializer()))
+        private val waitingIds =
+            ListSerializer(PairSerializer(ListSerializer(String.serializer()), Boolean.serializer()))
 
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"

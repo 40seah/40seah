@@ -9,30 +9,45 @@ import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.delete_title
 import app.fortyseah.ui.res.entry_delete
+import app.fortyseah.ui.res.entry_location
 import app.fortyseah.ui.res.entry_night_of
+import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_off_note
+import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_title
+import app.fortyseah.ui.res.somewhere_else_now
+import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.res.where_title
+import app.fortyseah.ui.res.where_title_then
+import app.fortyseah.ui.settings.EntryPlacePage
 import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,6 +56,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
@@ -306,6 +322,304 @@ class ConfirmationTest : ScreenshotTests() {
         assertTrue(model.confirming.isEmpty())
     }
 
+    /** A bedikah made now in Brooklyn, waiting to be confirmed. */
+    private fun savedNow(): StoredEntry {
+        model.checkOff(BedikahSlot.OfDay(1))
+        return model.confirming.single()
+    }
+
+    /** The bedikah of the day before, ticked today at a time the app chose, waiting to be confirmed. */
+    private fun savedForYesterday(): StoredEntry {
+        model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 5))
+        return model.confirming.single()
+    }
+
+    /** [entry]'s local time where it was made. */
+    private fun clockTimeOf(entry: StoredEntry) = entry.at.toLocalDateTime(entry.place.timeZone)
+
+    @Test
+    fun correctingAnEntryMadeNowMovesMikvahNightWithLocationOff() {
+        // The hefsek of Thursday Dec 3, pressed at 3 PM in Brooklyn.
+        clock.time = Instant.parse("2026-12-03T20:00:00Z")
+        val history = freshStore(clock).also { it.add(sampleSighting()) }
+        platform.locationAllowed = false
+        val model = AppModel(history, platform, clock).pastFirstRun()
+        model.press(Action.HEFSEK)
+        model.entry.submit()
+
+        fun mikvahNightStart(): Instant =
+            assertNotNull(model.today())
+                .view.lines
+                .filterIsInstance<StatusLine.MikvahNight>()
+                .single()
+                .night
+        val before = mikvahNightStart()
+        model.correctPlace(miami)
+        assertEquals(miami, model.confirming.single().place)
+        assertEquals(Location(miami, LocationSource.CHOSEN), model.location)
+        assertTrue(mikvahNightStart() > before)
+    }
+
+    @Test
+    fun withLocationOnOnlyTheEntryIsCorrected() {
+        model.foundPlace(brooklyn)
+        savedNow()
+        model.correctPlace(miami)
+        assertEquals(miami, model.confirming.single().place)
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
+    }
+
+    @Test
+    fun correctingAnEarlierDaysEntryChangesOnlyIt() {
+        platform.locationAllowed = false
+        val entry = savedForYesterday()
+        assertFalse(model.confirmingIsForNow)
+        val others = store.entries.active().filter { it.id != entry.id }
+        model.correctPlace(miami)
+        assertEquals(miami, model.confirming.single().place)
+        assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
+        assertEquals(others, store.entries.active().filter { it.id != entry.id })
+    }
+
+    @Test
+    fun correctingKeepsTheEntryInItsOneWindow() {
+        val entry = savedNow()
+        model.checkOff(BedikahSlot.OfDay(2))
+        model.correctPlace(miami)
+        assertEquals(entry.id, model.confirming.single().id)
+        model.confirmed()
+        assertEquals(BedikahSlot.OfDay(2), model.confirming.single().bedikahSlot)
+        model.confirmed()
+        assertTrue(model.confirming.isEmpty())
+    }
+
+    @Test
+    fun correctingAnEntryKeepsItsMoment() {
+        model.press(Action.SIGHTING)
+        model.entry.submit()
+        model.correctPlace(jerusalem)
+        assertEquals(now, model.confirming.single().at)
+        model.confirmed()
+        // A time she set herself on an earlier day is hers too.
+        model.pressOn(LocalDate(2026, 11, 25), Action.SIGHTING)
+        model.pickClock(LocalTime(12, 0))
+        model.entry.submit()
+        val at = model.confirming.single().at
+        model.correctPlace(jerusalem)
+        assertEquals(jerusalem, model.confirming.single().place)
+        assertEquals(at, model.confirming.single().at)
+    }
+
+    @Test
+    fun correctingAHefsekKeepsItsDay() {
+        // 3 PM in Brooklyn is after sunset in Jerusalem, when the same moment would be the next day's.
+        val day = LocalDate(2026, 12, 6)
+        clock.time = Instant.parse("2026-12-06T20:00:00Z")
+        model.press(Action.HEFSEK)
+        model.entry.submit()
+        assertEquals(LocalDate(2026, 12, 7), model.entryDay(EntryType.HEFSEK, clock.time, jerusalem))
+        model.correctPlace(jerusalem)
+        val hefsek = model.confirming.single()
+        assertEquals(day, model.entryDay(EntryType.HEFSEK, hefsek.at, jerusalem))
+        assertTrue(hefsek.at < model.sunset(day, jerusalem))
+    }
+
+    @Test
+    fun correctingPastPeriodsKeepsTheirDatesAndOnahs() {
+        val days = listOf(LocalDate(2026, 10, 25) to Onah.DAY, LocalDate(2026, 9, 27) to Onah.NIGHT)
+
+        /** What the engine makes of the periods, a day at a time: the entries filed on it, and its onahs and why. */
+        fun facts() =
+            (0..70).mapNotNull { model.day(LocalDate(2026, 9, 27).plusDays(it)) }.map { day ->
+                val sightings = day.entries.filter { it.type == EntryType.SIGHTING }.map { it.id }
+                Triple(day.hebrewDate, sightings, day.onahs.map { it.onah to it.why })
+            }
+        model.savePastPeriods(days.map { (date, onah) -> PastPeriod(date, onah) }, wentToMikvah = true)
+        val before = facts()
+        assertTrue(before.any { it.third.isNotEmpty() })
+        // A city picked by mistake first: the times stay the app's own.
+        for (place in listOf(jerusalem, london, jerusalem)) {
+            model.correctPlace(place)
+            assertEquals(setOf(place), model.confirming.map { it.place }.toSet())
+            assertEquals(before, facts(), place.label)
+        }
+    }
+
+    @Test
+    fun aSinglePastPeriodKeepsItsClockTimeEachTimeItIsCorrected() {
+        model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 5), Onah.DAY)), wentToMikvah = false)
+        val time = clockTimeOf(model.confirming.single())
+        for (place in listOf(jerusalem, london)) {
+            model.correctPlace(place)
+            assertEquals(place, model.confirming.single().place)
+            assertEquals(time, clockTimeOf(model.confirming.single()))
+        }
+    }
+
+    @Test
+    fun aBedikahOfAnEarlierDayKeepsItsClockTime() {
+        val ticked = clockTimeOf(savedForYesterday())
+        model.correctPlace(jerusalem)
+        assertEquals(ticked, clockTimeOf(model.confirming.single()))
+        model.confirmed()
+        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = false)
+        val missed = model.confirming.single()
+        assertEquals(EntryType.MISSED_BEDIKAH, missed.type)
+        model.correctPlace(jerusalem)
+        assertEquals(clockTimeOf(missed), clockTimeOf(model.confirming.single()))
+    }
+
+    @Test
+    fun aCityThatArrivesLateReachesTheEntryJustSaved() {
+        model.returnToApp()
+        val entry = savedNow()
+        model.foundPlace(miami)
+        assertEquals(miami, model.confirming.single().place)
+        assertEquals(entry.at, model.confirming.single().at)
+    }
+
+    @Test
+    fun andTheOneStillCountingDown() {
+        model.press(Action.SIGHTING)
+        model.foundPlace(miami)
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(miami, draft.place)
+        assertTrue(draft.autoSave.running, "the countdown goes on")
+    }
+
+    @Test
+    fun butNotOneWhoseCitySheChose() {
+        model.returnToApp()
+        model.press(Action.SIGHTING)
+        model.pickPlace(jerusalem)
+        model.foundPlace(miami)
+        assertEquals(jerusalem, model.entry.draft?.place)
+        model.entry.submit()
+        model.foundPlace(london)
+        assertEquals(jerusalem, model.confirming.single().place, "chosen on the entry screen")
+        model.confirmed()
+        savedNow()
+        model.correctPlace(jerusalem)
+        model.foundPlace(miami)
+        assertEquals(jerusalem, model.confirming.single().place, "chosen from the window")
+    }
+
+    @Test
+    fun aCityThatArrivesLateLeavesEditsAndEarlierDaysAlone() {
+        model.returnToApp()
+        val id = savedNow().id
+        model.editConfirming()
+        model.foundPlace(miami)
+        assertEquals(brooklyn, model.entry.draft?.place)
+        model.entry.submit()
+        model.foundPlace(london)
+        assertEquals(id, model.confirming.single().id)
+        assertEquals(brooklyn, model.confirming.single().place)
+        model.confirmed()
+        val place = savedForYesterday().place
+        model.foundPlace(jerusalem)
+        assertEquals(place, model.confirming.single().place)
+    }
+
+    @Test
+    fun anEntrySavedBeforeTheAppReturnedKeepsItsCity() {
+        model.returnToApp()
+        savedNow()
+        model.leaveApp()
+        clock.advance(1.seconds)
+        model.returnToApp()
+        model.foundPlace(miami)
+        assertEquals(brooklyn, model.confirming.single().place)
+    }
+
+    @Test
+    fun goingBackWithoutPickingChangesNothing() {
+        platform.locationAllowed = false
+        val entry = savedNow()
+        drawingApp(model) {
+            tap(string(Res.string.somewhere_else_now))
+            assertTrue(string(Res.string.where_title) in texts())
+            assertFalse(title in texts())
+            pressBack()
+            render()
+            assertTrue(title in texts())
+        }
+        assertEquals(listOf(entry), model.confirming)
+        assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
+    }
+
+    @Test
+    fun pickingACityGoesBackToTheWindowWhichShowsIt() {
+        // A recent place, to pick with no search.
+        store.entries.add(EntryType.BEDIKAH, now - 20.hours, miami)
+        savedNow()
+        drawingApp(model) {
+            tap(string(Res.string.somewhere_else_now))
+            tap(checkNotNull(miami.label))
+            assertTrue(title in texts())
+            assertTrue(checkNotNull(miami.label) in texts())
+        }
+        assertEquals(miami, model.confirming.single().place)
+    }
+
+    @Test
+    fun allowingLocationDoesNotPickTheCityForAnEarlierDay() {
+        platform.locationAllowed = false
+        val entry = savedForYesterday()
+        val then = string(Res.string.where_title_then)
+        drawingApp(model) {
+            tap(string(Res.string.somewhere_else_then))
+            assertTrue(then in texts())
+            tap(string(Res.string.location_allow))
+            platform.locationAllowed = true
+            model.foundPlace(jerusalem)
+            render()
+            assertTrue(then in texts(), "she still has to pick")
+        }
+        assertEquals(listOf(entry), model.confirming)
+    }
+
+    @Test
+    fun allowingLocationPicksTheCityOfAnEntryMadeNow() {
+        platform.locationAllowed = false
+        savedNow()
+        drawingApp(model) {
+            tap(string(Res.string.somewhere_else_now))
+            tap(string(Res.string.location_allow))
+            platform.locationAllowed = true
+            model.foundPlace(jerusalem)
+            render()
+            assertTrue(title in texts())
+        }
+        assertEquals(jerusalem, model.confirming.single().place)
+        assertEquals(Location(jerusalem, LocationSource.PHONE), model.location)
+    }
+
+    @Test
+    fun theEntryScreensLocationOpensTheSameSearch() {
+        store.entries.add(EntryType.BEDIKAH, now - 20.hours, miami)
+        val search = string(Res.string.place_search)
+
+        /** Searches from the entry screen, under [asked], and picks Miami from the recent places. */
+        fun pickMiami(asked: String) =
+            drawingApp(model) {
+                tap(string(Res.string.entry_location))
+                tap(search)
+                assertTrue(asked in texts())
+                tap(checkNotNull(miami.label))
+                assertFalse(asked in texts())
+            }
+        model.press(Action.SIGHTING)
+        pickMiami(string(Res.string.where_title))
+        assertEquals(miami, model.entry.draft?.place)
+        assertEquals(true, model.entry.draft?.placeChosen)
+        model.cancel()
+        model.pressOn(LocalDate(2026, 11, 25), Action.SIGHTING)
+        pickMiami(string(Res.string.where_title_then))
+        assertEquals(miami, model.entry.draft?.place)
+        assertEquals(brooklyn, model.place())
+    }
+
     /** The texts of the window for a new entry of [type] at [at]. */
     private fun shownFor(
         type: EntryType,
@@ -345,6 +659,7 @@ class ConfirmationTest : ScreenshotTests() {
             ).forEach { (name, entries) ->
                 lightAndDark("saved-$name-$suffix", rtl, tap = outside) { Saved(entries) }
             }
+            lightAndDark("where-then-$suffix", rtl) { EntryPlacePage(model, platform, onBack = {}) }
             assertTrue(string(Res.string.answer_ok) in textsDrawn { Saved(listOf(answered)) }, "the answer in $suffix")
             themed("saved-large-text-$suffix", rtl, fontScale = LARGEST_FONT, tap = outside) { Saved(listOf(answered)) }
         }
@@ -354,5 +669,13 @@ class ConfirmationTest : ScreenshotTests() {
     private fun Saved(
         entries: List<StoredEntry>,
         locationOff: Boolean = true,
-    ) = SavedDialog(entries, model::entryDay, locationOff, {}, {})
+    ) = SavedDialog(
+        entries,
+        model::entryDay,
+        forNow = entries.size == 1,
+        locationOff,
+        onConfirm = {},
+        onElsewhere = {},
+        onEdit = {},
+    )
 }

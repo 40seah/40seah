@@ -2,8 +2,10 @@ package app.fortyseah.ui.entry
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.two_parts
@@ -11,6 +13,7 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.parts.NoticeDialog
+import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_night_of
@@ -18,6 +21,8 @@ import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_periods
 import app.fortyseah.ui.res.saved_title
+import app.fortyseah.ui.res.somewhere_else_now
+import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
@@ -31,15 +36,18 @@ import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The window that confirms what was just saved: an entry with Edit, or past periods saved together ([entries]), and
- * the city. With [locationOff] it says so, as the city may then be an old one.
+ * the city, which [onElsewhere] corrects. With [locationOff] it says so, as the city may then be an old one.
  */
 @Composable
 fun SavedDialog(
     entries: List<StoredEntry>,
     /** The day an entry of a type at a moment is of, at a place, as the engine counts it. */
     entryDay: (EntryType, Instant, Place) -> LocalDate,
+    /** The entry is of today, so the city is where she is, not where she was. */
+    forNow: Boolean,
     locationOff: Boolean,
     onConfirm: () -> Unit,
+    onElsewhere: () -> Unit,
     onEdit: () -> Unit,
 ) {
     val entry = entries.singleOrNull()
@@ -63,6 +71,11 @@ fun SavedDialog(
             }
             Text(placeName(entries.first().place))
             if (locationOff) Text(stringResource(Res.string.location_off_note))
+            OutlineButton(
+                stringResource(if (forNow) Res.string.somewhere_else_now else Res.string.somewhere_else_then),
+                onElsewhere,
+                Modifier.fillMaxWidth(),
+            )
         }
     }
 }

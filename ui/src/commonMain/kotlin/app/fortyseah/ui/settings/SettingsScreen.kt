@@ -259,8 +259,9 @@ fun SettingCard(
     platform: Platform,
 ) {
     val back = model::closeCard
-    // Past periods has its own Save button, so it draws its own page.
+    // Past periods has its own Save button, and an entry's place its own title, so each draws its own page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
+    if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
     CardPage(cardTitle(card), back) {
         when (card.kind) {
             CardKind.LANGUAGE -> {

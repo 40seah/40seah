@@ -162,7 +162,7 @@ fun TimeDialog(
 
 /**
  * A short list of choices in a dialog, under an optional [note], the current one in bold; [onDone] gets null when it
- * is dismissed.
+ * is dismissed. A [last] line, with what it does, opens something else to choose from, such as a search.
  */
 @Composable
 fun <T> ChoiceDialog(
@@ -170,6 +170,7 @@ fun <T> ChoiceDialog(
     choices: List<Pair<T, String>>,
     selected: T,
     note: String? = null,
+    last: Pair<String, () -> Unit>? = null,
     onDone: (T?) -> Unit,
 ) {
     AlertDialog(
@@ -180,24 +181,33 @@ fun <T> ChoiceDialog(
             Column(Modifier.selectableGroup()) {
                 note?.let { Text(plainTerms(it), Modifier.padding(bottom = Space.Small)) }
                 choices.forEach { (value, label) ->
-                    Text(
-                        label,
-                        style =
-                            MaterialTheme.typography.bodyLarge.copy(
-                                fontWeight = if (value == selected) FontWeight.SemiBold else FontWeight.Normal,
-                            ),
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .selectable(value == selected, role = Role.RadioButton) { onDone(value) }
-                                .heightIn(min = Sizes.Touch)
-                                .wrapContentHeight(),
-                    )
+                    val chosen = value == selected
+                    ChoiceLine(label, Modifier.selectable(chosen, role = Role.RadioButton) { onDone(value) }, chosen)
                 }
+                last?.let { (label, open) -> ChoiceLine(label, Modifier.press(open)) }
             }
         },
     )
 }
+
+/** A line of [ChoiceDialog], tapped through [tap], in bold when it is the current choice. */
+@Composable
+private fun ChoiceLine(
+    label: String,
+    tap: Modifier,
+    bold: Boolean = false,
+) = Text(
+    label,
+    Modifier
+        .fillMaxWidth()
+        .then(tap)
+        .heightIn(min = Sizes.Touch)
+        .wrapContentHeight(),
+    style =
+        MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+        ),
+)
 
 /** A line of text to type, such as a note; [onDone] gets null when it is cancelled. */
 @Composable

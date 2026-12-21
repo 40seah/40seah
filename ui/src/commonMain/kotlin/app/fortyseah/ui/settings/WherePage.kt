@@ -12,6 +12,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.LocationSource
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
@@ -25,6 +26,8 @@ import app.fortyseah.ui.res.location_default
 import app.fortyseah.ui.res.location_last_known
 import app.fortyseah.ui.res.location_recent
 import app.fortyseah.ui.res.location_recommended
+import app.fortyseah.ui.res.where_title
+import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.ui.theme.Space
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -63,6 +66,24 @@ fun WhereChoices(
     PlaceSearch(model::search, pick, currentPlace = phones, onUseCurrent = useCurrent.takeIf { allowed })
     val recent = remember(model.revision) { model.recentPlaces() } - setOfNotNull(lastKnown)
     if (recent.isNotEmpty()) PlaceRows(Res.string.location_recent, recent, pick)
+}
+
+/** [WhereChoices] for one entry: the draft on the entry screen, or else the one the confirmation window shows. */
+@Composable
+internal fun EntryPlacePage(
+    model: AppModel,
+    platform: Platform,
+    onBack: () -> Unit,
+) {
+    // Read once, so the page keeps its title while it slides away after a pick.
+    val draft = remember { model.entry.draft }
+    val forNow = remember { draft?.let(model::isForNow) ?: model.confirmingIsForNow }
+    CardPage(stringResource(if (forNow) Res.string.where_title else Res.string.where_title_then), onBack) {
+        WhereChoices(model, platform, takesPhonesPlace = forNow) {
+            if (draft != null) model.pickPlace(it) else model.correctPlace(it)
+            onBack()
+        }
+    }
 }
 
 /** Whether location is allowed, read again when a fix arrives and on the way back from the prompt or the Settings. */

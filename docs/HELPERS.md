@@ -267,7 +267,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `GoToDate`: the calendar icon in a paged screen's pull-down that opens `DateDialog` on the page on show, limited to
   the pages the screen reaches. Used by the calendar and the zmanim page.
 - `TimeDialog`: picks a time of day, on the language's clock.
-- `ChoiceDialog`: picks one of a short list, under an optional note.
+- `ChoiceDialog`: picks one of a short list, under an optional note, with an optional last line that opens something
+  else, such as a search.
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
@@ -315,7 +316,8 @@ its page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
 
-- `SavedDialog`: the window that confirms every saved entry, or past periods saved together, with the city.
+- `SavedDialog`: the window that confirms every saved entry, or past periods saved together, with the city and a
+  button to correct it.
 - `entryLines`: an entry in words for a dialog about it: its type and its day or night, with its time if given.
 
 ## Text
@@ -427,6 +429,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
   per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
+- `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries waiting to be confirmed to the city she was in,
+  and whether an entry is of today, so its city is where she is.
 - `EntryDraft`: an entry being made, always with a place.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
@@ -561,6 +565,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `WhereChoices`: what "Where are you?" shows, in Settings, on the first run and whenever no location is known: the
   advice to allow location, the last known location, the city search and recent places.
+- `EntryPlacePage`: `WhereChoices` for one entry, from the entry screen or the confirmation window: "Where are you?",
+  or "Where were you?" for an earlier day.
 - `rememberLocationAllowed`: whether location is allowed, read again on the way back from the phone's prompt.
 - `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
 
@@ -912,8 +918,8 @@ Fixtures are synthetic and say so. Never commit a real history.
 The `:testkit` module holds the fixtures every module's tests share. Every multiplatform module's `commonTest`
 depends on it (root `build.gradle.kts`), and nothing else does, so it never ships.
 
-- `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`: places used across
-  the tests.
+- `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: places used
+  across the tests.
 - `TestClock`: a clock the test moves by hand.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,

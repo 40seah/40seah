@@ -71,6 +71,7 @@
     <string name="entry_type">סארט</string>
     <string name="entry_time">צייט</string>
     <string name="entry_location">ארט</string>
+    <string name="place_search">זוכן א שטאט</string>
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
     <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>
     <string name="submit">אפהיטן</string>
@@ -80,6 +81,8 @@
     <string name="saved_title">אפגעהיטן</string>
     <string name="saved_edit">טוישן</string>
     <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>
+    <string name="somewhere_else_now">איך בין ערגעץ אנדערש</string>
+    <string name="somewhere_else_then">איך בין געווען ערגעץ אנדערש</string>
     <plurals name="saved_periods">
         <item quantity="one">איין פריערדיגע וסת</item>
         <item quantity="other">%1$d פריערדיגע וסתות</item>
@@ -217,6 +220,7 @@
 
     <!-- Where are you? -->
     <string name="where_title">וואו זענט איר?</string>
+    <string name="where_title_then">וואו זענט איר געווען?</string>
     <string name="location_why">די שקיעה ווענדט זיך וואו איר זענט. דערלויבט אן אומגעפערן ארט, כדי די זמנים זאלן בלייבן ריכטיג ווען איר פארט.</string>
     <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, דערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די אפליקאציע.</string>
     <string name="location_allow">דערלויבן צו ניצן מיין ארט</string>

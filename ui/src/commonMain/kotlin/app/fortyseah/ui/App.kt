@@ -135,7 +135,7 @@ private fun Screens(
                         NavEntry(page, metadata = motionOf(page, lessMotion)) {
                             TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
                             // Drawn after its page, so it opens over the page's own sheets, such as a day's card.
-                            if (page == model.pages.last() && page !in CORRECTING) Confirmation(model, platform)
+                            if (page == model.pages.last() && page !in CORRECTING) Confirmation(model, platform, now)
                         }
                     }
                 }
@@ -149,20 +149,24 @@ private fun Screens(
 private fun Confirmation(
     model: AppModel,
     platform: Platform,
+    now: Instant,
 ) {
     val saved = remember(model.revision) { model.confirming }
     if (saved.isEmpty()) return
     SavedDialog(
         saved,
         model::entryDay,
+        forNow = remember(saved, now) { model.confirmingIsForNow },
         locationOff = platform.canRequestLocation && !model.rememberLocationAllowed(platform),
         onConfirm = model::confirmed,
+        onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
         onEdit = model::editConfirming,
     )
 }
 
 /** The pages on which she sets an entry or her place right: the window waits until they close. */
-private val CORRECTING = setOf(Page.Entry, Page.Setting(Card(CardKind.WHERE)))
+private val CORRECTING =
+    setOf(Page.Entry, Page.Setting(Card(CardKind.WHERE)), Page.Setting(Card(CardKind.ENTRY_PLACE)))
 
 /** [page] on the back stack: a tab's in the frame's room ([modifier]); any other over the whole window. */
 @Composable
@@ -194,6 +198,7 @@ private fun PageContent(
                     sunset = model::sunset,
                     entryDay = model::entryDay,
                     actions = model,
+                    onSearchPlace = { model.open(Card(CardKind.ENTRY_PLACE)) },
                     countdown = model.entry,
                     preview = model::previewDraft,
                     shailahOpen = remember(model.revision) { model.openShailahs().isNotEmpty() },

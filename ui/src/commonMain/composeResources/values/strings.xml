@@ -78,6 +78,7 @@
     <string name="entry_type">Type</string>
     <string name="entry_time">Time</string>
     <string name="entry_location">Location</string>
+    <string name="place_search">Search for a city</string>
     <string name="entry_time_note">Time is when you pressed the button.</string>
     <string name="entry_sunset_today">Sunset that day %1$s.</string>
     <string name="submit">Submit</string>
@@ -87,6 +88,8 @@
     <string name="saved_title">Saved</string>
     <string name="saved_edit">Edit</string>
     <string name="location_off_note">Automatic location is off.</string>
+    <string name="somewhere_else_now">I’m somewhere else</string>
+    <string name="somewhere_else_then">I was somewhere else</string>
     <plurals name="saved_periods">
         <item quantity="one">%1$d past period</item>
         <item quantity="other">%1$d past periods</item>
@@ -227,6 +230,7 @@
 
     <!-- Where are you? -->
     <string name="where_title">Where are you?</string>
+    <string name="where_title_then">Where were you?</string>
     <string name="location_why">Sunset depends on where you are. Allow approximate location so your times stay right when you travel.</string>
     <string name="location_recommended">For the most accurate times, allow location. Your city then updates by itself when you open the app.</string>
     <string name="location_allow">Allow location</string>

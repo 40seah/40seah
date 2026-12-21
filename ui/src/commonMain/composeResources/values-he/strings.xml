@@ -72,6 +72,7 @@
     <string name="entry_type">סוג</string>
     <string name="entry_time">שעה</string>
     <string name="entry_location">מקום</string>
+    <string name="place_search">חיפוש עיר</string>
     <string name="entry_time_note">השעה נקבעת לפי רגע הלחיצה על הכפתור.</string>
     <string name="entry_sunset_today">השקיעה באותו יום %1$s.</string>
     <string name="submit">שמירה</string>
@@ -81,6 +82,8 @@
     <string name="saved_title">נשמר</string>
     <string name="saved_edit">עריכה</string>
     <string name="location_off_note">המיקום האוטומטי כבוי.</string>
+    <string name="somewhere_else_now">אני במקום אחר</string>
+    <string name="somewhere_else_then">הייתי במקום אחר</string>
     <plurals name="saved_periods">
         <item quantity="one">וסת קודמת אחת</item>
         <item quantity="two">שתי וסתות קודמות</item>
@@ -220,6 +223,7 @@
 
     <!-- Where are you? -->
     <string name="where_title">איפה אתם נמצאים?</string>
+    <string name="where_title_then">איפה הייתם?</string>
     <string name="location_why">השקיעה תלויה במקום שבו אתם נמצאים. כדי שהזמנים יישארו נכונים גם בנסיעות, אפשרו גישה למיקום משוער.</string>
     <string name="location_recommended">כדי שהזמנים יהיו מדויקים ככל האפשר, אפשרו גישה למיקום. העיר תתעדכן מעצמה בכל פתיחה של האפליקציה.</string>
     <string name="location_allow">אישור גישה למיקום</string>

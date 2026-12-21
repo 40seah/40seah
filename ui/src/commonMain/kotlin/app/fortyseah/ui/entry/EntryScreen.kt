@@ -52,6 +52,7 @@ import app.fortyseah.ui.res.entry_title
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_type
 import app.fortyseah.ui.res.entry_which_bedikah
+import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
@@ -119,6 +120,8 @@ fun EntryScreen(
     entryDay: (EntryType, Instant, Place) -> LocalDate,
     actions: EntryActions,
     countdown: CountdownActions,
+    /** Opens the city search for the entry's place, over this screen. */
+    onSearchPlace: () -> Unit = {},
     preview: (EntryDraft) -> TodayView? = { null },
     shailahOpen: Boolean = false,
 ) {
@@ -299,6 +302,11 @@ fun EntryScreen(
                     (listOfNotNull(currentPlace) + recentPlaces.filter { it != currentPlace })
                         .map { it to placeLabel(it, currentPlace) },
                 selected = draft.place,
+                last =
+                    stringResource(Res.string.place_search) to {
+                        picking = null
+                        onSearchPlace()
+                    },
             ) { done(it, actions::pickPlace) }
         }
 
