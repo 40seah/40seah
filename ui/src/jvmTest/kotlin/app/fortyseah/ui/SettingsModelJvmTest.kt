@@ -23,7 +23,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.res.undo
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.text.shortDateText
 import kotlinx.datetime.LocalDate
@@ -118,7 +117,8 @@ class SettingsModelJvmTest {
         val model = model().pastFirstRun()
         model.press(Action.SIGHTING)
         model.entry.submit()
-        model.undo()
+        model.editConfirming()
+        model.deleteEditing()
         assertTrue(store.entries.active().isEmpty())
         assertFalse(model.pastPeriodsOffer())
         assertFalse(model().pastPeriodsOffer())
@@ -267,13 +267,12 @@ class SettingsModelJvmTest {
     }
 
     @Test
-    fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItOffersUndoThere() {
+    fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItGoesBackThere() {
         val model = model().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
         val sighting = model.sightings().single()
         val card = Card(CardKind.PAST_PERIODS)
         model.open(card)
         val row = composed { keep -> keep(shortDateText(sighting.date)) }
-        val undo = string(Res.string.undo)
         drawingApp(model) {
             tap(row)
             assertEquals(sighting.id, model.entry.draft?.editing)
@@ -281,7 +280,7 @@ class SettingsModelJvmTest {
             model.deleteEditing()
             render()
             assertEquals(Page.Setting(card), model.pages.last())
-            assertTrue(undo in texts(), "Undo on the card after a delete")
+            assertTrue(row !in texts(), "it is gone from the card")
         }
     }
 

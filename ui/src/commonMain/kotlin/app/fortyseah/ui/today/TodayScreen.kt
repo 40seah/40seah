@@ -51,7 +51,6 @@ import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
-import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.parts.press
@@ -152,7 +151,6 @@ fun TodayScreen(
                 )
             }
         }
-        LocalPageFoot.current(this)
         countdown.left?.let {
             Text(
                 it.toString(),

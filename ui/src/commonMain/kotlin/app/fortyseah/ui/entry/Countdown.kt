@@ -29,8 +29,11 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.delete_note
+import app.fortyseah.ui.res.delete_title
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.hint_counting
@@ -45,6 +48,7 @@ import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.TimeSource
@@ -122,11 +126,12 @@ private fun CountdownTicker(
 
 /**
  * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown once the entry
- * has its time, and Delete under it when editing.
+ * has its time, and Delete under it when editing, which asks first about the entry, of [day].
  */
 @Composable
 internal fun CountdownArea(
     draft: EntryDraft,
+    day: LocalDate,
     actions: EntryActions,
     countdown: CountdownActions,
 ) {
@@ -181,9 +186,15 @@ internal fun CountdownArea(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
         }
-        // Delete is quiet and comes with Undo, so no confirmation is asked.
         if (draft.editing != null) {
-            QuietButton(stringResource(Res.string.entry_delete), actions::deleteEditing, tint = color(p.textMuted))
+            val delete = stringResource(Res.string.entry_delete)
+            val ask =
+                askFirst<EntryDraft>(
+                    stringResource(Res.string.delete_title),
+                    delete,
+                    { entryLines(it.type, day) + stringResource(Res.string.delete_note) },
+                ) { actions.deleteEditing() }
+            QuietButton(delete, { ask(draft) }, tint = color(p.textMuted))
         }
     }
 }

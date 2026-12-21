@@ -77,8 +77,13 @@
     <string name="submit_seconds">אפהיטן · %1$s</string>
     <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
     <string name="hint_paused">אפגעשטעלט · דריקט אפהיטן</string>
-    <string name="saved_line">%1$s · %2$s</string>
-    <string name="undo">צוריק</string>
+    <string name="saved_title">אפגעהיטן</string>
+    <string name="saved_edit">טוישן</string>
+    <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>
+    <plurals name="saved_periods">
+        <item quantity="one">איין פריערדיגע וסת</item>
+        <item quantity="other">%1$d פריערדיגע וסתות</item>
+    </plurals>
 
     <string name="answer_ask_rav">פרעגן א רב</string>
     <string name="answer_ok">טהור</string>
@@ -87,7 +92,6 @@
     <string name="answer_effect_niddah">ווערט גערעכנט ווי זי האט געזעהן ביי %1$s</string>
     <string name="answer_waiting">ווארט אויפן רב׳ס תשובה</string>
     <string name="answer_confirm">באשטעטיגן</string>
-    <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">פלעק</string>
     <string name="shailah_kind_bedikah">בדיקה</string>
     <string name="shailah_kind_other">אנדערש</string>
@@ -202,7 +206,7 @@
     <string name="settings_auto_save">אויטאמאטיש אפהיטן</string>
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
-    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
+    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -467,7 +471,8 @@
     <string name="entry_edit_title">טוישן די רעקארד</string>
     <string name="entry_save">היט אפ</string>
     <string name="entry_delete">אויסמעקן</string>
-    <string name="deleted_line">אויסגעמעקט · %1$s · %2$s</string>
+    <string name="delete_title">אויסמעקן די רעקארד?</string>
+    <string name="delete_note">מען קען עס צוריקשטעלן פון "לעצטנס אויסגעמעקט" אין סעטינגס.</string>
     <string name="sharing_title">שעירן מיטן מאן</string>
     <string name="sharing_coming_soon">שעירן מיטן מאן קומט באלד.</string>
     <string name="settings_deleted">לעצטנס אויסגעמעקט</string>

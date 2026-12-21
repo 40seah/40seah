@@ -59,6 +59,7 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.utcDate
+import app.fortyseah.engine.time.validOrNull
 import app.fortyseah.ui.entry.DraftCountdown
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AutoSave
@@ -122,6 +123,9 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -130,7 +134,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
@@ -459,19 +462,6 @@ data class DayState(
     val mikvahHeld: Boolean = false,
 )
 
-/** An entry just saved, for the Undo bar. */
-data class JustSaved(
-    val entry: StoredEntry,
-    /** When it was saved: Undo is offered for [AppModel.undoDuration] from then, whichever screen is open. */
-    val savedAt: Instant,
-    /** It was deleted, not saved: Undo brings it back. */
-    val deleted: Boolean = false,
-    /** A shailah was answered from the list: the answer before, which Undo puts back. */
-    val answeredFrom: ShailahOutcome? = null,
-    /** A bedikah was checked off from a tick, where no screen closes after the save. */
-    val checkedOff: Boolean = false,
-)
-
 /**
  * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
  * write. All calls come from the main thread, so the store's writes stay in one place.
@@ -539,9 +529,6 @@ class AppModel(
     val pages: List<Page> get() = stack
 
     val entry = DraftCountdown(stack, ::save)
-
-    var justSaved: JustSaved? by mutableStateOf(null)
-        private set
 
     /** The app lock is up: nothing shows until the user unlocks. */
     var locked: Boolean by mutableStateOf(false)
@@ -684,14 +671,34 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
-    /** After [entry] is saved, deleted or answered ([JustSaved]): it can be undone, and all that reads entries is told. */
-    private fun saved(
-        entry: StoredEntry,
-        checkedOff: Boolean = false,
-        deleted: Boolean = false,
-        answeredFrom: ShailahOutcome? = null,
-    ) {
-        justSaved = JustSaved(entry, clock.now(), deleted, answeredFrom, checkedOff)
+    /** The entries saved and not yet confirmed, a group for each save, oldest first; those gone or deleted left out. */
+    private val toConfirm: List<List<StoredEntry>>
+        get() =
+            validOrNull { store.settings[TO_CONFIRM_KEY]?.let { Json.decodeFromJsonElement(groupsOfIds, it) } }
+                .orEmpty()
+                .map { ids -> ids.mapNotNull { id -> store.entries.get(id)?.takeUnless { it.deleted } } }
+                .filter { it.isNotEmpty() }
+
+    private fun keepToConfirm(groups: List<List<StoredEntry>>) =
+        put(TO_CONFIRM_KEY, Json.encodeToJsonElement(groupsOfIds, groups.map { group -> group.map { it.id } }))
+
+    /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
+    val confirming: List<StoredEntry> get() = toConfirm.firstOrNull().orEmpty()
+
+    /** She confirmed [confirming]: the next save waiting, if any, shows. */
+    fun confirmed() = keepToConfirm(toConfirm.drop(1))
+
+    /** Edit on the window: its entry opens instead. */
+    fun editConfirming() {
+        val entry = confirming.singleOrNull() ?: return
+        confirmed()
+        openEntry(entry.id)
+    }
+
+    /** After [entries] are saved together or answered: they wait to be confirmed, an entry already waiting only once. */
+    private fun saved(entries: List<StoredEntry>) {
+        val ids = entries.map { it.id }
+        keepToConfirm(toConfirm.filter { group -> group.map { it.id } != ids } + listOf(entries))
         entriesChanged()
     }
 
@@ -853,7 +860,7 @@ class AppModel(
 
     /**
      * Her answer about a day of the seven with no bedikah: she [checked] it, saved as a bedikah at a time that counts
-     * for it, or missed it, saved so the engine adds a day or starts again, by her preset (question 16); either undone.
+     * for it, or missed it, saved so the engine adds a day or starts again, by her preset (question 16).
      */
     fun answerMissingBedikah(
         date: LocalDate,
@@ -872,7 +879,7 @@ class AppModel(
                 ) { "Asked about a day she keeps" }
             return checkOff(first.slot, date) { it.bedikahTimeOf(date) }
         }
-        saved(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place))
+        saved(listOf(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place)))
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
@@ -941,7 +948,8 @@ class AppModel(
                 .map { snapshot.pastPeriodTime(it.date, it.onah) }
                 .filter { it < now }
                 .sorted()
-        times.forEach { store.entries.add(EntryType.SIGHTING, it, place) }
+        if (times.isEmpty()) return true
+        val made = times.map { store.entries.add(EntryType.SIGHTING, it, place) }.toMutableList()
         val sightingTimes =
             store.entries
                 .forEngine()
@@ -950,12 +958,12 @@ class AppModel(
         times.forEachIndexed { i, start ->
             val next = sightingTimes.filter { it > start }.minOrNull()
             if (next == null) {
-                if (wentToMikvah) closePeriod(start, now, fitsOnly = false, place)
+                if (wentToMikvah) made += closePeriod(start, now, fitsOnly = false, place)
             } else {
-                closePeriod(start, next, fitsOnly = true, place)
+                made += closePeriod(start, next, fitsOnly = true, place)
             }
         }
-        entriesChanged()
+        saved(made)
         return true
     }
 
@@ -965,11 +973,8 @@ class AppModel(
         limit: Instant,
         fitsOnly: Boolean,
         place: Place,
-    ) {
-        snapshotOf(place).closing(start, limit, fitsOnly).forEach { (type, at) ->
-            store.entries.add(type, at, place)
-        }
-    }
+    ): List<StoredEntry> =
+        snapshotOf(place).closing(start, limit, fitsOnly).map { (type, at) -> store.entries.add(type, at, place) }
 
     /** The stored sightings, newest first and one a day. */
     fun sightings(): List<StoredEntry> =
@@ -1059,8 +1064,8 @@ class AppModel(
     }
 
     /**
-     * A bedikah tick of [date] (today when null) was tapped. An open one is checked off at once, with Undo. A
-     * checked one, or one held by a shailah, opens its entry, to fix it or delete it.
+     * A bedikah tick of [date] (today when null) was tapped. An open one is checked off at once. A checked
+     * one, or one held by a shailah, opens its entry, to fix it or delete it.
      */
     fun tapBedikah(
         tick: BedikahTick,
@@ -1074,8 +1079,8 @@ class AppModel(
     }
 
     /**
-     * Saves the bedikah [slot] as done, with Undo: now, or at its usual time on a day before ([date]). The
-     * reminder's Done button does the same.
+     * Saves the bedikah [slot] as done: now, or at its usual time on a day before ([date]). The reminder's Done
+     * button does the same.
      */
     fun checkOff(
         slot: BedikahSlot,
@@ -1095,7 +1100,7 @@ class AppModel(
             }
         if (!open) return
         val at = time?.invoke(snapshot) ?: bedikahTime(slot, day, snapshot)
-        saved(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), checkedOff = true)
+        saved(listOf(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)))
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1344,9 +1349,6 @@ class AppModel(
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
     fun autoSaveDuration(): Duration? = AutoSave.durationFor(storedAutoSaveSeconds(), platform::accessibilityTimeout)
 
-    /** How long the Undo bar stays: about 10 seconds, scaled the same way. */
-    fun undoDuration(): Duration = platform.accessibilityTimeout(UNDO_SECONDS.inWholeMilliseconds).milliseconds
-
     /** Closes the entry screen. The open-shailos list stays under it. */
     override fun cancel() {
         entry.draft = null
@@ -1418,7 +1420,6 @@ class AppModel(
         settleLocation()
         platform.onReturn()
         inFront = true
-        expireUndo()
         val left = leftAt
         if (flag(Flag.APP_LOCK) && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
     }
@@ -1447,18 +1448,20 @@ class AppModel(
                 kind = d.kind,
                 slot = d.slot,
             )
-            store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
+            val counted = store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
             // A note on the answer, from before the two notes were one, was moved into the note when opened.
-            if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing, d.outcome)
+            val edited =
+                if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing, d.outcome) else counted
             entry.draft = null
-            justSaved = null
             closeListWhenNoneOpen()
-            entriesChanged()
+            saved(listOf(edited))
             return
         }
         val slot = d.slot ?: likelySlot(d)
         entry.draft = null
-        saved(store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot))
+        val made =
+            store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
+        saved(listOf(made))
     }
 
     /**
@@ -1471,22 +1474,10 @@ class AppModel(
         return ticksAt(then.afterOnah, then.sevenDay).firstOrNull { it.state == TickState.OPEN }?.slot
     }
 
-    /** Undo moves a new entry to Recently deleted, where it can still be restored, or brings a deleted one back. */
-    fun undo() {
-        val s = justSaved ?: return
-        val before = s.answeredFrom
-        when {
-            before != null -> store.entries.answerShailah(s.entry.id, before, s.entry.answerNote)
-            s.deleted -> store.entries.restore(s.entry.id)
-            else -> store.entries.delete(s.entry.id)
-        }
-        justSaved = null
-        entriesChanged()
-    }
-
-    /** Opens a saved entry to change or delete it. Nothing saves until Save: there is no countdown. */
+    /** Opens a saved entry to change or delete it, in place of a day's card. Only Save saves: there is no countdown. */
     fun openEntry(id: String) {
         val e = store.entries.get(id)?.takeUnless { it.deleted } ?: return
+        calendarDay = null
         entry.draft =
             EntryDraft(
                 e.type,
@@ -1512,13 +1503,15 @@ class AppModel(
         return setOfNotNull(EntryType.STOPPED_NURSING.takeUnless { nursing })
     }
 
-    /** Deletes the entry being changed: it moves to Recently deleted, with Undo. */
+    /** Deletes the entry being changed: it moves to Recently deleted, and nothing waits for it. */
     override fun deleteEditing() {
         val d = entry.draft ?: return
         val id = d.editing ?: return
-        val e = store.entries.delete(id)
+        store.entries.delete(id)
         entry.draft = null
-        saved(e, deleted = true)
+        // Written without it, so an entry restored later is not asked about.
+        keepToConfirm(toConfirm)
+        entriesChanged()
         closeListWhenNoneOpen()
     }
 
@@ -1528,16 +1521,6 @@ class AppModel(
     fun restore(id: String) {
         store.entries.restore(id)
         entriesChanged()
-    }
-
-    fun undoLeft(): Duration {
-        val s = justSaved ?: return Duration.ZERO
-        return undoDuration() - (clock.now() - s.savedAt)
-    }
-
-    /** Takes the Undo bar away once its time is up. */
-    fun expireUndo() {
-        if (justSaved != null && undoLeft() <= Duration.ZERO) justSaved = null
     }
 
     /** Shailahs with no answer yet, oldest first: the open-shailos list. */
@@ -1555,16 +1538,15 @@ class AppModel(
     }
 
     /**
-     * Answers the shailah [id] at once, with Undo: a swipe on the open-shailos list (right for OK, left and
-     * confirmed for Niddah).
+     * Answers the shailah [id] at once: a swipe on the open-shailos list (right for OK, left and confirmed for
+     * Niddah).
      */
     fun answerNow(
         id: String,
         outcome: ShailahOutcome,
     ) {
         val before = store.entries.get(id) ?: return
-        val answered = store.entries.answerShailah(id, outcome, before.answerNote)
-        if (answered != before) saved(answered, answeredFrom = before.shailahOutcome) else entriesChanged()
+        saved(listOf(store.entries.answerShailah(id, outcome, before.answerNote)))
         closeListWhenNoneOpen()
     }
 
@@ -1601,12 +1583,15 @@ class AppModel(
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */
         const val WHATS_NEW_KEY = "whats-new-seen"
 
+        /** The ids of the entries waiting to be confirmed, in their groups; kept on the phone only too. */
+        const val TO_CONFIRM_KEY = "to-confirm"
+
+        private val groupsOfIds = ListSerializer(ListSerializer(String.serializer()))
+
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"
 
         /** How long the app may be away before it locks again: a short grace period. */
         val LOCK_GRACE: Duration = 60.seconds
-
-        val UNDO_SECONDS = 10.seconds
     }
 }

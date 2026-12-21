@@ -84,8 +84,13 @@
     <string name="submit_seconds">Submit · %1$s</string>
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
-    <string name="saved_line">%1$s · %2$s</string>
-    <string name="undo">Undo</string>
+    <string name="saved_title">Saved</string>
+    <string name="saved_edit">Edit</string>
+    <string name="location_off_note">Automatic location is off.</string>
+    <plurals name="saved_periods">
+        <item quantity="one">%1$d past period</item>
+        <item quantity="other">%1$d past periods</item>
+    </plurals>
 
     <!-- Shailah answer -->
     <string name="answer_ask_rav">Ask rav</string>
@@ -95,7 +100,6 @@
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
     <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>
-    <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">Stain</string>
     <string name="shailah_kind_bedikah">Bedikah</string>
     <string name="shailah_kind_other">Other</string>
@@ -212,7 +216,7 @@
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
-    <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -477,7 +481,8 @@
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
     <string name="entry_delete">Delete</string>
-    <string name="deleted_line">Deleted · %1$s · %2$s</string>
+    <string name="delete_title">Delete this entry?</string>
+    <string name="delete_note">You can restore it from Recently deleted in Settings.</string>
     <string name="sharing_title">Share with partner</string>
     <string name="sharing_coming_soon">Sharing with your partner is coming soon.</string>
     <string name="settings_deleted">Recently deleted</string>

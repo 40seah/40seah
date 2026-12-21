@@ -89,9 +89,8 @@ class AppModelTest {
             todayLines()
                 .first(),
         )
-        assertNotNull(model.justSaved, "it can be undone")
         // Opened later from the day card, it keeps its own type, to delete or move to another day.
-        model.openEntry(assertNotNull(model.justSaved).entry.id)
+        model.openEntry(model.confirming.single().id)
         assertTrue(EntryType.MISSED_BEDIKAH in assertNotNull(model.entry.draft).types)
     }
 
@@ -207,7 +206,7 @@ class AppModelTest {
         assertNull(model.entry.draft)
         val saved = store.entries.active().single()
         assertEquals(Instant.parse("2026-11-29T15:00:00Z"), saved.at)
-        assertEquals(EntryType.SIGHTING, model.justSaved?.entry?.type)
+        assertEquals(EntryType.SIGHTING, model.confirming.single().type)
     }
 
     @Test
@@ -233,34 +232,6 @@ class AppModelTest {
         model.press(Action.SIGHTING)
         model.leaveApp()
         assertNull(model.entry.draft)
-        assertEquals(1, store.entries.active().size)
-    }
-
-    @Test
-    fun undoMovesTheEntryToRecentlyDeleted() {
-        model.press(Action.SIGHTING)
-        model.entry.submit()
-        model.undo()
-        assertTrue(store.entries.active().isEmpty())
-        assertEquals(1, store.entries.recentlyDeleted().size)
-        assertNull(model.justSaved)
-    }
-
-    @Test
-    fun undoIsOfferedForItsTimeFromTheSaveWhateverIsOnScreen() {
-        model.press(Action.SIGHTING)
-        model.entry.submit()
-        // 10 seconds, doubled by the accessibility timeout.
-        assertEquals(20.seconds, model.undoLeft())
-        now += 15.seconds
-        model.expireUndo()
-        assertNotNull(model.justSaved)
-        assertEquals(5.seconds, model.undoLeft())
-        // Time spent on another tab or away from the app counts too.
-        now += 1.minutes
-        model.leaveApp()
-        model.returnToApp()
-        assertNull(model.justSaved)
         assertEquals(1, store.entries.active().size)
     }
 
@@ -472,9 +443,6 @@ class AppModelTest {
                 .active()
                 .single()
                 .id
-        // The Undo bar's time runs out.
-        now += 1.minutes
-        model.expireUndo()
 
         // Opened again: no countdown, and Save overwrites the same row.
         model.openEntry(id)
@@ -484,21 +452,13 @@ class AppModelTest {
         model.pickClock(LocalTime(9, 0))
         model.entry.submit()
         assertNull(model.entry.draft)
-        assertNull(model.justSaved)
         assertEquals(Instant.parse("2026-11-29T14:00:00Z"), store.entries.get(id)?.at)
         assertEquals(1, store.entries.active().size)
 
-        // Delete, with Undo.
+        // Deleted; Recently deleted brings it back.
         model.openEntry(id)
         model.deleteEditing()
         assertTrue(store.entries.active().isEmpty())
-        assertTrue(assertNotNull(model.justSaved).deleted)
-        model.undo()
-        assertEquals(1, store.entries.active().size)
-
-        // Delete again; Recently deleted brings it back.
-        model.openEntry(id)
-        model.deleteEditing()
         assertEquals(listOf(id), model.recentlyDeleted().map { it.id })
         model.restore(id)
         assertEquals(1, store.entries.active().size)
@@ -610,9 +570,10 @@ class AppModelTest {
         assertEquals(listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(2)), ticks.map { it.slot })
         assertTrue(ticks.all { it.state == TickState.OPEN })
 
-        // A tap on today's morning tick checks it off at once, with Undo.
+        // A tap on today's morning tick checks it off at once.
         model.tapBedikah(ticks.first())
-        val saved = assertNotNull(model.justSaved).entry
+        val saved = model.confirming.single()
+        model.confirmed()
         assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
         assertEquals(now, saved.at)
 
@@ -622,7 +583,7 @@ class AppModelTest {
         val week = model.bedikahDays(now)
         assertEquals(listOf(1, 2, 3), week.map { it.number })
         model.tapBedikah(week.first().ticks[1], week.first().date)
-        val missed = assertNotNull(model.justSaved).entry
+        val missed = model.confirming.single()
         assertTrue(missed.at in Instant.parse("2026-12-04T20:00:00Z")..Instant.parse("2026-12-04T22:00:00Z"))
         val firstDay = model.bedikahDays(now).first()
         assertEquals(TickState.DONE, firstDay.ticks[1].state)
@@ -778,13 +739,10 @@ class AppModelTest {
         // Niddah counts as a sighting at the shailah's time: a new hefsek comes next.
         assertEquals(Action.HEFSEK, model.today(now)?.view?.action)
 
-        // Delete is the entry screen's, with Undo.
+        // Delete is the entry screen's.
         model.openEntry(shailah.id)
         model.deleteEditing()
         assertTrue(assertNotNull(store.entries.get(shailah.id)).deleted)
-        assertTrue(assertNotNull(model.justSaved).deleted)
-        model.undo()
-        assertFalse(assertNotNull(store.entries.get(shailah.id)).deleted)
     }
 
     @Test
@@ -815,11 +773,13 @@ class AppModelTest {
         model.cancel()
         assertEquals(Page.ShailahList, model.pages.last())
 
-        // A swipe answers at once, with Undo; the list closes with its last open shailah.
+        // A swipe answers at once, and Edit on its window puts it back; the list closes with its last open shailah.
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
         assertEquals(listOf(earlier.id), model.openShailahs().map { it.id })
         assertTrue(Page.ShailahList in model.pages)
-        model.undo()
+        model.editConfirming()
+        model.pickOutcome(ShailahOutcome.PENDING)
+        model.entry.submit()
         assertEquals(2, model.openShailahs().size)
         model.answerNow(later.id, ShailahOutcome.CONTINUE)
         model.answerNow(earlier.id, ShailahOutcome.NIDDAH)
@@ -944,7 +904,7 @@ class AppModelTest {
         assertFalse(pressBack(model) { model.entry.tick(1.hours) })
         assertNull(model.entry.draft)
         assertTrue(store.entries.active().isEmpty())
-        assertNull(model.justSaved)
+        assertTrue(model.confirming.isEmpty())
     }
 
     @Test
@@ -953,7 +913,7 @@ class AppModelTest {
         assertFalse(back())
         assertNull(model.entry.draft)
         assertTrue(store.entries.active().isEmpty())
-        assertNull(model.justSaved)
+        assertTrue(model.confirming.isEmpty())
     }
 
     @Test
@@ -1024,13 +984,12 @@ class AppModelTest {
         model.entry.submit()
         assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
 
-        // Deleted instead, with Undo on Today.
+        // Deleted instead.
         store.entries.answerShailah(earlier.id, ShailahOutcome.PENDING)
         model.openShailahList()
         model.openEntry(earlier.id)
         model.deleteEditing()
         assertEquals(listOf(Page.Home(Tab.Today)), model.pages)
-        assertTrue(assertNotNull(model.justSaved).deleted)
     }
 
     @Test

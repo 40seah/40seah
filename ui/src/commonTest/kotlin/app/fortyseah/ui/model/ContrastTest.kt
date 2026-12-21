@@ -46,8 +46,6 @@ class ContrastTest {
         // A control that is off still has to be found (WCAG 1.4.11 asks 3:1 of what is needed to see a control).
         assertContrast("$theme disabled text", p.textDisabled, p.background, 3.0)
         assertContrast("$theme disabled text on surface", p.textDisabled, p.surface, 3.0)
-        assertContrast("$theme Undo bar", p.onSnackbar, p.snackbar, 4.5)
-        assertContrast("$theme Undo action", p.snackbarAction, p.snackbar, 4.5)
         // Ring segments carry meaning, so the filled color must stand apart from its track (WCAG 1.4.11).
         listOf(Tone.NIDDAH, Tone.SEVEN_DAYS, Tone.PERMITTED).forEach { tone ->
             val c = p.tone(tone)

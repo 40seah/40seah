@@ -137,8 +137,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
-- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
-  times".
+- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times".
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
@@ -187,12 +186,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `SwipeRow`, `SwipeAction`: a row that answers when swiped one way or the other, showing the answer's color and
   name under it and offering both to screen readers (the open-shailos list).
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Bars.kt`
-
-40seah's own bar, so it stays in the `ui` module.
-
-- `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Window.kt`
 
@@ -254,8 +247,6 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
   keyboard is open. With no title, the body sits in the middle, as on Welcome.
-- `LocalPageFoot`: what Today and every `CardPage` show at the foot of their body, above a bottom row and clear of the
-  system bars: the Undo that `App` provides, so every page gone into offers Undo as Today does (ADR 0070).
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -281,6 +272,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
   value until she confirms. Every confirmation uses it, never a sheet of its own.
+- `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
+  pressed, with an optional `LineIcon` beside its title.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
@@ -318,7 +311,12 @@ its page.
 - `DraftCountdown`: the entry screen's draft, and the holder that edits, ticks and saves it and keeps its page on the
   back stack exactly while it is open.
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
-  editing. A Back gesture held over it pauses the countdown.
+  editing, which asks first. A Back gesture held over it pauses the countdown.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
+
+- `SavedDialog`: the window that confirms every saved entry, or past periods saved together, with the city.
+- `entryLines`: an entry in words for a dialog about it: its type and its day or night, with its time if given.
 
 ## Text
 
@@ -427,7 +425,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
-- `JustSaved`: the entry just saved, deleted or answered, for Undo.
+- `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
+  per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
 - `EntryDraft`: an entry being made, always with a place.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
@@ -562,6 +561,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `WhereChoices`: what "Where are you?" shows, in Settings, on the first run and whenever no location is known: the
   advice to allow location, the last known location, the city search and recent places.
+- `rememberLocationAllowed`: whether location is allowed, read again on the way back from the phone's prompt.
 - `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
@@ -1034,7 +1034,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `pastFirstRun`: a model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs.
-- `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it.
+- `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
 - `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,

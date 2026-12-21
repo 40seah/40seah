@@ -4,7 +4,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,15 +23,13 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
+import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.entry.ShailahListScreen
-import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.askedAbout
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Explained
-import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
-import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.settings.LockScreen
@@ -40,6 +37,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.settings.cardTitle
+import app.fortyseah.ui.settings.rememberLocationAllowed
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.Term
@@ -103,14 +101,6 @@ private fun Screens(
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    // The Undo bar's time runs from the save, whichever page is open.
-    val pendingUndo = model.justSaved
-    if (pendingUndo != null) {
-        LaunchedEffect(pendingUndo) {
-            delay(model.undoLeft())
-            model.expireUndo()
-        }
-    }
     // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead (ADR 0065).
     val pages = rememberSaveableStateHolder()
     when {
@@ -141,23 +131,11 @@ private fun Screens(
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
                     val lessMotion = LocalReduceMotion.current
-                    // Undo, after a save, delete or answer, at the foot of Today and of every page gone into.
-                    CompositionLocalProvider(
-                        LocalPageFoot provides { model.justSaved?.let { UndoBar(it, model::undo) } },
-                    ) {
-                        NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
-                            NavEntry(page, metadata = motionOf(page, lessMotion)) {
-                                TermPage {
-                                    PageContent(
-                                        page,
-                                        model,
-                                        platform,
-                                        now,
-                                        modifier,
-                                        zmanimDay,
-                                    ) { zmanimDay = it }
-                                }
-                            }
+                    NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
+                        NavEntry(page, metadata = motionOf(page, lessMotion)) {
+                            TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
+                            // Drawn after its page, so it opens over the page's own sheets, such as a day's card.
+                            if (page == model.pages.last() && page !in CORRECTING) Confirmation(model, platform)
                         }
                     }
                 }
@@ -165,6 +143,26 @@ private fun Screens(
         }
     }
 }
+
+/** The window for the first save waiting to be confirmed, if any. */
+@Composable
+private fun Confirmation(
+    model: AppModel,
+    platform: Platform,
+) {
+    val saved = remember(model.revision) { model.confirming }
+    if (saved.isEmpty()) return
+    SavedDialog(
+        saved,
+        model::entryDay,
+        locationOff = platform.canRequestLocation && !model.rememberLocationAllowed(platform),
+        onConfirm = model::confirmed,
+        onEdit = model::editConfirming,
+    )
+}
+
+/** The pages on which she sets an entry or her place right: the window waits until they close. */
+private val CORRECTING = setOf(Page.Entry, Page.Setting(Card(CardKind.WHERE)))
 
 /** [page] on the back stack: a tab's in the frame's room ([modifier]); any other over the whole window. */
 @Composable
@@ -297,22 +295,9 @@ private fun TabPage(
                         onMove = { model.calendarDay = shown.plusDays(it) },
                         onPress = { model.pressOn(shown, it) },
                         onClose = model::closeDay,
-                        onOpenEntry = {
-                            model.calendarDay = null
-                            model.openEntry(it)
-                        },
-                        onTick = { tick ->
-                            // An entry behind the tick opens over the calendar, as from the list above.
-                            if (tick.state != TickState.OPEN) model.calendarDay = null
-                            model.tapBedikah(tick, shown)
-                        },
+                        onOpenEntry = model::openEntry,
+                        onTick = { model.tapBedikah(it, shown) },
                     )
-                }
-            }
-            // After a delete or a check-off from the day card, Undo shows over the calendar.
-            model.justSaved?.takeIf { it.deleted || it.checkedOff }?.let { saved ->
-                Box(modifier) {
-                    UndoBar(saved, model::undo)
                 }
             }
         }

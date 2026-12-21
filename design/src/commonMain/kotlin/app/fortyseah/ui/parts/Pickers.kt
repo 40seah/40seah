@@ -2,6 +2,7 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -24,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +40,7 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.hebrewSpan
 import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
@@ -234,7 +238,22 @@ fun <T : Any> askFirst(
     return { pending = it }
 }
 
-/** The dialog the others are built on: an optional [title], [content], Cancel and the [confirm] button. */
+/**
+ * Something she has to answer: it stays until [confirm] or the [other] button is pressed, whatever Back or a tap
+ * outside would do. An [icon] sits beside the [title].
+ */
+@Composable
+fun NoticeDialog(
+    title: String,
+    confirm: String,
+    onConfirm: () -> Unit,
+    other: String? = null,
+    onOther: () -> Unit = {},
+    icon: LineIcon? = null,
+    content: @Composable () -> Unit,
+) = TwoButtonDialog(title, confirm, onConfirm, other, onOther, onDismiss = {}, icon, content)
+
+/** The dialog a step is asked or typed in: an optional [title], [content], Cancel and the [confirm] button. */
 @Composable
 private fun OkCancelDialog(
     title: String?,
@@ -242,12 +261,35 @@ private fun OkCancelDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     content: @Composable () -> Unit,
+) = TwoButtonDialog(title, confirm, onConfirm, stringResource(Res.string.cancel), onCancel, onCancel, null, content)
+
+@Composable
+private fun TwoButtonDialog(
+    title: String?,
+    confirm: String,
+    onConfirm: () -> Unit,
+    other: String?,
+    onOther: () -> Unit,
+    onDismiss: () -> Unit,
+    icon: LineIcon?,
+    content: @Composable () -> Unit,
 ) {
     AlertDialog(
-        onDismissRequest = onCancel,
+        onDismissRequest = onDismiss,
         confirmButton = { QuietButton(confirm, onConfirm) },
-        dismissButton = { CancelButton(onCancel) },
-        title = title?.let { { Text(it) } },
+        dismissButton = other?.let { { QuietButton(it, onOther) } },
+        title =
+            title?.let {
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        icon?.let { LineIconView(it, LocalContentColor.current) }
+                        Text(title)
+                    }
+                }
+            },
         text = content,
     )
 }

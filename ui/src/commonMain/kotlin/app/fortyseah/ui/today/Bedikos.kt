@@ -23,8 +23,8 @@ import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.missing_bedikah_missed
 import app.fortyseah.ui.res.missing_bedikah_note
 import app.fortyseah.ui.res.missing_bedikah_title
-import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.settings.textNamed
+import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.timeText
@@ -47,7 +47,7 @@ fun BedikahChip(
     val p = LocalPalette.current
     val name = slotName(tick.slot)
     Chip(
-        text = tickValue(tick)?.let { stringResource(Res.string.saved_line, name, it) } ?: name,
+        text = tickValue(tick)?.let { dateLineText(name, it) } ?: name,
         onClick = onClick,
         filled = tick.state == TickState.DONE,
         tint = color(p.status.shailah),

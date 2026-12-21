@@ -1,7 +1,6 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.design.res.back
@@ -18,8 +17,6 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.parts.LocalPageFoot
-import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.markedTerms
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
@@ -121,17 +118,6 @@ class ShailahScreenshotTest : ScreenshotTests() {
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
             ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {})
         }
-        // Last, because it changes the history: one shailah answered from the list, with Undo offered.
-        model.answerNow(open.last().id, ShailahOutcome.CONTINUE)
-        val saved = assertNotNull(model.justSaved)
-        val undo =
-            @Composable {
-                CompositionLocalProvider(LocalPageFoot provides { UndoBar(saved, {}) }) {
-                    ShailahListScreen(model.openShailahs(), model::previewAnswer, {}, { _, _ -> }, {})
-                }
-            }
-        lightAndDark("shailah-list-undo-$suffix", rtl, content = undo)
-        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = LARGEST_FONT, content = undo)
     }
 
     private val newShailah =

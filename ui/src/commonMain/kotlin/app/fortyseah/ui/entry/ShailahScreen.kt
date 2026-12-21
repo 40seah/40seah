@@ -98,8 +98,8 @@ fun ShailahPill(
 }
 
 /**
- * The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
- * showing what Niddah would change.
+ * The open-shailos list (spec). Swiping toward the end answers OK at once; toward the start asks first, showing
+ * what Niddah would change.
  */
 @Composable
 fun ShailahListScreen(

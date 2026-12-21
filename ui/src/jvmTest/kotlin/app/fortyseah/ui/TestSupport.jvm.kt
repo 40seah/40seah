@@ -131,9 +131,12 @@ class AppScene internal constructor(
             .maxBy { it.size.width * it.size.height }
 }
 
-/** [this] model with one past period saved, by day on [date], with the mikvah after it. */
+/** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
 fun AppModel.withPastPeriod(date: LocalDate) =
-    apply { savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true) }
+    apply {
+        savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
+        confirmed()
+    }
 
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
 fun sampleModel(

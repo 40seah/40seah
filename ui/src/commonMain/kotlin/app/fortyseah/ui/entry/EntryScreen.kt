@@ -147,7 +147,7 @@ fun EntryScreen(
         title = stringResource(title),
         onClose = actions::cancel,
         onTap = countdown::pause,
-        footer = { CountdownArea(draft, actions, countdown) },
+        footer = { CountdownArea(draft, day, actions, countdown) },
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {

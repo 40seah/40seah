@@ -48,9 +48,7 @@ fun WhereChoices(
     val location = model.location
     val phones = location?.takeIf { it.source == LocationSource.PHONE }?.place
     val lastKnown = phones.takeIf { model.placeNeeded }
-    // Read again when a fix arrives, and on the way back from the phone's prompt or its Settings.
-    val focused = LocalWindowInfo.current.isWindowFocused
-    val allowed = remember(location, model.inFront, focused) { platform.locationAllowed }
+    val allowed = model.rememberLocationAllowed(platform)
     val useCurrent =
         pickOnceFound(phones.takeIf { allowed && lastKnown == null }, platform::requestLocation, pick)
     if (platform.canRequestLocation && !allowed) {
@@ -65,6 +63,13 @@ fun WhereChoices(
     PlaceSearch(model::search, pick, currentPlace = phones, onUseCurrent = useCurrent.takeIf { allowed })
     val recent = remember(model.revision) { model.recentPlaces() } - setOfNotNull(lastKnown)
     if (recent.isNotEmpty()) PlaceRows(Res.string.location_recent, recent, pick)
+}
+
+/** Whether location is allowed, read again when a fix arrives and on the way back from the prompt or the Settings. */
+@Composable
+internal fun AppModel.rememberLocationAllowed(platform: Platform): Boolean {
+    val focused = LocalWindowInfo.current.isWindowFocused
+    return remember(location, inFront, focused) { platform.locationAllowed }
 }
 
 /** [places] to pick from, under [title]. */
