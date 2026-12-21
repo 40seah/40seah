@@ -7,7 +7,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
-import app.fortyseah.ui.REPOSITORY
 import app.fortyseah.ui.model.ReleaseNotes
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.changelog
@@ -17,6 +16,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.linkOpener
+import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.res.whats_new_all
@@ -56,7 +56,7 @@ internal fun ColumnScope.WhatsNewList(
     val open = linkOpener()
     LinkLine(
         stringResource(Res.string.whats_new_all),
-        { open("$REPOSITORY/blob/main/${changelog(language)}") },
+        { open(repositoryFile(changelog(language))) },
         Modifier.align(Alignment.CenterHorizontally),
     )
 }

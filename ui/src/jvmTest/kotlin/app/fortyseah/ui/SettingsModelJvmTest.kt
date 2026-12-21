@@ -21,6 +21,9 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.about_privacy
+import app.fortyseah.ui.res.sharing_coming_soon
+import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.undo
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.text.shortDateText
@@ -283,6 +286,22 @@ class SettingsModelJvmTest {
             assertEquals(Page.Setting(card), model.pages.last())
             assertTrue(undo in texts(), "Undo on the card after a delete")
         }
+    }
+
+    @Test
+    fun settingsOffersSharingWhoseCardSaysItIsComingSoon() {
+        val model = model().pastFirstRun()
+        model.selectTab(Tab.Settings)
+        drawingApp(model) { assertTrue(string(Res.string.sharing_title) in texts()) }
+        model.open(Card(CardKind.SHARING))
+        drawingApp(model) { assertTrue(string(Res.string.sharing_coming_soon) in texts()) }
+    }
+
+    @Test
+    fun aboutLinksToThePrivacyPolicy() {
+        val model = model().pastFirstRun()
+        model.open(Card(CardKind.ABOUT))
+        drawingApp(model) { assertTrue(string(Res.string.about_privacy) in texts()) }
     }
 
     @Test

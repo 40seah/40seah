@@ -283,14 +283,14 @@
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>
     <string name="rav_take_back_confirm">לבטל</string>
     <string name="rav_take_back_text">האפליקציה תחזור לדרך המנהג שנבחר, ותשאל שוב בכל מקום שיש בו שאלה, עד שתבחרו שוב את תשובת הרב.</string>
-    <string name="missing_bedikah_title">יום %1$s: האם בדקת?</string>
+    <string name="missing_bedikah_title">יום %1$s: נעשתה בדיקה?</string>
     <string name="missing_bedikah_checked">כן, בדקתי</string>
     <string name="missing_bedikah_missed">לא, לא בדקתי</string>
     <string name="missing_bedikah_note">לא נרשמה בדיקה ביום זה. עד שתענו, האפליקציה מניחה שהבדיקה נעשתה.</string>
     <string name="missing_bedikah_from_sunrise">ענו "כן" רק על בדיקה שנעשתה בין הנץ החמה לשקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענו "כן" רק על בדיקה שנעשתה בין עלות השחר לשקיעה.</string>
-    <string name="missing_bedikah_if_add_a_day">אם לא בדקת, ליל הטבילה נדחה.</string>
-    <string name="missing_bedikah_if_recount">אם לא בדקת, ספירת שבעה נקיים מתחילה מחדש.</string>
+    <string name="missing_bedikah_if_add_a_day">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
+    <string name="missing_bedikah_if_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים, אחרי הריון, לידה או הפלה</string>
     <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, וחודש העיבור נמנה</string>
@@ -450,7 +450,7 @@
     <string name="backup_open">פתיחת הגיבוי של הטלפון</string>
     <string name="backup_phone_choices">כדי לגבות עכשיו, או לגבות גם ברשת הסלולרית: בהגדרות הטלפון, תחת Google › גיבוי.</string>
     <string name="settings_export">ייצוא</string>
-    <string name="export_explain">שומר את כל מה שנרשם, ואת הגדרות המנהג, בקובץ נעול בסיסמה שתבחרו. אפשר להשתמש בו כדי לעבור לטלפון חדש או לשמור עותק משלך. בלי הסיסמה אף אחד לא יכול לפתוח את הקובץ, גם לא אתם.</string>
+    <string name="export_explain">שומר את כל מה שנרשם, ואת הגדרות המנהג, בקובץ נעול בסיסמה שתבחרו. אפשר להשתמש בו כדי לעבור לטלפון חדש או לשמור עותק משלכם. בלי הסיסמה אף אחד לא יכול לפתוח את הקובץ, גם לא אתם.</string>
     <string name="export_passphrase">סיסמה</string>
     <string name="export_repeat">אימות סיסמה</string>
     <string name="export_short">לפחות 8 תווים.</string>
@@ -471,8 +471,8 @@
     <string name="entry_save">שמירה</string>
     <string name="entry_delete">מחיקה</string>
     <string name="deleted_line">נמחק · %1$s · %2$s</string>
-    <string name="settings_partner">שיתוף עם בן הזוג</string>
-    <string name="partner_coming_soon">שיתוף עם בן הזוג יגיע בקרוב.</string>
+    <string name="sharing_title">שיתוף עם בן הזוג</string>
+    <string name="sharing_coming_soon">שיתוף עם בן הזוג יגיע בקרוב.</string>
     <string name="settings_deleted">נמחקו לאחרונה</string>
     <string name="deleted_none">אין רישומים שנמחקו.</string>
     <string name="deleted_restore">שחזור</string>

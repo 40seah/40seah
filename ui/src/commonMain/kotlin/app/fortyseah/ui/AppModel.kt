@@ -100,13 +100,13 @@ import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
-import app.fortyseah.ui.res.settings_partner
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
+import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
@@ -143,6 +143,9 @@ const val APP_NAME = "40seah"
 
 /** The project's code on GitHub, which every link to it starts from. */
 const val REPOSITORY = "https://github.com/40seah/40seah"
+
+/** [path] in the repository, as `main` has it. */
+fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 
 /** What each phone supplies to the shared screens. */
 interface Platform {
@@ -312,8 +315,8 @@ enum class CardKind(
     APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
     BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
 
-    /** Sharing with her partner, not built yet: the card says it is coming soon. */
-    PARTNER(Res.string.settings_partner, LineIcon.PEOPLE),
+    /** Not built yet (ADR 0051). */
+    SHARING(Res.string.sharing_title, LineIcon.PEOPLE),
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
 
