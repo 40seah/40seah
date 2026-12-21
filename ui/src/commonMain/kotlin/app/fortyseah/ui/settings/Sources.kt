@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * A ruling where the poskim differ, under Help, Sources: `source_<name>`, `_ruling` and `_citation` as Chassidish has
- * it, or an option's own `source_<name>_<option>_ruling` and `_citation`. [rule] is the Custom rule that changes it.
+ * it, or an option's own `source_<name>_<option>_ruling` and `_citation`. [rule] sets it, on Custom or by her rav.
  */
 enum class Source(
     val rule: String,

@@ -144,7 +144,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         suffix: String,
         rtl: Boolean,
     ) {
-        val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-20T21:00") }) }
+        val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
         val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }

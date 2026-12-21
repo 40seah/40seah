@@ -43,6 +43,18 @@ fun HalachicClock.entryDate(
     place: Place,
 ): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
 
+/** The dates she said she did not check on, from [EntryType.MISSED_BEDIKAH] entries. */
+@EngineOnly
+fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
+    entries
+        .filter { !it.deleted && it.type == EntryType.MISSED_BEDIKAH }
+        .map { entryDate(it.type, it.at, it.place) }
+        .toSet()
+
+/** The questions for her rav that the notices raise, each once, up to [until]. */
+fun Timeline.ravQuestions(until: Instant = Instant.DISTANT_FUTURE): List<RavQuestion> =
+    flags.filter { it.at <= until }.mapNotNull { it.question }.distinct()
+
 /** The civil date an entry of [type], a hefsek or mikvah, at this moment is for: see [HalachicClock.entryDate]. */
 @EngineOnly
 fun HalachicMoment.entryDate(type: EntryType): LocalDate =

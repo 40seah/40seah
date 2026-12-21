@@ -218,14 +218,23 @@ object SettingsCodec {
     /** The rule whose default awaits [question], if it has one. */
     fun ruleFor(question: RavQuestion): Rule? = rules.firstOrNull { it.question == question }
 
-    /** [settings] with her rav's [answers] (ADR 0087): each sets its question's rule; one that does not fit is left. */
+    /**
+     * [settings] with her rav's [answers] (ADR 0087): each settled one sets its question's rule. An answer that does not
+     * fit its question, such as one a later version dropped, is left out, so the question is raised again.
+     */
     fun withRavAnswers(
         settings: HalachicSettings,
         answers: Map<RavQuestion, String>,
-    ): HalachicSettings =
-        answers.entries.fold(settings.copy(ravAnswers = answers)) { s, (question, value) ->
-            ruleFor(question)?.let { rule -> validOrNull { rule.with(s, value) } } ?: s
+    ): HalachicSettings {
+        val fitting = answers.filter { (question, value) -> value in answersTo(question) }
+        return fitting.entries.fold(settings.copy(ravAnswers = fitting)) { s, (question, value) ->
+            ruleFor(question)?.takeIf { value != RAV_EACH_TIME }?.with(s, value) ?: s
         }
+    }
+
+    /** What her rav may answer to [question]: an option of its rule, or that the app's way stands, or each time. */
+    fun answersTo(question: RavQuestion): List<String> =
+        (ruleFor(question)?.options ?: listOf(RAV_NOTED)) + RAV_EACH_TIME
 
     /** The rule stored as [key]; throws [IllegalArgumentException] for a key the app lacks. */
     fun rule(key: String): Rule = requireNotNull(rules.firstOrNull { it.key == key }) { "Unknown rule: $key" }
@@ -257,7 +266,10 @@ object SettingsCodec {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
         val base = encode(Presets.of(settings.base))
         // A rule her rav answered keeps its own row: his answer is stored apart from Custom's.
-        val answered = rules.filter { it.question in settings.ravAnswers }.map { it.key }.toSet()
+        val answered =
+            settled(settings.ravAnswers).let { q ->
+                rules.filter { it.question in q }.map { it.key }.toSet()
+            }
         return (encode(settings) - answered).mapValues { (key, value) ->
             value.takeIf { key == PRESET || key == BASE || base[key] != value }
         }

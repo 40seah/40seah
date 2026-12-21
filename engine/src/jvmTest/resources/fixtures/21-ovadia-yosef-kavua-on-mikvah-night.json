@@ -1,6 +1,6 @@
 {
   "name": "R. Ovadia Yosef: mikvah night on a vest kavua",
-  "notes": "Synthetic. Three night flows on 10 Shevat, 10 Adar I and 10 Adar II set a vest kavua of the date. Mikvah night after the next flow falls on the night of 10 Nisan: she immerses, and they stay apart that night. That night passes with no bedikah entered, so it does not count toward uprooting the kavua (rav question 8).",
+  "notes": "Synthetic. Three night flows on 10 Shevat, 10 Adar I and 10 Adar II set a vest kavua of the date. Mikvah night after the next flow falls on the night of 10 Nisan: she immerses, and they stay apart that night.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "ovadia-yosef" },
   "range": ["2027-04-06", "2027-04-20"],
@@ -25,7 +25,7 @@
       "night of 2027-04-16": ["kavua-hachodesh10"]
     },
     "onahsComplete": true,
-    "flags": ["kavua-off-pattern", "vest-on-mikvah-night", "stricter-default"],
+    "flags": ["kavua-off-pattern", "vest-on-mikvah-night"],
     "kavuahs": ["hachodesh:10:0:night:1"],
     "mikvahNight": "2027-04-16"
   }

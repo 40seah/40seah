@@ -25,13 +25,26 @@ class KosherZmanim(
         val sunset = calendar.seaLevelSunset
         return DayZmanim(
             date = date,
-            dawn = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + rules.dawn.degrees),
+            dawn = dawn(calendar),
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
             // KosherKotlin subtracts candleLightingOffset (set in calendarFor) from sea-level sunset.
             candleLighting = calendar.candleLighting.momentOfOccurrence,
         )
+    }
+
+    /**
+     * Dawn by [TimeRules.dawn]. Where the sun never gets so low but does reach a shallower dawn, the earlier of that one
+     * and sunrise less [Dawn.fallbackMinutes], so it is never later than either; where it reaches neither, null.
+     */
+    private fun dawn(calendar: ZmanimCalendar): Instant? {
+        fun at(dawn: Dawn) = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + dawn.degrees)
+        val dawn = rules.dawn
+        at(dawn)?.let { return it }
+        val shallower = Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull(::at) ?: return null
+        val minutes = calendar.seaLevelSunrise?.minus(dawn.fallbackMinutes.minutes) ?: return shallower
+        return minOf(shallower, minutes)
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */

@@ -287,7 +287,7 @@ enum class BedikahFrom {
     DAWN,
 }
 
-/** Day 1 or 7 of the seven days with no bedikah recorded. */
+/** Day 1 or 7 of the seven days with no bedikah recorded (rav question 16). */
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
@@ -388,12 +388,15 @@ enum class VestSpan {
 }
 
 /** Until when a reminder bedikah after an onah of haflagah or yom hachodesh is asked for. */
-enum class ReminderBedikahUntil {
+enum class ReminderBedikahUntil(
+    /** The onah after it, counted from 1, whose end is awaited too if it is later than a day; null for a day only. */
+    val onahsAfter: Int?,
+) {
     /** The later of a day after the onah and the end of the second onah after it (rav question 30). */
-    SECOND_ONAH_OR_A_DAY,
+    SECOND_ONAH_OR_A_DAY(2),
 
     /** A day after the onah. */
-    A_DAY,
+    A_DAY(null),
 }
 
 /** Whether the onah before onah beinonis is kept too: the day of day 29 when the night of day 30 is kept. */

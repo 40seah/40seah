@@ -10,7 +10,6 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
-import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
@@ -111,6 +110,8 @@ class VestosTest {
         // By the Chassidish default, a pass counts only with a bedikah during it (BB 11:9 n. יח; rav question 8).
         val unchecked = h.timeline("2027-04-01", "2027-08-31")
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah }, "still in effect")
+        // While whether it still stands is in doubt, onah beinonis is kept beside it, as are both sides.
+        assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis kept too")
         assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in unchecked.ravQuestions())
     }
 
@@ -123,6 +124,14 @@ class VestosTest {
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
         val t = h.timeline("2027-06-28", "2027-08-31")
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
+        // A bedikah only after each onah, that night, does not count: it is a question for the rav (BB 11:9 n. כ).
+        val after = History()
+        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
+            .forEach { after.sighting("${it}T10:00") }
+        listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { after.bedikah("${it}T21:00") }
+        val late = after.timeline("2027-04-01", "2027-08-31")
+        assertTrue(late.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah })
+        assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in late.ravQuestions())
     }
 
     @Test

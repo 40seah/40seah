@@ -1,7 +1,6 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.place.Place
-import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** What the user recorded. Only entries are stored; everything else is calculated from them. */
@@ -66,10 +65,6 @@ data class Entry(
     /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
 )
-
-/** The dates she said she did not check on, from [EntryType.MISSED_BEDIKAH] entries. */
-fun missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
-    entries.filter { !it.deleted && it.type == EntryType.MISSED_BEDIKAH }.map { it.place.dateOf(it.at) }.toSet()
 
 /** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */
 val Entry.isBedikah: Boolean

@@ -2,7 +2,8 @@
 
 - Status: Accepted, amended by [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md)
 - Date: 2026-12-20
-- Amends: [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md)
+- Amends: [0041](0041-presets-as-layers-bneh-beisecha.md) (its decisions 2 and 5) and
+  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md)
 
 ## Context
 
@@ -15,8 +16,9 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 
 - **A setting, defaulting to the chumra.** Each question is a rule in `docs/presets/presets.md` (ADR 0083) whose
   default is its stricter side, with the lenient views as options, marked "awaiting the rav" with its question number.
-- **One notice.** `RavQuestion` names each question by its number in the log. Where a stricter default changes a
-  result, the engine adds a `FlagKind.STRICTER_DEFAULT` flag carrying the question, for the shared popup to show.
+- **One notice.** `RavQuestion` names each question, with its number in the log. Where a stricter default changes a
+  result, the engine adds a `FlagKind.STRICTER_DEFAULT` flag carrying the question; ADR 0087 shows it and saves the
+  rav's answer. A question that a night's other onahs would decide anyway raises none.
 - **Mikvah night.** An Or Zarua onah on mikvah night is kept like its vest (question 9, BB 11:13), and the night of day
   31 like day 30 (question 10, BB 18:5 and 18:6): mikvah night moves, by the vest's setting. A mikvah night moved onto
   Yom Tov night moves past it (question 17, BB 18 n. יב), which amends 0043. Day 31 as her only day of onah beinonis
@@ -27,32 +29,36 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   and intervals of other flows), it is kept with no acceptance, and three misses uproot it. Such kavuahs are: one of
   the 30th past a month with no 30th (question 12, ADR 0076), one from sightings in the 24 months after a birth while
   they are exempt (question 19, BB 22 s.k. יב, in the name of the Chazon Ish), and one from blood found on a bedikah
-  three times on one date or interval (question 20, BB 10:7), followed from the findings alone.
+  three times on one date or interval (question 20, BB 10:7), whose intervals are counted between the findings and
+  whose dates are met by a finding or a period.
 - **Uprooting needs a bedikah.** An onah of a vest kavua that passes with no period counts toward uprooting it only
-  with a bedikah recorded during it (question 8, BB 11:9 n. יח). Each pass without one is a notice asking whether she
-  checked.
-- **A weekday vest from three periods** (question 7, BB 30:1), offered as before. The thresholds of a dilug wait on
-  the rav (questions 1 to 6 and 23) and are unchanged.
+  with a bedikah recorded during it (question 8, BB 11:9 n. יח); one after it is for the rav (n. כ). A pass without one
+  raises the question and leaves the kavua in doubt: its onahs are kept, and onah beinonis beside them, until a period
+  comes on it. An onah after the last entry is projected as checked.
+- **A weekday vest from three periods** (question 7, BB 30:1) is kept lechumra; at four it is offered as before, and
+  once accepted takes the lechumra one's place. The thresholds of a dilug wait on the rav (questions 1 to 6 and 23)
+  and are unchanged.
 - **The bedikos of the seven days.** A bedikah counts for its day from sunrise, so one before sunrise, or at night,
   counts for none (question 15; the app had counted any of the calendar date before its sunset). The day after a day
   of the seven with no bedikah, Today says so: for day 1 or the last she is asked whether she checked, and until she
   answers it is taken as done; for a day between, she is to ask a rav. Her answer that she missed it is a
   `MISSED_BEDIKAH` entry: a missed day 1 starts the count a day later, a missed last day adds a day, and mikvah night
   moves with it (question 16, BB 16:1 to 2). R. Ovadia Yosef's and R. Mordechai Eliyahu's presets start the seven days
-  again after it instead, as their sources do (TH 2, 13:5; DT pp. קלד to קלה). The popup that asks her comes with the
-  shared one for rav questions.
+  again after it instead, as their sources do (TH 2, 13:5; DT pp. קלד to קלה). Her answer is asked on Today (ADR
+  0087).
 - **Onahs and times.** After a night onset the day onah before onah beinonis is kept too, with a notice (question 11,
-  Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8°, or 90 minutes before sunrise where the sun never gets so low
-  (question 26): a halachic rule set with the preset, not in the zmanim table, while the Zmanim page still shows the
-  luach's dawns. A reminder bedikah after an onah of haflagah or yom hachodesh is asked for until the later of a day
+  Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8° (question 26); where the sun never gets so low, the earlier of
+  16.1° and 90 minutes before sunrise, so never later than the old dawn. It is a rule set with the preset
+  (`TimeRules.dawn`), not in the zmanim table, and the Zmanim page still shows the luach's dawns. A reminder bedikah after an onah of haflagah or yom hachodesh is asked for until the later of a day
   and the end of the second onah after it (question 30); only the reminder changes.
 - **Notices only.** Where the app already takes the stricter side, or no side is stricter, a `STRICTER_DEFAULT` notice
   names the question and nothing else changes: the next 30th past more than one month without it (12), a sighting after
   sunset counted for the later day (13), mikvah night moved for a Tisha B'Av put off (18), a long-cycles exemption
   ended by a pregnancy, birth or miscarriage (25), the months after a birth counted in Hebrew months with a leap month
-  (28), and Yom Tov kept in Israel or abroad only near mikvah night (29). Questions 21, 22, 27 and 31 need none: the
-  shared numbers and times change nothing here, the Chabad preset is built (ADR 0085), and travel has its own notices
-  (ADRs 0082, 0084).
+  (28), and, for a visitor whose hefsek and mikvah night are on different sides, Yom Tov kept in Israel or abroad only
+  near mikvah night (29). Questions 21, 22 and 27 need none: the shared numbers and times change nothing here, and the
+  Chabad preset is built (ADR 0085). Question 31, travel, the owner decided apart (ADRs 0082, 0084): the stricter views
+  of Kinyan Torah and Migdalos Merkachim are to become options later.
 
 ## Consequences
 
@@ -64,11 +70,12 @@ past Yom Tov too. New rules start at their chumra in every preset: `vestos.kavua
 `vestos.weekday-vest` (`three-periods`), `vestos.kavua-past-a-short-month` (`lechumra`),
 `vestos.kavua-within-24-months` (`lechumra`) and `vestos.findings-set-a-vest` (`lechumra`; moot where blood on a
 bedikah is already a sighting). For a Chassidish woman, a vest kavua stays in effect until three of its onahs pass,
-each with a bedikah; a weekday vest is offered after three periods; a kavua of the 30th past a short month, and
+each with a bedikah during it, and while one passes with none onah beinonis is kept beside it; a weekday vest is kept
+lechumra after three periods; a kavua of the 30th past a short month, and
 patterns in the 24 months after a birth or of blood on a bedikah, add their onahs and keep onah beinonis. Every change
 awaits the rav. `separation.bedikah-from` (`sunrise`) and `separation.missed-bedikah-day` (`add-a-day`) are new too:
 a morning bedikah before sunrise no longer counts, a missing day between now has a note, and a day 1 or 7 she says
 she missed moves mikvah night a day. `vestos.onah-before-beinonis` moves for Chassidish from `never` to
 `after-night-onset`, and `time.dawn` (`degrees-19-8`) and `vestos.reminder-bedikah-until` (`second-onah-or-a-day`) are
 new: after a night onset day 29's day onah is kept, and mikvah night, a day onah from dawn and a bedikah from dawn go
-by the earlier dawn. The later groups of questions are recorded here as they are built.
+by the earlier dawn.

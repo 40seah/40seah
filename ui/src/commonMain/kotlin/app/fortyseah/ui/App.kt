@@ -31,6 +31,9 @@ import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.parts.UndoBar
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.entry_answer
+import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.MissingBedikahDialog
 import app.fortyseah.ui.settings.SettingCard
@@ -47,6 +50,7 @@ import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -365,21 +369,21 @@ private fun NoPlaceYet(
     }
 
 /**
- * What a tap on Today's [line] does: a question for her rav opens their page; a day of the seven she is asked about
- * opens the question, through [ask].
+ * What a tap on Today's [line] does, with its label for a screen reader: a question for her rav opens their page; a
+ * day of the seven she is asked about opens the question, through [ask].
  */
 private fun lineAction(
     model: AppModel,
     line: StatusLine,
     ask: (MissingBedikah) -> Unit,
-): (() -> Unit)? =
+): Pair<StringResource, () -> Unit>? =
     when (line) {
         StatusLine.AskRav -> {
-            { model.open(Card(CardKind.RAV)) }
+            Res.string.settings_rav to { model.open(Card(CardKind.RAV)) }
         }
 
         is StatusLine.BedikahMissing -> {
-            line.missing.takeIf { it.asked }?.let { { ask(it) } }
+            line.missing.takeIf { it.asked }?.let { Res.string.entry_answer to { ask(it) } }
         }
 
         else -> {

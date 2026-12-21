@@ -11,7 +11,6 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaPattern
-import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
@@ -147,10 +146,10 @@ class Snapshot internal constructor(
 
     /** The questions for her rav that the notices around now raise ([Status.ravQuestions]). */
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
-
-    /** Yesterday, a day of the seven days with no bedikah, when she is asked about it ([Status.missingBedikah]). */
-    val missingBedikah: MissingBedikah? get() = status.missingBedikah
     val kavuahs: List<Kavua> get() = timeline.kavuahs
+
+    /** A time a bedikah counts for [date] at [place], for one she says she did without saying when: its midday. */
+    fun bedikahTimeOf(date: LocalDate): Instant = clock.boundaries(date, place).midday
 
     /** When [date]'s bedikah is due by at [place]: its sunset. */
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
@@ -158,7 +157,7 @@ class Snapshot internal constructor(
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
     fun bedikahDayOf(entryId: String): LocalDate? = bedikahDates[entryId]?.date
 
-    /** The day a bedikah at [at] in [where] is for, and whether it came too late for it. */
+    /** The day a bedikah at [at] in [where] is for, and whether it came too late or too early for it. */
     fun bedikahDate(
         at: Instant,
         where: Place,

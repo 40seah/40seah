@@ -349,7 +349,8 @@ class SettingsModelJvmTest {
         val nightfall = TwilightRule.DegreesBelowHorizon(8.5)
         model.setCalendarTimes(TimeRules(nightfall))
         val settings = model.halachic()
-        assertEquals(Presets.custom(PresetId.CHASSIDISH).copy(time = TimeRules(nightfall)), settings)
+        val custom = Presets.custom(PresetId.CHASSIDISH)
+        assertEquals(custom.copy(time = custom.time.copy(nightfall = nightfall)), settings)
         // Custom's rules she never edited keep following the base, so no rule row is stored for them.
         SettingsCodec.rules.forEach { assertNull(store.settings[it.key], it.key) }
         // Under Custom the next change keeps the minhag as it is.
@@ -379,7 +380,7 @@ class SettingsModelJvmTest {
         model.choosePreset(PresetId.CHASSIDISH)
         model.choosePreset(PresetId.CUSTOM)
         assertEquals(MikvahNightAfterRestDay.NEXT_NIGHT, model.halachic().separation.mikvahNightAfterRestDay)
-        assertEquals(TimeRules(), model.halachic().time)
+        assertEquals(Presets.custom().time, model.halachic().time)
     }
 
     @Test

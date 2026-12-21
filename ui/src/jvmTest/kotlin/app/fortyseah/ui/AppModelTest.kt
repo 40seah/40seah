@@ -8,6 +8,7 @@ import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
@@ -88,13 +89,38 @@ class AppModelTest {
                 .view.lines
                 .first(),
         )
+        assertNotNull(model.justSaved, "it can be undone")
+    }
+
+    @Test
+    fun herAnswerThatSheCheckedSavesABedikahThatCountsEvenAfterSunset() {
+        // Synthetic: asked about day 1 after its sunset, on its own civil date; the bedikah is saved at its midday.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-04T23:00:00Z")
+        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = true)
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        assertTrue(
+            model
+                .today(now)!!
+                .view.lines
+                .none { it is StatusLine.BedikahMissing },
+        )
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.tooLate == true })
+    }
+
+    @Test
+    fun herRavsAnswerToBeAskedEachTimeKeepsTheQuestionRaised() {
+        store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
+        now = Instant.parse("2026-12-30T15:00:00Z")
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
     }
 
     @Test
     fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
         // Synthetic: a night sighting keeps day 29's day onah by the stricter default (rav question 11).
         store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
-        now = Instant.parse("2026-12-20T15:00:00Z")
+        now = Instant.parse("2026-12-30T15:00:00Z")
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
         model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in model.ravQuestions(now))
@@ -588,10 +614,10 @@ class AppModelTest {
         now = Instant.parse("2026-12-06T23:00:00Z")
         model.tapBedikah(todayTicks()[0])
         val marks = listOf(true, false)
-        assertEquals(marks, todayTicks().map { it.afterSunset })
+        assertEquals(marks, todayTicks().map { it.fact?.tooLate == true })
         val week = model.bedikahDays(now).last()
-        assertEquals(marks, week.ticks.map { it.afterSunset })
-        assertEquals(marks, card(6).map { it.afterSunset })
+        assertEquals(marks, week.ticks.map { it.fact?.tooLate == true })
+        assertEquals(marks, card(6).map { it.fact?.tooLate == true })
         assertTrue(todayTicks().all { it.state == TickState.DONE })
     }
 

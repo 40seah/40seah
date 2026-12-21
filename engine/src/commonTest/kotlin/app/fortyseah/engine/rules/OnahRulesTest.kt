@@ -14,7 +14,6 @@ import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
-import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.thirtiethBeforeAShortMonth
 import app.fortyseah.testing.vestSlots
 import kotlinx.datetime.LocalDate
@@ -479,11 +478,8 @@ class OnahRulesTest {
         val moved = result()
         assertEquals(LocalDate(2027, 2, 2), moved.mikvahNightDate(), "past the night of day 31")
         assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.onahNoteKinds())
-        // The night of 1 February is also the Or Zarua of yom hachodesh's day onah: both questions are noted.
-        assertEquals(
-            setOf(RavQuestion.DAY_31_ON_MIKVAH_NIGHT, RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT),
-            moved.ravQuestions().toSet(),
-        )
+        // Only day 31's question moves a night here: the Or Zarua onah falls on a night day 30 keeps anyway.
+        assertEquals(listOf(RavQuestion.DAY_31_ON_MIKVAH_NIGHT), moved.ravQuestions())
         val asked = result(customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV) })
         assertEquals(LocalDate(2027, 2, 1), asked.mikvahNightDate(), "to the night of day 31")
         assertEquals(
@@ -711,7 +707,7 @@ class OnahRulesTest {
                 .timeline("2027-02-01", "2027-02-01", Presets.custom().copy(onahTimes = times))
                 .onah("day of 2027-02-01")!!
         val plain = Presets.of(PresetId.CHASSIDISH).onahTimes
-        val day = HalachicClock().boundaries(LocalDate(2027, 2, 1), brooklyn)
+        val day = HalachicClock(Presets.custom().time).boundaries(LocalDate(2027, 2, 1), brooklyn)
         val wide = dayOnah(plain.copy(edges = OnahEdges.DAWN_AND_NIGHTFALL))
         assertEquals(day.dawn, wide.start)
         assertEquals(day.nightfall, wide.end)

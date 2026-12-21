@@ -1,7 +1,6 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
-import app.fortyseah.testing.ravQuestions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -23,7 +22,7 @@ class RavAnswersTest {
     fun anAnswerSetsItsRuleOverANamedPresetAndEndsItsNotice() {
         // A night sighting keeps the day onah of day 29 by the stricter default (rav question 11).
         val h = History().apply { sighting("2027-01-03T21:00") }
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.status("2027-01-20T12:00").ravQuestions)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.status("2027-02-02T12:00").ravQuestions)
         val never = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "never"))
         assertEquals(PresetId.CHASSIDISH, never.preset)
         assertEquals(OrZaruaBeforeBeinonis.NEVER, never.vestos.orZaruaBeforeBeinonis)
@@ -50,8 +49,29 @@ class RavAnswersTest {
     }
 
     @Test
-    fun anAnswerThatNoLongerFitsIsLeft() {
+    fun anAnswerThatNoLongerFitsIsLeftOutSoTheQuestionIsRaisedAgain() {
         val odd = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.EARLY_DAWN to "no-such-option"))
         assertEquals(chassidish.time, odd.time)
+        assertEquals(emptyMap(), odd.ravAnswers)
+    }
+
+    @Test
+    fun askedEachTimeTheStricterSideStandsAndTheQuestionIsRaisedAgain() {
+        val h = History().apply { sighting("2027-01-03T21:00") }
+        val eachTime =
+            SettingsCodec.withRavAnswers(
+                chassidish,
+                mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to RAV_EACH_TIME),
+            )
+        assertEquals(chassidish.vestos, eachTime.vestos)
+        assertEquals(
+            listOf(RavQuestion.ONAH_BEFORE_BEINONIS),
+            h.timeline("2027-01-04", "2027-02-28", eachTime).ravQuestions(),
+        )
+        // Not Custom's own, so taking it back leaves the preset.
+        assertEquals(
+            null,
+            SettingsCodec.rows(Presets.custom().copy(ravAnswers = eachTime.ravAnswers))["vestos.onah-before-beinonis"],
+        )
     }
 }

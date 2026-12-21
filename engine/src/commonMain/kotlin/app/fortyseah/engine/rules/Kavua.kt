@@ -68,7 +68,7 @@ data class KavuaPattern(
                 "$step",
                 onah.name.lowercase(),
                 sightingIds.first(),
-            ).joinToString(":") + if (inOnahs) ":onahs" else ""
+            ).joinToString(":") + (if (inOnahs) ":onahs" else "") + if (lechumra) ":lechumra" else ""
 }
 
 /** The user's answer to a suggested pattern. */

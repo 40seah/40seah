@@ -1,6 +1,8 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.Dawn
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.YomTov
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
@@ -8,7 +10,6 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
-import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.sampleSeparation
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -272,8 +273,16 @@ class SeparationTest {
         val cycle = h.timeline("2027-05-25", "2027-06-20").cycles.single()
         assertEquals(LocalDate(2027, 6, 11), cycle.sevenDays.last())
         assertEquals(MikvahPreparation(LocalDate(2027, 6, 10), yomTov = true), cycle.preparation)
-        // In Israel the second day is a weekday: a visitor asks her rav (rav question 29).
-        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR in h.timeline("2027-05-25", "2027-06-20").ravQuestions())
+        // At home, no question; in Israel the second day is Shabbos, not Yom Tov: a visitor asks (rav question 29).
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR !in h.timeline("2027-05-25", "2027-06-20").ravQuestions())
+        val there =
+            h.timeline(
+                Presets.of(PresetId.CHASSIDISH),
+                LocalDate(2027, 5, 25),
+                LocalDate(2027, 6, 20),
+                TestPlaces.jerusalem,
+            )
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR in there.ravQuestions())
     }
 
     @Test
@@ -405,6 +414,56 @@ class SeparationTest {
         // By the lenient option her answer changes nothing.
         val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
         assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), days(askRav))
+    }
+
+    @Test
+    fun aMissedDayOneStartsTheSevenDaysADayLaterEvenWhenTheyStartAgain() {
+        // Synthetic: day 1 missed; by R. Ovadia Yosef's preset too, the count starts on the day after it.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
+            }
+        val recount = h.timeline(Presets.of(PresetId.OVADIA_YOSEF), LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), recount.cycles.single().sevenDays)
+    }
+
+    @Test
+    fun aMissedLastDayIsAnsweredButAMissedDayBetweenIsStillForTheRav() {
+        // Synthetic: bedikos on days 1, 2, 4, 5 and 6; she says she missed days 3 and 7.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                listOf(8, 9, 11, 12, 13).forEach { bedikah("2027-01-${it.toString().padStart(2, '0')}T09:00") }
+                add(EntryType.MISSED_BEDIKAH, "2027-01-10T12:00")
+                add(EntryType.MISSED_BEDIKAH, "2027-01-14T12:00")
+            }
+        // Day 7 missed added a day; it is not asked about again.
+        assertNull(h.status("2027-01-15T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
+            h.status("2027-01-11T12:00").missingBedikah,
+        )
+    }
+
+    @Test
+    fun mikvahNightEndsAtTheEarlierDawnByTheStricterDefault() {
+        // Synthetic: mikvah night after 14 January 2027 ends at dawn on 15 January, at 19.8° (rav question 26).
+        val h = History().apply { sighting("2027-01-03T10:00").also { hefsek("2027-01-07T15:00") } }
+        val end =
+            assertNotNull(
+                h
+                    .timeline("2027-01-01", "2027-01-20")
+                    .cycles
+                    .single()
+                    .mikvahNightEnd,
+            )
+
+        fun dawn(d: Dawn) = HalachicClock(TimeRules(dawn = d)).boundaries(LocalDate(2027, 1, 15), brooklyn).dawn
+        assertEquals(dawn(Dawn.DEGREES_19_8), end)
+        assertTrue(end < dawn(Dawn.DEGREES_16_1))
     }
 
     @Test

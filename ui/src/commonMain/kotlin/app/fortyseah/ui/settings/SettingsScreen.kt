@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.ui.AppModel
@@ -523,16 +524,9 @@ internal fun RuleRow(
     rule: Rule,
 ) = ListRow(
     stringResource(ruleTitle(rule.key)),
-    detail = stringResource(Res.string.rav_changed).takeIf { rule.question in settings.ravAnswers },
+    detail = stringResource(Res.string.rav_changed).takeIf { rule.question in settled(settings.ravAnswers) },
     value = stringResource(optionLabel(rule.value(settings))),
-    onClick =
-        if (settings.isEditable &&
-            rule.question == null
-        ) {
-            ({ model.open(Card(CardKind.RULE, rule.key)) })
-        } else {
-            null
-        },
+    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && rule.question == null },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */

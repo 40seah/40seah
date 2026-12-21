@@ -12,14 +12,12 @@ class ZmanimTableTest {
         assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), ZmanimTable.timeRules { null })
         assertEquals(listOf("16.1-degrees"), LuachZman.DAWN.starting.map { it.key })
         assertEquals(listOf("chatzos"), LuachZman.MIDDAY.starting.map { it.key })
-        // The dawn the rules count from is the earlier one, 19.8°, until the rav answers question 26.
-        assertEquals(Dawn.DEGREES_19_8, TimeRules().dawn)
     }
 
     @Test
     fun theTableKeepsThePresetsDawn() {
-        val base = TimeRules(dawn = Dawn.DEGREES_16_1)
-        assertEquals(Dawn.DEGREES_16_1, ZmanimTable.timeRules(base) { null }.dawn)
+        val base = TimeRules(dawn = Dawn.DEGREES_19_8)
+        assertEquals(Dawn.DEGREES_19_8, ZmanimTable.timeRules(base) { null }.dawn)
     }
 
     @Test

@@ -10,7 +10,6 @@ import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
-import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
@@ -261,14 +260,17 @@ class SephardiPresetsTest {
         val t = h.timeline("2027-04-10", "2027-04-20", roy)
         assertEquals(listOf("kavua-hachodesh10"), t.kinds("night of 2027-04-16"))
         assertEquals(LocalDate.parse("2027-04-16"), t.mikvahNightDate())
-        // That night passes with no bedikah entered: it does not count toward uprooting the kavua (rav question 8).
-        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT, FlagKind.STRICTER_DEFAULT), t.flagKinds())
+        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), t.flagKinds())
         assertEquals(LocalDate.parse("2027-04-17"), h.timeline("2027-04-10", "2027-04-20", root).mikvahNightDate())
     }
 
     /** Four sightings 28 days apart: a haflagah of 28 set on 25 March, then a flow 32 days later. */
     private fun kavuaThenAStrayFlow() =
-        History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25") }
+        History().apply {
+            sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25")
+            // She checks in the kavua's onah of 21 April, as the app asks, so its pass counts (rav question 8).
+            bedikah("2027-04-21T15:00")
+        }
 
     /** Custom: only the kavua is kept beside a stray flow (as one may read THK 16:11, a general statement). */
     private val kavuaOnly =
@@ -311,7 +313,7 @@ class SephardiPresetsTest {
         val t = h.timeline("2027-07-23", "2027-08-30", roy)
         assertEquals(listOf(KavuaKind.HAFLAGAH to 28), t.kavuahs.map { it.pattern.kind to it.pattern.value })
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-08-18"))
-        // Under the root it changes nothing: a sighting in the 24 months sets a vest kavua only lechumra.
+        // Under the root a sighting in the 24 months is an irregular period, and the pattern a vest kavua lechumra.
         val underRoot = h.timeline("2027-07-23", "2027-08-30", root).kavuahs
         assertEquals(listOf(true), underRoot.map { it.pattern.lechumra })
     }

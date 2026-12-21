@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.Dawn
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import kotlin.test.Test
@@ -95,7 +96,10 @@ class SettingsTest {
             )
         assertEquals(expected, SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH)))
         // Its times are kept in the zmanim table (ADR 0042), where ZmanimTableTest pins their starting values.
-        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.of(PresetId.CHASSIDISH).time)
+        assertEquals(
+            TimeRules(TwilightRule.MinutesAfterSunset(72), 18, Dawn.DEGREES_19_8),
+            Presets.of(PresetId.CHASSIDISH).time,
+        )
     }
 
     @Test

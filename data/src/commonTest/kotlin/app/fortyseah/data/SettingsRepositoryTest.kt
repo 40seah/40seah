@@ -12,7 +12,6 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -86,7 +85,11 @@ class SettingsRepositoryTest {
     fun customKeepsItsTimesInSharedRowsOnlyWhenChanged() {
         settings.saveHalachic(Presets.of(PresetId.CHASSIDISH))
         assertEquals(1L, store.changeLog.size(), "the preset alone")
-        val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
+        val rules =
+            Presets.custom().time.copy(
+                nightfall = TwilightRule.DegreesBelowHorizon(8.5),
+                candleLightingMinutes = 40,
+            )
         settings.saveHalachic(Presets.custom().copy(time = rules))
         assertEquals(rules, settings.halachic().time)
         // The preset, its base and the two times, logged so they back up and sync.
@@ -94,7 +97,7 @@ class SettingsRepositoryTest {
         CalendarTime.entries.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it.key)) }
         settings.saveHalachic(Presets.custom())
         assertNull(settings[CalendarTime.NIGHTFALL.key])
-        assertEquals(TimeRules(), settings.halachic().time)
+        assertEquals(Presets.custom().time, settings.halachic().time)
     }
 
     @Test

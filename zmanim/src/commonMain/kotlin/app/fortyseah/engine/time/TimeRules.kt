@@ -76,10 +76,10 @@ inline fun <T> validOrNull(read: () -> T): T? =
 enum class Dawn(
     /** The sun's depression below the geometric horizon. */
     val degrees: Double,
-    /** Where the sun never gets so low: these minutes before sunrise; for the rav. */
+    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
     val fallbackMinutes: Int,
 ) {
-    /** The earlier dawn: the stricter side of an open question for the rav (rulings-log question 26). */
+    /** The earlier dawn, as `alos19Point8Degrees`, or 90 minutes, as `alos90`. */
     DEGREES_19_8(EARLY_DAWN_DEGREES, EARLY_DAWN_MINUTES),
 
     /** The luach's first dawn, as `alosHashachar`, or 72 minutes, as `alos72`. */
@@ -103,8 +103,8 @@ data class TimeRules(
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
     /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
-    /** A halachic rule set with the preset, not in the zmanim table. */
-    val dawn: Dawn = Dawn.DEGREES_19_8,
+    /** Set by each preset, not in the zmanim table; the luach's first dawn for a clock made without one. */
+    val dawn: Dawn = Dawn.DEGREES_16_1,
 ) {
     init {
         require(

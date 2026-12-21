@@ -85,6 +85,7 @@ import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.fadingColor
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,7 +100,7 @@ fun TodayScreen(
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
-    onLine: (StatusLine) -> (() -> Unit)? = { null },
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
     pastPeriodsOffer: Boolean = false,
@@ -208,7 +209,7 @@ private fun StatusLines(
     canRequestLocation: Boolean,
     onRequestLocation: () -> Unit,
     onShowDay: (LocalDate) -> Unit,
-    onLine: (StatusLine) -> (() -> Unit)?,
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
     termsHint: Boolean,
@@ -228,11 +229,12 @@ private fun StatusLines(
     } else {
         val tz = state.place.timeZone
         state.view.lines.forEachIndexed { i, line ->
+            val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
             LinkLine(
                 statusText(line, tz),
-                line.day?.let { day -> { onShowDay(day) } } ?: onLine(line),
+                tap?.second,
                 strong = i == 0,
-                label = stringResource(Res.string.show_day),
+                label = tap?.let { stringResource(it.first) },
             )
         }
         if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)

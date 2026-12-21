@@ -707,7 +707,8 @@ class AppModel(
     fun setCalendarTimes(rules: TimeRules) {
         val settings = halachic()
         val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
-        store.settings.saveHalachic(custom.copy(time = rules))
+        // Dawn is a rule of the preset, not a calendar time: it stays as it is.
+        store.settings.saveHalachic(custom.copy(time = rules.copy(dawn = custom.time.dawn)))
         revision++
     }
 
@@ -762,7 +763,7 @@ class AppModel(
         return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
     }
 
-    /** The questions for her rav the notices around now raise, and his answers so far (ADR 0087). */
+    /** The questions for her rav that the notices around now raise (ADR 0087). */
     fun ravQuestions(now: Instant = clock.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()
 
     /** Saves her rav's [answer] to [question], an option of its rule or [RAV_NOTED]; null takes it back. */
@@ -775,17 +776,24 @@ class AppModel(
     }
 
     /**
-     * Her answer about a day of the seven days with no bedikah recorded: she [checked] it, so its bedikah is saved,
-     * or she missed it, saved as such, and the engine adds a day (rav question 16).
+     * Her answer about a day of the seven with no bedikah: she [checked] it, saved as a bedikah at a time that counts
+     * for it, or missed it, saved so the engine adds a day (rav question 16); either can be undone.
      */
     fun answerMissingBedikah(
         date: LocalDate,
         checked: Boolean,
     ) {
-        val slot = DAY_SLOTS.first()
-        if (checked) return checkOff(slot, date)
         val snapshot = snapshot() ?: return
-        store.entries.add(EntryType.MISSED_BEDIKAH, bedikahTime(slot, date, snapshot), snapshot.place)
+        val at = snapshot.bedikahTimeOf(date)
+        val saved =
+            if (checked) {
+                val handled = handledBedikos(store.entries.active(), snapshot)
+                val slot = DAY_SLOTS.firstOrNull { (date to it) !in handled } ?: DAY_SLOTS.first()
+                store.entries.add(EntryType.BEDIKAH, at, snapshot.place, slot = slot)
+            } else {
+                store.entries.add(EntryType.MISSED_BEDIKAH, at, snapshot.place)
+            }
+        justSaved = JustSaved(saved, clock.now(), checkedOff = checked)
         entriesChanged()
     }
 

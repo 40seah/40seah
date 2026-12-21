@@ -165,7 +165,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 - `chassidish`: Every rule of onah beinonis, as day 30 would have (`FULL_RULES`); moot, as day 30 is kept too: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
   - Who holds it: BB 18:6 and 11:1 give the second day's leniency only to day 31 beside day 30; alone, it is the day itself
-  - Who holds otherwise: A second day's lighter rules (`LIKE_A_SECOND_DAY`): the app before this setting
+  - Who holds otherwise: A second day's lighter rules (`LIKE_A_SECOND_DAY`): the app before this setting; no sefer read for it yet, for the rav
 - `chabad`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
@@ -266,8 +266,8 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 ### `vestos.reminder-bedikah-until`: Until when a reminder bedikah after an onah is asked for
 
 - `chassidish`: The later of a day after the onah and the end of the second onah after it (`SECOND_ONAH_OR_A_DAY`): the stricter side of an open question, awaiting the rav (rulings-log question 30) **(owner's decision, ADR 0086)**. Only the reminder changes; no halachic result does
-  - Who holds it: Code of Jewish Family Purity, p. 69: a day after the onah, after which the vest lapses; counted in onahs, the second onah after can end later than a day, so the later of the two is kept
-  - Who holds otherwise: A day after the onah (`A_DAY`): the app before this setting
+  - Who holds it: the app's own reading, for the rav: Code of Jewish Family Purity, p. 69, gives a day after the onah, after which the vest lapses; counted in onahs, the second onah after can end later than a day, so the later of the two is kept. No sefer read gives the second onah
+  - Who holds otherwise: A day after the onah (`A_DAY`): Code of Jewish Family Purity, p. 69; the app before this setting
 - `chabad`: As Chassidish (`SECOND_ONAH_OR_A_DAY`) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
@@ -451,18 +451,20 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Note: `chassidish`
 
-A mikvah night moved for an onah may fall on Friday night or Yom Tov night, with no setting (ADR 0043). Friday night:
+A mikvah night moved for an onah may fall on Friday night (ADR 0043); one that would fall on Yom Tov night moves past it,
+by `separation.moved-onto-yom-tov` (ADR 0086). Friday night:
 she could not immerse earlier (BB 18:5), and BB 18:4, p. ריז [237], forbids Shabbos only to one put off without a
 reason ("טבילה שנדחה בלא סיבה אין טובלין בשבת"), with n. יא* (Sidrei Taharah: "כל זמן שלא פשעה בהמתנתה מותרת לטבול
 בליל שבת"); Rema YD 197:2, pp. קעח-קפב [147781:201-205] ("ומותרת לטבול בליל שבת אם לא יכלה לטבול קודם לכן"). Yom Tov
 night is less clear: BB 18 n. יב, pp. ריז-ריח [237-238]: "ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח" (Chut Hashani
 stringent lechatchilah; Toras Shelamim, Sidrei Taharah, Chochmas Adam 118:8, the Gra in Daas Torah, Taharas Yisrael
-lenient), and worse when Yom Tov follows Shabbos; the Rema YD 197:2 speaks of Friday night only. The app does not
-flag Yom Tov night.
+lenient), and worse when Yom Tov follows Shabbos; the Rema YD 197:2 speaks of Friday night only. So the app moves it
+past Yom Tov night, the stricter side, with a notice for the rav (question 17).
 
 ### Note: `shulchan-aruch`
 
-A mikvah night moved for an onah may fall on Friday night or Yom Tov night (ADR 0043). For this preset the source is
+A mikvah night moved for an onah may fall on Friday night (ADR 0043); Yom Tov night it moves past, by
+`separation.moved-onto-yom-tov`, the stricter side of question 17 (ADR 0086). For this preset the source is
 the Beis Yosef 197, Tur p. קעב [207]: "אין חילוק בין נדחה יום טבילתה ללא נדחה לעולם יכולה לטבול בשבת וכן עמא דבר"
 (so Shach 197:3, p. קפ [203]). The Rema 197:2, pp. קעח to קפ [201, 203], permits Friday night when she could not
 immerse earlier; where she could have, "יש אומרים שאסורה לטבול וכן נהגו במקצת מקומות אבל במקום שאין מנהג אין
@@ -525,19 +527,19 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: Not discussed (searched "י"ב שעות", "12 שעות", "שתים עשרה שעות", "אביאסף": none on this). His onah is the whole day or night, "אף אם יש לה שעה קבועה לראיה" (DT p. נח [67]; DTH 6:1, p. 90 [88]). KSA 155:1, which KDH leaves without a note on this: "אסורה כל היום עד הלילה"; BY 184
   - Who holds otherwise: Bach; Shach 184:7
 
-## Haflagah
-
 ### `time.dawn`: Dawn, for a day onah or a bedikah from dawn and the end of mikvah night
 
 - `chassidish`: The sun 19.8° below the horizon, or 90 minutes before sunrise where it never gets so low (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086)**
-  - Who holds it: the earlier dawn is stricter both ways here: a day onah from dawn begins sooner, and mikvah night ends sooner; no sefer read yet, for the rav
-  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting
+  - Who holds it: no sefer read yet, for the rav. The earlier dawn is stricter for a day onah from dawn, which begins sooner, and for mikvah night, which ends sooner; for a bedikah from dawn, the lenient option of question 15, it lets one count sooner. Where the sun never reaches 19.8° but reaches 16.1°, the earlier of 16.1° and 90 minutes, so it is never later than the old dawn
+  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting; no sefer read for it yet either
 - `chabad`: As Chassidish (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: As Chassidish (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
+
+## Haflagah
 
 ### `vestos.haflagah-counted`: How counted
 
@@ -617,7 +619,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 - `chassidish`: Kept only lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086)**
   - Who holds it: BB 10:9 and n. יא, p. קג [123]: a vest set only lechumra "צריכה ג"כ ג' עקירות חוץ ממה שצריכה לחוש ליום החודש, ולהפלגה, ולעונה בינונית"; BB 10:5 n. 3 on the next 30th; ADR 0076
-  - Who holds otherwise: A vest kavua like any other (`FULL`): the app before this setting
+  - Who holds otherwise: A vest kavua like any other (`FULL`): the app before this setting; no sefer read for it yet, for the rav
 - `chabad`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish. Related, for a date that is not kavua: Chabad keeps nothing that month (TK 24:35, from the Tzemach Tzedek; Hendel p. 174; `vestos.missing-30th` is `SKIP` here); no Chabad source on a kavua
   - Who holds otherwise: as Chassidish
@@ -697,9 +699,9 @@ line on it.
 
 ### `vestos.kavua-uprooting`: What uproots a vest kavua
 
-- `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`): the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086)**
+- `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`); while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua: the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086)**
   - Who holds it: BB 11:9 and n. יח, pp. קיא-קיב [131-132]: Chavos Daas, "וסת קבוע לא נעקר אם לא בדקה באותו היום"; Divrei Chaim and Beis Shlomo need a bedikah at least after the day. A bedikah after the day is a question for the rav (11:9 n. כ), so it does not count here
-  - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting
+  - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting; no sefer read for it yet, for the rav
 - `chabad`: As Chassidish (`NEEDS_BEDIKAH`): the stricter side of an open question, awaiting the rav (rulings-log question 8) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish. Related: KDT 8:11 sends uprooting a vest kavua to a rav (rulings-log question 39)
   - Who holds otherwise: as Chassidish
@@ -709,9 +711,9 @@ line on it.
 
 ### `vestos.weekday-vest`: How many periods find a weekday vest
 
-- `chassidish`: Three periods on one weekday, a fixed number of weeks apart (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
+- `chassidish`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra until a fourth makes it a vest kavua to accept (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
   - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days
-  - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting. A dilug's thresholds are left to the rav (questions 1 to 6 and 23) and unchanged
+  - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting; no sefer read for it yet, for the rav. A dilug's thresholds are left to the rav (questions 1 to 6 and 23) and unchanged
 - `chabad`: As Chassidish (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
@@ -875,6 +877,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `shulchan-aruch`: As Chassidish (`LECHUMRA`), moot: blood on a bedikah is already a sighting here **(owner's decision, ADR 0086)**
   - Who holds it: SA 190:54, pp. קל to קלא [153-154]
   - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 20) **(owner's decision, ADR 0086)**. Live here, as blood on a bedikah is not a sighting in this preset
+  - Who holds it: as Chassidish
+  - Who holds otherwise: Once it sets no vest, and after three periods each with one, the onah before each vest is kept: TH 1, 2:3 note; THK 2:8, p. ל [29] (`vestos.bedikah-blood`)
 - `mordechai-eliyahu`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 20) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: Three findings at a fixed day or interval set a vest for a bedikah only: on that day she checks and, if she finds nothing, is permitted (DT pp. כז to כח [36 to 37]); not modelled
@@ -937,13 +942,13 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 
 ### `separation.missed-bedikah-day`: Day 1 or day 7 of the seven days with no bedikah recorded
 
-- `chassidish`: She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): the stricter side of an open question, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**. A day between with no bedikah is a note to ask a rav
+- `chassidish`: She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): BB's ruling, stricter than a note only, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**. A day between with no bedikah is a note to ask a rav
   - Who holds it: BB 16:1 to 2, with the repair of n. ד*; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל")
-  - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before this setting. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
-- `chabad`: As Chassidish (`ADD_A_DAY`): the stricter side of an open question, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before this setting; no sefer read for it yet, for the rav. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
+- `chabad`: As Chassidish (`ADD_A_DAY`): BB's ruling, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish. Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish (`ADD_A_DAY`): the stricter side of an open question, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**
+- `shulchan-aruch`: As Chassidish (`ADD_A_DAY`): BB's ruling, awaiting the rav (rulings-log question 16) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`)

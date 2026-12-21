@@ -109,15 +109,16 @@ class SettingsRepository internal constructor(
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
-        RavQuestion.entries
-            .mapNotNull { q -> text(RAV_PREFIX + SettingsCodec.optionKey(q.name))?.let { q to it } }
-            .toMap()
+        RavQuestion.entries.mapNotNull { q -> text(ravKey(q))?.let { q to it } }.toMap()
 
     /** Saves her rav's [answer] to [question]; null clears it, so the app takes the stricter side again. */
     fun answerRav(
         question: RavQuestion,
         answer: String?,
-    ) = putOrRemove(RAV_PREFIX + SettingsCodec.optionKey(question.name), answer?.let(::JsonPrimitive))
+    ) = putOrRemove(ravKey(question), answer?.let(::JsonPrimitive))
+
+    /** The row of her rav's answer to [question]. */
+    private fun ravKey(question: RavQuestion): String = RAV_PREFIX + SettingsCodec.optionKey(question)
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */
     fun storedRules(): Map<String, String> =
@@ -128,8 +129,10 @@ class SettingsRepository internal constructor(
      * writing only the rows whose value changed.
      */
     fun saveHalachic(settings: HalachicSettings) {
+        // Her rav's answers as stored, whatever [settings] carry, so no rule he set is written as Custom's own.
+        val rows = SettingsCodec.rows(settings.copy(ravAnswers = ravAnswers()))
         store.transaction {
-            (SettingsCodec.rows(settings) + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
+            (rows + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
                 putOrRemove(key, value?.let(::JsonPrimitive))
             }
         }

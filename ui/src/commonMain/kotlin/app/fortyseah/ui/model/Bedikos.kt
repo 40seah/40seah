@@ -4,7 +4,6 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Snapshot
-import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
@@ -22,10 +21,8 @@ data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,
     val entry: StoredEntry? = null,
-    /** Checked off after that day's sunset: a quiet hint, so she can fix the time if it was earlier. */
-    val afterSunset: Boolean = false,
-    /** Checked off before the day's bedikah may begin, by the setting: a quiet hint too. */
-    val tooEarly: BedikahFrom? = null,
+    /** When checked off after that day's sunset or before its bedikah may begin: a quiet hint, to fix the time. */
+    val fact: BedikahFact? = null,
 )
 
 /** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */
@@ -59,8 +56,7 @@ fun bedikahTicks(
         val mine = entries.filter { it.bedikahSlot == slot }
         val done = mine.filter { it.checksOff }
         done.getOrNull(turn)?.let {
-            val f = fact?.invoke(it)
-            BedikahTick(slot, TickState.DONE, it, afterSunset = f?.tooLate == true, tooEarly = f?.tooEarly)
+            BedikahTick(slot, TickState.DONE, it, fact?.invoke(it))
         }
             ?: mine.filter { it.asksAboutBedikah }.getOrNull(turn - done.size)?.let {
                 BedikahTick(slot, TickState.QUESTION, it)

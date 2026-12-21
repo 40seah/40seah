@@ -8,7 +8,6 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.onah
-import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
 import kotlinx.datetime.LocalDate
@@ -61,14 +60,28 @@ class KavuaTest {
 
     @Test
     fun aWeekdayVestIsFoundFromThreePeriodsByTheStricterDefault() {
-        // Three Sundays four weeks apart (BB 30:1; rav question 7).
+        // Three Sundays four weeks apart (BB 30:1; rav question 7): kept lechumra, so onah beinonis stays.
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-31", "2027-02-28") }
         val t = h.timeline("2027-02-28", "2027-03-31")
-        assertEquals(4, t.suggestion(KavuaKind.DAY_OF_WEEK).value)
-        assertTrue(RavQuestion.WEEKDAY_VEST in t.ravQuestions())
+        val weekday = t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }
+        assertEquals(4, weekday.pattern.value)
+        assertEquals(RavQuestion.WEEKDAY_VEST, weekday.pattern.lechumraBy)
+        assertTrue("beinonis30" in t.kinds("day of 2027-03-29"))
         val four = customVestos { it.copy(weekdayVest = WeekdayVest.FOUR_PERIODS) }
         val notYet = h.timeline(four, LocalDate(2027, 3, 1), LocalDate(2027, 3, 31))
-        assertTrue(notYet.kavuaSuggestions.none { it.kind == KavuaKind.DAY_OF_WEEK })
+        assertTrue(notYet.kavuahs.none { it.pattern.kind == KavuaKind.DAY_OF_WEEK })
+        // A fourth Sunday: the full weekday vest is offered, and once accepted it takes the lechumra one's place.
+        h.sighting("2027-03-28T10:00")
+        val full = h.timeline("2027-03-28", "2027-04-30", confirmAll).suggestion(KavuaKind.DAY_OF_WEEK)
+        assertEquals(null, full.lechumraBy)
+        h.decide(full, KavuaChoice.ACCEPTED)
+        val accepted =
+            h.timeline("2027-03-28", "2027-04-30", confirmAll).kavuahs.filter {
+                it.pattern.kind ==
+                    KavuaKind.DAY_OF_WEEK
+            }
+        assertTrue(accepted.any { it.pattern.lechumraBy == null })
+        assertNotNull(accepted.single { it.pattern.lechumra }.uprootedFrom, "the lechumra one gives way")
     }
 
     @Test
