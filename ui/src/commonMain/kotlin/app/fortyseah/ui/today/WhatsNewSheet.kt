@@ -14,11 +14,13 @@ import app.fortyseah.ui.model.changelog
 import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.linkOpener
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.res.whats_new_all
+import app.fortyseah.ui.res.whats_new_beta
 import app.fortyseah.ui.res.whats_new_in
 import app.fortyseah.ui.text.appLanguageOf
 import org.jetbrains.compose.resources.stringResource
@@ -41,12 +43,13 @@ fun WhatsNewSheet(
     ) { WhatsNewList(shown, language) }
 }
 
-/** The card's content: each release's items, under its version when there are several, then the link to them all. */
+/** The card's content: a beta's note, each release's items, under its version when there are several, then a link. */
 @Composable
 internal fun ColumnScope.WhatsNewList(
     notes: List<ReleaseNotes>,
     language: String,
 ) {
+    if (notes.first().beta) Note(stringResource(Res.string.whats_new_beta))
     notes.forEach { release ->
         Section(release.version.takeIf { notes.size > 1 }) { release.items.forEach { ListRow(it) } }
     }

@@ -9,6 +9,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_in">What’s new in %1$s</string>
     <string name="whats_new_all">All changes on GitHub</string>
+    <string name="whats_new_beta">You are using a beta version of the app, and things may change.</string>
     <string name="pool_count">%1$s of 40 seah</string>
     <string name="pool_full">40 seah, the water a mikvah holds: roughly 330 to 575 liters of rain, by the common shiurim.</string>
     <string name="celebration">Kiyum mitzvas onah! 🎉</string>

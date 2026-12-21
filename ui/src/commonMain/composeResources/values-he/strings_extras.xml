@@ -9,6 +9,7 @@
     <string name="whats_new">מה חדש</string>
     <string name="whats_new_in">מה חדש בגרסה %1$s</string>
     <string name="whats_new_all">כל השינויים ב־GitHub</string>
+    <string name="whats_new_beta">זו גרסת בטא של האפליקציה, ודברים עשויים להשתנות.</string>
     <string name="pool_count">%1$s מתוך 40 סאה</string>
     <string name="pool_full">40 סאה, שיעור מי המקווה: בערך 330 עד 575 ליטר מי גשמים, לפי השיעורים המקובלים.</string>
     <string name="celebration">קיום מצוות עונה! 🎉</string>
