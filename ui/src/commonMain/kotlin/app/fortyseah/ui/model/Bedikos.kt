@@ -55,7 +55,7 @@ fun bedikahTicks(
         val turn = slots.subList(0, i).count { it == slot }
         val mine = entries.filter { it.bedikahSlot == slot }
         // One that counts first: after a bedikah too early or late, the one done again in time shows.
-        val done = mine.filter { it.checksOff }.sortedBy { e -> fact?.invoke(e)?.day?.counts == false }
+        val done = mine.filter { it.checksOff }.sortedBy { e -> fact?.invoke(e)?.timing?.counts == false }
         done.getOrNull(turn)?.let {
             BedikahTick(slot, TickState.DONE, it, fact?.invoke(it))
         }

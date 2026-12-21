@@ -301,7 +301,7 @@
     <string name="missing_bedikah_if_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
     <string name="rav_question_long_cycles_after_a_pause">Long cycles, after a pregnancy, birth or miscarriage</string>
-    <string name="rav_question_months_after_a_birth">The 24 months after a birth, in Hebrew months</string>
+    <string name="rav_question_months_after_a_birth">The 24 months after a birth, a leap month counted</string>
     <string name="rav_question_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only</string>
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="rav_other">Other questions</string>

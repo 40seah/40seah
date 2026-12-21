@@ -88,12 +88,13 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   it (question 30); only the reminder changes.
 - **Notices only.** Where the app already takes the stricter side, or no side is stricter, a `STRICTER_DEFAULT` notice
   names the question and nothing else changes: the next 30th past more than one month without it (12), a sighting after
-  sunset counted for the later day (13), mikvah night moved for a Tisha B'Av put off (18), a long-cycles exemption
-  ended by a pregnancy, birth or miscarriage (25), the months after a birth counted in Hebrew months with a leap month
-  (28), and, for a visitor whose hefsek and mikvah night are on different sides, Yom Tov kept in Israel or abroad only
-  near mikvah night (29). Questions 21, 22 and 27 need none: the shared numbers and times change nothing here, and the
-  Chabad preset is built (ADR 0085). Question 31, travel, the owner decided apart (ADRs 0082, 0084): the stricter views
-  of Kinyan Torah and Migdalos Merkachim are to become options later.
+  sunset counted for the later day (13), mikvah night moved for a Tisha B'Av put off (18), a long-cycles exemption ended
+  by a pregnancy, birth or miscarriage (25), a leap month counted in the 24 months after a birth, raised only where one
+  falls in them, as the app counts every halachic span in Hebrew months by the owner's rule, so only the leap month is
+  open (28), and, for a visitor whose hefsek and mikvah night are on different sides, Yom Tov kept in Israel or abroad
+  only near mikvah night (29). Questions 21, 22 and 27 need none: the shared numbers and times change nothing here, and
+  the Chabad preset is built (ADR 0085). Question 31, travel, the owner decided apart (ADRs 0082, 0084): the stricter
+  views of Kinyan Torah and Migdalos Merkachim are to become options later.
 
 ## Consequences
 

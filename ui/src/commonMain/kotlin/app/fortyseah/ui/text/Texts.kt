@@ -397,26 +397,10 @@ private fun whyText(line: WhyLine): String =
             )
         }
 
-        is WhyLine.Kavua -> {
-            keptOnlyLechumra(line.pattern, stringResource(Res.string.why_kavua, kavuaText(line.pattern)))
-        }
-
-        is WhyLine.KavuaInterval -> {
-            val p = line.pattern
-            val text =
-                when {
-                    p.fromFindings && p.inOnahs -> Res.string.why_kavua_interval_onahs_findings
-                    p.fromFindings -> Res.string.why_kavua_interval_findings
-                    p.inOnahs -> Res.string.why_kavua_interval_onahs
-                    else -> Res.string.why_kavua_interval
-                }
-            keptOnlyLechumra(p, stringResource(text, "${line.interval}", "${p.sightingIds.size}"))
-        }
-
-        is WhyLine.KavuaDate -> {
-            val p = line.pattern
-            val text = if (p.fromFindings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
-            keptOnlyLechumra(p, stringResource(text, "${p.value}", "${p.sightingIds.size}"))
+        is WhyLine.OfKavua -> {
+            val text = kavuaWhy(line)
+            val lechumra = stringResource(Res.string.option_lechumra)
+            if (line.pattern.lechumra) stringResource(Res.string.kavua_line, text, lechumra) else text
         }
 
         is WhyLine.OrZarua -> {
@@ -428,14 +412,31 @@ private fun whyText(line: WhyLine): String =
         }
     }
 
-/** [text], marked as kept only lechumra where [pattern] is. */
+/** The why of a vest kavua's own onah, before any mark that it is kept only lechumra. */
 @Composable
-private fun keptOnlyLechumra(
-    pattern: KavuaPattern,
-    text: String,
-): String {
-    val lechumra = stringResource(Res.string.option_lechumra)
-    return if (pattern.lechumra) stringResource(Res.string.kavua_line, text, lechumra) else text
+private fun kavuaWhy(line: WhyLine.OfKavua): String {
+    val p = line.pattern
+    return when (line) {
+        is WhyLine.Kavua -> {
+            stringResource(Res.string.why_kavua, kavuaText(p))
+        }
+
+        is WhyLine.KavuaInterval -> {
+            val text =
+                when {
+                    p.fromFindings && p.inOnahs -> Res.string.why_kavua_interval_onahs_findings
+                    p.fromFindings -> Res.string.why_kavua_interval_findings
+                    p.inOnahs -> Res.string.why_kavua_interval_onahs
+                    else -> Res.string.why_kavua_interval
+                }
+            stringResource(text, "${line.interval}", "${p.sightingIds.size}")
+        }
+
+        is WhyLine.KavuaDate -> {
+            val text = if (p.fromFindings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
+            stringResource(text, "${p.value}", "${p.sightingIds.size}")
+        }
+    }
 }
 
 /** Each caution's line on Today: `status_caution_<name>`. */

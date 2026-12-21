@@ -132,7 +132,7 @@ val Collection<BedikahDate>.uncountedDays: Set<LocalDate> get() = mapTo(mutableS
  * still waiting, which holds its place.
  */
 @EngineOnly
-fun HalachicClock.bedikahDates(
+internal fun HalachicClock.bedikahDates(
     entries: List<Entry>,
     from: BedikahFrom,
 ): Map<String, BedikahDate> =
@@ -395,7 +395,10 @@ data class Cycle(
     val hefsekDate: LocalDate? = null,
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
-    /** Day 1 or the last whose recorded bedikos all counted for no day, so it was missed (rav questions 15 and 16). */
+    /**
+     * Day 1 or the last whose recorded bedikos all counted for no day, so it was missed (rav questions 15 and 16), with
+     * the number it had then, 1 or the last.
+     */
     val countedAsMissed: Map<LocalDate, Int> = emptyMap(),
     /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
     val sevenDaysEnd: Instant? = null,

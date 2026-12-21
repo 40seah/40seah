@@ -467,6 +467,19 @@ class OnahRulesTest {
     }
 
     @Test
+    fun aMovedMikvahNightCancelledByASightingLeavesNoNoteOrQuestion() {
+        // Synthetic: as golden fixture 31, mikvah night moved off an Or Zarua onah; a sighting on 27 January ends it.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.sighting("2027-01-20T10:00")
+        h.hefsek("2027-01-24T15:00")
+        h.sighting("2027-01-27T10:00")
+        val t = h.timeline("2027-01-24", "2027-02-02")
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in t.flagKinds(), "${t.flagKinds()}")
+        assertTrue(RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT !in t.ravQuestions())
+    }
+
+    @Test
     fun mikvahNightMovesOffTheNightsOfDays30And31ByTheStricterDefault() {
         // A long flow: mikvah night falls on the night of day 30 of its own period (Bneh Beisecha 18:5, 18:6).
         val h = History()

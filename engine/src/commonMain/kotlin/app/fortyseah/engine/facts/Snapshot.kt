@@ -39,10 +39,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** A bedikah entry of a day of the seven days, and its [day] ([BedikahDate]): whether it counts, or came too late or early. */
+/** A bedikah entry of a day of the seven days, and its [timing]: whether it counts, or came too late or early. */
 data class BedikahFact(
     val entryId: String,
-    val day: BedikahDate,
+    val timing: BedikahDate,
 )
 
 /** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
@@ -337,18 +337,24 @@ class Snapshot internal constructor(
             }
         val projected =
             listOfNotNull(
-                hefsekAt?.let { Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, it, place, estimated = true) },
-                mikvahAt?.let { Entry(ESTIMATED_MIKVAH, EntryType.MIKVAH, it, place, estimated = true) },
+                hefsekAt?.let { estimate(EntryType.HEFSEK, it) },
+                mikvahAt?.let { estimate(EntryType.MIKVAH, it) },
             )
         return projected.takeIf { it.isNotEmpty() }?.let { entries + it }
     }
+
+    /** A hefsek or mikvah drawn on the calendar's days ahead, at [at]; never saved. */
+    private fun estimate(
+        type: EntryType,
+        at: Instant,
+    ) = Entry("estimated-${type.name.lowercase()}", type, at, place, estimated = true)
 
     /** When the mikvah would be after a hefsek at [hefsekAt] added to [before]: half an hour into mikvah night. */
     private fun mikvahAfter(
         before: List<Entry>,
         hefsekAt: Instant,
     ): Instant? {
-        val hefsek = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, hefsekAt, place, estimated = true)
+        val hefsek = estimate(EntryType.HEFSEK, hefsekAt)
         val after = Engine.status(before + hefsek, settings, place, hefsekAt + Estimates.MOMENT, clock)
         return (after.next as? NextEntry.Mikvah)?.night?.let(Estimates::intoNight)
     }
@@ -379,10 +385,6 @@ class Snapshot internal constructor(
 
         /** The intervals between periods a day card lists, newest first. */
         const val DAY_CARD_INTERVALS = 3
-
-        /** The ids of the hefsek and mikvah drawn on the calendar's days ahead; never saved. */
-        const val ESTIMATED_HEFSEK = "estimated-hefsek"
-        const val ESTIMATED_MIKVAH = "estimated-mikvah"
     }
 }
 

@@ -293,7 +293,7 @@
     <string name="missing_bedikah_if_recount">אם לא בדקת, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים, אחרי הריון, לידה או הפלה</string>
-    <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, בחודשי העברים</string>
+    <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, וחודש העיבור נמנה</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>

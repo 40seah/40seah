@@ -1,5 +1,6 @@
 package app.fortyseah.engine.facts
 
+import app.fortyseah.engine.rules.Day31OnMikvahNight
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
@@ -8,6 +9,7 @@ import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -69,6 +71,25 @@ class TodayViewTest {
         assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 7), v.ring)
         assertEquals(StatusLine.MikvahTonight, v.lines[0])
         assertIs<StatusLine.AfterNightfall>(v.lines[1])
+    }
+
+    @Test
+    fun onMikvahNightOnlyACautionAboutThatNightOutranksDaySevensQuestion() {
+        // Synthetic: a second hefsek, a caution all week that is not about mikvah night; no bedikah on day 7, 14 January.
+        val again = History().apply { sighting("2027-01-03T10:00") }
+        again.hefsek("2027-01-07T15:00")
+        again.hefsek("2027-01-07T16:00")
+        again.bedikah("2027-01-08T10:00")
+        val night = again.todayView("2027-01-14T19:00").lines
+        assertTrue(night.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$night")
+        // Mikvah night moved onto the night of day 31, with day 31 left to the rav: that caution is about the night.
+        val day31 = customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV) }
+        val moved = History().apply { sighting("2027-01-03T10:00") }
+        moved.hefsek("2027-01-24T15:00")
+        moved.bedikah("2027-01-25T10:00")
+        val onNight = moved.todayView("2027-02-01T12:00", day31).lines
+        assertTrue(onNight.any { it is StatusLine.Cautioned && it.caution.onMikvahNight }, "$onNight")
+        assertTrue(onNight.none { it is StatusLine.BedikahMissing }, "$onNight")
     }
 
     @Test

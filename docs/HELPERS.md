@@ -692,9 +692,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   on a `HalachicClock`.
 - `bedikahMatters`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether a day's missing bedikah matters, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
-- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the seven days a bedikah
-  is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah entry's day by id,
-  the days they count for, and a day's deadline. The ticks, reminders and the missing-bedikah question read these.
+- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
+  seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
+  entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
+  everything else reads its result as `Timeline.bedikahDates`.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: when a day's bedikah may begin, sunrise or dawn by the setting.
 - `ravQuestions`: the open questions for her rav that a timeline's notices raise, each once, up to a moment.

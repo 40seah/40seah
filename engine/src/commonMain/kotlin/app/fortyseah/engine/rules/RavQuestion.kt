@@ -56,7 +56,7 @@ enum class RavQuestion {
     /** 26: dawn is at 19.8°; where the sun never gets so low, the earlier of 16.1° and 90 minutes before sunrise. */
     EARLY_DAWN,
 
-    /** 28: the months after a birth are Hebrew months, a leap month counted, from its Hebrew date. */
+    /** 28: a leap month in the 24 (Hebrew) months after a birth is counted. */
     MONTHS_AFTER_A_BIRTH,
 
     /** 29: Yom Tov near mikvah night is kept where she is, when it differs from where she was in Israel or abroad. */

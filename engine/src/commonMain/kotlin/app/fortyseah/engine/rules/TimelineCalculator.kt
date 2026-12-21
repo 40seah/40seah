@@ -132,7 +132,10 @@ internal class TimelineCalculator(
     /** The bedikah entries in time order, with where each was recorded. */
     private val bedikahEntries = mutableListOf<Entry>()
 
-    /** The onah of the latest entry of any kind: a kavua's onah after it is projected, not yet passed. */
+    /**
+     * The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is projected,
+     * not yet passed, and a day of the seven before its day is over.
+     */
     private var entered: OnahSlot? = null
 
     /** Days of the seven days she said she did not check on, when [MissedBedikahDay.asksHer]. */
@@ -698,8 +701,9 @@ internal class TimelineCalculator(
 
     /** The notes and questions about a mikvah night [cycle]'s hefsek set, which a later hefsek or a sighting cancelled. */
     private fun dropMikvahNightQuestions(cycle: Cycle) {
-        val night = cycle.mikvahNight ?: return
-        flags.removeAll { it.entryId == cycle.hefsekId && (it.question != null || it.at >= night) }
+        // Each note about the night is at or after the end of the seven days, the first evening it could have been.
+        val from = cycle.sevenDaysEnd ?: cycle.mikvahNight ?: return
+        flags.removeAll { it.entryId == cycle.hefsekId && (it.question != null || it.at >= from) }
     }
 
     /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */

@@ -33,11 +33,12 @@ enum class Action(
 
 /**
  * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together]
- * when it needs all its flags at once.
+ * when it needs all its flags at once; [onMikvahNight] when it is about that night itself.
  */
 enum class Caution(
     vararg val flags: FlagKind,
     val together: Boolean = false,
+    val onMikvahNight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
     SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE),
@@ -50,15 +51,14 @@ enum class Caution(
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
         FlagKind.DAY_31_ON_MIKVAH_NIGHT,
         together = true,
+        onMikvahNight = true,
     ),
-    DAY_31_ON_MIKVAH_NIGHT(FlagKind.DAY_31_ON_MIKVAH_NIGHT),
-    ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT),
-    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
-    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT),
-    VEST_ON_MIKVAH_NIGHT_ASK_RAV(
-        FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
-    ),
-    TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT),
+    DAY_31_ON_MIKVAH_NIGHT(FlagKind.DAY_31_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
+    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
+    TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
@@ -364,13 +364,13 @@ internal fun todayView(
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
-    val tonight = lines.any { it is StatusLine.AfterNightfall }
+    val tonight = cycle?.mikvahNightDate == today && caution?.onMikvahNight == true
     when {
         status.pendingShailah != null -> {
             second(StatusLine.ShailahPending)
         }
 
-        missing?.asked == true && !(tonight && caution != null) -> {
+        missing?.asked == true && !tonight -> {
             second(StatusLine.BedikahMissing(missing))
         }
 

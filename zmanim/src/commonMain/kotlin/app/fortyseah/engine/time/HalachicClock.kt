@@ -89,7 +89,8 @@ class HalachicClock(
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
         // Where the sun stays above it, the earlier of a shallower dawn and the fallback minutes; flagged on its own.
         val fallback = sunrise - rules.dawn.fallbackMinutes.minutes
-        val dawn = listOfNotNull(z.dawn, fallback.takeIf { z.dawnIsFallback }).minOrNull() ?: fallback
+        val approximateDawn = z.dawnIsFallback || z.dawn == null
+        val dawn = listOfNotNull(z.dawn, fallback.takeIf { approximateDawn }).min()
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
 
         fun afterSunset(
@@ -122,7 +123,7 @@ class HalachicClock(
             nightfall,
             candleLighting,
             approximate,
-            dawnIsApproximate = z.dawnIsFallback,
+            dawnIsApproximate = approximateDawn,
         )
     }
 

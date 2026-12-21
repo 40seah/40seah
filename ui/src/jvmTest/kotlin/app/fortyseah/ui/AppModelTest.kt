@@ -104,7 +104,7 @@ class AppModelTest {
             todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
-        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.day?.afterSunset == true })
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.afterSunset == true })
     }
 
     @Test
@@ -120,7 +120,7 @@ class AppModelTest {
             card(4)
                 .first()
                 .fact
-                ?.day
+                ?.timing
                 ?.counts,
             "not over yet, so still day 1, with its tick",
         )
@@ -129,7 +129,7 @@ class AppModelTest {
             card(4)
                 .first()
                 .fact
-                ?.day
+                ?.timing
                 ?.tooEarly,
             "the one in time shows",
         )
@@ -641,10 +641,10 @@ class AppModelTest {
         now = Instant.parse("2026-12-06T23:00:00Z")
         model.tapBedikah(todayTicks()[0])
         val marks = listOf(true, false)
-        assertEquals(marks, todayTicks().map { it.fact?.day?.afterSunset == true })
+        assertEquals(marks, todayTicks().map { it.fact?.timing?.afterSunset == true })
         val week = model.bedikahDays(now).last()
-        assertEquals(marks, week.ticks.map { it.fact?.day?.afterSunset == true })
-        assertEquals(marks, card(6).map { it.fact?.day?.afterSunset == true })
+        assertEquals(marks, week.ticks.map { it.fact?.timing?.afterSunset == true })
+        assertEquals(marks, card(6).map { it.fact?.timing?.afterSunset == true })
         assertTrue(todayTicks().all { it.state == TickState.DONE })
     }
 
