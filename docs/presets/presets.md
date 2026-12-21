@@ -163,13 +163,13 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.day-31-alone`: Day 31 when it is her only day of onah beinonis
 
-- `chassidish`: Every rule of onah beinonis, as day 30 would have (`FULL_RULES`); moot, as day 30 is kept too: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
+- `chassidish`: Every rule of onah beinonis, as day 30 would have (`FULL_RULES`); moot, as day 30 is kept too, so not left to the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
   - Who holds it: BB 18:6 and 11:1 give the second day's leniency only to day 31 beside day 30; alone, it is the day itself
   - Who holds otherwise: A second day's lighter rules (`LIKE_A_SECOND_DAY`): the app before this setting; no sefer read for it yet, for the rav
-- `chabad`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
+- `chabad`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept, so not left to the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept: awaiting the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
+- `shulchan-aruch`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 31 is not kept, so not left to the rav (rulings-log question 24) **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 
@@ -223,7 +223,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `ovadia-yosef`: After three periods in a row that began on day 31 or later, day 30 is not kept (`AFTER_THREE_PAST_30`)
   - Who holds it: YT 189:1 note א, p. רי [214] (R. Yitzchak Yosef's words, in brackets: "ואשה שהוחזקה ג' פעמים רצופות שאינה רואה דם אלא לאחר ל' יום, וכגון שרואה מ-31 יום ומעלה, אינה צריכה לחוש ליום ה-30"); TH 1, 3:8 note, p. קנט [209], his own, gives no number: after first requiring day 30 he relies on the Ritva where she always sees after day 30 and "הוחזקה שלא לראות", "וכן נראה עיקר למעשה. והמחמיר תע"ב"; YT 184:36, p. קיח [122] ("אינה צריכה לחוש לעונה בינונית, והמחמיר בזה תבוא עליו ברכה"); THK 2:3, p. כח [27]; 16:14, p. רלט [238] (no bedikah either; "והמחמיר בזה לענין פרישה, תבוא עליו ברכה")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. Two days from day 30, with the date too: RME DT p. סז
-- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, awaiting the rav (rulings-log question 25)
+- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, a notice for the rav (rulings-log question 25)
   - Who holds it: DT p. סז [76] ("כל מספר ימים שנקבע לאשה בג' פעמים, שאינה רואה לפניו או אחריו, הרי הם כוסת חצי קבוע ... ודוקא עד 28 ומ־32 אבל הרואה עד 29 או מ־31 וכ"ש מ־30, חוששת לג' התאריכים"); DTH 7:17 to 7:19, pp. 104 to 105 [102 to 103]; DT p. עז [86] and DTH 7:55, p. 117 [115] (applied to a rising dilug of 35, 36, 37: onah beinonis stops from the fourth sighting, "כי אשה זו כבר הוחזקה שאינה רואה ביום ה־30"; that list still names "ימי החודש")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. After three cycles over 30 days, onah beinonis only: ROY (YT 189:1)
 

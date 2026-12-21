@@ -1,11 +1,15 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.leavesToRav
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,12 +23,12 @@ class RavQuestionsTest {
     @Test
     fun aQuestionIsOpenOnlyWhereThePresetLeavesItToTheRav() {
         // Chassidish keeps day 29's day onah awaiting the rav; Shulchan Aruch rules it not kept (SA 184:2).
-        assertTrue(isOpen(day29, chassidish))
-        assertFalse(isOpen(day29, Presets.of(PresetId.SHULCHAN_ARUCH)))
+        assertTrue(chassidish.leavesToRav(day29))
+        assertFalse(Presets.of(PresetId.SHULCHAN_ARUCH).leavesToRav(day29))
         assertTrue(rule.setByRav(chassidish))
         assertFalse(rule.setByRav(Presets.of(PresetId.SHULCHAN_ARUCH)))
         // A notice with no rule is always open.
-        assertTrue(isOpen(RavQuestion.MONTHS_AFTER_A_BIRTH, Presets.of(PresetId.SHULCHAN_ARUCH)))
+        assertTrue(Presets.of(PresetId.SHULCHAN_ARUCH).leavesToRav(RavQuestion.MONTHS_AFTER_A_BIRTH))
     }
 
     @Test
@@ -54,5 +58,13 @@ class RavQuestionsTest {
         )
         assertEquals("never", answerInForce(day29, answered("never")))
         assertEquals("after-night-onset", answerInForce(day29, chassidish))
+    }
+
+    @Test
+    fun aQuestionForTheRavAndAMissedDayThatSheIsAskedAboutAreTappable() {
+        assertEquals(LineTap.RavQuestions, lineTap(StatusLine.AskRav))
+        val asked = MissingBedikah(1, asked = true, LocalDate(2027, 1, 8))
+        assertEquals(LineTap.AskMissing(asked), lineTap(StatusLine.BedikahMissing(asked)))
+        assertEquals(null, lineTap(StatusLine.BedikahMissing(asked.copy(asked = false))))
     }
 }

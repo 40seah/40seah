@@ -15,6 +15,8 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -118,6 +120,37 @@ class VestosTest {
         // While whether it still stands is in doubt, onah beinonis is kept beside it, as are both sides.
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis kept too")
         assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in unchecked.ravQuestions())
+        assertTrue(unchecked.kavuahs.single().inDoubt)
+    }
+
+    @Test
+    fun aPassWithNoBedikahStartsTheMissesAgain() {
+        // Checked on the first and the last two onahs, not the second: she may have seen on it, so only two count.
+        val h = haflagahOf28ThenThreeMisses()
+        listOf("2027-04-21", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
+        h.sighting("2027-07-28T10:00")
+        h.bedikah("2027-07-24T12:00")
+        val kavua = h.timeline("2027-04-01", "2027-07-27").kavuahs.single { it.pattern.kind == KavuaKind.HAFLAGAH }
+        val from = kavua.uprootedFrom
+        assertTrue(from == null || from > h.at("2027-07-28T10:00"), "not uprooted by 24 July: $from")
+    }
+
+    @Test
+    fun aBedikahCountsInTheOnahWhereItWasRecordedAfterTravel() {
+        // Checked in Jerusalem during each onah; the timeline is worked out in Brooklyn (ADR 0082).
+        val h = haflagahOf28ThenThreeMisses()
+        listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach {
+            val at = LocalDateTime.parse("${it}T08:00").toInstant(TestPlaces.jerusalem.timeZone)
+            h.add(EntryType.BEDIKAH, at, where = TestPlaces.jerusalem)
+        }
+        val t =
+            h.timeline(
+                Presets.of(PresetId.CHASSIDISH),
+                LocalDate(2027, 6, 28),
+                LocalDate(2027, 8, 31),
+                TestPlaces.brooklyn,
+            )
+        assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
     }
 
     @Test

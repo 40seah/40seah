@@ -443,7 +443,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
 - `RavQuestionsPage`: the questions for her rav and his answers (ADR 0087); its lists come from `ravPage`.
-- `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
+- `ravChangedMark`: "Changed by your rav's answer", where his answer changed a question's rule.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
@@ -478,8 +478,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
 - `RavPage`, `ravPage`: the questions page's lists: raised now, the others still open for her preset, and his answers.
-- `isOpen`, `answerInForce`, `changedByRav`, `setByRav`: whether a question is open for her preset, what is in force
-  for it, whether his answer changed its rule, and whether he, not Custom's page, sets a rule.
+- `answerInForce`, `changedByRav`, `setByRav`: what is in force for a question, whether his answer changed its
+  rule, and whether he, not Custom's page, sets a rule.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
+
 - `timesDiffer`, `editedFromBase`: whether the calendar's times differ, and whether Custom has her own edits, both
   leaving out her rav's answers.
 
@@ -567,6 +570,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `BedikahChip`: one bedikah tick, on Today and in the week of bedikos.
 - `tickValue`: where a tick stands, beside its name, on a chip or a day card's row.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
+- `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
 
@@ -763,6 +767,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   `Rule.question` or carried by a `STRICTER_DEFAULT` flag.
 - `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question with no rule, that he is to be asked each time,
   and the questions a set of answers settles.
+- `leavesToRav`: whether settings leave a question to the rav: one with no rule always, one with a rule where its
+  preset's cell does. The engine raises only these, and the questions page lists only these.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 

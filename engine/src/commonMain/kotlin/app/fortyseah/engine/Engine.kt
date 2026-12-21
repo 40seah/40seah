@@ -214,7 +214,7 @@ object Engine {
         // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
         val firstOrLast = date == days.first() || date == days.last()
         val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer
-        return MissingBedikah(cycle.dayOfSevenOn(date), asked, date)
+        return MissingBedikah(cycle.dayOfSevenOn(date), asked, date, recorded = recorded.isNotEmpty())
     }
 
     /**

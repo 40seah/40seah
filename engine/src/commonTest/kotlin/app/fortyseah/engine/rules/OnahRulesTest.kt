@@ -530,10 +530,11 @@ class OnahRulesTest {
                 "2027-02-04",
                 customVestos { it.copy(onahBeinonisDays = BeinonisDays.DAY_31, day31Alone = alone) },
             )
-        // Rav question 24: it keeps her from immersing, as day 30 would.
+        // Rav question 24: it keeps her from immersing, as day 30 would. Moot for Custom's base, Chassidish, it is no
+        // question raised: Custom's page sets it.
         val full = result(Day31Alone.FULL_RULES)
         assertEquals(LocalDate(2027, 2, 2), full.mikvahNightDate())
-        assertTrue(RavQuestion.DAY_31_ALONE in full.ravQuestions())
+        assertTrue(RavQuestion.DAY_31_ALONE !in full.ravQuestions())
         // As a second day, the Chassidish default for the night of day 31 still moves it (rav question 10).
         val second = result(Day31Alone.LIKE_A_SECOND_DAY)
         assertEquals(LocalDate(2027, 2, 2), second.mikvahNightDate())

@@ -109,7 +109,7 @@ fun HalachicClock.bedikahStart(
     date: LocalDate,
     place: Place,
     from: BedikahFrom,
-): Instant = boundaries(date, place).let { if (from == BedikahFrom.SUNRISE) it.sunrise else it.dawn }
+): Instant = from.start(boundaries(date, place))
 
 /**
  * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
@@ -377,6 +377,8 @@ data class Cycle(
     val earliestHefsekDeadline: Instant,
     val hefsekId: String? = null,
     val hefsekAt: Instant? = null,
+    /** The day the hefsek was made for, which the seven days follow and onahs of the haflagah are counted from. */
+    val hefsekDate: LocalDate? = null,
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
     /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */

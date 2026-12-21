@@ -82,7 +82,7 @@ enum class Dawn(
     /** The earlier dawn, as `alos19Point8Degrees`, or 90 minutes, as `alos90`. */
     DEGREES_19_8(EARLY_DAWN_DEGREES, EARLY_DAWN_MINUTES),
 
-    /** The luach's first dawn, as `alosHashachar`, or 72 minutes, as `alos72`. */
+    /** The luach's first dawn, as `alosHashachar`, or 72 minutes, as `alos72`; kept here as the clock reads it. */
     DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES),
 }
 

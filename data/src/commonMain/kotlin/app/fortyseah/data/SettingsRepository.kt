@@ -111,11 +111,19 @@ class SettingsRepository internal constructor(
     fun ravAnswers(): Map<RavQuestion, String> =
         RavQuestion.entries.mapNotNull { q -> text(ravKey(q))?.let { q to it } }.toMap()
 
-    /** Saves her rav's [answer] to [question]; null clears it, so the app takes the stricter side again. */
+    /**
+     * Saves her rav's [answer] to [question], and clears a Custom value of its rule, so taking the answer back leaves the
+     * preset; null clears the answer, so the preset's way is kept again.
+     */
     fun answerRav(
         question: RavQuestion,
         answer: String?,
-    ) = putOrRemove(ravKey(question), answer?.let(::JsonPrimitive))
+    ) {
+        store.transaction {
+            putOrRemove(ravKey(question), answer?.let(::JsonPrimitive))
+            SettingsCodec.ruleFor(question)?.let { remove(it.key) }
+        }
+    }
 
     private fun ravKey(question: RavQuestion): String = RAV_PREFIX + SettingsCodec.optionKey(question)
 

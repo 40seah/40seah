@@ -25,7 +25,6 @@ import app.fortyseah.ui.diagnostics.ReportPage
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.model.changedByRav
 import app.fortyseah.ui.model.editedFromBase
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.timesDiffer
@@ -95,7 +94,6 @@ import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.past_count
-import app.fortyseah.ui.res.rav_changed
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_help
@@ -529,10 +527,7 @@ internal fun RuleRow(
     rule: Rule,
 ) = ListRow(
     stringResource(ruleTitle(rule.key)),
-    detail =
-        stringResource(
-            Res.string.rav_changed,
-        ).takeIf { rule.question?.let { changedByRav(it, settings) } == true },
+    detail = ravChangedMark(rule.question, settings),
     value = stringResource(optionLabel(rule.value(settings))),
     onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
 )

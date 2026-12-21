@@ -1,7 +1,9 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.TimeRules
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 /**
  * Every rule the engine counts by, with no defaults: the rules where poskim differ (ADR 0041), each preset's value
@@ -283,12 +285,15 @@ enum class HefsekEarliestDay(
 }
 
 /** From when a bedikah counts for its day of the seven days; one at night counts for none (SA 196:4). */
-enum class BedikahFrom {
+enum class BedikahFrom(
+    /** When it begins on a day. */
+    val start: (DayBoundaries) -> Instant,
+) {
     /** From sunrise: one before it counts for no day (rav question 15). */
-    SUNRISE,
+    SUNRISE({ it.sunrise }),
 
     /** From dawn. */
-    DAWN,
+    DAWN({ it.dawn }),
 }
 
 /** Day 1 or 7 of the seven days with no bedikah recorded (rav question 16). */

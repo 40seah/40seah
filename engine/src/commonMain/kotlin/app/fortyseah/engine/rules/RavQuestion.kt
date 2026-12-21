@@ -74,3 +74,7 @@ const val RAV_EACH_TIME = "each-time"
 
 /** The questions [answers] settle: all but those he is to be asked each time, which are raised again. */
 fun settled(answers: Map<RavQuestion, String>): Set<RavQuestion> = answers.filterValues { it != RAV_EACH_TIME }.keys
+
+/** Whether these settings leave [question] to the rav: one with no rule always, one with a rule where its cell does. */
+fun HalachicSettings.leavesToRav(question: RavQuestion): Boolean =
+    SettingsCodec.ruleFor(question) == null || question in awaitingRav

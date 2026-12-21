@@ -628,6 +628,15 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
+    /** After [entry] is saved: it can be undone, and everything that reads the entries is told. */
+    private fun saved(
+        entry: StoredEntry,
+        checkedOff: Boolean = false,
+    ) {
+        justSaved = JustSaved(entry, clock.now(), checkedOff = checkedOff)
+        entriesChanged()
+    }
+
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
     private fun entriesChanged() {
         if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
@@ -786,9 +795,7 @@ class AppModel(
         // She is asked only about a day with none recorded, so its first slot is open.
         if (checked) return checkOff(DAY_SLOTS.first(), date) { it.bedikahTimeOf(date) }
         val snapshot = snapshot() ?: return
-        val saved = store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place)
-        justSaved = JustSaved(saved, clock.now())
-        entriesChanged()
+        saved(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place))
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
@@ -1010,9 +1017,7 @@ class AppModel(
             }
         if (!open) return
         val at = time?.invoke(snapshot) ?: bedikahTime(slot, day, snapshot)
-        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
-        justSaved = JustSaved(saved, now, checkedOff = true)
-        entriesChanged()
+        saved(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), checkedOff = true)
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1401,11 +1406,8 @@ class AppModel(
             return
         }
         val slot = d.slot ?: likelySlot(d, place)
-        val saved =
-            store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         entry.draft = null
-        justSaved = JustSaved(saved, clock.now())
-        entriesChanged()
+        saved(store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot))
     }
 
     /**

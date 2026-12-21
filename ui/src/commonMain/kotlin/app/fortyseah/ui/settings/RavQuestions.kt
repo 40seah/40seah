@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
@@ -14,7 +13,6 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.answerInForce
 import app.fortyseah.ui.model.changedByRav
-import app.fortyseah.ui.model.isOpen
 import app.fortyseah.ui.model.ravPage
 import app.fortyseah.ui.parts.ChoiceDialog
 import app.fortyseah.ui.parts.ListRow
@@ -22,15 +20,9 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.missing_bedikah_checked
-import app.fortyseah.ui.res.missing_bedikah_missed
-import app.fortyseah.ui.res.missing_bedikah_note
-import app.fortyseah.ui.res.missing_bedikah_title
 import app.fortyseah.ui.res.rav_answer_note
 import app.fortyseah.ui.res.rav_answered
 import app.fortyseah.ui.res.rav_changed
-import app.fortyseah.ui.res.rav_each_time
-import app.fortyseah.ui.res.rav_noted
 import app.fortyseah.ui.res.rav_open
 import app.fortyseah.ui.res.rav_other
 import app.fortyseah.ui.res.rav_take_back_confirm
@@ -65,7 +57,7 @@ internal fun RavQuestionsPage(model: AppModel) {
             page.answered.forEach { (q, answer) ->
                 ListRow(
                     questionTitle(q),
-                    detail = stringResource(Res.string.rav_changed).takeIf { changedByRav(q, settings) },
+                    detail = ravChangedMark(q, settings),
                     value = answerLabel(answer),
                     onClick = { takeBack(q) },
                 )
@@ -90,37 +82,31 @@ private fun RavAnswerDialog(
     questionTitle(question),
     SettingsCodec.answersTo(question).map { it to answerLabel(it) },
     answerInForce(question, settings),
-    // Only an open question is kept to its stricter side meanwhile; one the preset rules is asked only if she wishes.
-    note = stringResource(Res.string.rav_answer_note).takeIf { isOpen(question, settings) },
-    onDone = onDone,
-)
-
-/** Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. */
-@Composable
-fun MissingBedikahDialog(
-    missing: MissingBedikah,
-    onDone: (Boolean?) -> Unit,
-) = ChoiceDialog<Boolean?>(
-    stringResource(Res.string.missing_bedikah_title, missing.day),
-    listOf(
-        true to stringResource(Res.string.missing_bedikah_checked),
-        false to stringResource(Res.string.missing_bedikah_missed),
-    ),
-    null,
-    note = stringResource(Res.string.missing_bedikah_note),
+    note = stringResource(Res.string.rav_answer_note),
     onDone = onDone,
 )
 
 @Composable
 private fun questionTitle(question: RavQuestion): String = stringResource(ravQuestionTitle(question))
 
-/** An answer's label: its option's, that the app's way stands, or that he is to be asked each time. */
+/** An answer's label: its option's, or `rav_answer_<answer>` for that the app's way stands or he is asked each time. */
 @Composable
 private fun answerLabel(answer: String): String =
     stringResource(
-        when (answer) {
-            RAV_NOTED -> Res.string.rav_noted
-            RAV_EACH_TIME -> Res.string.rav_each_time
-            else -> optionLabel(answer)
+        if (answer in
+            RAV_ANSWERS
+        ) {
+            textNamed("rav_answer_${answer.replace('-', '_')}")
+        } else {
+            optionLabel(answer)
         },
     )
+
+private val RAV_ANSWERS = setOf(RAV_NOTED, RAV_EACH_TIME)
+
+/** "Changed by your rav's answer", where his answer to [question] changed its rule; else null. */
+@Composable
+internal fun ravChangedMark(
+    question: RavQuestion?,
+    settings: HalachicSettings,
+): String? = stringResource(Res.string.rav_changed).takeIf { question != null && changedByRav(question, settings) }

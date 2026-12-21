@@ -100,4 +100,6 @@ data class MissingBedikah(
     val day: Int,
     val asked: Boolean,
     val date: LocalDate,
+    /** One is recorded, but too early or too late for the day. */
+    val recorded: Boolean = false,
 )

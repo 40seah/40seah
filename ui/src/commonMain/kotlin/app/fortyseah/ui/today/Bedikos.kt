@@ -1,8 +1,8 @@
 package app.fortyseah.ui.today
 
 import androidx.compose.runtime.Composable
-import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
@@ -11,15 +11,19 @@ import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.ChoiceDialog
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_after_sunset
-import app.fortyseah.ui.res.bedikah_before_dawn
-import app.fortyseah.ui.res.bedikah_before_sunrise
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.entry_today
+import app.fortyseah.ui.res.missing_bedikah_checked
+import app.fortyseah.ui.res.missing_bedikah_missed
+import app.fortyseah.ui.res.missing_bedikah_note
+import app.fortyseah.ui.res.missing_bedikah_title
 import app.fortyseah.ui.res.saved_line
+import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.timeText
@@ -70,11 +74,19 @@ fun tickValue(tick: BedikahTick): String? {
 
         TickState.DONE -> {
             val time = timeText(entry.at, entry.place.timeZone)
+            val early = tick.fact?.tooEarly
             when {
-                tick.fact?.tooLate == true -> stringResource(Res.string.bedikah_after_sunset, time)
-                tick.fact?.tooEarly == BedikahFrom.SUNRISE -> stringResource(Res.string.bedikah_before_sunrise, time)
-                tick.fact?.tooEarly == BedikahFrom.DAWN -> stringResource(Res.string.bedikah_before_dawn, time)
-                else -> time
+                tick.fact?.tooLate == true -> {
+                    stringResource(Res.string.bedikah_after_sunset, time)
+                }
+
+                early != null -> {
+                    stringResource(textNamed("bedikah_before_${early.name.lowercase()}"), time)
+                }
+
+                else -> {
+                    time
+                }
             }
         }
 
@@ -112,3 +124,19 @@ fun BedikahWeekScreen(
         }
     }
 }
+
+/** Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. */
+@Composable
+fun MissingBedikahDialog(
+    missing: MissingBedikah,
+    onDone: (Boolean?) -> Unit,
+) = ChoiceDialog<Boolean?>(
+    stringResource(Res.string.missing_bedikah_title, missing.day),
+    listOf(
+        true to stringResource(Res.string.missing_bedikah_checked),
+        false to stringResource(Res.string.missing_bedikah_missed),
+    ),
+    null,
+    note = stringResource(Res.string.missing_bedikah_note),
+    onDone = onDone,
+)

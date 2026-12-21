@@ -269,7 +269,7 @@ class SephardiPresetsTest {
     private fun kavuaThenAStrayFlow() =
         History().apply {
             sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25")
-            // She checks in the kavua's onah of 21 April, as the app asks, so its pass counts (rav question 8).
+            // She checks during the kavua's onah of 21 April, so its pass counts (rav question 8).
             bedikah("2027-04-21T15:00")
         }
 

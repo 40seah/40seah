@@ -150,6 +150,15 @@ class SettingsRepositoryTest {
         settings.saveHalachic(Presets.custom().copy(ravAnswers = answered.ravAnswers))
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+        // A value she set on Custom before he answered goes too, with no other save between.
+        val own =
+            Presets.custom().let {
+                it.copy(vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS))
+            }
+        settings.saveHalachic(own)
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
     }
 
     @Test

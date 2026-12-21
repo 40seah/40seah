@@ -45,6 +45,7 @@ import app.fortyseah.ui.res.status_ask_rav
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
+import app.fortyseah.ui.res.status_bedikah_not_in_time
 import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
 import app.fortyseah.ui.res.status_day_onah
@@ -271,7 +272,12 @@ fun statusText(
 
         is StatusLine.BedikahMissing -> {
             val missing = line.missing
-            val text = if (missing.asked) Res.string.status_bedikah_missing_asked else Res.string.status_bedikah_missing
+            val text =
+                when {
+                    missing.recorded -> Res.string.status_bedikah_not_in_time
+                    missing.asked -> Res.string.status_bedikah_missing_asked
+                    else -> Res.string.status_bedikah_missing
+                }
             stringResource(text, missing.day)
         }
 

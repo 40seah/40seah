@@ -36,7 +36,8 @@ raised again, and that a rav who rules case by case can be asked each time.
 
 ## Consequences
 
-Notices from ADR 0086 now reach her. Custom's page loses the sixteen rules that await the rav, among them the older
-`separation.sighting-after-sunset` and `separation.tisha-bav-put-off` (questions 13 and 18); a value she set on one of
-them before this stays stored and in force, though it is no longer shown there. The answer dialog does not yet explain
-each question at length; the questions page and its strings are the place to add that.
+Notices from ADR 0086 now reach her. Custom's page loses the rules its base leaves to the rav: fourteen for Chassidish,
+and for Shulchan Aruch also `separation.sighting-after-sunset` and `separation.tisha-bav-put-off` (questions 13 and 18).
+A value she set on one of them before this stays stored and in force, though it is no longer shown there, until her rav
+answers that question, which clears it. The answer dialog does not yet explain each question at length; the questions
+page and its strings are the place to add that.

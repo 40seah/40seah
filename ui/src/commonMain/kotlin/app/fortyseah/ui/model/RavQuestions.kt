@@ -1,13 +1,14 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.engine.rules.leavesToRav
 
 /** The questions page (ADR 0087): those [raised] now, the others still open for her preset, and his answers. */
 data class RavPage(
@@ -16,19 +17,13 @@ data class RavPage(
     val answered: Map<RavQuestion, String>,
 )
 
-/** Whether [question] is open for [settings]: one with no rule always is; one with a rule where the preset leaves it. */
-fun isOpen(
-    question: RavQuestion,
-    settings: HalachicSettings,
-): Boolean = SettingsCodec.ruleFor(question) == null || question in settings.awaitingRav
-
 /** The page for [settings], with the questions [raised] now. */
 fun ravPage(
     raised: List<RavQuestion>,
     settings: HalachicSettings,
 ): RavPage {
     val answered = settings.ravAnswers
-    val others = RavQuestion.entries.filter { isOpen(it, settings) && it !in raised && it !in answered }
+    val others = RavQuestion.entries.filter { settings.leavesToRav(it) && it !in raised && it !in answered }
     return RavPage(raised, others, answered)
 }
 
@@ -52,16 +47,21 @@ fun changedByRav(
 fun Rule.setByRav(settings: HalachicSettings): Boolean =
     question?.let { it in settings.awaitingRav || it in settings.ravAnswers } == true
 
-/** Whether the calendar's times differ between [a] and [b]; dawn, a rule of the preset or of her rav, is not one. */
-fun timesDiffer(
-    a: TimeRules,
-    b: TimeRules,
-): Boolean = ZmanimTable.rows(a) != ZmanimTable.rows(b)
+/** What a tap on one of Today's lines opens. */
+sealed interface LineTap {
+    /** The questions for her rav. */
+    data object RavQuestions : LineTap
 
-/** Whether Custom [settings] differ from their base by her own edits: a rule or a time, not her rav's answers. */
-fun HalachicSettings.editedFromBase(): Boolean =
-    SettingsCodec.rows(this).any { (key, value) ->
-        value != null && key != SettingsCodec.PRESET &&
-            key != SettingsCodec.BASE
-    } ||
-        timesDiffer(time, Presets.custom(base).time)
+    /** The question whether she checked on a day of the seven days. */
+    data class AskMissing(
+        val missing: MissingBedikah,
+    ) : LineTap
+}
+
+/** What a tap on Today's [line] opens, if anything. */
+fun lineTap(line: StatusLine): LineTap? =
+    when (line) {
+        StatusLine.AskRav -> LineTap.RavQuestions
+        is StatusLine.BedikahMissing -> line.missing.takeIf { it.asked }?.let(LineTap::AskMissing)
+        else -> null
+    }

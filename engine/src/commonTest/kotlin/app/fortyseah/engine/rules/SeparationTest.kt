@@ -344,7 +344,7 @@ class SeparationTest {
         // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it: a question for the rav.
         h.bedikah("2027-01-14T20:00")
         assertEquals(
-            MissingBedikah(7, asked = false, LocalDate(2027, 1, 14)),
+            MissingBedikah(7, asked = false, LocalDate(2027, 1, 14), recorded = true),
             h.status("2027-01-15T12:00").missingBedikah,
         )
         h.bedikah("2027-01-14T15:00")
@@ -376,10 +376,14 @@ class SeparationTest {
                 bedikah("2027-01-08T07:00")
             }
         assertEquals(
-            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8)),
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8), recorded = true),
             h.status("2027-01-09T12:00").missingBedikah,
         )
-        // Recorded but too early: a question for the rav, with its own notice (question 15).
+        // Recorded but too early: a question for the rav, with its own notice (question 15), unless another counts.
+        val later = History().apply { cycle("2027-01-03T10:00") }
+        later.bedikah("2027-01-08T07:00")
+        later.bedikah("2027-01-08T12:00")
+        assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE !in later.timeline("2027-01-08", "2027-01-08").ravQuestions())
         assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE in h.timeline("2027-01-08", "2027-01-08").ravQuestions())
         val fromDawn = customSeparation { it.copy(bedikahFrom = BedikahFrom.DAWN) }
         assertNull(h.status("2027-01-09T12:00", fromDawn).missingBedikah)
@@ -422,6 +426,30 @@ class SeparationTest {
     }
 
     @Test
+    fun aMissedDayOneLeavesTheHaflagahCountedFromTheHefsek() {
+        // Synthetic, Chabad: onahs of the haflagah are counted from the night after the hefsek (KDT 8:9), missed day or
+        // not, so a missed day 1 changes no vest.
+        fun history(missed: Boolean) =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                if (missed) add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
+                mikvah("2027-01-15T20:00")
+                sighting("2027-02-01T10:00")
+                hefsek("2027-02-05T15:00")
+            }
+
+        fun haflagah(missed: Boolean) =
+            history(missed)
+                .timeline(Presets.of(PresetId.CHABAD), LocalDate(2027, 2, 2), LocalDate(2027, 3, 31))
+                .onahs
+                .filter { o -> o.reasons.any { it is Reason.Haflagah } }
+                .map { it.slot }
+        assertTrue(haflagah(missed = false).isNotEmpty())
+        assertEquals(haflagah(missed = false), haflagah(missed = true))
+    }
+
+    @Test
     fun aMissedDayOneStartsTheSevenDaysADayLaterEvenWhenTheyStartAgain() {
         // Synthetic: day 1 missed; by R. Ovadia Yosef's preset too, the count starts on the day after it.
         val h =
@@ -445,8 +473,15 @@ class SeparationTest {
                 add(EntryType.MISSED_BEDIKAH, "2027-01-10T12:00")
                 add(EntryType.MISSED_BEDIKAH, "2027-01-14T12:00")
             }
-        // Day 7 missed added a day; it is not asked about again.
+        // Day 7 missed added a day; it is not asked about again. Day 3 missed is still one of the seven.
         assertNull(h.status("2027-01-15T12:00").missingBedikah)
+        val days =
+            h
+                .timeline("2027-01-01", "2027-01-31")
+                .cycles
+                .single()
+                .sevenDays
+        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 13)).toList() + LocalDate(2027, 1, 15), days)
         assertEquals(
             MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
             h.status("2027-01-11T12:00").missingBedikah,
@@ -540,6 +575,9 @@ class SeparationTest {
         // Where the preset leaves it to the rav, its own notice too (rav question 13).
         val asked = listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING, FlagKind.STRICTER_DEFAULT)
         assertEquals(asked, afterSunset(10, Presets.of(PresetId.SHULCHAN_ARUCH)).second)
+        val sa = History().apply { sightingAfterSunset(LocalDate(2027, 1, 3), 10) }
+        val raised = sa.timeline(Presets.of(PresetId.SHULCHAN_ARUCH), LocalDate(2027, 1, 2), LocalDate(2027, 1, 23))
+        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in raised.ravQuestions())
     }
 
     @Test

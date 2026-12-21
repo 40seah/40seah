@@ -35,11 +35,11 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   three times on one date or interval (question 20, BB 10:7), whose intervals are counted between the findings and
   whose dates are met by a finding or a period. Any kind of pattern among these sightings or findings is kept so,
   with no acceptance, as it only adds onahs.
-- **Uprooting needs a bedikah.** An onah of a vest kavua that passes with no period counts toward uprooting it only
-  with a bedikah recorded during it (question 8, BB 11:9 n. יח); one after it is for the rav (n. כ). A pass without one
-  raises the question and leaves the kavua in doubt: its onahs are kept, and onah beinonis beside them, and under
-  `vestos.beside-kavua` kavua-only the other flows' own vestos too, until a period comes on it. An onah after the
-  latest entry of any kind is projected as checked.
+- **Uprooting needs a bedikah.** An onah of a vest kavua that passes with no period counts toward uprooting it only with
+  a bedikah recorded during it (question 8, BB 11:9 n. יח); one after it is for the rav (n. כ). A pass without one
+  raises the question, starts its count of misses again, and leaves the kavua in doubt: its onahs are kept, and onah
+  beinonis beside them, and under `vestos.beside-kavua` kavua-only the other flows' own vestos too, until a period comes
+  on it. An onah after the latest entry of any kind is projected as checked.
 - **A weekday vest from three periods** (question 7, BB 30:1) is kept lechumra; at four it is offered as before, and
   once accepted takes the lechumra one's place. The thresholds of a dilug wait on the rav (questions 1 to 6 and 23)
   and are unchanged.
@@ -86,3 +86,8 @@ she missed moves mikvah night a day. `vestos.onah-before-beinonis` moves for Cha
 `after-night-onset`, and `time.dawn` (`degrees-19-8`) and `vestos.reminder-bedikah-until` (`second-onah-or-a-day`) are
 new: after a night onset day 29's day onah is kept, and mikvah night, a day onah from dawn and a bedikah from dawn go
 by the earlier dawn.
+
+Known limits, for the rav and later work: the bedikah the app asks for after a vest kavua's onah comes once the onah has
+ended, so by question 8 it does not count toward uprooting, and each such pass raises the question; a vest kavua's
+interval from findings ends only by later findings, so it is kept; a day added for a missed bedikah is taken as mikvah
+night in its time, even on Yom Tov or Friday night; and question 16 is asked on Today rather than by a notice.

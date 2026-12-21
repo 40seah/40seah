@@ -37,17 +37,14 @@ class KosherZmanim(
     }
 
     /**
-     * Dawn by [TimeRules.dawn], and whether it is a fallback: where the sun never gets so low but reaches a shallower
-     * dawn, the earlier of that and sunrise less [Dawn.fallbackMinutes]; where it reaches neither, null.
+     * Dawn by [TimeRules.dawn], and whether the sun stays above it: then the shallower dawn it reaches, if any, and the
+     * clock takes the earlier of that and the fallback minutes ([HalachicClock.boundaries]).
      */
     private fun dawn(calendar: ZmanimCalendar): Pair<Instant?, Boolean> {
         fun at(dawn: Dawn) = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + dawn.degrees)
         val dawn = rules.dawn
         at(dawn)?.let { return it to false }
-        val shallower =
-            Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull(::at) ?: return null to true
-        val minutes = calendar.seaLevelSunrise?.minus(dawn.fallbackMinutes.minutes) ?: return shallower to true
-        return minOf(shallower, minutes) to true
+        return Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull(::at) to true
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */
