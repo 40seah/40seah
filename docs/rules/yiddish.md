@@ -12,7 +12,7 @@ file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
 - Unpointed spelling: no פּ, אָ, ײַ or ִ. The one exception is the language's own name, ייִדיש, in the language
   picker.
 - Speak to her as איר, with the plural command: קלייבט, שטעלט, דריקט, היט אפ. Never the singular קלייב or שטעל.
-- Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל.
+- Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל, די עפ (plural עפס), דער פאון (plural פאונען).
 - When a word you need is not below and you are not sure people say it, write the spoken word, list it in the pull
   request for the owner to check, and add the owner's choice to the table in the same change.
 
@@ -75,4 +75,6 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | ווייניגער | ווייניקער |
 | פרייטאג | פרייטיק |
 | נאכנישט | נאך נישט |
+| עפ (the app, plural עפס) | אפליקאציע |
+| פאון (the phone, plural פאונען) | טעלעפאן |
 | וואו | ווו |
