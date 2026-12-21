@@ -8,12 +8,12 @@ each item on one line, since GitHub shows every line break in release notes and 
 
 ## 0.1.3
 
-- After an update, the app shows what's new once; Settings, About, What's new shows it again.
+- What's new shows once after an update, and again under Settings, About.
 - A Chabad minhag is offered.
-- On most open questions the app takes the stricter side until you record your rav's answer.
-- After travel, the current cycle's times follow where you are.
-- If day 1 or day 7 has no bedikah, Today asks whether you checked.
-- Today names the day as people say it, such as Shabbat from candle lighting.
+- Most open questions take the stricter side until you record your rav's answer.
+- After travel, the cycle's times follow where you are.
+- Bedikos: tick the days and times your rav told you, like days 1, 4 and 7; Today asks if a ticked day 1 or 7 has none.
+- Today shows Shabbat from candle lighting, as people say it.
 - More precise rules for bedikos, mikvah night and a vest kavua.
 
 ## 0.1.2
