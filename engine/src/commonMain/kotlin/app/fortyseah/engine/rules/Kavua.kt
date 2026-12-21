@@ -51,7 +51,16 @@ data class KavuaPattern(
     val sightingIds: List<String>,
     /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
     val inOnahs: Boolean,
+    /**
+     * The open question by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other vest, and
+     * three misses uproot it (BB 10:9 n. יא).
+     */
+    val lechumraBy: RavQuestion? = null,
+    /** Set by blood found on bedikahs, not by sightings (BB 10:7; TH 1, 8:37). */
+    val fromFindings: Boolean = false,
 ) {
+    val lechumra: Boolean get() = lechumraBy != null
+
     /** Names this pattern in a stored [KavuaDecision]. Never changes meaning once released. */
     val key: String
         get() =
@@ -61,7 +70,7 @@ data class KavuaPattern(
                 "$step",
                 onah.name.lowercase(),
                 sightingIds.first(),
-            ).joinToString(":") + if (inOnahs) ":onahs" else ""
+            ).joinToString(":") + (if (inOnahs) ":onahs" else "") + if (lechumra) ":lechumra" else ""
 }
 
 /** The user's answer to a suggested pattern. */
@@ -94,6 +103,10 @@ data class Kavua(
      * the last entry: the onah that would be its last miss, if no period is entered.
      */
     val uprootedFrom: Instant?,
+    /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too (question 8). */
+    val inDoubt: Boolean = false,
+    /** Kept only lechumra, it gave way to the same vest kavua in full, not to passes with no period. */
+    val gaveWay: Boolean = false,
 ) {
     /** Whether it no longer applies at [now]. */
     fun uprootedBy(now: Instant): Boolean = uprootedFrom.let { it != null && it <= now }

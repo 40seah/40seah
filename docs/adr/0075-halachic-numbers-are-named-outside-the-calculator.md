@@ -2,8 +2,9 @@
 
 - Status: Accepted; amended by [0076](0076-the-next-30th-is-searched-until-found.md),
   [0078](0078-the-days-of-onah-beinonis-are-fixed-rules.md),
-  [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md) and
-  [0082](0082-the-open-cycle-follows-where-she-is-now.md)
+  [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md),
+  [0082](0082-the-open-cycle-follows-where-she-is-now.md) and
+  [0086](0086-open-rav-questions-take-the-stricter-side.md), which makes the weekday threshold `vestos.weekday-vest`
 - Date: 2026-12-20
 - Amends: [0031](0031-booklet-rules-fixed-in-code.md), [0041](0041-presets-as-layers-bneh-beisecha.md)
 

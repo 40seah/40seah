@@ -12,12 +12,13 @@ import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.bedikahDate
-import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.bedikahDeadline
+import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
@@ -38,10 +39,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** A bedikah entry of a day of the seven days, and whether it came too late for that day ([BedikahDate]). */
+/** A bedikah entry of a day of the seven days, and its [timing]: whether it counts, or came too late or early. */
 data class BedikahFact(
     val entryId: String,
-    val tooLate: Boolean,
+    val timing: BedikahDate,
 )
 
 /** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
@@ -119,7 +120,7 @@ class Snapshot internal constructor(
         )
     }
 
-    private val status: Status by lazy { Engine.status(timeline, entries, settings, place, now, clock) }
+    private val status: Status by lazy { Engine.status(timeline, settings, place, now, clock) }
 
     val today: Today by lazy {
         Today(
@@ -133,26 +134,37 @@ class Snapshot internal constructor(
         )
     }
 
-    /** The days of the seven days so far, each with its bedikos, for the week page; empty outside them. */
+    /** The days of the seven days so far, and any counted as missed, each with its bedikos, for the week page. */
     val sevenDaysSoFar: List<SevenDay> by lazy {
         val cycle = sevenDaysNow ?: return@lazy emptyList()
-        cycle.sevenDays.filter { it <= date }.map { sevenDay(cycle, it) }
+        cycle.bedikahDays.filter { it <= date }.map { sevenDay(cycle, it) }
     }
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
+
+    val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
+
+    /** A time a bedikah counts for [date] at [place], for one she says she did without saying when: its midday. */
+    fun bedikahTimeOf(date: LocalDate): Instant = clock.boundaries(date, place).midday
+
+    /** When a bedikah of [date] may begin at [place], by the setting: sunrise or dawn. */
+    fun bedikahStart(date: LocalDate): Instant = clock.bedikahStart(date, place, settings.separation.bedikahFrom)
 
     /** When [date]'s bedikah is due by at [place]: its sunset. */
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
-    fun bedikahDayOf(entryId: String): LocalDate? = bedikahDates[entryId]?.date
+    fun bedikahDayOf(entryId: String): LocalDate? = timeline.bedikahDates[entryId]?.date
 
-    /** The day a bedikah at [at] in [where] is for, and whether it came too late for it. */
+    /** Whether the bedikah entry [entryId] counts for its day: not too early or too late for it. */
+    fun bedikahCounts(entryId: String): Boolean = timeline.bedikahDates[entryId]?.counts == true
+
+    /** The day a bedikah at [at] in [where] is for, and whether it came too late or too early for it. */
     fun bedikahDate(
         at: Instant,
         where: Place,
-    ): BedikahDate = clock.bedikahDate(at, where)
+    ): BedikahDate = clock.bedikahDate(at, where, settings.separation.bedikahFrom)
 
     /** The civil date an entry of [type] at [at] in [where] is for ([HalachicClock.entryDate]). */
     fun entryDate(
@@ -214,7 +226,7 @@ class Snapshot internal constructor(
             // A record of the day: its bedikos stay once the mikvah has ended the seven days.
             sevenDay = run.sevenDaysOn(date)?.let { sevenDay(it, date) },
             preparation = run.cycles.firstNotNullOfOrNull { it.preparationOn(date) },
-            mikvahHeld = run.cycles.any { it.mikvahNightHeld && it.mikvahNightDate == date },
+            mikvahHeld = run.cycles.any { it.mikvahNightHeld && it.isMikvahNight(date) },
         )
     }
 
@@ -228,7 +240,16 @@ class Snapshot internal constructor(
 
     /** Reminder occasions from yesterday through [days] days ahead. */
     fun occasions(days: Int): List<Occasion> =
-        occasions(timeline, status, place, clock, now, date.plusDays(-1), date.plusDays(days))
+        occasions(
+            timeline,
+            status,
+            place,
+            clock,
+            now,
+            date.plusDays(-1),
+            date.plusDays(days),
+            settings.separation.bedikahFrom,
+        )
 
     /** What Today would show if the shailah [shailahId] were answered [outcome]. */
     fun preview(
@@ -291,12 +312,12 @@ class Snapshot internal constructor(
         cycle: Cycle,
         date: LocalDate,
     ): SevenDay {
-        val bedikos = bedikahDates.filterValues { it.date == date }.map { (id, d) -> BedikahFact(id, d.afterSunset) }
-        return SevenDay(date, cycle.dayOfSevenOn(date), bedikos)
+        val bedikos =
+            timeline.bedikahDates.filterValues { it.date == date }.map { (id, d) ->
+                BedikahFact(id, d)
+            }
+        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos)
     }
-
-    /** Every bedikah entry's day, by id. */
-    private val bedikahDates: Map<String, BedikahDate> by lazy { clock.bedikahDates(entries) }
 
     /**
      * For the days ahead, the next steps on time: while a hefsek is due, one half an hour before its next deadline
@@ -316,18 +337,24 @@ class Snapshot internal constructor(
             }
         val projected =
             listOfNotNull(
-                hefsekAt?.let { Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, it, place) },
-                mikvahAt?.let { Entry(ESTIMATED_MIKVAH, EntryType.MIKVAH, it, place) },
+                hefsekAt?.let { estimate(EntryType.HEFSEK, it) },
+                mikvahAt?.let { estimate(EntryType.MIKVAH, it) },
             )
         return projected.takeIf { it.isNotEmpty() }?.let { entries + it }
     }
+
+    /** A hefsek or mikvah drawn on the calendar's days ahead, at [at]; never saved. */
+    private fun estimate(
+        type: EntryType,
+        at: Instant,
+    ) = Entry("estimated-${type.name.lowercase()}", type, at, place, estimated = true)
 
     /** When the mikvah would be after a hefsek at [hefsekAt] added to [before]: half an hour into mikvah night. */
     private fun mikvahAfter(
         before: List<Entry>,
         hefsekAt: Instant,
     ): Instant? {
-        val hefsek = Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, hefsekAt, place)
+        val hefsek = estimate(EntryType.HEFSEK, hefsekAt)
         val after = Engine.status(before + hefsek, settings, place, hefsekAt + Estimates.MOMENT, clock)
         return (after.next as? NextEntry.Mikvah)?.night?.let(Estimates::intoNight)
     }
@@ -358,10 +385,6 @@ class Snapshot internal constructor(
 
         /** The intervals between periods a day card lists, newest first. */
         const val DAY_CARD_INTERVALS = 3
-
-        /** The ids of the hefsek and mikvah drawn on the calendar's days ahead; never saved. */
-        const val ESTIMATED_HEFSEK = "estimated-hefsek"
-        const val ESTIMATED_MIKVAH = "estimated-mikvah"
     }
 }
 

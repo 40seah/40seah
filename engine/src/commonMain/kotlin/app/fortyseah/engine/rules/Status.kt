@@ -65,8 +65,10 @@ data class Status(
      * latest. With [BedikahOnOnah.REQUIRED] (its [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
-    /** Day 1 or day 7 of the seven days, on the day after it, when it had no bedikah recorded: a question for a rav. */
-    val missingBedikahDay: Int? = null,
+    /** A day of the seven days with no bedikah that counts: day 1 or 7 until she answers; else for the rav. */
+    val missingBedikah: MissingBedikah? = null,
+    /** Open questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
+    val ravQuestions: List<RavQuestion> = emptyList(),
     /** Patterns that look like a vest kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /**
@@ -89,3 +91,17 @@ internal fun NextEntry.Hefsek.deadlines(
     generateSequence(nextDate to nextDeadline) { (date, _) ->
         date.plusDays(1).let { it to clock.hefsekDeadline(it, place) }
     }
+
+/**
+ * Day [day] of the seven days had no bedikah that counts. For day 1 or the last with none recorded, by
+ * [MissedBedikahDay.asksHer], she is [asked] whether she checked (BB 16:1 to 2; rav question 16); else for a rav.
+ */
+data class MissingBedikah(
+    val day: Int,
+    val asked: Boolean,
+    val date: LocalDate,
+    /** One is recorded, but too early or too late for the day. */
+    val recorded: Boolean = false,
+    /** Day 1 or the last whose bedikos all counted for no day, so it counts as missed ([Cycle.countedAsMissed]). */
+    val countedAsMissed: Boolean = false,
+)

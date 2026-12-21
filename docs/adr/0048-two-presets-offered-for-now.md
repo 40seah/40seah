@@ -1,7 +1,8 @@
 # 0048. Two presets offered for now, and the rules only on Custom's page
 
 - Status: Accepted; amends [0031](0031-booklet-rules-fixed-in-code.md),
-  [0041](0041-presets-as-layers-bneh-beisecha.md) and [0044](0044-shulchan-aruch-and-sephardi-presets.md)
+  [0041](0041-presets-as-layers-bneh-beisecha.md) and [0044](0044-shulchan-aruch-and-sephardi-presets.md); amended by
+  [0085](0085-the-chabad-preset.md)
 - Date: 2026-12-16
 
 ## Context

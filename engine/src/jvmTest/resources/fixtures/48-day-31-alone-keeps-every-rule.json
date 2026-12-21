@@ -1,0 +1,14 @@
+{
+  "name": "Day 31 as her only day of onah beinonis keeps her from immersing, as day 30 would",
+  "notes": "Synthetic. A Custom with onah beinonis on day 31 only and day 31's own question (10) left to the rav: a sighting on 3 January 2027 and a hefsek on 25 January put mikvah night on the night of day 31, which by the stricter default (BB 18:6 and 11:1; rav question 24) moves it to 2 February. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.onah-beinonis-days": "day-31", "separation.day-31-on-mikvah-night": "ask-rav" },
+  "range": ["2027-01-25", "2027-02-04"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-25T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-02-02"
+  }
+}

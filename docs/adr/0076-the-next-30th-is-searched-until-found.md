@@ -1,6 +1,7 @@
 # 0076. The next 30th is searched until it is found
 
-- Status: Accepted
+- Status: Accepted; amended by [0086](0086-open-rav-questions-take-the-stricter-side.md), which keeps a vest kavua
+  of the 30th past a month with no 30th only lechumra
 - Date: 2026-12-20
 - Amends: [0075](0075-halachic-numbers-are-named-outside-the-calculator.md)
 

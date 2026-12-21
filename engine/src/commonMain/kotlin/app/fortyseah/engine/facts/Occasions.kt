@@ -1,11 +1,13 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.bedikahDeadline
+import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
@@ -53,11 +55,12 @@ sealed interface Occasion {
         override val ends: Instant,
     ) : Occasion
 
-    /** Day [day] of the seven days falls on [date]; its bedikos are due by [at], its sunset. */
+    /** Day [day] of the seven days falls on [date]; its bedikos count from [from] and are due by [at], its sunset. */
     data class BedikahDay(
         val date: LocalDate,
         val day: Int,
         override val at: Instant,
+        val from: Instant,
     ) : Occasion {
         override val ends: Instant get() = at
     }
@@ -95,6 +98,7 @@ internal fun occasions(
     now: Instant,
     from: LocalDate,
     last: LocalDate,
+    bedikahFrom: BedikahFrom,
 ): List<Occasion> {
     val out = mutableListOf<Occasion>()
     val next = status.next
@@ -117,7 +121,16 @@ internal fun occasions(
         cycle.sevenDays
             // Not once a sighting or the mikvah has ended the seven days.
             .filter { it in from..last && timeline.sevenDaysOn(it) == cycle }
-            .forEach { out += Occasion.BedikahDay(it, cycle.dayOfSevenOn(it), clock.bedikahDeadline(it, place)) }
+            .forEach {
+                val deadline = clock.bedikahDeadline(it, place)
+                out +=
+                    Occasion.BedikahDay(
+                        it,
+                        cycle.dayOfSevenOn(it),
+                        deadline,
+                        clock.bedikahStart(it, place, bedikahFrom),
+                    )
+            }
     }
     timeline.onahsAwaitingBedikah
         .filter { it.end > from.atStartOfDayIn(place.timeZone) }

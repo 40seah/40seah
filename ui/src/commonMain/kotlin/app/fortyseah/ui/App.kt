@@ -18,17 +18,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.model.askedAbout
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.parts.UndoBar
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -39,11 +44,13 @@ import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -222,12 +229,15 @@ private fun TabPage(
         Tab.Today -> {
             val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
             val clock24 = LocalUses24HourClock.current
+            var missing by remember { mutableStateOf<MissingBedikah?>(null) }
             TodayScreen(
                 state = state,
                 onPress = model::press,
                 canRequestLocation = platform.canRequestLocation,
                 onRequestLocation = platform::requestLocation,
                 onShowDay = model::showDay,
+                onLine = { line -> lineAction(line) { missing = it } },
+                onAskRav = { model.open(Card(CardKind.RAV)) },
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.openShailahs().size },
                 onOpenShailahs = model::openShailahList,
@@ -242,6 +252,12 @@ private fun TabPage(
                 notifications = { recentNotifications(model, clock24) },
             )
             remember(model.revision) { model.whatsNew() }?.let { WhatsNewSheet(it, model::sawWhatsNew) }
+            missing?.let { m ->
+                MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->
+                    missing = null
+                    checked?.let { model.answerMissingBedikah(m.date, it) }
+                }
+            }
         }
 
         Tab.Calendar -> {
@@ -352,6 +368,12 @@ private fun NoPlaceYet(
     CompositionLocalProvider(LocalPageFoot provides {}) {
         TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, modifier)
     }
+
+/** What a tap on Today's [line] does, with its label for a screen reader ([askedAbout]); [ask] opens the question. */
+private fun lineAction(
+    line: StatusLine,
+    ask: (MissingBedikah) -> Unit,
+): Pair<StringResource, () -> Unit>? = askedAbout(line)?.let { missing -> Res.string.entry_answer to { ask(missing) } }
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 

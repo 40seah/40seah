@@ -1,7 +1,9 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.TimeRules
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 /**
  * Every rule the engine counts by, with no defaults: the rules where poskim differ (ADR 0041), each preset's value
@@ -11,7 +13,7 @@ data class HalachicSettings(
     val preset: PresetId,
     /** The named preset Custom was started from, shown on its page; a named preset is its own base. */
     val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.DEFAULT else preset,
-    val time: TimeRules = TimeRules(),
+    val time: TimeRules,
     val separation: SeparationRules,
     val vestos: VestosRules,
     val onahTimes: OnahTimes,
@@ -22,17 +24,25 @@ data class HalachicSettings(
      * (not by [SettingsCodec]) and kept whatever the preset, so the engine gets every input in one value.
      */
     val kavuaDecisions: List<KavuaDecision> = emptyList(),
+    /**
+     * Her rav's answers to the open questions (ADR 0087), each one of [SettingsCodec.answersTo]. Hers, like
+     * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
+     */
+    val ravAnswers: Map<RavQuestion, String> = emptyMap(),
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
     }
+
+    /** The questions with a rule that its base leaves to the rav ([PresetTable.awaitingRav]). */
+    val awaitingRav: Set<RavQuestion> get() = Presets.table.awaitingRav(base)
 
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
 }
 
 /**
- * The presets the user can choose. More (Chabad, Belz) are added as columns of [PresetTable] with their tests; each
+ * The presets the user can choose. More (Belz) are added as columns of [PresetTable] with their tests; each
  * new one is listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
  */
 enum class PresetId(
@@ -43,6 +53,7 @@ enum class PresetId(
     val offered: Boolean = true,
 ) {
     CHASSIDISH("chassidish"),
+    CHABAD("chabad"),
     SHULCHAN_ARUCH("shulchan-aruch", offered = false),
     OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
     MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH, offered = false),
@@ -98,9 +109,29 @@ object Presets {
     private val unset =
         HalachicSettings(
             preset = PresetId.DEFAULT,
-            separation = SeparationRules(first(), first(), first(), first(), first(), first()),
+            time = TimeRules(dawn = first()),
+            separation =
+                SeparationRules(
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                ),
             vestos =
                 VestosRules(
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
                     first(),
                     first(),
                     first(),
@@ -137,11 +168,83 @@ enum class Kept {
     NOT_KEPT,
 }
 
-/** Whether a question about an onah on mikvah night is shown, or the onah is waived there. */
-enum class AskOrWaive {
+/** The night of day 31 on mikvah night, when day 31 is the second day of onah beinonis. */
+enum class Day31OnMikvahNight {
+    /** Kept like day 30: on mikvah night it goes by [SeparationRules.vestOnahOnMikvahNight] (rav question 10). */
+    KEPT,
+
     /** Mikvah night stays, with a note to ask a rav. */
     ASK_RAV,
     WAIVED,
+}
+
+/** A mikvah night moved for an onah or a fast onto Yom Tov night: not in its time (BB 18 n. יב). */
+enum class MovedOntoYomTov {
+    /** It moves past Yom Tov (rav question 17). */
+    MOVES,
+
+    /** She immerses on Yom Tov night. */
+    STAYS,
+}
+
+/** How many periods on one weekday, a fixed number of weeks apart, find a weekday vest. */
+enum class WeekdayVest(
+    /** The equal intervals between them, one fewer than the periods; null for as many as a fixed interval needs. */
+    val intervals: Int?,
+) {
+    /** Three periods (BB 30:1; rav question 7). */
+    THREE_PERIODS(2),
+
+    /** Four, as a fixed interval needs ([FixedRules.kavuaTimes]). */
+    FOUR_PERIODS(null),
+}
+
+/** A vest kavua on the 30th whose periods skip a month that has no 30th. */
+enum class KavuaPastShortMonth {
+    /** Kept only lechumra: its onahs, cancelling nothing (BB 10:9 n. יא; rav question 12). */
+    LECHUMRA,
+
+    /** A vest kavua like any other. */
+    FULL,
+}
+
+/** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */
+enum class KavuaWithin24Months {
+    /** Kept lechumra, with three misses to uproot it (BB 22 s.k. יב, "ראוי להחמיר"; rav question 19). */
+    LECHUMRA,
+
+    /** No vest kavua is set within them (BB 22:6). */
+    NO_KAVUA,
+}
+
+/** Blood found on a bedikah three times on one date or interval (BB 10:7). */
+enum class FindingsSetAVest {
+    /** It sets a vest kavua kept lechumra (rav question 20). */
+    LECHUMRA,
+
+    /** It sets a vest kavua like any other (TH 1, 8:37; THK 16:7). */
+    FULL,
+
+    /** It sets no vest. */
+    NO_VEST,
+}
+
+/** What a vest kavua's onah passing with no period needs, to count toward uprooting it. */
+enum class KavuaUprooting {
+    /** A bedikah during the onah; a pass with none does not count (BB 11:9 n. יח; rav question 8). */
+    NEEDS_BEDIKAH,
+
+    /** Nothing more: the onah passing is enough. */
+    BY_ITSELF,
+}
+
+/** Day 31 when it is her onah beinonis without day 30 before it (the options with day 31 alone). */
+enum class Day31Alone {
+    /** It keeps every rule of onah beinonis, as day 30 would (rav question 24). */
+    FULL_RULES,
+
+    /** It keeps a second day's lighter rules: mikvah night by the setting, and no bedikah when day 30 needs one. */
+    LIKE_A_SECOND_DAY,
 }
 
 /** What happens when mikvah night is the night after Shabbos or Yom Tov. */
@@ -185,6 +288,42 @@ enum class HefsekEarliestDay(
     DAY_4(4),
 }
 
+/** From when a bedikah counts for its day of the seven days; one at night counts for none (SA 196:4). */
+enum class BedikahFrom(
+    /** Its start among a day's zmanim. */
+    val start: (DayBoundaries) -> Instant,
+) {
+    /** From sunrise: one before it counts for no day (rav question 15). */
+    SUNRISE({ it.sunrise }),
+
+    /** From dawn. */
+    DAWN({ it.dawn }),
+}
+
+/** Day 1 or 7 of the seven days with no bedikah recorded (rav question 16). */
+enum class MissedBedikahDay(
+    /** She is asked whether she checked; until she answers it is taken as done. */
+    val asksHer: Boolean = true,
+) {
+    /** If she missed it, a day is added (BB 16:1 to 2; rav question 16). */
+    ADD_A_DAY,
+
+    /** If she missed it, the seven days start again after it (TH 2, 13:5). */
+    RECOUNT,
+
+    /** A note to ask a rav. */
+    ASK_RAV(asksHer = false),
+}
+
+/** A day of the seven between day 1 and day 7 with no bedikah that counts. */
+enum class MissedMiddleDay {
+    /** A note to ask a rav, from the day after until mikvah night. */
+    ASK_RAV,
+
+    /** Nothing: bedieved, day 1 and day 7 are enough (SA 196:4). */
+    DAY_1_AND_7_ENOUGH,
+}
+
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
 enum class SightingAfterSunset {
     /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after, with a note to ask a rav. */
@@ -208,10 +347,14 @@ data class SeparationRules(
     val mikvahNightAfterRestDay: MikvahNightAfterRestDay,
     val vestOnahOnMikvahNight: VestOnahOnMikvahNight,
     /** The night of day 31 on mikvah night. */
-    val day31OnMikvahNight: AskOrWaive,
+    val day31OnMikvahNight: Day31OnMikvahNight,
     val tishaBavPutOff: TishaBavPutOff,
     val hefsekEarliestDay: HefsekEarliestDay,
     val sightingAfterSunset: SightingAfterSunset,
+    val movedOntoYomTov: MovedOntoYomTov,
+    val bedikahFrom: BedikahFrom,
+    val missedBedikahDay: MissedBedikahDay,
+    val missedMiddleDay: MissedMiddleDay,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */
@@ -265,6 +408,18 @@ enum class VestSpan {
 
     /** The onah of the sighting. */
     SIGHTING_ONAH,
+}
+
+/** Until when a reminder bedikah after an onah of haflagah or yom hachodesh is asked for. */
+enum class ReminderBedikahUntil(
+    /** The onah after it, counted from 1, whose end is awaited too if it is later than a day; null for a day only. */
+    val onahsAfter: Int?,
+) {
+    /** The later of a day after the onah and the end of the second onah after it (rav question 30). */
+    SECOND_ONAH_OR_A_DAY(2),
+
+    /** A day after the onah. */
+    A_DAY(null),
 }
 
 /** Whether the onah before onah beinonis is kept too: the day of day 29 when the night of day 30 is kept. */
@@ -403,7 +558,7 @@ enum class AfterBirth(
     /** The Hebrew months after a birth that this option keeps apart; null when it keeps none. */
     val months: Int?,
 ) {
-    /** No vest kavua for 24 months; a sighting then counts as an irregular period. */
+    /** No full vest kavua for 24 months, a sighting then irregular; see [KavuaWithin24Months] for one kept lechumra. */
     EXEMPT_24_MONTHS(exempt = true, months = NURSING_MONTHS),
 
     /** They resume with the first period after the birth. */
@@ -485,6 +640,7 @@ data class VestosRules(
     val onahBeinonisLongCycles: LongCycles,
     val beinonisBedikahDays: BeinonisBedikahDays,
     val beinonisBedikah: BeinonisBedikah,
+    val reminderBedikahUntil: ReminderBedikahUntil,
     val orZaruaFor: OrZaruaFor,
     /** The Or Zarua onah before a yom hachodesh carried a month and a longer interval still pending. */
     val orZaruaCarriedOver: Kept,
@@ -504,6 +660,12 @@ data class VestosRules(
     val besideKavua: BesideKavua,
     val bedikahBlood: BedikahBlood,
     val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,
+    val day31Alone: Day31Alone,
+    val kavuaUprooting: KavuaUprooting,
+    val weekdayVest: WeekdayVest,
+    val kavuaPastShortMonth: KavuaPastShortMonth,
+    val kavuaWithin24Months: KavuaWithin24Months,
+    val findingsSetAVest: FindingsSetAVest,
 )
 
 /** Where an onah's separation begins and ends. */

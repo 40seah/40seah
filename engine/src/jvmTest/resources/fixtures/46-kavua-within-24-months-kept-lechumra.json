@@ -1,0 +1,22 @@
+{
+  "name": "Three sightings on one date within the 24 months after a birth set a vest kavua kept lechumra",
+  "notes": "Synthetic. A birth on 1 December 2026, then sightings on 10 Shevat, 10 Adar I and 10 Adar II 5787 (18 January, 17 February, 19 March 2027): by the stricter default (BB 22 s.k. יב; rav question 19) a vest kavua of the 10th is kept lechumra, beside the irregular periods' own vestos. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-04-17", "2027-04-17"],
+  "entries": [
+    { "type": "birth", "at": "2026-12-01T10:00" },
+    { "type": "sighting", "at": "2027-01-18T10:00" },
+    { "type": "hefsek", "at": "2027-01-23T13:00" },
+    { "type": "mikvah", "at": "2027-01-30T23:30" },
+    { "type": "sighting", "at": "2027-02-17T10:00" },
+    { "type": "hefsek", "at": "2027-02-22T13:00" },
+    { "type": "mikvah", "at": "2027-03-01T23:30" },
+    { "type": "sighting", "at": "2027-03-19T10:00" },
+    { "type": "hefsek", "at": "2027-03-24T13:00" },
+    { "type": "mikvah", "at": "2027-03-31T23:30" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-04-17": ["beinonis30", "hachodesh", "kavua-hachodesh10"] },
+    "kavuahs": ["hachodesh:10:0:day:2:lechumra"]
+  }
+}

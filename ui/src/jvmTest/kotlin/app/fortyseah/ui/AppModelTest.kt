@@ -8,6 +8,8 @@ import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RAV_EACH_TIME
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
@@ -55,8 +57,104 @@ class AppModelTest {
 
     private fun todayTicks() = assertNotNull(model.today(now)).ticks
 
+    private fun todayLines() = assertNotNull(model.today(now)).view.lines
+
     /** The bedikos on the day card of [day] December 2026. */
     private fun card(day: Int) = assertNotNull(model.day(LocalDate(2026, 12, day), now)).bedikos
+
+    @Test
+    fun herAnswerAboutAMissedDayOneMovesMikvahNight() {
+        // Synthetic: the seven days from Friday 4 December 2026, no bedikah on day 1 (rav question 16).
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        val asked =
+            assertNotNull(
+                model
+                    .today(now)
+                    ?.view
+                    ?.lines
+                    ?.filterIsInstance<StatusLine.BedikahMissing>()
+                    ?.single(),
+            )
+        assertEquals(LocalDate(2026, 12, 4), asked.missing.date)
+        model.answerMissingBedikah(asked.missing.date, checked = false)
+        assertTrue(
+            todayLines()
+                .none { it is StatusLine.BedikahMissing },
+        )
+        assertEquals(
+            StatusLine.DayOfSeven(1),
+            todayLines()
+                .first(),
+        )
+        assertNotNull(model.justSaved, "it can be undone")
+        // Opened later from the day card, it keeps its own type, to delete or move to another day.
+        model.openEntry(assertNotNull(model.justSaved).entry.id)
+        assertTrue(EntryType.MISSED_BEDIKAH in assertNotNull(model.entry.draft).types)
+    }
+
+    @Test
+    fun herAnswerThatSheCheckedSavesABedikahThatCountsEvenAfterSunset() {
+        // Synthetic: asked about day 1 after its sunset, on its own civil date; the bedikah is saved at its midday.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-04T23:00:00Z")
+        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = true)
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        assertTrue(
+            todayLines()
+                .none { it is StatusLine.BedikahMissing },
+        )
+        assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.timing?.afterSunset == true })
+    }
+
+    @Test
+    fun aBedikahDoneAgainInTimeAfterOneTooEarlyIsSavedAndShown() {
+        // Synthetic: day 1's morning bedikah at 6:30 AM, before sunrise, counts for nothing; Done on its reminder later
+        // the same day saves one in time, which shows.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-04T16:00:00Z")
+        val day1 = LocalDate(2026, 12, 4)
+        model.checkOff(BedikahSlot.OfDay(1), day1) { Instant.parse("2026-12-04T11:30:00Z") }
+        assertEquals(
+            false,
+            card(4)
+                .first()
+                .fact
+                ?.timing
+                ?.counts,
+            "not over yet, so still day 1, with its tick",
+        )
+        model.checkOff(BedikahSlot.OfDay(1), day1)
+        assertNull(
+            card(4)
+                .first()
+                .fact
+                ?.timing
+                ?.tooEarly,
+            "the one in time shows",
+        )
+    }
+
+    @Test
+    fun herRavsAnswerToBeAskedEachTimeKeepsTheQuestionRaised() {
+        store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
+        now = Instant.parse("2026-12-30T15:00:00Z")
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+    }
+
+    @Test
+    fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
+        // Synthetic: a night sighting keeps day 29's day onah by the stricter default (rav question 11).
+        store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
+        now = Instant.parse("2026-12-30T15:00:00Z")
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in model.ravQuestions(now))
+        assertEquals(PresetId.CHASSIDISH, model.halachic().preset)
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+    }
 
     @Test
     fun daysAheadShowTheNextStepsOnTimeAsTheCalendarDoes() {
@@ -71,7 +169,7 @@ class AppModelTest {
     @Test
     fun theDayCardOfAFridayMikvahNightSaysMikvahTonight() {
         // A hefsek on Friday Dec 4 puts mikvah night on Friday night Dec 11; Today shows preparing instead.
-        store.add(sampleSeparation("2026-12-04T14:00"))
+        store.add(sampleSeparation("2026-12-04T14:00").apply { bedikah("2026-12-05T10:00") })
         now = Instant.parse("2026-12-11T15:00:00Z")
         assertEquals(StatusLine.MikvahTonight, model.day(LocalDate(2026, 12, 11), now)?.status)
         assertIs<StatusLine.PrepareMikvah>(
@@ -543,10 +641,10 @@ class AppModelTest {
         now = Instant.parse("2026-12-06T23:00:00Z")
         model.tapBedikah(todayTicks()[0])
         val marks = listOf(true, false)
-        assertEquals(marks, todayTicks().map { it.afterSunset })
+        assertEquals(marks, todayTicks().map { it.fact?.timing?.afterSunset == true })
         val week = model.bedikahDays(now).last()
-        assertEquals(marks, week.ticks.map { it.afterSunset })
-        assertEquals(marks, card(6).map { it.afterSunset })
+        assertEquals(marks, week.ticks.map { it.fact?.timing?.afterSunset == true })
+        assertEquals(marks, card(6).map { it.fact?.timing?.afterSunset == true })
         assertTrue(todayTicks().all { it.state == TickState.DONE })
     }
 

@@ -43,6 +43,17 @@ fun HalachicClock.entryDate(
     place: Place,
 ): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
 
+@EngineOnly
+fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
+    entries
+        .filter { !it.deleted && it.type == EntryType.MISSED_BEDIKAH }
+        .map { entryDate(it.type, it.at, it.place) }
+        .toSet()
+
+/** The questions for her rav that the notices raise, each once, up to [until]. */
+fun Timeline.ravQuestions(until: Instant = Instant.DISTANT_FUTURE): List<RavQuestion> =
+    flags.filter { it.at <= until }.mapNotNull { it.question }.distinct()
+
 /** The civil date an entry of [type], a hefsek or mikvah, at this moment is for: see [HalachicClock.entryDate]. */
 @EngineOnly
 fun HalachicMoment.entryDate(type: EntryType): LocalDate =
@@ -63,7 +74,12 @@ fun HalachicClock.meantDate(
 data class BedikahDate(
     val date: LocalDate,
     val afterSunset: Boolean,
-)
+    /** Before the day's bedikah may begin, by [BedikahFrom]; null when it is not. */
+    val tooEarly: BedikahFrom?,
+) {
+    /** Neither after sunset nor before the day's bedikah may begin. */
+    val counts: Boolean get() = !afterSunset && tooEarly == null
+}
 
 /** A day's bedikah is done by its sunset (Shulchan Aruch, Yoreh De'ah 196:4). */
 @EngineOnly
@@ -72,25 +88,56 @@ fun HalachicClock.bedikahDeadline(
     place: Place,
 ): Instant = boundaries(date, place).sunset
 
-/** A bedikah at [at] is for its calendar date at [place], the day she checked it off, and counts by its deadline. */
+/**
+ * A bedikah at [at] is for its calendar date at [place], the day she checked it off, and counts from sunrise or dawn,
+ * by [from], until its deadline.
+ */
 @EngineOnly
 fun HalachicClock.bedikahDate(
     at: Instant,
     place: Place,
+    from: BedikahFrom,
 ): BedikahDate {
     val date = place.dateOf(at)
-    return BedikahDate(date, at >= bedikahDeadline(date, place))
+    return BedikahDate(date, at >= bedikahDeadline(date, place), from.takeIf { at < bedikahStart(date, place, from) })
 }
+
+/** When a bedikah of [date] at [place] may begin, by [from]: sunrise or dawn. */
+@EngineOnly
+fun HalachicClock.bedikahStart(
+    date: LocalDate,
+    place: Place,
+    from: BedikahFrom,
+): Instant = from.start(boundaries(date, place))
+
+/**
+ * Whether a missing bedikah on [date] matters for this cycle: day 1, the last, one counted as missed, or a day between
+ * where [middle] has a note.
+ */
+fun Cycle.bedikahMatters(
+    date: LocalDate,
+    middle: MissedMiddleDay,
+): Boolean =
+    date == sevenDays.firstOrNull() || date == sevenDays.lastOrNull() || date in countedAsMissed ||
+        (middle == MissedMiddleDay.ASK_RAV && date in sevenDays)
+
+/** The days these bedikos count for: each one's own, where it [BedikahDate.counts]. */
+val Collection<BedikahDate>.countedDays: Set<LocalDate> get() = filter { it.counts }.mapTo(mutableSetOf()) { it.date }
+
+/** The days these bedikos are for where none of them counts: each too early or after sunset. */
+val Collection<BedikahDate>.uncountedDays: Set<LocalDate> get() = mapTo(mutableSetOf()) { it.date } - countedDays
 
 /**
  * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
  * still waiting, which holds its place.
  */
-@EngineOnly
-fun HalachicClock.bedikahDates(entries: List<Entry>): Map<String, BedikahDate> =
+internal fun HalachicClock.bedikahDates(
+    entries: List<Entry>,
+    from: BedikahFrom,
+): Map<String, BedikahDate> =
     entries
         .filter { it.isBedikah || it.asksAboutBedikah(ShailahOutcome.PENDING) }
-        .associate { it.id to bedikahDate(it.at, it.place) }
+        .associate { it.id to bedikahDate(it.at, it.place, from) }
 
 /**
  * Whether the day of a sighting at [moment] is a question for a rav: with [SightingAfterSunset.EARLIER_DAY], in
@@ -240,18 +287,16 @@ sealed interface Reason {
         val carried: Boolean = false,
     ) : Reason
 
-    /** A fixed interval, set by [sightingIds] (the periods that matched). */
+    /** A fixed [interval] from [from], of the vest kavua [pattern]. */
     data class KavuaHaflagah(
         val interval: Int,
         val from: OnahSlot,
-        val sightingIds: List<String>,
-        val inOnahs: Boolean,
+        val pattern: KavuaPattern,
     ) : KavuaOnah
 
-    /** A fixed day of the Hebrew month, set by [sightingIds]. */
+    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
     data class KavuaHachodesh(
-        val dayOfMonth: Int,
-        val sightingIds: List<String>,
+        val pattern: KavuaPattern,
     ) : KavuaOnah
 
     /** Any other vest kavua: a day of the week, sirug, or dilug. */
@@ -295,6 +340,8 @@ data class VesesOnah(
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
+    /** On another clock, it begins sooner here than where her latest period was: ask a rav (ADR 0084). */
+    val startsSoonerHere: Boolean,
     /**
      * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua, and after onah
      * beinonis by the setting; a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
@@ -304,6 +351,11 @@ data class VesesOnah(
     val bedikos: Int = ONE_BEDIKAH,
     /** The last of the bedikos recorded from the onah's start, once all are, if they are called for. */
     val bedikahAt: Instant? = null,
+    /**
+     * Until when the bedikah after it is asked for, by [BedikahOnOnah.awaitedFor] and [ReminderBedikahUntil]: null
+     * when it is asked for until recorded, or when none is called for.
+     */
+    val bedikahAwaitedUntil: Instant? = null,
 ) {
     /**
      * Until when the onah keeps her separated: its end, or with a required bedikah the later of its end and the
@@ -311,13 +363,6 @@ data class VesesOnah(
      */
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
-
-    /**
-     * Until when the bedikah after it is asked for, by [BedikahOnOnah.awaitedFor]: null when it is asked for until
-     * recorded, or when none is called for.
-     */
-    val bedikahAwaitedUntil: Instant?
-        get() = bedikah?.awaitedFor?.let { end + it }
 
     /** It calls for a bedikah after it, and none is recorded. */
     val bedikahMissing: Boolean get() = bedikah != null && bedikahAt == null
@@ -345,8 +390,15 @@ data class Cycle(
     val earliestHefsekDeadline: Instant,
     val hefsekId: String? = null,
     val hefsekAt: Instant? = null,
+    /** The day the hefsek was made for, which the seven days follow and onahs of the haflagah are counted from. */
+    val hefsekDate: LocalDate? = null,
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
+    /**
+     * Day 1 or the last whose recorded bedikos all counted for no day, so it was missed (rav questions 15 and 16), with
+     * the number it had then, 1 or the last.
+     */
+    val countedAsMissed: Map<LocalDate, Int> = emptyMap(),
     /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
     val sevenDaysEnd: Instant? = null,
     /** Nightfall after day 7, or the night it moved to: the earliest time for the mikvah. */
@@ -369,15 +421,27 @@ data class Cycle(
     /** The days before the hefsek, from [firstDay] to [earliestHefsekDate], both counted. */
     val daysBeforeHefsek: Int get() = firstDay.dayNumberOn(earliestHefsekDate)
 
-    /** Whether [date] is one of the seven days still kept: neither the mikvah ended them, nor [next] on it or before. */
+    /**
+     * Whether [date] is one of [bedikahDays] still kept, the seven or one counted as missed: neither the mikvah ended
+     * them, nor [next] on it or before.
+     */
     fun keepsSevenDaysOn(
         date: LocalDate,
         next: Cycle?,
     ): Boolean =
-        date in sevenDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
+        date in bedikahDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
 
-    /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them. */
-    fun dayOfSevenOn(date: LocalDate): Int = sevenDays.first().dayNumberOn(date).coerceIn(0, sevenDays.size)
+    /** Whether [date] is the civil date of mikvah night, its evening. */
+    fun isMikvahNight(date: LocalDate): Boolean = mikvahNightDate == date
+
+    /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them; a missed day made up for adds none. */
+    fun dayOfSevenOn(date: LocalDate): Int = sevenDays.count { it <= date }
+
+    /** The days her bedikos are for: the seven, and a day 1 or last day [countedAsMissed], in order. */
+    val bedikahDays: List<LocalDate> get() = (sevenDays + countedAsMissed.keys).sorted()
+
+    /** The number a day of [bedikahDays] is known by: one counted as missed keeps day 1's, or the last's. */
+    fun bedikahDayNumber(date: LocalDate): Int = countedAsMissed[date] ?: dayOfSevenOn(date)
 
     /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
     val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting
@@ -472,6 +536,9 @@ enum class FlagKind {
     /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
+    /** The app took the stricter side of an open question for the rav, [Flag.question]: ask your rav (ADR 0086). */
+    STRICTER_DEFAULT,
+
     /**
      * A sighting fell outside a vest kavua that cancels onah beinonis: the user is offered to keep onah beinonis
      * again for it.
@@ -489,7 +556,18 @@ data class Flag(
     val kind: FlagKind,
     val at: Instant,
     val entryId: String? = null,
-)
+    /** The open question a [FlagKind.STRICTER_DEFAULT] is about. */
+    val question: RavQuestion? = null,
+) {
+    companion object {
+        /** A notice that the stricter side of [question] decided something, raised at [at] by [entryId]. */
+        fun ask(
+            question: RavQuestion,
+            at: Instant,
+            entryId: String? = null,
+        ) = Flag(FlagKind.STRICTER_DEFAULT, at, entryId, question)
+    }
+}
 
 /** Where a period that sets vestos began, and its interval in days from the one before; null across a pause. */
 data class VestStart(
@@ -525,6 +603,8 @@ data class Timeline(
     val kavuahs: List<Kavua> = emptyList(),
     /** Every period that sets vestos, oldest first, whatever the range. */
     val vestStarts: List<VestStart> = emptyList(),
+    /** Each bedikah entry's day, by id, whatever the range ([bedikahDates]). */
+    val bedikahDates: Map<String, BedikahDate> = emptyMap(),
 ) {
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
 
@@ -580,7 +660,7 @@ data class PendingShailah(
 @EngineOnly
 fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
 
-/** The cycle among [Timeline.cycles] whose seven days hold [date] and are still kept on it. */
+/** The cycle among [Timeline.cycles] whose [Cycle.bedikahDays] hold [date] and are still kept on it. */
 @EngineOnly
 fun Timeline.sevenDaysOn(date: LocalDate): Cycle? =
     cycles.withIndex().firstOrNull { (i, c) -> c.keepsSevenDaysOn(date, cycles.getOrNull(i + 1)) }?.value

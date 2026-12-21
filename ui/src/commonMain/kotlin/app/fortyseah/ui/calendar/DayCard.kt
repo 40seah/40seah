@@ -43,6 +43,7 @@ import app.fortyseah.ui.res.day_next
 import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
+import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.answerState
@@ -141,6 +142,7 @@ internal fun DayCardContent(
                 }
             }
         }
+        if (day.onahs.any { it.startsSoonerHere }) Note(stringResource(Res.string.onah_sooner_here))
         day.preparation?.let { Note(statusText(it, tz)) }
         if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
 
@@ -152,7 +154,8 @@ internal fun DayCardContent(
                         ListRow(
                             typeName(e.type),
                             detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
-                            value = timeText(e.at, e.place.timeZone),
+                            // Her answer that she missed a day's bedikah is of the day, at no time she gave.
+                            value = timeText(e.at, e.place.timeZone).takeUnless { e.type == EntryType.MISSED_BEDIKAH },
                             onClick = { onOpenEntry(e.id) },
                         )
                     }

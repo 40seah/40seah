@@ -23,20 +23,28 @@ class KosherZmanim(
     ): DayZmanim {
         val calendar = calendarFor(date, place)
         val sunset = calendar.seaLevelSunset
+        val dawn = dawn(calendar)
         return DayZmanim(
             date = date,
-            // The luach's first dawn, the one the Zmanim page shows until she chooses.
-            dawn =
-                LuachZman.DAWN.shitos
-                    .first()
-                    .time(calendar)
-                    .momentOfOccurrence,
+            dawn = dawn.first,
+            dawnIsFallback = dawn.second,
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
             // KosherKotlin subtracts candleLightingOffset (set in calendarFor) from sea-level sunset.
             candleLighting = calendar.candleLighting.momentOfOccurrence,
         )
+    }
+
+    /**
+     * Dawn by [TimeRules.dawn], and whether the sun stays above it: then the shallower dawn it reaches, if any, and the
+     * clock takes the earlier of that and the fallback minutes ([HalachicClock.boundaries]).
+     */
+    private fun dawn(calendar: ZmanimCalendar): Pair<Instant?, Boolean> {
+        val dawn = rules.dawn
+        dawn.at(calendar)?.let { return it to false }
+        // The entries are declared deepest first, so the shallower dawns are those after it.
+        return Dawn.entries.drop(dawn.ordinal + 1).firstNotNullOfOrNull { it.at(calendar) } to true
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */

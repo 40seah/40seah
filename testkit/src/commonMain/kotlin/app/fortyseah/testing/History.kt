@@ -1,6 +1,7 @@
 package app.fortyseah.testing
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
@@ -10,6 +11,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Reason
@@ -100,6 +102,9 @@ class History(
 
     fun bedikah(t: String) = add(EntryType.BEDIKAH, t)
 
+    /** Blood found on a bedikah: a shailah about it, answered niddah. */
+    fun bloodOnBedikah(t: String) = add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
     fun shailah(
@@ -144,7 +149,14 @@ class History(
     fun todayView(
         now: String,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
-    ): TodayView = Engine.snapshot(entries, withDecisions(settings), place, at(now)).today.view
+    ): TodayView = snapshot(at(now), settings).today.view
+
+    /** The engine's snapshot at [now], worked out [where] she is then. */
+    fun snapshot(
+        now: Instant,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+        where: Place = place,
+    ): Snapshot = Engine.snapshot(entries, withDecisions(settings), where, now)
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(
@@ -193,6 +205,10 @@ fun customVestos(
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
+/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them (rav question 8). */
+fun HalachicSettings.uprootedByPasses(): HalachicSettings =
+    copy(vestos = vestos.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF))
+
 /** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
 fun customSeparation(
     base: PresetId = PresetId.DEFAULT,
@@ -224,7 +240,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$interval" + if (inOnahs) "-onahs" else ""
+            "kavua-haflagah$interval" + if (pattern.inOnahs) "-onahs" else ""
         }
 
         is Reason.Kavua -> {
@@ -232,7 +248,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHachodesh -> {
-            "kavua-hachodesh$dayOfMonth"
+            "kavua-hachodesh${pattern.value}"
         }
 
         is Reason.OrZarua -> {

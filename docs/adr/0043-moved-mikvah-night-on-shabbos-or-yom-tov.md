@@ -1,6 +1,7 @@
 # 0043. A mikvah night moved for an onah may fall on Shabbos or Yom Tov
 
-- Status: Accepted; amends [0041](0041-presets-as-layers-bneh-beisecha.md)
+- Status: Accepted; amends [0041](0041-presets-as-layers-bneh-beisecha.md); amended by
+  [0086](0086-open-rav-questions-take-the-stricter-side.md)
 - Date: 2026-12-14
 
 ## Context

@@ -7,16 +7,20 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
-import app.fortyseah.engine.rules.bedikahDates
+import app.fortyseah.engine.rules.bedikahMatters
+import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.periodAt
+import app.fortyseah.engine.rules.ravQuestions
+import app.fortyseah.engine.rules.uncountedDays
 import app.fortyseah.engine.time.EngineOnly
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.dayNumberOn
@@ -77,6 +81,7 @@ object Engine {
                 "Kavua suggestion" to timeline.kavuaSuggestions,
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
+                "Bedikah" to timeline.bedikahDates.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
         val paused = listOf("Vestos paused from: ${timeline.vestosPausedFrom}", "Nursing: ${timeline.nursing}")
         return (listOf("Now: $now", "Rules: $settings", "Status: $status") + paused + items).joinToString("\n")
@@ -110,13 +115,12 @@ object Engine {
                 today.plusDays(LOOK_AHEAD_DAYS),
                 clock,
             )
-        return status(timeline, entries, settings, place, now, clock)
+        return status(timeline, settings, place, now, clock)
     }
 
-    /** [status] from a [timeline] already worked out from [entries], for a moment inside its range. */
+    /** [status] from a [timeline] already worked out, for a moment inside its range. */
     internal fun status(
         timeline: Timeline,
-        entries: List<Entry>,
         settings: HalachicSettings,
         place: Place,
         now: Instant,
@@ -184,8 +188,9 @@ object Engine {
                 timeline.onahsAwaitingBedikah
                     .filter { it.awaitsBedikah(now) && timeline.periodAt(it.start) == period }
                     .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
-            missingBedikahDay =
-                cycle?.takeIf { inCycle }?.let { missingBedikahDay(it, entries, moment.dayDate, clock) },
+            missingBedikah =
+                cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
+            ravQuestions = timeline.ravQuestions(until = now),
             kavuaSuggestions = timeline.kavuaSuggestions,
             pendingShailah = timeline.pendingShailahs.lastOrNull(),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
@@ -193,25 +198,31 @@ object Engine {
     }
 
     /**
-     * Day 1 or 7 of the seven days with no bedikah before its sunset (Code of Jewish Family Purity, pp. 32-33); one
-     * held by a pending shailah counts.
+     * A day of the seven days before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): one
+     * she is asked about until she answers, then the latest counted as missed, else the latest left to the rav.
      */
-    private fun missingBedikahDay(
+    private fun missingBedikah(
         cycle: Cycle,
-        entries: List<Entry>,
+        timeline: Timeline,
+        settings: HalachicSettings,
         today: LocalDate,
-        clock: HalachicClock,
-    ): Int? {
-        if (cycle.sevenDays.isEmpty()) return null
+    ): MissingBedikah? {
         val days = cycle.sevenDays
-        val n = listOf(1, days.size).firstOrNull { days[it - 1].plusDays(1) == today } ?: return null
-        val bedikahDays =
-            clock
-                .bedikahDates(entries)
-                .values
-                .filterNot { it.afterSunset }
-                .map { it.date }
-        return n.takeIf { days[it - 1] !in bedikahDays }
+        val sep = settings.separation
+        val dates = timeline.bedikahDates.values
+        val counted = dates.countedDays
+        val uncounted = dates.uncountedDays
+        val missing =
+            cycle.bedikahDays
+                .filter { it < today && it !in counted && cycle.bedikahMatters(it, sep.missedMiddleDay) }
+                .map { date ->
+                    val missed = date in cycle.countedAsMissed
+                    // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
+                    val firstOrLast = date == days.first() || date == days.last()
+                    val asked = !missed && firstOrLast && date !in uncounted && sep.missedBedikahDay.asksHer
+                    MissingBedikah(cycle.bedikahDayNumber(date), asked, date, date in uncounted, missed)
+                }
+        return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed } ?: missing.lastOrNull()
     }
 
     /**

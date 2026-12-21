@@ -31,23 +31,26 @@ sealed interface WhyLine {
         val carried: Boolean = false,
     ) : WhyLine
 
+    /** A vest kavua's own onah, of its [pattern]. */
+    sealed interface OfKavua : WhyLine {
+        val pattern: KavuaPattern
+    }
+
     /** Any other vest kavua: a day of the week, sirug or dilug. */
     data class Kavua(
-        val pattern: KavuaPattern,
-    ) : WhyLine
+        override val pattern: KavuaPattern,
+    ) : OfKavua
 
-    /** A fixed [interval] in days (onahs when [inOnahs]), set by [times] sightings. */
+    /** A fixed [interval], in days or onahs, of the vest kavua [pattern]. */
     data class KavuaInterval(
         val interval: Int,
-        val times: Int,
-        val inOnahs: Boolean,
-    ) : WhyLine
+        override val pattern: KavuaPattern,
+    ) : OfKavua
 
-    /** A fixed day [dayOfMonth] of the Hebrew month, set by [times] sightings. */
+    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
     data class KavuaDate(
-        val dayOfMonth: Int,
-        val times: Int,
-    ) : WhyLine
+        override val pattern: KavuaPattern,
+    ) : OfKavua
 
     /** Or Zarua: the onah before the vest that [of] explains. */
     data class OrZarua(
@@ -67,6 +70,8 @@ data class OnahDetail(
     val end: Instant,
     val why: List<WhyLine>,
     val approximate: Boolean,
+    /** On another clock, it begins sooner here than where her latest period was: ask a rav. */
+    val startsSoonerHere: Boolean,
 )
 
 /** Turns the engine's reasons into "Why" lines, naming each sighting by its civil date. */
@@ -97,11 +102,11 @@ private fun whyLine(
         }
 
         is Reason.KavuaHaflagah -> {
-            WhyLine.KavuaInterval(reason.interval, reason.sightingIds.size, reason.inOnahs)
+            WhyLine.KavuaInterval(reason.interval, reason.pattern)
         }
 
         is Reason.KavuaHachodesh -> {
-            WhyLine.KavuaDate(reason.dayOfMonth, reason.sightingIds.size)
+            WhyLine.KavuaDate(reason.pattern)
         }
 
         is Reason.OrZarua -> {
@@ -128,4 +133,13 @@ internal fun onahsOn(
         .civilDays(tz)
         .let { (start, end) ->
             onahs.filter { it.start < end && it.end > start }
-        }.map { OnahDetail(it.slot.onah, it.start, it.end, whyLines(it, entryDate), it.isApproximate) }
+        }.map {
+            OnahDetail(
+                it.slot.onah,
+                it.start,
+                it.end,
+                whyLines(it, entryDate),
+                it.isApproximate,
+                it.startsSoonerHere,
+            )
+        }

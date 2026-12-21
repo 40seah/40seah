@@ -3,7 +3,9 @@
 - Status: Accepted; amended by [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
   [docs/presets/chassidish.md](../presets/chassidish.md), and by [0048](0048-two-presets-offered-for-now.md), which
   lists the rules only on Custom's page, and by [0075](0075-halachic-numbers-are-named-outside-the-calculator.md),
-  which names their numbers outside the calculator
+  which names their numbers outside the calculator, and by
+  [0086](0086-open-rav-questions-take-the-stricter-side.md), which makes a missing bedikah on day 1 or 7 and uprooting
+  a vest kavua settings
 - Date: 2026-12-14
 
 ## Context

@@ -87,8 +87,9 @@ class HalachicClock(
                 date.atTime(time).toInstant(tz)
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
-        // Where the sun never gets there; flagged on its own, as only some onahs use it.
-        val dawn = z.dawn ?: (sunrise - FALLBACK_DAWN_MINUTES.minutes)
+        // Where the sun stays above it, the earlier of a shallower dawn and the fallback minutes; flagged on its own.
+        val fallback = sunrise - rules.dawn.fallbackMinutes.minutes
+        val dawn = listOfNotNull(z.dawn, fallback.takeIf { z.dawnIsFallback }).min()
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
 
         fun afterSunset(
@@ -121,7 +122,7 @@ class HalachicClock(
             nightfall,
             candleLighting,
             approximate,
-            dawnIsApproximate = z.dawn == null,
+            dawnIsApproximate = z.dawnIsFallback,
         )
     }
 
@@ -199,6 +200,10 @@ class HalachicClock(
         date: LocalDate,
         place: Place,
     ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+
+    /** Whether [date] is Yom Tov in Israel or abroad, but not in both. */
+    fun yomTovOnOneSideOnly(date: LocalDate): Boolean =
+        (zmanim.calendarDay(date, true).yomTov == null) != (zmanim.calendarDay(date, false).yomTov == null)
 
     /** The Shabbos, Yom Tov and fast-day facts of the Hebrew day whose night begins on the civil [evening]. */
     @EngineOnly
@@ -287,9 +292,6 @@ class HalachicClock(
 
         /** Where sunset or a nightfall in degrees is missing and no sunrise follows: Rabbeinu Tam's minutes. */
         const val FALLBACK_NIGHTFALL_MINUTES = TimeRules.RABBEINU_TAM_MINUTES
-
-        /** Where the sun never gets low enough for dawn: these minutes before sunrise, as `alos72`; for the rav. */
-        const val FALLBACK_DAWN_MINUTES = 72
     }
 }
 

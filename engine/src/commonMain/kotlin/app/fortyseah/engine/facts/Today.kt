@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Reason
@@ -31,15 +32,21 @@ enum class Action(
 }
 
 /**
- * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together]
- * when it needs all its flags at once.
+ * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together] when
+ * it needs them all; [onMikvahNight] when about that night itself, or [onlyWhenFlaggedTonight] at its flag's time.
  */
 enum class Caution(
     vararg val flags: FlagKind,
     val together: Boolean = false,
+    val onMikvahNight: Boolean = false,
+    val onlyWhenFlaggedTonight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
-    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE),
+    SEVEN_DAYS_END_SOONER_HERE(
+        FlagKind.SEVEN_DAYS_END_SOONER_HERE,
+        onMikvahNight = true,
+        onlyWhenFlaggedTonight = true,
+    ),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     HEFSEK_LATE(
         FlagKind.HEFSEK_AFTER_DEADLINE,
@@ -49,29 +56,37 @@ enum class Caution(
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
         FlagKind.DAY_31_ON_MIKVAH_NIGHT,
         together = true,
+        onMikvahNight = true,
     ),
-    DAY_31_ON_MIKVAH_NIGHT(FlagKind.DAY_31_ON_MIKVAH_NIGHT),
-    ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT),
-    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
-    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT),
-    VEST_ON_MIKVAH_NIGHT_ASK_RAV(
-        FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
-    ),
-    TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT),
+    DAY_31_ON_MIKVAH_NIGHT(FlagKind.DAY_31_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
+    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
+    TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
+    private fun calledFor(flags: List<Flag>): Boolean {
+        val kinds = flags.map { it.kind }
+        return if (together) this.flags.all(kinds::contains) else this.flags.any(kinds::contains)
+    }
+
     companion object {
         /** The first caution, in this order, that [flags] call for. */
-        fun of(flags: List<Flag>): Caution? {
-            val kinds = flags.map { it.kind }
-            return entries.firstOrNull { c ->
-                if (c.together) c.flags.all(kinds::contains) else c.flags.any(kinds::contains)
+        fun of(flags: List<Flag>): Caution? = entries.firstOrNull { it.calledFor(flags) }
+
+        /** The first caution about mikvah night at [night] that [flags] call for. */
+        fun aboutTonight(
+            flags: List<Flag>,
+            night: Instant,
+        ): Caution? =
+            entries.firstOrNull { c ->
+                c.onMikvahNight && c.calledFor(flags.filter { !c.onlyWhenFlaggedTonight || it.at == night })
             }
-        }
     }
 }
 
@@ -214,9 +229,9 @@ sealed interface StatusLine {
         val preparation: MikvahPreparation,
     ) : StatusLine
 
-    /** Day [day] of the seven days, 1 or 7, had no bedikah recorded: ask a rav, on the day after it. */
+    /** A day of the seven days with no bedikah that counts: she is asked until she answers, else to ask a rav. */
     data class BedikahMissing(
-        val day: Int,
+        val missing: MissingBedikah,
     ) : StatusLine
 
     /** A pattern looks like a vest kavua and waits for her answer, in Settings. */
@@ -241,6 +256,8 @@ data class TodayView(
     val permittedDays: Int? = null,
     /** Where things stand, before a note took its place: the day card's line. */
     val standing: StatusLine? = lines.firstOrNull(),
+    /** The app took the stricter side of a question her rav has not answered (ADR 0087): a mark asks her to ask him. */
+    val askRav: Boolean = false,
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */
     val tone: Tone get() = ring.tone
@@ -356,29 +373,48 @@ internal fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah; before candle lighting, preparing for mikvah night; the day after it, a day of the seven
-    // with no bedikah; else something to ask about.
+    // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
+    // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else for the rav.
     val caution = Caution.of(status.warnings)
+    val tonight =
+        cycle?.takeIf { it.isMikvahNight(today) }?.mikvahNight?.let { Caution.aboutTonight(status.warnings, it) }
     val preparation = cycle?.preparationOn(today)
-    val missing = status.missingBedikahDay
+    val missing = status.missingBedikah
     when {
         status.pendingShailah != null -> {
             second(StatusLine.ShailahPending)
+        }
+
+        missing?.asked == true && tonight != null -> {
+            lines.clear()
+            lines += StatusLine.BedikahMissing(missing)
+            lines += StatusLine.Cautioned(tonight)
+        }
+
+        missing?.asked == true -> {
+            second(StatusLine.BedikahMissing(missing))
         }
 
         preparation != null -> {
             second(preparation)
         }
 
-        missing != null -> {
-            second(StatusLine.BedikahMissing(missing))
-        }
-
         caution != null -> {
             second(StatusLine.Cautioned(caution))
         }
+
+        missing != null -> {
+            second(StatusLine.BedikahMissing(missing))
+        }
     }
-    return TodayView(action, ring, lines.take(MAX_LINES), permittedDays, standing)
+    return TodayView(
+        action,
+        ring,
+        lines.take(MAX_LINES),
+        permittedDays,
+        standing,
+        askRav = status.ravQuestions.isNotEmpty(),
+    )
 }
 
 /**
@@ -395,7 +431,7 @@ private fun mikvahLines(
     otherwise: StatusLine,
 ): List<StatusLine> {
     val night = cycle?.mikvahNight ?: return listOf(otherwise)
-    return if (cycle.mikvahNightDate == today) {
+    return if (cycle.isMikvahNight(today)) {
         listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, today))
     } else {
         listOf(otherwise, StatusLine.MikvahNight(night, checkNotNull(cycle.mikvahNightDate)))

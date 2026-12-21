@@ -12,7 +12,11 @@ import org.jetbrains.compose.resources.stringResource
  * a rule or a time named by its key needs only its strings.
  */
 fun Map<String, StringResource>.named(name: String): StringResource =
-    this[name.replace('.', '_').replace('-', '_')] ?: throw IllegalArgumentException("No string $name")
+    requireNotNull(namedOrNull(name)) { "No string $name" }
+
+/** As [named], or null where the module has no text called [name]. */
+fun Map<String, StringResource>.namedOrNull(name: String): StringResource? =
+    this[name.replace('.', '_').replace('-', '_')]
 
 /** "On" or "Off", as a switch's value under its row. */
 @Composable

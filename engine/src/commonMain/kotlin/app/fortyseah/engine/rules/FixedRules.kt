@@ -21,7 +21,7 @@ data class FixedRules(
     val missingEntriesDays: Int,
     /**
      * Times that set a vest kavua (SA 189:2; BB 8:1, 8:7): intervals for a haflagah, its dilug and a weekday, so one
-     * more period; periods for a date, its dilug and a sirug. For a dilug and a weekday BB differs: ADR 0075.
+     * more period; periods for a date, its dilug and a sirug. For a dilug BB differs (ADR 0075); a weekday, ADR 0086.
      */
     val kavuaTimes: Int,
     /**

@@ -2,6 +2,7 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.asksAboutBedikah
@@ -15,13 +16,13 @@ enum class TickState {
     QUESTION,
 }
 
-/** A personal record (spec, "Check-off screens"): it changes no calculation, except the bedikah an onah requires. */
+/** A bedikah checked off (spec, "Check-off screens"): by its time it counts for its day of the seven, or for none. */
 data class BedikahTick(
     val slot: BedikahSlot,
     val state: TickState,
     val entry: StoredEntry? = null,
-    /** Checked off after that day's sunset: a quiet hint, so she can fix the time if it was earlier. */
-    val afterSunset: Boolean = false,
+    /** When checked off after that day's sunset or before its bedikah may begin: a quiet hint, to fix the time. */
+    val fact: BedikahFact? = null,
 )
 
 /** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */
@@ -37,25 +38,26 @@ const val SUNSET_SLOT = 2
 
 /**
  * The day's bedikos in the seven days: morning and before sunset (Shulchan Aruch, Yoreh De'ah 196:4; Code of Jewish
- * Family Purity, p. 31). A personal record: only a missing one on day 1 or 7 changes what Today says.
+ * Family Purity, p. 31). Whether each day has one that counts is the engine's ([Snapshot.bedikahCounts]).
  */
 val DAY_SLOTS: List<BedikahSlot.OfDay> = listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(SUNSET_SLOT))
 
 /**
  * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A
- * shailah holds its slot until answered OK. With [tooLate], a bedikah too late for its day is marked.
+ * shailah holds its slot until answered OK. With [fact], a bedikah too late or too early for its day is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,
     entries: List<StoredEntry>,
-    tooLate: ((StoredEntry) -> Boolean)? = null,
+    fact: ((StoredEntry) -> BedikahFact)? = null,
 ): List<BedikahTick> =
     slots.mapIndexed { i, slot ->
         val turn = slots.subList(0, i).count { it == slot }
         val mine = entries.filter { it.bedikahSlot == slot }
-        val done = mine.filter { it.checksOff }
+        // One that counts first: after a bedikah too early or late, the one done again in time shows.
+        val done = mine.filter { it.checksOff }.sortedBy { e -> fact?.invoke(e)?.timing?.counts == false }
         done.getOrNull(turn)?.let {
-            BedikahTick(slot, TickState.DONE, it, afterSunset = tooLate?.invoke(it) == true)
+            BedikahTick(slot, TickState.DONE, it, fact?.invoke(it))
         }
             ?: mine.filter { it.asksAboutBedikah }.getOrNull(turn - done.size)?.let {
                 BedikahTick(slot, TickState.QUESTION, it)
@@ -63,12 +65,15 @@ fun bedikahTicks(
             ?: BedikahTick(slot, TickState.OPEN)
     }
 
-/** The day's bedikos that are checked off or asked about, by the engine's day of each: they need no reminder. */
+/** The day's bedikos checked off in their day's time, or asked about, by the engine's day of each: no reminder. */
 fun handledBedikos(
     entries: List<StoredEntry>,
     snapshot: Snapshot,
 ): Set<Pair<LocalDate, BedikahSlot>> =
-    entries.mapNotNull { e -> snapshot.bedikahDayOf(e.id)?.let { day -> e.bedikahSlot?.let { day to it } } }.toSet()
+    entries
+        .filter { snapshot.bedikahCounts(it.id) || it.asksAboutBedikah }
+        .mapNotNull { e -> snapshot.bedikahDayOf(e.id)?.let { day -> e.bedikahSlot?.let { day to it } } }
+        .toSet()
 
 /** A bedikah, or a shailah about one that was answered OK, as the engine counts it. */
 private val StoredEntry.checksOff: Boolean

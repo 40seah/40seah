@@ -14,6 +14,7 @@ import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -29,8 +30,8 @@ internal class TimelineCalculator(
     private val settings: HalachicSettings,
     private val place: Place,
     private val clock: HalachicClock = HalachicClock(settings.time),
-    /** Nights a vest's own onah keeps her from immersing, found by a first pass; null in the first pass. */
-    private val blockedNights: Set<OnahSlot>? = null,
+    /** Nights a vest's own onah keeps her from immersing, with the reasons, found by a first pass; else null. */
+    private val blockedNights: Map<OnahSlot, List<Reason>>? = null,
     /** The start of the cycle still open, whose times are [place]'s, where she is now (ADR 0082); null at first. */
     private val openFrom: Instant? = null,
     /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
@@ -48,8 +49,8 @@ internal class TimelineCalculator(
         val slot = moment.slot
     }
 
-    /** The onah of the last period entered: what comes after it is known only if nothing more is entered. */
-    private val known: OnahSlot get() = sources.last().slot
+    /** The onah of the last period or finding entered: what comes after is known only if nothing more is entered. */
+    private val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
 
     /** A period start that sets vestos. */
     private class Source(
@@ -65,8 +66,13 @@ internal class TimelineCalculator(
         val whileStopped: Boolean,
         /** The cycle it began in, counted from 0. */
         val cycle: Int,
-        /** Blood found on a bedikah, kept once for its date and haflagah ([BedikahBlood.KEEP_THAT_ONAH]). */
-        val fromBedikah: Boolean = false,
+        /** Kept once for its date and haflagah, outside every pattern: blood on a bedikah, by [BedikahBlood.KEEP_THAT_ONAH]. */
+        val keptOnce: Boolean,
+        val place: Place,
+        /** It sets a vest kavua only lechumra, by the setting for this question. */
+        val lechumraBy: RavQuestion? = null,
+        /** Blood found on a bedikah, not a sighting. */
+        val fromFindings: Boolean = false,
     )
 
     /**
@@ -107,7 +113,9 @@ internal class TimelineCalculator(
     private var nursing: OpenEndRange<OnahSlot>? = null
     private val periods = mutableListOf<Period>()
     private val cycles = mutableListOf<Cycle>()
-    private val flags = mutableListOf<Flag>()
+
+    /** In the order raised; the same flag raised twice is kept once. */
+    private val flags = LinkedHashSet<Flag>()
     private val sources = mutableListOf<Source>()
     private val pendingShailahs = mutableListOf<Entry>()
 
@@ -120,7 +128,24 @@ internal class TimelineCalculator(
     private var pausedFromInstant: Instant? = null
     private var awaitingResume = false
     private var lastMikvahDate: LocalDate? = null
-    private val bedikahs = mutableListOf<Instant>()
+
+    /** The bedikah entries in time order, with where each was recorded. */
+    private val bedikahEntries = mutableListOf<Entry>()
+
+    /**
+     * The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is
+     * projected, not yet passed, and a day of the seven before its day is over.
+     */
+    private var entered: OnahSlot? = null
+
+    /** Days of the seven days she said she did not check on, when [MissedBedikahDay.asksHer]. */
+    private val missedDays = mutableSetOf<LocalDate>()
+
+    /** Days already over whose recorded bedikos all count for no day, by [SeparationRules.bedikahFrom]. */
+    private val overUncounted = mutableSetOf<LocalDate>()
+
+    /** Each bedikah entry's day, by [SeparationRules.bedikahFrom]. */
+    private var bedikahDates: Map<String, BedikahDate> = emptyMap()
     private val pregnancies = mutableListOf<OnahSlot>()
 
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
@@ -129,17 +154,35 @@ internal class TimelineCalculator(
     /** Each time a bedikah found blood, with the cycle it was in, counted from 0. */
     private val bloodOnBedikah = mutableListOf<Pair<Int, OnahSlot>>()
 
+    /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
+    private val findings = mutableListOf<Source>()
+
+    /** The periods a vest kavua from [findings] meets: a flow in the period a finding began is that finding's. */
+    private val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.cycle == s.cycle } }
+
+    private val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
+
     fun compute(
         entries: List<Entry>,
         from: LocalDate,
         to: LocalDate,
     ): Timeline {
         require(from <= to) { "from must not be after to" }
-        bedikahs += entries.filter { it.isBedikah }.map { it.at }.sorted()
+        bedikahEntries += entries.filter { it.isBedikah }.sortedBy { it.at }
+        entered = entries.filter { !it.deleted && !it.estimated }.maxOfOrNull { clock.classify(it.at, it.place).slot }
+        bedikahDates = clock.bedikahDates(entries, sep.bedikahFrom)
+        if (sep.missedBedikahDay.asksHer) {
+            missedDays += clock.missedBedikahDates(entries)
+            // A day whose bedikos all count for no day, too early or late, is missed too, once it is over (an entry made on
+            // a later Hebrew day): the stricter side of rav questions 15 and 16 together. Only day 1 and the last move it.
+            val over = entered?.dayDate
+            overUncounted += bedikahDates.values.uncountedDays.filter { over != null && it < over }
+            missedDays += overUncounted
+        }
         val items =
             entries
                 .asSequence()
-                .filter { !it.deleted && it.type != EntryType.BEDIKAH }
+                .filter { !it.deleted && it.type != EntryType.BEDIKAH && it.type != EntryType.MISSED_BEDIKAH }
                 .sortedWith(compareBy<Entry>({ it.at }, { it.id }))
                 .map { Item(it, clock.classify(it.at, it.place)) }
                 .toList()
@@ -180,13 +223,22 @@ internal class TimelineCalculator(
             }
         }
         flagOnahsOnMikvahNight(vestos)
+        flagBedikosBeforeSunrise(entries)
         val onahs = buildOnahs(vestos, rangeStart, rangeEnd)
 
+        // A question is raised only where her preset leaves it to the rav, and until he answers (ADRs 0086, 0087).
+        val answered = settled(settings.ravAnswers)
+
+        fun raised(question: RavQuestion?) =
+            question == null || (question !in answered && settings.leavesToRav(question))
         return Timeline(
             periods = periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
             onahs = onahs,
             cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(i) > rangeStart },
-            flags = flags.filter { it.at >= rangeStart && it.at < rangeEnd }.sortedBy { it.at },
+            flags =
+                flags
+                    .filter { it.at >= rangeStart && it.at < rangeEnd && raised(it.question) }
+                    .sortedBy { it.at },
             vestosPausedFrom = pausedFromInstant,
             nursing = nursing?.run { start.window().start..<endExclusive.window().start },
             pendingShailahs =
@@ -197,8 +249,9 @@ internal class TimelineCalculator(
             kavuahs = kavuahs.set.map { it.toKavua() },
             vestStarts =
                 sources.indices
-                    .filterNot { sources[it].fromBedikah }
+                    .filterNot { sources[it].keptOnce }
                     .map { VestStart(sources[it].slot, sources.daysAt(it)) },
+            bedikahDates = bedikahDates,
         )
     }
 
@@ -227,6 +280,13 @@ internal class TimelineCalculator(
                 // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 val months = ves.afterBirth.months
                 if (e.type == EntryType.BIRTH && months != null) {
+                    // Only where they reach a leap year's Adar does the leap month matter. Adar I is just before
+                    // Adar II, so an Adar II up to a month past them stands for either; one in the birth's month not.
+                    val leap =
+                        (1..months + 1).any {
+                            clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
+                        }
+                    if (leap) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
                     val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
                     if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
                     nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
@@ -261,7 +321,7 @@ internal class TimelineCalculator(
                 mikvah(item)
             }
 
-            EntryType.BEDIKAH -> {}
+            EntryType.BEDIKAH, EntryType.MISSED_BEDIKAH -> {}
         }
     }
 
@@ -287,6 +347,28 @@ internal class TimelineCalculator(
                 // Blood on a bedikah may be the onset, or keep its onah, by the setting (SA 190:54; THK 2:8).
                 sighting(item, setsVestos = e.aboutBedikah && ves.bedikahBlood.setsVestos)
                 if (e.aboutBedikah) bloodOnBedikah += cycles.size to item.slot
+                if (e.aboutBedikah && ves.bedikahBlood != BedikahBlood.AS_A_SIGHTING &&
+                    ves.findingsSetAVest != FindingsSetAVest.NO_VEST
+                ) {
+                    findings +=
+                        Source(
+                            e.id,
+                            e.at,
+                            item.slot,
+                            listOf(item.slot),
+                            segment,
+                            countsForKavua = false,
+                            whileStopped = false,
+                            cycle = cycles.size,
+                            keptOnce = false,
+                            place = e.place,
+                            lechumraBy =
+                                RavQuestion.FINDINGS_SET_A_VEST.takeIf {
+                                    ves.findingsSetAVest == FindingsSetAVest.LECHUMRA
+                                },
+                            fromFindings = true,
+                        )
+                }
             }
         }
     }
@@ -313,12 +395,12 @@ internal class TimelineCalculator(
         }
     }
 
-    /** The times of an onah, where the user is now, widened by [OnahTimes]. */
-    private fun OnahSlot.window(): OnahWindow {
-        var window = clock.onahWindow(dayDate, onah, place)
+    /** The times of an onah [at] a place, by default where the user is now, widened by [OnahTimes]. */
+    private fun OnahSlot.window(at: Place = place): OnahWindow {
+        var window = clock.onahWindow(dayDate, onah, at)
         val edges = times.edges
         if (onah == Onah.DAY && (edges.dayFromDawn || edges.dayToNightfall)) {
-            val day = clock.boundaries(dayDate, place)
+            val day = clock.boundaries(dayDate, at)
             window =
                 OnahWindow(
                     if (edges.dayFromDawn) day.dawn else window.start,
@@ -342,6 +424,11 @@ internal class TimelineCalculator(
         val e = item.entry
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
         if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
+        // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
+        val parts = state == PeriodKind.PERMITTED && !item.moment.isRabbeinuTamBeinHashmashos
+        if (inDoubt && parts && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
+            flags += Flag.ask(RavQuestion.SIGHTING_AFTER_SUNSET, e.at, e.id)
+        }
         when (state) {
             PeriodKind.PERMITTED -> {
                 startCycle(item, isRestart = false, setsVestos = setsVestos)
@@ -360,7 +447,7 @@ internal class TimelineCalculator(
                     // A flow after a stain, or after a sighting that sets no vest, sets its own: the day the bleeding
                     // begins counts (Code of Jewish Family Purity, p. 66). After a birth it is the birth's flow.
                     current.startType != EntryType.BIRTH && current.startType != EntryType.MISCARRIAGE &&
-                        sources.none { it.slot >= current.startSlot && !it.fromBedikah } -> {
+                        sources.none { it.slot >= current.startSlot && !it.keptOnce } -> {
                         addSource(item, setsVestos)
                     }
                 }
@@ -379,6 +466,7 @@ internal class TimelineCalculator(
                     startCycle(item, isRestart = false, setsVestos = setsVestos)
                 } else {
                     cycle = current.copy(endedBySighting = true)
+                    dropMikvahNightQuestions(current)
                     // The day the bleeding begins always counts for vestos (Code of Jewish Family Purity, p. 66).
                     startCycle(item, isRestart = true, setsVestos = setsVestos)
                 }
@@ -440,9 +528,28 @@ internal class TimelineCalculator(
         }
         // A sighting while vestos are stopped counts only as an irregular period (Code of Jewish Family Purity,
         // p. 75); blood on a bedikah is kept once, outside every pattern.
-        val fromBedikah = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH
-        val forKavua = !stopped && !fromBedikah && e.countsForKavua
-        sources += Source(e.id, e.at, onset.slot, origins, segment, forKavua, stopped, cycles.size, fromBedikah)
+        val keptOnce = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH
+        val forKavua = !stopped && !keptOnce && e.countsForKavua
+        // In the months after a birth, by the setting, it may still set a vest kavua lechumra (BB 22 s.k. יב).
+        val lechumraAfterBirth =
+            RavQuestion.KAVUA_WITHIN_24_MONTHS.takeIf {
+                stopped && awaitingResume && !keptOnce && e.countsForKavua &&
+                    ves.kavuaWithin24Months == KavuaWithin24Months.LECHUMRA
+            }
+        sources +=
+            Source(
+                e.id,
+                e.at,
+                onset.slot,
+                origins,
+                segment,
+                forKavua,
+                stopped,
+                cycles.size,
+                keptOnce,
+                e.place,
+                lechumraAfterBirth,
+            )
     }
 
     private fun hefsek(item: Item) {
@@ -466,17 +573,51 @@ internal class TimelineCalculator(
         }
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
         if (state != PeriodKind.NIDDAH) flags += Flag(FlagKind.HEFSEK_AGAIN, e.at, e.id)
-        val sevenDays = (1..fixed.cleanDays).map { day.plusDays(it) }
-        val timesAt = mikvahPlaces?.get(e.id) ?: timesPlace(current.start, e.place)
-        // Each move is checked again on the night it reaches, with one note for each reason it moved.
-        var evening = sevenDays.last()
-        while (evening < sevenDays.last().plusDays(MAX_MOVE_DAYS)) {
-            val kind = mikvahNightMove(evening, timesAt) ?: break
-            if (flags.none { it.kind == kind && it.entryId == e.id }) {
-                flags += Flag(kind, clock.boundaries(evening, timesAt).nightfall, e.id)
+        // A missed day 1 starts the count a day later; a missed last day adds one (BB 16:1 to 2; rav question 16), or
+        // by the setting starts the seven days again (TH 2, 13:5).
+        var first = day.plusDays(1)
+        var last: LocalDate
+        // Day 1 or the last that counted as missed for bedikos not in their time, by the number it had then.
+        val countedAsMissed = mutableMapOf<LocalDate, Int>()
+
+        fun skip(
+            date: LocalDate,
+            number: Int,
+        ) {
+            if (date in overUncounted) countedAsMissed[date] = number
+        }
+        while (true) {
+            while (first in missedDays) {
+                skip(first, 1)
+                first = first.plusDays(1)
             }
+            last = first.plusDays(fixed.cleanDays - 1)
+            if (sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY) {
+                while (last in missedDays) {
+                    skip(last, fixed.cleanDays)
+                    last = last.plusDays(1)
+                }
+            }
+            if (last !in missedDays) break
+            skip(last, fixed.cleanDays)
+            first = last.plusDays(1)
+        }
+        // A missed last day, made up for by the day added after it, is not one of the seven; one before it still is.
+        val due = first.plusDays(fixed.cleanDays - 1)
+        val sevenDays = (first..last).filterNot { it >= due && it < last }
+        val timesAt = mikvahPlaces?.get(e.id) ?: timesPlace(current.start, e.place)
+        // Each move is checked again on the night it reaches, with one note for each reason it moved, on the first.
+        var evening = sevenDays.last()
+        val moves = mutableListOf<Flag>()
+        while (evening < sevenDays.last().plusDays(MAX_MOVE_DAYS)) {
+            val (kind, questions) = mikvahNightMove(evening, timesAt, inItsTime = evening == sevenDays.last()) ?: break
+            val at = clock.boundaries(evening, timesAt).nightfall
+            moves += Flag(kind, at, e.id)
+            // A question is raised from the hefsek, so it can be asked before mikvah night.
+            moves += questions.map { Flag.ask(it, e.at, e.id) }
             evening = evening.plusDays(1)
         }
+        flags += moves.distinctBy { it.kind to it.question }
         val night = clock.boundaries(evening, timesAt)
         val mikvahNight = night.nightfall
         val nightDay = clock.calendarDayOfNightAfter(evening, timesAt)
@@ -484,20 +625,28 @@ internal class TimelineCalculator(
             flags += Flag(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, mikvahNight, e.id)
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
+        // A visitor, her hefsek in Israel and mikvah night abroad or the other way, near Yom Tov that is kept on one
+        // side only (rav question 29).
+        val visitor = clock.inIsrael(e.place) != clock.inIsrael(timesAt)
+        if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
+            flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
+        }
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
+        dropMikvahNightQuestions(current)
         // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
         val atHefsek = daySeven(sevenDays, e.place)
-        flags.removeAll { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE && it.entryId == current.hefsekId }
-        val sooner = sevenDaysEnd < atHefsek.nightfall && !dayEnd.isApproximate && !atHefsek.isApproximate
-        if (sooner && !sameClock(timesAt, e.place, sevenDaysEnd)) {
+        val approximate = dayEnd.isApproximate || atHefsek.isApproximate
+        if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
             flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
         }
         cycle =
             current.copy(
                 hefsekId = e.id,
                 hefsekAt = e.at,
+                hefsekDate = day,
                 sevenDays = sevenDays,
+                countedAsMissed = countedAsMissed,
                 sevenDaysEnd = sevenDaysEnd,
                 mikvahNight = mikvahNight,
                 mikvahNightDate = evening,
@@ -511,31 +660,50 @@ internal class TimelineCalculator(
     }
 
     /**
-     * Why mikvah night cannot be the night after [evening], if it cannot: a fast (Code of Jewish Family Purity, p. 49);
-     * after a rest day, by the setting, onto a plain night (p. 42); a vest's own onah, with a note for a rav (18:5).
+     * Why mikvah night cannot be the night after [evening], and the open questions whose stricter side moved it: a fast
+     * (CJFP p. 49); after a rest day (p. 42); Yom Tov night not [inItsTime] (BB 18 n. יב); a vest's own onah (18:5).
      */
     private fun mikvahNightMove(
         evening: LocalDate,
         place: Place,
-    ): FlagKind? {
+        inItsTime: Boolean,
+    ): Pair<FlagKind, List<RavQuestion>>? {
         val night = clock.calendarDayOfNightAfter(evening, place)
         val next = clock.calendarDayOfNightAfter(night.date, place)
         val afterRestDay =
             sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
                 clock.restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
+        val ontoYomTov = !inItsTime && night.yomTov != null && sep.movedOntoYomTov == MovedOntoYomTov.MOVES
+        val blocking = blockedNights?.get(OnahSlot.nightAfter(evening))
         return when {
-            night.isYomKippur || (night.isTishaBav && !tishaBavStays(night)) || afterRestDay -> {
-                FlagKind.MIKVAH_NIGHT_MOVED
+            night.isTishaBav && night.isTishaBavPutOff && !tishaBavStays(night) -> {
+                FlagKind.MIKVAH_NIGHT_MOVED to listOf(RavQuestion.TISHA_BAV_PUT_OFF)
             }
 
-            blockedNights?.contains(OnahSlot.nightAfter(evening)) == true -> {
-                FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH
+            night.isYomKippur || (night.isTishaBav && !tishaBavStays(night)) || afterRestDay -> {
+                FlagKind.MIKVAH_NIGHT_MOVED to emptyList()
+            }
+
+            // A Yom Tov night a vest's onah keeps her from anyway asks no question 17.
+            blocking != null -> {
+                FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH to blockingQuestions(blocking)
+            }
+
+            ontoYomTov -> {
+                FlagKind.MIKVAH_NIGHT_MOVED to listOf(RavQuestion.MOVED_ONTO_YOM_TOV)
             }
 
             else -> {
                 null
             }
         }
+    }
+
+    /** The notes and questions about a mikvah night [cycle]'s hefsek set, which a later hefsek or a sighting cancelled. */
+    private fun dropMikvahNightQuestions(cycle: Cycle) {
+        // Each note about the night is at or after the end of the seven days, the first evening it could have been.
+        val from = cycle.sevenDaysEnd ?: return
+        flags.removeAll { it.entryId == cycle.hefsekId && (it.question != null || it.at >= from) }
     }
 
     /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
@@ -569,14 +737,16 @@ internal class TimelineCalculator(
     ): DayBoundaries = clock.boundaries(sevenDays.last(), at)
 
     /**
-     * Whether [a] and [b] keep one clock at [moment]: by UTC offset, not the zone's name, so two zones on one clock
-     * count as one time zone for the caution (ADR 0082).
+     * Whether [here] at [hereAt] comes before [there] at [thereAt] on another clock, neither a fallback: the case to ask
+     * a rav (ADRs 0082, 0084). Clocks compare by UTC offset: two zones on one clock are one.
      */
-    private fun sameClock(
-        a: Place,
-        b: Place,
-        moment: Instant,
-    ): Boolean = a.timeZone.offsetAt(moment) == b.timeZone.offsetAt(moment)
+    private fun soonerOnAnotherClock(
+        hereAt: Place,
+        here: Instant,
+        thereAt: Place,
+        there: Instant,
+        approximate: Boolean,
+    ): Boolean = !approximate && here < there && hereAt.timeZone.offsetAt(here) != thereAt.timeZone.offsetAt(here)
 
     /** The same spot for the times: a label is display only. */
     private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)
@@ -633,7 +803,7 @@ internal class TimelineCalculator(
     /** Each period's flow, from its first onah through the day of its hefsek (or the earliest hefsek day). */
     private val flows: List<ClosedRange<OnahSlot>> by lazy {
         cycles.map { c ->
-            val lastDay = c.sevenDays.firstOrNull()?.plusDays(-1) ?: c.earliestHefsekDate
+            val lastDay = c.hefsekDate ?: c.earliestHefsekDate
             c.startSlot..OnahSlot(lastDay, Onah.DAY)
         }
     }
@@ -646,7 +816,7 @@ internal class TimelineCalculator(
 
     /** The flow before the [j]th source, unless a pause comes between; blood on a bedikah is counted from none. */
     private fun List<Source>.previousOf(j: Int): Source? =
-        subList(0, j).lastOrNull { !it.fromBedikah }?.takeIf { it.segment == this[j].segment }
+        subList(0, j).lastOrNull { !it.keptOnce }?.takeIf { it.segment == this[j].segment }
 
     /** The interval in days from the source before the [j]th, both counted (p. 65); null across a pause. */
     private fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.slot?.dayDate?.dayNumberOn(this[j].slot.dayDate)
@@ -664,9 +834,8 @@ internal class TimelineCalculator(
     private fun countStart(s: Source): OnahSlot? =
         (cycles + listOfNotNull(cycle))
             .lastOrNull { it.startSlot <= s.slot }
-            ?.sevenDays
-            ?.firstOrNull()
-            ?.let { OnahSlot(it, Onah.NIGHT) }
+            ?.hefsekDate
+            ?.let { OnahSlot(it.plusDays(1), Onah.NIGHT) }
 
     /** The onah numbered [interval] in a count from [s]: in days from [origin], or in onahs from its hefsek. */
     private fun afterInterval(
@@ -720,13 +889,19 @@ internal class TimelineCalculator(
 
         // A period on a vest kavua in effect, or the one that set it, ends the yom hachodesh and haflagah still due
         // from earlier periods (Code of Jewish Family Purity, pp. 72, 74 and 81).
-        val onKavua = kavuahs.set.flatMap { k -> k.hits.filter(k::inEffectAt) }.toSet()
+        val onKavua =
+            kavuahs.set
+                .filterNot { it.pattern.lechumra }
+                .flatMap { it.hits.filter(it::inEffectAt) }
+                .toSet()
         val intervals = HaflagahIntervals()
         val longCycles = LongCycleTracker()
+        // The onahs before onah beinonis that rav question 11 keeps, with the period that set each.
+        val dayBeforeFor = LinkedHashMap<OnahSlot, Source>()
         for ((i, s) in sources.withIndex()) {
             // Vestos that belong to the latest period end when the next period begins; blood on a bedikah keeps its
             // own through the flow that follows it (THK 2:8).
-            val until = sources.subList(i + 1, sources.size).firstOrNull { !s.fromBedikah || it.cycle != s.cycle }?.slot
+            val until = sources.subList(i + 1, sources.size).firstOrNull { !s.keptOnce || it.cycle != s.cycle }?.slot
 
             fun keep(slot: OnahSlot) = until == null || slot <= until
 
@@ -734,10 +909,20 @@ internal class TimelineCalculator(
             val paused: (OnahSlot) -> Boolean = if (s.whileStopped) ({ false }) else ::isPaused
             val lead = leads[i]
             val interval = sources.intervalAt(i)
-            if (!s.fromBedikah) longCycles.add(sources.daysAt(i))
-            val inEffect = if (s.whileStopped) emptyList() else kavuahs.set.filter { it.inEffectAt(s.slot) }
-            val cancelling = inEffect.filter { it.cancelsOnahBeinonis }
-            val hitKavuahs = inEffect.filter { s.slot in it.hits }
+            if (!s.keptOnce) {
+                val wasExempt = longCycles.exempt
+                longCycles.add(sources.daysAt(i))
+                // A pause ends the exemption, the stricter side (rav question 25).
+                if (wasExempt && sources.daysAt(i) == null) {
+                    flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
+                }
+            }
+            // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
+            // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
+            val here = kavuahs.set.filter { it.inEffectAt(s.slot) && (!s.whileStopped || it.withinBirthMonths) }
+            val inEffect = here.filterNot { it.pattern.fromFindings && it.pattern.lechumra }
+            val cancelling = here.filter { it.cancelsOnahBeinonis }
+            val hitKavuahs = inEffect.filter { !it.pattern.lechumra && s.slot in it.hits }
 
             /**
              * Whether its own yom hachodesh or haflagah is kept on [slot]: not while a kavua it came on lasts, nor,
@@ -747,7 +932,7 @@ internal class TimelineCalculator(
                 if (hitKavuahs.isNotEmpty()) {
                     hitKavuahs.none { it.inEffectAt(slot) }
                 } else {
-                    ves.besideKavua == BesideKavua.STRAY_KEPT || cancelling.none { it.inEffectAt(slot) }
+                    ves.besideKavua == BesideKavua.STRAY_KEPT || cancelling.none { it.cancelsAt(slot) }
                 }
             // A pregnancy entered before the next period: onah beinonis on its later days too (DT p. 84).
             val pregnant = pregnancies.any { it > s.slot && keep(it) }
@@ -755,8 +940,8 @@ internal class TimelineCalculator(
 
             // Onah beinonis, except while a kavua that cancels it is in effect: from the day such a kavua is set
             // aside, it is kept for the current period too (Code of Jewish Family Purity, p. 74).
-            fun keepBeinonis(slot: OnahSlot) = keep(slot) && cancelling.none { it.inEffectAt(slot) }
-            if (!longCycles.exempt && !s.fromBedikah) {
+            fun keepBeinonis(slot: OnahSlot) = keep(slot) && cancelling.none { it.cancelsAt(slot) }
+            if (!longCycles.exempt && !s.keptOnce) {
                 for (o in s.origins) {
                     val early = alsoDays.map { Reason.OnahBeinonis(s.id, o, it, byDate = false) }
                     val days =
@@ -783,6 +968,11 @@ internal class TimelineCalculator(
                                 .plusOnahs(
                                     -1,
                                 ).takeIf { withOrZarua && it !in kept && keepBeinonis(it) }
+                        // Kept after a night onset, the stricter side (Taharas Yisrael 189:6; rav question 11).
+                        val dayBeforeKept = before != null && !paused(before)
+                        if (dayBeforeKept && ves.orZaruaBeforeBeinonis == OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET) {
+                            dayBeforeFor[before] = s
+                        }
                         for (slot in slots.filter(::keepBeinonis)) {
                             add(slot, reason, paused, lead, before = before.takeIf { slot == slots.first() })
                         }
@@ -794,7 +984,7 @@ internal class TimelineCalculator(
             // and 82).
             val haflagahs =
                 when {
-                    s.fromBedikah -> listOfNotNull(interval)
+                    s.keptOnce -> listOfNotNull(interval)
                     interval == null -> emptySet<Int>().also { intervals.clear() }
                     s.slot in onKavua -> setOf(interval).also { intervals.clear() }
                     else -> intervals.apply { add(interval) }.kept
@@ -827,6 +1017,12 @@ internal class TimelineCalculator(
                     (ves.yomHachodeshAfterNewFlow == YomHachodeshAfterNewFlow.KEPT_ONCE || keep(slot))
             if (!longCycles.haflagahOnly) {
                 for (o in s.origins) {
+                    // The next 30th past more than one month without it (rav question 12).
+                    if (ves.yomHachodeshMissingDay == MissingMonthDay.BOTH_AND_NEXT_30TH &&
+                        sameDayInMonthsAfter(o.dayDate).takeWhile { it == null }.count() > 1
+                    ) {
+                        flags += Flag.ask(RavQuestion.NEXT_THIRTIETH, s.at, s.id)
+                    }
                     for ((target, moved) in sameDateNextMonth(o.dayDate)) {
                         val slot = OnahSlot(target, o.onah)
                         if (keepHachodesh(slot)) add(slot, Reason.YomHachodesh(s.id, o, moved), paused, lead)
@@ -847,13 +1043,37 @@ internal class TimelineCalculator(
             }
         }
 
+        // A vest kavua set by blood found on bedikahs: each interval from a finding (BB 10:7), until the next one, or
+        // in full the next period too.
+        for (f in findings) {
+            for (k in kavuahs.set.filter { it.pattern.fromFindings }) {
+                val later = if (k.pattern.lechumra) findings else findings + afterFindings
+                val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
+                val n = k.nextInterval[f.slot] ?: continue
+                val slot = k.after(f, n) ?: continue
+                if ((until == null || slot <= until) &&
+                    k.inEffectAt(slot)
+                ) {
+                    add(slot, k.reason(n, f.slot), ::isPaused, 0)
+                }
+            }
+        }
+
         // Kavuahs that repeat on the calendar: every expected date from the one that set them until uprooted.
         for (k in kavuahs.set) {
             for (slot in k.repeats) {
                 if (slot > last) break
                 val lead = leads.getOrElse(sources.indexOfLast { it.slot < slot }) { 0 }
-                // Not while it waits for the months after a birth to end, nor after them if set within them.
-                add(slot, k.reason(0, slot), { datesPaused(it) || !k.inEffectAt(it) }, lead)
+                // Not while it waits for the months after a birth to end, nor after them if set within them, nor in
+                // them unless set there.
+                val paused = { at: OnahSlot -> datesPaused(at, k) || !k.inEffectAt(at) }
+                add(slot, k.reason(0, slot), paused, lead)
+            }
+        }
+        // The question only where its answer changes something: no other vest keeps that onah.
+        for ((slot, s) in dayBeforeFor) {
+            if (found[slot]?.all { it is Reason.OrZarua && it.of is Reason.OnahBeinonis } == true) {
+                flags += Flag.ask(RavQuestion.ONAH_BEFORE_BEINONIS, s.at, s.id)
             }
         }
         return found
@@ -871,7 +1091,7 @@ internal class TimelineCalculator(
         var without = 0
         var lead = 0
         for ((i, s) in sources.withIndex()) {
-            if (s.fromBedikah) continue
+            if (s.keptOnce) continue
             val gap =
                 bloodOnBedikah
                     .lastOrNull { (cycle, slot) -> cycle == s.cycle && slot < s.slot }
@@ -1036,6 +1256,25 @@ internal class TimelineCalculator(
         /** Where its misses set it aside, each until a period on it brought it back, if one did. */
         val aside = mutableListOf<Stretch>()
 
+        /** Set by sightings in the months after a birth (rav question 19): kept in them too. */
+        val withinBirthMonths get() = pattern.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS
+
+        /** Set within the months after the birth [pause] stops vestos for, and so kept in them. */
+        fun setWithin(pause: Stretch): Boolean = withinBirthMonths && setSlot in pause
+
+        /** Its onahs that passed with no period and no bedikah, which did not count toward uprooting it. */
+        val unchecked = mutableListOf<OnahSlot>()
+
+        /**
+         * Whether it keeps onah beinonis off on [slot]: not after a pass with no bedikah and no period on it since,
+         * when whether it still stands is in doubt, so both are kept (rav question 8).
+         */
+        fun cancelsAt(slot: OnahSlot): Boolean = cancelsOnahBeinonis && inEffectAt(slot) && !inDoubtAt(slot)
+
+        /** Whether a pass with no bedikah, and no period on it since, leaves it in doubt on [slot] (question 8). */
+        fun inDoubtAt(slot: OnahSlot): Boolean =
+            unchecked.any { pass -> pass < slot && hits.none { it > pass && it <= slot } }
+
         /** From the pregnancy to the end of the months after a birth, a kavua set before waits (DT p. 94). */
         val waits: List<Stretch> =
             pauses
@@ -1065,6 +1304,14 @@ internal class TimelineCalculator(
             aside += Stretch(from)
         }
 
+        /** Kept only lechumra, it gives way from [from] to the same vest kavua in full. */
+        var gaveWay = false
+
+        fun giveWay(from: OnahSlot) {
+            setAside(from)
+            gaveWay = true
+        }
+
         fun bringBack(at: OnahSlot) {
             aside.last().until = at
         }
@@ -1076,6 +1323,11 @@ internal class TimelineCalculator(
                 cancelsOnahBeinonis,
                 setAt,
                 uprootedAt?.window()?.start,
+                // Only where the doubt changes something: a kavua that cancels onah beinonis.
+                inDoubt =
+                    cancelsOnahBeinonis &&
+                        unchecked.maxOrNull()?.let { inDoubtAt(maxOf(it, hits.max()).plusOnahs(1)) } == true,
+                gaveWay = gaveWay,
             )
 
         fun reason(
@@ -1083,8 +1335,8 @@ internal class TimelineCalculator(
             from: OnahSlot,
         ): Reason =
             when (pattern.kind) {
-                KavuaKind.HAFLAGAH -> Reason.KavuaHaflagah(interval, from, pattern.sightingIds, pattern.inOnahs)
-                KavuaKind.YOM_HACHODESH -> Reason.KavuaHachodesh(pattern.value, pattern.sightingIds)
+                KavuaKind.HAFLAGAH -> Reason.KavuaHaflagah(interval, from, pattern)
+                KavuaKind.YOM_HACHODESH -> Reason.KavuaHachodesh(pattern)
                 else -> Reason.Kavua(pattern)
             }
     }
@@ -1096,19 +1348,35 @@ internal class TimelineCalculator(
 
     /** Finds every pattern, then keeps those accepted or set by themselves and offers the rest. */
     private fun findKavuahs(): KavuaResult {
-        if (sources.isEmpty()) return KavuaResult(emptyList(), emptyList())
+        if (sources.isEmpty() && findings.isEmpty()) return KavuaResult(emptyList(), emptyList())
         val kavuaSources = sources.filter { it.countsForKavua }
-        val patterns = findPatterns(kavuaSources).sortedBy { it.second.slot }
+        // With sightings in the months after a birth, which set a vest kavua only lechumra by the setting.
+        val withBirthMonths = sources.filter { it.countsForKavua || it.lechumraBy != null }
+        val withinMonths =
+            if (withBirthMonths.size == kavuaSources.size) {
+                emptyList()
+            } else {
+                findPatterns(withBirthMonths).filter { it.first.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS }
+            }
+        val patterns =
+            (
+                findPatterns(
+                    kavuaSources,
+                    notify = true,
+                ) + withinMonths + findPatterns(findings)
+            ).sortedBy { it.second.slot }
         val decisions = settings.kavuaDecisions.associateBy { it.key }
         val set = mutableListOf<SetKavua>()
         val suggestions = mutableListOf<KavuaPattern>()
 
+        // A kavua kept lechumra only adds onahs, so it is kept without being accepted.
         fun kept(
             pattern: KavuaPattern,
             decision: KavuaDecision? = decisions[pattern.key],
         ): Boolean {
             val automatic = ves.kavuaActivation == KavuaActivation.AUTOMATIC_SIMPLE && pattern.kind.simple
-            return decision?.choice == KavuaChoice.ACCEPTED || (automatic && decision?.choice != KavuaChoice.IGNORED)
+            return pattern.lechumra || decision?.choice == KavuaChoice.ACCEPTED ||
+                (automatic && decision?.choice != KavuaChoice.IGNORED)
         }
         for ((pattern, setSource) in patterns) {
             val decision = decisions[pattern.key]
@@ -1121,28 +1389,52 @@ internal class TimelineCalculator(
                     automatic = !accepted,
                     // With a vest kavua, only it is kept (Code of Jewish Family Purity, p. 79), unless she and her rav
                     // say otherwise for this one.
-                    cancelsOnahBeinonis = decision?.cancelsOnahBeinonis ?: true,
+                    cancelsOnahBeinonis = !pattern.lechumra && decision?.cancelsOnahBeinonis ?: true,
                 )
             // Once set aside, it cannot come back after another vest kavua was set (Code of Jewish Family Purity,
             // Appendix B, example 3).
             val replacedAt =
                 patterns
-                    .filter { (other, at) -> at.slot > setSource.slot && !other.sameVesesAs(pattern) && kept(other) }
-                    .map { it.second.slot }
-            follow(k, kavuaSources, replacedAt)
+                    .filter { (other, at) ->
+                        at.slot > setSource.slot && !other.sameVesesAs(pattern) && kept(other) && !other.lechumra
+                    }.map { it.second.slot }
+            val over =
+                when {
+                    // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
+                    pattern.fromFindings && pattern.lechumra && pattern.kind.byInterval -> findings
+
+                    pattern.fromFindings -> (findings + kavuaAfterFindings).sortedBy { it.slot }
+
+                    k.withinBirthMonths -> withBirthMonths
+
+                    else -> kavuaSources
+                }
+            follow(k, over, replacedAt)
             // A kavua set in the months after a birth holds only within them (DT p. 94).
             for (p in pauses) {
                 val end = p.kavuaUntil ?: continue
                 if (k.setSlot >= p.from && k.setSlot < end && k.inEffectAt(end)) k.setAside(end)
             }
-            // The same vest kavua already in effect (a broken run that started again) is not set twice.
-            val twin = set.any { it.pattern.sameVesesAs(pattern) && it.inEffectAt(setSource.slot) }
+            // The same vest kavua already in effect (a broken run that started again) is not set twice; one kept only
+            // lechumra gives way to it once it is kavua in full.
+            val twins = set.filter { it.pattern.sameVesesAs(pattern) && it.inEffectAt(setSource.slot) }
             when {
-                twin -> {}
+                twins.any { !it.pattern.lechumra || pattern.lechumra } -> {}
 
                 kept(pattern, decision) -> {
+                    twins.forEach { it.giveWay(setSource.slot) }
                     set += k
-                    flagOffPattern(k, kavuaSources)
+                    // A flow in the period a finding began is that finding's, not a period off the pattern.
+                    flagOffPattern(
+                        k,
+                        if (pattern.fromFindings) kavuaAfterFindings else kavuaSources,
+                    )
+                    pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
+                    // Each pass with no bedikah raises rav question 8.
+                    for (onah in k.unchecked) {
+                        flags +=
+                            Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, onah.window().end)
+                    }
                 }
 
                 decision == null && !k.uprootedBy(known) -> {
@@ -1153,14 +1445,14 @@ internal class TimelineCalculator(
         // A day-of-week pattern whose interval is already a fixed haflagah adds nothing to suggest.
         val shown =
             suggestions.filterNot { p ->
-                p.kind == KavuaKind.DAY_OF_WEEK &&
-                    set.any {
-                        !it.uprootedBy(known) && it.pattern.kind == KavuaKind.HAFLAGAH &&
-                            weeksApart(it.pattern.value) == p.value && it.pattern.onah == p.onah
-                    }
+                p.kind == KavuaKind.DAY_OF_WEEK && set.any { !it.uprootedBy(known) && it.pattern.keepsTheDaysOf(p) }
             }
         return KavuaResult(set, shown)
     }
+
+    /** A fixed haflagah of the same weeks, in the same onah, as the day-of-week pattern [weekday]. */
+    private fun KavuaPattern.keepsTheDaysOf(weekday: KavuaPattern): Boolean =
+        kind == KavuaKind.HAFLAGAH && weeksApart(value) == weekday.value && onah == weekday.onah
 
     private fun KavuaPattern.sameVesesAs(other: KavuaPattern): Boolean =
         kind == other.kind && value == other.value && step == other.step && onah == other.onah &&
@@ -1181,8 +1473,18 @@ internal class TimelineCalculator(
 
         fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
 
-        /** Counts a miss; with enough of them, sets the kavua aside from [from] and says so. */
-        fun miss(from: OnahSlot): Boolean {
+        /**
+         * Counts a miss of [onah]; with enough of them, sets the kavua aside after it and says so. By the setting, a pass
+         * counts only with a bedikah during it (rav question 8), and one without is noted for her to say.
+         */
+        fun miss(onah: OnahSlot): Boolean {
+            // A pass she may have seen on, unchecked, starts the count of misses again, the stricter side.
+            if (!checked(onah)) {
+                k.unchecked += onah
+                misses = 0
+                return false
+            }
+            val from = onah.plusOnahs(1)
             misses++
             if (misses < fixed.uprootingMisses) return false
             k.setAside(from)
@@ -1223,16 +1525,21 @@ internal class TimelineCalculator(
 
                         // Missed when its onah passed.
                         else -> {
-                            if (miss(due.plusOnahs(1))) continue
+                            if (miss(due)) continue
                         }
                     }
                     if (expected > 0) k.nextInterval[s.slot] = expected
                     last = s
                 }
-                // With one miss to go, its next onah passing with no period entered sets it aside.
+                // Its next onah, passed with no period entered: with no bedikah in it, in doubt now (question 8); else,
+                // with one miss to go, it sets it aside.
                 val next = k.after(last, expected)
-                if (next != null && k.uprootedAt == null && !isPaused(next)) {
-                    if (misses + 1 >= fixed.uprootingMisses) k.setAside(next.plusOnahs(1))
+                if (next != null && k.uprootedAt == null && !isPaused(next, k)) {
+                    if (!checked(next)) {
+                        k.unchecked += next
+                    } else if (misses + 1 >= fixed.uprootingMisses) {
+                        k.setAside(next.plusOnahs(1))
+                    }
                 }
             }
 
@@ -1261,7 +1568,7 @@ internal class TimelineCalculator(
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
                         // period that came early, when such a date is carried (p. 91).
-                        datesPaused(slot) -> {}
+                        datesPaused(slot, k) -> {}
 
                         duringLaterFlow(slot, after = k.setSlot) -> {}
 
@@ -1269,7 +1576,7 @@ internal class TimelineCalculator(
                         // months after a birth (DT p. 94).
                         else -> {
                             if (k.waitsAt(prev)) misses = fixed.uprootingMisses - 1
-                            miss(slot.plusOnahs(1))
+                            miss(slot)
                         }
                     }
                     k.repeats += slot
@@ -1277,6 +1584,16 @@ internal class TimelineCalculator(
                 }
             }
         }
+    }
+
+    /**
+     * Whether [onah] passing counts toward uprooting: by the setting, only with a bedikah in it; a later one is for the
+     * rav (BB 11:9 n. יח, n. כ). One not over by the latest entry of any kind is taken as checked, as projected.
+     */
+    private fun checked(onah: OnahSlot): Boolean {
+        if (ves.kavuaUprooting == KavuaUprooting.BY_ITSELF || onah >= checkNotNull(entered)) return true
+        // Each bedikah in the onah as kept where it was recorded (ADR 0082).
+        return bedikahEntries.any { b -> onah.window(b.place).let { w -> b.at in w.start..<w.end } }
     }
 
     /** The next date a calendar pattern expects after [date], the last one it expected or the one that set it. */
@@ -1322,8 +1639,14 @@ internal class TimelineCalculator(
         }
     }
 
-    /** Every pattern in [ks], each with the source that completed it. */
-    private fun findPatterns(ks: List<Source>): List<Pair<KavuaPattern, Source>> {
+    /**
+     * Every pattern in [ks], each with the source that completed it; with [notify], the notices they raise too, which
+     * only the periods' own may.
+     */
+    private fun findPatterns(
+        ks: List<Source>,
+        notify: Boolean = false,
+    ): List<Pair<KavuaPattern, Source>> {
         val found = LinkedHashMap<String, Pair<KavuaPattern, Source>>()
 
         fun record(
@@ -1331,8 +1654,13 @@ internal class TimelineCalculator(
             value: Int,
             step: Int,
             set: List<Source>,
+            lechumraBy: RavQuestion? = null,
         ) {
-            val p = KavuaPattern(kind, set.last().slot.onah, value, step, set.map { it.id }, inOnahs && kind.byInterval)
+            val onah = set.last().slot.onah
+            val why = set.firstNotNullOfOrNull { it.lechumraBy } ?: lechumraBy
+            val ids = set.map { it.id }
+            val p =
+                KavuaPattern(kind, onah, value, step, ids, inOnahs && kind.byInterval, why, set.any { it.fromFindings })
             if (p.key !in found) found[p.key] = p to set.last()
         }
         val m = fixed.kavuaTimes
@@ -1369,14 +1697,23 @@ internal class TimelineCalculator(
             } else {
                 runLength = 0
             }
-            if (runLength >= m) {
-                val set = ks.subList(runStart, runStart + m + 1)
-                record(KavuaKind.HAFLAGAH, runValue, 0, set)
-                if (!inOnahs) weeksApart(runValue)?.let { record(KavuaKind.DAY_OF_WEEK, it, 0, set) }
+            if (runLength >= m) record(KavuaKind.HAFLAGAH, runValue, 0, ks.subList(runStart, runStart + m + 1))
+            // A weekday vest: from four periods; by the setting from three, kept lechumra until the fourth (BB 30:1;
+            // rav question 7).
+            val weekdays = ves.weekdayVest.intervals ?: m
+            weeksApart(runValue)?.takeIf { !inOnahs }?.let { weeks ->
+                fun weekday(
+                    intervals: Int,
+                    lechumraBy: RavQuestion? = null,
+                ) = record(KavuaKind.DAY_OF_WEEK, weeks, 0, ks.subList(runStart, runStart + intervals + 1), lechumraBy)
+                if (runLength >= weekdays && weekdays < m) weekday(weekdays, RavQuestion.WEEKDAY_VEST)
+                if (runLength >= m) weekday(m)
             }
             // Equal intervals in mixed onahs set no kavua but carry some of its stringencies: ask a rav (Code of
             // Jewish Family Purity, pp. 67 to 68 and 80).
-            if (looseLength == m && runLength < m) flags += Flag(FlagKind.KAVUA_MIXED_ONAHS, ks[j].at, ks[j].id)
+            if (notify && looseLength == m && runLength < m) {
+                flags += Flag(FlagKind.KAVUA_MIXED_ONAHS, ks[j].at, ks[j].id)
+            }
 
             if (dilugLength >= 1 && linked(j)) {
                 val diff = n - lastInterval
@@ -1424,10 +1761,11 @@ internal class TimelineCalculator(
             like: Source,
         ): Source? = byDay[date]?.firstOrNull { it.slot.onah == like.slot.onah && it.segment == like.segment }
 
-        /** Records [kind] from each chain that [next] makes, [m] long, from its first period only. */
+        /** Records [kind] from each chain that [next] makes, [m] long, from its first period only; lechumra by the chain. */
         fun chains(
             kind: KavuaKind,
             step: Int,
+            lechumraBy: (List<Source>) -> RavQuestion? = { null },
             next: (Source) -> Source?,
         ) {
             val following = ks.associateWith(next)
@@ -1435,13 +1773,21 @@ internal class TimelineCalculator(
             for (a in ks) {
                 if (a in continued) continue
                 val chain = generateSequence(a) { following[it] }.take(m).toList()
-                if (chain.size == m) record(kind, clock.hebrewDate(a.slot.dayDate).dayOfMonth, step, chain)
+                val day = clock.hebrewDate(a.slot.dayDate).dayOfMonth
+                if (chain.size == m) record(kind, day, step, chain, lechumraBy(chain))
             }
         }
 
+        // Past a month that has no such day, kept only lechumra by the setting (rav question 12).
+        fun pastAShortMonth(chain: List<Source>) =
+            RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH.takeIf {
+                ves.kavuaPastShortMonth == KavuaPastShortMonth.LECHUMRA &&
+                    chain.dropLast(1).any { dateNextMonth(it.slot.dayDate) == null }
+            }
+
         // Day of the month: the same day in each next month that has it; a period on another day between changes
         // nothing (Code of Jewish Family Purity, pp. 71 and 82; past a month without it, ADR 0076).
-        chains(KavuaKind.YOM_HACHODESH, 0) { periodOn(nextMonthDate(it.slot.dayDate), like = it) }
+        chains(KavuaKind.YOM_HACHODESH, 0, ::pastAShortMonth) { periodOn(nextMonthDate(it.slot.dayDate), like = it) }
         // Sirug: the same day every few months, with no period on it in the months between.
         chains(KavuaKind.SIRUG, fixed.sirugMonths) { s ->
             val dates = monthDates(s.slot.dayDate).drop(1).take(fixed.sirugMonths).toList()
@@ -1566,9 +1912,20 @@ internal class TimelineCalculator(
 
     private fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
 
-    /** Whether a vest kavua of a date is stopped on [slot]: it is kept again once the months after a birth end. */
-    private fun datesPaused(slot: OnahSlot): Boolean =
-        pauses.any { slot in it && it.datesFrom.let { end -> end == null || slot < end } }
+    /** As [isPaused], for the kavua [k]: one set within the months after a birth is not paused by them. */
+    private fun isPaused(
+        slot: OnahSlot,
+        k: SetKavua,
+    ): Boolean = pauses.any { slot in it && !k.setWithin(it) }
+
+    /**
+     * Whether the vest kavua of a date [k] is stopped on [slot]: it is kept again once the months after a birth end,
+     * and one set within them is not stopped by them.
+     */
+    private fun datesPaused(
+        slot: OnahSlot,
+        k: SetKavua,
+    ): Boolean = pauses.any { slot in it && it.datesFrom.let { end -> end == null || slot < end } && !k.setWithin(it) }
 
     private fun buildOnahs(
         found: Map<OnahSlot, MutableList<Reason>>,
@@ -1606,39 +1963,111 @@ internal class TimelineCalculator(
                     end = window.end,
                     reasons = ordered,
                     isApproximate = window.isApproximate,
+                    startsSoonerHere = startsSoonerHere(slot, window),
                     bedikah = bedikah,
                     bedikos = bedikos,
-                    bedikahAt = bedikahs.filter { it >= window.start }.getOrNull(bedikos - 1)?.takeIf { needsBedikah },
+                    bedikahAt =
+                        bedikahEntries
+                            .map { it.at }
+                            .filter { it >= window.start }
+                            .getOrNull(bedikos - 1)
+                            ?.takeIf { needsBedikah },
+                    bedikahAwaitedUntil = bedikah?.awaitedFor?.let { reminderUntil(slot, window.end + it) },
                 )
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
             .filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
 
+    /** Until when a reminder bedikah after [slot] is asked for: [aDay] after it, or later by the setting. */
+    private fun reminderUntil(
+        slot: OnahSlot,
+        aDay: Instant,
+    ): Instant = ves.reminderBedikahUntil.onahsAfter?.let { maxOf(aDay, slot.plusOnahs(it).window().end) } ?: aDay
+
+    /** Whether [slot], at [window] here, after her latest period, begins sooner on another clock than at its place. */
+    private fun startsSoonerHere(
+        slot: OnahSlot,
+        window: OnahWindow,
+    ): Boolean {
+        val last = sources.lastOrNull()?.takeIf { slot > it.slot } ?: return false
+        val there = slot.window(last.place)
+        return soonerOnAnotherClock(
+            place,
+            window.start,
+            last.place,
+            there.start,
+            window.isApproximate || there.isApproximate,
+        )
+    }
+
     /** The onah of the cycle's mikvah night, as the hefsek planned it at its place. */
     private val Cycle.mikvahNightSlot: OnahSlot? get() = mikvahNightDate?.let(OnahSlot::nightAfter)
 
+    /** Day 31 of onah beinonis by count, not by date. */
+    private val Reason.OnahBeinonis.isDay31: Boolean get() = !byDate && day == fixed.beinonisSecondDay
+
     /**
      * The second day of onah beinonis by count, which needs less than its first day or the date: on mikvah night (BB
-     * 18:6) and for its bedikah by the setting (BB 11:1).
+     * 18:6) and for its bedikah by the setting (BB 11:1). Day 31 alone is one only by the setting (rav question 24).
      */
-    private val Reason.OnahBeinonis.isSecondDay: Boolean get() = !byDate && day == fixed.beinonisSecondDay
+    private val Reason.OnahBeinonis.isSecondDay: Boolean
+        get() {
+            val beside30 = beinonisDays(sightingId, from).any { !it.byDate && it.day == fixed.beinonisDay }
+            return isDay31 && (beside30 || ves.day31Alone == Day31Alone.LIKE_A_SECOND_DAY)
+        }
 
     /** Whether [reason] keeps her from immersing on its night: a vest's own onah, the night of day 30 (18:5). */
     private fun blocksMikvahNight(reason: Reason): Boolean =
         when (reason) {
             is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.KEPT
             is Reason.BedikahOnah -> blocksMikvahNight(reason.of)
-            is Reason.OnahBeinonis -> !reason.isSecondDay
+            is Reason.OnahBeinonis -> !reason.isSecondDay || sep.day31OnMikvahNight == Day31OnMikvahNight.KEPT
             else -> true
         }
 
+    /** The open question whose stricter side has [reason], an onah on mikvah night, keep her from immersing. */
+    private fun stricterBlock(reason: Reason): RavQuestion? =
+        when {
+            reason is Reason.OrZarua -> RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT
+            reason is Reason.BedikahOnah -> stricterBlock(reason.of)
+            reason !is Reason.OnahBeinonis || !reason.isDay31 -> null
+            reason.isSecondDay -> RavQuestion.DAY_31_ON_MIKVAH_NIGHT
+            else -> RavQuestion.DAY_31_ALONE
+        }
+
+    /**
+     * The open questions whose stricter side alone keeps her from immersing on a night of [reasons]: none when another
+     * of them would anyway, so a notice comes only where the question changes the night.
+     */
+    private fun blockingQuestions(reasons: List<Reason>): List<RavQuestion> {
+        val questions = reasons.filter(::blocksMikvahNight).map(::stricterBlock)
+        return if (null in questions) emptyList() else questions.filterNotNull().distinct()
+    }
+
     /** The nights a vest's own onah keeps her from immersing on, from the mikvah night still ahead, if any. */
-    private fun blockedNights(kavuahs: KavuaResult): Set<OnahSlot> {
-        val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot
-        if (ahead == null) return emptySet()
+    private fun blockedNights(kavuahs: KavuaResult): Map<OnahSlot, List<Reason>> {
+        val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
         return projectVestos(ahead.dayDate, ahead.dayDate.plusDays(MAX_MOVE_DAYS), kavuahs)
-            .filter { (slot, reasons) -> slot.onah == Onah.NIGHT && reasons.any(::blocksMikvahNight) }
-            .keys
+            .filterKeys { it.onah == Onah.NIGHT }
+            .mapValues { (_, reasons) -> reasons.filter(::blocksMikvahNight) }
+            .filterValues { it.isNotEmpty() }
+    }
+
+    /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting (question 15). */
+    private fun flagBedikosBeforeSunrise(entries: List<Entry>) {
+        if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
+        val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
+        // Only where the day has no bedikah that counts, and matters: then the question changes whether it does.
+        val counted = bedikahDates.values.countedDays
+        for (e in entries) {
+            val fromSunrise = bedikahDates[e.id] ?: continue
+            // Not for a count a sighting cancelled.
+            val matters = cycles.any { !it.endedBySighting && it.bedikahMatters(fromSunrise.date, sep.missedMiddleDay) }
+            if (!matters || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
+            if (fromDawn.getValue(e.id).tooEarly == null) {
+                flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)
+            }
+        }
     }
 
     /** A note on each mikvah night that falls in an onah, by what the onah is and what the settings do with it. */
@@ -1664,12 +2093,18 @@ internal class TimelineCalculator(
                 } else {
                     listOfNotNull(
                         FlagKind.DAY_31_ON_MIKVAH_NIGHT.takeIf {
-                            sep.day31OnMikvahNight == AskOrWaive.ASK_RAV && reasons.any { it is Reason.OnahBeinonis }
+                            sep.day31OnMikvahNight == Day31OnMikvahNight.ASK_RAV &&
+                                reasons.any { it is Reason.OnahBeinonis && it.isSecondDay }
                         },
                         orZarua?.takeIf { reasons.any { it is Reason.OrZarua } },
                     )
                 }
             flags += kinds.map { Flag(it, night, c.hefsekId) }
+            // A vest's onah that stays apart on mikvah night by a stricter default: the question for the rav too.
+            if (onVest != null) {
+                val at = c.hefsekAt ?: night
+                flags += blockingQuestions(reasons).map { Flag.ask(it, at, c.hefsekId) }
+            }
         }
     }
 

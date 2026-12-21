@@ -29,24 +29,25 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 }
 ```
 
-- `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset (`shulchan-aruch`,
-  `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of `SettingsCodec`, and any value other than the preset's
-  needs `"preset": "custom"`.
-- Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`, `pregnancy`,
-  `birth`, `miscarriage`, `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and
-  `"aboutBedikah": true` for a shailah about a bedikah). An entry's `id` defaults to its position, counting from 1.
+- `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset (`chabad`,
+  `shulchan-aruch`, `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of `SettingsCodec`, and any value other than
+  the preset's needs `"preset": "custom"`.
+- Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`,
+  `missed_bedikah` (a day of the seven she says she did not check on), `pregnancy`, `birth`, `miscarriage`,
+  `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and `"aboutBedikah": true` for a
+  shailah about a bedikah). An entry's `id` defaults to its position, counting from 1.
 - An entry can carry `"countsForVestos": false` (a sighting a rav said sets no vestos) or `"countsForKavua": false`.
 - `kavuaDecisions` (optional) lists the user's answers to suggested patterns: `{ "key": "<pattern key>", "choice":
   "accepted" or "ignored", "cancelsOnahBeinonis": true or false }`. A key is `kind:value:step:onah:<id of the first
-  sighting>`, such as `haflagah:28:0:day:1`.
+  sighting>`, such as `haflagah:28:0:day:1`, with `:onahs` when counted in onahs and `:lechumra` for one kept only
+  lechumra.
 - `range` is the civil dates (inclusive) whose results are checked.
-- Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields
-  given checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
+- Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields given
+  checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
   `beinonis30`, `beinonis31`, `haflagah<days>` (`haflagah<onahs>-onahs` when counted in onahs), `hachodesh`,
-  `hachodesh-moved`, `kavua-haflagah<days>`,
-  `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds (`weekday`, `sirug`, `dilug-haflagah`,
-  `dilug-hachodesh`), `hachodesh-carried`, `or-zarua` (one per vest it precedes) and `bedikah-onah` (an onah kept
-  before a vest because bedikos found blood then). With `onahsComplete`, no other onah
-  may appear in the range. `flags` lists every flag in the range, in time order.
-  `kavuahs` and `kavuaSuggestions` list pattern keys; `mikvahNight` is the civil date of the last cycle's mikvah
-  night.
+  `hachodesh-moved`, `kavua-haflagah<days>`, `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds
+  (`weekday`, `sirug`, `dilug-haflagah`, `dilug-hachodesh`), `hachodesh-carried`, `or-zarua` (one per vest it
+  precedes) and `bedikah-onah` (an onah kept before a vest because bedikos found blood then). With `onahsComplete`, no
+  other onah may appear in the range. `flags` lists every flag in the range, in time order. `questions` lists the
+  questions for the rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys;
+  `mikvahNight` is the civil date of the last cycle's mikvah night.

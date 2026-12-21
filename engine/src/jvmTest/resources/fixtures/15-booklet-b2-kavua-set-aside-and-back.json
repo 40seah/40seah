@@ -1,7 +1,8 @@
 {
   "name": "Booklet B2: a third miss sets the kavua aside when its day passes, and one period brings it back",
-  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix B, example 2. The kavua of 20 from A5, then periods on 28 Sivan, 27 Tammuz (still flowing on 28 Tammuz), 29 Av and 18 Elul. Once 17 Av passes, 27 Av is kept as day 30, monthly and interval 30, and 28 Av as day 31 and the monthly date of 28 Sivan carried past the flow. 18 Elul is 20 days from 29 Av, and the kavua is back. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. Where Bneh Beisecha differs from the booklet, this follows Bneh Beisecha (docs/presets/chassidish.md): the onah beinonis is the night and the day of days 30 and 31 (9:7).",
+  "notes": "The Code of Jewish Family Purity (Rabbi E. Blasz, 14th edition), Appendix B, example 2. The kavua of 20 from A5, then periods on 28 Sivan, 27 Tammuz (still flowing on 28 Tammuz), 29 Av and 18 Elul. Once 17 Av passes, 27 Av is kept as day 30, monthly and interval 30, and 28 Av as day 31 and the monthly date of 28 Sivan carried past the flow. 18 Elul is 20 days from 29 Av, and the kavua is back. Synthetic: the booklet's own example, in Brooklyn in a made-up year; checked by hand. Where Bneh Beisecha differs from the booklet, this follows Bneh Beisecha (docs/presets/chassidish.md): the onah beinonis is the night and the day of days 30 and 31 (9:7). The booklet counts an onah passing with no period as a miss, with no bedikah asked for, so this runs with a bedikah not needed (rav question 8).",
   "place": {"lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY"},
+  "settings": { "preset": "custom", "vestos.kavua-uprooting": "by-itself" },
   "range": ["2027-08-15", "2027-10-16"],
   "entries": [
     {"type": "sighting", "at": "2027-04-08T10:00"},

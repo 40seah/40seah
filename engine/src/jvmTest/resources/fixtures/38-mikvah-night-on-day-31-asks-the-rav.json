@@ -1,0 +1,14 @@
+{
+  "name": "With day 31 left to the rav, mikvah night moves only to the night of day 31",
+  "notes": "Synthetic. As fixture 37, by the option the Chassidish preset had before rav question 10 took its stricter side: mikvah night moves off day 30 to the night of day 31, with a note to ask a rav. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "separation.day-31-on-mikvah-night": "ask-rav" },
+  "range": ["2027-01-24", "2027-02-03"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-02-01"
+  }
+}

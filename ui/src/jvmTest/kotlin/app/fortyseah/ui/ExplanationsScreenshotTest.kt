@@ -6,11 +6,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.TestPlaces
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_separated
 import app.fortyseah.ui.res.why
@@ -129,4 +132,17 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun yiddishScreens() = inLanguage("yi", ::shots)
+
+    @Test
+    fun aDayCardAsksARavForAnOnahThatBeginsSoonerAfterTravel() {
+        val note = plainTerms(string(Res.string.onah_sooner_here))
+        val date = LocalDate(2026, 12, 28)
+
+        fun shown(at: Place) =
+            sampleModel(now).apply { currentPlace = at }.let { model ->
+                textsDrawn(dayCard(assertNotNull(model.day(date, now))))
+            }
+        assertTrue(note in shown(TestPlaces.jerusalem))
+        assertTrue(note !in shown(TestPlaces.brooklyn))
+    }
 }

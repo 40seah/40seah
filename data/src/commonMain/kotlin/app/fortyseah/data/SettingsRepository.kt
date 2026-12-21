@@ -5,6 +5,7 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
@@ -98,13 +99,33 @@ class SettingsRepository internal constructor(
 
     /**
      * The halachic settings the engine uses: a named preset as it is, or Custom with the rules she edited and the
-     * times in the zmanim table; with the user's kavua decisions.
+     * times in the zmanim table; with the user's kavua decisions and her rav's answers.
      */
     fun halachic(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
-        val time = if (settings.isEditable) ZmanimTable.timeRules(::text) else settings.time
-        return settings.copy(time = time, kavuaDecisions = kavuaDecisions())
+        val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
+        return SettingsCodec.withRavAnswers(settings.copy(time = time, kavuaDecisions = kavuaDecisions()), ravAnswers())
     }
+
+    /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
+    fun ravAnswers(): Map<RavQuestion, String> =
+        RavQuestion.entries.mapNotNull { q -> text(ravKey(q))?.let { q to it } }.toMap()
+
+    /**
+     * Saves her rav's [answer] to [question], and clears a Custom value of its rule, so taking the answer back leaves the
+     * preset; null clears the answer, so the preset's way is kept again.
+     */
+    fun answerRav(
+        question: RavQuestion,
+        answer: String?,
+    ) {
+        store.transaction {
+            putOrRemove(ravKey(question), answer?.let(::JsonPrimitive))
+            SettingsCodec.ruleFor(question)?.let { remove(it.key) }
+        }
+    }
+
+    private fun ravKey(question: RavQuestion): String = RAV_PREFIX + SettingsCodec.optionKey(question)
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */
     fun storedRules(): Map<String, String> =
@@ -115,8 +136,10 @@ class SettingsRepository internal constructor(
      * writing only the rows whose value changed.
      */
     fun saveHalachic(settings: HalachicSettings) {
+        // Her rav's answers as stored and as read, whatever [settings] carry, so no rule he set is written as Custom's.
+        val rows = SettingsCodec.rows(settings.copy(ravAnswers = SettingsCodec.fitting(ravAnswers())))
         store.transaction {
-            (SettingsCodec.rows(settings) + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
+            (rows + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
                 putOrRemove(key, value?.let(::JsonPrimitive))
             }
         }
@@ -227,10 +250,14 @@ class SettingsRepository internal constructor(
         /** Each kavua decision is stored under this prefix and the pattern's key. */
         const val KAVUA_PREFIX = "kavua."
 
-        /** Halachic rule keys, the calendar's times and kavua decisions are shared; every other key stays here. */
+        /** Each answer of her rav is stored under this prefix and the question's key. */
+        const val RAV_PREFIX = "rav."
+
+        /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
         fun scopeOf(key: String): SettingScope {
             val shared =
-                key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX)
+                key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||
+                    key.startsWith(RAV_PREFIX)
             return if (shared) SettingScope.SHARED else SettingScope.DEVICE
         }
     }

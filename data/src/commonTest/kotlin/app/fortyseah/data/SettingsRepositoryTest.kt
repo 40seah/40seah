@@ -4,12 +4,14 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.OrZaruaBeforeBeinonis
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RAV_NOTED
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -83,7 +85,11 @@ class SettingsRepositoryTest {
     fun customKeepsItsTimesInSharedRowsOnlyWhenChanged() {
         settings.saveHalachic(Presets.of(PresetId.CHASSIDISH))
         assertEquals(1L, store.changeLog.size(), "the preset alone")
-        val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
+        val rules =
+            Presets.custom().time.copy(
+                nightfall = TwilightRule.DegreesBelowHorizon(8.5),
+                candleLightingMinutes = 40,
+            )
         settings.saveHalachic(Presets.custom().copy(time = rules))
         assertEquals(rules, settings.halachic().time)
         // The preset, its base and the two times, logged so they back up and sync.
@@ -91,7 +97,7 @@ class SettingsRepositoryTest {
         CalendarTime.entries.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it.key)) }
         settings.saveHalachic(Presets.custom())
         assertNull(settings[CalendarTime.NIGHTFALL.key])
-        assertEquals(TimeRules(), settings.halachic().time)
+        assertEquals(Presets.custom().time, settings.halachic().time)
     }
 
     @Test
@@ -126,6 +132,33 @@ class SettingsRepositoryTest {
         assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
         settings.decideKavua(ignored.key, null)
         assertEquals(listOf(accepted), settings.kavuaDecisions())
+    }
+
+    @Test
+    fun herRavsAnswersAreSharedRowsAppliedOverThePreset() {
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.YOM_TOV_FOR_A_VISITOR, RAV_NOTED)
+        assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
+        val answered = settings.halachic()
+        assertEquals(PresetId.CHASSIDISH, answered.preset)
+        assertEquals(OrZaruaBeforeBeinonis.NEVER, answered.vestos.orZaruaBeforeBeinonis)
+        assertEquals(
+            setOf(RavQuestion.ONAH_BEFORE_BEINONIS, RavQuestion.YOM_TOV_FOR_A_VISITOR),
+            answered.ravAnswers.keys,
+        )
+        // Under Custom an answered rule is not stored as hers: taking his answer back restores the base.
+        settings.saveHalachic(Presets.custom().copy(ravAnswers = answered.ravAnswers))
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+        // A value she set on Custom before he answered goes too, with no other save between.
+        val own =
+            Presets.custom().let {
+                it.copy(vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS))
+            }
+        settings.saveHalachic(own)
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
     }
 
     @Test

@@ -33,6 +33,7 @@ import app.fortyseah.ui.res.motzei_shabbos
 import app.fortyseah.ui.res.motzei_yom_tov
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
+import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
@@ -41,8 +42,11 @@ import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_bedikah_counted_as_missed
 import app.fortyseah.ui.res.status_bedikah_missing
+import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
+import app.fortyseah.ui.res.status_bedikah_not_in_time
 import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
 import app.fortyseah.ui.res.status_day_onah
@@ -71,6 +75,7 @@ import app.fortyseah.ui.res.type_birth
 import app.fortyseah.ui.res.type_hefsek
 import app.fortyseah.ui.res.type_mikvah
 import app.fortyseah.ui.res.type_miscarriage
+import app.fortyseah.ui.res.type_missed_bedikah
 import app.fortyseah.ui.res.type_pregnancy
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
@@ -82,8 +87,11 @@ import app.fortyseah.ui.res.why_haflagah
 import app.fortyseah.ui.res.why_haflagah_onahs
 import app.fortyseah.ui.res.why_kavua
 import app.fortyseah.ui.res.why_kavua_date
+import app.fortyseah.ui.res.why_kavua_date_findings
 import app.fortyseah.ui.res.why_kavua_interval
+import app.fortyseah.ui.res.why_kavua_interval_findings
 import app.fortyseah.ui.res.why_kavua_interval_onahs
+import app.fortyseah.ui.res.why_kavua_interval_onahs_findings
 import app.fortyseah.ui.res.why_onah_beinonis
 import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
@@ -116,6 +124,7 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.BIRTH -> Res.string.type_birth
         EntryType.MISCARRIAGE -> Res.string.type_miscarriage
         EntryType.STOPPED_NURSING -> Res.string.type_stopped_nursing
+        EntryType.MISSED_BEDIKAH -> Res.string.type_missed_bedikah
     }
 
 /** What a shailah is about: "Stain". */
@@ -262,7 +271,15 @@ fun statusText(
         }
 
         is StatusLine.BedikahMissing -> {
-            stringResource(Res.string.status_bedikah_missing, line.day)
+            val missing = line.missing
+            val text =
+                when {
+                    missing.countedAsMissed -> Res.string.status_bedikah_counted_as_missed
+                    missing.recorded -> Res.string.status_bedikah_not_in_time
+                    missing.asked -> Res.string.status_bedikah_missing_asked
+                    else -> Res.string.status_bedikah_missing
+                }
+            stringResource(text, missing.day)
         }
 
         is StatusLine.Cautioned -> {
@@ -380,20 +397,10 @@ private fun whyText(line: WhyLine): String =
             )
         }
 
-        is WhyLine.Kavua -> {
-            stringResource(Res.string.why_kavua, kavuaText(line.pattern))
-        }
-
-        is WhyLine.KavuaInterval -> {
-            stringResource(
-                if (line.inOnahs) Res.string.why_kavua_interval_onahs else Res.string.why_kavua_interval,
-                line.interval.toString(),
-                line.times.toString(),
-            )
-        }
-
-        is WhyLine.KavuaDate -> {
-            stringResource(Res.string.why_kavua_date, line.dayOfMonth.toString(), line.times.toString())
+        is WhyLine.OfKavua -> {
+            val text = kavuaWhy(line)
+            val lechumra = stringResource(Res.string.option_lechumra)
+            if (line.pattern.lechumra) stringResource(Res.string.kavua_line, text, lechumra) else text
         }
 
         is WhyLine.OrZarua -> {
@@ -404,6 +411,33 @@ private fun whyText(line: WhyLine): String =
             stringResource(Res.string.why_bedikah_onah, whyText(line.of))
         }
     }
+
+/** The why of a vest kavua's own onah, before any mark that it is kept only lechumra. */
+@Composable
+private fun kavuaWhy(line: WhyLine.OfKavua): String {
+    val p = line.pattern
+    return when (line) {
+        is WhyLine.Kavua -> {
+            stringResource(Res.string.why_kavua, kavuaText(p))
+        }
+
+        is WhyLine.KavuaInterval -> {
+            val text =
+                when {
+                    p.fromFindings && p.inOnahs -> Res.string.why_kavua_interval_onahs_findings
+                    p.fromFindings -> Res.string.why_kavua_interval_findings
+                    p.inOnahs -> Res.string.why_kavua_interval_onahs
+                    else -> Res.string.why_kavua_interval
+                }
+            stringResource(text, "${line.interval}", "${p.sightingIds.size}")
+        }
+
+        is WhyLine.KavuaDate -> {
+            val text = if (p.fromFindings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
+            stringResource(text, "${p.value}", "${p.sightingIds.size}")
+        }
+    }
+}
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")

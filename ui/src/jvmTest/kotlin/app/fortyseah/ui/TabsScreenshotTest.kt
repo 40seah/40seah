@@ -11,9 +11,11 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
@@ -107,6 +109,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
+        ravShots(suffix, rtl)
         model.choosePreset(PresetId.CUSTOM)
         model.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
@@ -134,6 +137,19 @@ class TabsScreenshotTest : ScreenshotTests() {
         onSheet("notifications-$suffix", rtl) { NotificationList(onShabbos) }
         whatsNewShots(suffix, rtl)
         firstRunShots(suffix, rtl)
+    }
+
+    /** The questions for her rav (ADR 0087): one open, from a night sighting's day 29, then one answered. */
+    private fun ravShots(
+        suffix: String,
+        rtl: Boolean,
+    ) {
+        val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
+        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+        lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
     }
 
     /** A sheet's content, light and dark, on the sheet's own background, as the app shows it. */

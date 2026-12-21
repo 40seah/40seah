@@ -1,0 +1,21 @@
+{
+  "name": "Blood found on a bedikah on one date three times sets a vest kavua kept lechumra",
+  "notes": "Synthetic. Blood on a bedikah, asked and answered niddah, on 10 Shevat, 10 Adar I and 10 Adar II 5787 (18 January, 17 February, 19 March 2027): by the stricter default (BB 10:7; rav question 20) the date of 10 Nisan is kept, lechumra. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-04-17", "2027-04-17"],
+  "entries": [
+    { "type": "shailah", "at": "2027-01-18T10:00", "outcome": "niddah", "aboutBedikah": true },
+    { "type": "hefsek", "at": "2027-01-23T13:00" },
+    { "type": "mikvah", "at": "2027-01-30T23:30" },
+    { "type": "shailah", "at": "2027-02-17T10:00", "outcome": "niddah", "aboutBedikah": true },
+    { "type": "hefsek", "at": "2027-02-22T13:00" },
+    { "type": "mikvah", "at": "2027-03-01T23:30" },
+    { "type": "shailah", "at": "2027-03-19T10:00", "outcome": "niddah", "aboutBedikah": true },
+    { "type": "hefsek", "at": "2027-03-24T13:00" },
+    { "type": "mikvah", "at": "2027-03-31T23:30" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-04-17": ["kavua-hachodesh10"] },
+    "kavuahs": ["hachodesh:10:0:day:1:lechumra"]
+  }
+}

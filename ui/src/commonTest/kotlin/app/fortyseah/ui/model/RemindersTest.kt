@@ -14,6 +14,7 @@ import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,6 +40,20 @@ class RemindersTest {
     private fun date(at: Instant): LocalDate = at.toLocalDateTime(brooklyn.timeZone).date
 
     private fun List<Reminder>.bedikos() = filter { it.kind == ReminderKind.BEDIKAH }
+
+    @Test
+    fun aMorningBedikahReminderIsNeverBeforeTheDaysBedikahMayBegin() {
+        // Synthetic: a reminder set for 6:00 AM in Brooklyn in January, before the day's start (sunrise, 7:20 AM).
+        val date = LocalDate(2027, 1, 8)
+        val start = Instant.parse("2027-01-08T12:20:00Z")
+        val sunset = Instant.parse("2027-01-08T21:45:00Z")
+        val early = NotificationPrefs(bedikahTime = LocalTime(6, 0))
+        assertEquals(start, early.bedikahAt(date, 1, sunset, start, brooklyn.timeZone))
+        assertEquals(
+            Instant.parse("2027-01-08T14:00:00Z"),
+            NotificationPrefs().bedikahAt(date, 1, sunset, start, brooklyn.timeZone),
+        )
+    }
 
     @Test
     fun hefsekRemindersStopForShabbosAndTheStatusSaysHefsekDue() {

@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.Dawn
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import kotlin.test.Test
@@ -33,7 +34,7 @@ class SettingsTest {
             mapOf<String, (HalachicSettings) -> Any>(
                 "separation" to { it.separation },
                 "vestos" to { it.vestos },
-                "time" to { it.onahTimes },
+                "time" to { it.onahTimes to it.time },
             )
         for ((key, value) in changed) {
             val edited = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", key to value))
@@ -53,38 +54,53 @@ class SettingsTest {
                 "custom-base" to "chassidish",
                 "separation.hefsek-earliest-day" to "day-5",
                 "separation.sighting-after-sunset" to "earlier-day",
+                "separation.bedikah-from" to "sunrise",
+                "separation.missed-bedikah-day" to "add-a-day",
+                "separation.missed-middle-day" to "ask-rav",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.vest-onah-on-mikvah-night" to "moves",
-                "separation.day-31-on-mikvah-night" to "ask-rav",
+                "separation.day-31-on-mikvah-night" to "kept",
+                "separation.moved-onto-yom-tov" to "moves",
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
+                "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
+                "vestos.findings-set-a-vest" to "lechumra",
                 "vestos.during-the-onah" to "affection-a-stringency",
                 "vestos.onah-beinonis-days" to "days-30-and-31",
+                "vestos.day-31-alone" to "full-rules",
                 "vestos.onah-beinonis-length" to "night-and-day",
                 "vestos.long-cycles" to "always-kept",
                 "vestos.beinonis-bedikah-days" to "days-30-and-31",
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
+                "vestos.reminder-bedikah-until" to "second-onah-or-a-day",
                 "vestos.or-zarua-vestos" to "every-vest",
-                "vestos.onah-before-beinonis" to "never",
+                "vestos.onah-before-beinonis" to "after-night-onset",
                 "vestos.or-zarua-carried-over" to "kept",
-                "vestos.or-zarua-on-mikvah-night" to "ask-rav",
+                "vestos.or-zarua-on-mikvah-night" to "kept",
                 "vestos.haflagah-counted" to "days-onset-to-onset",
                 "vestos.longer-interval" to "until-passed",
                 "vestos.yom-hachodesh-after-new-flow" to "kept-once",
                 "vestos.yom-hachodesh-carried" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
+                "vestos.kavua-past-a-short-month" to "lechumra",
                 "vestos.kavua-activation" to "automatic-simple",
                 "vestos.beside-kavua" to "stray-kept",
+                "vestos.kavua-uprooting" to "needs-bedikah",
+                "vestos.weekday-vest" to "three-periods",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
+                "vestos.kavua-within-24-months" to "lechumra",
             )
         assertEquals(expected, SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH)))
-        // Its times are kept in the zmanim table (ADR 0042), where ZmanimTableTest pins their starting values.
-        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), Presets.of(PresetId.CHASSIDISH).time)
+        // Nightfall and candle lighting are kept in the zmanim table (ADR 0042); dawn is the preset's (ADR 0086).
+        assertEquals(
+            TimeRules(TwilightRule.MinutesAfterSunset(72), 18, Dawn.DEGREES_19_8),
+            Presets.of(PresetId.CHASSIDISH).time,
+        )
     }
 
     @Test
@@ -131,6 +147,11 @@ class SettingsTest {
             assertFalse(hidden in PresetId.choices(PresetId.entries, PresetId.CUSTOM), hidden.key)
             assertTrue(hidden in PresetId.choices(PresetId.bases, hidden), hidden.key)
         }
+    }
+
+    @Test
+    fun chabadIsOffered() {
+        assertTrue(PresetId.CHABAD in PresetId.choices(PresetId.entries, PresetId.DEFAULT))
     }
 
     @Test

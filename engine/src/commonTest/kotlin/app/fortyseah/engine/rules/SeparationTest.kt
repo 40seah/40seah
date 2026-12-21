@@ -1,6 +1,8 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.Dawn
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.YomTov
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
@@ -13,6 +15,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
@@ -21,6 +24,17 @@ import kotlin.time.Duration.Companion.minutes
 class SeparationTest {
     private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn
+
+    /** Synthetic: a hefsek on Thursday 7 January 2027, and day 1's only bedikah at 7:00 AM, before sunrise. */
+    private fun earlyDayOne() =
+        History().apply {
+            sighting("2027-01-03T10:00")
+            hefsek("2027-01-07T15:00")
+            bedikah("2027-01-08T07:00")
+        }
+
+    /** The lenient option of rav question 16: a missed day 1 or 7 is a question for a rav. */
+    private val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
 
     private fun Timeline.kinds() = periods.map { it.kind }
 
@@ -230,7 +244,8 @@ class SeparationTest {
         val before = h.timeline("2027-01-01", "2027-03-01")
         h.bedikah("2027-01-08T08:00")
         h.bedikah("2027-01-08T17:00")
-        assertEquals(before, h.timeline("2027-01-01", "2027-03-01"))
+        // Only the bedikos' own days are added.
+        assertEquals(before, h.timeline("2027-01-01", "2027-03-01").copy(bedikahDates = emptyMap()))
     }
 
     @Test
@@ -270,6 +285,22 @@ class SeparationTest {
         val cycle = h.timeline("2027-05-25", "2027-06-20").cycles.single()
         assertEquals(LocalDate(2027, 6, 11), cycle.sevenDays.last())
         assertEquals(MikvahPreparation(LocalDate(2027, 6, 10), yomTov = true), cycle.preparation)
+        // At home, no question; in Israel the second day is Shabbos, not Yom Tov: a visitor asks (rav question 29).
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR !in h.timeline("2027-05-25", "2027-06-20").ravQuestions())
+        val there =
+            h.timeline(
+                Presets.of(PresetId.CHASSIDISH),
+                LocalDate(2027, 5, 25),
+                LocalDate(2027, 6, 20),
+                TestPlaces.jerusalem,
+            )
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR in there.ravQuestions())
+    }
+
+    @Test
+    fun anOrdinaryMikvahNightRaisesNoVisitorsQuestion() {
+        val h = History().apply { sighting("2027-01-03T10:00").also { hefsek("2027-01-07T15:00") } }
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR !in h.timeline("2027-01-01", "2027-01-20").ravQuestions())
     }
 
     @Test
@@ -298,22 +329,63 @@ class SeparationTest {
     }
 
     @Test
-    fun aMissingBedikahOnDayOneOrSevenIsWarnedOf() {
+    fun aDayOfTheSevenWithNoBedikahIsAskedAboutTheDayAfter() {
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-07T15:00")
-        // Day 1 is Friday 8 January: nothing to say on the day, then, the day after, a question for a rav.
-        assertNull(h.status("2027-01-08T12:00").missingBedikahDay)
-        assertEquals(1, h.status("2027-01-09T12:00").missingBedikahDay)
-        assertNull(h.status("2027-01-10T12:00").missingBedikahDay, "only the day after")
+        // Day 1 is Friday 8 January: nothing to say on the day; the day after, she is asked (rav question 16).
+        assertNull(h.status("2027-01-08T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(1, asked = true, LocalDate(2027, 1, 8)),
+            h.status("2027-01-09T12:00").missingBedikah,
+        )
+        // By the lenient option, it is a question for a rav.
+        assertEquals(
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8)),
+            h.status("2027-01-09T12:00", askRav).missingBedikah,
+        )
+        // Until she answers, she is still asked about day 1 on the days after.
+        assertEquals(
+            MissingBedikah(1, asked = true, LocalDate(2027, 1, 8)),
+            h.status("2027-01-10T12:00").missingBedikah,
+        )
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
-        assertNull(h.status("2027-01-09T12:00").missingBedikahDay)
-        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it.
+        assertNull(h.status("2027-01-09T12:00").missingBedikah)
+        // A day between: a question for a rav, the day after.
+        assertEquals(
+            MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
+            h.status("2027-01-10T12:00").missingBedikah,
+        )
+        // Where bedieved day 1 and day 7 are enough, as for Shulchan Aruch (SA 196:4), a day between has no note.
+        assertNull(h.status("2027-01-10T12:00", Presets.of(PresetId.SHULCHAN_ARUCH)).missingBedikah)
+        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it, and is itself on the next Hebrew
+        // day, so day 7 is over: it counts as missed and is made up on 15 January; one in time puts it back.
         h.bedikah("2027-01-14T20:00")
-        assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
+        assertEquals(
+            LocalDate(2027, 1, 15),
+            h
+                .timeline("2027-01-01", "2027-01-31")
+                .cycles
+                .single()
+                .sevenDays
+                .last(),
+        )
         h.bedikah("2027-01-14T15:00")
-        assertNull(h.status("2027-01-15T12:00").missingBedikahDay)
+        assertEquals(
+            LocalDate(2027, 1, 14),
+            h
+                .timeline("2027-01-01", "2027-01-31")
+                .cycles
+                .single()
+                .sevenDays
+                .last(),
+        )
+        // The days between with no bedikah stay for the rav until mikvah night, the latest first.
+        assertEquals(
+            MissingBedikah(6, asked = false, LocalDate(2027, 1, 13)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
     }
 
     @Test
@@ -323,9 +395,207 @@ class SeparationTest {
             History().apply {
                 sighting("2027-01-03T10:00")
                 hefsek("2027-01-07T15:00")
+                bedikah("2027-01-08T09:00")
                 bedikah("2027-01-13T17:05")
             }
-        assertEquals(7, h.status("2027-01-15T12:00").missingBedikahDay)
+        assertEquals(
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
+    }
+
+    @Test
+    fun aBedikahBeforeSunriseCountsForNoDayByTheStricterDefault() {
+        // Synthetic. Day 1, Friday 8 January 2027, checked at 7:00 AM: after dawn, before sunrise (7:20 AM).
+        val h = earlyDayOne().apply { bedikah("2027-01-09T09:00") }
+        // Day 1's only bedikah counts for no day, so once it is over day 1 is missed and the count starts a day later
+        // (questions 15 and 16 on their stricter side).
+        assertEquals(
+            LocalDate(2027, 1, 9),
+            h
+                .timeline("2027-01-01", "2027-01-31")
+                .cycles
+                .single()
+                .sevenDays
+                .first(),
+        )
+        assertEquals(
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8), recorded = true, countedAsMissed = true),
+            h.status("2027-01-09T12:00").missingBedikah,
+        )
+        // Recorded but too early: a question for the rav, with its own notice (question 15), unless another counts.
+        val later = History().apply { cycle("2027-01-03T10:00") }
+        later.bedikah("2027-01-08T07:00")
+        later.bedikah("2027-01-08T12:00")
+        assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE !in later.timeline("2027-01-08", "2027-01-08").ravQuestions())
+        assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE in h.timeline("2027-01-08", "2027-01-08").ravQuestions())
+        // On a day between, it changes nothing where day 1 and day 7 are enough, as for Shulchan Aruch: no question.
+        val between = History().apply { cycle("2027-01-03T10:00") }
+        between.bedikah("2027-01-08T12:00")
+        between.bedikah("2027-01-10T07:00")
+        val sa = Presets.of(PresetId.SHULCHAN_ARUCH)
+        assertTrue(
+            RavQuestion.BEDIKAH_BEFORE_SUNRISE !in
+                between.timeline(sa, LocalDate(2027, 1, 10), LocalDate(2027, 1, 10)).ravQuestions(),
+        )
+        val fromDawn = customSeparation { it.copy(bedikahFrom = BedikahFrom.DAWN) }
+        assertNull(h.status("2027-01-09T12:00", fromDawn).missingBedikah)
+        // At night it counts for no day by either, so day 1 is missed.
+        val night =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                bedikah("2027-01-08T03:00")
+                bedikah("2027-01-09T09:00")
+            }
+        val nightDays = night.timeline(fromDawn, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31)).cycles.single()
+        assertEquals(LocalDate(2027, 1, 9), nightDays.sevenDays.first())
+    }
+
+    @Test
+    fun aMissedFirstOrLastDayAddsADayToTheSevenByTheStricterDefault() {
+        // Synthetic. A hefsek on 7 January: the seven days are 8 to 14 January, mikvah night after the 14th.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+            }
+
+        fun days(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
+            h
+                .timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
+                .cycles
+                .single()
+                .sevenDays
+        // She says she missed day 1: the count starts a day later (BB 16:1; rav question 16).
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), days())
+        // And day 7: one more day, its last (BB 16:2).
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        // The missed day 7 is made up for by 16 January, and is not one of the seven.
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 14)).toList() + LocalDate(2027, 1, 16), days())
+        // So the day she makes it up on is day 7 of 7, not day 8.
+        assertEquals(7, h.status("2027-01-16T12:00").sevenDaysDay)
+        // By R. Ovadia Yosef's preset, a missed day 7 starts the seven days again, from 16 January (TH 2, 13:5).
+        val recount = Presets.of(PresetId.OVADIA_YOSEF)
+        assertEquals((LocalDate(2027, 1, 16)..LocalDate(2027, 1, 22)).toList(), days(recount))
+        // By the lenient option her answer changes nothing.
+        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), days(askRav))
+    }
+
+    @Test
+    fun daysCountedAsMissedAreJudgedOnlyByRealEntriesAndTheLatestIsNamed() {
+        // Synthetic: day 1's only bedikah before sunrise; an estimated mikvah ahead does not make the day over.
+        val h = earlyDayOne()
+        val estimate = Entry("estimate", EntryType.MIKVAH, h.at("2027-01-14T19:00"), brooklyn, estimated = true)
+        h.entries += estimate
+        val withEstimate = h.timeline("2027-01-01", "2027-01-31")
+        h.entries -= estimate
+        assertEquals(
+            LocalDate(2027, 1, 8),
+            withEstimate.cycles
+                .single()
+                .sevenDays
+                .first(),
+        )
+        // Day 1 then counts as missed, and the new day 7, 15 January, has only a bedikah after sunset: Today names it.
+        h.bedikah("2027-01-09T09:00")
+        h.bedikah("2027-01-15T20:00")
+        assertEquals(
+            MissingBedikah(7, asked = false, LocalDate(2027, 1, 15), recorded = true, countedAsMissed = true),
+            h.status("2027-01-16T12:00").missingBedikah,
+        )
+    }
+
+    @Test
+    fun aCountASightingCancelledRaisesNoQuestionAboutItsBedikos() {
+        // Synthetic: day 1's bedikah before sunrise, then a sighting on 10 January ends the count.
+        val h = earlyDayOne().apply { sighting("2027-01-10T10:00") }
+        assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE !in h.timeline("2027-01-08", "2027-01-08").ravQuestions())
+    }
+
+    @Test
+    fun aMissedDayOneLeavesTheHaflagahCountedFromTheHefsek() {
+        // Synthetic, Chabad: onahs of the haflagah are counted from the night after the hefsek (KDT 8:9), missed day or
+        // not, so a missed day 1 changes no vest.
+        fun history(missed: Boolean) =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                if (missed) add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
+                mikvah("2027-01-15T20:00")
+                sighting("2027-02-01T10:00")
+                hefsek("2027-02-05T15:00")
+            }
+
+        fun haflagah(missed: Boolean) =
+            history(missed)
+                .timeline(Presets.of(PresetId.CHABAD), LocalDate(2027, 2, 2), LocalDate(2027, 3, 31))
+                .onahs
+                .filter { o -> o.reasons.any { it is Reason.Haflagah } }
+                .map { it.slot }
+        assertTrue(haflagah(missed = false).isNotEmpty())
+        assertEquals(haflagah(missed = false), haflagah(missed = true))
+    }
+
+    @Test
+    fun aMissedDayOneStartsTheSevenDaysADayLaterEvenWhenTheyStartAgain() {
+        // Synthetic: day 1 missed; by R. Ovadia Yosef's preset too, the count starts on the day after it.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
+            }
+        val recount = h.timeline(Presets.of(PresetId.OVADIA_YOSEF), LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), recount.cycles.single().sevenDays)
+    }
+
+    @Test
+    fun aMissedLastDayIsAnsweredButAMissedDayBetweenIsStillForTheRav() {
+        // Synthetic: bedikos on days 1, 2, 4, 5 and 6; she says she missed days 3 and 7.
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                listOf(8, 9, 11, 12, 13).forEach { bedikah("2027-01-${it.toString().padStart(2, '0')}T09:00") }
+                add(EntryType.MISSED_BEDIKAH, "2027-01-10T12:00")
+                add(EntryType.MISSED_BEDIKAH, "2027-01-14T12:00")
+            }
+        // Day 7 missed added a day; it is not asked about again. Day 3 missed is still one of the seven.
+        assertEquals(
+            MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
+        val days =
+            h
+                .timeline("2027-01-01", "2027-01-31")
+                .cycles
+                .single()
+                .sevenDays
+        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 13)).toList() + LocalDate(2027, 1, 15), days)
+        assertEquals(
+            MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
+            h.status("2027-01-11T12:00").missingBedikah,
+        )
+    }
+
+    @Test
+    fun mikvahNightEndsAtTheEarlierDawnByTheStricterDefault() {
+        // Synthetic: mikvah night after 14 January 2027 ends at dawn on 15 January, at 19.8° (rav question 26).
+        val h = History().apply { sighting("2027-01-03T10:00").also { hefsek("2027-01-07T15:00") } }
+        val end =
+            assertNotNull(
+                h
+                    .timeline("2027-01-01", "2027-01-20")
+                    .cycles
+                    .single()
+                    .mikvahNightEnd,
+            )
+
+        fun dawn(d: Dawn) = HalachicClock(TimeRules(dawn = d)).boundaries(LocalDate(2027, 1, 15), brooklyn).dawn
+        assertEquals(dawn(Dawn.DEGREES_19_8), end)
+        assertTrue(end < dawn(Dawn.DEGREES_16_1))
     }
 
     @Test
@@ -379,7 +649,9 @@ class SeparationTest {
     ): Pair<LocalDate, List<FlagKind>> {
         h.sightingAfterSunset(date, minutes)
         val t = h.timeline(settings, date.plusDays(-1), date.plusDays(20))
-        return t.cycles.last().earliestHefsekDate to t.flagKinds()
+        // Day 29's question, raised for every night onset (11), is set aside here.
+        val kinds = t.flags.filter { it.question != RavQuestion.ONAH_BEFORE_BEINONIS }.map { it.kind }
+        return t.cycles.last().earliestHefsekDate to kinds
     }
 
     @Test
@@ -392,6 +664,12 @@ class SeparationTest {
         // The later day from sunset, with a rav asked until nightfall.
         val later = customSeparation { it.copy(sightingAfterSunset = SightingAfterSunset.LATER_DAY) }
         assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(10, later))
+        // Where the preset leaves it to the rav, its own notice too (rav question 13).
+        val asked = listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING, FlagKind.STRICTER_DEFAULT)
+        assertEquals(asked, afterSunset(10, Presets.of(PresetId.SHULCHAN_ARUCH)).second)
+        val sa = History().apply { sightingAfterSunset(LocalDate(2027, 1, 3), 10) }
+        val raised = sa.timeline(Presets.of(PresetId.SHULCHAN_ARUCH), LocalDate(2027, 1, 2), LocalDate(2027, 1, 23))
+        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in raised.ravQuestions())
     }
 
     @Test

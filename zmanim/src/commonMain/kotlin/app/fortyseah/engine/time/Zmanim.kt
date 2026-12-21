@@ -27,15 +27,21 @@ interface Zmanim {
 /** The times the calendar counts by, on one civil day at one place; the others are [LuachZman]s. */
 data class DayZmanim(
     val date: LocalDate,
-    /** Dawn, as the luach first gives it ([LuachZman.DAWN]), for those who keep the day onah from dawn. */
+    /** Dawn by [TimeRules.dawn], for the rules that count from it. */
     val dawn: Instant?,
+    /** The sun stays above that dawn's depression: [dawn] is a shallower one it reaches, or null. */
+    val dawnIsFallback: Boolean,
     val sunrise: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */
     val nightfall: Instant?,
     /** By [TimeRules.candleLightingMinutes] before sea-level sunset; given for every day. */
     val candleLighting: Instant?,
-)
+) {
+    init {
+        require(dawn != null || dawnIsFallback) { "A missing dawn is a fallback" }
+    }
+}
 
 /** Yom Tov days on which melacha is forbidden. */
 enum class YomTov {

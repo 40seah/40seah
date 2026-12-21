@@ -30,13 +30,17 @@ internal object PresetDocs {
                     val overrides = preset.root?.let { table.cell(row, it)?.option != cell.option } ?: false
                     val value = if (overrides) "**override** ${cell.value}" else cell.value
                     val key = row.rule?.let { "`${it.key}`" } ?: "fixed in code"
-                    appendLine(
-                        listOf(row.label, key, value, cell.holds, cell.otherwise).joinToString(" | ", "| ", " |"),
-                    )
+                    // A cell that takes Chassidish's sources says so once in the table; its view shows them.
+                    val chassidish = table.cell(row, PresetId.CHASSIDISH)
+                    val holds = cell.holds.takeUnless { it == AS_CHASSIDISH } ?: chassidish?.holds
+                    val otherwise = cell.otherwise.takeUnless { it == AS_CHASSIDISH } ?: chassidish?.otherwise
+                    appendLine(listOf(row.label, key, value, holds, otherwise).joinToString(" | ", "| ", " |"))
                 }
                 topic.notes[preset]?.let { paragraphs(it) }
             }
         }
+
+    private const val AS_CHASSIDISH = "as Chassidish"
 
     private fun StringBuilder.paragraphs(lines: List<String>) {
         appendLine()

@@ -3,6 +3,8 @@ package app.fortyseah.engine.rules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /** docs/presets/presets.md, built in as [PRESET_TABLE]: every preset's values, and what the table may not hold. */
 class PresetTableTest {
@@ -25,6 +27,28 @@ class PresetTableTest {
         val row = PRESET_TABLE.indexOfFirst { it.startsWith("### `${rule.key}`") }
         val cell = (row until PRESET_TABLE.size).first { PRESET_TABLE[it].startsWith("- `${preset.key}`: ") }
         return PRESET_TABLE.filterIndexed { i, _ -> i !in cell..cell + 2 }
+    }
+
+    @Test
+    fun aCellLeavesARuleToTheRavOnlyWhereTheRuleNamesItsQuestion() {
+        // A cell's "awaiting the rav" raises its question (ADR 0087): its rule must name one, and a rule that names one
+        // must be left to the rav by some preset, unless every root finds it moot.
+        val rows = Presets.table.topics.flatMap { it.rows }
+        rows.filter { row -> row.cells.values.any { PresetTable.AWAITING_RAV in it.value } }.forEach { row ->
+            assertNotNull(row.rule?.question, row.label)
+        }
+        rows.mapNotNull { it.rule }.filter { it.question != null }.forEach { rule ->
+            val row = rows.single { it.rule == rule }
+            val moot =
+                PresetId.bases.all {
+                    "moot" in
+                        Presets.table
+                            .cell(row, it)
+                            ?.value
+                            .orEmpty()
+                }
+            assertTrue(moot || PresetId.bases.any { rule.question in Presets.table.awaitingRav(it) }, rule.key)
+        }
     }
 
     @Test
@@ -87,7 +111,7 @@ class PresetTableTest {
 
     @Test
     fun aPresetTheAppLacksIsRefused() {
-        val table = edited("## Preset `chassidish`: Chassidish") { it.replace("chassidish", "chabad") }
+        val table = edited("## Preset `chassidish`: Chassidish") { it.replace("chassidish", "belz") }
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }
     }
 }

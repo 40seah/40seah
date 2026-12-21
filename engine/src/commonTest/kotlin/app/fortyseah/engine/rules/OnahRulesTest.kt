@@ -369,8 +369,18 @@ class OnahRulesTest {
         val onah = h.timeline("2027-02-05", "2027-02-15").onahs.single { "haflagah20" in it.kinds() }
         assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
         assertTrue(onah.awaitsBedikah(onah.end))
-        // With nothing felt the vest lapses: the reminder is gone a day later (p. 69).
-        assertFalse(onah.awaitsBedikah(onah.end + 1.days))
+        // With nothing felt the vest lapses (p. 69): by the stricter default, at the later of a day after and the end
+        // of the second onah after (rav question 30).
+        val until = assertNotNull(onah.bedikahAwaitedUntil)
+        assertTrue(until >= onah.end + 1.days)
+        assertFalse(onah.awaitsBedikah(until))
+        val aDay = customVestos { it.copy(reminderBedikahUntil = ReminderBedikahUntil.A_DAY) }
+        val plain =
+            h.timeline(aDay, LocalDate(2027, 2, 5), LocalDate(2027, 2, 15)).onahs.single {
+                "haflagah20" in
+                    it.kinds()
+            }
+        assertEquals(plain.end + 1.days, plain.bedikahAwaitedUntil)
     }
 
     @Test
@@ -431,7 +441,7 @@ class OnahRulesTest {
     }
 
     @Test
-    fun anOrZaruaOnMikvahNightIsForTheRav() {
+    fun anOrZaruaOnMikvahNightMovesItByTheStricterDefault() {
         // Hefsek so that mikvah night is the night before yom hachodesh's day onah: its Or Zarua falls on it (18:6).
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -440,41 +450,116 @@ class OnahRulesTest {
 
         fun result(rule: OrZaruaOnMikvahNight) =
             h.timeline("2027-01-30", "2027-02-02", customVestos { it.copy(orZaruaOnMikvahNight = rule) })
-        val t = h.timeline("2027-01-30", "2027-02-02")
-        assertTrue(FlagKind.ONAH_ON_MIKVAH_NIGHT in t.flagKinds())
-        assertNotNull(t.onah("night of 2027-01-31"))
-        assertEquals(LocalDate(2027, 1, 31), t.mikvahNightDate())
+        // The Chassidish default keeps it like the vest (rav question 9): mikvah night moves, and the question is noted
+        // from the hefsek on.
+        val t = h.timeline("2027-01-24", "2027-02-02")
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in t.flagKinds())
+        assertEquals(LocalDate(2027, 2, 1), t.mikvahNightDate())
+        assertEquals(listOf(RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT), t.ravQuestions())
+        val asked = result(OrZaruaOnMikvahNight.ASK_RAV)
+        assertTrue(FlagKind.ONAH_ON_MIKVAH_NIGHT in asked.flagKinds())
+        assertNotNull(asked.onah("night of 2027-01-31"))
+        assertEquals(LocalDate(2027, 1, 31), asked.mikvahNightDate())
         assertTrue(result(OrZaruaOnMikvahNight.WAIVED).onahNoteKinds().isEmpty())
         assertTrue(
             FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH in result(OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH).flagKinds(),
         )
-        val kept = result(OrZaruaOnMikvahNight.KEPT)
-        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in kept.flagKinds())
-        assertEquals(LocalDate(2027, 2, 1), kept.mikvahNightDate())
     }
 
     @Test
-    fun mikvahNightOnTheNightOfDay30MovesAndDay31IsForTheRav() {
+    fun aMikvahNightMovedPastYomTovAndThenCancelledLeavesNoNoteOrQuestion() {
+        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos (rav question 17).
+        val h = History()
+        h.sighting("2027-09-16T10:00")
+        h.hefsek("2027-10-07T15:00")
+        val moved = h.timeline("2027-10-06", "2027-10-20")
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flagKinds(), "${moved.flagKinds()}")
+        // A sighting in the seven days cancels that mikvah night: neither its note nor its question is left.
+        h.sighting("2027-10-10T10:00")
+        val cancelled = h.timeline("2027-10-06", "2027-10-20")
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED !in cancelled.flagKinds(), "${cancelled.flagKinds()}")
+        assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV !in cancelled.ravQuestions())
+    }
+
+    @Test
+    fun mikvahNightMovesOffTheNightsOfDays30And31ByTheStricterDefault() {
         // A long flow: mikvah night falls on the night of day 30 of its own period (Bneh Beisecha 18:5, 18:6).
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-24T15:00")
 
         fun result(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
-            h.timeline("2027-01-25", "2027-02-03", settings)
+            h.timeline("2027-01-24", "2027-02-03", settings)
+        // Day 31 kept like day 30 (rav question 10): past both nights.
         val moved = result()
-        assertEquals(LocalDate(2027, 2, 1), moved.mikvahNightDate(), "to the night of day 31")
+        assertEquals(LocalDate(2027, 2, 2), moved.mikvahNightDate(), "past the night of day 31")
+        assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.onahNoteKinds())
+        // Only day 31's question moves a night here: the Or Zarua onah falls on a night day 30 keeps anyway.
+        assertEquals(listOf(RavQuestion.DAY_31_ON_MIKVAH_NIGHT), moved.ravQuestions())
+        val asked = result(customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV) })
+        assertEquals(LocalDate(2027, 2, 1), asked.mikvahNightDate(), "to the night of day 31")
         assertEquals(
             listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, FlagKind.DAY_31_ON_MIKVAH_NIGHT),
-            moved.onahNoteKinds(),
+            asked.onahNoteKinds(),
         )
-        val waived = result(customSeparation { it.copy(day31OnMikvahNight = AskOrWaive.WAIVED) })
+        val waived = result(customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.WAIVED) })
         assertTrue(FlagKind.DAY_31_ON_MIKVAH_NIGHT !in waived.flagKinds())
         // Knesses Yechezkel 33: mikvah night stays, and they stay apart that night.
         val stays = result(customSeparation { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.STAYS_APART) })
         assertEquals(LocalDate(2027, 1, 31), stays.mikvahNightDate())
         assertTrue(FlagKind.VEST_ON_MIKVAH_NIGHT in stays.flagKinds())
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in stays.flagKinds())
+    }
+
+    @Test
+    fun theDay31NoteIsOnlyForTheNightOfDay31() {
+        // Mikvah night on the night of day 30, which stays where only a vest kavua keeps them apart.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-24T15:00")
+        val t =
+            h.timeline(
+                "2027-01-25",
+                "2027-02-03",
+                customSeparation {
+                    it.copy(
+                        vestOnahOnMikvahNight = VestOnahOnMikvahNight.KAVUA_APART_OTHERS_STAY,
+                        day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV,
+                    )
+                },
+            )
+        assertEquals(LocalDate(2027, 1, 31), t.mikvahNightDate())
+        assertTrue(FlagKind.DAY_31_ON_MIKVAH_NIGHT !in t.flagKinds())
+    }
+
+    @Test
+    fun day31AloneKeepsEveryRuleOfOnahBeinonisByTheStricterDefault() {
+        // Onah beinonis on day 31 only; mikvah night falls on its night. With day 31's own question (10) left to the
+        // rav, only rav question 24 decides whether it moves.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-25T15:00")
+
+        fun result(alone: Day31Alone) =
+            h.timeline(
+                "2027-01-25",
+                "2027-02-04",
+                customVestos {
+                    it.copy(
+                        onahBeinonisDays = BeinonisDays.DAY_31,
+                        day31Alone = alone,
+                    )
+                }.let { it.copy(separation = it.separation.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV)) },
+            )
+        // It keeps her from immersing, as day 30 would. Moot for Custom's base, Chassidish, it is no question raised:
+        // Custom's page sets it.
+        val full = result(Day31Alone.FULL_RULES)
+        assertEquals(LocalDate(2027, 2, 2), full.mikvahNightDate())
+        assertTrue(RavQuestion.DAY_31_ALONE !in full.ravQuestions())
+        // As a second day: mikvah night stays, with day 31's note.
+        val second = result(Day31Alone.LIKE_A_SECOND_DAY)
+        assertEquals(LocalDate(2027, 2, 1), second.mikvahNightDate())
+        assertTrue(FlagKind.DAY_31_ON_MIKVAH_NIGHT in second.flagKinds())
     }
 
     @Test
@@ -492,18 +577,32 @@ class OnahRulesTest {
     }
 
     @Test
-    fun aMikvahNightMovedForAnOnahMayFallOnShabbosAndYomTov() {
-        // Day 30 is Friday 15 October 2027, erev Sukkos; the night it moves to is Shabbos and Yom Tov (Rema YD 197:2).
+    fun aMikvahNightMovedForAnOnahMovesPastYomTovByTheStricterDefault() {
+        // Day 30 is Friday 15 October 2027, erev Sukkos; the night it moves to is Shabbos and Yom Tov (BB 18 n. יב).
         val h = History()
         h.sighting("2027-09-16T10:00")
         h.hefsek("2027-10-07T15:00")
+
+        fun result(
+            ontoYomTov: MovedOntoYomTov,
+            day31: Day31OnMikvahNight,
+        ) = h.timeline(
+            "2027-10-06",
+            "2027-10-20",
+            customSeparation { it.copy(movedOntoYomTov = ontoYomTov, day31OnMikvahNight = day31) },
+        )
+        // Rav question 17: past both nights of Yom Tov, outside Eretz Yisrael.
         val t = h.timeline("2027-10-06", "2027-10-20")
-        assertEquals(LocalDate(2027, 10, 15), t.mikvahNightDate())
+        assertEquals(LocalDate(2027, 10, 17), t.mikvahNightDate())
+        assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV in t.ravQuestions())
+        // On Shabbos and Yom Tov night it may stay (Rema YD 197:2), by the lenient options.
+        val stays = result(MovedOntoYomTov.STAYS, Day31OnMikvahNight.ASK_RAV)
+        assertEquals(LocalDate(2027, 10, 15), stays.mikvahNightDate())
         assertEquals(
             listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, FlagKind.DAY_31_ON_MIKVAH_NIGHT),
-            t.onahNoteKinds(),
+            stays.onahNoteKinds(),
         )
-        assertEquals(MikvahPreparation(LocalDate(2027, 10, 15), yomTov = true), t.cycles.last().preparation)
+        assertEquals(MikvahPreparation(LocalDate(2027, 10, 15), yomTov = true), stays.cycles.last().preparation)
     }
 
     @Test
@@ -543,12 +642,18 @@ class OnahRulesTest {
         val h = History()
         h.add(EntryType.BIRTH, "2027-01-03T10:00")
         h.sightings("10:00", "2027-06-01", "2027-06-20", "2027-07-09", "2027-07-28") // 20 days apart, nursing
-        val t = h.timeline("2027-07-28", "2027-08-31")
+        val noKavua = customVestos { it.copy(kavuaWithin24Months = KavuaWithin24Months.NO_KAVUA) }
+        val t = h.timeline("2027-07-28", "2027-08-31", noKavua)
         assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
         assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
         assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
         assertTrue(t.flags.none { it.kind == FlagKind.KAVUA_MIXED_ONAHS })
+        // By the Chassidish default, they set a vest kavua kept lechumra, beside onah beinonis (BB 22 s.k. יב).
+        val lechumra = h.timeline("2027-07-28", "2027-08-31")
+        assertEquals(listOf("kavua-haflagah20"), lechumra.kinds("day of 2027-08-16"))
+        assertTrue("beinonis30" in lechumra.kinds("day of 2027-08-26"))
+        assertEquals(listOf(RavQuestion.KAVUA_WITHIN_24_MONTHS), lechumra.ravQuestions())
         // Igros Moshe YD 3:52: a vest kavua can be set within the 24 months.
         val resumed =
             h.timeline(
@@ -563,6 +668,31 @@ class OnahRulesTest {
         val now = h.status("2027-08-01T12:00")
         assertFalse(now.vestosPaused)
         assertNotNull(now.nextOnah)
+    }
+
+    @Test
+    fun theMonthsAfterABirthCountTheLeapMonthAndAskTheRav() {
+        // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
+        // 5788, as Elul has no 30th (rav question 28).
+        val birth = LocalDate(2026, 10, 11)
+        assertEquals(LocalDate(2028, 9, 20), birth.plusHebrewMonths(24))
+        val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
+        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), h.timeline("$birth", "$birth").ravQuestions())
+        // Synthetic: a birth on 1 Nisan 5787; its 24 months end in Nisan 5789 with no leap month in them: no question.
+        val noLeap = History().apply { add(EntryType.BIRTH, "2027-04-08T10:00") }
+        assertEquals(emptyList(), noLeap.timeline("2027-04-08", "2027-04-08").ravQuestions())
+        // Synthetic: a birth on 1 Nisan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
+        val toAdarI = History().apply { add(EntryType.BIRTH, "2025-03-30T10:00") }
+        assertEquals(
+            listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
+            toAdarI.timeline("2025-03-30", "2025-03-30").ravQuestions(),
+        )
+        // Synthetic: a birth on 1 Adar 5785, whose month 24 is Adar I 5787: the question stands.
+        val adar = History().apply { add(EntryType.BIRTH, "2025-03-01T10:00") }
+        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), adar.timeline("2025-03-01", "2025-03-01").ravQuestions())
+        // Synthetic: a birth on 1 Adar II 5787; no leap year's Adar follows in its months: no question.
+        val adarII = History().apply { add(EntryType.BIRTH, "2027-03-10T10:00") }
+        assertEquals(emptyList(), adarII.timeline("2027-03-10", "2027-03-10").ravQuestions())
     }
 
     @Test
@@ -615,7 +745,7 @@ class OnahRulesTest {
                 .timeline("2027-02-01", "2027-02-01", Presets.custom().copy(onahTimes = times))
                 .onah("day of 2027-02-01")!!
         val plain = Presets.of(PresetId.CHASSIDISH).onahTimes
-        val day = HalachicClock().boundaries(LocalDate(2027, 2, 1), brooklyn)
+        val day = chassidishClock.boundaries(LocalDate(2027, 2, 1), brooklyn)
         val wide = dayOnah(plain.copy(edges = OnahEdges.DAWN_AND_NIGHTFALL))
         assertEquals(day.dawn, wide.start)
         assertEquals(day.nightfall, wide.end)

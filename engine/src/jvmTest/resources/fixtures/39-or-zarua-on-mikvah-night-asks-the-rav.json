@@ -1,0 +1,16 @@
+{
+  "name": "With an Or Zarua onah on mikvah night left to the rav, mikvah night stays",
+  "notes": "Synthetic. As fixture 31, by the option the Chassidish preset had before rav question 9 took its stricter side: mikvah night stays on the night of 31 January, with a note to ask a rav. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.or-zarua-on-mikvah-night": "ask-rav" },
+  "range": ["2027-01-24", "2027-02-02"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-20T10:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-01-31",
+    "flags": ["onah-on-mikvah-night"]
+  }
+}

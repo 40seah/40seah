@@ -46,6 +46,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.DayBoundaries
@@ -98,6 +99,7 @@ import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
@@ -296,6 +298,9 @@ enum class CardKind(
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
+    /** The questions for her rav and his answers (ADR 0087). */
+    RAV(Res.string.settings_rav, LineIcon.QUESTION),
+
     /** The Zmanim settings page (ADR 0042): its rows open [ZMAN] cards. */
     ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
     ZMAN(null),
@@ -387,11 +392,12 @@ data class EntryDraft(
      */
     val hidden: Set<EntryType> = emptySet(),
 ) {
-    /** The type chips: the main ones, and the rest once More… is open. */
+    /** The type chips: the main ones, and the rest once More… is open; an answer saved as an entry, its own. */
     val types: List<EntryType>
         get() =
             (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty())
                 .filter { it !in hidden || it == type }
+                .let { chips -> if (type in EntryChoices.main + EntryChoices.more) chips else chips + type }
 
     /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
     val timeChosen: Boolean get() = type.isOfADay || ownTime != null
@@ -623,6 +629,17 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
+    /** After [entry] is saved, deleted or answered ([JustSaved]): it can be undone, and all that reads entries is told. */
+    private fun saved(
+        entry: StoredEntry,
+        checkedOff: Boolean = false,
+        deleted: Boolean = false,
+        answeredFrom: ShailahOutcome? = null,
+    ) {
+        justSaved = JustSaved(entry, clock.now(), deleted, answeredFrom, checkedOff)
+        entriesChanged()
+    }
+
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
     private fun entriesChanged() {
         if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
@@ -702,7 +719,8 @@ class AppModel(
     fun setCalendarTimes(rules: TimeRules) {
         val settings = halachic()
         val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
-        store.settings.saveHalachic(custom.copy(time = rules))
+        // Dawn is a rule of the preset, not a calendar time: it stays as it is.
+        store.settings.saveHalachic(custom.copy(time = rules.copy(dawn = custom.time.dawn)))
         revision++
     }
 
@@ -755,6 +773,31 @@ class AppModel(
     fun kavuahs(now: Instant = clock.now()): KavuaState {
         val snapshot = snapshot(now) ?: return KavuaState()
         return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
+    }
+
+    fun ravQuestions(now: Instant = clock.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()
+
+    /** Saves her rav's [answer] to [question], one of [SettingsCodec.answersTo]; null takes it back. */
+    fun answerRav(
+        question: RavQuestion,
+        answer: String?,
+    ) {
+        store.settings.answerRav(question, answer)
+        revision++
+    }
+
+    /**
+     * Her answer about a day of the seven with no bedikah: she [checked] it, saved as a bedikah at a time that counts
+     * for it, or missed it, saved so the engine adds a day or starts again, by her preset (question 16); either undone.
+     */
+    fun answerMissingBedikah(
+        date: LocalDate,
+        checked: Boolean,
+    ) {
+        // She is asked only about a day with none recorded, so its first slot is open.
+        if (checked) return checkOff(DAY_SLOTS.first(), date) { it.bedikahTimeOf(date) }
+        val snapshot = snapshot() ?: return
+        saved(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place))
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
@@ -917,7 +960,7 @@ class AppModel(
         stored: List<StoredEntry>,
     ): List<BedikahTick> {
         val facts = day.bedikos.associateBy { it.entryId }
-        return bedikahTicks(DAY_SLOTS, stored.filter { it.id in facts }) { facts.getValue(it.id).tooLate }
+        return bedikahTicks(DAY_SLOTS, stored.filter { it.id in facts }) { facts.getValue(it.id) }
     }
 
     /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */
@@ -962,22 +1005,22 @@ class AppModel(
     fun checkOff(
         slot: BedikahSlot,
         date: LocalDate? = null,
+        time: ((Snapshot) -> Instant)? = null,
     ) {
         val now = clock.now()
         val snapshot = snapshot(now) ?: return
         val place = snapshot.place
         val day = date ?: snapshot.bedikahDate(now, place).date
-        // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing.
+        // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing; after one
+        // too early or late, a bedikah done again is saved.
         val open =
             when (slot) {
                 BedikahSlot.AfterOnah -> snapshot.today.afterOnah != null
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return
-        val at = bedikahTime(slot, day, snapshot)
-        val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
-        justSaved = JustSaved(saved, now, checkedOff = true)
-        entriesChanged()
+        val at = time?.invoke(snapshot) ?: bedikahTime(slot, day, snapshot)
+        saved(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), checkedOff = true)
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1004,7 +1047,14 @@ class AppModel(
         snapshot: Snapshot,
     ): Instant {
         if (day == snapshot.date || slot !is BedikahSlot.OfDay) return snapshot.now
-        return notificationPrefs().bedikahAt(day, slot.number, snapshot.bedikahDeadline(day), snapshot.place.timeZone)
+        val deadline = snapshot.bedikahDeadline(day)
+        return notificationPrefs().bedikahAt(
+            day,
+            slot.number,
+            deadline,
+            snapshot.bedikahStart(day),
+            snapshot.place.timeZone,
+        )
     }
 
     /** The Hebrew date whose daytime falls on [date]. */
@@ -1359,11 +1409,8 @@ class AppModel(
             return
         }
         val slot = d.slot ?: likelySlot(d, place)
-        val saved =
-            store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         entry.draft = null
-        justSaved = JustSaved(saved, clock.now())
-        entriesChanged()
+        saved(store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot))
     }
 
     /**
@@ -1426,9 +1473,8 @@ class AppModel(
         val id = d.editing ?: return
         val e = store.entries.delete(id)
         entry.draft = null
-        justSaved = JustSaved(e, clock.now(), deleted = true)
+        saved(e, deleted = true)
         closeListWhenNoneOpen()
-        entriesChanged()
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */
@@ -1472,12 +1518,9 @@ class AppModel(
         outcome: ShailahOutcome,
     ) {
         val before = store.entries.get(id) ?: return
-        val saved = store.entries.answerShailah(id, outcome, before.answerNote)
-        if (saved != before) {
-            justSaved = JustSaved(saved, clock.now(), answeredFrom = before.shailahOutcome)
-        }
+        val answered = store.entries.answerShailah(id, outcome, before.answerNote)
+        if (answered != before) saved(answered, answeredFrom = before.shailahOutcome) else entriesChanged()
         closeListWhenNoneOpen()
-        entriesChanged()
     }
 
     /** The list closes with its last open shailah. */

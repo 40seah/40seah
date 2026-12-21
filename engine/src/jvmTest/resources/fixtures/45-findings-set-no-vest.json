@@ -1,0 +1,23 @@
+{
+  "name": "With findings setting no vest, three bedikah findings on one date keep nothing",
+  "notes": "Synthetic. As fixture 35, by the option the app had before rav question 20 became a setting: no onah on 10 Nisan. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.findings-set-a-vest": "no-vest" },
+  "range": ["2027-04-17", "2027-04-17"],
+  "entries": [
+    { "type": "shailah", "at": "2027-01-18T10:00", "outcome": "niddah", "aboutBedikah": true },
+    { "type": "hefsek", "at": "2027-01-23T13:00" },
+    { "type": "mikvah", "at": "2027-01-30T23:30" },
+    { "type": "shailah", "at": "2027-02-17T10:00", "outcome": "niddah", "aboutBedikah": true },
+    { "type": "hefsek", "at": "2027-02-22T13:00" },
+    { "type": "mikvah", "at": "2027-03-01T23:30" },
+    { "type": "shailah", "at": "2027-03-19T10:00", "outcome": "niddah", "aboutBedikah": true },
+    { "type": "hefsek", "at": "2027-03-24T13:00" },
+    { "type": "mikvah", "at": "2027-03-31T23:30" }
+  ],
+  "expect": {
+    "onahs": {},
+    "onahsComplete": true,
+    "kavuahs": []
+  }
+}

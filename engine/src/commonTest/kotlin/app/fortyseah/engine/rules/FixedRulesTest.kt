@@ -6,6 +6,7 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.uprootedByPasses
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -128,7 +129,8 @@ class FixedRulesTest {
                 .timeline(
                     "2027-04-01",
                     "2027-05-31",
-                    misses?.let { n -> fixed { it.copy(uprootingMisses = n) } } ?: Presets.of(PresetId.CHASSIDISH),
+                    (misses?.let { n -> fixed { it.copy(uprootingMisses = n) } } ?: Presets.of(PresetId.CHASSIDISH))
+                        .uprootedByPasses(),
                 ).kavuahs
                 .first { it.pattern.kind == KavuaKind.HAFLAGAH }
                 .uprootedFrom
