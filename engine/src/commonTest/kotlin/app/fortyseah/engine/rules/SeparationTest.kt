@@ -1,6 +1,5 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.Engine
 import app.fortyseah.engine.time.Dawn
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.TimeRules
@@ -25,6 +24,14 @@ import kotlin.time.Duration.Companion.minutes
 class SeparationTest {
     private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn
+
+    /** Synthetic: a hefsek on Thursday 7 January 2027, and day 1's only bedikah at 7:00 AM, before sunrise. */
+    private fun earlyDayOne() =
+        History().apply {
+            sighting("2027-01-03T10:00")
+            hefsek("2027-01-07T15:00")
+            bedikah("2027-01-08T07:00")
+        }
 
     /** The lenient option of rav question 16: a missed day 1 or 7 is a question for a rav. */
     private val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
@@ -400,13 +407,7 @@ class SeparationTest {
     @Test
     fun aBedikahBeforeSunriseCountsForNoDayByTheStricterDefault() {
         // Synthetic. Day 1, Friday 8 January 2027, checked at 7:00 AM: after dawn, before sunrise (7:20 AM).
-        val h =
-            History().apply {
-                sighting("2027-01-03T10:00")
-                hefsek("2027-01-07T15:00")
-                bedikah("2027-01-08T07:00")
-                bedikah("2027-01-09T09:00")
-            }
+        val h = earlyDayOne().apply { bedikah("2027-01-09T09:00") }
         // Day 1's only bedikah counts for no day, so once it is over day 1 is missed and the count starts a day later
         // (questions 15 and 16 on their stricter side).
         assertEquals(
@@ -485,21 +486,11 @@ class SeparationTest {
     @Test
     fun daysCountedAsMissedAreJudgedOnlyByRealEntriesAndTheLatestIsNamed() {
         // Synthetic: day 1's only bedikah before sunrise; an estimated mikvah ahead does not make the day over.
-        val h =
-            History().apply {
-                sighting("2027-01-03T10:00")
-                hefsek("2027-01-07T15:00")
-                bedikah("2027-01-08T07:00")
-            }
+        val h = earlyDayOne()
         val estimate = Entry("estimate", EntryType.MIKVAH, h.at("2027-01-14T19:00"), brooklyn, estimated = true)
-        val withEstimate =
-            Engine.computeTimeline(
-                h.entries + estimate,
-                Presets.of(PresetId.CHASSIDISH),
-                brooklyn,
-                LocalDate(2027, 1, 1),
-                LocalDate(2027, 1, 31),
-            )
+        h.entries += estimate
+        val withEstimate = h.timeline("2027-01-01", "2027-01-31")
+        h.entries -= estimate
         assertEquals(
             LocalDate(2027, 1, 8),
             withEstimate.cycles
@@ -519,13 +510,7 @@ class SeparationTest {
     @Test
     fun aCountASightingCancelledRaisesNoQuestionAboutItsBedikos() {
         // Synthetic: day 1's bedikah before sunrise, then a sighting on 10 January ends the count.
-        val h =
-            History().apply {
-                sighting("2027-01-03T10:00")
-                hefsek("2027-01-07T15:00")
-                bedikah("2027-01-08T07:00")
-                sighting("2027-01-10T10:00")
-            }
+        val h = earlyDayOne().apply { sighting("2027-01-10T10:00") }
         assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE !in h.timeline("2027-01-08", "2027-01-08").ravQuestions())
     }
 

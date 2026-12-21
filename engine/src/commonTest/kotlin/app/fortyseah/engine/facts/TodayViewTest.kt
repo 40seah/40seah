@@ -74,22 +74,22 @@ class TodayViewTest {
     }
 
     @Test
-    fun onMikvahNightOnlyACautionAboutThatNightOutranksDaySevensQuestion() {
-        // Synthetic: a second hefsek, a caution all week that is not about mikvah night; no bedikah on day 7, 14 January.
+    fun onMikvahNightTheQuestionAndACautionAboutThatNightBothShow() {
+        // Synthetic: a second hefsek, a caution all week not about mikvah night; no bedikah on day 7, 14 January.
         val again = History().apply { sighting("2027-01-03T10:00") }
         again.hefsek("2027-01-07T15:00")
         again.hefsek("2027-01-07T16:00")
         again.bedikah("2027-01-08T10:00")
         val night = again.todayView("2027-01-14T19:00").lines
         assertTrue(night.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$night")
-        // Mikvah night moved onto the night of day 31, with day 31 left to the rav: that caution is about the night.
+        // Mikvah night moved onto the night of day 31, with day 31 left to the rav: a caution about that night, shown
+        // with day 1's question when that is open too.
         val day31 = customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV) }
         val moved = History().apply { sighting("2027-01-03T10:00") }
         moved.hefsek("2027-01-24T15:00")
-        moved.bedikah("2027-01-25T10:00")
-        val onNight = moved.todayView("2027-02-01T12:00", day31).lines
-        assertTrue(onNight.any { it is StatusLine.Cautioned && it.caution.onMikvahNight }, "$onNight")
-        assertTrue(onNight.none { it is StatusLine.BedikahMissing }, "$onNight")
+        val both = moved.todayView("2027-02-01T19:00", day31).lines
+        assertIs<StatusLine.BedikahMissing>(both[0])
+        assertTrue((both[1] as StatusLine.Cautioned).caution.onMikvahNight, "$both")
     }
 
     @Test

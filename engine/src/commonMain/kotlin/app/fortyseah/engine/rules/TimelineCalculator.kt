@@ -133,8 +133,8 @@ internal class TimelineCalculator(
     private val bedikahEntries = mutableListOf<Entry>()
 
     /**
-     * The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is projected,
-     * not yet passed, and a day of the seven before its day is over.
+     * The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is
+     * projected, not yet passed, and a day of the seven before its day is over.
      */
     private var entered: OnahSlot? = null
 
@@ -280,9 +280,9 @@ internal class TimelineCalculator(
                 // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 val months = ves.afterBirth.months
                 if (e.type == EntryType.BIRTH && months != null) {
-                    // Only where a leap month falls in them does how they count change anything.
+                    // Only where they reach a leap year's Adar, the first or second, does counting the leap month matter.
                     val leap =
-                        (0 until months).any {
+                        (0..months + 1).any {
                             clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
                         }
                     if (leap) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
@@ -632,9 +632,8 @@ internal class TimelineCalculator(
         }
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
-        // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
-        flags.removeAll { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE && it.entryId == current.hefsekId }
         dropMikvahNightQuestions(current)
+        // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
         val atHefsek = daySeven(sevenDays, e.place)
         val approximate = dayEnd.isApproximate || atHefsek.isApproximate
         if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
@@ -702,7 +701,7 @@ internal class TimelineCalculator(
     /** The notes and questions about a mikvah night [cycle]'s hefsek set, which a later hefsek or a sighting cancelled. */
     private fun dropMikvahNightQuestions(cycle: Cycle) {
         // Each note about the night is at or after the end of the seven days, the first evening it could have been.
-        val from = cycle.sevenDaysEnd ?: cycle.mikvahNight ?: return
+        val from = cycle.sevenDaysEnd ?: return
         flags.removeAll { it.entryId == cycle.hefsekId && (it.question != null || it.at >= from) }
     }
 

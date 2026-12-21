@@ -131,7 +131,6 @@ val Collection<BedikahDate>.uncountedDays: Set<LocalDate> get() = mapTo(mutableS
  * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
  * still waiting, which holds its place.
  */
-@EngineOnly
 internal fun HalachicClock.bedikahDates(
     entries: List<Entry>,
     from: BedikahFrom,
@@ -431,6 +430,9 @@ data class Cycle(
         next: Cycle?,
     ): Boolean =
         date in bedikahDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
+
+    /** Whether [date] is the civil date of mikvah night, its evening. */
+    fun isMikvahNight(date: LocalDate): Boolean = mikvahNightDate == date
 
     /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them; a missed day made up for adds none. */
     fun dayOfSevenOn(date: LocalDate): Int = sevenDays.count { it <= date }

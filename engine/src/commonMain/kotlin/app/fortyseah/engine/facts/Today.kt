@@ -41,7 +41,7 @@ enum class Caution(
     val onMikvahNight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
-    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE),
+    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE, onMikvahNight = true),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     HEFSEK_LATE(
         FlagKind.HEFSEK_AFTER_DEADLINE,
@@ -66,10 +66,13 @@ enum class Caution(
     ;
 
     companion object {
-        /** The first caution, in this order, that [flags] call for. */
-        fun of(flags: List<Flag>): Caution? {
+        /** The first caution, in this order, that [flags] call for, of those [among]. */
+        fun of(
+            flags: List<Flag>,
+            among: (Caution) -> Boolean = { true },
+        ): Caution? {
             val kinds = flags.map { it.kind }
-            return entries.firstOrNull { c ->
+            return entries.filter(among).firstOrNull { c ->
                 if (c.together) c.flags.all(kinds::contains) else c.flags.any(kinds::contains)
             }
         }
@@ -360,17 +363,23 @@ internal fun todayView(
         second(StatusLine.KavuaSuggested)
     }
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
-    // on it, but not over a caution on mikvah night itself, such as staying apart tonight; preparing; a caution; a rav.
+    // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else for the rav.
     val caution = Caution.of(status.warnings)
+    val tonight = Caution.of(status.warnings) { it.onMikvahNight }?.takeIf { cycle?.isMikvahNight(today) == true }
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
-    val tonight = cycle?.mikvahNightDate == today && caution?.onMikvahNight == true
     when {
         status.pendingShailah != null -> {
             second(StatusLine.ShailahPending)
         }
 
-        missing?.asked == true && !tonight -> {
+        missing?.asked == true && tonight != null -> {
+            lines.clear()
+            lines += StatusLine.BedikahMissing(missing)
+            lines += StatusLine.Cautioned(tonight)
+        }
+
+        missing?.asked == true -> {
             second(StatusLine.BedikahMissing(missing))
         }
 
@@ -410,7 +419,7 @@ private fun mikvahLines(
     otherwise: StatusLine,
 ): List<StatusLine> {
     val night = cycle?.mikvahNight ?: return listOf(otherwise)
-    return if (cycle.mikvahNightDate == today) {
+    return if (cycle.isMikvahNight(today)) {
         listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, today))
     } else {
         listOf(otherwise, StatusLine.MikvahNight(night, checkNotNull(cycle.mikvahNightDate)))

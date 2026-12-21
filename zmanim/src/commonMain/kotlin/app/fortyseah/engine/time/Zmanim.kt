@@ -37,7 +37,11 @@ data class DayZmanim(
     val nightfall: Instant?,
     /** By [TimeRules.candleLightingMinutes] before sea-level sunset; given for every day. */
     val candleLighting: Instant?,
-)
+) {
+    init {
+        require(dawn != null || dawnIsFallback) { "A missing dawn is a fallback" }
+    }
+}
 
 /** Yom Tov days on which melacha is forbidden. */
 enum class YomTov {

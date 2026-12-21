@@ -467,16 +467,18 @@ class OnahRulesTest {
     }
 
     @Test
-    fun aMovedMikvahNightCancelledByASightingLeavesNoNoteOrQuestion() {
-        // Synthetic: as golden fixture 31, mikvah night moved off an Or Zarua onah; a sighting on 27 January ends it.
+    fun aMikvahNightMovedPastYomTovAndThenCancelledLeavesNoNoteOrQuestion() {
+        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos (rav question 17).
         val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.sighting("2027-01-20T10:00")
-        h.hefsek("2027-01-24T15:00")
-        h.sighting("2027-01-27T10:00")
-        val t = h.timeline("2027-01-24", "2027-02-02")
-        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in t.flagKinds(), "${t.flagKinds()}")
-        assertTrue(RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT !in t.ravQuestions())
+        h.sighting("2027-09-16T10:00")
+        h.hefsek("2027-10-07T15:00")
+        val moved = h.timeline("2027-10-06", "2027-10-20")
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flagKinds(), "${moved.flagKinds()}")
+        // A sighting in the seven days cancels that mikvah night: neither its note nor its question is left.
+        h.sighting("2027-10-10T10:00")
+        val cancelled = h.timeline("2027-10-06", "2027-10-20")
+        assertTrue(FlagKind.MIKVAH_NIGHT_MOVED !in cancelled.flagKinds(), "${cancelled.flagKinds()}")
+        assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV !in cancelled.ravQuestions())
     }
 
     @Test
@@ -679,6 +681,12 @@ class OnahRulesTest {
         // Synthetic: a birth on 1 Nisan 5787; its 24 months end in Nisan 5789 with no leap month in them: no question.
         val noLeap = History().apply { add(EntryType.BIRTH, "2027-04-08T10:00") }
         assertEquals(emptyList(), noLeap.timeline("2027-04-08", "2027-04-08").ravQuestions())
+        // Synthetic: a birth on 1 Nisan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
+        val toAdarI = History().apply { add(EntryType.BIRTH, "2025-03-30T10:00") }
+        assertEquals(
+            listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
+            toAdarI.timeline("2025-03-30", "2025-03-30").ravQuestions(),
+        )
     }
 
     @Test
