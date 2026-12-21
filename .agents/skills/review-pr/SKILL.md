@@ -39,8 +39,9 @@ repository. Assume nothing the code does not show.
 5. **Comments.** Each says what the code cannot, in at most two lines. A comment that restates a name is a finding.
 6. **One design.** The rules in `docs/rules/screens.md` hold.
 7. **Text, privacy, security.** Every new text is in English, Hebrew and Yiddish, in the common terms
-   `docs/rules/text.md` lists. "Veses" and "veset" appear in no new text. Nothing on a locked phone says what the app is
-   for. No new SDK, permission, network call or secret without its reason.
+   `docs/rules/text.md` lists, and Yiddish in the words of `docs/rules/yiddish.md`. "Veses" and "veset" appear in no
+   new text. Nothing on a locked phone says what the app is for. No new SDK, permission, network call or secret
+   without its reason.
 8. **Decisions recorded.** A change to architecture, privacy or a rule has a new file in `docs/adr/`.
 9. **Easy to review.** The description says which files hold the logic.
 

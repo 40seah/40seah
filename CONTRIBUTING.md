@@ -156,6 +156,7 @@ built-ins, boilerplate or DRY is fixed in the same pull request.
 ## Wording
 
 - Use common parlance for halachic terms: "seven clean days", שבעה נקיים, די זיבן ריינע טעג (ADR 0066).
+- Write Yiddish in the words and spelling of [docs/rules/yiddish.md](docs/rules/yiddish.md).
 - Notifications and anything visible on a locked screen must not reveal what the app is about.
 
 ## Reporting security problems

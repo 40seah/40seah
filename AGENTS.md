@@ -75,10 +75,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 Each module, and `docs/adr` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in
 the shared rule files under `docs/rules/` that it needs. Read it before you change a file there; some tools load it
-on their own. Two rule files apply everywhere:
+on their own. Three rule files apply everywhere:
 
 - Tests, in every module: @docs/rules/tests.md
 - Privacy, permissions, dependencies and build files: @docs/rules/privacy.md
+- Yiddish, before you write a single Yiddish word anywhere: @docs/rules/yiddish.md
 
 ## Skills
 
