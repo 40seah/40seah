@@ -6,6 +6,16 @@ under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yi
 [CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
 each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
+## 0.1.3
+
+- What's new shows once after an update, and again under Settings, About.
+- A Chabad minhag is offered.
+- Most open questions take the stricter side until you record your rav's answer.
+- After travel, the cycle's times follow where you are.
+- Bedikos: tick the days and times your rav told you, like days 1, 4 and 7; Today asks if a ticked day 1 or 7 has none.
+- Today shows Shabbat from candle lighting, as people say it.
+- More precise rules for bedikos, mikvah night and a vest kavua.
+
 ## 0.1.2
 
 - A Welcome screen opens the first run, and Today offers to add past periods afterwards.
