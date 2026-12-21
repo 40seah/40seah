@@ -175,10 +175,13 @@ class TodayViewTest {
     fun aDayOfTheSevenWithNoBedikahIsAQuestion() {
         // After sunset on day 1, Friday Dec 4, with no bedikah recorded.
         val v = sampleSeparation().todayView("2026-12-05T10:00")
-        assertEquals(StatusLine.BedikahMissing(MissingBedikah(1, asked = true)), v.lines[1])
+        assertEquals(StatusLine.BedikahMissing(MissingBedikah(1, asked = true, LocalDate(2026, 12, 4))), v.lines[1])
         // On mikvah night, between sunset and nightfall, the time of nightfall stays.
         val night = checkedThroughDay6().todayView("2026-12-10T17:00")
-        assertEquals(StatusLine.BedikahMissing(MissingBedikah(7, asked = true)), night.lines.first())
+        assertEquals(
+            StatusLine.BedikahMissing(MissingBedikah(7, asked = true, LocalDate(2026, 12, 10))),
+            night.lines.first(),
+        )
         assertIs<StatusLine.AfterNightfall>(night.lines.last())
         assertEquals(Ring.Segments(Tone.SEVEN_DAYS, 7, 7), night.ring)
     }

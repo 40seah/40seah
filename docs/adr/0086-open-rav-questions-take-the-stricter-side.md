@@ -1,6 +1,6 @@
 # 0086. Open rav questions take the stricter side
 
-- Status: Accepted
+- Status: Accepted, amended by [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md)
 - Date: 2026-12-20
 - Amends: [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md)
 

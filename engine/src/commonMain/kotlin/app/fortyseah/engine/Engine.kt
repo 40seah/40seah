@@ -188,6 +188,7 @@ object Engine {
                     .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
             missingBedikah =
                 cycle?.takeIf { inCycle }?.let { missingBedikah(it, entries, settings, moment.dayDate, clock) },
+            ravQuestions = timeline.flags.mapNotNull { it.question }.distinct(),
             kavuaSuggestions = timeline.kavuaSuggestions,
             pendingShailah = timeline.pendingShailahs.lastOrNull(),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
@@ -216,7 +217,7 @@ object Engine {
                 .map { it.date }
         if (days[i] in checked || days[i] in missedBedikahDates(entries)) return null
         val firstOrLast = i == 0 || i == days.lastIndex
-        return MissingBedikah(i + 1, asked = firstOrLast && sep.missedBedikahDay.asksHer)
+        return MissingBedikah(i + 1, asked = firstOrLast && sep.missedBedikahDay.asksHer, days[i])
     }
 
     /**

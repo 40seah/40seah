@@ -314,18 +314,30 @@ class SeparationTest {
         h.hefsek("2027-01-07T15:00")
         // Day 1 is Friday 8 January: nothing to say on the day; the day after, she is asked (rav question 16).
         assertNull(h.status("2027-01-08T12:00").missingBedikah)
-        assertEquals(MissingBedikah(1, asked = true), h.status("2027-01-09T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(1, asked = true, LocalDate(2027, 1, 8)),
+            h.status("2027-01-09T12:00").missingBedikah,
+        )
         // By the lenient option, it is a question for a rav.
         val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
-        assertEquals(MissingBedikah(1, asked = false), h.status("2027-01-09T12:00", askRav).missingBedikah)
+        assertEquals(
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8)),
+            h.status("2027-01-09T12:00", askRav).missingBedikah,
+        )
         // A day between: a question for a rav.
-        assertEquals(MissingBedikah(2, asked = false), h.status("2027-01-10T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
+            h.status("2027-01-10T12:00").missingBedikah,
+        )
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00").missingBedikah)
         // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it.
         h.bedikah("2027-01-14T20:00")
-        assertEquals(MissingBedikah(7, asked = true), h.status("2027-01-15T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
         h.bedikah("2027-01-14T15:00")
         assertNull(h.status("2027-01-15T12:00").missingBedikah)
     }
@@ -339,7 +351,10 @@ class SeparationTest {
                 hefsek("2027-01-07T15:00")
                 bedikah("2027-01-13T17:05")
             }
-        assertEquals(MissingBedikah(7, asked = true), h.status("2027-01-15T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
     }
 
     @Test
@@ -351,7 +366,10 @@ class SeparationTest {
                 hefsek("2027-01-07T15:00")
                 bedikah("2027-01-08T07:00")
             }
-        assertEquals(MissingBedikah(1, asked = true), h.status("2027-01-09T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(1, asked = true, LocalDate(2027, 1, 8)),
+            h.status("2027-01-09T12:00").missingBedikah,
+        )
         val fromDawn = customSeparation { it.copy(bedikahFrom = BedikahFrom.DAWN) }
         assertNull(h.status("2027-01-09T12:00", fromDawn).missingBedikah)
         // At night it counts for no day by either.

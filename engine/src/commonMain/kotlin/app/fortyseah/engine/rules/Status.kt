@@ -67,6 +67,8 @@ data class Status(
     val bedikahNeeded: VesesOnah? = null,
     /** A day of the seven days, on the day after it, when it had no bedikah recorded. */
     val missingBedikah: MissingBedikah? = null,
+    /** Open questions for her rav, from the notices around now that he has not answered (ADRs 0086, 0087). */
+    val ravQuestions: List<RavQuestion> = emptyList(),
     /** Patterns that look like a vest kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /**
@@ -97,4 +99,5 @@ internal fun NextEntry.Hefsek.deadlines(
 data class MissingBedikah(
     val day: Int,
     val asked: Boolean,
+    val date: LocalDate,
 )

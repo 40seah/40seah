@@ -4,6 +4,7 @@ import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
@@ -13,6 +14,7 @@ import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.presetTitle
+import app.fortyseah.ui.settings.ravQuestionTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.ui.text.named
@@ -32,6 +34,8 @@ class RuleTextTest {
         }
         RuleGroup.entries.forEach { assertEquals("group_" + it.name.lowercase(), groupTitle(it).key) }
         PresetId.entries.forEach { assertEquals("preset_" + it.key.replace('-', '_'), presetTitle(it).key) }
+        // Each question for the rav has a title, its rule's or its own, for its page and dialog.
+        RavQuestion.entries.forEach { assertNotNull(ravQuestionTitle(it)) }
         // Each of the calendar's times says, on its card, what the calendar counts from it.
         CalendarTime.entries.forEach { Res.allStringResources.named(it.key + ".note") }
     }

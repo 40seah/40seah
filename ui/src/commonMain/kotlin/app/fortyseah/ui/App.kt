@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
@@ -30,6 +32,7 @@ import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.settings.LockScreen
+import app.fortyseah.ui.settings.MissingBedikahDialog
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.setup.FirstRun
@@ -222,12 +225,14 @@ private fun TabPage(
         Tab.Today -> {
             val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
             val clock24 = LocalUses24HourClock.current
+            var missing by remember { mutableStateOf<MissingBedikah?>(null) }
             TodayScreen(
                 state = state,
                 onPress = model::press,
                 canRequestLocation = platform.canRequestLocation,
                 onRequestLocation = platform::requestLocation,
                 onShowDay = model::showDay,
+                onLine = { line -> lineAction(model, line) { missing = it } },
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.openShailahs().size },
                 onOpenShailahs = model::openShailahList,
@@ -242,6 +247,12 @@ private fun TabPage(
                 notifications = { recentNotifications(model, clock24) },
             )
             remember(model.revision) { model.whatsNew() }?.let { WhatsNewSheet(it, model::sawWhatsNew) }
+            missing?.let { m ->
+                MissingBedikahDialog(m) { checked ->
+                    missing = null
+                    checked?.let { model.answerMissingBedikah(m.date, it) }
+                }
+            }
         }
 
         Tab.Calendar -> {
@@ -351,6 +362,29 @@ private fun NoPlaceYet(
 ) = // Without Today's Undo: the Calendar shows its own.
     CompositionLocalProvider(LocalPageFoot provides {}) {
         TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, modifier)
+    }
+
+/**
+ * What a tap on Today's [line] does: a question for her rav opens their page; a day of the seven she is asked about
+ * opens the question, through [ask].
+ */
+private fun lineAction(
+    model: AppModel,
+    line: StatusLine,
+    ask: (MissingBedikah) -> Unit,
+): (() -> Unit)? =
+    when (line) {
+        StatusLine.AskRav -> {
+            { model.open(Card(CardKind.RAV)) }
+        }
+
+        is StatusLine.BedikahMissing -> {
+            line.missing.takeIf { it.asked }?.let { { ask(it) } }
+        }
+
+        else -> {
+            null
+        }
     }
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds

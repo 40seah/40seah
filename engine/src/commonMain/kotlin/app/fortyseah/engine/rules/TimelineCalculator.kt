@@ -202,7 +202,11 @@ internal class TimelineCalculator(
             periods = periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
             onahs = onahs,
             cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(i) > rangeStart },
-            flags = flags.filter { it.at >= rangeStart && it.at < rangeEnd }.sortedBy { it.at },
+            // A question her rav answered is no longer raised (ADR 0087).
+            flags =
+                flags
+                    .filter { it.at >= rangeStart && it.at < rangeEnd && it.question !in settings.ravAnswers }
+                    .sortedBy { it.at },
             vestosPausedFrom = pausedFromInstant,
             nursing = nursing?.run { start.window().start..<endExclusive.window().start },
             pendingShailahs =
@@ -928,7 +932,7 @@ internal class TimelineCalculator(
                     if (ves.yomHachodeshMissingDay == MissingMonthDay.BOTH_AND_NEXT_30TH &&
                         sameDayInMonthsAfter(o.dayDate).take(SHORT_MONTHS_IN_A_ROW).all { it == null }
                     ) {
-                        flagOnce(Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH))
+                        flagOnce(Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.NEXT_THIRTIETH))
                     }
                     for ((target, moved) in sameDateNextMonth(o.dayDate)) {
                         val slot = OnahSlot(target, o.onah)

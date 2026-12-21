@@ -89,6 +89,7 @@ import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.past_count
+import app.fortyseah.ui.res.rav_changed
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_help
@@ -149,6 +150,8 @@ fun SettingsScreen(
                 CardKind.KAVUA,
                 stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
             )
+            val asks = remember(revision) { model.ravQuestions().size }
+            Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
@@ -317,6 +320,10 @@ fun SettingCard(
 
             CardKind.KAVUA -> {
                 KavuaChoices(model)
+            }
+
+            CardKind.RAV -> {
+                RavQuestionsPage(model)
             }
 
             CardKind.NOTIFICATIONS -> {
@@ -499,12 +506,16 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
     }
-    SettingsCodec.rules.groupBy { it.group }.forEach { (group, rules) ->
+    // A rule an open question for the rav sets is changed only by his answer, on the questions page (ADR 0087).
+    SettingsCodec.rules.filter { it.question == null }.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it) } }
     }
 }
 
-/** A rule with its value in [settings]; under Custom it opens the rule's card. */
+/**
+ * A rule with its value in [settings], marked when her rav's answer set it; under Custom it opens the rule's card,
+ * unless an open question for the rav sets it.
+ */
 @Composable
 internal fun RuleRow(
     model: AppModel,
@@ -512,8 +523,16 @@ internal fun RuleRow(
     rule: Rule,
 ) = ListRow(
     stringResource(ruleTitle(rule.key)),
+    detail = stringResource(Res.string.rav_changed).takeIf { rule.question in settings.ravAnswers },
     value = stringResource(optionLabel(rule.value(settings))),
-    onClick = if (settings.isEditable) ({ model.open(Card(CardKind.RULE, rule.key)) }) else null,
+    onClick =
+        if (settings.isEditable &&
+            rule.question == null
+        ) {
+            ({ model.open(Card(CardKind.RULE, rule.key)) })
+        } else {
+            null
+        },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */

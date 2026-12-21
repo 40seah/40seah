@@ -30,6 +30,8 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
+    /** The open question its default awaits: set only by her rav's answer, and off the Custom page (ADR 0087). */
+    val question: RavQuestion? = null,
 ) {
     fun value(settings: HalachicSettings): String = read(settings)
 
@@ -64,12 +66,14 @@ object SettingsCodec {
             name: String,
             noinline read: (T) -> E,
             noinline write: (T, E) -> T,
+            question: RavQuestion? = null,
         ) = Rule(
             "$prefix.$name",
             group,
             enumValues<E>().map { optionKey(it) },
             { optionKey(read(get(it))) },
             { s, v -> put(s, write(get(s), enumValueOf<E>(v.uppercase().replace('-', '_')))) },
+            question,
         )
     }
 
@@ -105,10 +109,12 @@ object SettingsCodec {
             hefsek.choice<SightingAfterSunset>("sighting-after-sunset", {
                 it.sightingAfterSunset
             }, { r, v -> r.copy(sightingAfterSunset = v) }),
-            hefsek.choice<BedikahFrom>("bedikah-from", { it.bedikahFrom }, { r, v -> r.copy(bedikahFrom = v) }),
+            hefsek.choice<BedikahFrom>("bedikah-from", {
+                it.bedikahFrom
+            }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE),
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
-            }, { r, v -> r.copy(missedBedikahDay = v) }),
+            }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
@@ -117,30 +123,32 @@ object SettingsCodec {
             }, { r, v -> r.copy(vestOnahOnMikvahNight = v) }),
             sep.choice<Day31OnMikvahNight>("day-31-on-mikvah-night", {
                 it.day31OnMikvahNight
-            }, { r, v -> r.copy(day31OnMikvahNight = v) }),
+            }, { r, v -> r.copy(day31OnMikvahNight = v) }, RavQuestion.DAY_31_ON_MIKVAH_NIGHT),
             sep.choice<MovedOntoYomTov>("moved-onto-yom-tov", {
                 it.movedOntoYomTov
-            }, { r, v -> r.copy(movedOntoYomTov = v) }),
+            }, { r, v -> r.copy(movedOntoYomTov = v) }, RavQuestion.MOVED_ONTO_YOM_TOV),
             sep.choice<TishaBavPutOff>("tisha-bav-put-off", {
                 it.tishaBavPutOff
             }, { r, v -> r.copy(tishaBavPutOff = v) }),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
-            zmanim.choice<Dawn>("dawn", { it.dawn }, { r, v -> r.copy(dawn = v) }),
+            zmanim.choice<Dawn>("dawn", { it.dawn }, { r, v -> r.copy(dawn = v) }, RavQuestion.EARLY_DAWN),
             onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
                 it.beinHashmashosSighting
             }, { r, v -> r.copy(beinHashmashosSighting = v) }),
             onah.choice<BedikahBlood>("bedikah-blood", { it.bedikahBlood }, { r, v -> r.copy(bedikahBlood = v) }),
             onah.choice<FindingsSetAVest>("findings-set-a-vest", {
                 it.findingsSetAVest
-            }, { r, v -> r.copy(findingsSetAVest = v) }),
+            }, { r, v -> r.copy(findingsSetAVest = v) }, RavQuestion.FINDINGS_SET_A_VEST),
             onah.choice<OnahRestriction>("during-the-onah", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),
             beinonis.choice<BeinonisDays>("onah-beinonis-days", {
                 it.onahBeinonisDays
             }, { r, v -> r.copy(onahBeinonisDays = v) }),
-            beinonis.choice<Day31Alone>("day-31-alone", { it.day31Alone }, { r, v -> r.copy(day31Alone = v) }),
+            beinonis.choice<Day31Alone>("day-31-alone", {
+                it.day31Alone
+            }, { r, v -> r.copy(day31Alone = v) }, RavQuestion.DAY_31_ALONE),
             beinonis.choice<VestSpan>("onah-beinonis-length", {
                 it.onahBeinonisSpan
             }, { r, v -> r.copy(onahBeinonisSpan = v) }),
@@ -155,24 +163,24 @@ object SettingsCodec {
             }, { r, v -> r.copy(beinonisBedikah = v) }),
             beinonis.choice<ReminderBedikahUntil>("reminder-bedikah-until", {
                 it.reminderBedikahUntil
-            }, { r, v -> r.copy(reminderBedikahUntil = v) }),
+            }, { r, v -> r.copy(reminderBedikahUntil = v) }, RavQuestion.REMINDER_BEDIKAH),
             orZarua.choice<OrZaruaFor>("or-zarua-vestos", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
             orZarua.choice<OrZaruaBeforeBeinonis>("onah-before-beinonis", {
                 it.orZaruaBeforeBeinonis
-            }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }),
+            }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }, RavQuestion.ONAH_BEFORE_BEINONIS),
             orZarua.choice<Kept>("or-zarua-carried-over", {
                 it.orZaruaCarriedOver
             }, { r, v -> r.copy(orZaruaCarriedOver = v) }),
             orZarua.choice<OrZaruaOnMikvahNight>("or-zarua-on-mikvah-night", {
                 it.orZaruaOnMikvahNight
-            }, { r, v -> r.copy(orZaruaOnMikvahNight = v) }),
+            }, { r, v -> r.copy(orZaruaOnMikvahNight = v) }, RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT),
             haflagah.choice<HaflagahCount>("haflagah-counted", {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
             hachodesh.choice<KavuaPastShortMonth>("kavua-past-a-short-month", {
                 it.kavuaPastShortMonth
-            }, { r, v -> r.copy(kavuaPastShortMonth = v) }),
+            }, { r, v -> r.copy(kavuaPastShortMonth = v) }, RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH),
             hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
                 it.yomHachodeshAfterNewFlow
             }, { r, v -> r.copy(yomHachodeshAfterNewFlow = v) }),
@@ -190,8 +198,11 @@ object SettingsCodec {
                 "kavua-uprooting",
                 { it.kavuaUprooting },
                 { r, v -> r.copy(kavuaUprooting = v) },
+                RavQuestion.UPROOTING_WITHOUT_BEDIKAH,
             ),
-            ves.choice<WeekdayVest>("weekday-vest", { it.weekdayVest }, { r, v -> r.copy(weekdayVest = v) }),
+            ves.choice<WeekdayVest>("weekday-vest", {
+                it.weekdayVest
+            }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
@@ -201,8 +212,20 @@ object SettingsCodec {
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
             life.choice<KavuaWithin24Months>("kavua-within-24-months", {
                 it.kavuaWithin24Months
-            }, { r, v -> r.copy(kavuaWithin24Months = v) }),
+            }, { r, v -> r.copy(kavuaWithin24Months = v) }, RavQuestion.KAVUA_WITHIN_24_MONTHS),
         )
+
+    /** The rule whose default awaits [question], if it has one. */
+    fun ruleFor(question: RavQuestion): Rule? = rules.firstOrNull { it.question == question }
+
+    /** [settings] with her rav's [answers] (ADR 0087): each sets its question's rule; one that does not fit is left. */
+    fun withRavAnswers(
+        settings: HalachicSettings,
+        answers: Map<RavQuestion, String>,
+    ): HalachicSettings =
+        answers.entries.fold(settings.copy(ravAnswers = answers)) { s, (question, value) ->
+            ruleFor(question)?.let { rule -> validOrNull { rule.with(s, value) } } ?: s
+        }
 
     /** The rule stored as [key]; throws [IllegalArgumentException] for a key the app lacks. */
     fun rule(key: String): Rule = requireNotNull(rules.firstOrNull { it.key == key }) { "Unknown rule: $key" }
@@ -233,7 +256,9 @@ object SettingsCodec {
     fun rows(settings: HalachicSettings): Map<String, String?> {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
         val base = encode(Presets.of(settings.base))
-        return encode(settings).mapValues { (key, value) ->
+        // A rule her rav answered keeps its own row: his answer is stored apart from Custom's.
+        val answered = rules.filter { it.question in settings.ravAnswers }.map { it.key }.toSet()
+        return (encode(settings) - answered).mapValues { (key, value) ->
             value.takeIf { key == PRESET || key == BASE || base[key] != value }
         }
     }

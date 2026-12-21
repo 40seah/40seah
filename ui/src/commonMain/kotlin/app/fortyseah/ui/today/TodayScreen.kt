@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.coerceIn
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.facts.day
@@ -98,6 +99,7 @@ fun TodayScreen(
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
+    onLine: (StatusLine) -> (() -> Unit)? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
     pastPeriodsOffer: Boolean = false,
@@ -136,7 +138,7 @@ fun TodayScreen(
             },
             above = { StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }) },
             below = {
-                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onTick, onWeek, termsHint)
+                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onLine, onTick, onWeek, termsHint)
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -206,6 +208,7 @@ private fun StatusLines(
     canRequestLocation: Boolean,
     onRequestLocation: () -> Unit,
     onShowDay: (LocalDate) -> Unit,
+    onLine: (StatusLine) -> (() -> Unit)?,
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
     termsHint: Boolean,
@@ -227,7 +230,7 @@ private fun StatusLines(
         state.view.lines.forEachIndexed { i, line ->
             LinkLine(
                 statusText(line, tz),
-                line.day?.let { day -> { onShowDay(day) } },
+                line.day?.let { day -> { onShowDay(day) } } ?: onLine(line),
                 strong = i == 0,
                 label = stringResource(Res.string.show_day),
             )

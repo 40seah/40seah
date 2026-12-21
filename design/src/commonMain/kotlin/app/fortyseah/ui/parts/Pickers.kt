@@ -156,12 +156,16 @@ fun TimeDialog(
     }) { TimePicker(state) }
 }
 
-/** A short list of choices in a dialog, the current one in bold; [onDone] gets null when it is dismissed. */
+/**
+ * A short list of choices in a dialog, under an optional [note], the current one in bold; [onDone] gets null when it
+ * is dismissed.
+ */
 @Composable
 fun <T> ChoiceDialog(
     title: String,
     choices: List<Pair<T, String>>,
     selected: T,
+    note: String? = null,
     onDone: (T?) -> Unit,
 ) {
     AlertDialog(
@@ -170,6 +174,7 @@ fun <T> ChoiceDialog(
         title = { Text(title) },
         text = {
             Column(Modifier.selectableGroup()) {
+                note?.let { Text(plainTerms(it), Modifier.padding(bottom = Space.Small)) }
                 choices.forEach { (value, label) ->
                     Text(
                         label,

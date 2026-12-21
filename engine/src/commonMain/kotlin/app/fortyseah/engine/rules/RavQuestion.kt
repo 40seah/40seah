@@ -13,8 +13,11 @@ enum class RavQuestion(
     /** A weekday vest is found at three periods (BB 30:1). */
     WEEKDAY_VEST(7),
 
-    /** The next 30th is kept past months with no 30th, and a vest kavua through such a month only lechumra. */
+    /** A vest kavua through a month with no 30th is kept only lechumra. */
     THIRTIETH_PAST_A_SHORT_MONTH(12),
+
+    /** The next 30th is kept past more than one month with no 30th. */
+    NEXT_THIRTIETH(12),
 
     /** A sighting after sunset counts for the later day, for the days before the hefsek. */
     SIGHTING_AFTER_SUNSET(13),
@@ -64,3 +67,6 @@ enum class RavQuestion(
     /** Day 31 as her only day of onah beinonis keeps every rule of it. */
     DAY_31_ALONE(24),
 }
+
+/** Her rav's answer to a question with no rule of its own: she asked, and the app's way stands. */
+const val RAV_NOTED = "noted"

@@ -11,8 +11,10 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
@@ -142,6 +144,12 @@ class Snapshot internal constructor(
     }
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
+
+    /** The questions for her rav that the notices around now raise ([Status.ravQuestions]). */
+    val ravQuestions: List<RavQuestion> get() = status.ravQuestions
+
+    /** Yesterday, a day of the seven days with no bedikah, when she is asked about it ([Status.missingBedikah]). */
+    val missingBedikah: MissingBedikah? get() = status.missingBedikah
     val kavuahs: List<Kavua> get() = timeline.kavuahs
 
     /** When [date]'s bedikah is due by at [place]: its sunset. */

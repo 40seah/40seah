@@ -22,6 +22,11 @@ data class HalachicSettings(
      * (not by [SettingsCodec]) and kept whatever the preset, so the engine gets every input in one value.
      */
     val kavuaDecisions: List<KavuaDecision> = emptyList(),
+    /**
+     * Her rav's answers to the open questions (ADR 0087), each an option of the question's rule or [RAV_NOTED]. Hers,
+     * like [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
+     */
+    val ravAnswers: Map<RavQuestion, String> = emptyMap(),
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }

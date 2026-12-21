@@ -220,6 +220,9 @@ sealed interface StatusLine {
         val missing: MissingBedikah,
     ) : StatusLine
 
+    /** The app took the stricter side of a question her rav has not answered: to ask him (ADR 0087). */
+    data object AskRav : StatusLine
+
     /** A pattern looks like a vest kavua and waits for her answer, in Settings. */
     data object KavuaSuggested : StatusLine
 
@@ -358,7 +361,7 @@ internal fun todayView(
         second(StatusLine.KavuaSuggested)
     }
     // The pending shailah; before candle lighting, preparing for mikvah night; the day after it, a day of the seven
-    // with no bedikah; else something to ask about.
+    // with no bedikah; else something to ask about, or a question for her rav.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
@@ -377,6 +380,10 @@ internal fun todayView(
 
         caution != null -> {
             second(StatusLine.Cautioned(caution))
+        }
+
+        status.ravQuestions.isNotEmpty() -> {
+            second(StatusLine.AskRav)
         }
     }
     return TodayView(action, ring, lines.take(MAX_LINES), permittedDays, standing)

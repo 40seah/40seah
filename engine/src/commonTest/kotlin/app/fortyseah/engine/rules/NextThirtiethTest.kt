@@ -81,9 +81,9 @@ class NextThirtiethTest {
     fun aSightingOnThe30thBeforeTwoShortMonthsAsksAboutTheNext30th() {
         // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat (rav question 12).
         val h = History().apply { sightings("10:00", "$tishrei30") }
-        assertTrue(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH in h.timeline("$tishrei30", "$shevat30").ravQuestions())
+        assertTrue(RavQuestion.NEXT_THIRTIETH in h.timeline("$tishrei30", "$shevat30").ravQuestions())
         val av = History().apply { sightings("10:00", "$av30") }
-        assertTrue(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH !in av.timeline("$av30", "$tishrei30").ravQuestions())
+        assertTrue(RavQuestion.NEXT_THIRTIETH !in av.timeline("$av30", "$tishrei30").ravQuestions())
     }
 
     @Test

@@ -46,6 +46,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.DayBoundaries
@@ -98,6 +99,7 @@ import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
@@ -295,6 +297,9 @@ enum class CardKind(
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
+
+    /** The questions for her rav and his answers (ADR 0087). */
+    RAV(Res.string.settings_rav, LineIcon.QUESTION),
 
     /** The Zmanim settings page (ADR 0042): its rows open [ZMAN] cards. */
     ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
@@ -755,6 +760,33 @@ class AppModel(
     fun kavuahs(now: Instant = clock.now()): KavuaState {
         val snapshot = snapshot(now) ?: return KavuaState()
         return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
+    }
+
+    /** The questions for her rav the notices around now raise, and his answers so far (ADR 0087). */
+    fun ravQuestions(now: Instant = clock.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()
+
+    /** Saves her rav's [answer] to [question], an option of its rule or [RAV_NOTED]; null takes it back. */
+    fun answerRav(
+        question: RavQuestion,
+        answer: String?,
+    ) {
+        store.settings.answerRav(question, answer)
+        revision++
+    }
+
+    /**
+     * Her answer about a day of the seven days with no bedikah recorded: she [checked] it, so its bedikah is saved,
+     * or she missed it, saved as such, and the engine adds a day (rav question 16).
+     */
+    fun answerMissingBedikah(
+        date: LocalDate,
+        checked: Boolean,
+    ) {
+        val slot = DAY_SLOTS.first()
+        if (checked) return checkOff(slot, date)
+        val snapshot = snapshot() ?: return
+        store.entries.add(EntryType.MISSED_BEDIKAH, bedikahTime(slot, date, snapshot), snapshot.place)
+        entriesChanged()
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */

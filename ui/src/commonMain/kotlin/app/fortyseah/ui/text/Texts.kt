@@ -41,6 +41,7 @@ import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_ask_rav
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
@@ -250,6 +251,10 @@ fun statusText(
 
         StatusLine.KavuaSuggested -> {
             stringResource(Res.string.status_kavua_suggested)
+        }
+
+        StatusLine.AskRav -> {
+            stringResource(Res.string.status_ask_rav)
         }
 
         is StatusLine.PrepareMikvah -> {

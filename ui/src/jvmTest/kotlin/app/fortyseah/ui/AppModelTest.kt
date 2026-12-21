@@ -8,6 +8,7 @@ import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
@@ -57,6 +58,50 @@ class AppModelTest {
 
     /** The bedikos on the day card of [day] December 2026. */
     private fun card(day: Int) = assertNotNull(model.day(LocalDate(2026, 12, day), now)).bedikos
+
+    @Test
+    fun herAnswerAboutAMissedDayOneMovesMikvahNight() {
+        // Synthetic: the seven days from Friday 4 December 2026, no bedikah on day 1 (rav question 16).
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-05T15:00:00Z")
+        val asked =
+            assertNotNull(
+                model
+                    .today(now)
+                    ?.view
+                    ?.lines
+                    ?.filterIsInstance<StatusLine.BedikahMissing>()
+                    ?.single(),
+            )
+        assertEquals(LocalDate(2026, 12, 4), asked.missing.date)
+        model.answerMissingBedikah(asked.missing.date, checked = false)
+        assertTrue(
+            model
+                .today(now)!!
+                .view.lines
+                .none { it is StatusLine.BedikahMissing },
+        )
+        assertEquals(
+            StatusLine.DayOfSeven(1),
+            model
+                .today(now)!!
+                .view.lines
+                .first(),
+        )
+    }
+
+    @Test
+    fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
+        // Synthetic: a night sighting keeps day 29's day onah by the stricter default (rav question 11).
+        store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
+        now = Instant.parse("2026-12-20T15:00:00Z")
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in model.ravQuestions(now))
+        assertEquals(PresetId.CHASSIDISH, model.halachic().preset)
+        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+    }
 
     @Test
     fun daysAheadShowTheNextStepsOnTimeAsTheCalendarDoes() {
