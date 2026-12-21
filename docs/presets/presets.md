@@ -963,7 +963,7 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 - `ovadia-yosef`: She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`)
   - Who holds it: TH 2, 13:5, pp. שיז to שיח [345 to 346] ("אבל אם לא בדקה בראשון או בשביעי, לא עלו לה לשבעה נקיים, וצריכה לחזור ולספור")
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
-- `mordechai-eliyahu`: As R. Ovadia Yosef (`RECOUNT`) **(inferred: his "in most cases")**
+- `mordechai-eliyahu`: The seven days start again (`RECOUNT`), as in most cases by his source, which has her ask a chacham: awaiting the rav (rulings-log question 16) **(inferred: his "in most cases")**
   - Who holds it: DT pp. קלד to קלה [143 to 144]: with no bedikah on the first and last day, ask a chacham, as in most cases she counts again
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 

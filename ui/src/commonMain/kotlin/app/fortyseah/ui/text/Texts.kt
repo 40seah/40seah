@@ -92,6 +92,7 @@ import app.fortyseah.ui.res.why_kavua_date_findings
 import app.fortyseah.ui.res.why_kavua_interval
 import app.fortyseah.ui.res.why_kavua_interval_findings
 import app.fortyseah.ui.res.why_kavua_interval_onahs
+import app.fortyseah.ui.res.why_kavua_interval_onahs_findings
 import app.fortyseah.ui.res.why_onah_beinonis
 import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
@@ -408,6 +409,7 @@ private fun whyText(line: WhyLine): String =
             val p = line.pattern
             val text =
                 when {
+                    p.fromFindings && p.inOnahs -> Res.string.why_kavua_interval_onahs_findings
                     p.fromFindings -> Res.string.why_kavua_interval_findings
                     p.inOnahs -> Res.string.why_kavua_interval_onahs
                     else -> Res.string.why_kavua_interval

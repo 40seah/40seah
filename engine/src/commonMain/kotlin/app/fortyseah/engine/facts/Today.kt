@@ -360,8 +360,8 @@ internal fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah; before candle lighting, preparing for mikvah night; the day after it, a day of the seven
-    // with no bedikah; else something to ask about, or a question for her rav.
+    // The pending shailah; preparing for mikvah night; a day of the seven with no bedikah; something to ask about;
+    // else a question for her rav, which never hides the hefsek's deadline or mikvah night.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
@@ -382,7 +382,7 @@ internal fun todayView(
             second(StatusLine.Cautioned(caution))
         }
 
-        status.ravQuestions.isNotEmpty() -> {
+        status.ravQuestions.isNotEmpty() && lines.none { it.isAboutTheHefsekOrMikvah } -> {
             second(StatusLine.AskRav)
         }
     }
@@ -444,6 +444,9 @@ private fun kindOf(reason: Reason): OnahReason =
     }
 
 private const val MAX_LINES = 2
+
+private val StatusLine.isAboutTheHefsekOrMikvah: Boolean
+    get() = this is StatusLine.HefsekBy || this is StatusLine.AfterNightfall || this is StatusLine.MikvahNight
 
 /** What people call the day at a moment: the calendar's weekday, except on Shabbos and Yom Tov and the night after. */
 sealed interface DayName {

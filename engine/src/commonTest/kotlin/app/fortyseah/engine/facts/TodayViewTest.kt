@@ -72,6 +72,20 @@ class TodayViewTest {
     }
 
     @Test
+    fun aQuestionForHerRavNeverHidesTheHefsekDeadlineOrMikvahNight() {
+        // Synthetic: a night sighting in Shevat 5787, whose day 29 the stricter default keeps (rav question 11).
+        val h = History().apply { sighting("2027-01-09T21:00") }
+        val hefsekDay = h.todayView("2027-01-14T10:00")
+        assertIs<StatusLine.HefsekBy>(hefsekDay.lines[1])
+        h.hefsek("2027-01-14T15:00")
+        h.bedikah("2027-01-15T09:00")
+        assertIs<StatusLine.MikvahNight>(h.todayView("2027-01-16T10:00").lines[1])
+        assertIs<StatusLine.AfterNightfall>(h.todayView("2027-01-21T10:00").lines[1])
+        h.mikvah("2027-01-21T21:00")
+        assertTrue(StatusLine.AskRav in h.todayView("2027-01-23T10:00").lines)
+    }
+
+    @Test
     fun afterMikvahThePermittedRingCountsDownToTheNextOnah() {
         val v = sampleCycle().todayView("2026-12-14T10:00")
         assertEquals(Action.SIGHTING, v.action)

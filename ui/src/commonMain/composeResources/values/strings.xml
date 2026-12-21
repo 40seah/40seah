@@ -138,6 +138,7 @@
     <string name="why_kavua_date">[Vest kavua](vest_kavua): day %1$s of the Hebrew month, set by %2$s [sightings](sighting)</string>
     <string name="why_kavua_date_findings">[Vest kavua](vest_kavua): day %1$s of the Hebrew month, set by blood found on %2$s bedikos</string>
     <string name="why_kavua_interval_findings">[Vest kavua](vest_kavua): every %1$s days, set by blood found on %2$s bedikos</string>
+    <string name="why_kavua_interval_onahs_findings">[Vest kavua](vest_kavua): every %1$s onahs, set by blood found on %2$s bedikos</string>
     <string name="why_or_zarua">[Or Zarua](or_zarua), the onah before · %1$s</string>
     <string name="why_bedikah_onah">[The onah before](bedikah_onah), as bedikos found blood that long before her periods · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>

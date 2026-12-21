@@ -128,6 +128,7 @@
     <string name="why_kavua_date">[וסת קבוע](vest_kavua): טאג %1$s אין אידישן חודש, באשטימט דורך %2$s [ראיות](sighting)</string>
     <string name="why_kavua_date_findings">[וסת קבוע](vest_kavua): טאג %1$s אין אידישן חודש, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
     <string name="why_kavua_interval_findings">[וסת קבוע](vest_kavua): יעדע %1$s טעג, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
+    <string name="why_kavua_interval_onahs_findings">[וסת קבוע](vest_kavua): יעדע %1$s עונות, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), די עונה פריער · %1$s</string>
     <string name="why_bedikah_onah">[די עונה פריער](bedikah_onah), ווייל בדיקות האבן געפונען בלוט אזוי פיל צייט פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>

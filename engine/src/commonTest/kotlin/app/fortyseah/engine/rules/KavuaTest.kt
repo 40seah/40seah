@@ -85,6 +85,27 @@ class KavuaTest {
     }
 
     @Test
+    fun aFullVestKavuaFromFindingsIsUprootedByPeriodsLikeAnyOther() {
+        // Synthetic: findings 28 days apart set a haflagah in full (TH 1, 8:37); three periods off it uproot it.
+        val settings =
+            customVestos(PresetId.OVADIA_YOSEF) {
+                it.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF, kavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE)
+            }
+        val h = History()
+        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").map(LocalDate::parse).forEach { d ->
+            h.bloodOnBedikah("${d}T10:00")
+            h.hefsek("${d.plusDays(5)}T13:00")
+            h.mikvah("${d.plusDays(12)}T23:30")
+        }
+        val set = h.timeline(settings, LocalDate(2027, 4, 1), LocalDate(2027, 4, 30)).kavuahs.single()
+        assertTrue(set.pattern.fromFindings && !set.pattern.lechumra)
+        assertTrue(set.cancelsOnahBeinonis)
+        listOf("2027-04-29", "2027-06-01", "2027-07-05").forEach { h.sighting("${it}T10:00") }
+        val after = h.timeline(settings, LocalDate(2027, 7, 1), LocalDate(2027, 8, 31)).kavuahs.single()
+        assertNotNull(after.uprootedFrom, "uprooted by three periods off it")
+    }
+
+    @Test
     fun aWeekdayVestKeptLechumraGivesWayToTheHaflagahOfItsWeeksSetByItself() {
         // A fourth Sunday: the haflagah of 29 is set by itself, keeping the same onahs, so the lechumra one gives way.
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-31", "2027-02-28", "2027-03-28") }

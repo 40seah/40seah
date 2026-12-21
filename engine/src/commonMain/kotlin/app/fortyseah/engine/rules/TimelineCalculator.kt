@@ -858,10 +858,10 @@ internal class TimelineCalculator(
                     flags += Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.LONG_CYCLES_AFTER_A_PAUSE)
                 }
             }
-            // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs keeps its onahs
-            // from them below, and cancels onah beinonis here too once it is kavua in full (TH 1, 8:37).
+            // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
+            // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
             val here = kavuahs.set.filter { it.inEffectAt(s.slot) && (!s.whileStopped || it.withinBirthMonths) }
-            val inEffect = here.filterNot { it.fromFindings }
+            val inEffect = here.filterNot { it.fromFindings && it.pattern.lechumra }
             val cancelling = here.filter { it.cancelsOnahBeinonis }
             val hitKavuahs = inEffect.filter { !it.pattern.lechumra && s.slot in it.hits }
 
@@ -984,10 +984,12 @@ internal class TimelineCalculator(
             }
         }
 
-        // A vest kavua set lechumra by blood found on bedikahs: each interval from a finding (BB 10:7).
-        for ((i, f) in findings.withIndex()) {
-            val until = findings.getOrNull(i + 1)?.slot
+        // A vest kavua set by blood found on bedikahs: each interval from a finding (BB 10:7), until the next one, or
+        // in full the next period too.
+        for (f in findings) {
             for (k in kavuahs.set.filter { it.fromFindings }) {
+                val later = if (k.pattern.lechumra) findings else findings + sources
+                val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
                 val n = k.nextInterval[f.slot] ?: continue
                 val slot = k.after(f, n) ?: continue
                 if ((until == null || slot <= until) &&
@@ -1011,7 +1013,7 @@ internal class TimelineCalculator(
         }
         // The question only where its answer changes something: no other vest keeps that onah.
         for ((slot, s) in dayBeforeFor) {
-            if (found[slot].orEmpty().all { it is Reason.OrZarua && it.of is Reason.OnahBeinonis }) {
+            if (found[slot]?.all { it is Reason.OrZarua && it.of is Reason.OnahBeinonis } == true) {
                 flags += Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.ONAH_BEFORE_BEINONIS)
             }
         }
@@ -1339,9 +1341,13 @@ internal class TimelineCalculator(
                     }.map { it.second.slot }
             val over =
                 when {
-                    k.fromFindings && pattern.kind.byInterval -> findings
+                    // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
+                    k.fromFindings && pattern.lechumra && pattern.kind.byInterval -> findings
+
                     k.fromFindings -> (findings + kavuaSources).sortedBy { it.slot }
+
                     k.withinBirthMonths -> withBirthMonths
+
                     else -> kavuaSources
                 }
             follow(k, over, replacedAt)
@@ -1467,10 +1473,15 @@ internal class TimelineCalculator(
                     if (expected > 0) k.nextInterval[s.slot] = expected
                     last = s
                 }
-                // With one miss to go, its next onah passing with no period entered sets it aside.
+                // Its next onah, passed with no period entered: with no bedikah in it, in doubt now (question 8); else,
+                // with one miss to go, it sets it aside.
                 val next = k.after(last, expected)
-                if (next != null && k.uprootedAt == null && (k.withinBirthMonths || !isPaused(next)) && checked(next)) {
-                    if (misses + 1 >= fixed.uprootingMisses) k.setAside(next.plusOnahs(1))
+                if (next != null && k.uprootedAt == null && (k.withinBirthMonths || !isPaused(next))) {
+                    if (!checked(next)) {
+                        k.unchecked += next
+                    } else if (misses + 1 >= fixed.uprootingMisses) {
+                        k.setAside(next.plusOnahs(1))
+                    }
                 }
             }
 

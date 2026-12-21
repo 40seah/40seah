@@ -17,13 +17,14 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 
 ## Decision
 
-- **A preset's own posek.** Where a preset's own posek rules on an open question, the preset follows him and its cell
-  is not "awaiting the rav"; the point stays on the rav-question list (the owner, 20 December 2026). So R. Ovadia
-  Yosef's and R. Mordechai Eliyahu's presets uproot a vest kavua only with a bedikah at its time (question 8; THK 16:9,
-  DT p. ע), with no notice, and R. Ovadia Yosef's three bedikah findings set a vest kavua like any other (question 20;
-  TH 1, 8:37), a new option `full`. R. Mordechai Eliyahu's vest for a bedikah only (DT pp. כז to כח) has no option and
-  stays awaiting the rav; so does R. Ovadia Yosef's view that a kavua not uprooted keeps no onah beinonis beside it (TH
-  1, 2:6 note), as the app keeps it while a pass leaves the kavua in doubt.
+- **A preset's own posek.** Where a preset's own posek rules on an open question, the preset follows him and its cell is
+  not "awaiting the rav"; the point stays on the rav-question list (the owner, 20 December 2026). So R. Ovadia Yosef's
+  and R. Mordechai Eliyahu's presets uproot a vest kavua only with a bedikah at its time (question 8; THK 16:9, DT p.
+  ע), with no notice, and R. Ovadia Yosef's three bedikah findings set a vest kavua like any other (question 20; TH 1,
+  8:37), a new option `full`. R. Mordechai Eliyahu's vest for a bedikah only (DT pp. כז to כח) has no option and stays
+  awaiting the rav. R. Ovadia Yosef's view that a kavua not uprooted keeps no onah beinonis beside it (TH 1, 2:6 note),
+  where the app keeps it while a pass leaves the kavua in doubt, is noted for the rav in its cell, with no notice. A
+  full vest kavua from findings is followed by periods too, like any other.
 - **A setting, defaulting to the chumra.** Each question is a rule in `docs/presets/presets.md` (ADR 0083) whose
   default is its stricter side, with the lenient views as options, marked "awaiting the rav" with its question number.
 - **One notice.** `RavQuestion` names each question, with its number in the log. Where a stricter default changes a
@@ -101,6 +102,7 @@ Known limits, for the rav and later work: the bedikah the app asks for after a v
 ended, so by question 8 it does not count toward uprooting, and each such pass raises the question, as the owner chose
 on 20 December 2026 to keep until the rav answers, rather than ask for it before the onah ends; a vest kavua's interval
 from findings ends only by later findings, so it is kept; a day added for a missed bedikah is taken as mikvah night in
-its time, even on Yom Tov or Friday night; question 16 is asked on Today rather than by a notice; and a bedikah from
-dawn, the lenient option of question 15 for a rav who answers so, counts from the same earlier dawn, which for it is the
-lenient side of question 26.
+its time, even on Yom Tov or Friday night; question 16 is asked on Today rather than by a notice; a question with no
+rule, a notice only, is listed while it is raised, which is up to 45 days after the entry that raised it, though the
+onah it is about may come later; and a bedikah from dawn, the lenient option of question 15 for a rav who answers so,
+counts from the same earlier dawn, which for it is the lenient side of question 26.

@@ -115,7 +115,7 @@
     <string name="day_next">היום הבא</string>
     <string name="day_entries">רישומים</string>
     <string name="day_times">זמנים</string>
-    <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו התחילה [הראייה](sighting) האחרונה שקבעה וסת · יש לשאול [רב](rav)</string>
+    <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו התחילה [הראייה](sighting) האחרונה שלך · יש לשאול [רב](rav)</string>
     <string name="times_approximate">הזמנים כאן משוערים: השמש אינה מגיעה לכל מצב.</string>
     <string name="day_counts">יום %1$s מהראייה ב־%2$s</string>
     <string name="day_intervals">הפלגות אחרונות: %1$s ימים</string>
@@ -130,6 +130,7 @@
     <string name="why_kavua_date">[וסת קבוע](vest_kavua): יום %1$s בחודש העברי, נקבע ב־%2$s [ראיות](sighting)</string>
     <string name="why_kavua_date_findings">[וסת קבוע](vest_kavua): יום %1$s בחודש העברי, נקבע מדם שנמצא ב־%2$s בדיקות</string>
     <string name="why_kavua_interval_findings">[וסת קבוע](vest_kavua): כל %1$s ימים, נקבע מדם שנמצא ב־%2$s בדיקות</string>
+    <string name="why_kavua_interval_onahs_findings">[וסת קבוע](vest_kavua): כל %1$s עונות, נקבע מדם שנמצא ב־%2$s בדיקות</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">[העונה שלפני](bedikah_onah), כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
