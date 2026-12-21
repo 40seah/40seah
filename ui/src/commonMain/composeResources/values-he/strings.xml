@@ -277,7 +277,7 @@
     <string name="settings_rav">שאלות לרב</string>
     <string name="rav_open">לשאול</string>
     <string name="rav_answered">תשובות הרב</string>
-    <string name="rav_answer_note">עד שהרב יענה, האפליקציה נוהגת כדרך המנהג שנבחר. שאלי אותו, ובחרי את מה שאמר.</string>
+    <string name="rav_answer_note">עד שהרב יענה, האפליקציה נוהגת כפי שנוהגים עכשיו. שאלי אותו, ובחרי את מה שאמר.</string>
     <string name="rav_changed">שונה לפי תשובת הרב</string>
     <string name="rav_answer_noted">כפי שהאפליקציה נוהגת</string>
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>

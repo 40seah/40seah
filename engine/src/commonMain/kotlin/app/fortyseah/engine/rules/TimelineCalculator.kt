@@ -1370,7 +1370,11 @@ internal class TimelineCalculator(
                 kept(pattern, decision) -> {
                     twins.forEach { it.giveWay(setSource.slot) }
                     set += k
-                    flagOffPattern(k, kavuaSources)
+                    // A flow in the period a finding began is that finding's, not a period off the pattern.
+                    flagOffPattern(
+                        k,
+                        if (pattern.fromFindings) afterFindings.filter { it.countsForKavua } else kavuaSources,
+                    )
                     pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
                     // Each pass with no bedikah raises rav question 8.
                     for (onah in k.unchecked) {
@@ -1998,7 +2002,15 @@ internal class TimelineCalculator(
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting (question 15). */
     private fun flagBedikosBeforeSunrise(entries: List<Entry>) {
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
-        val sevenDays = cycles.flatMap { it.sevenDays }.toSet()
+        // The days whose bedikah matters: day 1 and the last, and the days between where they have a note.
+        val sevenDays =
+            cycles
+                .flatMap { c ->
+                    c.sevenDays.filter {
+                        sep.missedMiddleDay == MissedMiddleDay.ASK_RAV || it == c.sevenDays.first() ||
+                            it == c.sevenDays.last()
+                    }
+                }.toSet()
         val dates = clock.bedikahDates(entries, sep.bedikahFrom)
         val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
         // Only where the day has no bedikah that counts: then the question changes whether it does.

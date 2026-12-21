@@ -395,6 +395,15 @@ class SeparationTest {
         later.bedikah("2027-01-08T12:00")
         assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE !in later.timeline("2027-01-08", "2027-01-08").ravQuestions())
         assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE in h.timeline("2027-01-08", "2027-01-08").ravQuestions())
+        // On a day between, it changes nothing where day 1 and day 7 are enough, as for Shulchan Aruch: no question.
+        val between = History().apply { cycle("2027-01-03T10:00") }
+        between.bedikah("2027-01-08T12:00")
+        between.bedikah("2027-01-10T07:00")
+        val sa = Presets.of(PresetId.SHULCHAN_ARUCH)
+        assertTrue(
+            RavQuestion.BEDIKAH_BEFORE_SUNRISE !in
+                between.timeline(sa, LocalDate(2027, 1, 10), LocalDate(2027, 1, 10)).ravQuestions(),
+        )
         val fromDawn = customSeparation { it.copy(bedikahFrom = BedikahFrom.DAWN) }
         assertNull(h.status("2027-01-09T12:00", fromDawn).missingBedikah)
         // At night it counts for no day by either.

@@ -285,7 +285,7 @@
     <string name="settings_rav">Questions for your rav</string>
     <string name="rav_open">To ask</string>
     <string name="rav_answered">Your rav’s answers</string>
-    <string name="rav_answer_note">Until your rav answers, the app keeps to the preset’s way. Ask him, then choose what he said.</string>
+    <string name="rav_answer_note">Until your rav answers, the app keeps to the way now in force. Ask him, then choose what he said.</string>
     <string name="rav_changed">Changed by your rav’s answer</string>
     <string name="rav_answer_noted">As the app does it</string>
     <string name="rav_take_back_title">Take back your rav’s answer?</string>

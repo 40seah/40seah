@@ -72,6 +72,16 @@ class TodayViewTest {
     }
 
     @Test
+    fun dayOneSheIsAskedAboutOutranksACautionForTheWholeCycle() {
+        // Synthetic: a Friday hefsek after candle lighting, a caution all seven days; no bedikah on Shabbos, day 1.
+        val h = History().apply { sighting("2027-01-03T10:00") }
+        h.hefsek("2027-01-08T16:35")
+        assertNotNull(Caution.of(h.status("2027-01-10T12:00").warnings), "the caution stands")
+        val lines = h.todayView("2027-01-10T12:00").lines
+        assertTrue(lines.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$lines")
+    }
+
+    @Test
     fun aQuestionForHerRavIsAMarkThatNeverHidesALine() {
         // Synthetic: a night sighting in Shevat 5787, whose day 29 the stricter default keeps (rav question 11).
         val h = History().apply { sighting("2027-01-09T21:00") }

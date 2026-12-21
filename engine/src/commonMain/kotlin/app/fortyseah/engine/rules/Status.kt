@@ -65,7 +65,7 @@ data class Status(
      * latest. With [BedikahOnOnah.REQUIRED] (its [VesesOnah.bedikah]) she stays separated until one is.
      */
     val bedikahNeeded: VesesOnah? = null,
-    /** A day of the seven days, on the day after it, when it had no bedikah recorded. */
+    /** A day of the seven days with no bedikah that counts: day 1 or 7 until she answers; a day between, the day after. */
     val missingBedikah: MissingBedikah? = null,
     /** Open questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
     val ravQuestions: List<RavQuestion> = emptyList(),
