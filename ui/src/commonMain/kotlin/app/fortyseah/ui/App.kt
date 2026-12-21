@@ -254,7 +254,7 @@ private fun TabPage(
             )
             remember(model.revision) { model.whatsNew() }?.let { WhatsNewSheet(it, model::sawWhatsNew) }
             missing?.let { m ->
-                MissingBedikahDialog(m) { checked ->
+                MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->
                     missing = null
                     checked?.let { model.answerMissingBedikah(m.date, it) }
                 }

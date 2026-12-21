@@ -74,7 +74,7 @@ class PresetTable private constructor(
         private const val OTHERWISE = "  - Who holds otherwise:"
 
         /** A cell's words for a ruling left to the rav, its stricter side kept meanwhile (ADR 0086). */
-        private const val AWAITING_RAV = "awaiting the rav"
+        internal const val AWAITING_RAV = "awaiting the rav"
 
         /** An option as the code names it, in backticks: `DAY_30`. */
         private val optionCode = Regex("`([A-Z][A-Z0-9_]*)`")

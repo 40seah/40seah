@@ -1,0 +1,15 @@
+{
+  "name": "Three periods on one weekday set a weekday vest kept lechumra, beside onah beinonis",
+  "notes": "Synthetic. Sundays 3 and 31 January and 28 February 2027, four weeks apart: by the stricter default (BB 30:1; rav question 7) a weekday vest is kept lechumra, so its Sunday onah is kept and so is onah beinonis on day 30. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-03-28", "2027-03-29"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-03-28": ["haflagah29", "kavua-weekday"], "day of 2027-03-29": ["beinonis30"] },
+    "kavuahs": ["weekday:4:0:day:1:lechumra"]
+  }
+}

@@ -58,7 +58,7 @@ class SettingsTest {
                 "separation.missed-bedikah-day" to "add-a-day",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.vest-onah-on-mikvah-night" to "moves",
-                "separation.day-31-on-mikvah-night" to "moves",
+                "separation.day-31-on-mikvah-night" to "kept",
                 "separation.moved-onto-yom-tov" to "moves",
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",

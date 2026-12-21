@@ -307,7 +307,7 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
   - Who holds it: BB 9:10 ("צריכה לחוש להעונה שבה ראתה, ולעונת אור זרוע"), "מפי גדולי הוראה" (n. יא*), and 9:11 for a longer haflagah not yet uprooted ("ולילה שלפניו צריכה לחוש משום עונת אור זרוע"), p. צז [117]
   - Who holds otherwise: Not kept: "ויש מורין דבוסות הישינות אלו א"צ לחוש לעונת או"ז", and in a case of need ask a rav (BB 9 n. יא*)
 - `chabad`: Not kept (`NOT_KEPT`); moot, as no vest has an Or Zarua onah
-  - Who holds it: as above
+  - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua`), so none is carried over
   - Who holds otherwise: Kept: BB 9:10
 - `shulchan-aruch`: Not kept (`NOT_KEPT`); moot, as no vest has an Or Zarua onah
   - Who holds it: as above
@@ -388,7 +388,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### `separation.day-31-on-mikvah-night`: The night of day 31
 
-- `chassidish`: Kept like day 30, so mikvah night moves (`MOVES`): the stricter side of an open question, awaiting the rav (rulings-log question 10) **(owner's decision, ADR 0086)**
+- `chassidish`: Kept like day 30, so mikvah night moves (`KEPT`): the stricter side of an open question, awaiting the rav (rulings-log question 10) **(owner's decision, ADR 0086)**
   - Who holds it: BB 18:6, p. ריט [239], leaves it to a rav ("תעשה שאלת חכם"); the stricter side keeps day 31 as day 30 (BB 18:5)
   - Who holds otherwise: Ask a rav, mikvah night stays (`ASK_RAV`): BB 18:6; n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael). Agurah: lenient only in great need; Megged: more widely
 - `chabad`: Waived (`WAIVED`); moot, as Chabad keeps day 30 only
@@ -821,8 +821,8 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 ### `vestos.kavua-within-24-months`: A vest kavua from sightings within the 24 months after a birth
 
 - `chassidish`: Kept lechumra: its onahs, beside the irregular periods' own, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 19) **(owner's decision, ADR 0086)**
-  - Who holds it: "יש מורין ... ראוי להחמיר", in the name of the Chazon Ish, since today most women's periods return within 24 months (BB 22 s.k. יב, p. רפה [305]); Igros Moshe YD 3:52
-  - Who holds otherwise: No vest kavua within them (`NO_KAVUA`): SA 189:33; BB 22:4 and 22:6 ("אינה קובעת בהם וסת"); the app before this setting
+  - Who holds it: "יש מורין ... ראוי להחמיר", in the name of the Chazon Ish, since today most women's periods return within 24 months (BB 22 s.k. יב, p. רפה [305])
+  - Who holds otherwise: No vest kavua within them (`NO_KAVUA`): SA 189:33; BB 22:4 and 22:6 ("אינה קובעת בהם וסת"); the app before this setting. A vest kavua like any other, which the app has no option for: Igros Moshe YD 3:52, as cited for `vestos.kavua-after-birth`
 - `chabad`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 19) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish
   - Who holds otherwise: No vest kavua for 24 months: KDT 11:1 to 3, p. לז [181658:53]
@@ -854,7 +854,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 ### `vestos.bedikah-blood`: Blood found on a bedikah
 
 - `chassidish`: Sets no vest (`NO_VEST`)
-  - Who holds it: BB 10:7 and s.k. ו, p. קא [121] ("וכן בראתה על עד הבדוק נוהגין להורות שאינה צריכה לחוש לאותו יום בחודש שלאחריו"; Harei Besamim, the Levush); R. M. A. Freund (BB haskamah, note ב: "דרק בג"פ חיישינן לווסת במצאה על עד הבדוק"); ROY TH 1, 2:3 note ("ובשל סופרים הלך אחר המיקל"); RME DT pp. כז to כח [36 to 37]. BB 10:7: one finding sets no vest; three findings on the same date, or at equal intervals, set a vest as a full sighting ("נקבע לה כמו בראיה גמורה", p. קב [122]); the app has no option for this. Even one finding on the date of an earlier vest keeps that date from being uprooted, and can join later flows to set a vest kavua (BB 10 s.k. ז, p. קב [122])
+  - Who holds it: BB 10:7 and s.k. ו, p. קא [121] ("וכן בראתה על עד הבדוק נוהגין להורות שאינה צריכה לחוש לאותו יום בחודש שלאחריו"; Harei Besamim, the Levush); R. M. A. Freund (BB haskamah, note ב: "דרק בג"פ חיישינן לווסת במצאה על עד הבדוק"); ROY TH 1, 2:3 note ("ובשל סופרים הלך אחר המיקל"); RME DT pp. כז to כח [36 to 37]. BB 10:7: one finding sets no vest; three findings on the same date, or at equal intervals, set a vest as a full sighting ("נקבע לה כמו בראיה גמורה", p. קב [122]); `vestos.findings-set-a-vest` sets that vest. Even one finding on the date of an earlier vest keeps that date from being uprooted, and can join later flows to set a vest kavua (BB 10 s.k. ז, p. קב [122])
   - Who holds otherwise: A flow within 24 hours of the bedikah is reckoned (date, haflagah, onah beinonis) from the bedikah's onah: "יש מורין", R. Friedman (BB 10:8 and s.k. ח, p. קב [122]; she asks a rav). A sighting: SA 190:54 ("חוץ מכתמי עד הבדוק לה שהם מטמאים בכל שהן והרי הן כראיות לכל דבר"); RME DTH 6:7 Q&A ו, p. 94 [92] ("תחשוש לווסת מהבדיקה ולא מהראיה"), posthumous edition only. No vest at first; after three periods each with such a bedikah one or two onahs before the flow, the onah before each vest: ROY THK 2:8. That, and the bedikah's onah even once ("וטוב להחמיר"): THK 2:8
 - `chabad`: A sighting: the bedikah is the onset, and a flow that follows belongs to the same period (`AS_A_SIGHTING`)
   - Who holds it: KDT 8:17, p. לג [181658:49] ("אבל דם הנמצא על עד הבדיקה ... כראיה ממש לכל דיני וסתות"); SA 190:54 as printed with SAH, and SAH 190 s.k. 121 to 122, p. רב [27194:206] (an unchecked cloth is only a stain); Hendel p. 174 [85199:170], item 9 (a flow within 7 days of the bedikah: her vestos go by the bedikah's time)

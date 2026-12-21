@@ -85,6 +85,16 @@ class KavuaTest {
     }
 
     @Test
+    fun aWeekdayVestKeptLechumraGivesWayToTheHaflagahOfItsWeeksSetByItself() {
+        // A fourth Sunday: the haflagah of 29 is set by itself, keeping the same onahs, so the lechumra one gives way.
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-31", "2027-02-28", "2027-03-28") }
+        val t = h.timeline("2027-03-28", "2027-04-30")
+        assertTrue(t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }.gaveWay)
+        assertTrue(t.kavuahs.any { it.pattern.kind == KavuaKind.HAFLAGAH && !it.pattern.lechumra })
+        assertEquals(listOf("kavua-haflagah29"), t.kinds("day of 2027-04-25"))
+    }
+
+    @Test
     fun bloodOnABedikahThreeTimesOnOneDateSetsAVestKavuaLechumraByTheStricterDefault() {
         // Synthetic: blood on a bedikah on 10 Shevat, 10 Adar I and 10 Adar II 5787 (BB 10:7; rav question 20).
         val first = LocalDate(2027, 1, 18)

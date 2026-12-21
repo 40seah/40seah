@@ -10,6 +10,9 @@ import kotlin.test.assertTrue
 class RavAnswersTest {
     private val chassidish = Presets.of(PresetId.CHASSIDISH)
 
+    /** Synthetic: the night of 2 Shevat 5787, in a month of 30 days. */
+    private val nightInShevat = "2027-01-09T21:00"
+
     @Test
     fun eachQuestionSetsAtMostOneRule() {
         // A rule's question is unique, so an answer sets exactly one rule.
@@ -20,13 +23,14 @@ class RavAnswersTest {
 
     @Test
     fun anAnswerSetsItsRuleOverANamedPresetAndEndsItsNotice() {
-        // A night sighting keeps the day onah of day 29 by the stricter default (rav question 11).
-        val h = History().apply { sighting("2027-01-03T21:00") }
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.status("2027-02-02T12:00").ravQuestions)
+        // A night sighting keeps the day onah of day 29 by the stricter default (rav question 11). Shevat has 30 days, so
+        // no Or Zarua of yom hachodesh keeps it anyway: day 29 is 7 February, yom hachodesh 9 February.
+        val h = History().apply { sighting(nightInShevat) }
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.status("2027-02-07T12:00").ravQuestions)
         val never = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "never"))
         assertEquals(PresetId.CHASSIDISH, never.preset)
         assertEquals(OrZaruaBeforeBeinonis.NEVER, never.vestos.orZaruaBeforeBeinonis)
-        assertEquals(emptyList(), h.timeline("2027-01-03", "2027-02-28", never).ravQuestions())
+        assertEquals(emptyList(), h.timeline("2027-01-09", "2027-03-31", never).ravQuestions())
         // Kept: the stricter side stands, and only the notice ends.
         val kept =
             SettingsCodec.withRavAnswers(
@@ -34,7 +38,7 @@ class RavAnswersTest {
                 mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "after-night-onset"),
             )
         assertEquals(chassidish.vestos, kept.vestos)
-        assertEquals(emptyList(), h.timeline("2027-01-03", "2027-02-28", kept).ravQuestions())
+        assertEquals(emptyList(), h.timeline("2027-01-09", "2027-03-31", kept).ravQuestions())
     }
 
     @Test
@@ -57,7 +61,7 @@ class RavAnswersTest {
 
     @Test
     fun askedEachTimeTheStricterSideStandsAndTheQuestionIsRaisedAgain() {
-        val h = History().apply { sighting("2027-01-03T21:00") }
+        val h = History().apply { sighting(nightInShevat) }
         val eachTime =
             SettingsCodec.withRavAnswers(
                 chassidish,
@@ -66,7 +70,7 @@ class RavAnswersTest {
         assertEquals(chassidish.vestos, eachTime.vestos)
         assertEquals(
             listOf(RavQuestion.ONAH_BEFORE_BEINONIS),
-            h.timeline("2027-01-03", "2027-02-28", eachTime).ravQuestions(),
+            h.timeline("2027-01-09", "2027-03-31", eachTime).ravQuestions(),
         )
         // Not Custom's own, so taking it back leaves the preset.
         assertEquals(

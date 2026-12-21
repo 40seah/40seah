@@ -113,7 +113,7 @@
     <string name="day_next">קומענדיגער טאג</string>
     <string name="day_entries">רעקארדס</string>
     <string name="day_times">זמנים</string>
-    <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו איר לעצטע [ראיה](sighting) האט זיך אנגעהויבן · פרעגט א [רב](rav)</string>
+    <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו אייער לעצטע [ראיה](sighting) האט זיך אנגעהויבן · פרעגט א [רב](rav)</string>
     <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
     <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
     <string name="day_intervals">לעצטע הפלגות: %1$s טעג</string>
@@ -126,6 +126,8 @@
     <string name="why_haflagah_onahs">[הפלגה](haflagah): %1$s עונות פונעם [הפסק טהרה](hefsek) נאך דער [ראיה](sighting) %2$s</string>
     <string name="why_kavua_interval_onahs">[וסת קבוע](vest_kavua): יעדע %1$s עונות, באשטימט דורך %2$s [ראיות](sighting)</string>
     <string name="why_kavua_date">[וסת קבוע](vest_kavua): טאג %1$s אין אידישן חודש, באשטימט דורך %2$s [ראיות](sighting)</string>
+    <string name="why_kavua_date_findings">[וסת קבוע](vest_kavua): טאג %1$s אין אידישן חודש, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
+    <string name="why_kavua_interval_findings">[וסת קבוע](vest_kavua): יעדע %1$s טעג, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), די עונה פריער · %1$s</string>
     <string name="why_bedikah_onah">[די עונה פריער](bedikah_onah), ווייל בדיקות האבן געפונען בלוט אזוי פיל צייט פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
@@ -275,11 +277,15 @@
     <string name="rav_answer_noted">ווי די אפליקאציע טוט עס</string>
     <string name="rav_take_back_title">צוריקנעמען דעם רב׳ס תשובה?</string>
     <string name="rav_take_back_confirm">צוריקנעמען</string>
-    <string name="rav_take_back_text">די אפליקאציע גייט צוריק לחומרא ביז דו קלייבסט ווידער אויס זיין תשובה.</string>
+    <string name="rav_take_back_text">די אפליקאציע גייט צוריק צום מנהג וואס דו האסט אויסגעקליבן, און פרעגט ווידער ווען עס איז א שאלה, ביז דו קלייבסט ווידער אויס זיין תשובה.</string>
     <string name="missing_bedikah_title">טאג %1$s: האסטו געבדקט?</string>
     <string name="missing_bedikah_checked">יא, איך האב געבדקט</string>
     <string name="missing_bedikah_missed">ניין, איך האב נישט געבדקט</string>
-    <string name="missing_bedikah_note">קיין בדיקה איז נישט פארשריבן פאר יענעם טאג. ביז דו ענטפערסט, רעכנט די אפליקאציע אז עס איז געווען. ענטפער יא נאר פאר א בדיקה צווישן נץ החמה און שקיעה; אויב נישט, רוקט זיך ליל טבילה.</string>
+    <string name="missing_bedikah_note">קיין בדיקה איז נישט פארשריבן פאר יענעם טאג. ביז דו ענטפערסט, רעכנט די אפליקאציע אז עס איז געווען.</string>
+    <string name="missing_bedikah_from_sunrise">ענטפער יא נאר פאר א בדיקה צווישן נץ החמה און שקיעה.</string>
+    <string name="missing_bedikah_from_dawn">ענטפער יא נאר פאר א בדיקה צווישן עלות השחר און שקיעה.</string>
+    <string name="missing_bedikah_if_add_a_day">אויב נישט, רוקט זיך ליל טבילה.</string>
+    <string name="missing_bedikah_if_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">לאנגע ציקלען, נאך א הריון, לידה אדער מפלה</string>
     <string name="rav_question_months_after_a_birth">די כ״ד חדשים נאך א לידה, אין אידישע חדשים</string>

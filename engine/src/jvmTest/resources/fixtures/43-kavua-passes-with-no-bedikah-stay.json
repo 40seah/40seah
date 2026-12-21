@@ -1,0 +1,19 @@
+{
+  "name": "A vest kavua whose onahs pass with no bedikah is not uprooted",
+  "notes": "Synthetic. A haflagah of 28 set by four sightings from 3 January 2027, then three periods that miss it with no bedikah recorded in its onahs: by the stricter default (BB 11:9 n. יח; rav question 8) it is not uprooted, and onah beinonis is kept beside it while in doubt. Fixtures 14 to 16 keep the option the app had before. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-06-28", "2027-07-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-30T10:00" },
+    { "type": "sighting", "at": "2027-02-26T10:00" },
+    { "type": "sighting", "at": "2027-03-25T10:00" },
+    { "type": "sighting", "at": "2027-04-25T10:00" },
+    { "type": "sighting", "at": "2027-05-26T10:00" },
+    { "type": "sighting", "at": "2027-06-27T10:00" }
+  ],
+  "expect": {
+    "kavuahs": ["haflagah:28:0:day:1"],
+    "onahs": { "day of 2027-07-24": ["kavua-haflagah28"], "day of 2027-07-26": ["beinonis30"] }
+  }
+}

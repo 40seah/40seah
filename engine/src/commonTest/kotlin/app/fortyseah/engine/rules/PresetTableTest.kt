@@ -34,7 +34,7 @@ class PresetTableTest {
         // A cell's "awaiting the rav" raises its question (ADR 0087): its rule must name one, and a rule that names one
         // must be left to the rav by some preset, unless every root finds it moot.
         val rows = Presets.table.topics.flatMap { it.rows }
-        rows.filter { row -> row.cells.values.any { "awaiting the rav" in it.value } }.forEach { row ->
+        rows.filter { row -> row.cells.values.any { PresetTable.AWAITING_RAV in it.value } }.forEach { row ->
             assertNotNull(row.rule?.question, row.label)
         }
         rows.mapNotNull { it.rule }.filter { it.question != null }.forEach { rule ->

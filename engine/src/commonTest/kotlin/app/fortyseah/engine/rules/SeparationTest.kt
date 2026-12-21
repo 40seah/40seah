@@ -333,14 +333,19 @@ class SeparationTest {
             MissingBedikah(1, asked = false, LocalDate(2027, 1, 8)),
             h.status("2027-01-09T12:00", askRav).missingBedikah,
         )
-        // A day between: a question for a rav.
+        // Until she answers, she is still asked about day 1 on the days after.
         assertEquals(
-            MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
+            MissingBedikah(1, asked = true, LocalDate(2027, 1, 8)),
             h.status("2027-01-10T12:00").missingBedikah,
         )
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00").missingBedikah)
+        // A day between: a question for a rav, the day after.
+        assertEquals(
+            MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
+            h.status("2027-01-10T12:00").missingBedikah,
+        )
         // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it: a question for the rav.
         h.bedikah("2027-01-14T20:00")
         assertEquals(
@@ -358,6 +363,7 @@ class SeparationTest {
             History().apply {
                 sighting("2027-01-03T10:00")
                 hefsek("2027-01-07T15:00")
+                bedikah("2027-01-08T09:00")
                 bedikah("2027-01-13T17:05")
             }
         assertEquals(

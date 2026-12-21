@@ -28,7 +28,7 @@ class KosherJavaOracleTest {
     private val rules =
         TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
     private val seaLevel = KosherZmanim(rules)
-    private val earlyDawn = KosherZmanim(rules.copy(dawn = Dawn.DEGREES_19_8))
+    private val earlyDawn = HalachicClock(rules.copy(dawn = Dawn.DEGREES_19_8))
     private val seventyTwo = HalachicClock()
 
     private val everyShita = LuachZman.entries.associateWith { it.shitos }
@@ -129,11 +129,13 @@ class KosherJavaOracleTest {
                 Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
                 Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
-                // Where the sun never reaches 19.8°, the earlier of 16.1° and 90 minutes, never later than either.
+                // The clock's dawn: where the sun never reaches 19.8°, the earlier of 16.1° and 90 minutes. Checked only
+                // on days with a sunrise: without one the clock guesses it.
                 Triple(
                     "dawn 19.8",
-                    earlyDawn.day(date, place).dawn,
-                    theirs.alos19Point8Degrees ?: theirs.alos16Point1Degrees?.let { minOf(it, theirs.alos90) },
+                    earlyDawn.boundaries(date, place).dawn.takeIf { theirs.seaLevelSunrise != null },
+                    (theirs.alos19Point8Degrees ?: listOfNotNull(theirs.alos16Point1Degrees, theirs.alos90).minOrNull())
+                        .takeIf { theirs.seaLevelSunrise != null },
                 ),
                 Triple(
                     "bein hashmashos RT",

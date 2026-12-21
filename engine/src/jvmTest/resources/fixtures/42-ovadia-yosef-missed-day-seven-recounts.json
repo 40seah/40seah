@@ -1,0 +1,16 @@
+{
+  "name": "By R. Ovadia Yosef's preset, a missed bedikah on day 7 starts the seven days again",
+  "notes": "Synthetic. As fixture 41, by the R. Ovadia Yosef preset: the seven days start again from 15 January (TH 2, 13:5). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "ovadia-yosef" },
+  "range": ["2027-01-07", "2027-01-23"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "missed_bedikah", "at": "2027-01-14T12:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-15", "day7": "2027-01-21" }],
+    "mikvahNight": "2027-01-21"
+  }
+}

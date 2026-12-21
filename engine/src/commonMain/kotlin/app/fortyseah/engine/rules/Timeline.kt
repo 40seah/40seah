@@ -78,7 +78,7 @@ data class BedikahDate(
     /** Before the day's bedikah may begin, by [BedikahFrom]; null when it is not. */
     val tooEarly: BedikahFrom? = null,
 ) {
-    /** It counts for [date]. */
+    /** Neither after sunset nor before the day's bedikah may begin. */
     val counts: Boolean get() = !afterSunset && tooEarly == null
 }
 
@@ -272,18 +272,20 @@ sealed interface Reason {
         val carried: Boolean = false,
     ) : Reason
 
-    /** A fixed interval, set by [sightingIds] (the periods that matched). */
+    /** A fixed interval, set by [sightingIds] (the periods that matched); kept only lechumra by [lechumraBy]. */
     data class KavuaHaflagah(
         val interval: Int,
         val from: OnahSlot,
         val sightingIds: List<String>,
         val inOnahs: Boolean,
+        val lechumraBy: RavQuestion? = null,
     ) : KavuaOnah
 
-    /** A fixed day of the Hebrew month, set by [sightingIds]. */
+    /** A fixed day of the Hebrew month, set by [sightingIds]; kept only lechumra by [lechumraBy]. */
     data class KavuaHachodesh(
         val dayOfMonth: Int,
         val sightingIds: List<String>,
+        val lechumraBy: RavQuestion? = null,
     ) : KavuaOnah
 
     /** Any other vest kavua: a day of the week, sirug, or dilug. */

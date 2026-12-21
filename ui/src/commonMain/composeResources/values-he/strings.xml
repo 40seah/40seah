@@ -128,6 +128,8 @@
     <string name="why_haflagah_onahs">[הפלגה](haflagah): %1$s עונות מ[ההפסק](hefsek) שאחרי [הראייה](sighting) ב־%2$s</string>
     <string name="why_kavua_interval_onahs">[וסת קבוע](vest_kavua): כל %1$s עונות, נקבע ב־%2$s [ראיות](sighting)</string>
     <string name="why_kavua_date">[וסת קבוע](vest_kavua): יום %1$s בחודש העברי, נקבע ב־%2$s [ראיות](sighting)</string>
+    <string name="why_kavua_date_findings">[וסת קבוע](vest_kavua): יום %1$s בחודש העברי, נקבע מדם שנמצא ב־%2$s בדיקות</string>
+    <string name="why_kavua_interval_findings">[וסת קבוע](vest_kavua): כל %1$s ימים, נקבע מדם שנמצא ב־%2$s בדיקות</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">[העונה שלפני](bedikah_onah), כי בדיקות מצאו דם זמן כזה לפני הראיות · %1$s</string>
     <string name="why_earlier_entry">רישום קודם</string>
@@ -277,11 +279,15 @@
     <string name="rav_answer_noted">כפי שהאפליקציה נוהגת</string>
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>
     <string name="rav_take_back_confirm">לבטל</string>
-    <string name="rav_take_back_text">האפליקציה חוזרת לחומרא עד שתבחרי שוב את תשובתו.</string>
+    <string name="rav_take_back_text">האפליקציה חוזרת לדרך המנהג שבחרת, ושואלת שוב כשזו שאלה, עד שתבחרי שוב את תשובתו.</string>
     <string name="missing_bedikah_title">יום %1$s: האם בדקת?</string>
     <string name="missing_bedikah_checked">כן, בדקתי</string>
     <string name="missing_bedikah_missed">לא, לא בדקתי</string>
-    <string name="missing_bedikah_note">לא נרשמה בדיקה ביום זה. עד שתעני, האפליקציה מחשיבה אותה כנעשתה. עני כן רק על בדיקה שבין הנץ החמה לשקיעה; אם לא בדקת, ליל הטבילה זז.</string>
+    <string name="missing_bedikah_note">לא נרשמה בדיקה ביום זה. עד שתעני, האפליקציה מחשיבה אותה כנעשתה.</string>
+    <string name="missing_bedikah_from_sunrise">עני כן רק על בדיקה שבין הנץ החמה לשקיעה.</string>
+    <string name="missing_bedikah_from_dawn">עני כן רק על בדיקה שבין עלות השחר לשקיעה.</string>
+    <string name="missing_bedikah_if_add_a_day">אם לא בדקת, ליל הטבילה זז.</string>
+    <string name="missing_bedikah_if_recount">אם לא בדקת, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים, אחרי הריון, לידה או הפלה</string>
     <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, בחודשי העברים</string>

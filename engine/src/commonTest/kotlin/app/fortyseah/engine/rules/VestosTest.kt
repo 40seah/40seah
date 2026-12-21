@@ -59,9 +59,10 @@ class VestosTest {
             ),
             t.slots(),
         )
-        // Yom hachodesh's, and day 29's by the stricter default after a night onset (rav question 11).
+        // Yom hachodesh's, and day 29's by the stricter default after a night onset (rav question 11), which asks
+        // nothing here: yom hachodesh's Or Zarua keeps that onah anyway.
         assertEquals(listOf("or-zarua", "or-zarua"), t.kinds("day of 2027-02-01"))
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.timeline("2027-01-03", "2027-02-28").ravQuestions())
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in h.timeline("2027-01-03", "2027-02-28").ravQuestions())
         val never = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER) }
         val yomHachodeshOnly = h.timeline(never, LocalDate(2027, 1, 4), LocalDate(2027, 2, 28))
         assertEquals(listOf("or-zarua"), yomHachodeshOnly.kinds("day of 2027-02-01"), "yom hachodesh's, not day 29")

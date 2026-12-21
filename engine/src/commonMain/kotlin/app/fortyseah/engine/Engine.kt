@@ -196,8 +196,8 @@ object Engine {
     }
 
     /**
-     * Yesterday, a day of the seven days with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33); one
-     * held by a pending shailah counts.
+     * A day of the seven days before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): one
+     * she is asked about until she answers, else yesterday; one held by a pending shailah counts.
      */
     private fun missingBedikah(
         cycle: Cycle,
@@ -207,14 +207,19 @@ object Engine {
         clock: HalachicClock,
     ): MissingBedikah? {
         val days = cycle.sevenDays
-        val date = today.plusDays(-1).takeIf { it in days } ?: return null
         val sep = settings.separation
-        val recorded = clock.bedikahDates(entries, sep.bedikahFrom).values.filter { it.date == date }
-        if (recorded.any { it.counts }) return null
-        // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
-        val firstOrLast = date == days.first() || date == days.last()
-        val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer
-        return MissingBedikah(cycle.dayOfSevenOn(date), asked, date, recorded = recorded.isNotEmpty())
+        val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
+        val missing =
+            days.filter { it < today }.mapNotNull { date ->
+                val recorded = dates.filter { it.date == date }
+                if (recorded.any { it.counts }) return@mapNotNull null
+                // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
+                val firstOrLast = date == days.first() || date == days.last()
+                val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer
+                MissingBedikah(cycle.dayOfSevenOn(date), asked, date, recorded = recorded.isNotEmpty())
+            }
+        // A day she is asked about, until she answers; else yesterday's, for the rav.
+        return missing.firstOrNull { it.asked } ?: missing.lastOrNull()?.takeIf { it.date == today.plusDays(-1) }
     }
 
     /**

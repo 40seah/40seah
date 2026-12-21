@@ -519,7 +519,8 @@ class OnahRulesTest {
 
     @Test
     fun day31AloneKeepsEveryRuleOfOnahBeinonisByTheStricterDefault() {
-        // Onah beinonis on day 31 only; mikvah night falls on its night.
+        // Onah beinonis on day 31 only; mikvah night falls on its night. With day 31's own question (10) left to the
+        // rav, only rav question 24 decides whether it moves.
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-25T15:00")
@@ -528,17 +529,22 @@ class OnahRulesTest {
             h.timeline(
                 "2027-01-25",
                 "2027-02-04",
-                customVestos { it.copy(onahBeinonisDays = BeinonisDays.DAY_31, day31Alone = alone) },
+                customVestos {
+                    it.copy(
+                        onahBeinonisDays = BeinonisDays.DAY_31,
+                        day31Alone = alone,
+                    )
+                }.let { it.copy(separation = it.separation.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV)) },
             )
-        // Rav question 24: it keeps her from immersing, as day 30 would. Moot for Custom's base, Chassidish, it is no
-        // question raised: Custom's page sets it.
+        // It keeps her from immersing, as day 30 would. Moot for Custom's base, Chassidish, it is no question raised:
+        // Custom's page sets it.
         val full = result(Day31Alone.FULL_RULES)
         assertEquals(LocalDate(2027, 2, 2), full.mikvahNightDate())
         assertTrue(RavQuestion.DAY_31_ALONE !in full.ravQuestions())
-        // As a second day, the Chassidish default for the night of day 31 still moves it (rav question 10).
+        // As a second day: mikvah night stays, with day 31's note.
         val second = result(Day31Alone.LIKE_A_SECOND_DAY)
-        assertEquals(LocalDate(2027, 2, 2), second.mikvahNightDate())
-        assertTrue(RavQuestion.DAY_31_ON_MIKVAH_NIGHT in second.ravQuestions())
+        assertEquals(LocalDate(2027, 2, 1), second.mikvahNightDate())
+        assertTrue(FlagKind.DAY_31_ON_MIKVAH_NIGHT in second.flagKinds())
     }
 
     @Test

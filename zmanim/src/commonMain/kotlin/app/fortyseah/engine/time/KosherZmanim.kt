@@ -41,10 +41,9 @@ class KosherZmanim(
      * clock takes the earlier of that and the fallback minutes ([HalachicClock.boundaries]).
      */
     private fun dawn(calendar: ZmanimCalendar): Pair<Instant?, Boolean> {
-        fun at(dawn: Dawn) = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + dawn.degrees)
         val dawn = rules.dawn
-        at(dawn)?.let { return it to false }
-        return Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull(::at) to true
+        dawn.at(calendar)?.let { return it to false }
+        return Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull { it.at(calendar) } to true
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */

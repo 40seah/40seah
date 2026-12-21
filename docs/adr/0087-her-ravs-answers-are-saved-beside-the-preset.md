@@ -24,20 +24,21 @@ raised again, and that a rav who rules case by case can be asked each time.
   leaves out one that no longer fits, so its question is raised again. They are shared rows (`rav.<question>`), so they
   back up and sync like kavua decisions. `SettingsRepository.saveHalachic` stores rules by the answers it holds, so a
   rule he set is never written as Custom's own, and taking his answer back restores the preset.
-- **A settled question is not raised.** The calculator drops the notices of every answered question but those asked
-  each time (`settled`). `Status.ravQuestions` holds the rest up to now; Today's last line says "A question for your
-  rav" (`StatusLine.AskRav`) and opens the questions page (`CardKind.RAV`, also in Settings, Halacha). The page lists
-  the questions raised now, then every other one not yet answered, so any can be answered, then his answers. Each opens
-  a `ChoiceDialog` of what he may answer, the one in force marked. Each answer is taken back after `askFirst`; one that
-  changed a rule is marked "Changed by your rav's answer" wherever the rule is shown.
-- **Her answer about a missed bedikah.** Day 1 or 7 of the seven with no bedikah opens "Did you check?" from Today.
-  Yes saves a bedikah at that day's midday (`Snapshot.bedikahTimeOf`), which counts for it; no saves a
-  `MISSED_BEDIKAH` entry, and the engine adds a day or starts again (ADR 0086). Either can be undone.
+- **A settled question is not raised.** The calculator drops the notices of every answered question but those asked each
+  time (`settled`). `Status.ravQuestions` holds the rest up to now; Today's last line says "A question for your rav"
+  (`StatusLine.AskRav`) and opens the questions page (`CardKind.RAV`, also in Settings, Halacha). The page lists the
+  questions raised now, then every other rule her preset leaves to the rav not yet answered, so any can be answered,
+  then his answers; a notice only is listed when it is raised. Each opens a `ChoiceDialog` of what he may answer, the
+  one in force marked. Each answer is taken back after `askFirst`; one that changed a rule is marked "Changed by your
+  rav's answer" wherever the rule is shown.
+- **Her answer about a missed bedikah.** Day 1 or 7 of the seven with no bedikah opens "Did you check?" from Today, from
+  the day after until she answers. Yes saves a bedikah at that day's midday (`Snapshot.bedikahTimeOf`), which counts for
+  it; no saves a `MISSED_BEDIKAH` entry, and the engine adds a day or starts again (ADR 0086). Either can be undone.
 
 ## Consequences
 
-Notices from ADR 0086 now reach her. Custom's page loses the rules its base leaves to the rav: fourteen for Chassidish,
-and for Shulchan Aruch also `separation.sighting-after-sunset` and `separation.tisha-bav-put-off` (questions 13 and 18).
-A value she set on one of them before this stays stored and in force, though it is no longer shown there, until her rav
-answers that question, which clears it. The answer dialog does not yet explain each question at length; the questions
-page and its strings are the place to add that.
+Notices from ADR 0086 now reach her. Custom's page loses the rules its base leaves to the rav: thirteen for Chassidish,
+and for Shulchan Aruch its own set, which adds `separation.sighting-after-sunset` and `separation.tisha-bav-put-off`
+(questions 13 and 18). A value she set on one of them before this stays stored and in force, though it is no longer
+shown there, until her rav answers that question, which clears it. The answer dialog does not yet explain each question
+at length; the questions page and its strings are the place to add that.

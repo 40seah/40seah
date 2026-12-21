@@ -1,0 +1,15 @@
+{
+  "name": "A vest kavua of the 30th past a month with no 30th is kept only lechumra",
+  "notes": "Synthetic. Sightings on 30 Sivan, 30 Av and 30 Tishrei 5784 (19 June, 17 August, 15 October 2023), passing Tammuz and Elul, which have no 30th: by the stricter default (BB 10:9 n. יא; rav question 12) a vest kavua of the 30th is kept, only lechumra, so onah beinonis is kept beside it. Cheshvan, Kislev and Teves 5784 have 29 days, so its next date is 30 Shevat, 9 February 2024. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2024-02-09", "2024-02-09"],
+  "entries": [
+    { "type": "sighting", "at": "2023-06-19T10:00" },
+    { "type": "sighting", "at": "2023-08-17T10:00" },
+    { "type": "sighting", "at": "2023-10-15T10:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2024-02-09": ["hachodesh", "kavua-hachodesh30"] },
+    "kavuahs": ["hachodesh:30:0:day:1:lechumra"]
+  }
+}

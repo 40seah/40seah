@@ -3,6 +3,7 @@ package app.fortyseah.ui.today
 import androidx.compose.runtime.Composable
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.ui.entry.ShailahPill
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
@@ -125,10 +126,14 @@ fun BedikahWeekScreen(
     }
 }
 
-/** Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. */
+/**
+ * Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. Its
+ * note says from when a bedikah counts and what a missed one does, by [rules].
+ */
 @Composable
 fun MissingBedikahDialog(
     missing: MissingBedikah,
+    rules: SeparationRules,
     onDone: (Boolean?) -> Unit,
 ) = ChoiceDialog<Boolean?>(
     stringResource(Res.string.missing_bedikah_title, missing.day),
@@ -137,6 +142,11 @@ fun MissingBedikahDialog(
         false to stringResource(Res.string.missing_bedikah_missed),
     ),
     null,
-    note = stringResource(Res.string.missing_bedikah_note),
+    note =
+        listOf(
+            stringResource(Res.string.missing_bedikah_note),
+            stringResource(textNamed("missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}")),
+            stringResource(textNamed("missing_bedikah_if_${rules.missedBedikahDay.name.lowercase()}")),
+        ).joinToString(" "),
     onDone = onDone,
 )

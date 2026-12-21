@@ -123,7 +123,7 @@
     <string name="day_next">Next day</string>
     <string name="day_entries">Entries</string>
     <string name="day_times">Times</string>
-    <string name="onah_sooner_here">An [onah](onah) begins sooner here than where her latest [period](sighting) began · ask your [rav](rav)</string>
+    <string name="onah_sooner_here">An [onah](onah) begins sooner here than where your latest [period](sighting) began · ask your [rav](rav)</string>
     <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
     <string name="day_counts">Day %1$s since the sighting on %2$s</string>
     <string name="day_intervals">Recent intervals: %1$s days</string>
@@ -136,6 +136,8 @@
     <string name="why_haflagah_onahs">[Haflagah](haflagah): %1$s onahs from the [hefsek](hefsek) after the [sighting](sighting) on %2$s</string>
     <string name="why_kavua_interval_onahs">[Vest kavua](vest_kavua): every %1$s onahs, set by %2$s [sightings](sighting)</string>
     <string name="why_kavua_date">[Vest kavua](vest_kavua): day %1$s of the Hebrew month, set by %2$s [sightings](sighting)</string>
+    <string name="why_kavua_date_findings">[Vest kavua](vest_kavua): day %1$s of the Hebrew month, set by blood found on %2$s bedikos</string>
+    <string name="why_kavua_interval_findings">[Vest kavua](vest_kavua): every %1$s days, set by blood found on %2$s bedikos</string>
     <string name="why_or_zarua">[Or Zarua](or_zarua), the onah before · %1$s</string>
     <string name="why_bedikah_onah">[The onah before](bedikah_onah), as bedikos found blood that long before her periods · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
@@ -285,11 +287,15 @@
     <string name="rav_answer_noted">As the app does it</string>
     <string name="rav_take_back_title">Take back your rav’s answer?</string>
     <string name="rav_take_back_confirm">Take back</string>
-    <string name="rav_take_back_text">The app goes back to the stricter side until you choose his answer again.</string>
+    <string name="rav_take_back_text">The app goes back to your preset's way, and asks again where it is a question, until you choose his answer again.</string>
     <string name="missing_bedikah_title">Day %1$s: did you check?</string>
     <string name="missing_bedikah_checked">Yes, I checked</string>
     <string name="missing_bedikah_missed">No, I missed it</string>
-    <string name="missing_bedikah_note">No bedikah is recorded for that day. Until you answer, the app takes it as done. Answer yes only for a bedikah between sunrise and sunset; if you missed it, mikvah night moves.</string>
+    <string name="missing_bedikah_note">No bedikah is recorded for that day. Until you answer, the app takes it as done.</string>
+    <string name="missing_bedikah_from_sunrise">Answer yes only for a bedikah between sunrise and sunset.</string>
+    <string name="missing_bedikah_from_dawn">Answer yes only for a bedikah between dawn and sunset.</string>
+    <string name="missing_bedikah_if_add_a_day">If you missed it, mikvah night moves.</string>
+    <string name="missing_bedikah_if_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
     <string name="rav_question_long_cycles_after_a_pause">Long cycles, after a pregnancy, birth or miscarriage</string>
     <string name="rav_question_months_after_a_birth">The 24 months after a birth, in Hebrew months</string>

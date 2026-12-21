@@ -2,8 +2,11 @@
 
 - Status: Accepted, amended by [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md)
 - Date: 2026-12-20
-- Amends: [0041](0041-presets-as-layers-bneh-beisecha.md) (its decisions 2 and 5) and
-  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md)
+- Amends: [0031](0031-booklet-rules-fixed-in-code.md) (a missing bedikah on day 1 or 7, and
+  uprooting a vest kavua, become settings), [0041](0041-presets-as-layers-bneh-beisecha.md) (its decisions 2 and 5),
+  [0042](0042-the-zmanim-table.md) (dawn is a preset's rule, not a row of the zmanim table),
+  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md) and [0076](0076-the-next-30th-is-searched-until-found.md)
+  (a vest kavua of the 30th past a month with no 30th is kept only lechumra)
 
 ## Context
 
@@ -19,9 +22,9 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 - **One notice.** `RavQuestion` names each question, with its number in the log. Where a stricter default changes a
   result, the engine adds a `FlagKind.STRICTER_DEFAULT` flag carrying the question, from the entry that raises it (the
   hefsek for a mikvah night, the sighting for an onah), so it can be asked in time; ADR 0087 shows it and saves the
-  rav's answer. A question is raised only for a preset whose cell leaves it to the rav, and none where a night's
-  other onahs would decide it anyway. Questions 26 and 30 change times every day and raise none; they are on the
-  questions page with the rest.
+  rav's answer. A question with a rule is raised only for a preset whose cell leaves it to the rav; a notice only, with
+  no rule, wherever it changes a result. None is raised where a night's other onahs would decide it anyway. Questions 26
+  and 30 change times every day and raise none; they are on the questions page with the rest.
 - **Mikvah night.** An Or Zarua onah on mikvah night is kept like its vest (question 9, BB 11:13), and the night of day
   31 like day 30 (question 10, BB 18:5 and 18:6): mikvah night moves, by the vest's setting. A mikvah night moved onto
   Yom Tov night moves past it (question 17, BB 18 n. יב), which amends 0043. Day 31 as her only day of onah beinonis
@@ -39,10 +42,10 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   a bedikah recorded during it (question 8, BB 11:9 n. יח); one after it is for the rav (n. כ). A pass without one
   raises the question, starts its count of misses again, and leaves the kavua in doubt: its onahs are kept, and onah
   beinonis beside them, and under `vestos.beside-kavua` kavua-only the other flows' own vestos too, until a period comes
-  on it. An onah after the latest entry of any kind is projected as checked.
+  on it. An onah not over by the latest entry of any kind is taken as checked.
 - **A weekday vest from three periods** (question 7, BB 30:1) is kept lechumra; at four it is offered as before, and
-  once accepted takes the lechumra one's place. The thresholds of a dilug wait on the rav (questions 1 to 6 and 23)
-  and are unchanged.
+  once accepted, or once the haflagah of its weeks is set by itself, takes the lechumra one's place. The thresholds of a
+  dilug wait on the rav (questions 1 to 6 and 23) and are unchanged.
 - **The bedikos of the seven days.** A bedikah counts for its day from sunrise, so one before sunrise, or at night,
   counts for none (question 15, noted where it was after dawn; the app had counted any of the calendar date before its
   sunset). The morning reminder and a bedikah saved for an earlier day are never before that start. The day after a day
@@ -70,7 +73,7 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 ## Consequences
 
 Chassidish values move: `vestos.or-zarua-on-mikvah-night` from `ask-rav` to `kept`, and
-`separation.day-31-on-mikvah-night` from `ask-rav` to `moves`; the new rules `separation.moved-onto-yom-tov` (`moves`)
+`separation.day-31-on-mikvah-night` from `ask-rav` to `kept`; the new rules `separation.moved-onto-yom-tov` (`moves`)
 and `vestos.day-31-alone` (`full-rules`) start at their chumra. For a Chassidish woman, mikvah night now moves off the
 night of an Or Zarua onah and off the night of day 31, and past Yom Tov when a move lands on it; Shulchan Aruch moves
 past Yom Tov too. New rules start at their chumra in every preset: `vestos.kavua-uprooting` (`needs-bedikah`),
@@ -89,6 +92,8 @@ by the earlier dawn.
 
 Known limits, for the rav and later work: the bedikah the app asks for after a vest kavua's onah comes once the onah has
 ended, so by question 8 it does not count toward uprooting, and each such pass raises the question, as the owner chose
-on 21 December 2026 to keep until the rav answers, rather than ask for it before the onah ends; a vest kavua's interval
+on 20 December 2026 to keep until the rav answers, rather than ask for it before the onah ends; a vest kavua's interval
 from findings ends only by later findings, so it is kept; a day added for a missed bedikah is taken as mikvah night in
-its time, even on Yom Tov or Friday night; and question 16 is asked on Today rather than by a notice.
+its time, even on Yom Tov or Friday night; question 16 is asked on Today rather than by a notice; and a bedikah from
+dawn, the lenient option of question 15 for a rav who answers so, counts from the same earlier dawn, which for it is the
+lenient side of question 26.

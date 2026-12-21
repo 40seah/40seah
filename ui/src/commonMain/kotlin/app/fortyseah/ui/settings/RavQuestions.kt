@@ -6,8 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.RAV_EACH_TIME
-import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
@@ -20,6 +18,7 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.rav_answer_note
 import app.fortyseah.ui.res.rav_answered
 import app.fortyseah.ui.res.rav_changed
@@ -28,6 +27,7 @@ import app.fortyseah.ui.res.rav_other
 import app.fortyseah.ui.res.rav_take_back_confirm
 import app.fortyseah.ui.res.rav_take_back_text
 import app.fortyseah.ui.res.rav_take_back_title
+import app.fortyseah.ui.text.namedOrNull
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -89,20 +89,10 @@ private fun RavAnswerDialog(
 @Composable
 private fun questionTitle(question: RavQuestion): String = stringResource(ravQuestionTitle(question))
 
-/** An answer's label: its option's, or `rav_answer_<answer>` for that the app's way stands or he is asked each time. */
+/** An answer's label: `rav_answer_<answer>` for that the app's way stands or he is asked each time, else its option's. */
 @Composable
 private fun answerLabel(answer: String): String =
-    stringResource(
-        if (answer in
-            RAV_ANSWERS
-        ) {
-            textNamed("rav_answer_${answer.replace('-', '_')}")
-        } else {
-            optionLabel(answer)
-        },
-    )
-
-private val RAV_ANSWERS = setOf(RAV_NOTED, RAV_EACH_TIME)
+    stringResource(Res.allStringResources.namedOrNull("rav_answer_$answer") ?: optionLabel(answer))
 
 /** "Changed by your rav's answer", where his answer to [question] changed its rule; else null. */
 @Composable

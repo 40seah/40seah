@@ -1,6 +1,9 @@
 package app.fortyseah.engine.time
 
+import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
+import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
 import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 /** How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset. */
 sealed interface TwilightRule {
@@ -78,12 +81,19 @@ enum class Dawn(
     val degrees: Double,
     /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
     val fallbackMinutes: Int,
+    /** Its time on a day, or null where the sun stays above it. */
+    internal val at: (ZmanimCalendar) -> Instant?,
 ) {
-    /** The earlier dawn, as `alos19Point8Degrees`, or 90 minutes, as `alos90`. */
-    DEGREES_19_8(EARLY_DAWN_DEGREES, EARLY_DAWN_MINUTES),
+    /**
+     * The earlier dawn, or 90 minutes. KosherKotlin's `alos19Point8Degrees` is on the `ComplexZmanimCalendar` only,
+     * which [KosherZmanim] does not build, so it is found by degrees here.
+     */
+    DEGREES_19_8(EARLY_DAWN_DEGREES, EARLY_DAWN_MINUTES, {
+        it.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + EARLY_DAWN_DEGREES)
+    }),
 
-    /** The luach's first dawn, as `alosHashachar`, or 72 minutes, as `alos72`; kept here as the clock reads it. */
-    DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES),
+    /** The luach's first dawn, KosherKotlin's `alosHashachar`, or 72 minutes, as `alos72`. */
+    DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES, { it.alosHashachar.momentOfOccurrence }),
 }
 
 private const val EARLY_DAWN_DEGREES = 19.8

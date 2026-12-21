@@ -8,7 +8,6 @@ import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.rules.leavesToRav
 
 /** The questions page (ADR 0087): those [raised] now, the others still open for her preset, and his answers. */
 data class RavPage(
@@ -17,13 +16,16 @@ data class RavPage(
     val answered: Map<RavQuestion, String>,
 )
 
-/** The page for [settings], with the questions [raised] now. */
+/**
+ * Lists the questions [raised] now, then every rule [settings] leave to the rav not yet answered; a notice only is
+ * listed when it is raised.
+ */
 fun ravPage(
     raised: List<RavQuestion>,
     settings: HalachicSettings,
 ): RavPage {
     val answered = settings.ravAnswers
-    val others = RavQuestion.entries.filter { settings.leavesToRav(it) && it !in raised && it !in answered }
+    val others = RavQuestion.entries.filter { it in settings.awaitingRav && it !in raised && it !in answered }
     return RavPage(raised, others, answered)
 }
 
@@ -47,9 +49,9 @@ fun changedByRav(
 fun Rule.setByRav(settings: HalachicSettings): Boolean =
     question?.let { it in settings.awaitingRav || it in settings.ravAnswers } == true
 
-/** What a tap on one of Today's lines opens. */
+/** The page or dialog a line on Today opens, worked out here so a test can check it. */
 sealed interface LineTap {
-    /** The questions for her rav. */
+    /** The "Questions for your rav" page in Settings. */
     data object RavQuestions : LineTap
 
     /** The question whether she checked on a day of the seven days. */

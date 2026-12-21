@@ -12,6 +12,7 @@ import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.model.SUNSET_SLOT
@@ -26,6 +27,7 @@ import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
+import app.fortyseah.ui.res.kavua_lechumra
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
@@ -86,7 +88,9 @@ import app.fortyseah.ui.res.why_haflagah
 import app.fortyseah.ui.res.why_haflagah_onahs
 import app.fortyseah.ui.res.why_kavua
 import app.fortyseah.ui.res.why_kavua_date
+import app.fortyseah.ui.res.why_kavua_date_findings
 import app.fortyseah.ui.res.why_kavua_interval
+import app.fortyseah.ui.res.why_kavua_interval_findings
 import app.fortyseah.ui.res.why_kavua_interval_onahs
 import app.fortyseah.ui.res.why_onah_beinonis
 import app.fortyseah.ui.res.why_or_zarua
@@ -397,19 +401,23 @@ private fun whyText(line: WhyLine): String =
         }
 
         is WhyLine.Kavua -> {
-            stringResource(Res.string.why_kavua, kavuaText(line.pattern))
+            keptOnlyLechumra(line.pattern.lechumraBy, stringResource(Res.string.why_kavua, kavuaText(line.pattern)))
         }
 
         is WhyLine.KavuaInterval -> {
-            stringResource(
-                if (line.inOnahs) Res.string.why_kavua_interval_onahs else Res.string.why_kavua_interval,
-                line.interval.toString(),
-                line.times.toString(),
-            )
+            val text =
+                when {
+                    line.lechumraBy == RavQuestion.FINDINGS_SET_A_VEST -> Res.string.why_kavua_interval_findings
+                    line.inOnahs -> Res.string.why_kavua_interval_onahs
+                    else -> Res.string.why_kavua_interval
+                }
+            keptOnlyLechumra(line.lechumraBy, stringResource(text, line.interval.toString(), line.times.toString()))
         }
 
         is WhyLine.KavuaDate -> {
-            stringResource(Res.string.why_kavua_date, line.dayOfMonth.toString(), line.times.toString())
+            val findings = line.lechumraBy == RavQuestion.FINDINGS_SET_A_VEST
+            val text = if (findings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
+            keptOnlyLechumra(line.lechumraBy, stringResource(text, line.dayOfMonth.toString(), line.times.toString()))
         }
 
         is WhyLine.OrZarua -> {
@@ -420,6 +428,13 @@ private fun whyText(line: WhyLine): String =
             stringResource(Res.string.why_bedikah_onah, whyText(line.of))
         }
     }
+
+/** [text], marked as kept only lechumra where [by] keeps it so. */
+@Composable
+private fun keptOnlyLechumra(
+    by: RavQuestion?,
+    text: String,
+): String = if (by == null) text else "$text · ${stringResource(Res.string.kavua_lechumra)}"
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")

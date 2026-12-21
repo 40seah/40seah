@@ -613,7 +613,8 @@ private fun KavuaChoices(model: AppModel) {
             }
         }
     }
-    state.kavuahs.forEachIndexed { i, kavua ->
+    // One kept lechumra that gave way to the same vest kavua in full is shown as that one.
+    state.kavuahs.filterNot { it.gaveWay }.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
         val uprooted = kavua.uprootedBy(state.now)
         val labels =

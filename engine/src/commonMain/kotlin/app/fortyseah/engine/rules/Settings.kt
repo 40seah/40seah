@@ -13,7 +13,7 @@ data class HalachicSettings(
     val preset: PresetId,
     /** The named preset Custom was started from, shown on its page; a named preset is its own base. */
     val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.DEFAULT else preset,
-    val time: TimeRules = TimeRules(),
+    val time: TimeRules,
     val separation: SeparationRules,
     val vestos: VestosRules,
     val onahTimes: OnahTimes,
@@ -110,6 +110,7 @@ object Presets {
     private val unset =
         HalachicSettings(
             preset = PresetId.DEFAULT,
+            time = TimeRules(dawn = first()),
             separation =
                 SeparationRules(
                     first(),
@@ -169,8 +170,8 @@ enum class Kept {
 
 /** The night of day 31 on mikvah night, when day 31 is the second day of onah beinonis. */
 enum class Day31OnMikvahNight {
-    /** It keeps her from immersing, as day 30 does: mikvah night moves, by the vest's setting (rav question 10). */
-    MOVES,
+    /** Kept like day 30: on mikvah night it goes by [SeparationRules.vestOnahOnMikvahNight] (rav question 10). */
+    KEPT,
 
     /** Mikvah night stays, with a note to ask a rav. */
     ASK_RAV,
@@ -209,7 +210,7 @@ enum class KavuaPastShortMonth {
 
 /** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */
 enum class KavuaWithin24Months {
-    /** Kept lechumra, with three misses to uproot it (BB 22:6 n. יב, "ראוי להחמיר"; rav question 19). */
+    /** Kept lechumra, with three misses to uproot it (BB 22 s.k. יב, "ראוי להחמיר"; rav question 19). */
     LECHUMRA,
 
     /** No vest kavua is set within them (BB 22:6). */
@@ -286,7 +287,7 @@ enum class HefsekEarliestDay(
 
 /** From when a bedikah counts for its day of the seven days; one at night counts for none (SA 196:4). */
 enum class BedikahFrom(
-    /** When it begins on a day. */
+    /** Its start among a day's zmanim. */
     val start: (DayBoundaries) -> Instant,
 ) {
     /** From sunrise: one before it counts for no day (rav question 15). */
