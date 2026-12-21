@@ -42,13 +42,12 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   sighting>`, such as `haflagah:28:0:day:1`, with `:onahs` when counted in onahs and `:lechumra` for one kept only
   lechumra.
 - `range` is the civil dates (inclusive) whose results are checked.
-- Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields
-  given checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
+- Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields given
+  checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
   `beinonis30`, `beinonis31`, `haflagah<days>` (`haflagah<onahs>-onahs` when counted in onahs), `hachodesh`,
-  `hachodesh-moved`, `kavua-haflagah<days>`,
-  `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds (`weekday`, `sirug`, `dilug-haflagah`,
-  `dilug-hachodesh`), `hachodesh-carried`, `or-zarua` (one per vest it precedes) and `bedikah-onah` (an onah kept
-  before a vest because bedikos found blood then). With `onahsComplete`, no other onah
-  may appear in the range. `flags` lists every flag in the range, in time order.
-  `questions` lists the questions for the rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys; `mikvahNight` is the civil date of the last cycle's mikvah
-  night.
+  `hachodesh-moved`, `kavua-haflagah<days>`, `kavua-hachodesh<day of month>`, `kavua-<kind>` for the other kinds
+  (`weekday`, `sirug`, `dilug-haflagah`, `dilug-hachodesh`), `hachodesh-carried`, `or-zarua` (one per vest it
+  precedes) and `bedikah-onah` (an onah kept before a vest because bedikos found blood then). With `onahsComplete`, no
+  other onah may appear in the range. `flags` lists every flag in the range, in time order. `questions` lists the
+  questions for the rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys;
+  `mikvahNight` is the civil date of the last cycle's mikvah night.

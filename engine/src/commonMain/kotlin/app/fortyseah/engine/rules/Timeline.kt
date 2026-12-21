@@ -125,6 +125,9 @@ fun Cycle.bedikahMatters(
 /** The days these bedikos count for: each one's own, where it [BedikahDate.counts]. */
 val Collection<BedikahDate>.countedDays: Set<LocalDate> get() = filter { it.counts }.mapTo(mutableSetOf()) { it.date }
 
+/** The days these bedikos are for where none of them counts: each too early or after sunset. */
+val Collection<BedikahDate>.uncountedDays: Set<LocalDate> get() = mapTo(mutableSetOf()) { it.date } - countedDays
+
 /**
  * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
  * still waiting, which holds its place.
@@ -394,7 +397,7 @@ data class Cycle(
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
     /** Day 1 or the last whose recorded bedikos all counted for no day, so it was missed (rav questions 15 and 16). */
-    val countedAsMissed: List<LocalDate> = emptyList(),
+    val countedAsMissed: Map<LocalDate, Int> = emptyMap(),
     /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
     val sevenDaysEnd: Instant? = null,
     /** Nightfall after day 7, or the night it moved to: the earliest time for the mikvah. */
@@ -417,7 +420,10 @@ data class Cycle(
     /** The days before the hefsek, from [firstDay] to [earliestHefsekDate], both counted. */
     val daysBeforeHefsek: Int get() = firstDay.dayNumberOn(earliestHefsekDate)
 
-    /** Whether [date] is one of the seven days still kept: neither the mikvah ended them, nor [next] on it or before. */
+    /**
+     * Whether [date] is one of [bedikahDays] still kept, the seven or one counted as missed: neither the mikvah ended
+     * them, nor [next] on it or before.
+     */
     fun keepsSevenDaysOn(
         date: LocalDate,
         next: Cycle?,
@@ -428,11 +434,10 @@ data class Cycle(
     fun dayOfSevenOn(date: LocalDate): Int = sevenDays.count { it <= date }
 
     /** The days her bedikos are for: the seven, and a day 1 or last day [countedAsMissed], in order. */
-    val bedikahDays: List<LocalDate> get() = (sevenDays + countedAsMissed).sorted()
+    val bedikahDays: List<LocalDate> get() = (sevenDays + countedAsMissed.keys).sorted()
 
     /** The number a day of [bedikahDays] is known by: one counted as missed keeps day 1's, or the last's. */
-    fun bedikahDayNumber(date: LocalDate): Int =
-        if (date in countedAsMissed) (if (date < sevenDays.first()) 1 else sevenDays.size) else dayOfSevenOn(date)
+    fun bedikahDayNumber(date: LocalDate): Int = countedAsMissed[date] ?: dayOfSevenOn(date)
 
     /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
     val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting
@@ -594,6 +599,8 @@ data class Timeline(
     val kavuahs: List<Kavua> = emptyList(),
     /** Every period that sets vestos, oldest first, whatever the range. */
     val vestStarts: List<VestStart> = emptyList(),
+    /** Each bedikah entry's day, by id, whatever the range ([bedikahDates]). */
+    val bedikahDates: Map<String, BedikahDate> = emptyMap(),
 ) {
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
 
@@ -649,7 +656,7 @@ data class PendingShailah(
 @EngineOnly
 fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
 
-/** The cycle among [Timeline.cycles] whose seven days hold [date] and are still kept on it. */
+/** The cycle among [Timeline.cycles] whose [Cycle.bedikahDays] hold [date] and are still kept on it. */
 @EngineOnly
 fun Timeline.sevenDaysOn(date: LocalDate): Cycle? =
     cycles.withIndex().firstOrNull { (i, c) -> c.keepsSevenDaysOn(date, cycles.getOrNull(i + 1)) }?.value

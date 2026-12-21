@@ -46,7 +46,6 @@ data class BedikahFact(
     val entryId: String,
     val tooLate: Boolean,
     val tooEarly: BedikahFrom?,
-    /** It counts for its day ([BedikahDate.counts]). */
     val counts: Boolean,
 )
 
@@ -139,7 +138,7 @@ class Snapshot internal constructor(
         )
     }
 
-    /** The days of the seven days so far, each with its bedikos, for the week page; empty outside them. */
+    /** The days of the seven days so far, and any counted as missed, each with its bedikos, for the week page. */
     val sevenDaysSoFar: List<SevenDay> by lazy {
         val cycle = sevenDaysNow ?: return@lazy emptyList()
         cycle.bedikahDays.filter { it <= date }.map { sevenDay(cycle, it) }
@@ -327,7 +326,7 @@ class Snapshot internal constructor(
 
     /** Every bedikah entry's day, by id. */
     private val bedikahDates: Map<String, BedikahDate> by lazy {
-        clock.bedikahDates(entries, settings.separation.bedikahFrom)
+        timeline.bedikahDates
     }
 
     /**
@@ -348,8 +347,8 @@ class Snapshot internal constructor(
             }
         val projected =
             listOfNotNull(
-                hefsekAt?.let { Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, it, place) },
-                mikvahAt?.let { Entry(ESTIMATED_MIKVAH, EntryType.MIKVAH, it, place) },
+                hefsekAt?.let { Entry(ESTIMATED_HEFSEK, EntryType.HEFSEK, it, place, estimated = true) },
+                mikvahAt?.let { Entry(ESTIMATED_MIKVAH, EntryType.MIKVAH, it, place, estimated = true) },
             )
         return projected.takeIf { it.isNotEmpty() }?.let { entries + it }
     }

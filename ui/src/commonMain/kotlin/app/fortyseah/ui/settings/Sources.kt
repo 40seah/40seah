@@ -51,15 +51,16 @@ enum class Source(
         textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }
             ?: listOf(textNamed("${key}_citation")).takeIf { byRav(settings) }.orEmpty()
 
+    private val setting get() = SettingsCodec.rule(rule)
+
     private fun byRav(settings: HalachicSettings): Boolean =
-        SettingsCodec.rule(rule).question?.let { changedByRav(it, settings) } == true
+        setting.question?.let { changedByRav(it, settings) } == true
 
     private fun textKey(settings: HalachicSettings): String? {
-        val codec = SettingsCodec.rule(rule)
-        val value = codec.value(settings)
+        val value = setting.value(settings)
         val own = "${key}_$value"
         // The plain text is Chassidish's ruling: only where that is the value in force, not after an edit or a rav.
-        val chassidish = codec.value(Presets.of(PresetId.CHASSIDISH))
+        val chassidish = setting.value(Presets.of(PresetId.CHASSIDISH))
         return when {
             textNamedOrNull("${own}_ruling") != null -> own
             settings.base == PresetId.CHASSIDISH && value == chassidish -> key

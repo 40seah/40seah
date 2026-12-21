@@ -51,10 +51,10 @@ neither the owner nor the rav has ruled on any of them yet.
 
 ## Consequences
 
-- A phone can choose Chabad, and Custom can start from it. No other preset's value changes; the Chassidish values still
-  match `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease`. The other presets' cells now cite Taharah
-  Kehalachah 24:10 for keeping both onahs only where she does not know whether she saw before or after sunset, as read
-  on the image, instead of 24:9 to 10 from the OCR.
+- A phone can choose Chabad, and Custom can start from it. No other preset's value changes here; the Chassidish values
+  still match `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` (ADR 0086 then moves some). The other
+  presets' cells now cite Taharah Kehalachah 24:10 for keeping both onahs only where she does not know whether she saw
+  before or after sunset, as read on the image, instead of 24:9 to 10 from the OCR.
 - The Sources cards under Help show Chabad's rulings only where a rule's value has its own text, as for the Sephardi
   presets ([0044](0044-shulchan-aruch-and-sephardi-presets.md)). What an onah forbids, which Help, Sources lists under
   every preset, now has its own text for each of its options: `AFFECTION_A_STRINGENCY`, Chassidish's and Chabad's,

@@ -7,7 +7,8 @@
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },
     { "type": "hefsek", "at": "2027-01-07T15:00" },
-    { "type": "bedikah", "at": "2027-01-08T07:00" }
+    { "type": "bedikah", "at": "2027-01-08T07:00" },
+    { "type": "bedikah", "at": "2027-01-09T09:00" }
   ],
   "expect": {
     "cycles": [{ "day1": "2027-01-08", "day7": "2027-01-14" }],

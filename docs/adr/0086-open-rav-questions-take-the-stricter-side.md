@@ -2,11 +2,13 @@
 
 - Status: Accepted, amended by [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md)
 - Date: 2026-12-20
-- Amends: [0031](0031-booklet-rules-fixed-in-code.md) (a missing bedikah on day 1 or 7, and
-  uprooting a vest kavua, become settings), [0041](0041-presets-as-layers-bneh-beisecha.md) (its decisions 2 and 5),
-  [0042](0042-the-zmanim-table.md) (dawn is a preset's rule, not a row of the zmanim table),
-  [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md) and [0076](0076-the-next-30th-is-searched-until-found.md)
-  (a vest kavua of the 30th past a month with no 30th is kept only lechumra)
+- Amends: [0017](0017-onah-settings-and-kavua-suggestions.md) (a vest kavua kept lechumra needs no acceptance),
+  [0031](0031-booklet-rules-fixed-in-code.md) (a missing bedikah on day 1 or 7, and uprooting a vest kavua, become
+  settings), [0041](0041-presets-as-layers-bneh-beisecha.md) (its decisions 2 and 5), [0042](0042-the-zmanim-table.md)
+  (dawn is a preset's rule, not a row of the zmanim table), [0043](0043-moved-mikvah-night-on-shabbos-or-yom-tov.md),
+  [0075](0075-halachic-numbers-are-named-outside-the-calculator.md) (the weekday threshold is a setting) and
+  [0076](0076-the-next-30th-is-searched-until-found.md) (a vest kavua of the 30th past a month with no 30th is kept only
+  lechumra)
 
 ## Context
 
@@ -118,6 +120,8 @@ from findings, kept lechumra, ends only by later findings; a day added for a mis
 its time, even on Yom Tov or Friday night; question 16 is asked on Today rather than by a notice; a question with no
 rule, a notice only, is listed while it is raised, which is up to 45 days after the entry that raised it, though the
 onah it is about may come later; a bedikah from dawn, the lenient option of question 15 for a rav who answers so, counts
-from the same earlier dawn, which for it is the lenient side of question 26; and two left for a follow-up: by R.
-Mordechai Eliyahu's preset the first date after the 24 months needs three checked misses to uproot, not DT p. 94's one,
-and the travel note marks onahs after her latest period that had already passed before she travelled.
+from the same earlier dawn, which for it is the lenient side of question 26; a day 1 or 7 whose bedikos all count for no
+day is judged only once an entry is made on a later date, so until then mikvah night follows the count as if it were
+done; and two left for a follow-up: by R. Mordechai Eliyahu's preset the first date after the 24 months needs three
+checked misses to uproot, not DT p. 94's one, and the travel note marks onahs after her latest period that had already
+passed before she travelled.

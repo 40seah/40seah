@@ -109,13 +109,13 @@ class AppModelTest {
 
     @Test
     fun aBedikahDoneAgainInTimeAfterOneTooEarlyIsSavedAndShown() {
-        // Synthetic: day 1's morning bedikah at 6:30 AM, before sunrise, so day 1 counts for nothing; Done on its
-        // reminder later saves one in time, and day 1 is one of the seven again.
+        // Synthetic: day 1's morning bedikah at 6:30 AM, before sunrise, counts for nothing; Done on its reminder later
+        // the same day saves one in time, which shows.
         store.add(sampleSeparation())
         now = Instant.parse("2026-12-04T16:00:00Z")
         val day1 = LocalDate(2026, 12, 4)
         model.checkOff(BedikahSlot.OfDay(1), day1) { Instant.parse("2026-12-04T11:30:00Z") }
-        assertEquals(false, card(4).first().fact?.counts, "counted as missed, it still shows on its day")
+        assertEquals(false, card(4).first().fact?.counts, "not over yet, so still day 1, with its tick")
         model.checkOff(BedikahSlot.OfDay(1), day1)
         assertNull(card(4).first().fact?.tooEarly, "the one in time shows")
     }

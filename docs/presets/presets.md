@@ -226,7 +226,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `ovadia-yosef`: After three periods in a row that began on day 31 or later, day 30 is not kept (`AFTER_THREE_PAST_30`)
   - Who holds it: YT 189:1 note א, p. רי [214] (R. Yitzchak Yosef's words, in brackets: "ואשה שהוחזקה ג' פעמים רצופות שאינה רואה דם אלא לאחר ל' יום, וכגון שרואה מ-31 יום ומעלה, אינה צריכה לחוש ליום ה-30"); TH 1, 3:8 note, p. קנט [209], his own, gives no number: after first requiring day 30 he relies on the Ritva where she always sees after day 30 and "הוחזקה שלא לראות", "וכן נראה עיקר למעשה. והמחמיר תע"ב"; YT 184:36, p. קיח [122] ("אינה צריכה לחוש לעונה בינונית, והמחמיר בזה תבוא עליו ברכה"); THK 2:3, p. כח [27]; 16:14, p. רלט [238] (no bedikah either; "והמחמיר בזה לענין פרישה, תבוא עליו ברכה")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. Two days from day 30, with the date too: RME DT p. סז
-- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, a notice for the rav (rulings-log question 25) **(the app's rule before ADR 0086, against his own posek; for the rav)**
+- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, a notice for the rav (rulings-log question 25) **(owner's decision until it becomes a setting, ADR 0086: the app's stricter rule, against his own posek; for the rav)**
   - Who holds it: DT p. סז [76] ("כל מספר ימים שנקבע לאשה בג' פעמים, שאינה רואה לפניו או אחריו, הרי הם כוסת חצי קבוע ... ודוקא עד 28 ומ־32 אבל הרואה עד 29 או מ־31 וכ"ש מ־30, חוששת לג' התאריכים"); DTH 7:17 to 7:19, pp. 104 to 105 [102 to 103]; DT p. עז [86] and DTH 7:55, p. 117 [115] (applied to a rising dilug of 35, 36, 37: onah beinonis stops from the fourth sighting, "כי אשה זו כבר הוחזקה שאינה רואה ביום ה־30"; that list still names "ימי החודש")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. After three cycles over 30 days, onah beinonis only: ROY (YT 189:1)
 
@@ -451,6 +451,12 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `mordechai-eliyahu`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
   - Who holds it: DT p. פז, each day by its own sunset and sunrise
   - Who holds otherwise: As Chassidish
+
+### Fixed in code: Yom Tov near mikvah night for a visitor between Eretz Yisrael and abroad
+
+- `chassidish`: Yom Tov is taken where mikvah night is; when her hefsek and mikvah night are on different sides and Yom Tov is kept on one side only, a notice for the rav (rulings-log question 29) **(owner's decision, ADR 0086; no sefer read yet, for the rav)**
+  - Who holds it: No sefer read yet
+  - Who holds otherwise: Yom Tov where her home is: no sefer read yet
 
 ### Note: `chassidish`
 
@@ -718,6 +724,12 @@ line on it.
   - Who holds it: DT p. ע [79] ("אבל אם לא בדקה, אפילו שלא ראתה, לא נעקר וסתה")
   - Who holds otherwise: The onah passing is enough (`BY_ITSELF`): the app before this setting
 
+### Fixed in code: Uprooting a vest kavua
+
+- `chabad`: Three misses uproot a vest kavua by themselves, as for every preset (`FixedRules.uprootingMisses`, SA 189:2) **(owner's decision until it becomes a setting, ADR 0082; for the rav)**
+  - Who holds it: SA 189:2; THK 16:8
+  - Who holds otherwise: Uprooted only with a rav: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה")
+
 ### `vestos.weekday-vest`: How many periods find a weekday vest
 
 - `chassidish`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra until a fourth makes it a vest kavua to accept (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
@@ -772,6 +784,12 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 בכך. ואפילו אם דבר זה יחזור על עצמו ג' פעמים"). ROY holds the same.
 
 ## Pregnancy, birth, stains
+
+### Fixed in code: The months after a birth
+
+- `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted; a notice for the rav where a leap month falls in them (rulings-log question 28) **(owner's decision, ADR 0086; for the rav)**
+  - Who holds it: SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app
+  - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: TK n. 152 on the months of pregnancy; the Chabad cell of `vestos.kavua-after-birth` asks it
 
 ### `vestos.in-pregnancy`: Pregnancy
 
@@ -986,7 +1004,6 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
   - Who holds otherwise: A note to ask a rav: BB 16:1 (Chassidish)
 
 ### Fixed in code: Bedikos in the seven days
-
 
 - `chabad`: Lechatchilah twice a day, in the morning and before sunset; bedieved one on day 1 (the hefsek does not count) and one on day 7, at any time of day. When one counts for its day, and what a missed day does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day`
   - Who holds it: KDT 4:11 to 12, p. יד [181658:30] ("פעמיים ביום, אחת בבוקר ... ואחת לפני שקיעת החמה")

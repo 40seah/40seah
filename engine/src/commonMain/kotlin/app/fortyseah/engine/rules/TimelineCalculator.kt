@@ -156,6 +156,9 @@ internal class TimelineCalculator(
     /** The periods a vest kavua from [findings] meets: a flow in the period a finding began is that finding's. */
     private val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.cycle == s.cycle } }
 
+    /** [afterFindings] that count toward a vest kavua. */
+    private val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
+
     fun compute(
         entries: List<Entry>,
         from: LocalDate,
@@ -163,18 +166,15 @@ internal class TimelineCalculator(
     ): Timeline {
         require(from <= to) { "from must not be after to" }
         bedikahEntries += entries.filter { it.isBedikah }.sortedBy { it.at }
-        entered = entries.filter { !it.deleted }.maxOfOrNull { clock.classify(it.at, it.place).slot }
+        val real = entries.filter { !it.deleted && !it.estimated }
+        entered = real.maxOfOrNull { clock.classify(it.at, it.place).slot }
         bedikahDays = clock.bedikahDates(entries, sep.bedikahFrom)
         if (sep.missedBedikahDay.asksHer) {
             missedDays += clock.missedBedikahDates(entries)
             // A day whose bedikos all count for no day, too early or late, is missed too, once it is over (an entry made on
-            // a later day): the stricter side of rav questions 15 and 16 together. Only day 1 and the last move the count.
-            val over = entered?.dayDate
-            uncountedDays +=
-                (bedikahDays.values.map { it.date }.toSet() - bedikahDays.values.countedDays).filter {
-                    over != null &&
-                        it < over
-                }
+            // a later civil date): the stricter side of rav questions 15 and 16 together. Only day 1 and the last move it.
+            val over = real.maxOfOrNull { it.place.dateOf(it.at) }
+            uncountedDays += bedikahDays.values.uncountedDays.filter { over != null && it < over }
             missedDays += uncountedDays
         }
         val items =
@@ -249,6 +249,7 @@ internal class TimelineCalculator(
                 sources.indices
                     .filterNot { sources[it].keptOnce }
                     .map { VestStart(sources[it].slot, sources.daysAt(it)) },
+            bedikahDates = bedikahDays,
         )
     }
 
@@ -568,11 +569,29 @@ internal class TimelineCalculator(
         // by the setting starts the seven days again (TH 2, 13:5).
         var first = day.plusDays(1)
         var last: LocalDate
+        // Day 1 or the last that counted as missed for bedikos not in their time, by the number it had then.
+        val countedAsMissed = mutableMapOf<LocalDate, Int>()
+
+        fun skip(
+            date: LocalDate,
+            number: Int,
+        ) {
+            if (date in uncountedDays) countedAsMissed[date] = number
+        }
         while (true) {
-            while (first in missedDays) first = first.plusDays(1)
+            while (first in missedDays) {
+                skip(first, 1)
+                first = first.plusDays(1)
+            }
             last = first.plusDays(fixed.cleanDays - 1)
-            if (sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY) while (last in missedDays) last = last.plusDays(1)
+            if (sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY) {
+                while (last in missedDays) {
+                    skip(last, fixed.cleanDays)
+                    last = last.plusDays(1)
+                }
+            }
             if (last !in missedDays) break
+            skip(last, fixed.cleanDays)
             first = last.plusDays(1)
         }
         // A missed last day, made up for by the day added after it, is not one of the seven; one before it still is.
@@ -620,7 +639,7 @@ internal class TimelineCalculator(
                 hefsekAt = e.at,
                 hefsekDate = day,
                 sevenDays = sevenDays,
-                countedAsMissed = (day.plusDays(1)..last).filter { it in uncountedDays && it !in sevenDays },
+                countedAsMissed = countedAsMissed,
                 sevenDaysEnd = sevenDaysEnd,
                 mikvahNight = mikvahNight,
                 mikvahNightDate = evening,
@@ -1375,7 +1394,7 @@ internal class TimelineCalculator(
                     // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
                     pattern.fromFindings && pattern.lechumra && pattern.kind.byInterval -> findings
 
-                    pattern.fromFindings -> (findings + afterFindings.filter { it.countsForKavua }).sortedBy { it.slot }
+                    pattern.fromFindings -> (findings + kavuaAfterFindings).sortedBy { it.slot }
 
                     k.withinBirthMonths -> withBirthMonths
 
@@ -1399,7 +1418,7 @@ internal class TimelineCalculator(
                     // A flow in the period a finding began is that finding's, not a period off the pattern.
                     flagOffPattern(
                         k,
-                        if (pattern.fromFindings) afterFindings.filter { it.countsForKavua } else kavuaSources,
+                        if (pattern.fromFindings) kavuaAfterFindings else kavuaSources,
                     )
                     pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
                     // Each pass with no bedikah raises rav question 8.
@@ -2033,7 +2052,8 @@ internal class TimelineCalculator(
         val counted = bedikahDays.values.countedDays
         for (e in entries) {
             val fromSunrise = bedikahDays[e.id] ?: continue
-            val matters = cycles.any { it.bedikahMatters(fromSunrise.date, sep.missedMiddleDay) }
+            // Not for a count a sighting cancelled.
+            val matters = cycles.any { !it.endedBySighting && it.bedikahMatters(fromSunrise.date, sep.missedMiddleDay) }
             if (!matters || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
             if (fromDawn.getValue(e.id).tooEarly == null) {
                 flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)

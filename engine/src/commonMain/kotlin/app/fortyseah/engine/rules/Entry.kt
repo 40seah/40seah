@@ -64,6 +64,8 @@ data class Entry(
     val countsForKavua: Boolean = true,
     /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
+    /** A hefsek or mikvah the app expects, for the days ahead: it shows nothing she has done or that time has passed. */
+    val estimated: Boolean = false,
 )
 
 /** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */

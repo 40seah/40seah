@@ -12,7 +12,6 @@ import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
-import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.model.SUNSET_SLOT
@@ -399,7 +398,7 @@ private fun whyText(line: WhyLine): String =
         }
 
         is WhyLine.Kavua -> {
-            keptOnlyLechumra(line.pattern.lechumraBy, stringResource(Res.string.why_kavua, kavuaText(line.pattern)))
+            keptOnlyLechumra(line.pattern, stringResource(Res.string.why_kavua, kavuaText(line.pattern)))
         }
 
         is WhyLine.KavuaInterval -> {
@@ -411,13 +410,13 @@ private fun whyText(line: WhyLine): String =
                     p.inOnahs -> Res.string.why_kavua_interval_onahs
                     else -> Res.string.why_kavua_interval
                 }
-            keptOnlyLechumra(p.lechumraBy, stringResource(text, "${line.interval}", "${p.sightingIds.size}"))
+            keptOnlyLechumra(p, stringResource(text, "${line.interval}", "${p.sightingIds.size}"))
         }
 
         is WhyLine.KavuaDate -> {
             val p = line.pattern
             val text = if (p.fromFindings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
-            keptOnlyLechumra(p.lechumraBy, stringResource(text, "${p.value}", "${p.sightingIds.size}"))
+            keptOnlyLechumra(p, stringResource(text, "${p.value}", "${p.sightingIds.size}"))
         }
 
         is WhyLine.OrZarua -> {
@@ -429,19 +428,15 @@ private fun whyText(line: WhyLine): String =
         }
     }
 
-/** [text], marked as kept only lechumra where [by] keeps it so. */
+/** [text], marked as kept only lechumra where [pattern] is. */
 @Composable
 private fun keptOnlyLechumra(
-    by: RavQuestion?,
+    pattern: KavuaPattern,
     text: String,
-): String =
-    if (by ==
-        null
-    ) {
-        text
-    } else {
-        stringResource(Res.string.kavua_line, text, stringResource(Res.string.option_lechumra))
-    }
+): String {
+    val lechumra = stringResource(Res.string.option_lechumra)
+    return if (pattern.lechumra) stringResource(Res.string.kavua_line, text, lechumra) else text
+}
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")

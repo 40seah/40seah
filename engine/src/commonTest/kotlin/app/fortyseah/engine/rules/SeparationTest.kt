@@ -236,7 +236,8 @@ class SeparationTest {
         val before = h.timeline("2027-01-01", "2027-03-01")
         h.bedikah("2027-01-08T08:00")
         h.bedikah("2027-01-08T17:00")
-        assertEquals(before, h.timeline("2027-01-01", "2027-03-01"))
+        // Only the bedikos' own days are added.
+        assertEquals(before, h.timeline("2027-01-01", "2027-03-01").copy(bedikahDates = emptyMap()))
     }
 
     @Test
@@ -350,9 +351,10 @@ class SeparationTest {
         )
         // Where bedieved day 1 and day 7 are enough, as for Shulchan Aruch (SA 196:4), a day between has no note.
         assertNull(h.status("2027-01-10T12:00", Presets.of(PresetId.SHULCHAN_ARUCH)).missingBedikah)
-        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it, so day 7 counts as missed and is
-        // made up on 15 January; one in time puts it back.
+        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it, so once an entry the next day
+        // shows it over, day 7 counts as missed and is made up on 15 January; one in time puts it back.
         h.bedikah("2027-01-14T20:00")
+        h.bedikah("2027-01-15T09:00")
         assertEquals(
             LocalDate(2027, 1, 15),
             h

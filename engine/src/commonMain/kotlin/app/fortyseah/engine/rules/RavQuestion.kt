@@ -23,7 +23,7 @@ enum class RavQuestion {
     /** 12: a vest kavua through a month with no 30th is kept only lechumra. */
     THIRTIETH_PAST_A_SHORT_MONTH,
 
-    /** 12: the next 30th is kept past more than one month with no 30th. */
+    /** 12, its second part: the next 30th is kept past more than one month with no 30th. */
     NEXT_THIRTIETH,
 
     /** 13: a sighting after sunset counts for the later day, for the days before the hefsek. */

@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
+import app.fortyseah.engine.rules.uncountedDays
 import app.fortyseah.engine.time.EngineOnly
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.dayNumberOn
@@ -189,7 +190,7 @@ object Engine {
                     .filter { it.awaitsBedikah(now) && timeline.periodAt(it.start) == period }
                     .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
             missingBedikah =
-                cycle?.takeIf { inCycle }?.let { missingBedikah(it, entries, settings, moment.dayDate, clock) },
+                cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
             ravQuestions = timeline.ravQuestions(until = now),
             kavuaSuggestions = timeline.kavuaSuggestions,
             pendingShailah = timeline.pendingShailahs.lastOrNull(),
@@ -199,33 +200,29 @@ object Engine {
 
     /**
      * A day of the seven days before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): one
-     * she is asked about until she answers, else yesterday; one held by a pending shailah counts.
+     * she is asked about until she answers, then one counted as missed, else the latest left to the rav.
      */
     private fun missingBedikah(
         cycle: Cycle,
-        entries: List<Entry>,
+        timeline: Timeline,
         settings: HalachicSettings,
         today: LocalDate,
-        clock: HalachicClock,
     ): MissingBedikah? {
         val days = cycle.sevenDays
         val sep = settings.separation
-        val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
+        val dates = timeline.bedikahDates.values
         val counted = dates.countedDays
+        val uncounted = dates.uncountedDays
         val missing =
             cycle.bedikahDays
-                .filter {
-                    it < today && it !in counted && cycle.bedikahMatters(it, sep.missedMiddleDay)
-                }.map { date ->
-                    val recorded = dates.any { it.date == date }
+                .filter { it < today && it !in counted && cycle.bedikahMatters(it, sep.missedMiddleDay) }
+                .map { date ->
                     val missed = date in cycle.countedAsMissed
                     // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
-                    val asked =
-                        !missed && (date == days.first() || date == days.last()) && !recorded &&
-                            sep.missedBedikahDay.asksHer
-                    MissingBedikah(cycle.bedikahDayNumber(date), asked, date, recorded, countedAsMissed = missed)
+                    val firstOrLast = date == days.first() || date == days.last()
+                    val asked = !missed && firstOrLast && date !in uncounted && sep.missedBedikahDay.asksHer
+                    MissingBedikah(cycle.bedikahDayNumber(date), asked, date, date in uncounted, missed)
                 }
-        // One she is asked about, until she answers; then one counted as missed; else a day between, for the rav.
         return missing.firstOrNull { it.asked } ?: missing.firstOrNull { it.countedAsMissed } ?: missing.lastOrNull()
     }
 

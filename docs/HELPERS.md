@@ -690,7 +690,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
   on a `HalachicClock`.
-- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `bedikahDeadline`: the day of the seven days a bedikah
+- `bedikahMatters`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether a day's missing bedikah matters, the
+  days her bedikos are for (the seven and any counted as missed), and the number each is known by.
+- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the seven days a bedikah
   is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah entry's day by id,
   the days they count for, and a day's deadline. The ticks, reminders and the missing-bedikah question read these.
 - `missedBedikahDates`: the days she said she did not check on.
