@@ -389,6 +389,36 @@ class SeparationTest {
     }
 
     @Test
+    fun onlyADaySheKeepsABedikahOnIsAskedAboutButEveryRecordedOneCounts() {
+        // Synthetic: days 1, 4 and 7, as a rav may tell a woman with sensitive skin (ADR 0088); day 1 is 8 January.
+        val plan = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(BedikahTime.MORNING) })
+        val keeps147 = Presets.of(PresetId.CHASSIDISH).copy(bedikos = plan)
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.bedikah("2027-01-08T09:00")
+        // Days 2 and 3 have none and she keeps none on them: nothing is asked, by the stricter default either.
+        assertNull(h.status("2027-01-11T12:00", keeps147).missingBedikah)
+        // Day 4, 11 January, kept and missed: a question for a rav, as a day between is.
+        assertEquals(
+            MissingBedikah(4, asked = false, LocalDate(2027, 1, 11)),
+            h.status("2027-01-12T12:00", keeps147).missingBedikah,
+        )
+        // Keeping none, she is asked about nothing, day 1 and day 7 included.
+        val none = Presets.of(PresetId.CHASSIDISH).copy(bedikos = BedikahPlan.NONE)
+        h.bedikah("2027-01-11T09:00")
+        assertNull(h.status("2027-01-15T12:00", none).missingBedikah)
+        // One she recorded that does not count still has its note, kept or not: day 6 after its sunset, for the rav.
+        h.bedikah("2027-01-13T17:05")
+        assertEquals(
+            MissingBedikah(6, asked = false, LocalDate(2027, 1, 13), recorded = true),
+            h.status("2027-01-14T12:00", none).missingBedikah,
+        )
+        // Recorded bedikos count whatever she keeps: the count and mikvah night are the same.
+        assertEquals(h.timeline("2027-01-01", "2027-01-31").cycles, h.timeline("2027-01-01", "2027-01-31", none).cycles)
+    }
+
+    @Test
     fun aBedikahAfterSunsetCountsForNoDay() {
         // Synthetic. Checked off on day 6 at 5:05 PM, after its sunset: too late for day 6, and not day 7's either.
         val h =

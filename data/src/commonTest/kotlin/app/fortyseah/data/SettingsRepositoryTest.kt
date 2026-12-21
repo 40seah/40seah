@@ -1,6 +1,8 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
@@ -159,6 +161,38 @@ class SettingsRepositoryTest {
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+    }
+
+    @Test
+    fun theBedikosSheKeepsAreASharedRowAndTheOldSwitchBecomesThem() {
+        // None stored, as on a phone set up before the plan (ADR 0088): every one, as before.
+        assertEquals(BedikahPlan.EVERY, settings.halachic().bedikos)
+        val plan = BedikahPlan.NONE.with(1, BedikahTime.MORNING, true).with(7, BedikahTime.BEFORE_SUNSET, true)
+        settings.saveBedikahPlan(plan)
+        assertEquals(plan, settings.halachic().bedikos)
+        assertEquals(1L, store.changeLog.size(), "logged, so it backs up and syncs")
+        assertEquals(
+            """{"1":[1],"7":[2]}""",
+            store.db.settingsQueries
+                .byKey(SettingsRepository.BEDIKOS_KEY)
+                .executeAsOne()
+                .value_,
+        )
+        // Days or times this version does not know are skipped.
+        settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1],"x":[2]}"""))
+        assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
+
+        // The old switch: on, she keeps none from now; off, she keeps what she has. Either way its row goes.
+        val phone = freshStore().settings
+        phone.put("bedikah-ticks-hidden", JsonPrimitive(true))
+        phone.replaceTicksSwitch()
+        assertEquals(BedikahPlan.NONE, phone.bedikahPlan())
+        assertNull(phone["bedikah-ticks-hidden"])
+        val shown = freshStore().settings
+        shown.put("bedikah-ticks-hidden", JsonPrimitive(false))
+        shown.replaceTicksSwitch()
+        assertEquals(BedikahPlan.EVERY, shown.bedikahPlan())
+        assertNull(shown["bedikah-ticks-hidden"])
     }
 
     @Test

@@ -578,7 +578,7 @@
     <string name="status_prepare_shabbos">ליל טבילה איז שבת: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_yomtov">ליל טבילה איז יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="slot_morning">פרימארגן</string>
-    <string name="slot_afternoon">נאכמיטאג</string>
+    <string name="slot_before_sunset">פאר שקיעה</string>
     <string name="slot_after_onah">נאך דער עונה</string>
     <string name="notif_bedikah_lead">נאכמיטאג בדיקה, פאר שקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>
@@ -592,8 +592,8 @@
     <string name="entry_which_bedikah">וועלכע בדיקה</string>
     <string name="entry_mikvah_shailah_open">א שאלה איז נאך אפן · ליל טבילה בלייבט נאר אויב עס איז כשר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_on_today">אפצייכענען אויף היינט</string>
-    <string name="bedikos_explain">א פערזענליכער רעקארד: אפצייכענען טוישט נישט דעם קאלענדאר, אחוץ די בדיקה נאך דער עונה, וואס מען דארף פאר מען איז ווידער מותר. די צייטן פון דערמאנונגען זענען אונטער מעלדונגען.</string>
+    <string name="bedikos_explain">צייכנט אן די בדיקות פון די זיבן ריינע טעג וואס דער רב האט אייך געהייסן מאכן. די אפליקאציע דערמאנט אייך דערוועגן, ווייזט זיי אויף היינט אפצוצייכענען, און פרעגט וועגן אן אנגעצייכנטן טאג וואס עס איז נישט פארשריבן קיין בדיקה. יעדע בדיקה וואס איר פארשרייבט ציילט, אנגעצייכנט אדער נישט. די צייטן פון דערמאנונגען זענען אונטער מעלדונגען.</string>
+    <string name="bedikos_day">טאג %1$s</string>
     <string name="status_prepare_after_shabbos">ליל טבילה איז מוצאי שבת: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_after_yomtov">ליל טבילה איז מוצאי יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_bedikah_missing">קיין בדיקה פארשריבן טאג %1$s פון 7 · פרעגט א רב</string>

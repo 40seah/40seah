@@ -6,6 +6,8 @@ import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RAV_EACH_TIME
@@ -579,6 +581,33 @@ class AppModelTest {
     }
 
     @Test
+    fun aNewPhoneKeepsNoBedikahUntilSheTicksOneAndHerYesFillsOneSheKeeps() {
+        assertEquals(BedikahPlan.NONE, AppModel(freshStore(clock), platform, clock).pastFirstRun().halachic().bedikos)
+        // Synthetic: the seven days from Friday 4 December 2026; on Sunday, day 3, she keeps only its bedikah before sunset.
+        store.add(sampleSeparation())
+        store.settings.saveBedikahPlan(BedikahPlan.NONE)
+        model.keepBedikah(3, BedikahTime.BEFORE_SUNSET, true)
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        assertEquals(listOf(BedikahSlot.OfDay(2)), todayTicks().map { it.slot })
+        // Day 1, kept before sunset only and with none recorded: her yes fills that one.
+        model.keepBedikah(1, BedikahTime.BEFORE_SUNSET, true)
+        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = true)
+        assertEquals(
+            listOf(TickState.DONE),
+            model
+                .bedikahDays(now)
+                .first()
+                .ticks
+                .map { it.state },
+        )
+        // Untick it all again: nothing to check off.
+        model.keepBedikah(1, BedikahTime.BEFORE_SUNSET, false)
+        model.keepBedikah(3, BedikahTime.BEFORE_SUNSET, false)
+        assertEquals(BedikahPlan.NONE, model.halachic().bedikos)
+        assertTrue(todayTicks().isEmpty())
+    }
+
+    @Test
     fun bedikosAreCheckedOffFromTodayAndTheWeek() {
         store.add(sampleSeparation())
         now = Instant.parse("2026-12-06T15:00:00Z")
@@ -626,9 +655,10 @@ class AppModelTest {
         model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 6))
         assertEquals(count, store.entries.active().size)
 
-        // Switched off, Today shows no ticks; the week stays.
-        model.setFlag(Flag.BEDIKAH_TICKS, false)
+        // With no bedikah kept, neither Today nor the week shows any to check off.
+        store.settings.saveBedikahPlan(BedikahPlan.NONE)
         assertTrue(todayTicks().isEmpty())
+        assertTrue(model.bedikahDays(now).all { it.ticks.isEmpty() })
     }
 
     @Test

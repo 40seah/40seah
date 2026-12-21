@@ -3,6 +3,7 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahDate
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
@@ -45,11 +46,12 @@ data class BedikahFact(
     val timing: BedikahDate,
 )
 
-/** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
+/** Day [day] of the seven days, on [date], with the bedikah entries that are for it and the [times] she keeps. */
 data class SevenDay(
     val date: LocalDate,
     val day: Int,
     val bedikos: List<BedikahFact>,
+    val times: Set<BedikahTime>,
 )
 
 /** The [count] bedikos an onah calls for after it, from the entries since [since]. */
@@ -248,7 +250,7 @@ class Snapshot internal constructor(
             now,
             date.plusDays(-1),
             date.plusDays(days),
-            settings.separation.bedikahFrom,
+            settings,
         )
 
     /** What Today would show if the shailah [shailahId] were answered [outcome]. */
@@ -316,7 +318,8 @@ class Snapshot internal constructor(
             timeline.bedikahDates.filterValues { it.date == date }.map { (id, d) ->
                 BedikahFact(id, d)
             }
-        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos)
+        val day = cycle.bedikahDayNumber(date)
+        return SevenDay(date, day, bedikos, settings.bedikos.times[day].orEmpty())
     }
 
     /**

@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -37,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +50,7 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
@@ -220,6 +224,52 @@ fun ToggleRow(
                     checkedThumbColor = color(p.background),
                 ),
         )
+    }
+}
+
+/**
+ * A [Section] of rows, each with a check box under each of [columns], named once above them: [checked] and
+ * [onChange] take the row's and the column's index. A screen reader names each box by its row and column.
+ */
+@Composable
+fun CheckGrid(
+    rows: List<String>,
+    columns: List<String>,
+    checked: (row: Int, column: Int) -> Boolean,
+    onChange: (row: Int, column: Int, on: Boolean) -> Unit,
+) {
+    val p = LocalPalette.current
+    val cell = Modifier.width(Sizes.GridColumn)
+    Section(null) {
+        LineWithEnd(
+            Modifier.fillMaxWidth().pageSides().padding(vertical = Space.Small),
+            end = {
+                columns.forEach { WholeWords(it, MaterialTheme.typography.labelMedium, color(p.textMuted), cell) }
+            },
+        ) {}
+        rows.forEachIndexed { r, row ->
+            RowFrame(row) {
+                columns.forEachIndexed { c, column ->
+                    val on = checked(r, c)
+                    Box(
+                        cell
+                            .toggleable(on, role = Role.Checkbox) { onChange(r, c, it) }
+                            .semantics { contentDescription = "$row, $column" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Checkbox(
+                            on,
+                            onCheckedChange = null,
+                            colors =
+                                CheckboxDefaults.colors(
+                                    checkedColor = color(p.text),
+                                    checkmarkColor = color(p.background),
+                                ),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
@@ -27,10 +29,12 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
 import app.fortyseah.ui.model.setByRav
+import app.fortyseah.ui.model.slot
 import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.parts.ActionRow
 import app.fortyseah.ui.parts.CardPage
+import app.fortyseah.ui.parts.CheckGrid
 import app.fortyseah.ui.parts.Choices
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
@@ -54,8 +58,8 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
+import app.fortyseah.ui.res.bedikos_day
 import app.fortyseah.ui.res.bedikos_explain
-import app.fortyseah.ui.res.bedikos_on_today
 import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.calendar_hebrew
 import app.fortyseah.ui.res.calendar_other_dates
@@ -111,6 +115,7 @@ import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.text.measureText
 import app.fortyseah.ui.text.named
 import app.fortyseah.ui.text.onOff
+import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.zmanim.CalendarTimeRows
 import app.fortyseah.ui.zmanim.ZmanimCard
 import app.fortyseah.ui.zmanim.ZmanimSettingsPage
@@ -144,7 +149,7 @@ fun SettingsScreen(
             val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
             Opens(CardKind.CALENDAR, calendarName(hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
-            Opens(CardKind.BEDIKOS, onOff(model.rememberFlag(Flag.BEDIKAH_TICKS)))
+            Opens(CardKind.BEDIKOS, onOff(model.rememberHalachic().bedikos != BedikahPlan.NONE))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
@@ -707,14 +712,18 @@ private fun AutoSaveChoices(model: AppModel) {
     Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
 }
 
-/** The Bedikos card: whether the day's bedikos show on Today to check off. They are a personal record. */
+/** The Bedikos card: the bedikos of the seven days she keeps, by day and time (ADR 0088). */
 @Composable
 private fun BedikosChoices(model: AppModel) {
+    val plan = model.rememberHalachic().bedikos
+    val days = BedikahPlan.DAYS.toList()
+    val times = BedikahTime.entries
     Note(stringResource(Res.string.bedikos_explain))
-    SwitchCard(
-        stringResource(Res.string.bedikos_on_today),
-        model.rememberFlag(Flag.BEDIKAH_TICKS),
-        { model.setFlag(Flag.BEDIKAH_TICKS, it) },
+    CheckGrid(
+        days.map { stringResource(Res.string.bedikos_day, it.toString()) },
+        times.map { slotName(it.slot) },
+        { d, t -> times[t] in plan.times[days[d]].orEmpty() },
+        { d, t, on -> model.keepBedikah(days[d], times[t], on) },
     )
 }
 

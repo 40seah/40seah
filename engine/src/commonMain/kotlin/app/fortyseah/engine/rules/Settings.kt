@@ -29,6 +29,8 @@ data class HalachicSettings(
      * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
+    /** The bedikos of the seven clean days she keeps in the app (ADR 0088). Hers, like [ravAnswers]. */
+    val bedikos: BedikahPlan = BedikahPlan.EVERY,
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
@@ -313,6 +315,47 @@ enum class MissedBedikahDay(
 
     /** A note to ask a rav. */
     ASK_RAV(asksHer = false),
+}
+
+/** A bedikah of a day of the seven clean days, by the [number] its check-off is saved under. */
+enum class BedikahTime(
+    val number: Int,
+) {
+    MORNING(1),
+
+    /** The afternoon one, before sunset; one after sunset counts for the next day. */
+    BEFORE_SUNSET(2),
+}
+
+/**
+ * The bedikos of the seven clean days she keeps in the app, as her rav told her (ADR 0088): the [times] of each day,
+ * by its number. The app reminds of them and asks about a day only when she keeps one on it; they never change a count.
+ */
+data class BedikahPlan(
+    val times: Map<Int, Set<BedikahTime>>,
+) {
+    /** Whether she keeps a bedikah on day [day] of the seven. */
+    fun keeps(day: Int): Boolean = !times[day].isNullOrEmpty()
+
+    /** This plan with [time] of day [day] kept or not, as [on]. */
+    fun with(
+        day: Int,
+        time: BedikahTime,
+        on: Boolean,
+    ): BedikahPlan {
+        val kept = times[day].orEmpty().let { if (on) it + time else it - time }
+        return BedikahPlan((times + (day to kept)).filterValues { it.isNotEmpty() })
+    }
+
+    companion object {
+        /** The days' numbers. */
+        val DAYS = 1..FixedRules.SHARED.cleanDays
+
+        /** Twice on every day, as the Shulchan Aruch has it lechatchilah (YD 196:4). */
+        val EVERY = BedikahPlan(DAYS.associateWith { BedikahTime.entries.toSet() })
+
+        val NONE = BedikahPlan(emptyMap())
+    }
 }
 
 /** A day of the seven between day 1 and day 7 with no bedikah that counts. */

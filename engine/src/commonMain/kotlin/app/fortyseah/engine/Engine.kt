@@ -212,10 +212,14 @@ object Engine {
         val dates = timeline.bedikahDates.values
         val counted = dates.countedDays
         val uncounted = dates.uncountedDays
+        // A day with none recorded is asked about only when she keeps a bedikah on it (ADR 0088).
         val missing =
             cycle.bedikahDays
                 .filter { it < today && it !in counted && cycle.bedikahMatters(it, sep.missedMiddleDay) }
-                .map { date ->
+                .filter {
+                    it in uncounted || it in cycle.countedAsMissed ||
+                        settings.bedikos.keeps(cycle.bedikahDayNumber(it))
+                }.map { date ->
                     val missed = date in cycle.countedAsMissed
                     // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
                     val firstOrLast = date == days.first() || date == days.last()

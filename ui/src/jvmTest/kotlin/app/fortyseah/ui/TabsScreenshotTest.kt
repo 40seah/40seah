@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.time.CalendarTime
@@ -106,6 +108,17 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
+        // Synthetic: days 1, 4 and 7, as a rav may tell a woman (ADR 0088).
+        BedikahPlan.DAYS.forEach { d ->
+            BedikahTime.entries.forEach {
+                model.keepBedikah(
+                    d,
+                    it,
+                    d % 3 == 1 && it == BedikahTime.MORNING,
+                )
+            }
+        }
+        lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")

@@ -4,6 +4,7 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
@@ -120,7 +121,7 @@ data class NotificationPrefs(
     val off: Set<ReminderKind> = emptySet(),
     /** How long before, for each kind that has a lead time. */
     val leads: Map<ReminderKind, Duration> = DEFAULT_LEADS,
-    /** The clock time of the day's first bedikah. The second ([SUNSET_SLOT]) goes before sunset. */
+    /** The clock time of the day's morning bedikah. The other ([BedikahTime.BEFORE_SUNSET]) goes before sunset. */
     val bedikahTime: LocalTime = LocalTime(9, 0),
     /** Neutral wording on the unlocked phone too, with the user's own text. */
     val discreet: Boolean = false,
@@ -151,7 +152,7 @@ data class NotificationPrefs(
         start: Instant,
         tz: TimeZone,
     ): Instant =
-        if (number == SUNSET_SLOT) {
+        if (number == BedikahTime.BEFORE_SUNSET.number) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
             maxOf(LocalDateTime(date, bedikahTime).toInstant(tz), start)
@@ -219,8 +220,16 @@ object Reminders {
                         }
 
                         is Occasion.BedikahDay -> {
-                            DAY_SLOTS.filter { (o.date to it) !in checkedOff }.map { slot ->
-                                val text = ReminderText.Bedikah(slot, o.day, o.at.takeIf { slot.number == SUNSET_SLOT })
+                            o.times.sorted().map { it.slot }.filter { (o.date to it) !in checkedOff }.map { slot ->
+                                val text =
+                                    ReminderText.Bedikah(
+                                        slot,
+                                        o.day,
+                                        o.at.takeIf {
+                                            slot.number ==
+                                                BedikahTime.BEFORE_SUNSET.number
+                                        },
+                                    )
                                 val at = prefs.bedikahAt(o.date, slot.number, o.at, o.from, tz)
                                 Reminder(ReminderKind.BEDIKAH, at, text, o.at, bedikahDay = o.date)
                             }

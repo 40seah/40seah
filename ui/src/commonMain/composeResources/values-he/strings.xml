@@ -580,7 +580,7 @@
     <string name="status_prepare_shabbos">ליל הטבילה בשבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="slot_morning">בוקר</string>
-    <string name="slot_afternoon">אחר הצהריים</string>
+    <string name="slot_before_sunset">לפני השקיעה</string>
     <string name="slot_after_onah">אחרי העונה</string>
     <string name="notif_bedikah_lead">בדיקת אחר הצהריים, לפני השקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה לפני השקיעה, %2$s · יום %1$s מתוך 7</string>
@@ -594,8 +594,8 @@
     <string name="entry_which_bedikah">איזו בדיקה</string>
     <string name="entry_mikvah_shailah_open">שאלה עדיין פתוחה · ליל הטבילה תקף רק אם התשובה היא שמותר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_on_today">סימון בדיקות במסך היום</string>
-    <string name="bedikos_explain">רישום אישי: סימון בדיקות אינו משנה את הלוח, מלבד הבדיקה אחרי העונה, שנדרשת לפני ההיתר. שעות התזכורת נמצאות תחת התראות.</string>
+    <string name="bedikos_explain">סמני את בדיקות שבעה נקיים שהרב הורה לך לעשות. האפליקציה מזכירה עליהן, מציגה אותן במסך היום לסימון, ושואלת על יום מסומן שלא נרשמה בו בדיקה. כל בדיקה שנרשמת נחשבת, מסומנת או לא. שעות התזכורת נמצאות תחת התראות.</string>
+    <string name="bedikos_day">יום %1$s</string>
     <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · יש לשאול רב</string>

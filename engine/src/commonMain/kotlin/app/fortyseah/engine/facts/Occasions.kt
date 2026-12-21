@@ -1,7 +1,8 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.rules.BedikahFrom
+import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Status
@@ -55,12 +56,16 @@ sealed interface Occasion {
         override val ends: Instant,
     ) : Occasion
 
-    /** Day [day] of the seven days falls on [date]; its bedikos count from [from] and are due by [at], its sunset. */
+    /**
+     * Day [day] of the seven days falls on [date], with the bedikos she keeps on it, at [times]; they count from [from]
+     * and are due by [at], its sunset.
+     */
     data class BedikahDay(
         val date: LocalDate,
         val day: Int,
         override val at: Instant,
         val from: Instant,
+        val times: Set<BedikahTime>,
     ) : Occasion {
         override val ends: Instant get() = at
     }
@@ -98,7 +103,7 @@ internal fun occasions(
     now: Instant,
     from: LocalDate,
     last: LocalDate,
-    bedikahFrom: BedikahFrom,
+    settings: HalachicSettings,
 ): List<Occasion> {
     val out = mutableListOf<Occasion>()
     val next = status.next
@@ -122,13 +127,15 @@ internal fun occasions(
             // Not once a sighting or the mikvah has ended the seven days.
             .filter { it in from..last && timeline.sevenDaysOn(it) == cycle }
             .forEach {
-                val deadline = clock.bedikahDeadline(it, place)
+                val day = cycle.dayOfSevenOn(it)
+                val times = settings.bedikos.times[day] ?: return@forEach
                 out +=
                     Occasion.BedikahDay(
                         it,
-                        cycle.dayOfSevenOn(it),
-                        deadline,
-                        clock.bedikahStart(it, place, bedikahFrom),
+                        day,
+                        clock.bedikahDeadline(it, place),
+                        clock.bedikahStart(it, place, settings.separation.bedikahFrom),
+                        times,
                     )
             }
     }

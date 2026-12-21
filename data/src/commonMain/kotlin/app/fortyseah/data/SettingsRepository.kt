@@ -2,6 +2,8 @@ package app.fortyseah.data
 
 import app.fortyseah.data.db.Settings
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
@@ -16,10 +18,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.intOrNull
 
 /** Where a setting may go. */
 enum class SettingScope(
@@ -104,7 +109,50 @@ class SettingsRepository internal constructor(
     fun halachic(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
         val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
-        return SettingsCodec.withRavAnswers(settings.copy(time = time, kavuaDecisions = kavuaDecisions()), ravAnswers())
+        val hers = settings.copy(time = time, kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan())
+        return SettingsCodec.withRavAnswers(hers, ravAnswers())
+    }
+
+    /**
+     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, as on a phone set up before
+     * it or a backup made then, every one; a new phone stores none when its setup ends.
+     */
+    fun bedikahPlan(): BedikahPlan {
+        val days = get(BEDIKOS_KEY) as? JsonObject ?: return BedikahPlan.EVERY
+        return BedikahPlan(
+            days
+                .mapNotNull { (day, times) ->
+                    val kept =
+                        (times as? JsonArray)?.mapNotNull { t ->
+                            BedikahTime.entries.firstOrNull {
+                                it.number ==
+                                    (t as? JsonPrimitive)?.intOrNull
+                            }
+                        }
+                    day.toIntOrNull()?.takeIf { it in BedikahPlan.DAYS }?.let { it to kept.orEmpty().toSet() }
+                }.toMap()
+                .filterValues { it.isNotEmpty() },
+        )
+    }
+
+    fun saveBedikahPlan(plan: BedikahPlan) =
+        put(
+            BEDIKOS_KEY,
+            JsonObject(
+                plan.times.entries.associate { (day, times) ->
+                    day.toString() to
+                        JsonArray(times.map { JsonPrimitive(it.number) })
+                },
+            ),
+        )
+
+    /** Replaces the switch that hid Today's check-offs before the plan: with it on, she keeps none. Its row goes. */
+    fun replaceTicksSwitch() {
+        val hidden = get(TICKS_HIDDEN_KEY) ?: return
+        store.transaction {
+            if ((hidden as? JsonPrimitive)?.booleanOrNull == true) saveBedikahPlan(BedikahPlan.NONE)
+            remove(TICKS_HIDDEN_KEY)
+        }
     }
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
@@ -253,11 +301,17 @@ class SettingsRepository internal constructor(
         /** Each answer of her rav is stored under this prefix and the question's key. */
         const val RAV_PREFIX = "rav."
 
+        /** The bedikos she keeps: each day's number to its times' numbers. */
+        const val BEDIKOS_KEY = "bedikos"
+
+        /** The switch that hid Today's check-offs before the plan, read once by [replaceTicksSwitch]. */
+        private const val TICKS_HIDDEN_KEY = "bedikah-ticks-hidden"
+
         /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
         fun scopeOf(key: String): SettingScope {
             val shared =
                 key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||
-                    key.startsWith(RAV_PREFIX)
+                    key.startsWith(RAV_PREFIX) || key == BEDIKOS_KEY
             return if (shared) SettingScope.SHARED else SettingScope.DEVICE
         }
     }
