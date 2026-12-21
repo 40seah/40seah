@@ -117,7 +117,6 @@ class SettingsRepository internal constructor(
         answer: String?,
     ) = putOrRemove(ravKey(question), answer?.let(::JsonPrimitive))
 
-    /** The row of her rav's answer to [question]. */
     private fun ravKey(question: RavQuestion): String = RAV_PREFIX + SettingsCodec.optionKey(question)
 
     /** The stored rule values by key, Custom's included while another preset is chosen. */

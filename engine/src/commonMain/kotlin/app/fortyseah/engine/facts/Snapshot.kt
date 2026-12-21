@@ -20,6 +20,7 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.bedikahDeadline
+import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
@@ -144,18 +145,24 @@ class Snapshot internal constructor(
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
 
-    /** The questions for her rav that the notices around now raise ([Status.ravQuestions]). */
+    /** The questions for her rav that the notices raise up to now ([Status.ravQuestions]). */
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
 
     /** A time a bedikah counts for [date] at [place], for one she says she did without saying when: its midday. */
     fun bedikahTimeOf(date: LocalDate): Instant = clock.boundaries(date, place).midday
 
+    /** When a bedikah of [date] may begin at [place], by the setting: sunrise or dawn. */
+    fun bedikahStart(date: LocalDate): Instant = clock.bedikahStart(date, place, settings.separation.bedikahFrom)
+
     /** When [date]'s bedikah is due by at [place]: its sunset. */
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
     fun bedikahDayOf(entryId: String): LocalDate? = bedikahDates[entryId]?.date
+
+    /** Whether the bedikah entry [entryId] counts for its day: not too early or too late for it. */
+    fun bedikahCounts(entryId: String): Boolean = bedikahDates[entryId]?.counts == true
 
     /** The day a bedikah at [at] in [where] is for, and whether it came too late or too early for it. */
     fun bedikahDate(
@@ -237,7 +244,16 @@ class Snapshot internal constructor(
 
     /** Reminder occasions from yesterday through [days] days ahead. */
     fun occasions(days: Int): List<Occasion> =
-        occasions(timeline, status, place, clock, now, date.plusDays(-1), date.plusDays(days))
+        occasions(
+            timeline,
+            status,
+            place,
+            clock,
+            now,
+            date.plusDays(-1),
+            date.plusDays(days),
+            settings.separation.bedikahFrom,
+        )
 
     /** What Today would show if the shailah [shailahId] were answered [outcome]. */
     fun preview(

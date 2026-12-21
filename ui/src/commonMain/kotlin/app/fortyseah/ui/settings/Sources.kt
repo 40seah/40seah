@@ -3,6 +3,7 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
@@ -48,10 +49,13 @@ enum class Source(
         textKey(settings)?.let { key -> listOf(textNamed("${key}_ruling"), textNamed("${key}_citation")) }.orEmpty()
 
     private fun textKey(settings: HalachicSettings): String? {
-        val own = "${key}_${SettingsCodec.rule(rule).value(settings)}"
+        val value = SettingsCodec.rule(rule).value(settings)
+        val own = "${key}_$value"
+        // The plain text is Chassidish's ruling: only where that is the value in force, not after an edit or a rav.
+        val chassidish = SettingsCodec.rule(rule).value(Presets.of(PresetId.CHASSIDISH))
         return when {
             Res.allStringResources.namedOrNull("${own}_ruling") != null -> own
-            settings.base == PresetId.CHASSIDISH -> key
+            settings.base == PresetId.CHASSIDISH && value == chassidish -> key
             else -> null
         }
     }

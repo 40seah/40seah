@@ -341,10 +341,10 @@ class SeparationTest {
         // A shailah about the day's bedikah is already a question for a rav.
         h.add(EntryType.SHAILAH, "2027-01-08T09:00", aboutBedikah = true)
         assertNull(h.status("2027-01-09T12:00").missingBedikah)
-        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it.
+        // Day 7 is Thursday 14 January. A bedikah after its sunset is too late for it: a question for the rav.
         h.bedikah("2027-01-14T20:00")
         assertEquals(
-            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14)),
+            MissingBedikah(7, asked = false, LocalDate(2027, 1, 14)),
             h.status("2027-01-15T12:00").missingBedikah,
         )
         h.bedikah("2027-01-14T15:00")
@@ -376,9 +376,11 @@ class SeparationTest {
                 bedikah("2027-01-08T07:00")
             }
         assertEquals(
-            MissingBedikah(1, asked = true, LocalDate(2027, 1, 8)),
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8)),
             h.status("2027-01-09T12:00").missingBedikah,
         )
+        // Recorded but too early: a question for the rav, with its own notice (question 15).
+        assertTrue(RavQuestion.BEDIKAH_BEFORE_SUNRISE in h.timeline("2027-01-08", "2027-01-08").ravQuestions())
         val fromDawn = customSeparation { it.copy(bedikahFrom = BedikahFrom.DAWN) }
         assertNull(h.status("2027-01-09T12:00", fromDawn).missingBedikah)
         // At night it counts for no day by either.
@@ -407,7 +409,10 @@ class SeparationTest {
         assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), days())
         // And day 7: one more day, its last (BB 16:2).
         h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
-        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 16)).toList(), days())
+        // The missed day 7 is made up for by 16 January, and is not one of the seven.
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 14)).toList() + LocalDate(2027, 1, 16), days())
+        // So the day she makes it up on is day 7 of 7, not day 8.
+        assertEquals(7, h.status("2027-01-16T12:00").sevenDaysDay)
         // By R. Ovadia Yosef's preset, a missed day 7 starts the seven days again, from 16 January (TH 2, 13:5).
         val recount = Presets.of(PresetId.OVADIA_YOSEF)
         assertEquals((LocalDate(2027, 1, 16)..LocalDate(2027, 1, 22)).toList(), days(recount))
@@ -517,7 +522,9 @@ class SeparationTest {
     ): Pair<LocalDate, List<FlagKind>> {
         h.sightingAfterSunset(date, minutes)
         val t = h.timeline(settings, date.plusDays(-1), date.plusDays(20))
-        return t.cycles.last().earliestHefsekDate to t.flagKinds()
+        // Day 29's question, raised for every night onset (11), is set aside here.
+        val kinds = t.flags.filter { it.question != RavQuestion.ONAH_BEFORE_BEINONIS }.map { it.kind }
+        return t.cycles.last().earliestHefsekDate to kinds
     }
 
     @Test
@@ -527,10 +534,12 @@ class SeparationTest {
         assertEquals(LocalDate(2027, 1, 7) to emptyList(), afterSunset(50))
         assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(65))
         assertEquals(LocalDate(2027, 1, 8) to emptyList(), afterSunset(80))
-        // The later day from sunset, with a rav asked until nightfall, and its own notice (rav question 13).
+        // The later day from sunset, with a rav asked until nightfall.
         val later = customSeparation { it.copy(sightingAfterSunset = SightingAfterSunset.LATER_DAY) }
+        assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(10, later))
+        // Where the preset leaves it to the rav, its own notice too (rav question 13).
         val asked = listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING, FlagKind.STRICTER_DEFAULT)
-        assertEquals(LocalDate(2027, 1, 8) to asked, afterSunset(10, later))
+        assertEquals(asked, afterSunset(10, Presets.of(PresetId.SHULCHAN_ARUCH)).second)
     }
 
     @Test

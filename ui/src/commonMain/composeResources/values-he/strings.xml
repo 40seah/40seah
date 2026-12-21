@@ -115,7 +115,7 @@
     <string name="day_next">היום הבא</string>
     <string name="day_entries">רישומים</string>
     <string name="day_times">זמנים</string>
-    <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו הייתה [הראייה](sighting) האחרונה · יש לשאול [רב](rav)</string>
+    <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו התחילה [הראייה](sighting) האחרונה שקבעה וסת · יש לשאול [רב](rav)</string>
     <string name="times_approximate">הזמנים כאן משוערים: השמש אינה מגיעה לכל מצב.</string>
     <string name="day_counts">יום %1$s מהראייה ב־%2$s</string>
     <string name="day_intervals">הפלגות אחרונות: %1$s ימים</string>
@@ -263,7 +263,7 @@
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">אם לא בדקה, חוזרת וסופרת</string>
     <string name="rule_time_dawn">עלות השחר</string>
-    <string name="option_degrees_19_8">19.8°, או 90 דקות לפני הנץ</string>
+    <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
     <string name="option_degrees_16_1">16.1°, או 72 דקות לפני הנץ</string>
     <string name="rule_vestos_reminder_bedikah_until">תזכורת לבדיקה אחר עונה: עד מתי</string>
     <string name="option_second_onah_or_a_day">המאוחר מבין יום אחד וסוף העונה השנייה שאחריה</string>
@@ -275,7 +275,6 @@
     <string name="rav_answer_note">עד שהרב יענה, האפליקציה נוהגת לחומרא. שאלי אותו, ובחרי את מה שאמר.</string>
     <string name="rav_changed">שונה לפי תשובת הרב</string>
     <string name="rav_noted">כפי שהאפליקציה נוהגת</string>
-    <string name="rav_none">אין כעת שאלות לרב.</string>
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>
     <string name="rav_take_back_confirm">לבטל</string>
     <string name="rav_take_back_text">האפליקציה חוזרת לחומרא עד שתבחרי שוב את תשובתו.</string>
@@ -289,6 +288,8 @@
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>
+    <string name="kavua_lechumra">נשמר לחומרא, עד שהרב יענה</string>
+    <string name="kavua_in_doubt">בספק: חוששים גם לעונה בינונית</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
     <string name="option_ask_rav">לשאול רב; ליל הטבילה נשאר</string>

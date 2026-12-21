@@ -123,7 +123,7 @@
     <string name="day_next">Next day</string>
     <string name="day_entries">Entries</string>
     <string name="day_times">Times</string>
-    <string name="onah_sooner_here">An [onah](onah) begins sooner here than where the last [sighting](sighting) was · ask your [rav](rav)</string>
+    <string name="onah_sooner_here">An [onah](onah) begins sooner here than where her latest [period](sighting) began · ask your [rav](rav)</string>
     <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
     <string name="day_counts">Day %1$s since the sighting on %2$s</string>
     <string name="day_intervals">Recent intervals: %1$s days</string>
@@ -271,7 +271,7 @@
     <string name="type_missed_bedikah">Bedikah missed</string>
     <string name="option_recount">If she missed it, she counts the seven clean days again</string>
     <string name="rule_time_dawn">Dawn</string>
-    <string name="option_degrees_19_8">19.8°, or 90 minutes before sunrise</string>
+    <string name="option_degrees_19_8">19.8°, or where the sun stays higher, the earlier of 16.1° and 90 minutes before sunrise</string>
     <string name="option_degrees_16_1">16.1°, or 72 minutes before sunrise</string>
     <string name="rule_vestos_reminder_bedikah_until">A reminder bedikah after an onah: until when</string>
     <string name="option_second_onah_or_a_day">The later of a day and the end of the second onah after</string>
@@ -283,7 +283,6 @@
     <string name="rav_answer_note">Until your rav answers, the app keeps to the stricter side. Ask him, then choose what he said.</string>
     <string name="rav_changed">Changed by your rav’s answer</string>
     <string name="rav_noted">As the app does it</string>
-    <string name="rav_none">No questions for your rav right now.</string>
     <string name="rav_take_back_title">Take back your rav’s answer?</string>
     <string name="rav_take_back_confirm">Take back</string>
     <string name="rav_take_back_text">The app goes back to the stricter side until you choose his answer again.</string>
@@ -297,6 +296,8 @@
     <string name="rav_question_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only</string>
     <string name="rav_each_time">He wants to be asked each time</string>
     <string name="rav_other">Other questions</string>
+    <string name="kavua_lechumra">Kept lechumra, until your rav answers</string>
+    <string name="kavua_in_doubt">In doubt: onah beinonis is kept too</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>

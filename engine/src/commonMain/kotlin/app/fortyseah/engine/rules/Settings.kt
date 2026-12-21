@@ -23,10 +23,12 @@ data class HalachicSettings(
      */
     val kavuaDecisions: List<KavuaDecision> = emptyList(),
     /**
-     * Her rav's answers to the open questions (ADR 0087), each an option of the question's rule or [RAV_NOTED]. Hers,
-     * like [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
+     * Her rav's answers to the open questions (ADR 0087), each one of [SettingsCodec.answersTo]. Hers, like
+     * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
+    /** The questions with a rule that this preset leaves to the rav ([PresetTable.awaitingRav]); Custom has its base's. */
+    val awaitingRav: Set<RavQuestion> = emptySet(),
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
@@ -89,7 +91,9 @@ object Presets {
 
     private val named: Map<PresetId, HalachicSettings> by lazy {
         PresetId.bases.associateWith { id ->
-            SettingsCodec.withValues(unset.copy(preset = id, base = id), table.values(id)::get)
+            SettingsCodec
+                .withValues(unset.copy(preset = id, base = id), table.values(id)::get)
+                .copy(awaitingRav = table.awaitingRav(id))
         }
     }
 
@@ -182,14 +186,14 @@ enum class MovedOntoYomTov {
 
 /** How many periods on one weekday, a fixed number of weeks apart, find a weekday vest. */
 enum class WeekdayVest(
-    /** The equal intervals between them, one fewer than the periods. */
-    val intervals: Int,
+    /** The equal intervals between them, one fewer than the periods; null for as many as a fixed interval needs. */
+    val intervals: Int?,
 ) {
     /** Three periods (BB 30:1; rav question 7). */
     THREE_PERIODS(2),
 
-    /** Four, as a fixed interval needs. */
-    FOUR_PERIODS(3),
+    /** Four, as a fixed interval needs ([FixedRules.kavuaTimes]). */
+    FOUR_PERIODS(null),
 }
 
 /** A vest kavua on the 30th whose periods skip a month that has no 30th. */
@@ -535,7 +539,7 @@ enum class AfterBirth(
     /** The Hebrew months after a birth that this option keeps apart; null when it keeps none. */
     val months: Int?,
 ) {
-    /** No vest kavua for 24 months; a sighting then counts as an irregular period. */
+    /** No full vest kavua for 24 months, a sighting then irregular; see [KavuaWithin24Months] for one kept lechumra. */
     EXEMPT_24_MONTHS(exempt = true, months = NURSING_MONTHS),
 
     /** They resume with the first period after the birth. */

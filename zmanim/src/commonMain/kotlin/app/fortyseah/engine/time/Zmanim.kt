@@ -29,6 +29,8 @@ data class DayZmanim(
     val date: LocalDate,
     /** Dawn by [TimeRules.dawn], for the rules that count from it. */
     val dawn: Instant?,
+    /** The sun does not reach that dawn's depression: [dawn] is its fallback. */
+    val dawnIsFallback: Boolean,
     val sunrise: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */

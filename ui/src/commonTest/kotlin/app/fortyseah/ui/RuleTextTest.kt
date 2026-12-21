@@ -18,6 +18,7 @@ import app.fortyseah.ui.settings.ravQuestionTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.ui.text.named
+import app.fortyseah.ui.text.namedOrNull
 import app.fortyseah.ui.text.text
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,10 +51,15 @@ class RuleTextTest {
     @Test
     fun everySourceLinksToARuleThatExists() {
         Source.entries.forEach { source ->
-            // Each throws when its rule or string is missing. From Chassidish, every option has its text.
+            // Each throws when its rule or string is missing. From Chassidish, its own value has the text, as does
+            // each option with text of its own; any other has none, as the plain text would not be its ruling.
             assertNotNull(source.title)
-            SettingsCodec.rule(source.rule).options.forEach {
-                assertEquals(2, source.notes(source.withOption(PresetId.DEFAULT, it)).size)
+            val rule = SettingsCodec.rule(source.rule)
+            val chassidish = rule.value(Presets.of(PresetId.CHASSIDISH))
+            rule.options.forEach {
+                val own = Res.allStringResources.namedOrNull("${source.title.key}_${it}_ruling") != null
+                val expected = if (own || it == chassidish) 2 else 0
+                assertEquals(expected, source.notes(source.withOption(PresetId.DEFAULT, it)).size, "${source.rule} $it")
             }
         }
     }

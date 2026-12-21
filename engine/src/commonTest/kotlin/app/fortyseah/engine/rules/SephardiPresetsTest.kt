@@ -53,6 +53,7 @@ class SephardiPresetsTest {
                 "vestos.yom-hachodesh-after-new-flow",
                 "vestos.during-the-onah",
                 "vestos.kavua-after-birth",
+                "vestos.kavua-within-24-months",
                 "vestos.bedikah-blood",
             ),
             overrides(roy),
@@ -301,14 +302,8 @@ class SephardiPresetsTest {
                 add(EntryType.BIRTH, "2027-01-10T10:00")
                 sightings("10:00", "2027-05-02", "2027-05-29", "2027-06-25", "2027-07-22")
             }
-        // Still nursing: only one kept lechumra, by the stricter default (rav question 19).
-        val nursing =
-            h
-                .timeline("2027-07-23", "2027-08-30", roy)
-                .kavuahs
-                .single()
-                .pattern
-        assertEquals(RavQuestion.KAVUA_WITHIN_24_MONTHS, nursing.lechumraBy)
+        // Still nursing: none, as Taharas Habayis rules (TH 1, 2:8), not the root's lechumra one (rav question 19).
+        assertEquals(emptyList(), h.timeline("2027-07-23", "2027-08-30", roy).kavuahs, "still nursing")
         h.add(EntryType.STOPPED_NURSING, "2027-04-01T10:00")
         val t = h.timeline("2027-07-23", "2027-08-30", roy)
         assertEquals(listOf(KavuaKind.HAFLAGAH to 28), t.kavuahs.map { it.pattern.kind to it.pattern.value })
@@ -575,7 +570,9 @@ class SephardiPresetsTest {
         val h = History().apply { sighting("2029-07-10T10:00").also { hefsek("2029-07-14T15:00") } }
         val moved = h.timeline("2029-07-14", "2029-07-25", rme)
         assertEquals(LocalDate.parse("2029-07-22"), moved.mikvahNightDate())
-        assertEquals(listOf(RavQuestion.TISHA_BAV_PUT_OFF), moved.ravQuestions())
+        // His own ruling moves it, so it is no question for his preset; R. Ovadia Yosef's leaves it to the rav (18).
+        assertEquals(emptyList(), moved.ravQuestions())
+        assertEquals(listOf(RavQuestion.TISHA_BAV_PUT_OFF), h.timeline("2029-07-14", "2029-07-25", roy).ravQuestions())
         val ask = customSeparation(PresetId.MORDECHAI_ELIYAHU) { it.copy(tishaBavPutOff = TishaBavPutOff.ASK_RAV) }
         val stays = h.timeline("2029-07-14", "2029-07-25", ask)
         assertEquals(LocalDate.parse("2029-07-21"), stays.mikvahNightDate())

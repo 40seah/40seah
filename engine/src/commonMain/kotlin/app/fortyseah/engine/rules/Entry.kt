@@ -12,7 +12,7 @@ enum class EntryType {
     /** Read only where a rule asks for a bedikah: an onah's, uprooting a vest kavua, and days 1 and 7 of the seven. */
     BEDIKAH,
 
-    /** Her answer that she did not check on a day of the seven days: with [MissedBedikahDay.ADD_A_DAY] it adds one. */
+    /** Her answer that she did not check on a day of the seven days: by [MissedBedikahDay] it adds a day, or restarts. */
     MISSED_BEDIKAH,
     PREGNANCY,
     BIRTH,

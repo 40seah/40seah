@@ -26,7 +26,7 @@ class RavAnswersTest {
         val never = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "never"))
         assertEquals(PresetId.CHASSIDISH, never.preset)
         assertEquals(OrZaruaBeforeBeinonis.NEVER, never.vestos.orZaruaBeforeBeinonis)
-        assertEquals(emptyList(), h.timeline("2027-01-04", "2027-02-28", never).ravQuestions())
+        assertEquals(emptyList(), h.timeline("2027-01-03", "2027-02-28", never).ravQuestions())
         // Kept: the stricter side stands, and only the notice ends.
         val kept =
             SettingsCodec.withRavAnswers(
@@ -34,7 +34,7 @@ class RavAnswersTest {
                 mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "after-night-onset"),
             )
         assertEquals(chassidish.vestos, kept.vestos)
-        assertEquals(emptyList(), h.timeline("2027-01-04", "2027-02-28", kept).ravQuestions())
+        assertEquals(emptyList(), h.timeline("2027-01-03", "2027-02-28", kept).ravQuestions())
     }
 
     @Test
@@ -66,7 +66,7 @@ class RavAnswersTest {
         assertEquals(chassidish.vestos, eachTime.vestos)
         assertEquals(
             listOf(RavQuestion.ONAH_BEFORE_BEINONIS),
-            h.timeline("2027-01-04", "2027-02-28", eachTime).ravQuestions(),
+            h.timeline("2027-01-03", "2027-02-28", eachTime).ravQuestions(),
         )
         // Not Custom's own, so taking it back leaves the preset.
         assertEquals(

@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
 /**
- * An open question for the rav whose stricter side is a setting's default until he answers (ADR 0086), each with its
- * number in the owner's rulings log; a [FlagKind.STRICTER_DEFAULT] flag carries it for the questions page (ADR 0087).
+ * An open question for the rav whose stricter side is a default until he answers (ADRs 0086, 0087), with its number
+ * in the owner's rulings log. Its name is the stored key of his answer: never rename one once released.
  */
 enum class RavQuestion {
     /** 7: a weekday vest is found at three periods, kept lechumra until the fourth (BB 30:1). */

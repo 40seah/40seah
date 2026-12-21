@@ -265,13 +265,13 @@ object SettingsCodec {
     fun rows(settings: HalachicSettings): Map<String, String?> {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
         val base = encode(Presets.of(settings.base))
-        // A rule her rav answered keeps its own row: his answer is stored apart from Custom's.
+        // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
         val answered =
             settled(settings.ravAnswers).let { q ->
                 rules.filter { it.question in q }.map { it.key }.toSet()
             }
-        return (encode(settings) - answered).mapValues { (key, value) ->
-            value.takeIf { key == PRESET || key == BASE || base[key] != value }
+        return encode(settings).mapValues { (key, value) ->
+            value.takeIf { key == PRESET || key == BASE || (key !in answered && base[key] != value) }
         }
     }
 

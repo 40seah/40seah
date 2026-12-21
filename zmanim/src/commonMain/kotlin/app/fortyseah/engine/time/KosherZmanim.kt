@@ -23,9 +23,11 @@ class KosherZmanim(
     ): DayZmanim {
         val calendar = calendarFor(date, place)
         val sunset = calendar.seaLevelSunset
+        val dawn = dawn(calendar)
         return DayZmanim(
             date = date,
-            dawn = dawn(calendar),
+            dawn = dawn.first,
+            dawnIsFallback = dawn.second,
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
@@ -35,16 +37,17 @@ class KosherZmanim(
     }
 
     /**
-     * Dawn by [TimeRules.dawn]. Where the sun never gets so low but does reach a shallower dawn, the earlier of that one
-     * and sunrise less [Dawn.fallbackMinutes], so it is never later than either; where it reaches neither, null.
+     * Dawn by [TimeRules.dawn], and whether it is a fallback: where the sun never gets so low but reaches a shallower
+     * dawn, the earlier of that and sunrise less [Dawn.fallbackMinutes]; where it reaches neither, null.
      */
-    private fun dawn(calendar: ZmanimCalendar): Instant? {
+    private fun dawn(calendar: ZmanimCalendar): Pair<Instant?, Boolean> {
         fun at(dawn: Dawn) = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + dawn.degrees)
         val dawn = rules.dawn
-        at(dawn)?.let { return it }
-        val shallower = Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull(::at) ?: return null
-        val minutes = calendar.seaLevelSunrise?.minus(dawn.fallbackMinutes.minutes) ?: return shallower
-        return minOf(shallower, minutes)
+        at(dawn)?.let { return it to false }
+        val shallower =
+            Dawn.entries.filter { it.degrees < dawn.degrees }.firstNotNullOfOrNull(::at) ?: return null to true
+        val minutes = calendar.seaLevelSunrise?.minus(dawn.fallbackMinutes.minutes) ?: return shallower to true
+        return minOf(shallower, minutes) to true
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */

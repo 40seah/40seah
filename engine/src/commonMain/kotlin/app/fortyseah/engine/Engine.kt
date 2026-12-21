@@ -17,7 +17,6 @@ import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
-import app.fortyseah.engine.rules.missedBedikahDates
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.time.EngineOnly
@@ -210,17 +209,12 @@ object Engine {
         val days = cycle.sevenDays
         val date = today.plusDays(-1).takeIf { it in days } ?: return null
         val sep = settings.separation
-        val checked =
-            clock
-                .bedikahDates(entries, sep.bedikahFrom)
-                .values
-                .filter { it.counts }
-                .map { it.date }
-        // Days she said she missed that added days at the end are answered; one between is still a question.
-        val missed = clock.missedBedikahDates(entries)
-        if (date in checked || date in days.dropLast(1).takeLastWhile { it in missed }) return null
+        val recorded = clock.bedikahDates(entries, sep.bedikahFrom).values.filter { it.date == date }
+        if (recorded.any { it.counts }) return null
+        // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
         val firstOrLast = date == days.first() || date == days.last()
-        return MissingBedikah(cycle.dayOfSevenOn(date), asked = firstOrLast && sep.missedBedikahDay.asksHer, date)
+        val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer
+        return MissingBedikah(cycle.dayOfSevenOn(date), asked, date)
     }
 
     /**

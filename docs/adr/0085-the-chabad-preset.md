@@ -1,6 +1,6 @@
 # 0085. The Chabad preset, a root of its own
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
 - Amends: [0041](0041-presets-as-layers-bneh-beisecha.md), [0044](0044-shulchan-aruch-and-sephardi-presets.md) and
   [0048](0048-two-presets-offered-for-now.md)
@@ -20,13 +20,14 @@ neither the owner nor the rav has ruled on any of them yet.
 ## Decision
 
 - **A root of its own.** `PresetId.CHABAD` (`chabad`) is a root, after Chassidish, and offered: the Minhag card and
-  Custom's "Start from" list it. Like R. Ovadia Yosef's, it is offered before a rav confirms it, under the notice
-  every preset shows until then (`Presets.REVIEWED_BY_RAV`), setting aside 0041's wait for the rav. The owner has not
-  ruled on offering it unreviewed; this change proposes it, and hiding it is one change to its `offered` flag. Its
-  name is "Chabad", חב״ד in Hebrew and Yiddish (`preset_chabad`). It differs from both roots on too many rules to be a
-  child of either: from Chassidish on day 31, the Or Zarua onah, the haflagah, the missing 30th and blood on a
-  bedikah; from Shulchan Aruch on the length of onah beinonis, the hefsek's day, the longer interval and more. Whether
-  to build it on another root is the rav's question.
+  Custom's "Start from" list it. Like R. Ovadia Yosef's, it is offered before a rav confirms it, under the notice every
+  preset shows until then (`Presets.REVIEWED_BY_RAV`), setting aside 0041's wait for the rav. On 20 December 2026 the
+  owner chose to show it now, on the Minhag card and in Custom's "Start from", under the same notice as the other
+  presets, while its values await the rav's review (rulings-log questions 32 to 46). Its name is "Chabad", חב״ד in
+  Hebrew and Yiddish (`preset_chabad`). It differs from both roots on too many rules to be a child of either: from
+  Chassidish on day 31, the Or Zarua onah, the haflagah, the missing 30th and blood on a bedikah; from Shulchan Aruch on
+  the length of onah beinonis, the hefsek's day, the longer interval and more. Whether to build it on another root is
+  the rav's question.
 - **Its rulings are a column of the table**, with their sources, in `docs/presets/presets.md`; `docs/presets/chabad.md`
   is written from it. What sets Chabad apart: onah beinonis on day 30 only, its whole night and day (SAH 189 s.k. 1;
   KDT 8:7); no Or Zarua onah (Hendel p. 173; TK 24:29); the haflagah counted in onahs from the night after the hefsek

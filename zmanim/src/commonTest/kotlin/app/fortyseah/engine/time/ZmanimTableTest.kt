@@ -9,7 +9,7 @@ class ZmanimTableTest {
     fun theStartingTimesAreUnchangedByThisRelease() {
         // Rabbeinu Tam's 72 minutes and candles 18 minutes before sunset; dawn at 16.1° and chatzos on the page.
         // A change here changes every phone that never set them: say so in the pull request, with its source.
-        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), ZmanimTable.timeRules { null })
+        assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), ZmanimTable.timeRules(TimeRules()) { null })
         assertEquals(listOf("16.1-degrees"), LuachZman.DAWN.starting.map { it.key })
         assertEquals(listOf("chatzos"), LuachZman.MIDDAY.starting.map { it.key })
     }
@@ -26,15 +26,15 @@ class ZmanimTableTest {
         val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 18)
         val rows = ZmanimTable.rows(rules)
         assertEquals(mapOf(CalendarTime.NIGHTFALL.key to "degrees:8.5", CalendarTime.CANDLE_LIGHTING.key to null), rows)
-        assertEquals(rules, ZmanimTable.timeRules(stored = rows::get))
+        assertEquals(rules, ZmanimTable.timeRules(TimeRules(), stored = rows::get))
         val candles = TimeRules(candleLightingMinutes = 40)
-        assertEquals(candles, ZmanimTable.timeRules(stored = ZmanimTable.rows(candles)::get))
+        assertEquals(candles, ZmanimTable.timeRules(TimeRules(), stored = ZmanimTable.rows(candles)::get))
     }
 
     @Test
     fun aRowThisVersionCannotReadIsTheStartingValue() {
         val bad = mapOf(CalendarTime.NIGHTFALL.key to "minutes:abc", CalendarTime.CANDLE_LIGHTING.key to "91")
-        assertEquals(TimeRules(), ZmanimTable.timeRules(stored = bad::get))
+        assertEquals(TimeRules(), ZmanimTable.timeRules(TimeRules(), stored = bad::get))
     }
 
     @Test

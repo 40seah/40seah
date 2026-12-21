@@ -57,6 +57,8 @@ class AppModelTest {
 
     private fun todayTicks() = assertNotNull(model.today(now)).ticks
 
+    private fun todayLines() = assertNotNull(model.today(now)).view.lines
+
     /** The bedikos on the day card of [day] December 2026. */
     private fun card(day: Int) = assertNotNull(model.day(LocalDate(2026, 12, day), now)).bedikos
 
@@ -77,16 +79,12 @@ class AppModelTest {
         assertEquals(LocalDate(2026, 12, 4), asked.missing.date)
         model.answerMissingBedikah(asked.missing.date, checked = false)
         assertTrue(
-            model
-                .today(now)!!
-                .view.lines
+            todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
         assertEquals(
             StatusLine.DayOfSeven(1),
-            model
-                .today(now)!!
-                .view.lines
+            todayLines()
                 .first(),
         )
         assertNotNull(model.justSaved, "it can be undone")
@@ -100,9 +98,7 @@ class AppModelTest {
         model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = true)
         now = Instant.parse("2026-12-05T15:00:00Z")
         assertTrue(
-            model
-                .today(now)!!
-                .view.lines
+            todayLines()
                 .none { it is StatusLine.BedikahMissing },
         )
         assertEquals(listOf(false), card(4).filter { it.entry != null }.map { it.fact?.tooLate == true })

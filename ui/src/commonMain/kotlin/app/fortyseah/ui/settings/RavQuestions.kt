@@ -12,6 +12,10 @@ import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.model.answerInForce
+import app.fortyseah.ui.model.changedByRav
+import app.fortyseah.ui.model.isOpen
+import app.fortyseah.ui.model.ravPage
 import app.fortyseah.ui.parts.ChoiceDialog
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Section
@@ -35,13 +39,13 @@ import app.fortyseah.ui.res.rav_take_back_title
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The questions for her rav (ADR 0087): those the notices around now raise, then every other one not yet answered,
+ * The questions for her rav (ADR 0087): those the notices raise up to now, then every other one still open,
  * each opening the dialog for his answer, then his answers, each marked and taken back on a tap.
  */
 @Composable
 internal fun RavQuestionsPage(model: AppModel) {
     val settings = model.rememberHalachic()
-    val raised = remember(model.revision) { model.ravQuestions() }
+    val page = remember(model.revision) { ravPage(model.ravQuestions(), settings) }
     var asking by remember { mutableStateOf<RavQuestion?>(null) }
     val takeBack =
         askFirst<RavQuestion>(
@@ -49,20 +53,19 @@ internal fun RavQuestionsPage(model: AppModel) {
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
         ) { model.answerRav(it, null) }
-    val others = RavQuestion.entries - raised.toSet() - settings.ravAnswers.keys
-    listOf(Res.string.rav_open to raised, Res.string.rav_other to others).forEach { (title, questions) ->
+    listOf(Res.string.rav_open to page.raised, Res.string.rav_other to page.others).forEach { (title, questions) ->
         if (questions.isNotEmpty()) {
             Section(stringResource(title)) {
                 questions.forEach { q -> ListRow(questionTitle(q), onClick = { asking = q }) }
             }
         }
     }
-    if (settings.ravAnswers.isNotEmpty()) {
+    if (page.answered.isNotEmpty()) {
         Section(stringResource(Res.string.rav_answered)) {
-            settings.ravAnswers.forEach { (q, answer) ->
+            page.answered.forEach { (q, answer) ->
                 ListRow(
                     questionTitle(q),
-                    detail = stringResource(Res.string.rav_changed).takeIf { answer != RAV_EACH_TIME },
+                    detail = stringResource(Res.string.rav_changed).takeIf { changedByRav(q, settings) },
                     value = answerLabel(answer),
                     onClick = { takeBack(q) },
                 )
@@ -86,8 +89,9 @@ private fun RavAnswerDialog(
 ) = ChoiceDialog(
     questionTitle(question),
     SettingsCodec.answersTo(question).map { it to answerLabel(it) },
-    settings.ravAnswers[question] ?: SettingsCodec.ruleFor(question)?.value(settings) ?: RAV_NOTED,
-    note = stringResource(Res.string.rav_answer_note),
+    answerInForce(question, settings),
+    // Only an open question is kept to its stricter side meanwhile; one the preset rules is asked only if she wishes.
+    note = stringResource(Res.string.rav_answer_note).takeIf { isOpen(question, settings) },
     onDone = onDone,
 )
 

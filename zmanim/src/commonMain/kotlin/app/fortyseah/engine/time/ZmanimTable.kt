@@ -45,7 +45,7 @@ object ZmanimTable {
 
     /** The calendar's times from [stored] rows by key, over [base] for what the table does not hold. */
     fun timeRules(
-        base: TimeRules = TimeRules(),
+        base: TimeRules,
         stored: (String) -> String?,
     ): TimeRules =
         CalendarTime.entries.fold(base) { rules, time ->

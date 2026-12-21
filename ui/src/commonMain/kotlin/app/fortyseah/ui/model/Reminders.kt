@@ -142,18 +142,19 @@ data class NotificationPrefs(
 
     /**
      * When bedikah [number] (from 1) on [date] is due: the second before that day's [sunset] by the bedikah lead,
-     * the first at [bedikahTime].
+     * the first at [bedikahTime], but not before [start], when one counts for the day.
      */
     fun bedikahAt(
         date: LocalDate,
         number: Int,
         sunset: Instant,
+        start: Instant,
         tz: TimeZone,
     ): Instant =
         if (number == SUNSET_SLOT) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
-            LocalDateTime(date, bedikahTime).toInstant(tz)
+            maxOf(LocalDateTime(date, bedikahTime).toInstant(tz), start)
         }
 
     companion object {
@@ -220,7 +221,7 @@ object Reminders {
                         is Occasion.BedikahDay -> {
                             DAY_SLOTS.filter { (o.date to it) !in checkedOff }.map { slot ->
                                 val text = ReminderText.Bedikah(slot, o.day, o.at.takeIf { slot.number == SUNSET_SLOT })
-                                val at = prefs.bedikahAt(o.date, slot.number, o.at, tz)
+                                val at = prefs.bedikahAt(o.date, slot.number, o.at, o.from, tz)
                                 Reminder(ReminderKind.BEDIKAH, at, text, o.at, bedikahDay = o.date)
                             }
                         }

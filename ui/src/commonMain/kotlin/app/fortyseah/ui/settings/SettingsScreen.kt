@@ -13,7 +13,6 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.ui.AppModel
@@ -26,6 +25,10 @@ import app.fortyseah.ui.diagnostics.ReportPage
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.changedByRav
+import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.setByRav
+import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.model.title
 import app.fortyseah.ui.parts.ActionRow
 import app.fortyseah.ui.parts.CardPage
@@ -73,7 +76,9 @@ import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
 import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_ignore
+import app.fortyseah.ui.res.kavua_in_doubt
 import app.fortyseah.ui.res.kavua_in_effect
+import app.fortyseah.ui.res.kavua_lechumra
 import app.fortyseah.ui.res.kavua_none
 import app.fortyseah.ui.res.kavua_stop
 import app.fortyseah.ui.res.kavua_suggested
@@ -452,7 +457,7 @@ private fun MinhagCard(model: AppModel) {
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
-        if (preset != PresetId.CUSTOM && Presets.of(preset).time != settings.time) {
+        if (preset != PresetId.CUSTOM && timesDiffer(Presets.of(preset).time, settings.time)) {
             replace(preset)
         } else {
             model.choosePreset(preset)
@@ -478,7 +483,7 @@ private fun CustomPage(model: AppModel) {
             { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
             model::startCustomFrom,
         )
-    val changed = settings.copy(kavuaDecisions = emptyList()) != Presets.custom(settings.base)
+    val changed = settings.editedFromBase()
     Choices(
         PresetId.choices(PresetId.bases, settings.base),
         settings.base,
@@ -507,8 +512,8 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
     }
-    // A rule an open question for the rav sets is changed only by his answer, on the questions page (ADR 0087).
-    SettingsCodec.rules.filter { it.question == null }.groupBy { it.group }.forEach { (group, rules) ->
+    // A rule this preset leaves to the rav, or that he answered, is changed only on the questions page (ADR 0087).
+    SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it) } }
     }
 }
@@ -524,9 +529,12 @@ internal fun RuleRow(
     rule: Rule,
 ) = ListRow(
     stringResource(ruleTitle(rule.key)),
-    detail = stringResource(Res.string.rav_changed).takeIf { rule.question in settled(settings.ravAnswers) },
+    detail =
+        stringResource(
+            Res.string.rav_changed,
+        ).takeIf { rule.question?.let { changedByRav(it, settings) } == true },
     value = stringResource(optionLabel(rule.value(settings))),
-    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && rule.question == null },
+    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
@@ -615,24 +623,29 @@ private fun KavuaChoices(model: AppModel) {
         val uprooted = kavua.uprootedBy(state.now)
         val labels =
             listOfNotNull(
-                stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic },
+                stringResource(Res.string.kavua_lechumra).takeIf { pattern.lechumra },
+                stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic && !pattern.lechumra },
+                stringResource(Res.string.kavua_in_doubt).takeIf { kavua.inDoubt && !uprooted },
                 stringResource(Res.string.kavua_uprooted).takeIf { uprooted },
             )
-        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop.
+        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept lechumra
+        // until the rav answers has neither, as it cancels nothing and is kept whatever she decides.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
             ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
-            if (!uprooted) {
-                ToggleRow(
-                    stringResource(Res.string.kavua_cancels_beinonis),
-                    kavua.cancelsOnahBeinonis,
-                    { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
+            if (!pattern.lechumra) {
+                if (!uprooted) {
+                    ToggleRow(
+                        stringResource(Res.string.kavua_cancels_beinonis),
+                        kavua.cancelsOnahBeinonis,
+                        { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
+                    )
+                }
+                ListRow(
+                    stringResource(Res.string.kavua_stop),
+                    onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
+                    opens = false,
                 )
             }
-            ListRow(
-                stringResource(Res.string.kavua_stop),
-                onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
-                opens = false,
-            )
         }
     }
 }

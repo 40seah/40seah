@@ -64,12 +64,15 @@ fun bedikahTicks(
             ?: BedikahTick(slot, TickState.OPEN)
     }
 
-/** The day's bedikos that are checked off or asked about, by the engine's day of each: they need no reminder. */
+/** The day's bedikos checked off in their day's time, or asked about, by the engine's day of each: no reminder. */
 fun handledBedikos(
     entries: List<StoredEntry>,
     snapshot: Snapshot,
 ): Set<Pair<LocalDate, BedikahSlot>> =
-    entries.mapNotNull { e -> snapshot.bedikahDayOf(e.id)?.let { day -> e.bedikahSlot?.let { day to it } } }.toSet()
+    entries
+        .filter { snapshot.bedikahCounts(it.id) || it.asksAboutBedikah }
+        .mapNotNull { e -> snapshot.bedikahDayOf(e.id)?.let { day -> e.bedikahSlot?.let { day to it } } }
+        .toSet()
 
 /** A bedikah, or a shailah about one that was answered OK, as the engine counts it. */
 private val StoredEntry.checksOff: Boolean

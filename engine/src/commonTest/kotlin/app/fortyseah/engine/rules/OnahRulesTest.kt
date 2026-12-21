@@ -450,8 +450,9 @@ class OnahRulesTest {
 
         fun result(rule: OrZaruaOnMikvahNight) =
             h.timeline("2027-01-30", "2027-02-02", customVestos { it.copy(orZaruaOnMikvahNight = rule) })
-        // The Chassidish default keeps it like the vest (rav question 9): mikvah night moves, and the question is noted.
-        val t = h.timeline("2027-01-30", "2027-02-02")
+        // The Chassidish default keeps it like the vest (rav question 9): mikvah night moves, and the question is noted
+        // from the hefsek on.
+        val t = h.timeline("2027-01-24", "2027-02-02")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in t.flagKinds())
         assertEquals(LocalDate(2027, 2, 1), t.mikvahNightDate())
         assertEquals(listOf(RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT), t.ravQuestions())
@@ -473,7 +474,7 @@ class OnahRulesTest {
         h.hefsek("2027-01-24T15:00")
 
         fun result(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
-            h.timeline("2027-01-25", "2027-02-03", settings)
+            h.timeline("2027-01-24", "2027-02-03", settings)
         // Day 31 kept like day 30 (rav question 10): past both nights.
         val moved = result()
         assertEquals(LocalDate(2027, 2, 2), moved.mikvahNightDate(), "past the night of day 31")

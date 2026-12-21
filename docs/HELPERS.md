@@ -442,16 +442,17 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
-- `RavQuestionsPage`: the questions for her rav and his answers (ADR 0087).
+- `RavQuestionsPage`: the questions for her rav and his answers (ADR 0087); its lists come from `ravPage`.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
 - `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the rule that sets
-  it (on Custom's page, or by her rav's answer for a rule that awaits the rav). A new source is one entry here, naming its rule, and its three `source_<name>` strings.
+  it (on Custom's page, or by her rav's answer for a rule that awaits the rav). A new source is one entry here, naming
+  its rule, and its three `source_<name>` strings.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
-  Chassidish's: other presets get none.
+  Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
 - `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
@@ -473,6 +474,14 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
+
+- `RavPage`, `ravPage`: the questions page's lists: raised now, the others still open for her preset, and his answers.
+- `isOpen`, `answerInForce`, `changedByRav`, `setByRav`: whether a question is open for her preset, what is in force
+  for it, whether his answer changed its rule, and whether he, not Custom's page, sets a rule.
+- `timesDiffer`, `editedFromBase`: whether the calendar's times differ, and whether Custom has her own edits, both
+  leaving out her rav's answers.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
@@ -677,6 +686,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   it came after that day's sunset or before its bedikah may begin, every bedikah entry's day by id, and a day's
   deadline. The ticks, reminders and the missing-bedikah question all read these.
 - `missedBedikahDates`: the days she said she did not check on.
+- `bedikahStart`: when a day's bedikah may begin, sunrise or dawn by the setting.
 - `ravQuestions`: the open questions for her rav that a timeline's notices raise, each once, up to a moment.
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
@@ -703,9 +713,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
-  - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahDeadline`, `bedikahTimeOf`: an
-    entry's day and usual time, a bedikah's day and deadline, and a time that counts for a day's bedikah.
-  - `ravQuestions`: the questions for her rav that the notices around now raise.
+  - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
+    `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
+    day's bedikah may begin and is due, and a time that counts for a day's bedikah.
+  - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, and internal to the engine `hefsekBefore`, `mikvahBefore` and `MOMENT`:
   where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, or just before a
@@ -761,7 +772,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, and `values` a preset's value of every rule.
+  `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `awaitingRav` the
+  questions its cells leave to the rav.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 

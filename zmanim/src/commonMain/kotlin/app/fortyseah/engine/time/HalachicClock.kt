@@ -121,7 +121,7 @@ class HalachicClock(
             nightfall,
             candleLighting,
             approximate,
-            dawnIsApproximate = z.dawn == null,
+            dawnIsApproximate = z.dawnIsFallback,
         )
     }
 

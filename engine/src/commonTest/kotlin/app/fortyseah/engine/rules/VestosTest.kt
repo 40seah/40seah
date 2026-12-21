@@ -59,7 +59,7 @@ class VestosTest {
         )
         // Yom hachodesh's, and day 29's by the stricter default after a night onset (rav question 11).
         assertEquals(listOf("or-zarua", "or-zarua"), t.kinds("day of 2027-02-01"))
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in t.ravQuestions())
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.timeline("2027-01-03", "2027-02-28").ravQuestions())
         val never = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER) }
         val yomHachodeshOnly = h.timeline(never, LocalDate(2027, 1, 4), LocalDate(2027, 2, 28))
         assertEquals(listOf("or-zarua"), yomHachodeshOnly.kinds("day of 2027-02-01"), "yom hachodesh's, not day 29")
@@ -99,11 +99,16 @@ class VestosTest {
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.OnahBeinonis })
     }
 
+    /** Synthetic: a haflagah of 28 set on 25 March 2027, then periods 31, 32 and 32 days apart, past three of its onahs. */
+    private fun haflagahOf28ThenThreeMisses() =
+        History().apply {
+            listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
+                .forEach { sighting("${it}T10:00") }
+        }
+
     @Test
     fun aFixedIntervalIsUprootedAfterThreeMisses() {
-        val h = History()
-        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
-            .forEach { h.sighting("${it}T10:00") }
+        val h = haflagahOf28ThenThreeMisses()
         val t = h.timeline("2027-06-28", "2027-08-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
         assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis returns")
@@ -118,16 +123,12 @@ class VestosTest {
     @Test
     fun aPassWithABedikahDuringItCountsTowardUprooting() {
         // A haflagah of 28 set on 25 March; she checks during each of its next three onahs, with no period on them.
-        val h = History()
-        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
-            .forEach { h.sighting("${it}T10:00") }
+        val h = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
         val t = h.timeline("2027-06-28", "2027-08-31")
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
         // A bedikah only after each onah, that night, does not count: it is a question for the rav (BB 11:9 n. כ).
-        val after = History()
-        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-25", "2027-05-26", "2027-06-27")
-            .forEach { after.sighting("${it}T10:00") }
+        val after = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { after.bedikah("${it}T21:00") }
         val late = after.timeline("2027-04-01", "2027-08-31")
         assertTrue(late.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah })

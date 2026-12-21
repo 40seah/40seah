@@ -763,10 +763,10 @@ class AppModel(
         return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
     }
 
-    /** The questions for her rav that the notices around now raise (ADR 0087). */
+    /** The questions for her rav that the notices raise up to now (ADR 0087). */
     fun ravQuestions(now: Instant = clock.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()
 
-    /** Saves her rav's [answer] to [question], an option of its rule or [RAV_NOTED]; null takes it back. */
+    /** Saves her rav's [answer] to [question], one of [SettingsCodec.answersTo]; null takes it back. */
     fun answerRav(
         question: RavQuestion,
         answer: String?,
@@ -783,17 +783,11 @@ class AppModel(
         date: LocalDate,
         checked: Boolean,
     ) {
+        // She is asked only about a day with none recorded, so its first slot is open.
+        if (checked) return checkOff(DAY_SLOTS.first(), date) { it.bedikahTimeOf(date) }
         val snapshot = snapshot() ?: return
-        val at = snapshot.bedikahTimeOf(date)
-        val saved =
-            if (checked) {
-                val handled = handledBedikos(store.entries.active(), snapshot)
-                val slot = DAY_SLOTS.firstOrNull { (date to it) !in handled } ?: DAY_SLOTS.first()
-                store.entries.add(EntryType.BEDIKAH, at, snapshot.place, slot = slot)
-            } else {
-                store.entries.add(EntryType.MISSED_BEDIKAH, at, snapshot.place)
-            }
-        justSaved = JustSaved(saved, clock.now(), checkedOff = checked)
+        val saved = store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place)
+        justSaved = JustSaved(saved, clock.now())
         entriesChanged()
     }
 
@@ -1002,6 +996,7 @@ class AppModel(
     fun checkOff(
         slot: BedikahSlot,
         date: LocalDate? = null,
+        time: ((Snapshot) -> Instant)? = null,
     ) {
         val now = clock.now()
         val snapshot = snapshot(now) ?: return
@@ -1014,7 +1009,7 @@ class AppModel(
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return
-        val at = bedikahTime(slot, day, snapshot)
+        val at = time?.invoke(snapshot) ?: bedikahTime(slot, day, snapshot)
         val saved = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
         justSaved = JustSaved(saved, now, checkedOff = true)
         entriesChanged()
@@ -1044,7 +1039,14 @@ class AppModel(
         snapshot: Snapshot,
     ): Instant {
         if (day == snapshot.date || slot !is BedikahSlot.OfDay) return snapshot.now
-        return notificationPrefs().bedikahAt(day, slot.number, snapshot.bedikahDeadline(day), snapshot.place.timeZone)
+        val deadline = snapshot.bedikahDeadline(day)
+        return notificationPrefs().bedikahAt(
+            day,
+            slot.number,
+            deadline,
+            snapshot.bedikahStart(day),
+            snapshot.place.timeZone,
+        )
     }
 
     /** The Hebrew date whose daytime falls on [date]. */

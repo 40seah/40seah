@@ -100,10 +100,16 @@ fun HalachicClock.bedikahDate(
     from: BedikahFrom,
 ): BedikahDate {
     val date = place.dateOf(at)
-    val day = boundaries(date, place)
-    val start = if (from == BedikahFrom.SUNRISE) day.sunrise else day.dawn
-    return BedikahDate(date, at >= bedikahDeadline(date, place), from.takeIf { at < start })
+    return BedikahDate(date, at >= bedikahDeadline(date, place), from.takeIf { at < bedikahStart(date, place, from) })
 }
+
+/** When a bedikah of [date] at [place] may begin, by [from]: sunrise or dawn. */
+@EngineOnly
+fun HalachicClock.bedikahStart(
+    date: LocalDate,
+    place: Place,
+    from: BedikahFrom,
+): Instant = boundaries(date, place).let { if (from == BedikahFrom.SUNRISE) it.sunrise else it.dawn }
 
 /**
  * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
@@ -402,8 +408,8 @@ data class Cycle(
     ): Boolean =
         date in sevenDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
 
-    /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them. */
-    fun dayOfSevenOn(date: LocalDate): Int = sevenDays.first().dayNumberOn(date).coerceIn(0, sevenDays.size)
+    /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them; a missed day made up for adds none. */
+    fun dayOfSevenOn(date: LocalDate): Int = sevenDays.count { it <= date }
 
     /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
     val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting

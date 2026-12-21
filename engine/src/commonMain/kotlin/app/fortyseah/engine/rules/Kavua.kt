@@ -101,6 +101,8 @@ data class Kavua(
      * the last entry: the onah that would be its last miss, if no period is entered.
      */
     val uprootedFrom: Instant?,
+    /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too (question 8). */
+    val inDoubt: Boolean = false,
 ) {
     /** Whether it no longer applies at [now]. */
     fun uprootedBy(now: Instant): Boolean = uprootedFrom.let { it != null && it <= now }

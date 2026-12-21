@@ -45,6 +45,17 @@ class PresetTable private constructor(
         preset: PresetId,
     ): Cell? = row.cells[preset] ?: preset.root?.let { cell(row, it) }
 
+    /**
+     * The questions whose rule [preset]'s cell leaves to the rav, "awaiting the rav", taking the stricter side until he
+     * answers (ADR 0087); a question its own posek rules is not among them.
+     */
+    fun awaitingRav(preset: PresetId): Set<RavQuestion> =
+        topics
+            .flatMap { it.rows }
+            .filter { row -> cell(row, preset)?.value?.contains(AWAITING_RAV) == true }
+            .mapNotNull { it.rule?.question }
+            .toSet()
+
     /** [preset]'s value of every rule, by [SettingsCodec.rules]' stored names. */
     fun values(preset: PresetId): Map<Rule, String> =
         topics
@@ -61,6 +72,9 @@ class PresetTable private constructor(
         private const val TITLE = "Title: "
         private const val HOLDS = "  - Who holds it:"
         private const val OTHERWISE = "  - Who holds otherwise:"
+
+        /** A cell's words for a ruling left to the rav, its stricter side kept meanwhile (ADR 0086). */
+        private const val AWAITING_RAV = "awaiting the rav"
 
         /** An option as the code names it, in backticks: `DAY_30`. */
         private val optionCode = Regex("`([A-Z][A-Z0-9_]*)`")
