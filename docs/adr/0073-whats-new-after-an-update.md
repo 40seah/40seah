@@ -1,6 +1,6 @@
 # 0073. What's new shows once after an update, from changelogs in three languages
 
-- Status: Accepted
+- Status: Accepted, amended by [0090](0090-a-release-whose-micro-number-is-not-0-is-a-beta.md)
 - Date: 2026-12-20
 - Amends: [0054](0054-releases-squashed-from-develop.md)
 

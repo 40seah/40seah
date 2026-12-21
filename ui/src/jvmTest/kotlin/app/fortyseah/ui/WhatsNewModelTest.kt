@@ -7,6 +7,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.whats_new
+import app.fortyseah.ui.res.whats_new_beta
 import app.fortyseah.ui.res.whats_new_in
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,7 +25,7 @@ class WhatsNewModelTest {
 
     private val phone = VersionedPhone("0.1.2+pr90.12")
 
-    /** The app opened again on the same phone, as after an update. */
+    /** The app opened on this phone at [version]: again, after an update, when the store already has a run. */
     private fun reopened(version: String) = AppModel(store, phone.apply { appVersion = version }, clock)
 
     @Test
@@ -65,7 +66,7 @@ class WhatsNewModelTest {
 
     @Test
     fun todayShowsTheNotesOfEveryVersionSkippedAndBackClosesThemForGood() {
-        AppModel(store, phone.apply { appVersion = "0.1.0" }, clock).pastFirstRun()
+        reopened("0.1.0").pastFirstRun()
         val model = reopened("0.1.2")
         drawingApp(model) {
             render()
@@ -87,13 +88,22 @@ class WhatsNewModelTest {
 
     @Test
     fun aboutOpensTheRunningVersionsNotesAtAnyTime() {
-        val model = AppModel(store, phone.apply { appVersion = "0.1.2" }, clock).pastFirstRun()
+        val model = reopened("0.1.2").pastFirstRun()
         model.selectTab(Tab.Settings)
         model.open(Card(CardKind.ABOUT))
         drawingApp(model) {
             render()
             tap(string(Res.string.whats_new))
             assertTrue(runBlocking { getString(Res.string.whats_new_in, "0.1.2") } in texts())
+        }
+    }
+
+    @Test
+    fun aBetaReleasesNotesOpenWithTheBetaNote() {
+        reopened("0.1.1").pastFirstRun()
+        drawingApp(reopened("0.1.2")) {
+            render()
+            assertTrue(string(Res.string.whats_new_beta) in texts())
         }
     }
 

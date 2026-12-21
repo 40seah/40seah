@@ -116,7 +116,7 @@
     <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו אייער לעצטע [ראיה](sighting) האט זיך אנגעהויבן · פרעגט א [רב](rav)</string>
     <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
     <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
-    <string name="day_intervals">לעצטע הפלגות: %1$s טעג</string>
+    <string name="day_intervals">פריערדיגע הפלגות, די לעצטע ערשט: %1$s טעג</string>
     <string name="why">פארוואס</string>
     <string name="why_onah_beinonis">[עונה בינונית](onah_beinonis): טאג %1$s פון דער [ראיה](sighting) %2$s</string>
     <string name="why_haflagah">[הפלגה](haflagah): %1$s טעג פון דער [ראיה](sighting) %2$s</string>
@@ -244,7 +244,7 @@
     <string name="rule_vestos_kavua_uprooting">וואס רייסט אפ א וסת קבוע</string>
     <string name="option_needs_bedikah">א מאל ציילט נאר מיט א בדיקה אין דער עונה</string>
     <string name="option_by_itself">עס איז גענוג אז די עונה גייט פארביי</string>
-    <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת השבוע</string>
+    <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת אויף א טאג אין דער וואך</string>
     <string name="option_three_periods">דריי מאל</string>
     <string name="option_four_periods">פיר מאל</string>
     <string name="rule_vestos_kavua_past_a_short_month">א וסת קבוע אויף ל׳ וואס האט איבערגעשפרונגען א חודש אן ל׳</string>
@@ -301,7 +301,7 @@
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>
-    <string name="option_waived">נדחה צוליב ליל טבילה</string>
+    <string name="option_waived">די עונה ווערט נדחה צוליב ליל טבילה</string>
     <string name="rule_time_onah_edges">ווען אן עונה הייבט זיך אן און ענדיגט זיך</string>
     <string name="option_sunrise_and_sunset">ביי נץ און שקיעה</string>
     <string name="option_dawn_and_nightfall">די עונת היום פון עלות השחר ביז צאת הכוכבים</string>
@@ -343,12 +343,12 @@
     <string name="option_always">מען היט שטענדיג אפ</string>
     <string name="rule_vestos_or_zarua_carried_over">אור זרוע פאר א וסת וואס בלייבט פון א פריערדיגער ראיה</string>
     <string name="rule_vestos_or_zarua_on_mikvah_night">אן עונת אור זרוע אויף ליל טבילה</string>
-    <string name="option_waived_after_bedikah">נדחה, מיט א בדיקה פריער</string>
+    <string name="option_waived_after_bedikah">די עונה ווערט נדחה, מיט א בדיקה פריער</string>
     <string name="rule_vestos_haflagah_counted">ווי מען ציילט די הפלגה</string>
     <string name="option_days_onset_to_onset">אין טעג, פון איין ראיה ביז דער צווייטער</string>
     <string name="option_onahs_from_end_of_flow">אין עונות, פונעם הפסק טהרה</string>
     <string name="rule_vestos_longer_interval">א לענגערע הפלגה נאך א קורצערע</string>
-    <string name="option_until_passed">מען היט אפ ביז א ראיה גייט פארביי</string>
+    <string name="option_until_passed">מען היט אפ ביז עס קומט א הפלגה וואס איז אזוי לאנג אדער לענגער</string>
     <string name="option_at_most_three_shorter">מען היט אפ ביז דריי קורצערע הפלגות</string>
     <string name="option_uprooted">נעקר דורך דער קורצערער</string>
     <string name="rule_vestos_yom_hachodesh_carried">א יום החודש וואס איז געפאלן בעת א שפעטערער ראיה, א חודש שפעטער</string>
@@ -440,7 +440,7 @@
     <string name="app_lock_unavailable">שטעלט קודם א סקרין שלאס אויפן טעלעפאן.</string>
     <string name="lock_unlock">אויפשליסן</string>
     <string name="settings_backup">באקאפ</string>
-    <string name="backup_explain">איין מאל א טאג גייען אייערע רעקארדס און מנהג צו אייער Google חשבון, פארשלאסן פון עק צו עק מיט אייער טעלעפאן’ס סקרין שלאס. א טעלעפאן וואס קען נישט פארשליסן זיין באקאפ ווערט נישט געבאקאפט. מעלדונגען, שלאס און אנדערע סעטינגס פון דעם טעלעפאן ווערן קיינמאל נישט אריינגענומען. אויף א נייעם טעלעפאן קומען זיי צוריק ווען די אפליקאציע ווערט צוריקגעשטעלט.</string>
+    <string name="backup_explain">איין מאל א טאג גייען אייערע רעקארדס און מנהג צו אייער Google חשבון, פארשלאסן פון עק צו עק מיט אייער טעלעפאן’ס סקרין שלאס. א טעלעפאן וואס קען נישט פארשליסן זיין באקאפ ווערט נישט געבאקאפט. מעלדונגען, שלאס און אנדערע סעטינגס פון דעם טעלעפאן ווערן קיינמאל נישט אריינגענומען. אויף א נייעם טעלעפאן קומען די רעקארדס און מנהג צוריק ווען די אפליקאציע ווערט צוריקגעשטעלט.</string>
     <string name="backup_on">באקאפ מיט %1$s</string>
     <string name="backup_last">לעצטער באקאפ: %1$s</string>
     <string name="backup_not_yet">נאכנישט געבאקאפט. דער ערשטער באקאפ לויפט ביינאכט, ווען דער טעלעפאן לאדנט זיך און איז אויף Wi-Fi.</string>
@@ -469,6 +469,8 @@
     <string name="entry_save">היט אפ</string>
     <string name="entry_delete">אויסמעקן</string>
     <string name="deleted_line">אויסגעמעקט · %1$s · %2$s</string>
+    <string name="sharing_title">שעירן מיטן מאן</string>
+    <string name="sharing_coming_soon">שעירן מיטן מאן קומט באלד.</string>
     <string name="settings_deleted">לעצטנס אויסגעמעקט</string>
     <string name="deleted_none">גארנישט אויסגעמעקט.</string>
     <string name="deleted_restore">שטעלט צוריק</string>

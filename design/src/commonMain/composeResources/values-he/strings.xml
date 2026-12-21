@@ -85,9 +85,9 @@
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
 
-    <string name="value_on">פעיל</string>
+    <string name="value_on">מופעל</string>
     <string name="value_off">כבוי</string>
-    <string name="file_working">עובד…</string>
+    <string name="file_working">מעבד…</string>
     <string name="file_saved">נשמר.</string>
     <string name="file_not_saved">הקובץ לא נשמר.</string>
 </resources>

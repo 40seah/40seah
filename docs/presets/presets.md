@@ -576,21 +576,21 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 ### `vestos.longer-interval`: A longer interval after a shorter cycle
 
-- `chassidish`: Kept until a period passes it (`UNTIL_PASSED`)
+- `chassidish`: Kept until a later interval is as long or longer (`UNTIL_PASSED`)
   - Who holds it: BB 8:10 ("והאידנא נוהגין אצלנו", following SAH 189 s.k. 43 to 44), counted from the latest flow ("שהרי הפלגה חשבינן תמיד מראי' האחרונה"; n. יב; restated 8:20); Rema 189:13; Taz 189:18 (not uprooted, but counted from the earlier flow: "ראיה באמצע אינו סותר ההפלגה ארוכה", BB 8:10 n. יב); Sidrei Taharah 189 s.k. 14, 19, 31; Agurah; Megged; Sugah; Chayei Halevi 189:63, 67
   - Who holds otherwise: Uprooted: Shach 189:31; Bach; Beis Yosef; Aruch Hashulchan 189:30 to 33; the Satmar Rebbe, Beirach Moshe (OH 189:23 to 24); RME 7:15; Klausenburg (Nitei Gavriel 96 n. 3); "the practice in Europe" (Megged); formerly the practice (BB 8:10 n. יג, "ובימי קדם היו נוהגין להורות כדברי הש"ך"). Kept for at most three shorter cycles: "יש מקילין" (BB 8:10); so rules R. Y. C. M. Friedman, Satmar dayan (n. יד, "הרה"ג ר' י.ח.מ. פר"מ", named in full on BB's thanks page), see Shevet Halevi 2:81 and 5:107 (end); n. יד notes that by SAH it is not uprooted. Not for a long interval that is kavua: BB 8:25 ("ובכגון זה מחמירין שעדיין לא נעקר")
-- `chabad`: Kept until a period passes it (`UNTIL_PASSED`)
+- `chabad`: Kept until a later interval is as long or longer (`UNTIL_PASSED`)
   - Who holds it: SAH 189 s.k. 43 to 44 (as BB 8:10 follows it); KDT 8:15, p. לב [181658:48] (after a shorter haflagah she keeps both; a longer one uproots the shorter); Mivtza ("Haflaga numbers are carried forward every month ... until cancelled by a period beginning on a larger Haflaga number", How to Keep Your Calendar, 2024; website)
   - Who holds otherwise: Uprooted: Shach 189:31; Bach; Beis Yosef; ROY; RME DTH 7:15. At most three shorter cycles: "יש מקילין", BB 8:10
 - `shulchan-aruch`: Uprooted: only the latest interval (`UPROOTED`)
   - Who holds it: BY 189, d.h. אבל קשה, p. נה [149282:90] ("הלכך אינה חוששת לא לט' באייר ולא לעשרים בו"), where the new flow came on the first flow's date and the middle flow is "מקרה ... ודמים יתרים" (as Taz 189:18 and Shach 189:31 report him); he does not speak of keeping the shorter interval; Shach 189:31, p. עו [99] ("אבל באמת נראה עיקר דאם ראתה באחד באייר אין צריכה לחוש לט' בו"); Bach 189, p. נה to נו [149282:90 to 91] ("עקרה הפלגה הראשונה ואינה חוששת אלא להפלגת שנים עשר יום מראייה זו דאחד באייר"), proving it from the Tur's next case ("וכשיגיע יום עשרים לראיית שלשים"), which the Mechaber repeats in SA 189:14, p. פ [103]; Kreisi Upleisi (Tiferes Yisrael s.k. 16) and Sidrei Taharah s.k. 14, as PT 189:11, p. עו [99] brings them ("העלו כדעת הש"ך"); ROY; RME DTH 7:15
-  - Who holds otherwise: Kept until a period passes it: Rema 189:13, p. עו [99] ("ראתה באחד באייר או לא ראתה בו"); Taz 189:18, p. עו [99] ("וכן נראה לי עיקר"); Minchas Yaakov (Toras Hashelamim s.k. 22), PT 189:11 ("שהסכים עם הט"ז"); BB 8:10
+  - Who holds otherwise: Kept until a later interval is as long or longer: Rema 189:13, p. עו [99] ("ראתה באחד באייר או לא ראתה בו"); Taz 189:18, p. עו [99] ("וכן נראה לי עיקר"); Minchas Yaakov (Toras Hashelamim s.k. 22), PT 189:11 ("שהסכים עם הט"ז"); BB 8:10
 - `ovadia-yosef`: Uprooted: only the last interval (`UPROOTED`) **(owner's decision 2; inferred)**
   - Who holds it: YT 189:2, p. ריג [217] ("וכן ליום ההפלגה האחרונה רק פעם אחת, וכיון שעבר אותו היום ולא ראתה, שוב אינה חוששת לו בפעם הבאה"); THK 16:12, p. רלז [236] ("זמן ההפלגה האחרונה"), defined on p. רלח [237] ("שיש לחשב את הימים שבין תחלת ראיתה האחרונה, לבין זו שקדמה לה"); also THK 16:15, p. רלט [238]. Read off his definition of the dates kept; no passage takes up the Rema and Shach by name
-  - Who holds otherwise: Kept until passed: Rema 189:13; Taz 189:18; BB 8:10
+  - Who holds otherwise: Kept until a later interval is as long or longer: Rema 189:13; Taz 189:18; BB 8:10
 - `mordechai-eliyahu`: Uprooted (`UPROOTED`)
   - Who holds it: DT p. סז [76] ("אינה צריכה לחשוש לל' תשרי ולי' חשון כיון שכבר ראתה קודם להם"); DT p. סח [77] ("אם אשה זו תראה באחד מתאריכים אלה או ביום מן הימים לפני תאריכים אלה אינה צריכה לחוש לשלושתם אלא ליום החודש בלבד"); DT p. סט [78] ("ואינה צריכה לחשוש ל"יום ההפלגה" (כ"ו תשרי)"); DT p. ע [79] ("חשש לוסת שאינו קבוע להפלגה או לעונה בינונית, יעקר גם אם תראה האשה ראיה אחרת קודם זמן החשש"); DTH 7:15, p. 104 [102] ("ואינה חוששת להפלגה ולעונה הבינונית מראיתה הקודמת"); DTH 7:30, p. 109 [107]; KDH 155 n. ז, p. תקצח [620] ("אם אשה זו תראה באחד מהימים יתבטלו כל חששותיה, חוץ מחשש ליום החדש"); SA root
-  - Who holds otherwise: Kept until passed: Rema 189:13; Taz 189:18; BB 8:10
+  - Who holds otherwise: Kept until a later interval is as long or longer: Rema 189:13; Taz 189:18; BB 8:10
 
 ## Yom hachodesh
 

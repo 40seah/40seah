@@ -40,9 +40,11 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.linkOpener
+import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_issues
 import app.fortyseah.ui.res.about_license
+import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.res.about_source
 import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
@@ -63,6 +65,7 @@ private val LINKS =
     listOf(
         Res.string.about_source to REPOSITORY,
         Res.string.about_issues to "$REPOSITORY/issues",
+        Res.string.about_privacy to repositoryFile("PRIVACY.md"),
     )
 
 /** Each tap on the version pours one seah into a small pool; at [SEAH] it ripples. Nothing is kept. */

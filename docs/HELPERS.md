@@ -442,6 +442,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
+- `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
 - `report`: a tester's problem report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
@@ -542,7 +543,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
   shows (ADR 0073).
-- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items.
+- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
+  `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
 - `release`: the platform's app version without the `+` build CI adds to a test build, as the changelogs name it.
 - `changelog`: a language's changelog file, as the repository and the app's files name it.
 

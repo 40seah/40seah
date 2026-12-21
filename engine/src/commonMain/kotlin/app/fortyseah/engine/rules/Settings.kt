@@ -581,7 +581,7 @@ enum class HaflagahKept(
     /** The shorter intervals after it that end a longer one; null when their number does not. */
     val shorter: Int?,
 ) {
-    /** Each until a period passes it. */
+    /** Each until a later interval is as long or longer. */
     UNTIL_PASSED(shorter = null),
 
     /** Each until three shorter intervals have come after it (Bneh Beisecha 8:10). */

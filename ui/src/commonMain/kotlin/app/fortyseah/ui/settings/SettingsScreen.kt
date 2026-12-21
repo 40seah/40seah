@@ -106,6 +106,7 @@ import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
+import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
@@ -180,6 +181,7 @@ fun SettingsScreen(
                 val record = remember(revision) { platform.backupRecord() }
                 Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
+            Opens(CardKind.SHARING)
             if (model.canExport()) Opens(CardKind.EXPORT)
             Opens(CardKind.DELETED)
         }
@@ -353,6 +355,10 @@ fun SettingCard(
 
             CardKind.BACKUP -> {
                 BackupChoices(model, platform)
+            }
+
+            CardKind.SHARING -> {
+                Note(stringResource(Res.string.sharing_coming_soon))
             }
 
             CardKind.DELETED -> {
