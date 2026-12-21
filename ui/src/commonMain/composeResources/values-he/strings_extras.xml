@@ -5,6 +5,7 @@
     <string name="about_version">גרסה</string>
     <string name="about_source">קוד המקור ב־GitHub</string>
     <string name="about_issues">דיווח על בעיה או הצעת רעיון</string>
+    <string name="about_privacy">מדיניות פרטיות</string>
     <string name="about_license">חינמי וקוד פתוח ברישיון GPL-3.0. שמות המקומות מ־GeoNames (geonames.org), ברישיון CC BY 4.0.</string>
     <string name="whats_new">מה חדש</string>
     <string name="whats_new_in">מה חדש בגרסה %1$s</string>

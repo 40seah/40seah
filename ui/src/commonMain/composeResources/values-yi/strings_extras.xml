@@ -5,6 +5,7 @@
     <string name="about_version">ווערסיע</string>
     <string name="about_source">דער פראיעקט’ס קאד אויף GitHub</string>
     <string name="about_issues">מעלדן א פראבלעם אדער פארשלאגן אן אידעע</string>
+    <string name="about_privacy">פרייווסי פאליסי</string>
     <string name="about_license">פריי און אפענער קאד, אונטער דעם GPL-3.0 לייסענס. די נעמען פון ערטער קומען פון GeoNames (geonames.org), אונטער CC BY 4.0.</string>
     <string name="whats_new">וואס איז ניי</string>
     <string name="whats_new_in">וואס איז ניי אין ווערסיע %1$s</string>
