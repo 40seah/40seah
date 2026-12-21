@@ -108,7 +108,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(hefsekEarliestDay = v) }),
             hefsek.choice<SightingAfterSunset>("sighting-after-sunset", {
                 it.sightingAfterSunset
-            }, { r, v -> r.copy(sightingAfterSunset = v) }),
+            }, { r, v -> r.copy(sightingAfterSunset = v) }, RavQuestion.SIGHTING_AFTER_SUNSET),
             hefsek.choice<BedikahFrom>("bedikah-from", {
                 it.bedikahFrom
             }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE),
@@ -129,7 +129,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(movedOntoYomTov = v) }, RavQuestion.MOVED_ONTO_YOM_TOV),
             sep.choice<TishaBavPutOff>("tisha-bav-put-off", {
                 it.tishaBavPutOff
-            }, { r, v -> r.copy(tishaBavPutOff = v) }),
+            }, { r, v -> r.copy(tishaBavPutOff = v) }, RavQuestion.TISHA_BAV_PUT_OFF),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
             zmanim.choice<Dawn>("dawn", { it.dawn }, { r, v -> r.copy(dawn = v) }, RavQuestion.EARLY_DAWN),

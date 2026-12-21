@@ -292,8 +292,6 @@
     <string name="missing_bedikah_missed">No, I missed it</string>
     <string name="missing_bedikah_note">No bedikah is recorded for that day. Until you answer, the app takes it as done. If you missed it, mikvah night moves.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
-    <string name="rav_question_sighting_after_sunset">A sighting after sunset, counted as the next day</string>
-    <string name="rav_question_tisha_bav_put_off">Mikvah night moved for a postponed Tisha B’Av</string>
     <string name="rav_question_long_cycles_after_a_pause">Long cycles, after a pregnancy, birth or miscarriage</string>
     <string name="rav_question_months_after_a_birth">The 24 months after a birth, in Hebrew months</string>
     <string name="rav_question_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only</string>

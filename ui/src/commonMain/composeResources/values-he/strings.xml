@@ -284,8 +284,6 @@
     <string name="missing_bedikah_missed">לא, לא בדקתי</string>
     <string name="missing_bedikah_note">לא נרשמה בדיקה ביום זה. עד שתעני, האפליקציה מחשיבה אותה כנעשתה. אם לא בדקת, ליל הטבילה זז.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
-    <string name="rav_question_sighting_after_sunset">ראייה אחר השקיעה, שנחשבת ליום שלאחריו</string>
-    <string name="rav_question_tisha_bav_put_off">ליל טבילה בתשעה באב נדחה</string>
     <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים, אחרי הריון, לידה או הפלה</string>
     <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, בחודשי העברים</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
