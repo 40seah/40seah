@@ -85,34 +85,50 @@ class KavuaTest {
     }
 
     @Test
-    fun aFullVestKavuaFromFindingsIsUprootedByPeriodsLikeAnyOther() {
+    fun aFullVestKavuaFromFindingsIsFollowedByPeriodsLikeAnyOther() {
         // Synthetic: findings 28 days apart set a haflagah in full (TH 1, 8:37); three periods off it uproot it.
         val settings =
             customVestos(PresetId.OVADIA_YOSEF) {
                 it.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF, kavuaActivation = KavuaActivation.AUTOMATIC_SIMPLE)
             }
-        val h = History()
-        listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").map(LocalDate::parse).forEach { d ->
-            h.bloodOnBedikah("${d}T10:00")
-            h.hefsek("${d.plusDays(5)}T13:00")
-            h.mikvah("${d.plusDays(12)}T23:30")
-        }
+
+        fun findings() =
+            History().apply {
+                listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").map(LocalDate::parse).forEach { d ->
+                    bloodOnBedikah("${d}T10:00")
+                    hefsek("${d.plusDays(5)}T13:00")
+                    mikvah("${d.plusDays(12)}T23:30")
+                }
+            }
+        val h = findings()
         val set = h.timeline(settings, LocalDate(2027, 4, 1), LocalDate(2027, 4, 30)).kavuahs.single()
         assertTrue(set.pattern.fromFindings && !set.pattern.lechumra)
         assertTrue(set.cancelsOnahBeinonis)
         listOf("2027-04-29", "2027-06-01", "2027-07-05").forEach { h.sighting("${it}T10:00") }
         val after = h.timeline(settings, LocalDate(2027, 7, 1), LocalDate(2027, 8, 31)).kavuahs.single()
         assertNotNull(after.uprootedFrom, "uprooted by three periods off it")
+        // A flow the day after a finding is that finding's period: the interval still counts from the finding.
+        val flow =
+            findings().apply {
+                bloodOnBedikah("2027-04-21T10:00")
+                sighting("2027-04-22T10:00")
+            }
+        assertEquals(
+            listOf("kavua-haflagah28"),
+            flow.timeline(settings, LocalDate(2027, 5, 18), LocalDate(2027, 5, 18)).kinds("day of 2027-05-18"),
+        )
     }
 
     @Test
-    fun aWeekdayVestKeptLechumraGivesWayToTheHaflagahOfItsWeeksSetByItself() {
-        // A fourth Sunday: the haflagah of 29 is set by itself, keeping the same onahs, so the lechumra one gives way.
+    fun aWeekdayVestKeptLechumraStaysBesideTheHaflagahOfItsWeeksSetByItself() {
+        // A fourth Sunday sets the haflagah of 29 by itself; after a period off it they part, so both are kept.
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-31", "2027-02-28", "2027-03-28") }
-        val t = h.timeline("2027-03-28", "2027-04-30")
-        assertTrue(t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }.gaveWay)
+        h.sighting("2027-04-28T10:00")
+        val t = h.timeline("2027-04-28", "2027-05-31")
         assertTrue(t.kavuahs.any { it.pattern.kind == KavuaKind.HAFLAGAH && !it.pattern.lechumra })
-        assertEquals(listOf("kavua-haflagah29"), t.kinds("day of 2027-04-25"))
+        val weekday = t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }
+        assertTrue(weekday.pattern.lechumra && !weekday.gaveWay)
+        assertEquals(listOf("kavua-weekday"), t.kinds("day of 2027-05-23"))
     }
 
     @Test

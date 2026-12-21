@@ -53,7 +53,7 @@ enum class RavQuestion {
     /** 25: exemption from onah beinonis for long cycles is lost across a pregnancy, birth or miscarriage. */
     LONG_CYCLES_AFTER_A_PAUSE,
 
-    /** 26: dawn is at 19.8°, or 90 minutes before sunrise. */
+    /** 26: dawn is at 19.8°; where the sun never gets so low, the earlier of 16.1° and 90 minutes before sunrise. */
     EARLY_DAWN,
 
     /** 28: the months after a birth are Hebrew months, a leap month counted, from its Hebrew date. */

@@ -529,7 +529,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 ### `time.dawn`: Dawn, for a day onah or a bedikah from dawn and the end of mikvah night
 
-- `chassidish`: The sun 19.8° below the horizon, or 90 minutes before sunrise where it never gets so low (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086)**
+- `chassidish`: The sun 19.8° below the horizon; where it never gets so low, the earlier of 16.1° and 90 minutes before sunrise (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086)**
   - Who holds it: no sefer read yet, for the rav. The earlier dawn is stricter for a day onah from dawn, which begins sooner, and for mikvah night, which ends sooner; for a bedikah from dawn, the lenient option of question 15, it lets one count sooner. Where the sun never reaches 19.8° but reaches 16.1°, the earlier of 16.1° and 90 minutes, so it is never later than the old dawn
   - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting; no sefer read for it yet either
 - `chabad`: As Chassidish (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
@@ -720,7 +720,7 @@ line on it.
 - `chassidish`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra until a fourth makes it a vest kavua to accept (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
   - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days
   - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting; no sefer read for it yet, for the rav. A dilug's thresholds are left to the rav (questions 1 to 6 and 23) and unchanged
-- `chabad`: As Chassidish (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+- `chabad`: As Chassidish (`THREE_PERIODS`), moot: the haflagah is counted in onahs here, so no weekday vest is found (rulings-log question 7) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: As Chassidish (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
@@ -838,6 +838,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `ovadia-yosef`: No vest kavua while she nurses in practice, as `vestos.kavua-after-birth` has it (`NO_KAVUA`) **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: TH 1, 2:8, p. צא [141] ("שמניקה בפועל") and THK 2:11, p. לב [31], as cited for `vestos.kavua-after-birth`
   - Who holds otherwise: A vest kavua kept lechumra: BB 22 s.k. יב (Chazon Ish), the root's stricter default
+- `mordechai-eliyahu`: As the root (`LECHUMRA`), moot: by `vestos.kavua-after-birth` a vest kavua is set within the 24 months as at any time, so none is kept only lechumra (rulings-log question 19)
+  - Who holds it: DT p. פה, as cited for `vestos.kavua-after-birth`
+  - Who holds otherwise: A vest kavua kept lechumra: BB 22 s.k. יב (Chazon Ish), the root's stricter default
 
 ### Fixed in code: A stain, or a shailah not about a bedikah answered niddah
 
@@ -930,10 +933,10 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 - `shulchan-aruch`: The day after, from sunset; in bein hashmashos, until nightfall, with a note to ask a rav (`LATER_DAY`), awaiting the rav (rulings-log question 13) **(choice: needs reading in Otzar by the owner; until then the app's rule before this setting)**
   - Who holds it: Not yet read
   - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
-- `ovadia-yosef`: The day after, from sunset (`LATER_DAY`), as the root **(needs reading in Otzar by the owner; until then the app's rule before this setting)**
+- `ovadia-yosef`: The day after, from sunset (`LATER_DAY`), as the root, awaiting the rav (rulings-log question 13) **(needs reading in Otzar by the owner; until then the app's rule before this setting)**
   - Who holds it: Not yet read in TH, THK or YT
   - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
-- `mordechai-eliyahu`: The day after, from sunset (`LATER_DAY`), as the root **(needs reading in Otzar by the owner; until then the app's rule before this setting)**
+- `mordechai-eliyahu`: The day after, from sunset (`LATER_DAY`), as the root, awaiting the rav (rulings-log question 13) **(needs reading in Otzar by the owner; until then the app's rule before this setting)**
   - Who holds it: Not yet read in DT, DTH or KDH
   - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
 

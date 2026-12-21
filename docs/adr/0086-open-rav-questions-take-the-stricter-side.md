@@ -54,8 +54,9 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   beinonis beside them, and under `vestos.beside-kavua` kavua-only the other flows' own vestos too, until a period comes
   on it. An onah not over by the latest entry of any kind is taken as checked.
 - **A weekday vest from three periods** (question 7, BB 30:1) is kept lechumra; at four it is offered as before, and
-  once accepted, or once the haflagah of its weeks is set by itself, takes the lechumra one's place. The thresholds of a
-  dilug wait on the rav (questions 1 to 6 and 23) and are unchanged.
+  once accepted takes the lechumra one's place. Where the haflagah of its weeks is set by itself, the lechumra one is
+  kept beside it, as their onahs part after a period off the pattern. The thresholds of a dilug wait on the rav
+  (questions 1 to 6 and 23) and are unchanged.
 - **The bedikos of the seven days.** A bedikah counts for its day from sunrise, so one before sunrise, or at night,
   counts for none (question 15, noted where it was after dawn; the app had counted any of the calendar date before its
   sunset). The morning reminder and a bedikah saved for an earlier day are never before that start. The day after a day

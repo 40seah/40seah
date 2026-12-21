@@ -147,6 +147,9 @@ internal class TimelineCalculator(
     /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
     private val findings = mutableListOf<Source>()
 
+    /** The periods a vest kavua from [findings] meets: a flow in the period a finding began is that finding's. */
+    private val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.cycle == s.cycle } }
+
     fun compute(
         entries: List<Entry>,
         from: LocalDate,
@@ -394,7 +397,9 @@ internal class TimelineCalculator(
         val e = item.entry
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
         if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
-        if (inDoubt && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
+        // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
+        val parts = state == PeriodKind.PERMITTED && !item.moment.isRabbeinuTamBeinHashmashos
+        if (inDoubt && parts && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
             flags += Flag.ask(RavQuestion.SIGHTING_AFTER_SUNSET, e.at, e.id)
         }
         when (state) {
@@ -988,7 +993,7 @@ internal class TimelineCalculator(
         // in full the next period too.
         for (f in findings) {
             for (k in kavuahs.set.filter { it.fromFindings }) {
-                val later = if (k.pattern.lechumra) findings else findings + sources
+                val later = if (k.pattern.lechumra) findings else findings + afterFindings
                 val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
                 val n = k.nextInterval[f.slot] ?: continue
                 val slot = k.after(f, n) ?: continue
@@ -1007,7 +1012,7 @@ internal class TimelineCalculator(
                 val lead = leads.getOrElse(sources.indexOfLast { it.slot < slot }) { 0 }
                 // Not while it waits for the months after a birth to end, nor after them if set within them, nor in
                 // them unless set there.
-                val paused = { at: OnahSlot -> (!k.withinBirthMonths && datesPaused(at)) || !k.inEffectAt(at) }
+                val paused = { at: OnahSlot -> datesPaused(at, k) || !k.inEffectAt(at) }
                 add(slot, k.reason(0, slot), paused, lead)
             }
         }
@@ -1203,6 +1208,9 @@ internal class TimelineCalculator(
         /** Set by sightings in the months after a birth (rav question 19): kept in them too. */
         val withinBirthMonths get() = pattern.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS
 
+        /** Set within the months after the birth [pause] stops vestos for, and so kept in them. */
+        fun setWithin(pause: Stretch): Boolean = withinBirthMonths && setSlot in pause
+
         /** Its onahs that passed with no period and no bedikah, which did not count toward uprooting it. */
         val unchecked = mutableListOf<OnahSlot>()
 
@@ -1344,7 +1352,7 @@ internal class TimelineCalculator(
                     // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
                     k.fromFindings && pattern.lechumra && pattern.kind.byInterval -> findings
 
-                    k.fromFindings -> (findings + kavuaSources).sortedBy { it.slot }
+                    k.fromFindings -> (findings + afterFindings.filter { it.countsForKavua }).sortedBy { it.slot }
 
                     k.withinBirthMonths -> withBirthMonths
 
@@ -1378,11 +1386,6 @@ internal class TimelineCalculator(
                     suggestions += pattern
                 }
             }
-        }
-        // A weekday vest kept lechumra gives way once the haflagah of its weeks is kavua in full: the same onahs.
-        for (w in set.filter { it.pattern.lechumra && it.pattern.kind == KavuaKind.DAY_OF_WEEK }) {
-            val full = set.firstOrNull { !it.pattern.lechumra && it.pattern.keepsTheDaysOf(w.pattern) } ?: continue
-            if (full.setSlot > w.setSlot && w.inEffectAt(full.setSlot)) w.giveWay(full.setSlot)
         }
         // A day-of-week pattern whose interval is already a fixed haflagah adds nothing to suggest.
         val shown =
@@ -1476,7 +1479,7 @@ internal class TimelineCalculator(
                 // Its next onah, passed with no period entered: with no bedikah in it, in doubt now (question 8); else,
                 // with one miss to go, it sets it aside.
                 val next = k.after(last, expected)
-                if (next != null && k.uprootedAt == null && (k.withinBirthMonths || !isPaused(next))) {
+                if (next != null && k.uprootedAt == null && !isPaused(next, k)) {
                     if (!checked(next)) {
                         k.unchecked += next
                     } else if (misses + 1 >= fixed.uprootingMisses) {
@@ -1510,7 +1513,7 @@ internal class TimelineCalculator(
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
                         // period that came early, when such a date is carried (p. 91).
-                        !k.withinBirthMonths && datesPaused(slot) -> {}
+                        datesPaused(slot, k) -> {}
 
                         duringLaterFlow(slot, after = k.setSlot) -> {}
 
@@ -1854,9 +1857,20 @@ internal class TimelineCalculator(
 
     private fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
 
-    /** Whether a vest kavua of a date is stopped on [slot]: it is kept again once the months after a birth end. */
-    private fun datesPaused(slot: OnahSlot): Boolean =
-        pauses.any { slot in it && it.datesFrom.let { end -> end == null || slot < end } }
+    /** As [isPaused], for the kavua [k]: one set within the months after a birth is not paused by them. */
+    private fun isPaused(
+        slot: OnahSlot,
+        k: SetKavua,
+    ): Boolean = pauses.any { slot in it && !k.setWithin(it) }
+
+    /**
+     * Whether the vest kavua of a date [k] is stopped on [slot]: it is kept again once the months after a birth end,
+     * and one set within them is not stopped by them.
+     */
+    private fun datesPaused(
+        slot: OnahSlot,
+        k: SetKavua,
+    ): Boolean = pauses.any { slot in it && it.datesFrom.let { end -> end == null || slot < end } && !k.setWithin(it) }
 
     private fun buildOnahs(
         found: Map<OnahSlot, MutableList<Reason>>,
