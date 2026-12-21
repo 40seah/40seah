@@ -3,13 +3,13 @@
 <resources>
     <!-- Buttons, dialogs and pagers -->
     <string name="cancel">קענסל</string>
-    <string name="ok">גוט</string>
+    <string name="ok">אקעי</string>
     <string name="back">צוריק</string>
     <string name="increase">מער</string>
     <string name="decrease">ווייניגער</string>
-    <string name="setup_skip">איבערשפרינגען</string>
+    <string name="setup_skip">שפרינגט איבער</string>
     <string name="tab_today">היינט</string>
-    <string name="go_to_date">גיין צו א דאטום</string>
+    <string name="go_to_date">גייט צו א דאטום</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
@@ -89,5 +89,5 @@
     <string name="value_off">אויס</string>
     <string name="file_working">ארבעט…</string>
     <string name="file_saved">אפגעהיטן.</string>
-    <string name="file_not_saved">דער פייל איז נישט אפגעהיטן געווארן.</string>
+    <string name="file_not_saved">דער פייל האט זיך נישט אפגעהיטן.</string>
 </resources>
