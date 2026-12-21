@@ -53,6 +53,7 @@ in any `values-yi` file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. `Strings
 | האלט (a vest kavua in effect) | אין קראפט |
 | וואס איר האט זיך געריכט | ערווארט |
 | יעצט, יעצטיגער | איצט, איצטיקער |
+| נאכאמאל (one word) | ווידער |
 | דערפאר | דעריבער |
 | ווי (as a file, as reminders) | אלס |
 | לויט דעם | דערלויט |
@@ -65,4 +66,5 @@ in any `values-yi` file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. `Strings
 ## Spelling
 
 One spelling for each word: איין מאל, וויפיל, נאנט, ווייניגער, פרייטאג, נאכנישט, וואו (never ווו). דאטום is
-masculine (דער דאטום, דער זעלבער אידישער דאטום), plural דאטומס; never דאטע.
+masculine (דער דאטום, דער זעלבער אידישער דאטום), plural דאטומס; never דאטע. רעקארד is feminine (די רעקארד, די זעלבע
+רעקארד), נומער masculine (דער נומער).
