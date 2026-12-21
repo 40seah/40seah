@@ -57,7 +57,7 @@ internal class IosPlatform(
     private val recreate: () -> Unit,
 ) : Platform {
     private val scope = MainScope()
-    private val fixes = LocationFixes(scope, { model.currentPlace }) { model.currentPlace = it }
+    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
     private val locationEvents = LocationEvents(fixes::publish, ::permissionChanged)
     private val locations =
         CLLocationManager().apply {
@@ -74,6 +74,12 @@ internal class IosPlatform(
 
     override val canRequestLocation: Boolean get() = true
 
+    override val locationAllowed: Boolean
+        get() =
+            locations.authorizationStatus.let {
+                it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways
+            }
+
     /** The phone's prompt the first time; after a refusal, only the app's page in Settings can allow it. */
     override fun requestLocation() {
         when {
@@ -81,7 +87,7 @@ internal class IosPlatform(
                 locations.requestWhenInUseAuthorization()
             }
 
-            locationAllowed() -> {
+            locationAllowed -> {
                 refreshLocation()
             }
 
@@ -109,13 +115,8 @@ internal class IosPlatform(
         refreshLocation()
     }
 
-    private fun locationAllowed(): Boolean =
-        locations.authorizationStatus.let {
-            it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways
-        }
-
     private fun refreshLocation() {
-        if (locationAllowed()) locations.requestLocation()
+        if (locationAllowed) locations.requestLocation()
     }
 
     /** iOS keeps a language per app, also set from the app's page in Settings. */

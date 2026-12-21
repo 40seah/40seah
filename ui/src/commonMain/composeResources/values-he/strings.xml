@@ -188,7 +188,6 @@
     <string name="settings_home">מיקום הבית</string>
     <string name="home_none">לא נקבע</string>
     <string name="home_explain">הזמנים מחושבים לפי מיקום הטלפון כשהוא ידוע, ואחרת לפי המקום הזה.</string>
-    <string name="home_remove">הסרה</string>
     <string name="settings_place_lookup">חיפוש מקומות</string>
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>

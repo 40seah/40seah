@@ -181,7 +181,7 @@ private fun PageContent(
                 EntryScreen(
                     draft = draft,
                     now = now,
-                    currentPlace = model.currentPlace,
+                    currentPlace = model.place(),
                     recentPlaces = remember(model.revision) { model.recentPlaces() },
                     sunset = model::sunset,
                     entryDay = model::entryDay,
@@ -227,7 +227,7 @@ private fun TabPage(
 ) {
     when (tab) {
         Tab.Today -> {
-            val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
+            val state = remember(model.revision, now, model.location) { model.today(now) }
             val clock24 = LocalUses24HourClock.current
             var missing by remember { mutableStateOf<MissingBedikah?>(null) }
             TodayScreen(
@@ -262,7 +262,7 @@ private fun TabPage(
 
         Tab.Calendar -> {
             val today =
-                remember(now, model.revision, model.currentPlace) {
+                remember(now, model.revision, model.location) {
                     model.place()?.dateOf(now)
                 }
             if (today == null) {
@@ -273,7 +273,7 @@ private fun TabPage(
                     today = today,
                     selected = model.calendarDay,
                     // The time too: today's square and the shading up to now move on with it.
-                    revision = Triple(model.revision, model.currentPlace, now),
+                    revision = Triple(model.revision, model.location, now),
                     month = { model.month(it, hebrew, now) },
                     onSelect = { model.calendarDay = it },
                     modifier = modifier,
@@ -286,7 +286,7 @@ private fun TabPage(
             val shown = model.calendarDay
             if (shown != null) {
                 val state =
-                    remember(shown, model.revision, now, model.currentPlace) { model.day(shown, now) }
+                    remember(shown, model.revision, now, model.location) { model.day(shown, now) }
                 if (state != null) {
                     DayCard(
                         day = state,

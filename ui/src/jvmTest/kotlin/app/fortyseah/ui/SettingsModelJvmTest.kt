@@ -14,7 +14,6 @@ import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.PastPeriod
@@ -45,7 +44,7 @@ class SettingsModelJvmTest {
 
     private fun model() = AppModel(store, platform, clock)
 
-    private fun modelInBrooklyn() = model().also { it.currentPlace = brooklyn }
+    private fun modelInBrooklyn() = model().also { it.chooseDefaultPlace(brooklyn) }
 
     @Test
     fun firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen() {
@@ -183,19 +182,6 @@ class SettingsModelJvmTest {
         assertTrue(model.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
-    }
-
-    @Test
-    fun homeLocationIsUsedWithoutTheCurrentPlace() {
-        val model = model()
-        assertNull(model.place())
-        model.setHomePlace(jerusalem)
-        assertEquals(jerusalem, model.homePlace())
-        assertEquals(jerusalem, model.place())
-        model.currentPlace = brooklyn
-        assertEquals(brooklyn, model.place())
-        model.setHomePlace(null)
-        assertNull(model.homePlace())
     }
 
     @Test

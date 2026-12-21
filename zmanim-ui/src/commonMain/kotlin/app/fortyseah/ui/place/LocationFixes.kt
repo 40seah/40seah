@@ -23,8 +23,9 @@ class LocationFixes(
         longitude: Double,
     ) {
         lookup?.cancel()
-        // Most opens are where the app was last opened: keep that place, and leave the 11 MB city list unread.
-        if (stillAt(known(), latitude, longitude)) return
+        // Most opens are where the app was last opened: report that place, and leave the 11 MB city list unread.
+        val last = known()
+        if (last != null && stillAt(last, latitude, longitude)) return onPlace(last)
         lookup = scope.launch { onPlace(currentPlace(latitude, longitude, BundledPlaces.service())) }
     }
 }

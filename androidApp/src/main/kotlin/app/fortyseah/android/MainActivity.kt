@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         model = app.model
-        platform = AndroidPlatform(this, { model.currentPlace }) { model.currentPlace = it }
+        platform = AndroidPlatform(this, model::place, model::foundPlace)
         model.platform = platform
 
         secure(model.flag(Flag.APP_LOCK))

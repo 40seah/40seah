@@ -139,7 +139,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val date = LocalDate(2026, 12, 28)
 
         fun shown(at: Place) =
-            sampleModel(now).apply { currentPlace = at }.let { model ->
+            sampleModel(now).apply { chooseDefaultPlace(at) }.let { model ->
                 textsDrawn(dayCard(assertNotNull(model.day(date, now))))
             }
         assertTrue(note in shown(TestPlaces.jerusalem))

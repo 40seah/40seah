@@ -96,6 +96,8 @@ class AndroidPlatform(
 
     override val canRequestLocation: Boolean get() = true
 
+    override val locationAllowed: Boolean get() = hasPermission()
+
     override val appVersion: String
         get() =
             activity.packageManager

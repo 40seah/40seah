@@ -140,8 +140,7 @@ fun sampleModel(
     val store = freshStore(clock).also { it.add(sampleCycle()) }
     bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, NoPlatform, clock).also {
-        it.currentPlace = brooklyn
-        it.setHomePlace(brooklyn)
+        it.chooseDefaultPlace(brooklyn)
     }
 }
 

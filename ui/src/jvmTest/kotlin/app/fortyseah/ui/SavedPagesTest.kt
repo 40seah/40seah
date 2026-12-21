@@ -22,7 +22,7 @@ class SavedPagesTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
     private val store = freshStore(clock)
     private val model =
-        AppModel(store, NoPlatform, clock).pastFirstRun().also { it.currentPlace = brooklyn }
+        AppModel(store, NoPlatform, clock).pastFirstRun().also { it.chooseDefaultPlace(brooklyn) }
     private val minhag = Card(CardKind.MINHAG)
     private val custom = Card(CardKind.CUSTOM)
 

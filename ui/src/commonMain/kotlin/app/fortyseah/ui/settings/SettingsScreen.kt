@@ -22,6 +22,8 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
+import app.fortyseah.ui.Location
+import app.fortyseah.ui.LocationSource
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.diagnostics.AdvancedSection
 import app.fortyseah.ui.diagnostics.ReportPage
@@ -73,7 +75,6 @@ import app.fortyseah.ui.res.custom_reset_title
 import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.home_explain
 import app.fortyseah.ui.res.home_none
-import app.fortyseah.ui.res.home_remove
 import app.fortyseah.ui.res.kavua_accept
 import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
@@ -219,7 +220,7 @@ private fun HomeRow(
     onClick: () -> Unit,
 ) = CardRow(
     CardKind.HOME,
-    remember(model.revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
+    model.place()?.let { placeName(it) } ?: stringResource(Res.string.home_none),
     onClick = onClick,
 )
 
@@ -664,23 +665,21 @@ fun HomeChoices(
     platform: Platform,
     onDone: () -> Unit,
 ) {
-    val home = remember(model.revision) { model.homePlace() }
+    val location = model.location
     val focus = LocalFocusManager.current
     Note(stringResource(Res.string.home_explain))
-    if (home != null) {
-        Section(null) {
-            RowFrame(placeName(home), trailing = {
-                QuietButton(stringResource(Res.string.home_remove), { model.setHomePlace(null) })
-            })
-        }
+    if (location != null) {
+        Section(null) { RowFrame(placeName(location.place)) }
     }
     PlaceSearch(
         search = model::search,
-        currentPlace = model.currentPlace,
+        currentPlace = location?.takeIf { it.source == LocationSource.PHONE }?.place,
         canRequestLocation = platform.canRequestLocation,
         onRequestLocation = platform::requestLocation,
         onPick = {
-            model.setHomePlace(it)
+            // While the phone finds her place, picking that same place leaves it the phone's.
+            val stillThePhones = platform.locationAllowed && model.location == Location(it, LocationSource.PHONE)
+            if (!stillThePhones) model.chooseDefaultPlace(it)
             focus.clearFocus()
             onDone()
         },

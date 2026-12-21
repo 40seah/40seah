@@ -52,7 +52,7 @@ class AppModelTest {
             // Doubles every timeout, like a user who asked for more time to act.
             override fun accessibilityTimeout(millis: Long): Long = millis * 2
         }
-    private val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+    private val model = AppModel(store, platform, clock).also { it.chooseDefaultPlace(brooklyn) }
 
     /** Presses the phone's Back on the app past its first run: true when it was left to the phone. */
     private fun back() = pressBack(model.pastFirstRun())
@@ -437,13 +437,13 @@ class AppModelTest {
 
     @Test
     fun withNoPlaceTheTypeStillChangesAndAPlaceFillsInTheTime() {
-        model.currentPlace = null
+        val model = AppModel(freshStore(clock), platform, clock)
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.press(Action.SIGHTING)
         model.pickType(EntryType.HEFSEK)
         assertEquals(EntryType.HEFSEK, model.entry.draft?.type)
         // The location arrives and she picks it: the draft takes it, and the hefsek its time there.
-        model.currentPlace = brooklyn
+        model.chooseDefaultPlace(brooklyn)
         model.pickPlace(brooklyn)
         assertEquals(brooklyn, model.entry.draft?.place)
         assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) - 30.minutes, model.entry.draft?.at)
@@ -520,7 +520,8 @@ class AppModelTest {
 
     @Test
     fun withNoPlaceNothingSaves() {
-        model.currentPlace = null
+        val store = freshStore(clock)
+        val model = AppModel(store, platform, clock)
         model.press(Action.SIGHTING)
         model.entry.submit()
         model.leaveApp()
@@ -584,7 +585,7 @@ class AppModelTest {
     fun onANewPhoneNothingIsAskedAboutADayWithNoBedikahButTheWeekIsOpen() {
         // Synthetic: the seven days from Friday 4 December 2026 under Chassidish, nothing recorded, nothing ticked.
         val phone = freshStore(clock)
-        val fresh = AppModel(phone, platform, clock).pastFirstRun().also { it.currentPlace = brooklyn }
+        val fresh = AppModel(phone, platform, clock).pastFirstRun().also { it.chooseDefaultPlace(brooklyn) }
         phone.add(sampleSeparation())
         now = Instant.parse("2026-12-08T15:00:00Z")
         val today = assertNotNull(fresh.today(now))

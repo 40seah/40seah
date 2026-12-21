@@ -167,6 +167,9 @@ interface Platform {
     /** Whether [requestLocation] can do anything on this phone. */
     val canRequestLocation: Boolean get() = false
 
+    /** Whether the phone lets the app read its location now. */
+    val locationAllowed: Boolean get() = false
+
     /** The phone's own place lookup, which needs [offline] for time zones; null where there is none. */
     fun phoneLookup(offline: LocationService): LocationService? = null
 
@@ -270,9 +273,9 @@ fun AppModel.rememberHalachic(): HalachicSettings = remember(revision) { halachi
 @Composable
 fun AppModel.rememberShitos(): Map<LuachZman, List<Shita>> = remember(revision) { shitos() }
 
-/** Where times are worked out for ([AppModel.place]), read again when a setting or the current place changes. */
+/** Where times are worked out for ([AppModel.place]), read again when a setting or the location changes. */
 @Composable
-fun AppModel.rememberPlace(): Place? = remember(revision, currentPlace) { place() }
+fun AppModel.rememberPlace(): Place? = remember(revision, location) { place() }
 
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable
@@ -343,6 +346,15 @@ data class Card(
     val kind: CardKind,
     val key: String? = null,
     val source: Source? = null,
+)
+
+/** Where a [Location] came from: she picked it, or the phone found it. */
+enum class LocationSource { CHOSEN, PHONE }
+
+/** Where she is, as last known. */
+data class Location(
+    val place: Place,
+    val source: LocationSource,
 )
 
 /** The Vest kavua card's content, as of [now]. */
@@ -471,20 +483,48 @@ class AppModel(
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
 
-    private var current: Place? by mutableStateOf(null)
+    /** The one location kept on the phone, so the app opens with it and background reminders use it. */
+    var location: Location? by mutableStateOf(null)
+        private set
 
-    /**
-     * The phone's current place, set by the platform when it has a fix. The last one is kept on the phone, so
-     * the app opens with it and reminders scheduled in the background use it.
-     */
-    var currentPlace: Place?
-        get() = current
-        set(value) {
-            // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
-            if (value == current) return
-            current = value
-            if (value != null) store.settings.putPlace(LAST_PLACE_KEY, value)
-        }
+    /** The app came to the front with location not allowed, and the phone has found nothing since. */
+    private var locationOff: Boolean by mutableStateOf(false)
+
+    /** She picked [place]: it replaces whatever was kept. */
+    fun chooseDefaultPlace(place: Place) = keep(Location(place, LocationSource.CHOSEN))
+
+    /** The phone found [place]: it replaces whatever was kept, a city she picked too. */
+    fun foundPlace(place: Place) {
+        locationOff = false
+        val found = Location(place, LocationSource.PHONE)
+        // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
+        if (found != location) keep(found)
+    }
+
+    private fun keep(kept: Location) {
+        val keys = listOf(DEFAULT_PLACE_KEY, LAST_KNOWN_PLACE_KEY)
+        val (key, other) = if (kept.source == LocationSource.CHOSEN) keys else keys.reversed()
+        store.settings.putPlace(key, kept.place, replacing = other)
+        location = kept
+    }
+
+    private fun storedLocation(
+        key: String,
+        source: LocationSource,
+    ): Location? = store.settings.place(key)?.let { Location(it, source) }
+
+    /** A phone from before one location may hold both rows: the phone's stays only while location is allowed. */
+    private fun settleLocation() {
+        val allowed = platform.locationAllowed
+        locationOff = !allowed
+        val chosen = storedLocation(DEFAULT_PLACE_KEY, LocationSource.CHOSEN) ?: return
+        val found = storedLocation(LAST_KNOWN_PLACE_KEY, LocationSource.PHONE) ?: return
+        keep(if (allowed) found else chosen)
+    }
+
+    /** She must say where she is: there is no place, or the phone's is kept with location off. */
+    val placeNeeded: Boolean
+        get() = setup == null && location.let { it == null || (it.source == LocationSource.PHONE && locationOff) }
 
     /** Bumped on every write, so screens that read the store recompose. */
     var revision: Int by mutableIntStateOf(0)
@@ -564,7 +604,8 @@ class AppModel(
         private set
 
     init {
-        current = store.settings.place(LAST_PLACE_KEY)
+        location = storedLocation(LAST_KNOWN_PLACE_KEY, LocationSource.PHONE)
+            ?: storedLocation(DEFAULT_PLACE_KEY, LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
         if (store.settings[SETUP_DONE_KEY] == null) {
             if (store.entries.active().isEmpty()) {
@@ -846,14 +887,6 @@ class AppModel(
 
     fun setAutoSaveSeconds(seconds: Int) = put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
 
-    /** The home location, used when the phone's location is not known. */
-    fun homePlace(): Place? = store.settings.place(HOME_KEY)
-
-    fun setHomePlace(place: Place?) {
-        if (place == null) store.settings.remove(HOME_KEY) else store.settings.putPlace(HOME_KEY, place)
-        revision++
-    }
-
     fun placeLookup(): PlaceLookup = PlaceLookup.of(store.settings.text(PlaceLookup.SETTING_KEY))
 
     fun setPlaceLookup(lookup: PlaceLookup) = put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
@@ -955,12 +988,8 @@ class AppModel(
 
     fun now(): Instant = clock.now()
 
-    /** Where times are worked out for: the current place, else the home location, else the latest entry's. */
-    fun place(): Place? =
-        currentPlace ?: homePlace() ?: store.entries
-            .active()
-            .maxByOrNull { it.at }
-            ?.place
+    /** Where times are worked out for. */
+    fun place(): Place? = location?.place
 
     /** The Today screen at [now], or null with no place to work out times for. */
     fun today(now: Instant = clock.now()): TodayState? {
@@ -1411,6 +1440,7 @@ class AppModel(
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
+        settleLocation()
         platform.onReturn()
         inFront = true
         expireUndo()
@@ -1596,8 +1626,8 @@ class AppModel(
 
     internal companion object {
         const val SETUP_DONE_KEY = "setup-done"
-        const val HOME_KEY = "home-place"
-        const val LAST_PLACE_KEY = "last-place"
+        const val DEFAULT_PLACE_KEY = "home-place"
+        const val LAST_KNOWN_PLACE_KEY = "last-place"
         const val NOTIFICATIONS_KEY = "notifications"
 
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */

@@ -43,7 +43,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
     private val store = freshStore(clock)
     private val model =
         AppModel(store, NoPlatform, clock).also {
-            it.currentPlace = brooklyn
+            it.chooseDefaultPlace(brooklyn)
             store.add(sampleSeparation())
             store.entries.add(
                 EntryType.SHAILAH,

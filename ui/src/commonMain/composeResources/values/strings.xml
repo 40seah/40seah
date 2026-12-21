@@ -196,7 +196,6 @@
     <string name="settings_home">Home location</string>
     <string name="home_none">Not set</string>
     <string name="home_explain">Times use the phone’s location when it is known, and this place otherwise.</string>
-    <string name="home_remove">Remove</string>
     <string name="settings_place_lookup">Place lookup</string>
     <string name="lookup_offline">Local</string>
     <string name="lookup_offline_note">Works with no internet; nothing is sent</string>

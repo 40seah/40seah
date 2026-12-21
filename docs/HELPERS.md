@@ -434,7 +434,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
-  are worked out for, read again in a screen when settings (or, for the place, the current place) change.
+  are worked out for, read again in a screen when settings (or, for the place, the location) change.
+- `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`, `placeNeeded`: the one location kept
+  on the phone, and whether she picked it or the phone found it. `place` is its place.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
@@ -554,7 +556,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
-- `HomeChoices`: the home location card's search and current place; the first run's Home step shows the same.
+- `HomeChoices`: the home location card's place and search; the first run's Home step shows the same.
 - `languageName`: the language row's value.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
 
@@ -601,8 +603,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/LocationFixes.kt`
 
-- `LocationFixes`, `publish`: turns the phone's location fixes into the current place, the latest fix winning. Each
-  phone's platform passes its fixes here.
+- `LocationFixes`, `publish`: turns the phone's location fixes into places, the latest fix winning; a fix
+  near the known place reports it again. Each phone's platform passes its fixes here.
 
 ## Zmanim, engine and storage
 
@@ -839,7 +841,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`: the bedikos of the seven days she keeps, one shared row
   (ADR 0088), and a new phone's start with none, on that phone only; `RecordsFile.apply` clears it on a restore.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
-- `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
+- `place`, `putPlace`: a place kept under a setting's key; `putPlace` can remove
+  another in the same transaction.
 - `all`: every setting kept, this phone's own too, for a problem report.
 - `text`: the text a setting holds, or null when it holds none.
 

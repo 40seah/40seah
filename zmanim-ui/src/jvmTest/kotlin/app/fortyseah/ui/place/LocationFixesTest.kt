@@ -1,6 +1,7 @@
 package app.fortyseah.ui.place
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
@@ -27,7 +28,16 @@ class LocationFixesTest {
             // A fix a few hundred meters away keeps that place, with no lookup.
             fixes.publish(40.651, -73.951)
             finishLookups()
-            assertEquals(1, landed.size)
+            assertEquals(listOf(known, known), landed)
+        }
+
+    @Test
+    fun aFixWithin3KmReportsTheKnownPlaceAgainSoThePhoneBecomesItsSource() =
+        runBlocking {
+            val landed = mutableListOf<Place>()
+            LocationFixes(this, { brooklyn }) { landed += it }.publish(brooklyn.latitude, brooklyn.longitude)
+            // Reported at once: there is no lookup to wait for.
+            assertEquals(listOf(brooklyn), landed)
         }
 
     private suspend fun CoroutineScope.finishLookups() = coroutineContext.job.children.forEach { it.join() }
