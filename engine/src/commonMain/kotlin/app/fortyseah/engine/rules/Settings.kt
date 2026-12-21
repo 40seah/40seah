@@ -94,8 +94,7 @@ object Presets {
 
     private val named: Map<PresetId, HalachicSettings> by lazy {
         PresetId.bases.associateWith { id ->
-            SettingsCodec
-                .withValues(unset.copy(preset = id, base = id), table.values(id)::get)
+            SettingsCodec.withValues(unset.copy(preset = id, base = id), table.values(id)::get)
         }
     }
 

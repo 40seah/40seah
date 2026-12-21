@@ -529,7 +529,16 @@ data class Flag(
     val entryId: String? = null,
     /** The open question a [FlagKind.STRICTER_DEFAULT] is about. */
     val question: RavQuestion? = null,
-)
+) {
+    companion object {
+        /** A notice that the stricter side of [question] decided something, raised at [at] by [entryId]. */
+        fun ask(
+            question: RavQuestion,
+            at: Instant,
+            entryId: String? = null,
+        ) = Flag(FlagKind.STRICTER_DEFAULT, at, entryId, question)
+    }
+}
 
 /** Where a period that sets vestos began, and its interval in days from the one before; null across a pause. */
 data class VestStart(

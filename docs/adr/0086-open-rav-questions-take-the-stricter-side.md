@@ -17,14 +17,16 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 
 ## Decision
 
-- **A preset's own posek.** Where a preset's own posek rules on an open question, the preset follows him and its cell is
-  not "awaiting the rav"; the point stays on the rav-question list (the owner, 20 December 2026). So R. Ovadia Yosef's
-  and R. Mordechai Eliyahu's presets uproot a vest kavua only with a bedikah at its time (question 8; THK 16:9, DT p.
-  ע), with no notice, and R. Ovadia Yosef's three bedikah findings set a vest kavua like any other (question 20; TH 1,
-  8:37), a new option `full`. R. Mordechai Eliyahu's vest for a bedikah only (DT pp. כז to כח) has no option and stays
-  awaiting the rav. R. Ovadia Yosef's view that a kavua not uprooted keeps no onah beinonis beside it (TH 1, 2:6 note),
-  where the app keeps it while a pass leaves the kavua in doubt, is noted for the rav in its cell, with no notice. A
-  full vest kavua from findings is followed by periods too, like any other.
+- **A preset's own posek.** Where a child preset's own posek rules on an open question, the preset follows him and its
+  cell is not "awaiting the rav"; the point stays on the rav-question list (the owner, 20 December 2026). The roots keep
+  their notice where Bneh Beisecha rules, as the decision below has it. So R. Ovadia Yosef's preset has no vest kavua
+  while she nurses (question 19; TH 1, 2:8), R. Ovadia Yosef's and R. Mordechai Eliyahu's presets uproot a vest kavua
+  only with a bedikah at its time (question 8; THK 16:9, DT p. ע), with no notice, and R. Ovadia Yosef's three bedikah
+  findings set a vest kavua like any other (question 20; TH 1, 8:37), a new option `full`. R. Mordechai Eliyahu's vest
+  for a bedikah only (DT pp. כז to כח) has no option and stays awaiting the rav. R. Ovadia Yosef's view that a kavua not
+  uprooted keeps no onah beinonis beside it (TH 1, 2:6 note), where the app keeps it while a pass leaves the kavua in
+  doubt, is noted for the rav in its cell, with no notice. A full vest kavua from findings is followed by periods too,
+  like any other.
 - **A setting, defaulting to the chumra.** Each question is a rule in `docs/presets/presets.md` (ADR 0083) whose
   default is its stricter side, with the lenient views as options, marked "awaiting the rav" with its question number.
 - **One notice.** `RavQuestion` names each question, with its number in the log. Where a stricter default changes a
@@ -62,7 +64,8 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   late, she is to ask a rav. Her answer that she missed it is a `MISSED_BEDIKAH` entry: a missed day 1 starts the count
   a day later, a missed last day is made up by a day added after it and is no longer one of the seven, and mikvah night
   moves with it (question 16, BB 16:1 to 2). R. Ovadia Yosef's and R. Mordechai Eliyahu's presets start the seven days
-  again after it instead, as their sources do (TH 2, 13:5; DT pp. קלד to קלה). Her answer is asked on Today (ADR 0087).
+  again after it instead (TH 2, 13:5; for R. Mordechai Eliyahu inferred from DT pp. קלד to קלה, awaiting the rav). Her
+  answer is asked on Today (ADR 0087).
 - **Onahs and times.** After a night onset the day onah before onah beinonis is kept too, with a notice (question 11,
   Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8° (question 26); where the sun never gets so low, the earlier of
   16.1° and 90 minutes before sunrise, so never later than the old dawn. It is a rule set with the preset
@@ -84,19 +87,18 @@ Chassidish values move: `vestos.or-zarua-on-mikvah-night` from `ask-rav` to `kep
 `separation.day-31-on-mikvah-night` from `ask-rav` to `kept`; the new rules `separation.moved-onto-yom-tov` (`moves`)
 and `vestos.day-31-alone` (`full-rules`) start at their chumra. For a Chassidish woman, mikvah night now moves off the
 night of an Or Zarua onah and off the night of day 31, and past Yom Tov when a move lands on it; Shulchan Aruch moves
-past Yom Tov too. New rules start at their chumra in every preset: `vestos.kavua-uprooting` (`needs-bedikah`),
-`vestos.weekday-vest` (`three-periods`), `vestos.kavua-past-a-short-month` (`lechumra`),
-`vestos.kavua-within-24-months` (`lechumra`) and `vestos.findings-set-a-vest` (`lechumra`; moot where blood on a
-bedikah is already a sighting). For a Chassidish woman, a vest kavua stays in effect until three of its onahs pass,
-each with a bedikah during it, and while one passes with none onah beinonis is kept beside it; a weekday vest is kept
-lechumra after three periods; a kavua of the 30th past a short month, and
-patterns in the 24 months after a birth or of blood on a bedikah, add their onahs and keep onah beinonis. Every change
-awaits the rav. `separation.bedikah-from` (`sunrise`) and `separation.missed-bedikah-day` (`add-a-day`) are new too:
-a morning bedikah before sunrise no longer counts, a missing day between now has a note, and a day 1 or 7 she says
-she missed moves mikvah night a day. `vestos.onah-before-beinonis` moves for Chassidish from `never` to
-`after-night-onset`, and `time.dawn` (`degrees-19-8`) and `vestos.reminder-bedikah-until` (`second-onah-or-a-day`) are
-new: after a night onset day 29's day onah is kept, and mikvah night, a day onah from dawn and a bedikah from dawn go
-by the earlier dawn.
+past Yom Tov too. New rules start at their chumra in every root preset: `vestos.kavua-uprooting` (`needs-bedikah`),
+`vestos.weekday-vest` (`three-periods`), `vestos.kavua-past-a-short-month` (`lechumra`), `vestos.kavua-within-24-months`
+(`lechumra`) and `vestos.findings-set-a-vest` (`lechumra`; moot where blood on a bedikah is already a sighting). For a
+Chassidish woman, a vest kavua stays in effect until three of its onahs pass, each with a bedikah during it, and while
+one passes with none onah beinonis is kept beside it; a weekday vest is kept lechumra after three periods; a kavua of
+the 30th past a short month, and patterns in the 24 months after a birth or of blood on a bedikah, add their onahs and
+keep onah beinonis. Every change awaits the rav. `separation.bedikah-from` (`sunrise`) and
+`separation.missed-bedikah-day` (`add-a-day`) are new too: a morning bedikah before sunrise no longer counts, a missing
+day between now has a note, and a day 1 or 7 she says she missed moves mikvah night a day. `vestos.onah-before-beinonis`
+moves for Chassidish from `never` to `after-night-onset`, and `time.dawn` (`degrees-19-8`) and
+`vestos.reminder-bedikah-until` (`second-onah-or-a-day`) are new: after a night onset day 29's day onah is kept, and
+mikvah night, a day onah from dawn and a bedikah from dawn go by the earlier dawn.
 
 Known limits, for the rav and later work: the bedikah the app asks for after a vest kavua's onah comes once the onah has
 ended, so by question 8 it does not count toward uprooting, and each such pass raises the question, as the owner chose

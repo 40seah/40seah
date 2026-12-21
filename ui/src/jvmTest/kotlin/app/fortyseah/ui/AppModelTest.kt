@@ -88,6 +88,9 @@ class AppModelTest {
                 .first(),
         )
         assertNotNull(model.justSaved, "it can be undone")
+        // Opened later from the day card, it keeps its own type, to delete or move to another day.
+        model.openEntry(assertNotNull(model.justSaved).entry.id)
+        assertTrue(EntryType.MISSED_BEDIKAH in assertNotNull(model.entry.draft).types)
     }
 
     @Test

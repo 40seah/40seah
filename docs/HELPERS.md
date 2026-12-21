@@ -661,6 +661,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   count by, each with its shitos from KosherKotlin and how each is measured. A new time or shita is one entry here
   and its strings.
 - `Measure`: degrees or minutes, for a shita's label.
+- `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
 - `LuachTime`: one luach time on a day; `KosherZmanim.luach` gives them.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/ZmanimTable.kt`

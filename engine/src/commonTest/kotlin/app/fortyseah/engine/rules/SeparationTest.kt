@@ -25,6 +25,9 @@ class SeparationTest {
     private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn
 
+    /** The lenient option of rav question 16: a missed day 1 or 7 is a question for a rav. */
+    private val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
+
     private fun Timeline.kinds() = periods.map { it.kind }
 
     @Test
@@ -328,7 +331,6 @@ class SeparationTest {
             h.status("2027-01-09T12:00").missingBedikah,
         )
         // By the lenient option, it is a question for a rav.
-        val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
         assertEquals(
             MissingBedikah(1, asked = false, LocalDate(2027, 1, 8)),
             h.status("2027-01-09T12:00", askRav).missingBedikah,
@@ -427,7 +429,6 @@ class SeparationTest {
         val recount = Presets.of(PresetId.OVADIA_YOSEF)
         assertEquals((LocalDate(2027, 1, 16)..LocalDate(2027, 1, 22)).toList(), days(recount))
         // By the lenient option her answer changes nothing.
-        val askRav = customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.ASK_RAV) }
         assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), days(askRav))
     }
 

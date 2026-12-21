@@ -262,7 +262,7 @@
     <string name="bedikah_before_sunrise">%1$s · פאר נץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
-    <string name="option_recount">אויב זי האט נישט געבדקט, ציילט זי איבער</string>
+    <string name="option_recount">מען פרעגט זי; אויב זי האט נישט געבדקט, ציילט זי איבער</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 90 מינוט פאר נץ החמה</string>
     <string name="option_degrees_16_1">16.1°, אדער 72 מינוט פאר נץ החמה</string>

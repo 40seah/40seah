@@ -715,7 +715,7 @@ class OnahRulesTest {
                 .timeline("2027-02-01", "2027-02-01", Presets.custom().copy(onahTimes = times))
                 .onah("day of 2027-02-01")!!
         val plain = Presets.of(PresetId.CHASSIDISH).onahTimes
-        val day = HalachicClock(Presets.custom().time).boundaries(LocalDate(2027, 2, 1), brooklyn)
+        val day = chassidishClock.boundaries(LocalDate(2027, 2, 1), brooklyn)
         val wide = dayOnah(plain.copy(edges = OnahEdges.DAWN_AND_NIGHTFALL))
         assertEquals(day.dawn, wide.start)
         assertEquals(day.nightfall, wide.end)

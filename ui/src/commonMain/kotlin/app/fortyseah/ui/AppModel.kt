@@ -392,11 +392,12 @@ data class EntryDraft(
      */
     val hidden: Set<EntryType> = emptySet(),
 ) {
-    /** The type chips: the main ones, and the rest once More… is open. */
+    /** The type chips: the main ones, and the rest once More… is open; an answer saved as an entry, its own. */
     val types: List<EntryType>
         get() =
             (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty())
                 .filter { it !in hidden || it == type }
+                .let { chips -> if (type in EntryChoices.main + EntryChoices.more) chips else chips + type }
 
     /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
     val timeChosen: Boolean get() = type.isOfADay || ownTime != null

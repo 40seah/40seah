@@ -264,7 +264,7 @@
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
-    <string name="option_recount">אם לא בדקה, חוזרת וסופרת</string>
+    <string name="option_recount">שואלים אותה; אם לא בדקה, חוזרת וסופרת</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
     <string name="option_degrees_16_1">16.1°, או 72 דקות לפני הנץ</string>

@@ -258,7 +258,7 @@
     <string name="option_three_periods">Three periods</string>
     <string name="option_four_periods">Four periods</string>
     <string name="rule_vestos_kavua_past_a_short_month">A vest kavua on the 30th past a month with no 30th</string>
-    <string name="option_lechumra">Kept only as a stringency</string>
+    <string name="option_lechumra">Kept only lechumra</string>
     <string name="option_full">A vest kavua like any other</string>
     <string name="rule_vestos_kavua_within_24_months">A vest kavua from sightings within the 24 months after a birth</string>
     <string name="option_no_kavua">No vest kavua within them</string>
@@ -272,7 +272,7 @@
     <string name="bedikah_before_sunrise">%1$s · before sunrise</string>
     <string name="bedikah_before_dawn">%1$s · before dawn</string>
     <string name="type_missed_bedikah">Bedikah missed</string>
-    <string name="option_recount">If she missed it, she counts the seven clean days again</string>
+    <string name="option_recount">Ask her; if she missed it, she counts the seven clean days again</string>
     <string name="rule_time_dawn">Dawn</string>
     <string name="option_degrees_19_8">19.8°, or where the sun stays higher, the earlier of 16.1° and 90 minutes before sunrise</string>
     <string name="option_degrees_16_1">16.1°, or 72 minutes before sunrise</string>

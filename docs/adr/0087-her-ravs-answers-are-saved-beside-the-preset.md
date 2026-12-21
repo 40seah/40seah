@@ -41,4 +41,6 @@ Notices from ADR 0086 now reach her. Custom's page loses the rules its base leav
 and for Shulchan Aruch its own set, which adds `separation.sighting-after-sunset` and `separation.tisha-bav-put-off`
 (questions 13 and 18). A value she set on one of them before this stays stored and in force, though it is no longer
 shown there, until her rav answers that question, which clears it. The answer dialog does not yet explain each question
-at length; the questions page and its strings are the place to add that.
+at length; the questions page and its strings are the place to add that. Her missed-bedikah answer is a new entry type,
+`missed_bedikah`; the sync format stays 1, as an older app that meets one in a backup or from another phone refuses the
+whole batch as data from a newer version and asks to be updated (`ChangeLog.readable`, ADR 0012), and changes nothing.

@@ -144,7 +144,7 @@ internal class TimelineCalculator(
     /** Each time a bedikah found blood, with the cycle it was in, counted from 0. */
     private val bloodOnBedikah = mutableListOf<Pair<Int, OnahSlot>>()
 
-    /** Blood found on a bedikah, for the vest kavua it sets lechumra by the setting (BB 10:7); followed apart. */
+    /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
     private val findings = mutableListOf<Source>()
 
     fun compute(
@@ -256,7 +256,7 @@ internal class TimelineCalculator(
                 // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 val months = ves.afterBirth.months
                 if (e.type == EntryType.BIRTH && months != null) {
-                    flags += Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, RavQuestion.MONTHS_AFTER_A_BIRTH)
+                    flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
                     val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
                     if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
                     nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
@@ -395,7 +395,7 @@ internal class TimelineCalculator(
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
         if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
         if (inDoubt && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
-            flags += Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, RavQuestion.SIGHTING_AFTER_SUNSET)
+            flags += Flag.ask(RavQuestion.SIGHTING_AFTER_SUNSET, e.at, e.id)
         }
         when (state) {
             PeriodKind.PERMITTED -> {
@@ -563,7 +563,7 @@ internal class TimelineCalculator(
             val at = clock.boundaries(evening, timesAt).nightfall
             moves += Flag(kind, at, e.id)
             // A question is raised from the hefsek, so it can be asked before mikvah night.
-            moves += questions.map { Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, it) }
+            moves += questions.map { Flag.ask(it, e.at, e.id) }
             evening = evening.plusDays(1)
         }
         flags += moves.distinctBy { it.kind to it.question }
@@ -578,7 +578,7 @@ internal class TimelineCalculator(
         // side only (rav question 29).
         val visitor = clock.inIsrael(e.place) != clock.inIsrael(timesAt)
         if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
-            flags += Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, RavQuestion.YOM_TOV_FOR_A_VISITOR)
+            flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
         }
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
@@ -855,7 +855,7 @@ internal class TimelineCalculator(
                 longCycles.add(sources.daysAt(i))
                 // A pause ends the exemption, the stricter side (rav question 25).
                 if (wasExempt && sources.daysAt(i) == null) {
-                    flags += Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.LONG_CYCLES_AFTER_A_PAUSE)
+                    flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
                 }
             }
             // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
@@ -962,7 +962,7 @@ internal class TimelineCalculator(
                     if (ves.yomHachodeshMissingDay == MissingMonthDay.BOTH_AND_NEXT_30TH &&
                         sameDayInMonthsAfter(o.dayDate).takeWhile { it == null }.count() > 1
                     ) {
-                        flags += Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.NEXT_THIRTIETH)
+                        flags += Flag.ask(RavQuestion.NEXT_THIRTIETH, s.at, s.id)
                     }
                     for ((target, moved) in sameDateNextMonth(o.dayDate)) {
                         val slot = OnahSlot(target, o.onah)
@@ -1014,7 +1014,7 @@ internal class TimelineCalculator(
         // The question only where its answer changes something: no other vest keeps that onah.
         for ((slot, s) in dayBeforeFor) {
             if (found[slot]?.all { it is Reason.OrZarua && it.of is Reason.OnahBeinonis } == true) {
-                flags += Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.ONAH_BEFORE_BEINONIS)
+                flags += Flag.ask(RavQuestion.ONAH_BEFORE_BEINONIS, s.at, s.id)
             }
         }
         return found
@@ -1197,7 +1197,7 @@ internal class TimelineCalculator(
         /** Where its misses set it aside, each until a period on it brought it back, if one did. */
         val aside = mutableListOf<Stretch>()
 
-        /** Set by blood found on bedikahs (rav question 20): followed from them alone. */
+        /** Set by blood found on bedikahs (rav question 20): kept lechumra, followed by them alone; in full, by periods too. */
         val fromFindings get() = pattern.fromFindings
 
         /** Set by sightings in the months after a birth (rav question 19): kept in them too. */
@@ -1366,11 +1366,11 @@ internal class TimelineCalculator(
                     twins.forEach { it.giveWay(setSource.slot) }
                     set += k
                     flagOffPattern(k, kavuaSources)
-                    pattern.lechumraBy?.let { flags += Flag(FlagKind.STRICTER_DEFAULT, k.setAt, question = it) }
+                    pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
                     // Each pass with no bedikah raises rav question 8.
                     for (onah in k.unchecked) {
-                        val q = RavQuestion.UPROOTING_WITHOUT_BEDIKAH
-                        flags += Flag(FlagKind.STRICTER_DEFAULT, onah.window().end, question = q)
+                        flags +=
+                            Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, onah.window().end)
                     }
                 }
 
@@ -1996,7 +1996,7 @@ internal class TimelineCalculator(
             val fromSunrise = dates[e.id] ?: continue
             if (fromSunrise.date !in sevenDays || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
             if (fromDawn.getValue(e.id).tooEarly == null) {
-                flags += Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, RavQuestion.BEDIKAH_BEFORE_SUNRISE)
+                flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)
             }
         }
     }
@@ -2034,7 +2034,7 @@ internal class TimelineCalculator(
             // A vest's onah that stays apart on mikvah night by a stricter default: the question for the rav too.
             if (onVest != null) {
                 val at = c.hefsekAt ?: night
-                flags += blockingQuestions(reasons).map { Flag(FlagKind.STRICTER_DEFAULT, at, c.hefsekId, it) }
+                flags += blockingQuestions(reasons).map { Flag.ask(it, at, c.hefsekId) }
             }
         }
     }

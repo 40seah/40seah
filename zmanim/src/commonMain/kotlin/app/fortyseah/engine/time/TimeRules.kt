@@ -92,10 +92,11 @@ enum class Dawn(
         it.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + EARLY_DAWN_DEGREES)
     }),
 
-    /** The luach's first dawn, KosherKotlin's `alosHashachar`, or 72 minutes, as `alos72`. */
-    DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES, { it.alosHashachar.momentOfOccurrence }),
+    /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72`. */
+    DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
 }
 
+// The earlier dawn and its fallback: no sefer read yet, for the rav (rav question 26, ADR 0086).
 private const val EARLY_DAWN_DEGREES = 19.8
 private const val EARLY_DAWN_MINUTES = 90
 private const val DAWN_DEGREES = 16.1

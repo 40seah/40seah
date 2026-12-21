@@ -87,8 +87,7 @@ class HalachicClock(
                 date.atTime(time).toInstant(tz)
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
-        // Where the sun never gets there; flagged on its own, as only some onahs use it.
-        // Where the sun stays above its depression, the earlier of a shallower dawn and the fallback minutes.
+        // Where the sun stays above it, the earlier of a shallower dawn and the fallback minutes; flagged on its own.
         val dawn =
             listOfNotNull(
                 z.dawn,

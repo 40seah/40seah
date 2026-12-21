@@ -14,6 +14,9 @@ class Shita internal constructor(
     val measure: Measure? by lazy { time(ZmanimCalendar()).measure() }
 }
 
+/** The luach's first dawn, which [Dawn.DEGREES_16_1] reads too. */
+internal val FIRST_DAWN = Shita("16.1-degrees") { it.alosHashachar }
+
 /**
  * The luach times: the times shown, which the calendar does not count by, in the order of the day, each with its
  * shitos. The only list (ADR 0042); the calendar's own times are in [TimeRules].
@@ -22,7 +25,7 @@ enum class LuachZman(
     val key: String,
     vararg shitos: Shita,
 ) {
-    DAWN("dawn", Shita("16.1-degrees") { it.alosHashachar }, Shita("72-minutes") { it.alos72 }),
+    DAWN("dawn", FIRST_DAWN, Shita("72-minutes") { it.alos72 }),
     MIDDAY("midday", Shita("chatzos") { it.chatzos }),
     ;
 

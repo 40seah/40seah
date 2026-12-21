@@ -154,7 +154,8 @@ internal fun DayCardContent(
                         ListRow(
                             typeName(e.type),
                             detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
-                            value = timeText(e.at, e.place.timeZone),
+                            // Her answer that she missed a day's bedikah is of the day, at no time she gave.
+                            value = timeText(e.at, e.place.timeZone).takeUnless { e.type == EntryType.MISSED_BEDIKAH },
                             onClick = { onOpenEntry(e.id) },
                         )
                     }
