@@ -479,6 +479,8 @@
     <string name="entry_save">Save</string>
     <string name="entry_delete">Delete</string>
     <string name="deleted_line">Deleted · %1$s · %2$s</string>
+    <string name="settings_partner">Share with partner</string>
+    <string name="partner_coming_soon">Sharing with your partner is coming soon.</string>
     <string name="settings_deleted">Recently deleted</string>
     <string name="deleted_none">Nothing deleted.</string>
     <string name="deleted_restore">Restore</string>

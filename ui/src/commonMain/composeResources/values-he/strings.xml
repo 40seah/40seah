@@ -471,6 +471,8 @@
     <string name="entry_save">שמירה</string>
     <string name="entry_delete">מחיקה</string>
     <string name="deleted_line">נמחק · %1$s · %2$s</string>
+    <string name="settings_partner">שיתוף עם בן הזוג</string>
+    <string name="partner_coming_soon">שיתוף עם בן הזוג יגיע בקרוב.</string>
     <string name="settings_deleted">נמחקו לאחרונה</string>
     <string name="deleted_none">אין רישומים שנמחקו.</string>
     <string name="deleted_restore">שחזור</string>

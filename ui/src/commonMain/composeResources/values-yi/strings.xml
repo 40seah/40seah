@@ -469,6 +469,8 @@
     <string name="entry_save">היט אפ</string>
     <string name="entry_delete">אויסמעקן</string>
     <string name="deleted_line">אויסגעמעקט · %1$s · %2$s</string>
+    <string name="settings_partner">שעירן מיטן מאן</string>
+    <string name="partner_coming_soon">שעירן מיטן מאן קומט באלד.</string>
     <string name="settings_deleted">לעצטנס אויסגעמעקט</string>
     <string name="deleted_none">גארנישט אויסגעמעקט.</string>
     <string name="deleted_restore">שטעלט צוריק</string>

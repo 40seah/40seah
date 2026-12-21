@@ -100,6 +100,7 @@ import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
+import app.fortyseah.ui.res.settings_partner
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_rav
@@ -310,6 +311,9 @@ enum class CardKind(
     DISCREET(Res.string.settings_discreet, LineIcon.EYE_OFF),
     APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
     BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
+
+    /** Sharing with her partner, not built yet: the card says it is coming soon. */
+    PARTNER(Res.string.settings_partner, LineIcon.PEOPLE),
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
 

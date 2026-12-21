@@ -97,6 +97,7 @@ import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.option_lechumra
+import app.fortyseah.ui.res.partner_coming_soon
 import app.fortyseah.ui.res.past_count
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
@@ -180,6 +181,7 @@ fun SettingsScreen(
                 val record = remember(revision) { platform.backupRecord() }
                 Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
+            Opens(CardKind.PARTNER)
             if (model.canExport()) Opens(CardKind.EXPORT)
             Opens(CardKind.DELETED)
         }
@@ -353,6 +355,10 @@ fun SettingCard(
 
             CardKind.BACKUP -> {
                 BackupChoices(model, platform)
+            }
+
+            CardKind.PARTNER -> {
+                Note(stringResource(Res.string.partner_coming_soon))
             }
 
             CardKind.DELETED -> {
