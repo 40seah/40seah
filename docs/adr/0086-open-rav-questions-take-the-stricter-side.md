@@ -46,6 +46,13 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   (question 26): a halachic rule set with the preset, not in the zmanim table, while the Zmanim page still shows the
   luach's dawns. A reminder bedikah after an onah of haflagah or yom hachodesh is asked for until the later of a day
   and the end of the second onah after it (question 30); only the reminder changes.
+- **Notices only.** Where the app already takes the stricter side, or no side is stricter, a `STRICTER_DEFAULT` notice
+  names the question and nothing else changes: the next 30th past more than one month without it (12), a sighting after
+  sunset counted for the later day (13), mikvah night moved for a Tisha B'Av put off (18), a long-cycles exemption
+  ended by a pregnancy, birth or miscarriage (25), the months after a birth counted in Hebrew months with a leap month
+  (28), and Yom Tov kept in Israel or abroad only near mikvah night (29). Questions 21, 22, 27 and 31 need none: the
+  shared numbers and times change nothing here, the Chabad preset is built (ADR 0085), and travel has its own notices
+  (ADRs 0082, 0084).
 
 ## Consequences
 

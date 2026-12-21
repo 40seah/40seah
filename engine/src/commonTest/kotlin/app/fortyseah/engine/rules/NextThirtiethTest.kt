@@ -6,6 +6,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.uprootedByPasses
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
@@ -69,11 +70,20 @@ class NextThirtiethTest {
         fun kavua(settings: HalachicSettings) =
             h.timeline(settings, shevat30, shevat30).kavuahs.single { it.pattern.kind == KavuaKind.YOM_HACHODESH }
         val lechumra = kavua(Presets.of(PresetId.CHASSIDISH))
-        assertEquals(RavQuestion.KAVUA_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
+        assertEquals(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
         assertFalse(lechumra.cancelsOnahBeinonis)
         val full = kavua(customVestos { it.copy(kavuaPastShortMonth = KavuaPastShortMonth.FULL) })
         assertNull(full.pattern.lechumraBy)
         assertTrue(full.cancelsOnahBeinonis)
+    }
+
+    @Test
+    fun aSightingOnThe30thBeforeTwoShortMonthsAsksAboutTheNext30th() {
+        // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat (rav question 12).
+        val h = History().apply { sightings("10:00", "$tishrei30") }
+        assertTrue(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH in h.timeline("$tishrei30", "$shevat30").ravQuestions())
+        val av = History().apply { sightings("10:00", "$av30") }
+        assertTrue(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH !in av.timeline("$av30", "$tishrei30").ravQuestions())
     }
 
     @Test

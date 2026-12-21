@@ -652,6 +652,16 @@ class OnahRulesTest {
     }
 
     @Test
+    fun theMonthsAfterABirthCountTheLeapMonthAndAskTheRav() {
+        // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
+        // 5788, as Elul has no 30th (rav question 28).
+        val birth = LocalDate(2026, 10, 11)
+        assertEquals(LocalDate(2028, 9, 20), birth.plusHebrewMonths(24))
+        val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
+        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), h.timeline("$birth", "$birth").ravQuestions())
+    }
+
+    @Test
     fun aKavuaOfADateIsKeptAgainWhenThe24MonthsEnd() {
         // A kavua on the 1st of the month (1 Sivan, 1 Tammuz and 1 Av 5787), then a pregnancy and a birth. With no
         // mikvah entered, vestos stop from the pregnancy entry, so no date passes before it (pp. 75 to 76).

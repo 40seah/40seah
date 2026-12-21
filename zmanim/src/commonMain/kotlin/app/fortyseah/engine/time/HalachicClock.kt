@@ -200,6 +200,10 @@ class HalachicClock(
         place: Place,
     ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
 
+    /** Whether [date] is Yom Tov in Israel or abroad, but not in both. */
+    fun yomTovOnOneSideOnly(date: LocalDate): Boolean =
+        (zmanim.calendarDay(date, true).yomTov == null) != (zmanim.calendarDay(date, false).yomTov == null)
+
     /** The Shabbos, Yom Tov and fast-day facts of the Hebrew day whose night begins on the civil [evening]. */
     @EngineOnly
     fun calendarDayOfNightAfter(

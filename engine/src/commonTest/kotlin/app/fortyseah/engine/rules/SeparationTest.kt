@@ -8,6 +8,7 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.sampleSeparation
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -271,6 +272,14 @@ class SeparationTest {
         val cycle = h.timeline("2027-05-25", "2027-06-20").cycles.single()
         assertEquals(LocalDate(2027, 6, 11), cycle.sevenDays.last())
         assertEquals(MikvahPreparation(LocalDate(2027, 6, 10), yomTov = true), cycle.preparation)
+        // In Israel the second day is a weekday: a visitor asks her rav (rav question 29).
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR in h.timeline("2027-05-25", "2027-06-20").ravQuestions())
+    }
+
+    @Test
+    fun anOrdinaryMikvahNightRaisesNoVisitorsQuestion() {
+        val h = History().apply { sighting("2027-01-03T10:00").also { hefsek("2027-01-07T15:00") } }
+        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR !in h.timeline("2027-01-01", "2027-01-20").ravQuestions())
     }
 
     @Test
@@ -441,9 +450,10 @@ class SeparationTest {
         assertEquals(LocalDate(2027, 1, 7) to emptyList(), afterSunset(50))
         assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(65))
         assertEquals(LocalDate(2027, 1, 8) to emptyList(), afterSunset(80))
-        // The later day from sunset, with a rav asked until nightfall.
+        // The later day from sunset, with a rav asked until nightfall, and its own notice (rav question 13).
         val later = customSeparation { it.copy(sightingAfterSunset = SightingAfterSunset.LATER_DAY) }
-        assertEquals(LocalDate(2027, 1, 8) to listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING), afterSunset(10, later))
+        val asked = listOf(FlagKind.BEIN_HASHMASHOS_SIGHTING, FlagKind.STRICTER_DEFAULT)
+        assertEquals(LocalDate(2027, 1, 8) to asked, afterSunset(10, later))
     }
 
     @Test

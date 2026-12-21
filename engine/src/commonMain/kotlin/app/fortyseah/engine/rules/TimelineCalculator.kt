@@ -243,6 +243,7 @@ internal class TimelineCalculator(
                 // The months after a birth: exempt, or a vest kavua set in them ends with them.
                 val months = ves.afterBirth.months
                 if (e.type == EntryType.BIRTH && months != null) {
+                    flags += Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, RavQuestion.MONTHS_AFTER_A_BIRTH)
                     val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
                     if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
                     nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
@@ -365,6 +366,9 @@ internal class TimelineCalculator(
         val e = item.entry
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
         if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
+        if (inDoubt && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
+            flags += Flag(FlagKind.STRICTER_DEFAULT, e.at, e.id, RavQuestion.SIGHTING_AFTER_SUNSET)
+        }
         when (state) {
             PeriodKind.PERMITTED -> {
                 startCycle(item, isRestart = false, setsVestos = setsVestos)
@@ -539,6 +543,10 @@ internal class TimelineCalculator(
             flags += Flag(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, mikvahNight, e.id)
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
+        // Yom Tov that is kept in Israel or abroad only, on mikvah night or the day before it (rav question 29).
+        if (listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
+            flags += Flag(FlagKind.STRICTER_DEFAULT, mikvahNight, e.id, RavQuestion.YOM_TOV_FOR_A_VISITOR)
+        }
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
         // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
@@ -582,6 +590,10 @@ internal class TimelineCalculator(
         val ontoYomTov = !inItsTime && night.yomTov != null && sep.movedOntoYomTov == MovedOntoYomTov.MOVES
         val blocking = blockedNights?.get(OnahSlot.nightAfter(evening))
         return when {
+            night.isTishaBav && night.isTishaBavPutOff && !tishaBavStays(night) -> {
+                FlagKind.MIKVAH_NIGHT_MOVED to listOf(RavQuestion.TISHA_BAV_PUT_OFF)
+            }
+
             night.isYomKippur || (night.isTishaBav && !tishaBavStays(night)) || afterRestDay -> {
                 FlagKind.MIKVAH_NIGHT_MOVED to emptyList()
             }
@@ -803,7 +815,14 @@ internal class TimelineCalculator(
             val paused: (OnahSlot) -> Boolean = if (s.whileStopped) ({ false }) else ::isPaused
             val lead = leads[i]
             val interval = sources.intervalAt(i)
-            if (!s.fromBedikah) longCycles.add(sources.daysAt(i))
+            if (!s.fromBedikah) {
+                val wasExempt = longCycles.exempt
+                longCycles.add(sources.daysAt(i))
+                // A pause ends the exemption, the stricter side (rav question 25).
+                if (wasExempt && sources.daysAt(i) == null) {
+                    flagOnce(Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.LONG_CYCLES_AFTER_A_PAUSE))
+                }
+            }
             // While vestos are stopped, only a kavua set in the months after a birth; never one from bedikahs.
             val inEffect =
                 kavuahs.set.filter {
@@ -905,6 +924,12 @@ internal class TimelineCalculator(
                     (ves.yomHachodeshAfterNewFlow == YomHachodeshAfterNewFlow.KEPT_ONCE || keep(slot))
             if (!longCycles.haflagahOnly) {
                 for (o in s.origins) {
+                    // The next 30th past more than one month without it (rav question 12).
+                    if (ves.yomHachodeshMissingDay == MissingMonthDay.BOTH_AND_NEXT_30TH &&
+                        sameDayInMonthsAfter(o.dayDate).take(SHORT_MONTHS_IN_A_ROW).all { it == null }
+                    ) {
+                        flagOnce(Flag(FlagKind.STRICTER_DEFAULT, s.at, s.id, RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH))
+                    }
                     for ((target, moved) in sameDateNextMonth(o.dayDate)) {
                         val slot = OnahSlot(target, o.onah)
                         if (keepHachodesh(slot)) add(slot, Reason.YomHachodesh(s.id, o, moved), paused, lead)
@@ -1603,7 +1628,7 @@ internal class TimelineCalculator(
 
         // Past a month that has no such day, kept only lechumra by the setting (rav question 12).
         fun pastAShortMonth(chain: List<Source>) =
-            RavQuestion.KAVUA_PAST_A_SHORT_MONTH.takeIf {
+            RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH.takeIf {
                 ves.kavuaPastShortMonth == KavuaPastShortMonth.LECHUMRA &&
                     chain.dropLast(1).any { sameDayInMonthsAfter(it.slot.dayDate).first() == null }
             }
@@ -1931,6 +1956,9 @@ internal class TimelineCalculator(
 
         /** A reminder bedikah is asked for until the end of this onah after its own, by the setting (rav question 30). */
         const val REMINDER_ONAHS = 2
+
+        /** Two months in a row without a 30th: the next 30th is then past more than one (rav question 12). */
+        const val SHORT_MONTHS_IN_A_ROW = 2
 
         /** How many nights past the planned one a mikvah night can move. */
         const val MAX_MOVE_DAYS = 7

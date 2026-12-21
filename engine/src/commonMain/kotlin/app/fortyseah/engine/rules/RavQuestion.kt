@@ -13,8 +13,23 @@ enum class RavQuestion(
     /** A weekday vest is found at three periods (BB 30:1). */
     WEEKDAY_VEST(7),
 
-    /** A vest kavua on the 30th past a month with no 30th is kept only lechumra. */
-    KAVUA_PAST_A_SHORT_MONTH(12),
+    /** The next 30th is kept past months with no 30th, and a vest kavua through such a month only lechumra. */
+    THIRTIETH_PAST_A_SHORT_MONTH(12),
+
+    /** A sighting after sunset counts for the later day, for the days before the hefsek. */
+    SIGHTING_AFTER_SUNSET(13),
+
+    /** A Tisha B'Av put off from Shabbos to Sunday moves mikvah night. */
+    TISHA_BAV_PUT_OFF(18),
+
+    /** Exemption from onah beinonis for long cycles is lost across a pregnancy, birth or miscarriage. */
+    LONG_CYCLES_AFTER_A_PAUSE(25),
+
+    /** The months after a birth are Hebrew months, a leap month counted, from its Hebrew date. */
+    MONTHS_AFTER_A_BIRTH(28),
+
+    /** Yom Tov near mikvah night is kept where she is, though it differs in Israel and abroad. */
+    YOM_TOV_FOR_A_VISITOR(29),
 
     /** The onah before onah beinonis is kept after a night onset. */
     ONAH_BEFORE_BEINONIS(11),

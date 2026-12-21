@@ -10,6 +10,7 @@ import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.ravQuestions
 import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
@@ -195,6 +196,22 @@ class SephardiPresetsTest {
         val fromDay32 =
             customVestos(PresetId.SHULCHAN_ARUCH) { it.copy(onahBeinonisLongCycles = LongCycles.AFTER_THREE_LONG) }
         assertTrue("beinonis30" in h.timeline("2027-04-05", "2027-05-10", fromDay32).kinds("day of 2027-05-03"))
+    }
+
+    @Test
+    fun aPregnancyEndsTheLongCyclesExemptionWithANotice() {
+        // Synthetic: intervals of 31, 33 and 32 exempt day 30 (YT 189:1); a pregnancy, then a sighting after it,
+        // brings it back: the stricter side (rav question 25).
+        val h = History().apply { sightings("10:00", "2027-01-01", "2027-01-31", "2027-03-04", "2027-04-04") }
+        h.add(EntryType.PREGNANCY, "2027-04-20T10:00")
+        h.add(EntryType.MISCARRIAGE, "2027-05-20T10:00")
+        h.sighting("2027-06-20T10:00")
+        val t = h.timeline(roy, LocalDate(2027, 6, 21), LocalDate(2027, 7, 31))
+        assertTrue("beinonis30" in t.kinds("day of 2027-07-19"))
+        assertTrue(
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in
+                h.timeline(roy, LocalDate(2027, 1, 1), LocalDate(2027, 7, 31)).ravQuestions(),
+        )
     }
 
     /**
@@ -554,7 +571,9 @@ class SephardiPresetsTest {
     fun mikvahNightOnATishaBavPutOffMovesUnlessCustomAsksARav() {
         // 9 Av 5789 is Shabbos, 21 July 2029; the fast is on Sunday. Motzaei Shabbos is mikvah night.
         val h = History().apply { sighting("2029-07-10T10:00").also { hefsek("2029-07-14T15:00") } }
-        assertEquals(LocalDate.parse("2029-07-22"), h.timeline("2029-07-14", "2029-07-25", rme).mikvahNightDate())
+        val moved = h.timeline("2029-07-14", "2029-07-25", rme)
+        assertEquals(LocalDate.parse("2029-07-22"), moved.mikvahNightDate())
+        assertEquals(listOf(RavQuestion.TISHA_BAV_PUT_OFF), moved.ravQuestions())
         val ask = customSeparation(PresetId.MORDECHAI_ELIYAHU) { it.copy(tishaBavPutOff = TishaBavPutOff.ASK_RAV) }
         val stays = h.timeline("2029-07-14", "2029-07-25", ask)
         assertEquals(LocalDate.parse("2029-07-21"), stays.mikvahNightDate())
