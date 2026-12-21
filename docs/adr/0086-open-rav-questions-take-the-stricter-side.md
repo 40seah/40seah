@@ -17,6 +17,13 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
 
 ## Decision
 
+- **A preset's own posek.** Where a preset's own posek rules on an open question, the preset follows him and its cell
+  is not "awaiting the rav"; the point stays on the rav-question list (the owner, 20 December 2026). So R. Ovadia
+  Yosef's and R. Mordechai Eliyahu's presets uproot a vest kavua only with a bedikah at its time (question 8; THK 16:9,
+  DT p. ע), with no notice, and R. Ovadia Yosef's three bedikah findings set a vest kavua like any other (question 20;
+  TH 1, 8:37), a new option `full`. R. Mordechai Eliyahu's vest for a bedikah only (DT pp. כז to כח) has no option and
+  stays awaiting the rav; so does R. Ovadia Yosef's view that a kavua not uprooted keeps no onah beinonis beside it (TH
+  1, 2:6 note), as the app keeps it while a pass leaves the kavua in doubt.
 - **A setting, defaulting to the chumra.** Each question is a rule in `docs/presets/presets.md` (ADR 0083) whose
   default is its stricter side, with the lenient views as options, marked "awaiting the rav" with its question number.
 - **One notice.** `RavQuestion` names each question, with its number in the log. Where a stricter default changes a

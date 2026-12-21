@@ -34,8 +34,20 @@ class SephardiPresetsTest {
     private val roy = Presets.of(PresetId.OVADIA_YOSEF)
     private val rme = Presets.of(PresetId.MORDECHAI_ELIYAHU)
 
-    private fun History.bloodOnBedikah(t: String) =
-        add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+    @Test
+    fun aPresetFollowsItsOwnPosekOnAnOpenQuestion() {
+        // The owner's decision (ADR 0086): a vest kavua uprooted only with a bedikah, with no notice (THK 16:9; DT
+        // p. ע), and R. Ovadia Yosef's three bedikah findings a full vest kavua (TH 1, 8:37).
+        val rme = Presets.of(PresetId.MORDECHAI_ELIYAHU)
+        listOf(roy, rme).forEach {
+            assertEquals(KavuaUprooting.NEEDS_BEDIKAH, it.vestos.kavuaUprooting)
+            assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH !in it.awaitingRav)
+        }
+        assertEquals(FindingsSetAVest.FULL, roy.vestos.findingsSetAVest)
+        assertTrue(RavQuestion.FINDINGS_SET_A_VEST !in roy.awaitingRav)
+        // R. Mordechai Eliyahu's vest for a bedikah only has no option: still the rav's.
+        assertTrue(RavQuestion.FINDINGS_SET_A_VEST in rme.awaitingRav)
+    }
 
     @Test
     fun theChildrenChangeOnlyTheirOverrides() {
@@ -55,6 +67,7 @@ class SephardiPresetsTest {
                 "vestos.kavua-after-birth",
                 "vestos.kavua-within-24-months",
                 "vestos.bedikah-blood",
+                "vestos.findings-set-a-vest",
             ),
             overrides(roy),
         )

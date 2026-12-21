@@ -56,6 +56,8 @@ data class KavuaPattern(
      * three misses uproot it (BB 10:9 n. יא).
      */
     val lechumraBy: RavQuestion? = null,
+    /** Set by blood found on bedikahs, not by sightings (BB 10:7; TH 1, 8:37). */
+    val fromFindings: Boolean = false,
 ) {
     val lechumra: Boolean get() = lechumraBy != null
 

@@ -1,0 +1,15 @@
+{
+  "name": "Day 31 as her only day of onah beinonis, taken as a second day, leaves mikvah night with a note",
+  "notes": "Synthetic. As fixture 48, with day 31 taken as a second day: mikvah night stays on 1 February, with a note to ask a rav. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "vestos.onah-beinonis-days": "day-31", "vestos.day-31-alone": "like-a-second-day", "separation.day-31-on-mikvah-night": "ask-rav" },
+  "range": ["2027-01-25", "2027-02-04"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-25T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-02-01",
+    "flags": ["day-31-on-mikvah-night"]
+  }
+}

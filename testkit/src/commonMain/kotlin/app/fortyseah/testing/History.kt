@@ -101,6 +101,9 @@ class History(
 
     fun bedikah(t: String) = add(EntryType.BEDIKAH, t)
 
+    /** Blood found on a bedikah: a shailah about it, answered niddah. */
+    fun bloodOnBedikah(t: String) = add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
     fun shailah(
@@ -229,7 +232,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$interval" + if (inOnahs) "-onahs" else ""
+            "kavua-haflagah$interval" + if (pattern.inOnahs) "-onahs" else ""
         }
 
         is Reason.Kavua -> {
@@ -237,7 +240,7 @@ fun Reason.code(): String =
         }
 
         is Reason.KavuaHachodesh -> {
-            "kavua-hachodesh$dayOfMonth"
+            "kavua-hachodesh${pattern.value}"
         }
 
         is Reason.OrZarua -> {

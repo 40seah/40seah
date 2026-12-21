@@ -111,6 +111,9 @@ fun HalachicClock.bedikahStart(
     from: BedikahFrom,
 ): Instant = from.start(boundaries(date, place))
 
+/** The days these bedikos count for: each one's own, where it [BedikahDate.counts]. */
+val Collection<BedikahDate>.countedDays: Set<LocalDate> get() = filter { it.counts }.mapTo(mutableSetOf()) { it.date }
+
 /**
  * The bedikos among [entries], each with its [bedikahDate], by id: a bedikah, or a shailah about one answered OK or
  * still waiting, which holds its place.
@@ -272,20 +275,16 @@ sealed interface Reason {
         val carried: Boolean = false,
     ) : Reason
 
-    /** A fixed interval, set by [sightingIds] (the periods that matched); kept only lechumra by [lechumraBy]. */
+    /** A fixed [interval] from [from], of the vest kavua [pattern]. */
     data class KavuaHaflagah(
         val interval: Int,
         val from: OnahSlot,
-        val sightingIds: List<String>,
-        val inOnahs: Boolean,
-        val lechumraBy: RavQuestion? = null,
+        val pattern: KavuaPattern,
     ) : KavuaOnah
 
-    /** A fixed day of the Hebrew month, set by [sightingIds]; kept only lechumra by [lechumraBy]. */
+    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
     data class KavuaHachodesh(
-        val dayOfMonth: Int,
-        val sightingIds: List<String>,
-        val lechumraBy: RavQuestion? = null,
+        val pattern: KavuaPattern,
     ) : KavuaOnah
 
     /** Any other vest kavua: a day of the week, sirug, or dilug. */

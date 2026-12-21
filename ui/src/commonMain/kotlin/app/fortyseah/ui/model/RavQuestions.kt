@@ -60,7 +60,7 @@ sealed interface LineTap {
     ) : LineTap
 }
 
-/** What a tap on Today's [line] opens, if anything. */
+/** What a tap on Today's [line] opens, if anything, for a line not about a day (a dated line opens its day). */
 fun lineTap(line: StatusLine): LineTap? =
     when (line) {
         StatusLine.AskRav -> LineTap.RavQuestions

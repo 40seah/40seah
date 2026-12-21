@@ -136,8 +136,8 @@ class SettingsRepository internal constructor(
      * writing only the rows whose value changed.
      */
     fun saveHalachic(settings: HalachicSettings) {
-        // Her rav's answers as stored, whatever [settings] carry, so no rule he set is written as Custom's own.
-        val rows = SettingsCodec.rows(settings.copy(ravAnswers = ravAnswers()))
+        // Her rav's answers as stored and as read, whatever [settings] carry, so no rule he set is written as Custom's.
+        val rows = SettingsCodec.rows(settings.copy(ravAnswers = SettingsCodec.fitting(ravAnswers())))
         store.transaction {
             (rows + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
                 putOrRemove(key, value?.let(::JsonPrimitive))

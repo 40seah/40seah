@@ -49,12 +49,17 @@ class PresetTable private constructor(
      * The questions whose rule [preset]'s cell leaves to the rav, "awaiting the rav", taking the stricter side until he
      * answers (ADR 0087); a question its own posek rules is not among them.
      */
-    fun awaitingRav(preset: PresetId): Set<RavQuestion> =
-        topics
-            .flatMap { it.rows }
-            .filter { row -> cell(row, preset)?.value?.contains(AWAITING_RAV) == true }
-            .mapNotNull { it.rule?.question }
-            .toSet()
+    fun awaitingRav(preset: PresetId): Set<RavQuestion> = awaiting.getValue(preset)
+
+    private val awaiting: Map<PresetId, Set<RavQuestion>> by lazy {
+        PresetId.entries.associateWith { preset ->
+            topics
+                .flatMap { it.rows }
+                .filter { row -> cell(row, preset)?.value?.contains(AWAITING_RAV) == true }
+                .mapNotNull { it.rule?.question }
+                .toSet()
+        }
+    }
 
     /** [preset]'s value of every rule, by [SettingsCodec.rules]' stored names. */
     fun values(preset: PresetId): Map<Rule, String> =

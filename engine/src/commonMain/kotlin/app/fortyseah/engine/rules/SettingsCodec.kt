@@ -226,11 +226,15 @@ object SettingsCodec {
         settings: HalachicSettings,
         answers: Map<RavQuestion, String>,
     ): HalachicSettings {
-        val fitting = answers.filter { (question, value) -> value in answersTo(question) }
+        val fitting = fitting(answers)
         return fitting.entries.fold(settings.copy(ravAnswers = fitting)) { s, (question, value) ->
             ruleFor(question)?.takeIf { value != RAV_EACH_TIME }?.with(s, value) ?: s
         }
     }
+
+    /** The [answers] that still fit their question ([answersTo]): one that no longer does is left out. */
+    fun fitting(answers: Map<RavQuestion, String>): Map<RavQuestion, String> =
+        answers.filter { (question, value) -> value in answersTo(question) }
 
     /** What her rav may answer to [question]: an option of its rule, or that the app's way stands, or each time. */
     fun answersTo(question: RavQuestion): List<String> =

@@ -1,0 +1,16 @@
+{
+  "name": "With a bedikah counting from dawn, one before sunrise counts for its day",
+  "notes": "Synthetic. As fixture 40, by the option that counts a bedikah from dawn: day 1's bedikah at 7:00 AM counts, and no question is raised. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "separation.bedikah-from": "dawn" },
+  "range": ["2027-01-07", "2027-01-15"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "bedikah", "at": "2027-01-08T07:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-08", "day7": "2027-01-14" }],
+    "flags": []
+  }
+}

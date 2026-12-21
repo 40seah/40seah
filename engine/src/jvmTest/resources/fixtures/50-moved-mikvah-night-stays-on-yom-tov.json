@@ -1,0 +1,14 @@
+{
+  "name": "With a moved mikvah night allowed on Yom Tov night, it moves only off the onah",
+  "notes": "Synthetic. As fixture 36, by the option that has her immerse on Shabbos and Yom Tov night (Rema YD 197:2): mikvah night stays on Friday 15 October, the night of day 30 being kept by day 31's note. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "separation.moved-onto-yom-tov": "stays", "separation.day-31-on-mikvah-night": "ask-rav" },
+  "range": ["2027-10-06", "2027-10-20"],
+  "entries": [
+    { "type": "sighting", "at": "2027-09-16T10:00" },
+    { "type": "hefsek", "at": "2027-10-07T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-10-15"
+  }
+}

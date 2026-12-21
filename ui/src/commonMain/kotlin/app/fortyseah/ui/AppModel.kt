@@ -628,12 +628,14 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
-    /** After [entry] is saved: it can be undone, and everything that reads the entries is told. */
+    /** After [entry] is saved, deleted or answered ([JustSaved]): it can be undone, and all that reads entries is told. */
     private fun saved(
         entry: StoredEntry,
         checkedOff: Boolean = false,
+        deleted: Boolean = false,
+        answeredFrom: ShailahOutcome? = null,
     ) {
-        justSaved = JustSaved(entry, clock.now(), checkedOff = checkedOff)
+        justSaved = JustSaved(entry, clock.now(), deleted, answeredFrom, checkedOff)
         entriesChanged()
     }
 
@@ -1470,9 +1472,8 @@ class AppModel(
         val id = d.editing ?: return
         val e = store.entries.delete(id)
         entry.draft = null
-        justSaved = JustSaved(e, clock.now(), deleted = true)
+        saved(e, deleted = true)
         closeListWhenNoneOpen()
-        entriesChanged()
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */
@@ -1516,12 +1517,9 @@ class AppModel(
         outcome: ShailahOutcome,
     ) {
         val before = store.entries.get(id) ?: return
-        val saved = store.entries.answerShailah(id, outcome, before.answerNote)
-        if (saved != before) {
-            justSaved = JustSaved(saved, clock.now(), answeredFrom = before.shailahOutcome)
-        }
+        val answered = store.entries.answerShailah(id, outcome, before.answerNote)
+        if (answered != before) saved(answered, answeredFrom = before.shailahOutcome) else entriesChanged()
         closeListWhenNoneOpen()
-        entriesChanged()
     }
 
     /** The list closes with its last open shailah. */

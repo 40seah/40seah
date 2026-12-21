@@ -1,0 +1,16 @@
+{
+  "name": "With a missed day left to the rav, her answer that she missed day 7 changes nothing",
+  "notes": "Synthetic. As fixture 41, by the option the app had before rav question 16 became a setting: the seven days stay 8 to 14 January and mikvah night stays. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "separation.missed-bedikah-day": "ask-rav" },
+  "range": ["2027-01-07", "2027-01-17"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "missed_bedikah", "at": "2027-01-14T12:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-08", "day7": "2027-01-14" }],
+    "mikvahNight": "2027-01-14"
+  }
+}

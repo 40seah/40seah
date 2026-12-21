@@ -15,6 +15,7 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.bedikahDates
+import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.periodAt
@@ -209,10 +210,10 @@ object Engine {
         val days = cycle.sevenDays
         val sep = settings.separation
         val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
+        val counted = dates.countedDays
         val missing =
-            days.filter { it < today }.mapNotNull { date ->
+            days.filter { it < today && it !in counted }.map { date ->
                 val recorded = dates.filter { it.date == date }
-                if (recorded.any { it.counts }) return@mapNotNull null
                 // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
                 val firstOrLast = date == days.first() || date == days.last()
                 val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer

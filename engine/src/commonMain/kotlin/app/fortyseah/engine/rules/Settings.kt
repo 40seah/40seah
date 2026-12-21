@@ -29,12 +29,13 @@ data class HalachicSettings(
      * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
-    /** The questions with a rule that this preset leaves to the rav ([PresetTable.awaitingRav]); Custom has its base's. */
-    val awaitingRav: Set<RavQuestion> = emptySet(),
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
     }
+
+    /** The questions with a rule that its base leaves to the rav ([PresetTable.awaitingRav]). */
+    val awaitingRav: Set<RavQuestion> get() = Presets.table.awaitingRav(base)
 
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
@@ -95,7 +96,6 @@ object Presets {
         PresetId.bases.associateWith { id ->
             SettingsCodec
                 .withValues(unset.copy(preset = id, base = id), table.values(id)::get)
-                .copy(awaitingRav = table.awaitingRav(id))
         }
     }
 
@@ -221,6 +221,9 @@ enum class KavuaWithin24Months {
 enum class FindingsSetAVest {
     /** It sets a vest kavua kept lechumra (rav question 20). */
     LECHUMRA,
+
+    /** It sets a vest kavua like any other (TH 1, 8:37; THK 16:7). */
+    FULL,
 
     /** It sets no vest. */
     NO_VEST,

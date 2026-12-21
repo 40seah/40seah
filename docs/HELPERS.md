@@ -686,9 +686,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
   on a `HalachicClock`.
-- `BedikahDate`, `bedikahDate`, `bedikahDates`, `bedikahDeadline`: the day of the seven days a bedikah is for, whether
-  it came after that day's sunset or before its bedikah may begin, every bedikah entry's day by id, and a day's
-  deadline. The ticks, reminders and the missing-bedikah question all read these.
+- `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `bedikahDeadline`: the day of the seven days a bedikah
+  is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah entry's day by id,
+  the days they count for, and a day's deadline. The ticks, reminders and the missing-bedikah question read these.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: when a day's bedikah may begin, sunrise or dawn by the setting.
 - `ravQuestions`: the open questions for her rav that a timeline's notices raise, each once, up to a moment.
@@ -768,7 +768,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question with no rule, that he is to be asked each time,
   and the questions a set of answers settles.
 - `leavesToRav`: whether settings leave a question to the rav: one with no rule always, one with a rule where its
-  preset's cell does. The engine raises only these, and the questions page lists only these.
+  preset's cell does (`HalachicSettings.awaitingRav`). The engine raises only these.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -797,8 +797,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   docs/presets/presets.md, with a cell for every root preset; a new topic also needs a `group_` string. A time
   is not a rule: it goes in the zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
-- `ruleFor`, `answersTo`, `withRavAnswers`: the rule an open question sets, what her rav may answer to it, and
-  settings with his answers applied (ADR 0087).
+- `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule an open question sets, what her rav may answer to
+  it, the answers that still fit, and settings with his answers applied (ADR 0087).
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.
 
@@ -894,8 +894,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
-  `sightingAfterSunset` places one by sunset; `timeline` works it out where she is now; `todayView` is what Today
-  shows at a local time.
+  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
+  `timeline` works it out where she is now; `todayView` is what Today shows at a local time.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.

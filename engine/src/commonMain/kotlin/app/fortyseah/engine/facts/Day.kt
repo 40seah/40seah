@@ -1,7 +1,6 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.KavuaPattern
-import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.time.Onah
@@ -37,19 +36,15 @@ sealed interface WhyLine {
         val pattern: KavuaPattern,
     ) : WhyLine
 
-    /** A fixed [interval] in days (onahs when [inOnahs]), set by [times] periods; kept only lechumra by [lechumraBy]. */
+    /** A fixed [interval], in days or onahs, of the vest kavua [pattern]. */
     data class KavuaInterval(
         val interval: Int,
-        val times: Int,
-        val inOnahs: Boolean,
-        val lechumraBy: RavQuestion?,
+        val pattern: KavuaPattern,
     ) : WhyLine
 
-    /** A fixed day [dayOfMonth] of the Hebrew month, set by [times] periods; kept only lechumra by [lechumraBy]. */
+    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
     data class KavuaDate(
-        val dayOfMonth: Int,
-        val times: Int,
-        val lechumraBy: RavQuestion?,
+        val pattern: KavuaPattern,
     ) : WhyLine
 
     /** Or Zarua: the onah before the vest that [of] explains. */
@@ -102,11 +97,11 @@ private fun whyLine(
         }
 
         is Reason.KavuaHaflagah -> {
-            WhyLine.KavuaInterval(reason.interval, reason.sightingIds.size, reason.inOnahs, reason.lechumraBy)
+            WhyLine.KavuaInterval(reason.interval, reason.pattern)
         }
 
         is Reason.KavuaHachodesh -> {
-            WhyLine.KavuaDate(reason.dayOfMonth, reason.sightingIds.size, reason.lechumraBy)
+            WhyLine.KavuaDate(reason.pattern)
         }
 
         is Reason.OrZarua -> {

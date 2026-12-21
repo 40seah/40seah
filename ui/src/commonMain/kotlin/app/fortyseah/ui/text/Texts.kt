@@ -405,19 +405,20 @@ private fun whyText(line: WhyLine): String =
         }
 
         is WhyLine.KavuaInterval -> {
+            val p = line.pattern
             val text =
                 when {
-                    line.lechumraBy == RavQuestion.FINDINGS_SET_A_VEST -> Res.string.why_kavua_interval_findings
-                    line.inOnahs -> Res.string.why_kavua_interval_onahs
+                    p.fromFindings -> Res.string.why_kavua_interval_findings
+                    p.inOnahs -> Res.string.why_kavua_interval_onahs
                     else -> Res.string.why_kavua_interval
                 }
-            keptOnlyLechumra(line.lechumraBy, stringResource(text, line.interval.toString(), line.times.toString()))
+            keptOnlyLechumra(p.lechumraBy, stringResource(text, "${line.interval}", "${p.sightingIds.size}"))
         }
 
         is WhyLine.KavuaDate -> {
-            val findings = line.lechumraBy == RavQuestion.FINDINGS_SET_A_VEST
-            val text = if (findings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
-            keptOnlyLechumra(line.lechumraBy, stringResource(text, line.dayOfMonth.toString(), line.times.toString()))
+            val p = line.pattern
+            val text = if (p.fromFindings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
+            keptOnlyLechumra(p.lechumraBy, stringResource(text, "${p.value}", "${p.sightingIds.size}"))
         }
 
         is WhyLine.OrZarua -> {
@@ -434,7 +435,7 @@ private fun whyText(line: WhyLine): String =
 private fun keptOnlyLechumra(
     by: RavQuestion?,
     text: String,
-): String = if (by == null) text else "$text · ${stringResource(Res.string.kavua_lechumra)}"
+): String = if (by == null) text else dateLineText(text, stringResource(Res.string.kavua_lechumra))
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")

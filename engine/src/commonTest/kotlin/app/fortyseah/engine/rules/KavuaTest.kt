@@ -100,7 +100,7 @@ class KavuaTest {
         val first = LocalDate(2027, 1, 18)
         val h = History()
         (0..2).map { first.plusHebrewMonths(it) }.forEach { d ->
-            h.add(EntryType.SHAILAH, "${d}T10:00", ShailahOutcome.NIDDAH, aboutBedikah = true)
+            h.bloodOnBedikah("${d}T10:00")
             h.hefsek("${d.plusDays(5)}T13:00")
             h.mikvah("${d.plusDays(12)}T23:30")
         }
