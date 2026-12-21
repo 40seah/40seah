@@ -116,7 +116,7 @@
     <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו אייער לעצטע [ראיה](sighting) האט זיך אנגעהויבן · פרעגט א [רב](rav)</string>
     <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
     <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
-    <string name="day_intervals">לעצטע הפלגות: %1$s טעג</string>
+    <string name="day_intervals">פריערדיגע הפלגות, די לעצטע ערשט: %1$s טעג</string>
     <string name="why">פארוואס</string>
     <string name="why_onah_beinonis">[עונה בינונית](onah_beinonis): טאג %1$s פון דער [ראיה](sighting) %2$s</string>
     <string name="why_haflagah">[הפלגה](haflagah): %1$s טעג פון דער [ראיה](sighting) %2$s</string>

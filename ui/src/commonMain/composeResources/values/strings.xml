@@ -126,7 +126,7 @@
     <string name="onah_sooner_here">An [onah](onah) begins sooner here than where your latest [period](sighting) began · ask your [rav](rav)</string>
     <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
     <string name="day_counts">Day %1$s since the sighting on %2$s</string>
-    <string name="day_intervals">Recent intervals: %1$s days</string>
+    <string name="day_intervals">Past intervals, newest first: %1$s days</string>
     <string name="why">Why</string>
     <string name="why_onah_beinonis">[Onah beinonis](onah_beinonis): day %1$s from the [sighting](sighting) on %2$s</string>
     <string name="why_haflagah">[Haflagah](haflagah): %1$s days from the [sighting](sighting) on %2$s</string>

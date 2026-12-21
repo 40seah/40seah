@@ -118,7 +118,7 @@
     <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו התחילה [הראייה](sighting) האחרונה שלך · יש לשאול [רב](rav)</string>
     <string name="times_approximate">הזמנים כאן משוערים: השמש אינה מגיעה לכל מצב.</string>
     <string name="day_counts">יום %1$s מהראייה ב־%2$s</string>
-    <string name="day_intervals">הפלגות אחרונות: %1$s ימים</string>
+    <string name="day_intervals">הפלגות קודמות, מהאחרונה: %1$s ימים</string>
     <string name="why">למה</string>
     <string name="why_onah_beinonis">[עונה בינונית](onah_beinonis): יום %1$s מ[הראייה](sighting) ב־%2$s</string>
     <string name="why_haflagah">[הפלגה](haflagah): %1$s ימים מ[הראייה](sighting) ב־%2$s</string>
