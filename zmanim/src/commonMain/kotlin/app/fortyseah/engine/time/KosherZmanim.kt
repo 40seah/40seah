@@ -43,8 +43,8 @@ class KosherZmanim(
     private fun dawn(calendar: ZmanimCalendar): Pair<Instant?, Boolean> {
         val dawn = rules.dawn
         dawn.at(calendar)?.let { return it to false }
-        val shallower = Dawn.entries.filter { it.degrees < dawn.degrees }.sortedByDescending { it.degrees }
-        return shallower.firstNotNullOfOrNull { it.at(calendar) } to true
+        // The entries are declared deepest first, so the shallower dawns are those after it.
+        return Dawn.entries.drop(dawn.ordinal + 1).firstNotNullOfOrNull { it.at(calendar) } to true
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */

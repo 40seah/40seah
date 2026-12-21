@@ -18,9 +18,9 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.rav_answer_note
 import app.fortyseah.ui.res.rav_answered
 import app.fortyseah.ui.res.rav_changed
+import app.fortyseah.ui.res.rav_note
 import app.fortyseah.ui.res.rav_open
 import app.fortyseah.ui.res.rav_other
 import app.fortyseah.ui.res.rav_take_back_confirm
@@ -80,7 +80,7 @@ private fun RavAnswerDialog(
     questionTitle(question),
     SettingsCodec.answersTo(question).map { it to answerLabel(it) },
     answerInForce(question, settings),
-    note = stringResource(Res.string.rav_answer_note),
+    note = stringResource(Res.string.rav_note),
     onDone = onDone,
 )
 

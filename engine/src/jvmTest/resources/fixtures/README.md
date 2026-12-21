@@ -50,5 +50,5 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   `dilug-hachodesh`), `hachodesh-carried`, `or-zarua` (one per vest it precedes) and `bedikah-onah` (an onah kept
   before a vest because bedikos found blood then). With `onahsComplete`, no other onah
   may appear in the range. `flags` lists every flag in the range, in time order.
-  `kavuahs` and `kavuaSuggestions` list pattern keys; `mikvahNight` is the civil date of the last cycle's mikvah
+  `questions` lists the questions for the rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys; `mikvahNight` is the civil date of the last cycle's mikvah
   night.

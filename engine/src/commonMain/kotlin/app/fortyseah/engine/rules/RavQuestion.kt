@@ -32,7 +32,7 @@ enum class RavQuestion {
     /** 15: a bedikah before sunrise counts for no day of the seven days. */
     BEDIKAH_BEFORE_SUNRISE,
 
-    /** 16: day 1 or 7 of the seven days with no bedikah: she is asked, and a day she missed is added. */
+    /** 16: day 1 or 7 of the seven days with no bedikah: she is asked, and a day she missed adds a day, or recounts. */
     MISSED_BEDIKAH_DAY,
 
     /** 17: a mikvah night moved onto Yom Tov night moves past it. */

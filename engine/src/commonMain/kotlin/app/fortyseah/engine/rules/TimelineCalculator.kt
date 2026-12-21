@@ -136,6 +136,12 @@ internal class TimelineCalculator(
 
     /** Days of the seven days she said she did not check on, when [MissedBedikahDay.asksHer]. */
     private val missedDays = mutableSetOf<LocalDate>()
+
+    /** Days whose recorded bedikos all count for no day, by [SeparationRules.bedikahFrom]. */
+    private val uncountedDays = mutableSetOf<LocalDate>()
+
+    /** Each bedikah entry's day, by [SeparationRules.bedikahFrom] ([bedikahDates]). */
+    private var bedikahDays: Map<String, BedikahDate> = emptyMap()
     private val pregnancies = mutableListOf<OnahSlot>()
 
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
@@ -158,12 +164,18 @@ internal class TimelineCalculator(
         require(from <= to) { "from must not be after to" }
         bedikahEntries += entries.filter { it.isBedikah }.sortedBy { it.at }
         entered = entries.filter { !it.deleted }.maxOfOrNull { clock.classify(it.at, it.place).slot }
+        bedikahDays = clock.bedikahDates(entries, sep.bedikahFrom)
         if (sep.missedBedikahDay.asksHer) {
             missedDays += clock.missedBedikahDates(entries)
-            // A day whose bedikos all count for no day, too early or late, is missed too: the stricter side of rav
-            // questions 15 and 16 together. Only day 1 and the last day move the count.
-            val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
-            missedDays += dates.map { it.date }.toSet() - dates.countedDays
+            // A day whose bedikos all count for no day, too early or late, is missed too, once it is over (an entry made on
+            // a later day): the stricter side of rav questions 15 and 16 together. Only day 1 and the last move the count.
+            val over = entered?.dayDate
+            uncountedDays +=
+                (bedikahDays.values.map { it.date }.toSet() - bedikahDays.values.countedDays).filter {
+                    over != null &&
+                        it < over
+                }
+            missedDays += uncountedDays
         }
         val items =
             entries
@@ -445,6 +457,7 @@ internal class TimelineCalculator(
                     startCycle(item, isRestart = false, setsVestos = setsVestos)
                 } else {
                     cycle = current.copy(endedBySighting = true)
+                    dropMikvahNightQuestions(current)
                     // The day the bleeding begins always counts for vestos (Code of Jewish Family Purity, p. 66).
                     startCycle(item, isRestart = true, setsVestos = setsVestos)
                 }
@@ -595,6 +608,7 @@ internal class TimelineCalculator(
         val sevenDaysEnd = dayEnd.nightfall
         // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
         flags.removeAll { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE && it.entryId == current.hefsekId }
+        dropMikvahNightQuestions(current)
         val atHefsek = daySeven(sevenDays, e.place)
         val approximate = dayEnd.isApproximate || atHefsek.isApproximate
         if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
@@ -606,6 +620,7 @@ internal class TimelineCalculator(
                 hefsekAt = e.at,
                 hefsekDate = day,
                 sevenDays = sevenDays,
+                countedAsMissed = (day.plusDays(1)..last).filter { it in uncountedDays && it !in sevenDays },
                 sevenDaysEnd = sevenDaysEnd,
                 mikvahNight = mikvahNight,
                 mikvahNightDate = evening,
@@ -656,6 +671,11 @@ internal class TimelineCalculator(
                 null
             }
         }
+    }
+
+    /** The questions [cycle]'s hefsek raised about a mikvah night that a later hefsek or a sighting has cancelled. */
+    private fun dropMikvahNightQuestions(cycle: Cycle) {
+        flags.removeAll { it.question != null && it.entryId != null && it.entryId == cycle.hefsekId }
     }
 
     /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
@@ -2008,26 +2028,13 @@ internal class TimelineCalculator(
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting (question 15). */
     private fun flagBedikosBeforeSunrise(entries: List<Entry>) {
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
-        // The days whose bedikah matters: day 1 and the last, one it made missed, and the days between with a note.
-        val sevenDays =
-            cycles
-                .flatMap { c ->
-                    // Day 1 or the last that counted for nothing and so was made up after it.
-                    val dates = c.hefsekDate?.let { (it.plusDays(1)..c.sevenDays.last()).toList() }.orEmpty()
-                    val skipped = dates.filter { it in missedDays && it !in c.sevenDays }
-                    skipped +
-                        c.sevenDays.filter {
-                            sep.missedMiddleDay == MissedMiddleDay.ASK_RAV || it == c.sevenDays.first() ||
-                                it == c.sevenDays.last()
-                        }
-                }.toSet()
-        val dates = clock.bedikahDates(entries, sep.bedikahFrom)
         val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
-        // Only where the day has no bedikah that counts: then the question changes whether it does.
-        val counted = dates.values.countedDays
+        // Only where the day has no bedikah that counts, and matters: then the question changes whether it does.
+        val counted = bedikahDays.values.countedDays
         for (e in entries) {
-            val fromSunrise = dates[e.id] ?: continue
-            if (fromSunrise.date !in sevenDays || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
+            val fromSunrise = bedikahDays[e.id] ?: continue
+            val matters = cycles.any { it.bedikahMatters(fromSunrise.date, sep.missedMiddleDay) }
+            if (!matters || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
             if (fromDawn.getValue(e.id).tooEarly == null) {
                 flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)
             }

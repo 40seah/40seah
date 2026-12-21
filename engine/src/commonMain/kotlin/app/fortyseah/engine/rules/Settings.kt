@@ -317,7 +317,7 @@ enum class MissedBedikahDay(
 
 /** A day of the seven between day 1 and day 7 with no bedikah that counts. */
 enum class MissedMiddleDay {
-    /** A note to ask a rav, the day after. */
+    /** A note to ask a rav, from the day after until mikvah night. */
     ASK_RAV,
 
     /** Nothing: bedieved, day 1 and day 7 are enough (SA 196:4). */

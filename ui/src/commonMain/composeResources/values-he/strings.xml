@@ -277,7 +277,7 @@
     <string name="settings_rav">שאלות לרב</string>
     <string name="rav_open">לשאול</string>
     <string name="rav_answered">תשובות הרב</string>
-    <string name="rav_answer_note">עד שהרב יענה, האפליקציה נוהגת כפי שנוהגים עכשיו. שאלי אותו, ובחרי את מה שאמר.</string>
+    <string name="rav_note">עד שהרב יענה, האפליקציה נוהגת כפי שנוהגים עכשיו. שאלי אותו, ובחרי את מה שאמר.</string>
     <string name="rav_changed">שונה לפי תשובת הרב</string>
     <string name="rav_answer_noted">כפי שהאפליקציה נוהגת</string>
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>
@@ -299,6 +299,7 @@
     <string name="rav_other">שאלות אחרות</string>
     <string name="kavua_in_doubt">בספק: חוששים גם לעונה בינונית</string>
     <string name="status_bedikah_not_in_time">הבדיקה של יום %1$s לא הייתה בזמנה · יש לשאול רב</string>
+    <string name="status_bedikah_counted_as_missed">הבדיקה של יום %1$s לא הייתה בזמנה, ולכן היום נחשב כאילו לא בדקה · יש לשאול רב</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
     <string name="option_ask_rav">לשאול רב; ליל הטבילה נשאר</string>

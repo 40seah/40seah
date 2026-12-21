@@ -69,12 +69,14 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   moves with it (question 16, BB 16:1 to 2). Shulchan Aruch's preset and its children start the seven days again after
   it instead, as SA 196:4 ("ואין להקל") and TH 2, 13:5 rule (for R. Mordechai Eliyahu inferred from DT pp. קלד to קלה,
   awaiting the rav); Chabad's does too, as the stricter side awaiting the rav, no Chabad sefer having been read on it. A
-  day between day 1 and 7 with no bedikah has a note to ask a rav the day after in the Chassidish preset (BB 16:1,
-  `separation.missed-middle-day`); the other presets' poskim have day 1 and day 7 enough bedieved, so they have none.
-  The owner decided both on 20 December 2026, by his rule that a preset follows its own posek. Her answer is asked on
-  Today (ADR 0087). A day 1 or last day whose recorded bedikos all count for no day, too early or after sunset, is
-  missed the same way, with question 15's notice: both questions on their stricter side (the owner's chumra rule, 20
-  December 2026).
+  day between day 1 and 7 with no bedikah has a note to ask a rav, until mikvah night, in the Chassidish preset (BB
+  16:1, `separation.missed-middle-day`); the other presets' poskim have day 1 and day 7 enough bedieved, so they have
+  none. The owner decided both on 20 December 2026, by his rule that a preset follows its own posek. Her answer is asked
+  on Today (ADR 0087). A day 1 or last day whose recorded bedikos all count for no day, too early or after sunset, is
+  missed the same way (`Cycle.countedAsMissed`) once the day is over, which the app knows from an entry made on a later
+  day, with a line on Today to ask the rav that stays until mikvah night and, for one before sunrise, question 15's
+  notice; it still shows on the week page: both questions on their stricter side (the owner's chumra rule, 20 December
+  2026).
 - **Onahs and times.** After a night onset the day onah before onah beinonis is kept too, with a notice (question 11,
   Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8° (question 26); where the sun never gets so low, the earlier of
   16.1° and 90 minutes before sunrise, so never later than the old dawn. It is a rule set with the preset

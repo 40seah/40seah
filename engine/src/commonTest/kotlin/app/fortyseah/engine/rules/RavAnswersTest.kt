@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
+import app.fortyseah.testing.customVestos
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -72,10 +73,11 @@ class RavAnswersTest {
             listOf(RavQuestion.ONAH_BEFORE_BEINONIS),
             h.timeline("2027-01-09", "2027-03-31", eachTime).ravQuestions(),
         )
-        // Not Custom's own, so taking it back leaves the preset.
+        // Asked each time, it settles nothing: a value of her own on Custom is still stored.
+        val never = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER) }
         assertEquals(
-            null,
-            SettingsCodec.rows(Presets.custom().copy(ravAnswers = eachTime.ravAnswers))["vestos.onah-before-beinonis"],
+            "never",
+            SettingsCodec.rows(never.copy(ravAnswers = eachTime.ravAnswers))["vestos.onah-before-beinonis"],
         )
     }
 }

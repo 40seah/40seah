@@ -1,5 +1,5 @@
 {
-  "name": "A missed bedikah on day 7 adds a day, and the day missed is not one of the seven",
+  "name": "A missed bedikah on day 7 adds a day",
   "notes": "Synthetic. A hefsek on 7 January 2027; she says she did not check on day 7, 14 January, so by the stricter default (BB 16:2; rav question 16) she makes it up on 15 January and mikvah night moves a night later. Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2027-01-07", "2027-01-17"],

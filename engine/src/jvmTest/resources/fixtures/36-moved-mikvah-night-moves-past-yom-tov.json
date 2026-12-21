@@ -8,6 +8,7 @@
     { "type": "hefsek", "at": "2027-10-07T15:00" }
   ],
   "expect": {
-    "mikvahNight": "2027-10-17"
+    "mikvahNight": "2027-10-17",
+    "questions": ["DAY_31_ON_MIKVAH_NIGHT", "MOVED_ONTO_YOM_TOV"]
   }
 }

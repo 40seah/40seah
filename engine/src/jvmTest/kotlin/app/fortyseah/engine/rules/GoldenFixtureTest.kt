@@ -117,6 +117,7 @@ class GoldenFixtureTest {
         expect["flags"]?.let { flags ->
             assertEquals(flags.list().map { it.uppercase().replace('-', '_') }, t.flags.map { it.kind.name }, "flags")
         }
+        expect["questions"]?.let { assertEquals(it.list(), t.ravQuestions().map { q -> q.name }, "questions") }
         expect["pendingShailahs"]?.let { assertEquals(it.list(), t.pendingShailahIds, "pending shailahs") }
         expect["kavuaSuggestions"]?.let {
             assertEquals(

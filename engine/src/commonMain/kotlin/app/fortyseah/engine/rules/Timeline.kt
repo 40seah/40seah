@@ -111,6 +111,17 @@ fun HalachicClock.bedikahStart(
     from: BedikahFrom,
 ): Instant = from.start(boundaries(date, place))
 
+/**
+ * Whether a missing bedikah on [date] matters for this cycle: day 1, the last, one counted as missed, or a day between
+ * where [middle] has a note.
+ */
+fun Cycle.bedikahMatters(
+    date: LocalDate,
+    middle: MissedMiddleDay,
+): Boolean =
+    date == sevenDays.firstOrNull() || date == sevenDays.lastOrNull() || date in countedAsMissed ||
+        (middle == MissedMiddleDay.ASK_RAV && date in sevenDays)
+
 /** The days these bedikos count for: each one's own, where it [BedikahDate.counts]. */
 val Collection<BedikahDate>.countedDays: Set<LocalDate> get() = filter { it.counts }.mapTo(mutableSetOf()) { it.date }
 
@@ -382,6 +393,8 @@ data class Cycle(
     val hefsekDate: LocalDate? = null,
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
+    /** Day 1 or the last whose recorded bedikos all counted for no day, so it was missed (rav questions 15 and 16). */
+    val countedAsMissed: List<LocalDate> = emptyList(),
     /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
     val sevenDaysEnd: Instant? = null,
     /** Nightfall after day 7, or the night it moved to: the earliest time for the mikvah. */
@@ -409,10 +422,17 @@ data class Cycle(
         date: LocalDate,
         next: Cycle?,
     ): Boolean =
-        date in sevenDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
+        date in bedikahDays && (next == null || next.startDate > date) && mikvahDay.let { it == null || date < it }
 
     /** Day n of the seven days on [date]: 0 before them, 1 to 7, and 7 after them; a missed day made up for adds none. */
     fun dayOfSevenOn(date: LocalDate): Int = sevenDays.count { it <= date }
+
+    /** The days her bedikos are for: the seven, and a day 1 or last day [countedAsMissed], in order. */
+    val bedikahDays: List<LocalDate> get() = (sevenDays + countedAsMissed).sorted()
+
+    /** The number a day of [bedikahDays] is known by: one counted as missed keeps day 1's, or the last's. */
+    fun bedikahDayNumber(date: LocalDate): Int =
+        if (date in countedAsMissed) (if (date < sevenDays.first()) 1 else sevenDays.size) else dayOfSevenOn(date)
 
     /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
     val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting

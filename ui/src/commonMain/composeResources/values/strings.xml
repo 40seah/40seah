@@ -285,7 +285,7 @@
     <string name="settings_rav">Questions for your rav</string>
     <string name="rav_open">To ask</string>
     <string name="rav_answered">Your rav’s answers</string>
-    <string name="rav_answer_note">Until your rav answers, the app keeps to the way now in force. Ask him, then choose what he said.</string>
+    <string name="rav_note">Until your rav answers, the app keeps to the way now in force. Ask him, then choose what he said.</string>
     <string name="rav_changed">Changed by your rav’s answer</string>
     <string name="rav_answer_noted">As the app does it</string>
     <string name="rav_take_back_title">Take back your rav’s answer?</string>
@@ -307,6 +307,7 @@
     <string name="rav_other">Other questions</string>
     <string name="kavua_in_doubt">In doubt: onah beinonis is kept too</string>
     <string name="status_bedikah_not_in_time">The bedikah of day %1$s of 7 was not in its time · ask your rav</string>
+    <string name="status_bedikah_counted_as_missed">The bedikah of day %1$s was not in its time, so the day counts as missed · ask your rav</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>

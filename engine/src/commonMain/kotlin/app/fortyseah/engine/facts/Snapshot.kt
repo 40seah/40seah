@@ -46,6 +46,8 @@ data class BedikahFact(
     val entryId: String,
     val tooLate: Boolean,
     val tooEarly: BedikahFrom?,
+    /** It counts for its day ([BedikahDate.counts]). */
+    val counts: Boolean,
 )
 
 /** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
@@ -140,7 +142,7 @@ class Snapshot internal constructor(
     /** The days of the seven days so far, each with its bedikos, for the week page; empty outside them. */
     val sevenDaysSoFar: List<SevenDay> by lazy {
         val cycle = sevenDaysNow ?: return@lazy emptyList()
-        cycle.sevenDays.filter { it <= date }.map { sevenDay(cycle, it) }
+        cycle.bedikahDays.filter { it <= date }.map { sevenDay(cycle, it) }
     }
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
@@ -318,9 +320,9 @@ class Snapshot internal constructor(
     ): SevenDay {
         val bedikos =
             bedikahDates.filterValues { it.date == date }.map { (id, d) ->
-                BedikahFact(id, d.afterSunset, d.tooEarly)
+                BedikahFact(id, d.afterSunset, d.tooEarly, d.counts)
             }
-        return SevenDay(date, cycle.dayOfSevenOn(date), bedikos)
+        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos)
     }
 
     /** Every bedikah entry's day, by id. */

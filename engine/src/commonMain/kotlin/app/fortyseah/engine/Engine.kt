@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.MissedMiddleDay
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
@@ -16,6 +15,7 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.bedikahDates
+import app.fortyseah.engine.rules.bedikahMatters
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
@@ -212,18 +212,21 @@ object Engine {
         val sep = settings.separation
         val dates = clock.bedikahDates(entries, sep.bedikahFrom).values
         val counted = dates.countedDays
-        val noted = sep.missedMiddleDay == MissedMiddleDay.ASK_RAV
         val missing =
-            days.filter { it < today && it !in counted }.mapNotNull { date ->
-                val recorded = dates.filter { it.date == date }
-                // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
-                val firstOrLast = date == days.first() || date == days.last()
-                if (!firstOrLast && !noted) return@mapNotNull null
-                val asked = firstOrLast && recorded.isEmpty() && sep.missedBedikahDay.asksHer
-                MissingBedikah(cycle.dayOfSevenOn(date), asked, date, recorded = recorded.isNotEmpty())
-            }
-        // A day she is asked about, until she answers; else yesterday's, for the rav.
-        return missing.firstOrNull { it.asked } ?: missing.lastOrNull()?.takeIf { it.date == today.plusDays(-1) }
+            cycle.bedikahDays
+                .filter {
+                    it < today && it !in counted && cycle.bedikahMatters(it, sep.missedMiddleDay)
+                }.map { date ->
+                    val recorded = dates.any { it.date == date }
+                    val missed = date in cycle.countedAsMissed
+                    // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
+                    val asked =
+                        !missed && (date == days.first() || date == days.last()) && !recorded &&
+                            sep.missedBedikahDay.asksHer
+                    MissingBedikah(cycle.bedikahDayNumber(date), asked, date, recorded, countedAsMissed = missed)
+                }
+        // One she is asked about, until she answers; then one counted as missed; else a day between, for the rav.
+        return missing.firstOrNull { it.asked } ?: missing.firstOrNull { it.countedAsMissed } ?: missing.lastOrNull()
     }
 
     /**

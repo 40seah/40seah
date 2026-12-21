@@ -215,7 +215,7 @@ sealed interface StatusLine {
         val preparation: MikvahPreparation,
     ) : StatusLine
 
-    /** A day of the seven days with no bedikah that counts: she is asked until she answers, or, the day after, a rav. */
+    /** A day of the seven days with no bedikah that counts: she is asked until she answers, else to ask a rav. */
     data class BedikahMissing(
         val missing: MissingBedikah,
     ) : StatusLine
@@ -359,8 +359,8 @@ internal fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    // The pending shailah; preparing for mikvah night; day 1 or 7 she is asked about, until she answers, as mikvah night
-    // waits on it; something to ask about, such as staying apart tonight; else a day between for the rav.
+    // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
+    // on it; preparing for mikvah night; something to ask about, such as staying apart tonight; else for the rav.
     val caution = Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
@@ -369,12 +369,12 @@ internal fun todayView(
             second(StatusLine.ShailahPending)
         }
 
-        preparation != null -> {
-            second(preparation)
-        }
-
         missing?.asked == true -> {
             second(StatusLine.BedikahMissing(missing))
+        }
+
+        preparation != null -> {
+            second(preparation)
         }
 
         caution != null -> {

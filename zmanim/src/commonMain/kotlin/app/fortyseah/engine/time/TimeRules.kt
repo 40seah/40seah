@@ -75,10 +75,8 @@ inline fun <T> validOrNull(read: () -> T): T? =
         null
     }
 
-/** Dawn, for the rules that count from it; the Zmanim page shows the luach's own dawns. */
+/** Dawn, for the rules that count from it, deepest first; the Zmanim page shows the luach's own dawns. */
 enum class Dawn(
-    /** The sun's depression below the geometric horizon. */
-    val degrees: Double,
     /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
     val fallbackMinutes: Int,
     /** Its time on a day, or null where the sun stays above it. */
@@ -88,18 +86,17 @@ enum class Dawn(
      * The earlier dawn, or 90 minutes. KosherKotlin's `alos19Point8Degrees` is on the `ComplexZmanimCalendar` only,
      * which [KosherZmanim] does not build, so it is found by degrees here.
      */
-    DEGREES_19_8(EARLY_DAWN_DEGREES, EARLY_DAWN_MINUTES, {
+    DEGREES_19_8(EARLY_DAWN_MINUTES, {
         it.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + EARLY_DAWN_DEGREES)
     }),
 
     /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72`. */
-    DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
+    DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
 }
 
 // The earlier dawn and its fallback: no sefer read yet, for the rav (rav question 26, ADR 0086).
 private const val EARLY_DAWN_DEGREES = 19.8
 private const val EARLY_DAWN_MINUTES = 90
-private const val DAWN_DEGREES = 16.1
 private const val DAWN_MINUTES = 72
 
 /**

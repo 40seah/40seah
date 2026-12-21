@@ -10,6 +10,7 @@
   ],
   "expect": {
     "mikvahNight": "2027-02-01",
-    "flags": ["stricter-default", "mikvah-night-moved-for-onah"]
+    "flags": ["stricter-default", "mikvah-night-moved-for-onah"],
+    "questions": ["OR_ZARUA_ON_MIKVAH_NIGHT"]
   }
 }

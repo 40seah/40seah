@@ -275,7 +275,7 @@
     <string name="settings_rav">שאלות פארן רב</string>
     <string name="rav_open">צו פרעגן</string>
     <string name="rav_answered">דעם רב׳ס תשובות</string>
-    <string name="rav_answer_note">ביז דער רב ענטפערט, האלט די אפליקאציע ווי עס איז יעצט. פרעג אים, און קלייב אויס וואס ער האט געזאגט.</string>
+    <string name="rav_note">ביז דער רב ענטפערט, האלט די אפליקאציע ווי עס איז יעצט. פרעג אים, און קלייב אויס וואס ער האט געזאגט.</string>
     <string name="rav_changed">געטוישט לויט דעם רב׳ס תשובה</string>
     <string name="rav_answer_noted">ווי די אפליקאציע טוט עס</string>
     <string name="rav_take_back_title">צוריקנעמען דעם רב׳ס תשובה?</string>
@@ -297,6 +297,7 @@
     <string name="rav_other">אנדערע שאלות</string>
     <string name="kavua_in_doubt">א ספק: מען היט אויך אפ די עונה בינונית</string>
     <string name="status_bedikah_not_in_time">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט · פרעגט א רב</string>
+    <string name="status_bedikah_counted_as_missed">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, ווערט דער טאג גערעכנט ווי נישט געבדקט · פרעגט א רב</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>

@@ -372,7 +372,11 @@ class SeparationTest {
                 .sevenDays
                 .last(),
         )
-        assertNull(h.status("2027-01-15T12:00").missingBedikah)
+        // The days between with no bedikah stay for the rav until mikvah night, the latest first.
+        assertEquals(
+            MissingBedikah(6, asked = false, LocalDate(2027, 1, 13)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
     }
 
     @Test
@@ -399,9 +403,10 @@ class SeparationTest {
                 sighting("2027-01-03T10:00")
                 hefsek("2027-01-07T15:00")
                 bedikah("2027-01-08T07:00")
+                bedikah("2027-01-09T09:00")
             }
-        // Day 1's only bedikah counts for no day, so day 1 is missed and the count starts a day later (questions 15
-        // and 16 on their stricter side).
+        // Day 1's only bedikah counts for no day, so once it is over day 1 is missed and the count starts a day later
+        // (questions 15 and 16 on their stricter side).
         assertEquals(
             LocalDate(2027, 1, 9),
             h
@@ -411,7 +416,10 @@ class SeparationTest {
                 .sevenDays
                 .first(),
         )
-        assertNull(h.status("2027-01-09T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8), recorded = true, countedAsMissed = true),
+            h.status("2027-01-09T12:00").missingBedikah,
+        )
         // Recorded but too early: a question for the rav, with its own notice (question 15), unless another counts.
         val later = History().apply { cycle("2027-01-03T10:00") }
         later.bedikah("2027-01-08T07:00")
@@ -435,6 +443,7 @@ class SeparationTest {
                 sighting("2027-01-03T10:00")
                 hefsek("2027-01-07T15:00")
                 bedikah("2027-01-08T03:00")
+                bedikah("2027-01-09T09:00")
             }
         val nightDays = night.timeline(fromDawn, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31)).cycles.single()
         assertEquals(LocalDate(2027, 1, 9), nightDays.sevenDays.first())
@@ -520,7 +529,10 @@ class SeparationTest {
                 add(EntryType.MISSED_BEDIKAH, "2027-01-14T12:00")
             }
         // Day 7 missed added a day; it is not asked about again. Day 3 missed is still one of the seven.
-        assertNull(h.status("2027-01-15T12:00").missingBedikah)
+        assertEquals(
+            MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
+            h.status("2027-01-15T12:00").missingBedikah,
+        )
         val days =
             h
                 .timeline("2027-01-01", "2027-01-31")

@@ -230,7 +230,8 @@ object SettingsCodec {
         answers: Map<RavQuestion, String>,
     ): HalachicSettings {
         val fitting = fitting(answers)
-        val settledAnswers = fitting.filterKeys { it in settled(fitting) }
+        val done = settled(fitting)
+        val settledAnswers = fitting.filterKeys { it in done }
         return settledAnswers.entries.fold(settings.copy(ravAnswers = fitting)) { s, (question, value) ->
             ruleFor(question)?.with(s, value) ?: s
         }

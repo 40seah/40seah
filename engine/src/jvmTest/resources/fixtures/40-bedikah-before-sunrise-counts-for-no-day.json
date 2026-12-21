@@ -1,15 +1,17 @@
 {
   "name": "A bedikah after dawn but before sunrise counts for no day, and asks the rav",
-  "notes": "Synthetic. A hefsek on 7 January 2027 and day 1's only bedikah at 7:00 AM on 8 January, after dawn and before sunrise (about 7:20 AM): by the stricter default (SA 196:4; rav question 15) it counts for no day, so day 1 is missed and the count starts a day later (question 16, the stricter side too), with a notice for the rav. Checked by hand.",
+  "notes": "Synthetic. A hefsek on 7 January 2027 and day 1's only bedikah at 7:00 AM on 8 January, after dawn and before sunrise (about 7:20 AM): by the stricter default (SA 196:4; rav question 15) it counts for no day, so, once a later entry shows the day is over, day 1 is missed and the count starts a day later (question 16, the stricter side too), with a notice for the rav. Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "range": ["2027-01-07", "2027-01-15"],
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },
     { "type": "hefsek", "at": "2027-01-07T15:00" },
-    { "type": "bedikah", "at": "2027-01-08T07:00" }
+    { "type": "bedikah", "at": "2027-01-08T07:00" },
+    { "type": "bedikah", "at": "2027-01-09T09:00" }
   ],
   "expect": {
     "cycles": [{ "day1": "2027-01-09", "day7": "2027-01-15" }],
-    "flags": ["stricter-default"]
+    "flags": ["stricter-default"],
+    "questions": ["BEDIKAH_BEFORE_SUNRISE"]
   }
 }

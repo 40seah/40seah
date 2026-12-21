@@ -197,7 +197,7 @@ fun customVestos(
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
-/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah asked for (rav question 8). */
+/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them (rav question 8). */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =
     copy(vestos = vestos.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF))
 

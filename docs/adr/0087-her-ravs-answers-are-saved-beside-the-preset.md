@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
-- Amends: [0086](0086-open-rav-questions-take-the-stricter-side.md)
+- Amends: [0083](0083-every-preset-in-one-table.md) and [0086](0086-open-rav-questions-take-the-stricter-side.md)
 
 ## Context
 

@@ -43,6 +43,7 @@ import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_afternoon
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_bedikah_counted_as_missed
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
@@ -274,6 +275,7 @@ fun statusText(
             val missing = line.missing
             val text =
                 when {
+                    missing.countedAsMissed -> Res.string.status_bedikah_counted_as_missed
                     missing.recorded -> Res.string.status_bedikah_not_in_time
                     missing.asked -> Res.string.status_bedikah_missing_asked
                     else -> Res.string.status_bedikah_missing
@@ -432,7 +434,14 @@ private fun whyText(line: WhyLine): String =
 private fun keptOnlyLechumra(
     by: RavQuestion?,
     text: String,
-): String = if (by == null) text else dateLineText(text, stringResource(Res.string.option_lechumra))
+): String =
+    if (by ==
+        null
+    ) {
+        text
+    } else {
+        stringResource(Res.string.kavua_line, text, stringResource(Res.string.option_lechumra))
+    }
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")
