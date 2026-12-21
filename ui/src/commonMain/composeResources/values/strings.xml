@@ -358,7 +358,7 @@
     <string name="option_days_onset_to_onset">In days, from one sighting to the next</string>
     <string name="option_onahs_from_end_of_flow">In onahs, from the hefsek</string>
     <string name="rule_vestos_longer_interval">A longer interval after a shorter one</string>
-    <string name="option_until_passed">Kept until a period passes it</string>
+    <string name="option_until_passed">Kept until a later interval is as long or longer</string>
     <string name="option_at_most_three_shorter">Kept for at most three shorter intervals</string>
     <string name="option_uprooted">Uprooted by the shorter one</string>
     <string name="rule_vestos_yom_hachodesh_carried">A yom hachodesh that fell during a later flow, a month on</string>

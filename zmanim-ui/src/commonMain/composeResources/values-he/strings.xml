@@ -40,7 +40,7 @@
     <string name="zmanim_sea_level">בגובה פני הים</string>
     <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">הגדרות זמנים</string>
-    <string name="zmanim_on_page">בדף הזמנים</string>
+    <string name="zmanim_on_page">במסך הזמנים</string>
     <string name="zmanim_sea_level_note">הנץ החמה והשקיעה הם בגובה פני הים, כמו בלוחות המודפסים.</string>
     <string name="zmanim_tonight">הלילה: %1$s</string>
     <string name="zmanim_this_friday">ביום שישי הקרוב: %1$s</string>
@@ -48,7 +48,7 @@
     <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום.</string>
     <string name="zmanim_reset_list">איפוס הרשימה</string>
     <string name="zmanim_reset_list_title">לאפס את הרשימה?</string>
-    <string name="zmanim_reset_list_text">דף הזמנים יציג שוב את הזמנים שבהתחלה. צאת הכוכבים והדלקת הנרות יישארו כמו שהם.</string>
+    <string name="zmanim_reset_list_text">מסך הזמנים יציג שוב את זמני ברירת המחדל. צאת הכוכבים והדלקת הנרות לא ישתנו.</string>
     <string name="zmanim_reset_confirm">איפוס</string>
     <string name="zman_dawn_about">כשהאור הראשון נראה במזרח, לפני הנץ החמה.</string>
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
