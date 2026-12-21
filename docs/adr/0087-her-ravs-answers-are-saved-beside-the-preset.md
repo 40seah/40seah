@@ -32,6 +32,7 @@ should be there just in case a custom needs it in the future", 20 December 2026)
 
 ## Consequences
 
-Notices from groups 1 to 5 of ADR 0086 now reach her. Custom's page loses the sixteen rules that await the rav, among them the older `separation.sighting-after-sunset` and `separation.tisha-bav-put-off` (questions 13 and 18); a
-value she set on one of them before this stays stored and in force, though it is no longer shown there. The answer
-dialog does not yet explain each question at length; the questions page and its strings are the place to add that.
+Notices from groups 1 to 5 of ADR 0086 now reach her. Custom's page loses the sixteen rules that await the rav, among
+them the older `separation.sighting-after-sunset` and `separation.tisha-bav-put-off` (questions 13 and 18); a value she
+set on one of them before this stays stored and in force, though it is no longer shown there. The answer dialog does not
+yet explain each question at length; the questions page and its strings are the place to add that.
