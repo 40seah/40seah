@@ -587,10 +587,10 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds otherwise: Kept until a later interval is as long or longer: Rema 189:13, p. עו [99] ("ראתה באחד באייר או לא ראתה בו"); Taz 189:18, p. עו [99] ("וכן נראה לי עיקר"); Minchas Yaakov (Toras Hashelamim s.k. 22), PT 189:11 ("שהסכים עם הט"ז"); BB 8:10
 - `ovadia-yosef`: Uprooted: only the last interval (`UPROOTED`) **(owner's decision 2; inferred)**
   - Who holds it: YT 189:2, p. ריג [217] ("וכן ליום ההפלגה האחרונה רק פעם אחת, וכיון שעבר אותו היום ולא ראתה, שוב אינה חוששת לו בפעם הבאה"); THK 16:12, p. רלז [236] ("זמן ההפלגה האחרונה"), defined on p. רלח [237] ("שיש לחשב את הימים שבין תחלת ראיתה האחרונה, לבין זו שקדמה לה"); also THK 16:15, p. רלט [238]. Read off his definition of the dates kept; no passage takes up the Rema and Shach by name
-  - Who holds otherwise: Kept until passed: Rema 189:13; Taz 189:18; BB 8:10
+  - Who holds otherwise: Kept until a later interval is as long or longer: Rema 189:13; Taz 189:18; BB 8:10
 - `mordechai-eliyahu`: Uprooted (`UPROOTED`)
   - Who holds it: DT p. סז [76] ("אינה צריכה לחשוש לל' תשרי ולי' חשון כיון שכבר ראתה קודם להם"); DT p. סח [77] ("אם אשה זו תראה באחד מתאריכים אלה או ביום מן הימים לפני תאריכים אלה אינה צריכה לחוש לשלושתם אלא ליום החודש בלבד"); DT p. סט [78] ("ואינה צריכה לחשוש ל"יום ההפלגה" (כ"ו תשרי)"); DT p. ע [79] ("חשש לוסת שאינו קבוע להפלגה או לעונה בינונית, יעקר גם אם תראה האשה ראיה אחרת קודם זמן החשש"); DTH 7:15, p. 104 [102] ("ואינה חוששת להפלגה ולעונה הבינונית מראיתה הקודמת"); DTH 7:30, p. 109 [107]; KDH 155 n. ז, p. תקצח [620] ("אם אשה זו תראה באחד מהימים יתבטלו כל חששותיה, חוץ מחשש ליום החדש"); SA root
-  - Who holds otherwise: Kept until passed: Rema 189:13; Taz 189:18; BB 8:10
+  - Who holds otherwise: Kept until a later interval is as long or longer: Rema 189:13; Taz 189:18; BB 8:10
 
 ## Yom hachodesh
 

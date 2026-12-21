@@ -345,7 +345,7 @@
     <string name="option_always">תמיד חוששים</string>
     <string name="rule_vestos_or_zarua_carried_over">אור זרוע לפני וסת שנשאר מראייה קודמת</string>
     <string name="rule_vestos_or_zarua_on_mikvah_night">עונת אור זרוע בליל הטבילה</string>
-    <string name="option_waived_after_bedikah">העונה נדחית, ובודקים לפני הטבילה</string>
+    <string name="option_waived_after_bedikah">העונה נדחית, עם בדיקה קודם</string>
     <string name="rule_vestos_haflagah_counted">איך מונים את ההפלגה</string>
     <string name="option_days_onset_to_onset">בימים, מראייה לראייה</string>
     <string name="option_onahs_from_end_of_flow">בעונות, מההפסק</string>
