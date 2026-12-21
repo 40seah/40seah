@@ -88,6 +88,7 @@ new: after a night onset day 29's day onah is kept, and mikvah night, a day onah
 by the earlier dawn.
 
 Known limits, for the rav and later work: the bedikah the app asks for after a vest kavua's onah comes once the onah has
-ended, so by question 8 it does not count toward uprooting, and each such pass raises the question; a vest kavua's
-interval from findings ends only by later findings, so it is kept; a day added for a missed bedikah is taken as mikvah
-night in its time, even on Yom Tov or Friday night; and question 16 is asked on Today rather than by a notice.
+ended, so by question 8 it does not count toward uprooting, and each such pass raises the question, as the owner chose
+on 21 December 2026 to keep until the rav answers, rather than ask for it before the onah ends; a vest kavua's interval
+from findings ends only by later findings, so it is kept; a day added for a missed bedikah is taken as mikvah night in
+its time, even on Yom Tov or Friday night; and question 16 is asked on Today rather than by a notice.
