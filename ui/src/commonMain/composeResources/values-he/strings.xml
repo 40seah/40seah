@@ -580,9 +580,10 @@
     <string name="status_prepare_shabbos">ליל הטבילה בשבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="slot_morning">בוקר</string>
-    <string name="slot_afternoon">אחר הצהריים</string>
+    <string name="slot_before_sunset">לפני השקיעה</string>
     <string name="slot_after_onah">אחרי העונה</string>
-    <string name="notif_bedikah_lead">בדיקת אחר הצהריים, לפני השקיעה</string>
+    <string name="notif_bedikah_lead">בדיקה לפני השקיעה</string>
+    <string name="notif_bedikos_none">לא סומנה אף בדיקה של שבעה נקיים, ולכן אין תזכורות עליהן, ואין שאלה על יום שלא נרשמה בו בדיקה. על בדיקה שנרשמה ואינה נחשבת עדיין יש הערה. אפשר לסמן אותן תחת בדיקות.</string>
     <string name="notify_bedikah_sunset">בדיקה לפני השקיעה, %2$s · יום %1$s מתוך 7</string>
     <string name="notify_bedikah_after_onah">בדיקה אחרי העונה</string>
     <string name="notify_prepare_mikvah">ליל הטבילה: %1$s. יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה.</string>
@@ -594,8 +595,8 @@
     <string name="entry_which_bedikah">איזו בדיקה</string>
     <string name="entry_mikvah_shailah_open">שאלה עדיין פתוחה · ליל הטבילה תקף רק אם התשובה היא שמותר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_on_today">סימון בדיקות במסך היום</string>
-    <string name="bedikos_explain">רישום אישי: סימון בדיקות אינו משנה את הלוח, מלבד הבדיקה אחרי העונה, שנדרשת לפני ההיתר. שעות התזכורת נמצאות תחת התראות.</string>
+    <string name="bedikos_explain">סמני את בדיקות שבעה נקיים שהרב הורה לך לעשות. רק הן מוצגות במסך היום לסימון ונשלחות כתזכורות, ורק על יום מסומן שלא נרשמה בו בדיקה האפליקציה שואלת או מעירה. הסימון לעולם אינו משנה אם בדיקה שנרשמת נחשבת, ועל בדיקה שאינה נחשבת עדיין יש הערה. שעות התזכורת נמצאות תחת התראות.</string>
+    <string name="bedikos_day">יום %1$s</string>
     <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · יש לשאול רב</string>
@@ -650,7 +651,7 @@
     <string name="term_permitted">בני הזוג מותרים זה לזה. השורה שמתחת סופרת את הימים עד [העונה](onah) הבאה.</string>
     <string name="term_hefsek">[בדיקה](bedikah) סמוך לשקיעה שמראה שהדם פסק. עושים אותה מהיום המוקדם שהאפליקציה מראה, לפי [המנהג](minhag), ו[שבעה נקיים](seven_clean_days) מתחילים באותו ערב. בערב שבת ויום טוב עושים אותה לפני [הדלקת נרות](candle_lighting).</string>
     <string name="term_seven_clean_days">שבעה ימים אחרי [הפסק הטהרה](hefsek), מהערב שאחריו. בכל יום עושים [בדיקות](bedikah); אם נמצא דם יש לשאול [רב](rav), כי ייתכן שצריך הפסק טהרה וספירה חדשים. הטבילה ב[מקווה](mikvah) רק אחרי כל השבעה.</string>
-    <string name="term_bedikah">בדיקה פנימית בעד, בד לבן ורך, לראות שאין דם. ב[שבעה נקיים](seven_clean_days) בודקים פעמיים ביום, בבוקר ואחר הצהריים. בודקים גם אחרי חלק מ[העונות](onah), לפני שחוזרים להיות יחד. גם [הפסק הטהרה](hefsek) הוא בדיקה.</string>
+    <string name="term_bedikah">בדיקה פנימית בעד, בד לבן ורך, לראות שאין דם. ב[שבעה נקיים](seven_clean_days) בודקים פעמיים ביום, בבוקר ולפני השקיעה, או כפי שהרב אומר. בודקים גם אחרי חלק מ[העונות](onah), לפני שחוזרים להיות יחד. גם [הפסק הטהרה](hefsek) הוא בדיקה.</string>
     <string name="term_mikvah">מקווה: מים כשרים לפי ההלכה, שבהם טובלים אחרי [שבעה נקיים](seven_clean_days). אחרי הטבילה בני הזוג מותרים זה לזה.</string>
     <string name="term_mikvah_night">הלילה שאחרי היום השביעי הנקי, מ[צאת הכוכבים](nightfall), שבו הולכים ל[מקווה](mikvah). כשחלים בו [עונה](onah), שבת, יום טוב או תשעה באב, האפליקציה אומרת מה לעשות: לדחות, להכין מוקדם, או לשאול [רב](rav).</string>
     <string name="term_shailah">שאלה ל[רב](rav), למשל על [כתם](stain) או על עד בדיקה. האפליקציה משאירה אותה פתוחה עד שרושמים את התשובה: טהור, ושום דבר לא משתנה; או נדה, והיא נחשבת [כראייה](sighting).</string>

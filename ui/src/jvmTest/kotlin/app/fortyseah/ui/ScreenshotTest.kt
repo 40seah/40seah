@@ -174,7 +174,11 @@ class ScreenshotTest : ScreenshotTests() {
             "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
             "full" to {
                 val ticks = DAY_SLOTS.map { BedikahTick(it, TickState.OPEN) }
-                TodayShot(today(states.getValue("5-seven-days")).copy(ticks = ticks), 2, pastPeriodsOffer = true)
+                TodayShot(
+                    today(states.getValue("5-seven-days")).copy(ticks = ticks, inSevenDays = true),
+                    2,
+                    pastPeriodsOffer = true,
+                )
             },
         )
 

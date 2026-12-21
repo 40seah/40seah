@@ -121,6 +121,23 @@ fun Cycle.bedikahMatters(
     date == sevenDays.firstOrNull() || date == sevenDays.lastOrNull() || date in countedAsMissed ||
         (middle == MissedMiddleDay.ASK_RAV && date in sevenDays)
 
+/** The bedikos she keeps on [date] by [plan] (ADR 0088), by the number of its day. */
+fun Cycle.keptOn(
+    date: LocalDate,
+    plan: BedikahPlan,
+): List<BedikahTime> = plan.on(bedikahDayNumber(date))
+
+/**
+ * Whether [date], with no bedikah that counts, is asked about or noted, where it [bedikahMatters]: one was recorded that
+ * did not count ([recorded]), she answered that she missed it (it is counted as missed), or she keeps one on it.
+ */
+fun Cycle.missingIsRaised(
+    date: LocalDate,
+    middle: MissedMiddleDay,
+    plan: BedikahPlan,
+    recorded: Boolean,
+): Boolean = bedikahMatters(date, middle) && (recorded || date in countedAsMissed || keptOn(date, plan).isNotEmpty())
+
 /** The days these bedikos count for: each one's own, where it [BedikahDate.counts]. */
 val Collection<BedikahDate>.countedDays: Set<LocalDate> get() = filter { it.counts }.mapTo(mutableSetOf()) { it.date }
 

@@ -2,8 +2,10 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.slot
 import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
@@ -33,14 +35,11 @@ data class BedikahDay(
     val isToday: Boolean,
 )
 
-/** The number of the day's bedikah that goes before sunset: the second, the afternoon one. */
-const val SUNSET_SLOT = 2
-
 /**
  * The day's bedikos in the seven days: morning and before sunset (Shulchan Aruch, Yoreh De'ah 196:4; Code of Jewish
  * Family Purity, p. 31). Whether each day has one that counts is the engine's ([Snapshot.bedikahCounts]).
  */
-val DAY_SLOTS: List<BedikahSlot.OfDay> = listOf(BedikahSlot.OfDay(1), BedikahSlot.OfDay(SUNSET_SLOT))
+val DAY_SLOTS: List<BedikahSlot.OfDay> = BedikahTime.entries.map { it.slot }
 
 /**
  * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A

@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -37,16 +39,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.two_parts
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
@@ -220,6 +225,65 @@ fun ToggleRow(
                     checkedThumbColor = color(p.background),
                 ),
         )
+    }
+}
+
+/**
+ * A [Section] of [rows], each with a check box under each of [columns], named once above them by [columnName]: for
+ * choices made by row and column alike. A screen reader names each box by its row and column.
+ */
+@Composable
+fun <R, C> CheckGrid(
+    rows: List<R>,
+    columns: List<C>,
+    rowName: @Composable (R) -> String,
+    columnName: @Composable (C) -> String,
+    checked: (R, C) -> Boolean,
+    onChange: (R, C, Boolean) -> Unit,
+) {
+    val p = LocalPalette.current
+    val cell = Modifier.width(Sizes.GridColumn)
+    Section(null) {
+        LineWithEnd(
+            Modifier.rowSpace(),
+            end = {
+                columns.forEach {
+                    WholeWords(
+                        columnName(it),
+                        MaterialTheme.typography.labelMedium,
+                        color(p.textMuted),
+                        cell.semantics { heading() },
+                    )
+                }
+            },
+        ) {}
+        rows.forEach { row ->
+            val title = rowName(row)
+            RowFrame(title) {
+                columns.forEach { column ->
+                    val on = checked(row, column)
+                    val name = stringResource(Res.string.two_parts, title, columnName(column))
+                    Box(
+                        cell.toggleable(on, role = Role.Checkbox) { onChange(row, column, it) }.semantics {
+                            contentDescription =
+                                name
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Checkbox(
+                            on,
+                            onCheckedChange = null,
+                            colors =
+                                CheckboxDefaults.colors(
+                                    checkedColor = color(p.text),
+                                    uncheckedColor = color(p.textMuted),
+                                    checkmarkColor = color(p.background),
+                                ),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

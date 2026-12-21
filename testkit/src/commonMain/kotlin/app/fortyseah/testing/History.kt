@@ -4,6 +4,8 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FlagKind
@@ -173,6 +175,9 @@ fun sampleSeparation(
     hefsekAt: String = "2026-12-03T15:00",
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
+
+/** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin (ADR 0088). */
+fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(time) })
 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }

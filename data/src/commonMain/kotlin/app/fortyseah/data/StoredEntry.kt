@@ -1,6 +1,7 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -174,6 +175,12 @@ sealed interface BedikahSlot {
             if (key == AfterOnah.key) AfterOnah else key.toIntOrNull()?.takeIf { it > 0 }?.let(::OfDay)
     }
 }
+
+/** The slot a bedikah of the seven days is checked off in. */
+val BedikahTime.slot: BedikahSlot.OfDay get() = BedikahSlot.OfDay(number)
+
+/** The time of the day this slot is for; null for one this version does not know. */
+val BedikahSlot.OfDay.time: BedikahTime? get() = BedikahTime.of(number)
 
 /** Stored names of a shailah's answer. */
 val ShailahOutcome.key: String get() = name.lowercase()

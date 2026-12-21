@@ -2,6 +2,8 @@ package app.fortyseah.data
 
 import app.fortyseah.data.db.Settings
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
@@ -104,8 +106,36 @@ class SettingsRepository internal constructor(
     fun halachic(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
         val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
-        return SettingsCodec.withRavAnswers(settings.copy(time = time, kavuaDecisions = kavuaDecisions()), ravAnswers())
+        val hers = settings.copy(time = time, kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan())
+        return SettingsCodec.withRavAnswers(hers, ravAnswers())
     }
+
+    /**
+     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
+     * unless this phone [startsWithNone]; with one this version cannot read, every one, the cautious reading.
+     */
+    fun bedikahPlan(): BedikahPlan {
+        val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
+        return stored.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
+            BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
+        } ?: BedikahPlan.EVERY
+    }
+
+    fun saveBedikahPlan(plan: BedikahPlan) =
+        put(
+            BEDIKOS_KEY,
+            recordJson.encodeToJsonElement(
+                plan.times.mapValues { (_, t) ->
+                    t.sorted().map { it.number }
+                },
+            ),
+        )
+
+    /**
+     * Marks this phone, and only it, as keeping no bedikah until she ticks one: a new phone. With [on] false, as after
+     * a backup is restored, no plan stored means every one again.
+     */
+    fun startsWithNone(on: Boolean) = if (on) put(START_NONE_KEY, JsonPrimitive(true)) else remove(START_NONE_KEY)
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
@@ -253,11 +283,17 @@ class SettingsRepository internal constructor(
         /** Each answer of her rav is stored under this prefix and the question's key. */
         const val RAV_PREFIX = "rav."
 
+        /** The bedikos she keeps: each day's number to its times' numbers. */
+        const val BEDIKOS_KEY = "bedikos"
+
+        /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
+        private const val START_NONE_KEY = "bedikos-start-none"
+
         /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
         fun scopeOf(key: String): SettingScope {
             val shared =
                 key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||
-                    key.startsWith(RAV_PREFIX)
+                    key.startsWith(RAV_PREFIX) || key == BEDIKOS_KEY
             return if (shared) SettingScope.SHARED else SettingScope.DEVICE
         }
     }

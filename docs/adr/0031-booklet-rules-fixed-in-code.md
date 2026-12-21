@@ -5,7 +5,8 @@
   lists the rules only on Custom's page, and by [0075](0075-halachic-numbers-are-named-outside-the-calculator.md),
   which names their numbers outside the calculator, and by
   [0086](0086-open-rav-questions-take-the-stricter-side.md), which makes a missing bedikah on day 1 or 7 and uprooting
-  a vest kavua settings
+  a vest kavua settings, and by [0088](0088-the-bedikos-she-keeps-are-her-ravs-instruction.md), which lets her keep
+  fewer bedikos, as her rav tells her
 - Date: 2026-12-14
 
 ## Context

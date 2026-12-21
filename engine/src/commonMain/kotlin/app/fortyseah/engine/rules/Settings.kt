@@ -29,6 +29,8 @@ data class HalachicSettings(
      * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
+    /** The bedikos of the seven clean days she keeps in the app (ADR 0088). Hers, like [ravAnswers]. */
+    val bedikos: BedikahPlan = BedikahPlan.EVERY,
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
@@ -313,6 +315,63 @@ enum class MissedBedikahDay(
 
     /** A note to ask a rav. */
     ASK_RAV(asksHer = false),
+}
+
+/** A bedikah of a day of the seven clean days, by the [number] its check-off is saved under. */
+enum class BedikahTime(
+    val number: Int,
+) {
+    MORNING(1),
+
+    /** One after sunset counts for the next day. */
+    BEFORE_SUNSET(2),
+    ;
+
+    companion object {
+        /** The time saved under [number]; null for one this version does not know. */
+        fun of(number: Int): BedikahTime? = entries.firstOrNull { it.number == number }
+    }
+}
+
+/**
+ * The bedikos of the seven clean days she keeps in the app, as her rav told her (ADR 0088): the [times] of each day,
+ * by its number. The app reminds of them and asks about a day only when she keeps one on it; they never change a count.
+ */
+data class BedikahPlan(
+    val times: Map<Int, Set<BedikahTime>>,
+) {
+    init {
+        require(
+            times.all { (day, kept) ->
+                day in DAYS && kept.isNotEmpty()
+            },
+        ) { "Days 1 to 7, each with a time: $times" }
+    }
+
+    val keepsNone: Boolean get() = times.isEmpty()
+
+    /** The times she keeps on day [day] of the seven, in the day's order. */
+    fun on(day: Int): List<BedikahTime> = times[day].orEmpty().sorted()
+
+    /** This plan with [time] of day [day] [kept] or not. */
+    fun keeping(
+        day: Int,
+        time: BedikahTime,
+        kept: Boolean,
+    ): BedikahPlan = of(times + (day to times[day].orEmpty().let { if (kept) it + time else it - time }))
+
+    companion object {
+        val DAYS = 1..FixedRules.SHARED.cleanDays
+
+        /** The plan of [times], leaving out a day with none and a number that is no day of the seven. */
+        fun of(times: Map<Int, Set<BedikahTime>>): BedikahPlan =
+            BedikahPlan(times.filter { (day, kept) -> day in DAYS && kept.isNotEmpty() })
+
+        /** Twice on every day, as the Shulchan Aruch has it lechatchilah (YD 196:4). */
+        val EVERY = BedikahPlan(DAYS.associateWith { BedikahTime.entries.toSet() })
+
+        val NONE = BedikahPlan(emptyMap())
+    }
 }
 
 /** A day of the seven between day 1 and day 7 with no bedikah that counts. */

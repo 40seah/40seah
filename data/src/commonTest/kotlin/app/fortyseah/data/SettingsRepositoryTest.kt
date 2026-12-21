@@ -1,6 +1,8 @@
 package app.fortyseah.data
 
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
@@ -159,6 +161,36 @@ class SettingsRepositoryTest {
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+    }
+
+    @Test
+    fun theBedikosSheKeepsAreASharedRowAndANewPhoneStartsWithNone() {
+        // None stored, as on a phone set up before the plan (ADR 0088): every one, as before.
+        assertEquals(BedikahPlan.EVERY, settings.halachic().bedikos)
+        val plan = BedikahPlan.NONE.keeping(1, BedikahTime.MORNING, true).keeping(7, BedikahTime.BEFORE_SUNSET, true)
+        settings.saveBedikahPlan(plan)
+        assertEquals(plan, settings.halachic().bedikos)
+        assertEquals(1L, store.changeLog.size(), "logged, so it backs up and syncs")
+        assertEquals(
+            """{"1":[1],"7":[2]}""",
+            store.db.settingsQueries
+                .byKey(SettingsRepository.BEDIKOS_KEY)
+                .executeAsOne()
+                .value_,
+        )
+        // Days or times this version does not know are skipped; a row it cannot read at all keeps every one.
+        settings.put(SettingsRepository.BEDIKOS_KEY, JsonPrimitive("every"))
+        assertEquals(BedikahPlan.EVERY, settings.bedikahPlan())
+        settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
+        assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
+
+        // A new phone keeps none until she ticks one, a mark that stays on the phone; cleared, every one again.
+        val newPhone = freshStore()
+        newPhone.settings.startsWithNone(true)
+        assertEquals(BedikahPlan.NONE, newPhone.settings.bedikahPlan())
+        assertEquals(0L, newPhone.changeLog.size(), "never in a backup")
+        newPhone.settings.startsWithNone(false)
+        assertEquals(BedikahPlan.EVERY, newPhone.settings.bedikahPlan())
     }
 
     @Test

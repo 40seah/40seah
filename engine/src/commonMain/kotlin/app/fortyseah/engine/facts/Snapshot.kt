@@ -3,6 +3,7 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahDate
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
@@ -23,6 +24,7 @@ import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.engine.time.DayBoundaries
@@ -45,11 +47,12 @@ data class BedikahFact(
     val timing: BedikahDate,
 )
 
-/** Day [day] of the seven days, on [date], with the bedikah entries that are for it. */
+/** Day [day] of the seven days, on [date], with the bedikah entries that are for it and the [times] she keeps. */
 data class SevenDay(
     val date: LocalDate,
     val day: Int,
     val bedikos: List<BedikahFact>,
+    val times: List<BedikahTime>,
 )
 
 /** The [count] bedikos an onah calls for after it, from the entries since [since]. */
@@ -248,7 +251,7 @@ class Snapshot internal constructor(
             now,
             date.plusDays(-1),
             date.plusDays(days),
-            settings.separation.bedikahFrom,
+            settings,
         )
 
     /** What Today would show if the shailah [shailahId] were answered [outcome]. */
@@ -307,7 +310,7 @@ class Snapshot internal constructor(
             )?.takeIf { status.kind != PeriodKind.PERMITTED }
     }
 
-    /** The bedikah entries of [date], a day of [cycle]'s seven days. */
+    /** The bedikah entries of [date], a day of [cycle]'s seven days, and the times she keeps on it. */
     private fun sevenDay(
         cycle: Cycle,
         date: LocalDate,
@@ -316,7 +319,7 @@ class Snapshot internal constructor(
             timeline.bedikahDates.filterValues { it.date == date }.map { (id, d) ->
                 BedikahFact(id, d)
             }
-        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos)
+        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos, cycle.keptOn(date, settings.bedikos))
     }
 
     /**

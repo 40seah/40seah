@@ -14,10 +14,10 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.TimelineCalculator
-import app.fortyseah.engine.rules.bedikahMatters
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.missingIsRaised
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.rules.uncountedDays
@@ -214,8 +214,10 @@ object Engine {
         val uncounted = dates.uncountedDays
         val missing =
             cycle.bedikahDays
-                .filter { it < today && it !in counted && cycle.bedikahMatters(it, sep.missedMiddleDay) }
-                .map { date ->
+                .filter {
+                    it < today && it !in counted &&
+                        cycle.missingIsRaised(it, sep.missedMiddleDay, settings.bedikos, it in uncounted)
+                }.map { date ->
                     val missed = date in cycle.countedAsMissed
                     // She is asked only when none is recorded: one that does not count, too early or late, is for the rav.
                     val firstOrLast = date == days.first() || date == days.last()

@@ -20,6 +20,7 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.TimeDialog
+import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
 import app.fortyseah.ui.res.discreet_on
@@ -30,6 +31,7 @@ import app.fortyseah.ui.res.lead_2h
 import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
+import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_locked
 import app.fortyseah.ui.res.shabbos_explain
 import app.fortyseah.ui.text.slotName
@@ -74,7 +76,9 @@ private fun BedikahSwitch(
     model: AppModel,
     prefs: NotificationPrefs,
 ) {
-    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs) {
+    // With none kept (ADR 0088), say why none comes and where to tick them.
+    val note = stringResource(Res.string.notif_bedikos_none).takeIf { model.rememberHalachic().bedikos.keepsNone }
+    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, note) {
         ChipsBlock(slotName(DAY_SLOTS.first()), choices = false) {
             TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
         }
@@ -87,9 +91,10 @@ private fun ReminderSwitch(
     kind: ReminderKind,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
+    note: String? = null,
     atTimes: @Composable () -> Unit = {},
 ) {
-    SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }) {
+    SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }, note) {
         atTimes()
         ChipsBlock(stringResource(kind.leadTitle)) {
             LEADS.forEach { (lead, name) ->

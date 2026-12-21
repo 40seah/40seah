@@ -1,6 +1,7 @@
 # 0030. Two bedikos a day at most
 
-- Status: Accepted; the setting is gone and the number is always two since [0031](0031-booklet-rules-fixed-in-code.md)
+- Status: Accepted; the setting is gone and the number is always two since [0031](0031-booklet-rules-fixed-in-code.md);
+  amended by [0088](0088-the-bedikos-she-keeps-are-her-ravs-instruction.md), where she keeps fewer as her rav tells her
 - Date: 2026-12-13
 
 ## Context

@@ -31,13 +31,19 @@ object RecordsFile {
             doc.records.map { ChangeRecord(it.table, it.rowId, Hlc.parse(it.hlc), it.deviceId, it.contents) }
     }
 
-    /** Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. */
+    /**
+     * Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. It is her own
+     * history, so with no plan in it she keeps every bedikah, as before the plan (ADR 0088).
+     */
     fun apply(
         store: LocalStore,
         text: String,
     ) {
         val (format, records) = read(text)
-        store.changeLog.apply(records, format)
+        store.transaction {
+            store.changeLog.apply(records, format)
+            store.settings.startsWithNone(false)
+        }
     }
 
     @Serializable

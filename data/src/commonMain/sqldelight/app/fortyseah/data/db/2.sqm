@@ -1,0 +1,2 @@
+-- Version 3: the switch that hid Today's check-offs is gone, replaced by the bedikos she ticks (ADR 0088).
+DELETE FROM settings WHERE key = 'bedikah-ticks-hidden';
