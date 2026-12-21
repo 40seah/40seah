@@ -7,7 +7,6 @@ import app.fortyseah.design.res.adar_one
 import app.fortyseah.design.res.am
 import app.fortyseah.design.res.date_line
 import app.fortyseah.design.res.date_short
-import app.fortyseah.design.res.date_time
 import app.fortyseah.design.res.hebrew_date
 import app.fortyseah.design.res.hebrew_months
 import app.fortyseah.design.res.hebrew_numerals
@@ -17,6 +16,7 @@ import app.fortyseah.design.res.months_short
 import app.fortyseah.design.res.months_span
 import app.fortyseah.design.res.pm
 import app.fortyseah.design.res.span_two
+import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.res.weekdays_short
 import app.fortyseah.engine.time.hebrewNumeral
@@ -121,7 +121,7 @@ fun shortDateText(
 fun dateTimeText(
     instant: Instant,
     tz: TimeZone,
-): String = stringResource(Res.string.date_time, shortDateText(instant, tz), timeText(instant, tz))
+): String = stringResource(Res.string.two_parts, shortDateText(instant, tz), timeText(instant, tz))
 
 /** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
 @Composable

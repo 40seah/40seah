@@ -32,7 +32,8 @@ That choice is the owner's, for the rav, and is marked so in docs/presets/preset
 - **A record, never a count.** Every bedikah she records counts exactly as before, ticked or not, and one that did
   not count keeps its note. The ticks decide only what the app reminds her of and asks about:
   - a ticked box is a check-off on Today and the week, and a reminder when bedikah reminders are on;
-  - a day with nothing ticked has no check-off, no reminder and no question;
+  - a day with nothing ticked has no check-off still to do, no reminder and no question; one she recorded on it still
+    shows, to open and fix;
   - a ticked day with nothing recorded is asked about as before: day 1 or 7 asks her, a day between follows
     `separation.missed-middle-day`.
 - **One place decides.** `Engine.missingBedikah` asks only about a day she keeps; `occasions` gives each
@@ -43,7 +44,9 @@ That choice is the owner's, for the rav, and is marked so in docs/presets/preset
   (`bedikah-ticks-hidden`) is dropped (`SettingsRepository.dropTicksSwitch`) and nothing she relied on stops. A new
   phone, once its first run ends, is marked to keep none until she ticks one (`startsWithNone`, a row that never
   leaves the phone). Restoring a backup clears the mark, so her own history with no plan in it keeps every bedikah
-  again, and a new phone's empty start never overrides a plan from her backup.
+  again, and a new phone's empty start never overrides a plan from her backup. A backup with no plan in it, from
+  before this or from a phone where she never ticked one, so restores every one: the stricter side, which she can
+  untick. A stored plan this version cannot read is read as every one too.
 - **Words.** The afternoon bedikah is named "Before sunset" on the grid, Today and the week (`slot_before_sunset`),
   since one after sunset counts for the next day; the notification setting already says "Afternoon bedikah, before
   sunset".
@@ -59,8 +62,8 @@ That choice is the owner's, for the rav, and is marked so in docs/presets/preset
   `LockAndExportTest.anExportOpensOnAnotherPhoneWithTheSamePassphrase`. The golden fixtures keep every bedikah, the
   engine's default; they have no field for the plan.
 - For the rav: on a new phone a missed day 1 or 7 is not asked about, so the Chassidish `ADD_A_DAY` and the
-  middle-day note are not raised, until she ticks those days. The Notifications card says so under the bedikah
-  reminders while she keeps none.
+  middle-day note are not raised, until she ticks those days. While she keeps none, the Notifications card says
+  under the bedikah reminders that none is reminded or asked about (`notif_bedikos_none`).
 - Left for a later release, as the owner asked: a gate or warning for days 1 and 7, a stricter reading of a ticked
   day with nothing recorded, the reminder switch on the Bedikos card, and retiring `separation.missed-middle-day`,
   which the grid makes redundant.

@@ -10,7 +10,6 @@
     <string name="back">Back</string>
     <string name="increase">Increase</string>
     <string name="decrease">Decrease</string>
-    <string name="grid_cell">%1$s, %2$s</string>
     <string name="setup_skip">Skip</string>
     <string name="tab_today">Today</string>
     <string name="go_to_date">Go to date</string>
@@ -22,7 +21,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %2$s %3$s</string>
-    <string name="date_time">%1$s, %2$s</string>
+    <string name="two_parts">%1$s, %2$s</string>
     <string name="adar_one">Adar I</string>
     <string-array name="hebrew_months">
         <item>Nisan</item>

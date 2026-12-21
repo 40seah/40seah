@@ -31,6 +31,7 @@ import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
+import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
@@ -137,8 +138,11 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
-        // Keeping none, the bedikah reminders say where to tick them.
+        // Keeping none, the bedikah reminders say where to tick them; keeping some, they do not.
+        val none = string(Res.string.notif_bedikos_none)
+        assertTrue(none !in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) })
         model.keepOnly(BedikahPlan.NONE)
+        assertTrue(none in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) })
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         // On a phone with a version, so About offers What's new.
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, VersionedPhone("0.1.2")) }

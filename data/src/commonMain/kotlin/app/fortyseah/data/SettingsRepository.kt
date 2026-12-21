@@ -112,7 +112,7 @@ class SettingsRepository internal constructor(
 
     /**
      * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
-     * unless this phone [startsWithNone].
+     * unless this phone [startsWithNone]; with one this version cannot read, every one, the cautious reading.
      */
     fun bedikahPlan(): BedikahPlan {
         val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
@@ -120,7 +120,7 @@ class SettingsRepository internal constructor(
             BedikahPlan.DAYS.fold(BedikahPlan.NONE) { plan, day ->
                 days[day.toString()].orEmpty().mapNotNull(BedikahTime::of).fold(plan) { p, t -> p.with(day, t, true) }
             }
-        } ?: BedikahPlan.NONE
+        } ?: BedikahPlan.EVERY
     }
 
     fun saveBedikahPlan(plan: BedikahPlan) =

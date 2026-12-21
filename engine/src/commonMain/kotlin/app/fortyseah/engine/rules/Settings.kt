@@ -343,14 +343,14 @@ data class BedikahPlan(
     /** The times she keeps on day [day] of the seven, in the day's order. */
     fun on(day: Int): List<BedikahTime> = times[day].orEmpty().sorted()
 
-    /** This plan with [time] of day [day] kept or not, as [on]. */
+    /** This plan with [time] of day [day] [kept] or not. */
     fun with(
         day: Int,
         time: BedikahTime,
-        on: Boolean,
+        kept: Boolean,
     ): BedikahPlan {
-        val kept = on(day).toSet().let { if (on) it + time else it - time }
-        return BedikahPlan((times + (day to kept)).filterValues { it.isNotEmpty() })
+        val ofDay = times[day].orEmpty().let { if (kept) it + time else it - time }
+        return BedikahPlan((times + (day to ofDay)).filterValues { it.isNotEmpty() })
     }
 
     companion object {

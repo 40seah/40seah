@@ -7,7 +7,6 @@
     <string name="back">חזרה</string>
     <string name="increase">הגדלה</string>
     <string name="decrease">הקטנה</string>
-    <string name="grid_cell">%1$s, %2$s</string>
     <string name="setup_skip">דילוג</string>
     <string name="tab_today">היום</string>
     <string name="go_to_date">מעבר לתאריך</string>
@@ -19,7 +18,7 @@
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %3$s ב%2$s</string>
-    <string name="date_time">%1$s, %2$s</string>
+    <string name="two_parts">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">
         <item>ניסן</item>

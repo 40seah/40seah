@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -74,6 +75,12 @@ class LockAndExportTest {
             assertTrue(model.canExport())
             store.entries.add(EntryType.SIGHTING, now, brooklyn)
             val file = model.exportFile("correct horse")
+            // With days 1, 4 and 7 kept, a backup carries them to a new phone, over its empty start.
+            store.settings.saveBedikahPlan(days147())
+            val planned = model.exportFile("correct horse")
+            val fresh = AppModel(store(), platform, clock).pastFirstRun()
+            assertEquals(ImportResult.DONE, fresh.importFile(planned, "correct horse"))
+            assertEquals(days147(), fresh.halachic().bedikos)
             assertTrue(model.exportName().matches(Regex("""40seah-\d{4}-\d{2}-\d{2}\.40seah""")))
 
             // A new phone keeps no bedikah; her backup, made before she ticked any, brings back every one (ADR 0088).

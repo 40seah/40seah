@@ -46,7 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
-import app.fortyseah.design.res.grid_cell
+import app.fortyseah.design.res.two_parts
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
@@ -259,7 +259,7 @@ fun <R, C> CheckGrid(
             RowFrame(title) {
                 columns.forEach { column ->
                     val on = checked(row, column)
-                    val name = stringResource(Res.string.grid_cell, title, columnName(column))
+                    val name = stringResource(Res.string.two_parts, title, columnName(column))
                     Box(
                         cell.toggleable(on, role = Role.Checkbox) { onChange(row, column, it) }.semantics {
                             contentDescription =

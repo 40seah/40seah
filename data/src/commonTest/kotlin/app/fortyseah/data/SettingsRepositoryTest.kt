@@ -178,7 +178,9 @@ class SettingsRepositoryTest {
                 .executeAsOne()
                 .value_,
         )
-        // Days or times this version does not know are skipped.
+        // Days or times this version does not know are skipped; a row it cannot read at all keeps every one.
+        settings.put(SettingsRepository.BEDIKOS_KEY, JsonPrimitive("every"))
+        assertEquals(BedikahPlan.EVERY, settings.bedikahPlan())
         settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1],"x":[2]}"""))
         assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
 
@@ -188,9 +190,13 @@ class SettingsRepositoryTest {
         phone.dropTicksSwitch()
         assertEquals(BedikahPlan.EVERY, phone.bedikahPlan())
         assertNull(phone["bedikah-ticks-hidden"])
-        // A new phone keeps none until she ticks one; a backup restored brings her history, with every one again.
+        // A new phone keeps none until she ticks one, a mark that stays on the phone; a backup restored brings her
+        // history, with every one again.
+        val newPhone = freshStore()
+        newPhone.settings.startsWithNone(true)
+        assertEquals(BedikahPlan.NONE, newPhone.settings.bedikahPlan())
+        assertEquals(0L, newPhone.changeLog.size(), "never in a backup")
         phone.startsWithNone(true)
-        assertEquals(BedikahPlan.NONE, phone.bedikahPlan())
         phone.startsWithNone(false)
         assertEquals(BedikahPlan.EVERY, phone.bedikahPlan())
     }

@@ -581,7 +581,7 @@
     <string name="slot_before_sunset">פאר שקיעה</string>
     <string name="slot_after_onah">נאך דער עונה</string>
     <string name="notif_bedikah_lead">נאכמיטאג בדיקה, פאר שקיעה</string>
-    <string name="notif_bedikos_none">קיין בדיקה פון די זיבן ריינע טעג איז נישט אנגעצייכנט, דעריבער קומט נישט קיין דערמאנונג. צייכנט זיי אן אונטער בדיקות.</string>
+    <string name="notif_bedikos_none">קיין בדיקה פון די זיבן ריינע טעג איז נישט אנגעצייכנט, דעריבער קומט נישט קיין דערמאנונג און מען פרעגט נישט וועגן קיין טאג. צייכנט זיי אן אונטער בדיקות.</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>
     <string name="notify_bedikah_after_onah">בדיקה נאך דער עונה</string>
     <string name="notify_prepare_mikvah">ליל טבילה: %1$s. גרייט זיך צו פאר ליכט צינדן און זעהט נאך די מקוה׳ס שעות.</string>

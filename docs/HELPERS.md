@@ -786,7 +786,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 - `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
-- `BedikahPlan`, `BedikahTime`, `on`, `with`: the bedikos of the seven days she keeps (ADR 0088), read as
+- `BedikahPlan`, `BedikahTime`, `on`, `with`, `BedikahTime.of`: the bedikos of the seven days she keeps (ADR 0088), read as
   `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the week and reminders read its
   `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
 
