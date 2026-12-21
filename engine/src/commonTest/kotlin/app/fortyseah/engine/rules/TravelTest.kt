@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.plusDays
@@ -208,37 +208,28 @@ class TravelTest {
         assertTrue(timeline.onahs.single { it.slot == OnahSlot.nightAfter(LocalDate(2026, 12, 27)) }.startsSoonerHere)
     }
 
+    /** What Today shows an hour into mikvah night, in Jerusalem, with no bedikah recorded. */
+    private fun History.onMikvahNightInJerusalem(): List<StatusLine> {
+        val night = timelineAt(TestPlaces.jerusalem).cycles.last().mikvahNight!!
+        return snapshot(night + 1.hours, where = TestPlaces.jerusalem).today.view.lines
+    }
+
     @Test
-    fun onAMovedMikvahNightTheSevenDaysEndingSoonerDoesNotStandBesideTheQuestion() {
-        val h = movedByAVestOnah()
-        val night =
-            h
-                .timelineAt(TestPlaces.jerusalem)
-                .cycles
-                .last()
-                .mikvahNight!!
-        val lines =
-            Engine
-                .snapshot(
-                    h.entries,
-                    Presets.of(PresetId.CHASSIDISH),
-                    TestPlaces.jerusalem,
-                    night + 1.hours,
-                ).today.view.lines
-        assertTrue(lines.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$lines")
-        assertTrue(lines.none { it is StatusLine.Cautioned }, "$lines")
+    fun theSevenDaysEndingSoonerStandsBesideTheQuestionOnlyOnAMikvahNightNotMoved() {
+        val kept = sampleSeparation().onMikvahNightInJerusalem()
+        assertTrue(kept[0] is StatusLine.BedikahMissing, "$kept")
+        assertEquals(StatusLine.Cautioned(Caution.SEVEN_DAYS_END_SOONER_HERE), kept[1])
+        val moved = movedByAVestOnah().onMikvahNightInJerusalem()
+        assertTrue(moved.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$moved")
+        assertTrue(moved.none { it is StatusLine.Cautioned }, "$moved")
     }
 
     @Test
     fun theDayOfAMarkedOnahCarriesTheMark() {
         val day =
-            Engine
-                .snapshot(
-                    sampleSighting().entries,
-                    Presets.of(PresetId.CHASSIDISH),
-                    TestPlaces.jerusalem,
-                    Instant.parse("2026-12-20T12:00:00Z"),
-                ).day(LocalDate(2026, 12, 28))
+            sampleSighting()
+                .snapshot(Instant.parse("2026-12-20T12:00:00Z"), where = TestPlaces.jerusalem)
+                .day(LocalDate(2026, 12, 28))
         assertTrue(day.onahs.isNotEmpty() && day.onahs.all { it.startsSoonerHere })
     }
 

@@ -904,7 +904,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
   `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
-  `timeline` works it out where she is now; `todayView` is what Today shows at a local time.
+  `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
+  engine's snapshot at an instant, where she is then.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.

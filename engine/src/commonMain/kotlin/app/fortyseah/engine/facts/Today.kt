@@ -33,16 +33,20 @@ enum class Action(
 
 /**
  * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together] when
- * it needs them all; [onMikvahNight] when about that night itself, [atItsTime] only where its flag's time is that night.
+ * it needs them all; [onMikvahNight] when about that night itself, or [onlyWhenFlaggedTonight] at its flag's time.
  */
 enum class Caution(
     vararg val flags: FlagKind,
     val together: Boolean = false,
     val onMikvahNight: Boolean = false,
-    val atItsTime: Boolean = false,
+    val onlyWhenFlaggedTonight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
-    SEVEN_DAYS_END_SOONER_HERE(FlagKind.SEVEN_DAYS_END_SOONER_HERE, onMikvahNight = true, atItsTime = true),
+    SEVEN_DAYS_END_SOONER_HERE(
+        FlagKind.SEVEN_DAYS_END_SOONER_HERE,
+        onMikvahNight = true,
+        onlyWhenFlaggedTonight = true,
+    ),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     HEFSEK_LATE(
         FlagKind.HEFSEK_AFTER_DEADLINE,
@@ -80,7 +84,9 @@ enum class Caution(
             flags: List<Flag>,
             night: Instant,
         ): Caution? =
-            entries.firstOrNull { c -> c.onMikvahNight && c.calledFor(flags.filter { !c.atItsTime || it.at == night }) }
+            entries.firstOrNull { c ->
+                c.onMikvahNight && c.calledFor(flags.filter { !c.onlyWhenFlaggedTonight || it.at == night })
+            }
     }
 }
 

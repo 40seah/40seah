@@ -1,6 +1,7 @@
 package app.fortyseah.testing
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
@@ -148,7 +149,14 @@ class History(
     fun todayView(
         now: String,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
-    ): TodayView = Engine.snapshot(entries, withDecisions(settings), place, at(now)).today.view
+    ): TodayView = snapshot(at(now), settings).today.view
+
+    /** The engine's snapshot at [now], worked out [where] she is then. */
+    fun snapshot(
+        now: Instant,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+        where: Place = place,
+    ): Snapshot = Engine.snapshot(entries, withDecisions(settings), where, now)
 
     private fun withDecisions(settings: HalachicSettings) =
         settings.copy(

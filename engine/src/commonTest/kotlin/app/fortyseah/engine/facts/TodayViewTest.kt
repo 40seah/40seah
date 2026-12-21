@@ -166,9 +166,14 @@ class TodayViewTest {
         assertTrue(later.lines.none { it is StatusLine.Cautioned })
     }
 
+    /** Synthetic: flags of a second hefsek after travel. */
+    private val flaggedAt = Instant.parse("2026-12-06T02:00:00Z")
+    private val soonerAfterTravel =
+        listOf(Flag(FlagKind.HEFSEK_AGAIN, flaggedAt), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, flaggedAt))
+
     @Test
     fun theCautionMostNeedingARavIsNamedWhateverItsTime() {
-        val at = Instant.parse("2026-12-06T02:00:00Z")
+        val at = flaggedAt
         val flags = listOf(Flag(FlagKind.MIKVAH_EARLY, at), Flag(FlagKind.ONAH_ON_MIKVAH_NIGHT, at + 5.days))
         assertEquals(Caution.MIKVAH_EARLY, Caution.of(flags))
         assertNull(Caution.of(listOf(Flag(FlagKind.MIKVAH_NIGHT_MOVED, at))))
@@ -177,16 +182,13 @@ class TodayViewTest {
         assertEquals(Caution.MOVED_FOR_ONAH, Caution.of(listOf(moved)))
         assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at))))
         // A second hefsek after travel: the rav question comes before "another hefsek".
-        val sooner = listOf(Flag(FlagKind.HEFSEK_AGAIN, at), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, at))
-        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(sooner))
+        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(soonerAfterTravel))
     }
 
     @Test
     fun theSevenDaysEndingSoonerIsAboutMikvahNightOnlyWhereItWasNotMoved() {
-        val at = Instant.parse("2026-12-06T02:00:00Z")
-        val sooner = listOf(Flag(FlagKind.HEFSEK_AGAIN, at), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, at))
-        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.aboutTonight(sooner, night = at))
-        assertNull(Caution.aboutTonight(sooner, night = at + 1.days))
+        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.aboutTonight(soonerAfterTravel, night = flaggedAt))
+        assertNull(Caution.aboutTonight(soonerAfterTravel, night = flaggedAt + 1.days))
     }
 
     @Test
