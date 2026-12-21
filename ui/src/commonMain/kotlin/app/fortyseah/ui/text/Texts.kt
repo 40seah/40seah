@@ -27,7 +27,6 @@ import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
-import app.fortyseah.ui.res.kavua_lechumra
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
@@ -35,6 +34,7 @@ import app.fortyseah.ui.res.motzei_shabbos
 import app.fortyseah.ui.res.motzei_yom_tov
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
+import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
@@ -432,7 +432,7 @@ private fun whyText(line: WhyLine): String =
 private fun keptOnlyLechumra(
     by: RavQuestion?,
     text: String,
-): String = if (by == null) text else dateLineText(text, stringResource(Res.string.kavua_lechumra))
+): String = if (by == null) text else dateLineText(text, stringResource(Res.string.option_lechumra))
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")

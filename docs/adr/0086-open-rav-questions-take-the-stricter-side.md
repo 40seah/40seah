@@ -26,7 +26,9 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   for a bedikah only (DT pp. כז to כח) has no option and stays awaiting the rav. R. Ovadia Yosef's view that a kavua not
   uprooted keeps no onah beinonis beside it (TH 1, 2:6 note), where the app keeps it while a pass leaves the kavua in
   doubt, is noted for the rav in its cell, with no notice. A full vest kavua from findings is followed by periods too,
-  like any other.
+  like any other. Where a child's posek rules but the app has no option for it, the app keeps its stricter rule for the
+  rav: R. Mordechai Eliyahu's long-cycles exemption that survives a pregnancy (DTH 7:95 Q&A לד; question 25, a notice)
+  and, for Chabad, uprooting a vest kavua with a rav (KDT 8:11), where the app uproots it after three misses.
 - **A setting, defaulting to the chumra.** Each question is a rule in `docs/presets/presets.md` (ADR 0083) whose
   default is its stricter side, with the lenient views as options, marked "awaiting the rav" with its question number.
 - **One notice.** `RavQuestion` names each question, with its number in the log. Where a stricter default changes a

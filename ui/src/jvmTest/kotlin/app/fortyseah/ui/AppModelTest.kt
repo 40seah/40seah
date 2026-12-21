@@ -108,6 +108,18 @@ class AppModelTest {
     }
 
     @Test
+    fun aBedikahDoneAgainInTimeAfterOneTooEarlyIsSavedAndShown() {
+        // Synthetic: day 1's morning bedikah at 6:30 AM, before sunrise; Done on its reminder later saves one in time.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-04T16:00:00Z")
+        val day1 = LocalDate(2026, 12, 4)
+        model.checkOff(BedikahSlot.OfDay(1), day1) { Instant.parse("2026-12-04T11:30:00Z") }
+        assertNotNull(card(4).first().fact?.tooEarly)
+        model.checkOff(BedikahSlot.OfDay(1), day1)
+        assertNull(card(4).first().fact?.tooEarly, "the one in time shows")
+    }
+
+    @Test
     fun herRavsAnswerToBeAskedEachTimeKeepsTheQuestionRaised() {
         store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
         now = Instant.parse("2026-12-30T15:00:00Z")

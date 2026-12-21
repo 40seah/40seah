@@ -77,7 +77,6 @@ import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_ignore
 import app.fortyseah.ui.res.kavua_in_doubt
 import app.fortyseah.ui.res.kavua_in_effect
-import app.fortyseah.ui.res.kavua_lechumra
 import app.fortyseah.ui.res.kavua_none
 import app.fortyseah.ui.res.kavua_stop
 import app.fortyseah.ui.res.kavua_suggested
@@ -93,6 +92,7 @@ import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
+import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
@@ -619,7 +619,7 @@ private fun KavuaChoices(model: AppModel) {
         val uprooted = kavua.uprootedBy(state.now)
         val labels =
             listOfNotNull(
-                stringResource(Res.string.kavua_lechumra).takeIf { pattern.lechumra },
+                stringResource(Res.string.option_lechumra).takeIf { pattern.lechumra },
                 stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic && !pattern.lechumra },
                 stringResource(Res.string.kavua_in_doubt).takeIf { kavua.inDoubt && !uprooted },
                 stringResource(Res.string.kavua_uprooted).takeIf { uprooted },

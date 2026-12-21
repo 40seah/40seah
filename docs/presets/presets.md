@@ -12,6 +12,8 @@ leaves its cell out where it takes its root's, so a ruling they share is written
   names its option as the code does, in backticks (`DAY_30`). The calculations stay in the engine.
 - **It is checked.** A row whose key the app lacks, a cell that does not name one of its rule's options, or a root
   preset with no cell for a rule fails `PresetTableTest`, and the app refuses to start.
+- **"Awaiting the rav" is read.** A cell whose value says so leaves its rule's question to the rav for that preset: the
+  app raises it and hides the rule from Custom (ADR 0087). Write the words only to mean that.
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
 - **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
@@ -24,8 +26,9 @@ Title: Chassidish preset: the shitos chosen, and who holds what
 
 The Chassidish preset follows R. Asher Anshil Scher, בנה ביתך (Bneh Beisecha), cited by siman:seif. For each rule: the
 value chosen, who holds it, and who holds otherwise, with the key of its Custom setting. Every rule here where someone
-holds otherwise is a Custom setting (`PresetTableTest` checks the keys against `SettingsCodec.rules`, and that each
-value names, in code, the option the preset has). This list is the source for the in-app explanations to be written
+holds otherwise is a Custom setting, except one a preset leaves to the rav, which only his answer sets (ADR 0087)
+(`PresetTableTest` checks the keys against `SettingsCodec.rules`, and that each value names, in code, the option the
+preset has). This list is the source for the in-app explanations to be written
 once all presets are done. Decided in [ADR 0041](../adr/0041-presets-as-layers-bneh-beisecha.md).
 
 Sources were read from the page images in Otzar HaChochma unless marked (OCR only). Abbreviations: BB = בנה ביתך; SA =
@@ -223,7 +226,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `ovadia-yosef`: After three periods in a row that began on day 31 or later, day 30 is not kept (`AFTER_THREE_PAST_30`)
   - Who holds it: YT 189:1 note א, p. רי [214] (R. Yitzchak Yosef's words, in brackets: "ואשה שהוחזקה ג' פעמים רצופות שאינה רואה דם אלא לאחר ל' יום, וכגון שרואה מ-31 יום ומעלה, אינה צריכה לחוש ליום ה-30"); TH 1, 3:8 note, p. קנט [209], his own, gives no number: after first requiring day 30 he relies on the Ritva where she always sees after day 30 and "הוחזקה שלא לראות", "וכן נראה עיקר למעשה. והמחמיר תע"ב"; YT 184:36, p. קיח [122] ("אינה צריכה לחוש לעונה בינונית, והמחמיר בזה תבוא עליו ברכה"); THK 2:3, p. כח [27]; 16:14, p. רלט [238] (no bedikah either; "והמחמיר בזה לענין פרישה, תבוא עליו ברכה")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. Two days from day 30, with the date too: RME DT p. סז
-- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, a notice for the rav (rulings-log question 25)
+- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, a notice for the rav (rulings-log question 25) **(the app's rule before ADR 0086, against his own posek; for the rav)**
   - Who holds it: DT p. סז [76] ("כל מספר ימים שנקבע לאשה בג' פעמים, שאינה רואה לפניו או אחריו, הרי הם כוסת חצי קבוע ... ודוקא עד 28 ומ־32 אבל הרואה עד 29 או מ־31 וכ"ש מ־30, חוששת לג' התאריכים"); DTH 7:17 to 7:19, pp. 104 to 105 [102 to 103]; DT p. עז [86] and DTH 7:55, p. 117 [115] (applied to a rising dilug of 35, 36, 37: onah beinonis stops from the fourth sighting, "כי אשה זו כבר הוחזקה שאינה רואה ביום ה־30"; that list still names "ימי החודש")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. After three cycles over 30 days, onah beinonis only: ROY (YT 189:1)
 
@@ -618,7 +621,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 ### `vestos.kavua-past-a-short-month`: A vest kavua on the 30th past a month with no 30th
 
 - `chassidish`: Kept only lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086)**
-  - Who holds it: BB 10:9 and n. יא, p. קג [123]: a vest set only lechumra "צריכה ג"כ ג' עקירות חוץ ממה שצריכה לחוש ליום החודש, ולהפלגה, ולעונה בינונית"; BB 10:5 n. 3 on the next 30th; ADR 0076
+  - Who holds it: BB 10:9 and n. יא, p. קג [123]: a vest set only lechumra "צריכה ג"כ ג' עקירות חוץ ממה שצריכה לחוש ליום החודש, ולהפלגה, ולעונה בינונית"; BB 10:5 n. ג on the next 30th; ADR 0076
   - Who holds otherwise: A vest kavua like any other (`FULL`): the app before this setting; no sefer read for it yet, for the rav
 - `chabad`: As Chassidish (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 12) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish. Related, for a date that is not kavua: Chabad keeps nothing that month (TK 24:35, from the Tzemach Tzedek; Hendel p. 174; `vestos.missing-30th` is `SKIP` here); no Chabad source on a kavua
@@ -718,7 +721,7 @@ line on it.
 ### `vestos.weekday-vest`: How many periods find a weekday vest
 
 - `chassidish`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra until a fourth makes it a vest kavua to accept (`THREE_PERIODS`): the stricter side of an open question, awaiting the rav (rulings-log question 7) **(owner's decision, ADR 0086)**
-  - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days
+  - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days. Kept only lechumra at three, until a fourth, is the owner's departure from BB's vest at three, with no sefer for it, for the rav
   - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting; no sefer read for it yet, for the rav. A dilug's thresholds are left to the rav (questions 1 to 6 and 23) and unchanged
 - `chabad`: As Chassidish (`THREE_PERIODS`), moot: the haflagah is counted in onahs here, so no weekday vest is found (rulings-log question 7) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: as Chassidish
@@ -881,7 +884,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 ### `vestos.findings-set-a-vest`: Blood found on a bedikah three times on one date or interval
 
 - `chassidish`: Sets a vest kavua kept lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side of an open question, awaiting the rav (rulings-log question 20) **(owner's decision, ADR 0086)**
-  - Who holds it: BB 10:7, p. קב [122]: three findings on the same date, or at equal intervals, set a vest "כמו בראיה גמורה". Kept here only lechumra, as a full vest kavua would also free her of onah beinonis. The app follows the findings alone: one finding joining later flows (BB 10 s.k. ז) is for the rav
+  - Who holds it: BB 10:7, p. קב [122]: three findings on the same date, or at equal intervals, set a vest "כמו בראיה גמורה". Kept here only lechumra, as a full vest kavua would also free her of onah beinonis: the owner's departure from BB's full vest, with no sefer for it, for the rav. The app follows the findings alone: one finding joining later flows (BB 10 s.k. ז) is for the rav
   - Who holds otherwise: Sets no vest (`NO_VEST`): Harei Besamim and the Levush (BB 10:7 s.k. ו); the app before this setting
 - `chabad`: As Chassidish (`LECHUMRA`), moot: blood on a bedikah is already a sighting here **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
   - Who holds it: KDT 8:17, p. לג [181658:49] ("כראיה ממש לכל דיני וסתות")

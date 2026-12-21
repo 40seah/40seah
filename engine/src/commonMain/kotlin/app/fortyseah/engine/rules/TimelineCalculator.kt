@@ -866,7 +866,7 @@ internal class TimelineCalculator(
             // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
             // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
             val here = kavuahs.set.filter { it.inEffectAt(s.slot) && (!s.whileStopped || it.withinBirthMonths) }
-            val inEffect = here.filterNot { it.fromFindings && it.pattern.lechumra }
+            val inEffect = here.filterNot { it.pattern.fromFindings && it.pattern.lechumra }
             val cancelling = here.filter { it.cancelsOnahBeinonis }
             val hitKavuahs = inEffect.filter { !it.pattern.lechumra && s.slot in it.hits }
 
@@ -992,7 +992,7 @@ internal class TimelineCalculator(
         // A vest kavua set by blood found on bedikahs: each interval from a finding (BB 10:7), until the next one, or
         // in full the next period too.
         for (f in findings) {
-            for (k in kavuahs.set.filter { it.fromFindings }) {
+            for (k in kavuahs.set.filter { it.pattern.fromFindings }) {
                 val later = if (k.pattern.lechumra) findings else findings + afterFindings
                 val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
                 val n = k.nextInterval[f.slot] ?: continue
@@ -1202,9 +1202,6 @@ internal class TimelineCalculator(
         /** Where its misses set it aside, each until a period on it brought it back, if one did. */
         val aside = mutableListOf<Stretch>()
 
-        /** Set by blood found on bedikahs (rav question 20): kept lechumra, followed by them alone; in full, by periods too. */
-        val fromFindings get() = pattern.fromFindings
-
         /** Set by sightings in the months after a birth (rav question 19): kept in them too. */
         val withinBirthMonths get() = pattern.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS
 
@@ -1350,9 +1347,9 @@ internal class TimelineCalculator(
             val over =
                 when {
                     // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
-                    k.fromFindings && pattern.lechumra && pattern.kind.byInterval -> findings
+                    pattern.fromFindings && pattern.lechumra && pattern.kind.byInterval -> findings
 
-                    k.fromFindings -> (findings + afterFindings.filter { it.countsForKavua }).sortedBy { it.slot }
+                    pattern.fromFindings -> (findings + afterFindings.filter { it.countsForKavua }).sortedBy { it.slot }
 
                     k.withinBirthMonths -> withBirthMonths
 

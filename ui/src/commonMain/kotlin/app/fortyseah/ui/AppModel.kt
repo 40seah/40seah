@@ -1012,7 +1012,8 @@ class AppModel(
         val snapshot = snapshot(now) ?: return
         val place = snapshot.place
         val day = date ?: snapshot.bedikahDate(now, place).date
-        // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing.
+        // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing; after one
+        // too early or late, a bedikah done again is saved.
         val open =
             when (slot) {
                 BedikahSlot.AfterOnah -> snapshot.today.afterOnah != null

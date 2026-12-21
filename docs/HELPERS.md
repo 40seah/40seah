@@ -408,7 +408,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
-- `textNamed`: a string by its name, for the names built from a key below and for `Source`'s.
+- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below and for `Source`'s; or
+  null where there is none.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
@@ -480,6 +481,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `RavPage`, `ravPage`: the questions page's lists: raised now, the others still open for her preset, and his answers.
 - `answerInForce`, `changedByRav`, `setByRav`: what is in force for a question, whether his answer changed its
   rule, and whether he, not Custom's page, sets a rule.
+- `askedAbout`: the day a line on Today asks her whether she checked on, which a tap opens the question for.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
 
@@ -683,6 +685,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
+- `Flag.ask`: a notice that the stricter side of a question for the rav decided something (ADR 0086).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,

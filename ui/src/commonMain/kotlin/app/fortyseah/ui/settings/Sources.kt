@@ -15,9 +15,7 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.source_label
-import app.fortyseah.ui.text.namedOrNull
 import app.fortyseah.ui.text.termsByTitle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +61,7 @@ enum class Source(
         // The plain text is Chassidish's ruling: only where that is the value in force, not after an edit or a rav.
         val chassidish = codec.value(Presets.of(PresetId.CHASSIDISH))
         return when {
-            Res.allStringResources.namedOrNull("${own}_ruling") != null -> own
+            textNamedOrNull("${own}_ruling") != null -> own
             settings.base == PresetId.CHASSIDISH && value == chassidish -> key
             else -> null
         }

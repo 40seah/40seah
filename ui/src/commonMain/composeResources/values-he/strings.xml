@@ -260,12 +260,12 @@
     <string name="option_dawn">מעלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">יום א׳ או ז׳ בלי בדיקה</string>
     <string name="rule_separation_missed_middle_day">יום בין א׳ לז׳ בלי בדיקה</string>
-    <string name="option_add_a_day">שואלים אותה; אם לא בדקה, מוסיפים יום</string>
+    <string name="option_add_a_day">שואלים אותך; אם לא בדקת, מוסיפים יום</string>
     <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
-    <string name="option_recount">שואלים אותה; אם לא בדקה, חוזרת וסופרת</string>
+    <string name="option_recount">שואלים אותך; אם לא בדקת, חוזרים וסופרים</string>
     <string name="option_day_1_and_7_enough">בדיעבד, די ביום א׳ וביום ז׳</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
@@ -297,7 +297,6 @@
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>
-    <string name="kavua_lechumra">נשמר לחומרא בלבד</string>
     <string name="kavua_in_doubt">בספק: חוששים גם לעונה בינונית</string>
     <string name="status_bedikah_not_in_time">הבדיקה של יום %1$s לא הייתה בזמנה · יש לשאול רב</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
