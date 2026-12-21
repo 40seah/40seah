@@ -554,7 +554,7 @@
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): [הראייה](sighting) ב־%1$s, נשמר שוב כי התאריך חל בזמן ראייה מאוחרת</string>
     <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">נדרשת בדיקה אחרי העונה</string>
-    <string name="status_kavua_suggested">דפוס שאולי הוא וסת קבוע · ראו בהגדרות</string>
+    <string name="status_kavua_suggested">ייתכן שנקבע וסת קבוע · ראו בהגדרות</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">כל %1$s ימים</string>
     <string name="kavua_haflagah_onahs">כל %1$s עונות</string>
