@@ -144,6 +144,8 @@ class LocationTest {
     /** What "Where are you?" picks when she taps "Allow location" and the phone then finds Jerusalem. */
     private fun pickedOnceAllowed(takesPhonesPlace: Boolean): List<Place> {
         val model = model().pastFirstRun()
+        // The store is shared: without this, a place found by an earlier call would be no news in this one.
+        model.chooseDefaultPlace(brooklyn)
         val picked = mutableListOf<Place>()
         val content = @Composable { Column { WhereChoices(model, platform, takesPhonesPlace) { picked += it } } }
         whileComposed(content = content) { scene ->
