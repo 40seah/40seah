@@ -15,10 +15,10 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0077, `StringsTest`). Keys and code names keep their
   current spelling.
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
-  "seven clean days", שבעה נקיים, די זיבן ריינע טעג; "Apart" or "Permitted", אסורה or מותרת, אפגעשיידט or מותר;
-  "postponed", אפגעשטופט, for a mikvah night or a Tisha B'Av put off.
+  "seven clean days", שבעה נקיים; "Apart" or "Permitted", אסורה or מותרת; "postponed" for a mikvah night or a
+  Tisha B'Av put off.
 - Hebrew follows the modern spelling without nekudos (ראייה, a vav doubled after a prefix: לווסת), except נדה.
-- Yiddish follows `docs/rules/yiddish.md`, its word list and spelling. Read it before writing any Yiddish.
+- Yiddish, its halachic terms included, follows `docs/rules/yiddish.md`. Read it before writing any Yiddish.
 - Nothing that can show on a locked phone says what the app is for: notification titles and bodies, their public
   versions ("Reminder", "Shabbat"), file names, the app's label on iOS. No sefer's title appears there either.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.

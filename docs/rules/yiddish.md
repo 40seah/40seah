@@ -1,7 +1,7 @@
 # Yiddish
 
-Source: ADR 0066 and the owner's word choices. Read this before you write or change a single Yiddish word: a string
-in any `values-yi` file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. `StringsTest` checks part of it.
+Source: ADRs 0066 and 0089. Read this before you write or change a single Yiddish word: a string in any `values-yi`
+file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
 
 ## How to write it
 
@@ -10,22 +10,38 @@ in any `values-yi` file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. `Strings
 - When people say the English word, write the English word in Yiddish letters: סעטינגס, אפדעיט, פייל, רעפארט,
   קענסל, מאוד. Never coin or revive a Yiddish word for it.
 - Unpointed spelling: no פּ, אָ, ײַ or ִ. The one exception is the language's own name, ייִדיש, in the language
-  picker. In running text the language and the calendar are אידיש and אידישע.
+  picker.
 - Speak to her as איר, with the plural command: קלייבט, שטעלט, דריקט, היט אפ. Never the singular קלייב or שטעל.
-- Halachic terms are the ones `docs/rules/text.md` lists, and also: זי האט געזעהן (זעהן with ה) in a sentence and
-  ראיה on labels and in rules; הפסק טהרה and ליל טבילה in full; היינט ליל טבילה; פלעק for a stain; נץ החמה; ליכט
-  צינדן.
+- Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל.
 - When a word you need is not below and you are not sure people say it, write the spoken word, list it in the pull
   request for the owner to check, and add the owner's choice to the table in the same change.
 
 ## Words
 
+Each word, halachic term and spelling has one row. `StringsTest.noYiddishTextUsesAWordTheRulesForbid` reads the
+Never column and fails when a Yiddish string or `CHANGELOG.yi.md` has one of its words at the start of a word. A
+Never word followed by its sense in brackets is wrong only in that sense, so reviewers check it, not the test.
+
 | Write | Never |
 |---|---|
+| די זיבן ריינע טעג | |
+| אפגעשיידט, מותר (the status word) | |
+| זי האט געזעהן (in a sentence), ראיה (on labels and in rules) | געזען |
+| הפסק טהרה, ליל טבילה, היינט ליל טבילה (always in full) | טבילה נאכט, טבילה־נאכט |
+| אפגעשטופט, אפשטופן (a mikvah night or a Tisha B'Av put off) | אפגעלייגט, אריבער |
+| פלעק (a stain) | |
+| נץ החמה, ליכט צינדן | |
+| אידיש, אידישע (the language, the calendar) | העברעיש, יידיש |
+| בודק געווען, זענט איר בודק געווען? | געבדקט, געבודקט |
+| וועג (her cycle, in plain text) | ציקל |
+| סדר, סדרים (a pattern of vestos) | מוסטער |
+| האלט (a vest kavua in effect) | אין קראפט |
 | סעטינגס | איינשטעלונגען |
-| מאכט אן אפדעיט, אפדעיט | דערנייערן |
+| סעטינגס (a preset's or rule's values) | ווערטן |
+| נומער (a value typed in) | ווערט (a value) |
+| מאכט אן אפדעיט, אפדעיט | דערנייערן, דערנייערט |
 | וואס איז ניי | וואס איז נייעס |
-| פייל (דער פייל) | טעקע |
+| פייל | טעקע |
 | רעפארט | באריכט |
 | הערה, הערות | באמערקונג, נאטיצן |
 | רשימה | ליסטע |
@@ -34,37 +50,29 @@ in any `values-yi` file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. `Strings
 | קענסל | אנולירן |
 | איבערשפרינגען | איבערהיפּן |
 | טוישן (a record), געטוישט | רעדאקטירן, געביטן |
-| סעטינגס (a preset's or rule's values) | ווערטן |
-| נומער (a value typed in) | ווערט |
 | דאטא | דאטן |
 | קאנעקשן | פארבינדונג |
-| ספליט סקרין | צעטיילטער סקרין |
+| ספליט סקרין | צעטיילט |
 | סי לעוועל | ים־שפיגל |
-| טעסט ווערסיע | פרובירונג ווערסיע |
+| טעסט ווערסיע | פרובירונג |
 | אינדערפרי / נאכמיטאג (AM / PM, a morning slot) | פארמיטאג, פרימארגן |
 | פארנאכט | אוונט |
-| וועג (her cycle, in plain text) | ציקל |
-| סדר, סדרים (a pattern of vestos) | מוסטער, מוסטערן |
-| מער פונקטליך, פונקטליכע | גענוי, גענויער |
+| מער פונקטליך, פונקטליכע | גענוי |
 | געוויזן (an option offered) | אנגעבאטן |
 | אוועקגעסוויפט (a notification) | אוועקגעווישט |
-| בודק געווען, זענט איר בודק געווען? | געבדקט, געבודקט |
 | דערלויבן | ערלויבן |
-| האלט (a vest kavua in effect) | אין קראפט |
 | וואס איר האט זיך געריכט | ערווארט |
-| יעצט, יעצטיגער | איצט, איצטיקער |
+| יעצט, יעצטיגער | איצט |
 | נאכאמאל (one word) | ווידער |
 | דערפאר | דעריבער |
 | ווי (as a file, as reminders) | אלס |
 | לויט דעם | דערלויט |
 | חוץ אויב | סיידן |
-| ליל טבילה | טבילה נאכט, טבילה־נאכט |
-| אפגעשטופט, אפשטופן | אפגעלייגט, אריבער, אריבערשיבן |
-| געזעהן | געזען |
-| אידיש | העברעיש, יידיש |
-
-## Spelling
-
-One spelling for each word: איין מאל, וויפיל, נאנט, ווייניגער, פרייטאג, נאכנישט, וואו (never ווו). דאטום is
-masculine (דער דאטום, דער זעלבער אידישער דאטום), plural דאטומס; never דאטע. רעקארד is feminine (די רעקארד, די זעלבע
-רעקארד), נומער masculine (דער נומער).
+| דאטום, דאטומס | דאטע |
+| איין מאל | איינמאל |
+| וויפיל | וויפל |
+| נאנט | נאענט |
+| ווייניגער | ווייניקער |
+| פרייטאג | פרייטיק |
+| נאכנישט | נאך נישט |
+| וואו | ווו |
