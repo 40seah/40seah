@@ -18,8 +18,7 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   "seven clean days", שבעה נקיים, די זיבן ריינע טעג; "Apart" or "Permitted", אסורה or מותרת, אפגעשיידט or מותר;
   "postponed", אפגעשטופט, for a mikvah night or a Tisha B'Av put off.
 - Hebrew follows the modern spelling without nekudos (ראייה, a vav doubled after a prefix: לווסת), except נדה.
-- Yiddish is today's everyday Yiddish, not the older style of the printed booklets: זי האט געזעהן (זעהן, with ה) in a
-  sentence, פלעק, אידיש (not העברעיש or יידיש), נץ החמה, ליכט צינדן, and הפסק טהרה and ליל טבילה in full.
+- Yiddish follows `docs/rules/yiddish.md`, its word list and spelling. Read it before writing any Yiddish.
 - Nothing that can show on a locked phone says what the app is for: notification titles and bodies, their public
   versions ("Reminder", "Shabbat"), file names, the app's label on iOS. No sefer's title appears there either.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.
