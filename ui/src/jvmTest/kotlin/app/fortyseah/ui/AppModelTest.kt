@@ -655,10 +655,10 @@ class AppModelTest {
         model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 6))
         assertEquals(count, store.entries.active().size)
 
-        // With no bedikah kept, neither Today nor the week shows any to check off.
+        // With no bedikah kept, Today and the week show only the bedikos she recorded, none still to do.
         store.settings.saveBedikahPlan(BedikahPlan.NONE)
-        assertTrue(todayTicks().isEmpty())
-        assertTrue(model.bedikahDays(now).all { it.ticks.isEmpty() })
+        assertEquals(listOf(BedikahSlot.OfDay(1)), todayTicks().map { it.slot })
+        assertTrue(model.bedikahDays(now).flatMap { it.ticks }.none { it.state == TickState.OPEN })
     }
 
     @Test

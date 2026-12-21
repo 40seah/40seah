@@ -35,7 +35,6 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
 import app.fortyseah.engine.rules.AfterBirth
-import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
@@ -64,6 +63,7 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
@@ -236,8 +236,6 @@ object NoPlatform : Platform
 /** An on/off setting kept on this phone, off until it is turned on. */
 enum class Flag(
     val key: String,
-    /** Stored the other way round, as the setting was first named. */
-    val inverted: Boolean = false,
 ) {
     APP_LOCK("app-lock"),
     HEBREW_CALENDAR("calendar-hebrew"),
@@ -565,7 +563,7 @@ class AppModel(
                 store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
             }
         }
-        store.settings.replaceTicksSwitch()
+        store.settings.dropTicksSwitch()
     }
 
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
@@ -611,7 +609,7 @@ class AppModel(
             platform.requestNotifications()
             setFlag(Flag.PAST_PERIODS_OFFER, true)
             // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
-            store.settings.saveBedikahPlan(BedikahPlan.NONE)
+            store.settings.startsWithNone(true)
             // A new phone has nothing new to see: What's new waits for the next update.
             sawWhatsNew()
         }
@@ -765,12 +763,12 @@ class AppModel(
         return true
     }
 
-    fun flag(flag: Flag): Boolean = (store.settings[flag.key]?.jsonPrimitive?.booleanOrNull ?: false) != flag.inverted
+    fun flag(flag: Flag): Boolean = store.settings[flag.key]?.jsonPrimitive?.booleanOrNull ?: false
 
     fun setFlag(
         flag: Flag,
         on: Boolean,
-    ) = put(flag.key, JsonPrimitive(on != flag.inverted))
+    ) = put(flag.key, JsonPrimitive(on))
 
     /** Keeps a setting on this phone; screens that read it recompose. */
     private fun put(
@@ -815,7 +813,7 @@ class AppModel(
                 snapshot.sevenDaysSoFar
                     .firstOrNull { it.date == date }
                     ?.times
-                    ?.minOrNull() ?: BedikahTime.MORNING
+                    ?.firstOrNull() ?: BedikahTime.MORNING
             return checkOff(first.slot, date) { it.bedikahTimeOf(date) }
         }
         saved(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place))
@@ -974,16 +972,18 @@ class AppModel(
         return dayTicks(sevenDay, stored)
     }
 
-    /** The bedikos she keeps on a day of the seven days, from [stored] as the engine files them, marked when too late. */
+    /**
+     * A day of the seven days' bedikos: those she keeps, and any other recorded in a slot of the day, from [stored] as
+     * the engine files them, marked when too late.
+     */
     private fun dayTicks(
         day: SevenDay,
         stored: List<StoredEntry>,
     ): List<BedikahTick> {
         val facts = day.bedikos.associateBy { it.entryId }
-        return bedikahTicks(
-            day.times.sorted().map { it.slot },
-            stored.filter { it.id in facts },
-        ) { facts.getValue(it.id) }
+        val entries = stored.filter { it.id in facts }
+        val slots = DAY_SLOTS.filter { s -> s in day.times.map { it.slot } || entries.any { it.bedikahSlot == s } }
+        return bedikahTicks(slots, entries) { facts.getValue(it.id) }
     }
 
     /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */
@@ -1069,11 +1069,12 @@ class AppModel(
         day: LocalDate,
         snapshot: Snapshot,
     ): Instant {
-        if (day == snapshot.date || slot !is BedikahSlot.OfDay) return snapshot.now
+        val time = (slot as? BedikahSlot.OfDay)?.let { BedikahTime.of(it.number) }
+        if (day == snapshot.date || time == null) return snapshot.now
         val deadline = snapshot.bedikahDeadline(day)
         return notificationPrefs().bedikahAt(
             day,
-            slot.number,
+            time,
             deadline,
             snapshot.bedikahStart(day),
             snapshot.place.timeZone,
@@ -1376,6 +1377,8 @@ class AppModel(
             }
         try {
             RecordsFile.apply(store, text)
+            // Her own history: with no plan in it, she keeps every bedikah, as before the plan (ADR 0088).
+            store.settings.startsWithNone(false)
             DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW

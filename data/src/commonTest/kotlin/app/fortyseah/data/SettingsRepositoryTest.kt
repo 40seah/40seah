@@ -164,7 +164,7 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun theBedikosSheKeepsAreASharedRowAndTheOldSwitchBecomesThem() {
+    fun theBedikosSheKeepsAreASharedRowAndANewPhoneStartsWithNone() {
         // None stored, as on a phone set up before the plan (ADR 0088): every one, as before.
         assertEquals(BedikahPlan.EVERY, settings.halachic().bedikos)
         val plan = BedikahPlan.NONE.with(1, BedikahTime.MORNING, true).with(7, BedikahTime.BEFORE_SUNSET, true)
@@ -182,17 +182,17 @@ class SettingsRepositoryTest {
         settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1],"x":[2]}"""))
         assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
 
-        // The old switch: on, she keeps none from now; off, she keeps what she has. Either way its row goes.
+        // The old switch only hid Today's check-offs: dropped, she keeps every bedikah, as her reminders had it.
         val phone = freshStore().settings
         phone.put("bedikah-ticks-hidden", JsonPrimitive(true))
-        phone.replaceTicksSwitch()
-        assertEquals(BedikahPlan.NONE, phone.bedikahPlan())
+        phone.dropTicksSwitch()
+        assertEquals(BedikahPlan.EVERY, phone.bedikahPlan())
         assertNull(phone["bedikah-ticks-hidden"])
-        val shown = freshStore().settings
-        shown.put("bedikah-ticks-hidden", JsonPrimitive(false))
-        shown.replaceTicksSwitch()
-        assertEquals(BedikahPlan.EVERY, shown.bedikahPlan())
-        assertNull(shown["bedikah-ticks-hidden"])
+        // A new phone keeps none until she ticks one; a backup restored brings her history, with every one again.
+        phone.startsWithNone(true)
+        assertEquals(BedikahPlan.NONE, phone.bedikahPlan())
+        phone.startsWithNone(false)
+        assertEquals(BedikahPlan.EVERY, phone.bedikahPlan())
     }
 
     @Test

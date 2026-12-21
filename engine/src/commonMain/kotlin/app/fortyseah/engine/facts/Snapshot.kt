@@ -24,6 +24,7 @@ import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.engine.time.DayBoundaries
@@ -51,7 +52,7 @@ data class SevenDay(
     val date: LocalDate,
     val day: Int,
     val bedikos: List<BedikahFact>,
-    val times: Set<BedikahTime>,
+    val times: List<BedikahTime>,
 )
 
 /** The [count] bedikos an onah calls for after it, from the entries since [since]. */
@@ -309,7 +310,7 @@ class Snapshot internal constructor(
             )?.takeIf { status.kind != PeriodKind.PERMITTED }
     }
 
-    /** The bedikah entries of [date], a day of [cycle]'s seven days. */
+    /** The bedikah entries of [date], a day of [cycle]'s seven days, and the times she keeps on it. */
     private fun sevenDay(
         cycle: Cycle,
         date: LocalDate,
@@ -318,8 +319,7 @@ class Snapshot internal constructor(
             timeline.bedikahDates.filterValues { it.date == date }.map { (id, d) ->
                 BedikahFact(id, d)
             }
-        val day = cycle.bedikahDayNumber(date)
-        return SevenDay(date, day, bedikos, settings.bedikos.times[day].orEmpty())
+        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos, cycle.keptOn(date, settings.bedikos))
     }
 
     /**

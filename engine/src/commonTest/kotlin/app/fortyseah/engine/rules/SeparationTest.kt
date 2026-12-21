@@ -8,6 +8,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.sampleSeparation
@@ -391,8 +392,7 @@ class SeparationTest {
     @Test
     fun onlyADaySheKeepsABedikahOnIsAskedAboutButEveryRecordedOneCounts() {
         // Synthetic: days 1, 4 and 7, as a rav may tell a woman with sensitive skin (ADR 0088); day 1 is 8 January.
-        val plan = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(BedikahTime.MORNING) })
-        val keeps147 = Presets.of(PresetId.CHASSIDISH).copy(bedikos = plan)
+        val keeps147 = Presets.of(PresetId.CHASSIDISH).copy(bedikos = days147())
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-07T15:00")

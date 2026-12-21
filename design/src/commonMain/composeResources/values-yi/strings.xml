@@ -7,6 +7,7 @@
     <string name="back">צוריק</string>
     <string name="increase">מער</string>
     <string name="decrease">ווייניקער</string>
+    <string name="grid_cell">%1$s, %2$s</string>
     <string name="setup_skip">איבערהיפּן</string>
     <string name="tab_today">היינט</string>
     <string name="go_to_date">גיין צו א דאטום</string>

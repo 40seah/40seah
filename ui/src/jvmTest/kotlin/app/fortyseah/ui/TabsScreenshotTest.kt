@@ -20,6 +20,7 @@ import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
@@ -74,6 +75,10 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     private fun model(at: Instant = now) = sampleModel(at)
 
+    /** Ticks just the bedikos of [plan] on the Bedikos card. */
+    private fun AppModel.keepOnly(plan: BedikahPlan) =
+        BedikahPlan.DAYS.forEach { d -> BedikahTime.entries.forEach { keepBedikah(d, it, it in plan.on(d)) } }
+
     /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
     private val largeFont = 1.5f
 
@@ -108,16 +113,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
-        // Synthetic: days 1, 4 and 7, as a rav may tell a woman (ADR 0088).
-        BedikahPlan.DAYS.forEach { d ->
-            BedikahTime.entries.forEach {
-                model.keepBedikah(
-                    d,
-                    it,
-                    d % 3 == 1 && it == BedikahTime.MORNING,
-                )
-            }
-        }
+        model.keepOnly(days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
@@ -141,6 +137,8 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
         model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
+        // Keeping none, the bedikah reminders say where to tick them.
+        model.keepOnly(BedikahPlan.NONE)
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         // On a phone with a version, so About offers What's new.
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, VersionedPhone("0.1.2")) }

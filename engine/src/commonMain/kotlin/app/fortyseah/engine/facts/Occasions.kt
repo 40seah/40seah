@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.deadlines
+import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.engine.time.HalachicClock
@@ -65,7 +66,7 @@ sealed interface Occasion {
         val day: Int,
         override val at: Instant,
         val from: Instant,
-        val times: Set<BedikahTime>,
+        val times: List<BedikahTime>,
     ) : Occasion {
         override val ends: Instant get() = at
     }
@@ -127,12 +128,11 @@ internal fun occasions(
             // Not once a sighting or the mikvah has ended the seven days.
             .filter { it in from..last && timeline.sevenDaysOn(it) == cycle }
             .forEach {
-                val day = cycle.dayOfSevenOn(it)
-                val times = settings.bedikos.times[day] ?: return@forEach
+                val times = cycle.keptOn(it, settings.bedikos).ifEmpty { return@forEach }
                 out +=
                     Occasion.BedikahDay(
                         it,
-                        day,
+                        cycle.bedikahDayNumber(it),
                         clock.bedikahDeadline(it, place),
                         clock.bedikahStart(it, place, settings.separation.bedikahFrom),
                         times,

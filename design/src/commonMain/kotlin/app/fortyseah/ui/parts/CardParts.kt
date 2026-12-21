@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.grid_cell
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
@@ -228,33 +229,42 @@ fun ToggleRow(
 }
 
 /**
- * A [Section] of rows, each with a check box under each of [columns], named once above them: [checked] and
- * [onChange] take the row's and the column's index. A screen reader names each box by its row and column.
+ * A [Section] of [rows], each with a check box under each of [columns], named once above them by [columnName]: for
+ * choices made by row and column alike. A screen reader names each box by its row and column.
  */
 @Composable
-fun CheckGrid(
-    rows: List<String>,
-    columns: List<String>,
-    checked: (row: Int, column: Int) -> Boolean,
-    onChange: (row: Int, column: Int, on: Boolean) -> Unit,
+fun <R, C> CheckGrid(
+    rows: List<R>,
+    columns: List<C>,
+    rowName: @Composable (R) -> String,
+    columnName: @Composable (C) -> String,
+    checked: (R, C) -> Boolean,
+    onChange: (R, C, Boolean) -> Unit,
 ) {
     val p = LocalPalette.current
     val cell = Modifier.width(Sizes.GridColumn)
     Section(null) {
-        LineWithEnd(
-            Modifier.fillMaxWidth().pageSides().padding(vertical = Space.Small),
-            end = {
-                columns.forEach { WholeWords(it, MaterialTheme.typography.labelMedium, color(p.textMuted), cell) }
-            },
-        ) {}
-        rows.forEachIndexed { r, row ->
-            RowFrame(row) {
-                columns.forEachIndexed { c, column ->
-                    val on = checked(r, c)
+        RowFrame("") {
+            columns.forEach {
+                WholeWords(
+                    columnName(it),
+                    MaterialTheme.typography.labelMedium,
+                    color(p.textMuted),
+                    cell,
+                )
+            }
+        }
+        rows.forEach { row ->
+            val title = rowName(row)
+            RowFrame(title) {
+                columns.forEach { column ->
+                    val on = checked(row, column)
+                    val name = stringResource(Res.string.grid_cell, title, columnName(column))
                     Box(
-                        cell
-                            .toggleable(on, role = Role.Checkbox) { onChange(r, c, it) }
-                            .semantics { contentDescription = "$row, $column" },
+                        cell.toggleable(on, role = Role.Checkbox) { onChange(row, column, it) }.semantics {
+                            contentDescription =
+                                name
+                        },
                         contentAlignment = Alignment.Center,
                     ) {
                         Checkbox(

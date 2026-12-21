@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -52,10 +53,10 @@ class RemindersTest {
         val start = Instant.parse("2027-01-08T12:20:00Z")
         val sunset = Instant.parse("2027-01-08T21:45:00Z")
         val early = NotificationPrefs(bedikahTime = LocalTime(6, 0))
-        assertEquals(start, early.bedikahAt(date, 1, sunset, start, brooklyn.timeZone))
+        assertEquals(start, early.bedikahAt(date, BedikahTime.MORNING, sunset, start, brooklyn.timeZone))
         assertEquals(
             Instant.parse("2027-01-08T14:00:00Z"),
-            NotificationPrefs().bedikahAt(date, 1, sunset, start, brooklyn.timeZone),
+            NotificationPrefs().bedikahAt(date, BedikahTime.MORNING, sunset, start, brooklyn.timeZone),
         )
     }
 
@@ -107,7 +108,7 @@ class RemindersTest {
     @Test
     fun onlyTheBedikosSheKeepsAreReminded() {
         // Synthetic: days 1, 4 and 7, before sunset only (ADR 0088). From day 3, Sunday Dec 6: days 4 and 7.
-        val plan = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(BedikahTime.BEFORE_SUNSET) })
+        val plan = days147(BedikahTime.BEFORE_SUNSET)
         val bedikos =
             schedule(separation, Instant.parse("2026-12-06T02:00:00Z"), settings = settings.copy(bedikos = plan))
                 .ahead

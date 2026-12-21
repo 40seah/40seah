@@ -18,13 +18,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.intOrNull
 
 /** Where a setting may go. */
 enum class SettingScope(
@@ -114,46 +111,39 @@ class SettingsRepository internal constructor(
     }
 
     /**
-     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, as on a phone set up before
-     * it or a backup made then, every one; a new phone stores none when its setup ends.
+     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
+     * unless this phone [startsWithNone].
      */
     fun bedikahPlan(): BedikahPlan {
-        val days = get(BEDIKOS_KEY) as? JsonObject ?: return BedikahPlan.EVERY
-        return BedikahPlan(
-            days
-                .mapNotNull { (day, times) ->
-                    val kept =
-                        (times as? JsonArray)?.mapNotNull { t ->
-                            BedikahTime.entries.firstOrNull {
-                                it.number ==
-                                    (t as? JsonPrimitive)?.intOrNull
-                            }
-                        }
-                    day.toIntOrNull()?.takeIf { it in BedikahPlan.DAYS }?.let { it to kept.orEmpty().toSet() }
-                }.toMap()
-                .filterValues { it.isNotEmpty() },
-        )
+        val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
+        return stored.readAs<Map<String, List<Int>>, BedikahPlan> { days ->
+            BedikahPlan.DAYS.fold(BedikahPlan.NONE) { plan, day ->
+                days[day.toString()].orEmpty().mapNotNull(BedikahTime::of).fold(plan) { p, t -> p.with(day, t, true) }
+            }
+        } ?: BedikahPlan.NONE
     }
 
     fun saveBedikahPlan(plan: BedikahPlan) =
         put(
             BEDIKOS_KEY,
-            JsonObject(
-                plan.times.entries.associate { (day, times) ->
-                    day.toString() to
-                        JsonArray(times.map { JsonPrimitive(it.number) })
+            recordJson.encodeToJsonElement(
+                plan.times.mapKeys { it.key.toString() }.mapValues { (_, t) ->
+                    t.sorted().map { it.number }
                 },
             ),
         )
 
-    /** Replaces the switch that hid Today's check-offs before the plan: with it on, she keeps none. Its row goes. */
-    fun replaceTicksSwitch() {
-        val hidden = get(TICKS_HIDDEN_KEY) ?: return
-        store.transaction {
-            if ((hidden as? JsonPrimitive)?.booleanOrNull == true) saveBedikahPlan(BedikahPlan.NONE)
-            remove(TICKS_HIDDEN_KEY)
-        }
-    }
+    /**
+     * Marks this phone, and only it, as keeping no bedikah until she ticks one: a new phone. With [on] false, as after
+     * a backup is restored, no plan stored means every one again.
+     */
+    fun startsWithNone(on: Boolean) = if (on) put(START_NONE_KEY, JsonPrimitive(true)) else remove(START_NONE_KEY)
+
+    /**
+     * Drops the per-phone switch that only hid Today's check-offs before the plan. Her reminders and questions went on,
+     * so she keeps every bedikah, as before, until she unticks one.
+     */
+    fun dropTicksSwitch() = remove(TICKS_HIDDEN_KEY)
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
@@ -304,7 +294,10 @@ class SettingsRepository internal constructor(
         /** The bedikos she keeps: each day's number to its times' numbers. */
         const val BEDIKOS_KEY = "bedikos"
 
-        /** The switch that hid Today's check-offs before the plan, read once by [replaceTicksSwitch]. */
+        /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
+        private const val START_NONE_KEY = "bedikos-start-none"
+
+        /** The switch that hid Today's check-offs before the plan, dropped by [dropTicksSwitch]. */
         private const val TICKS_HIDDEN_KEY = "bedikah-ticks-hidden"
 
         /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */

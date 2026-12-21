@@ -323,8 +323,14 @@ enum class BedikahTime(
 ) {
     MORNING(1),
 
-    /** The afternoon one, before sunset; one after sunset counts for the next day. */
+    /** One after sunset counts for the next day. */
     BEFORE_SUNSET(2),
+    ;
+
+    companion object {
+        /** The time saved under [number]; null for one this version does not know. */
+        fun of(number: Int): BedikahTime? = entries.firstOrNull { it.number == number }
+    }
 }
 
 /**
@@ -334,8 +340,8 @@ enum class BedikahTime(
 data class BedikahPlan(
     val times: Map<Int, Set<BedikahTime>>,
 ) {
-    /** Whether she keeps a bedikah on day [day] of the seven. */
-    fun keeps(day: Int): Boolean = !times[day].isNullOrEmpty()
+    /** The times she keeps on day [day] of the seven, in the day's order. */
+    fun on(day: Int): List<BedikahTime> = times[day].orEmpty().sorted()
 
     /** This plan with [time] of day [day] kept or not, as [on]. */
     fun with(
@@ -343,12 +349,11 @@ data class BedikahPlan(
         time: BedikahTime,
         on: Boolean,
     ): BedikahPlan {
-        val kept = times[day].orEmpty().let { if (on) it + time else it - time }
+        val kept = on(day).toSet().let { if (on) it + time else it - time }
         return BedikahPlan((times + (day to kept)).filterValues { it.isNotEmpty() })
     }
 
     companion object {
-        /** The days' numbers. */
         val DAYS = 1..FixedRules.SHARED.cleanDays
 
         /** Twice on every day, as the Shulchan Aruch has it lechatchilah (YD 196:4). */

@@ -15,6 +15,7 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.model.slot
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -143,7 +144,7 @@ fun kindName(kind: ShailahKind): String =
 fun slotName(slot: BedikahSlot): String =
     when {
         slot !is BedikahSlot.OfDay -> stringResource(Res.string.slot_after_onah)
-        slot.number == BedikahTime.BEFORE_SUNSET.number -> stringResource(Res.string.slot_before_sunset)
+        slot == BedikahTime.BEFORE_SUNSET.slot -> stringResource(Res.string.slot_before_sunset)
         else -> stringResource(Res.string.slot_morning)
     }
 

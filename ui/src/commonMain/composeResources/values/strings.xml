@@ -591,6 +591,7 @@
     <string name="slot_before_sunset">Before sunset</string>
     <string name="slot_after_onah">After onah</string>
     <string name="notif_bedikah_lead">Afternoon bedikah, before sunset</string>
+    <string name="notif_bedikos_none">No bedikah of the seven clean days is ticked, so none is reminded. Tick them under Bedikos.</string>
     <string name="notify_bedikah_sunset">Bedikah before sunset, %2$s · day %1$s of 7</string>
     <string name="notify_bedikah_after_onah">Bedikah after the onah</string>
     <string name="notify_prepare_mikvah">Mikvah night is %1$s. Prepare before candle lighting and check the mikvah’s hours.</string>
@@ -602,7 +603,7 @@
     <string name="entry_which_bedikah">Which bedikah</string>
     <string name="entry_mikvah_shailah_open">A shailah is still open · mikvah night holds only if it is OK</string>
     <string name="settings_bedikos">Bedikos</string>
-    <string name="bedikos_explain">Tick the bedikos of the seven clean days your rav told you to do. The app reminds you of them, shows them on Today to check off, and asks about a ticked day with none recorded. Every bedikah you record counts, ticked or not. Reminder times are under Notifications.</string>
+    <string name="bedikos_explain">Tick the bedikos of the seven clean days your rav told you to do. Only those show on Today to check off and come as reminders, and only about a ticked day does the app ask or note that none is recorded. Ticking does not change whether a bedikah you record counts. Reminder times are under Notifications.</string>
     <string name="bedikos_day">Day %1$s</string>
     <string name="status_prepare_after_shabbos">Mikvah night is after Shabbat: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>

@@ -716,14 +716,14 @@ private fun AutoSaveChoices(model: AppModel) {
 @Composable
 private fun BedikosChoices(model: AppModel) {
     val plan = model.rememberHalachic().bedikos
-    val days = BedikahPlan.DAYS.toList()
-    val times = BedikahTime.entries
     Note(stringResource(Res.string.bedikos_explain))
     CheckGrid(
-        days.map { stringResource(Res.string.bedikos_day, it.toString()) },
-        times.map { slotName(it.slot) },
-        { d, t -> times[t] in plan.times[days[d]].orEmpty() },
-        { d, t, on -> model.keepBedikah(days[d], times[t], on) },
+        BedikahPlan.DAYS.toList(),
+        BedikahTime.entries,
+        { stringResource(Res.string.bedikos_day, it.toString()) },
+        { slotName(it.slot) },
+        { day, time -> time in plan.on(day) },
+        model::keepBedikah,
     )
 }
 

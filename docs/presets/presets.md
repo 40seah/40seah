@@ -1020,6 +1020,9 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 
 ### Fixed in code: Bedikos in the seven days
 
+- `chassidish`: Lechatchilah twice a day, in the morning and before sunset; bedieved day 1 and day 7. In every preset, the bedikos the app reminds of and asks about are the ones she ticks, as her rav told her, and with none ticked it asks about no day, day 1 and day 7 included; a bedikah she records counts ticked or not **(owner's decision, ADR 0088: no gate on day 1 or day 7 for now; for the rav)**. When one counts for its day, and what a missed day she ticked does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day`
+  - Who holds it: SA 196:4, pp. קסד and קסו [187, 189] (twice a day lechatchilah; day 1 and day 7, "ואין להקל"); testers' rabbanim, to women with sensitive skin: days 1, 4 and 7 (no sefer found)
+  - Who holds otherwise: Every preset's posek requires day 1 and day 7 at least: SA 196:4; KDT 4:11 to 12; TH 2, 13:5; DT p. קלה
 - `chabad`: Lechatchilah twice a day, in the morning and before sunset; bedieved one on day 1 (the hefsek does not count) and one on day 7, at any time of day. When one counts for its day, and what a missed day does, are the settings `separation.bedikah-from`, `separation.missed-bedikah-day` and `separation.missed-middle-day`
   - Who holds it: KDT 4:11 to 12, p. יד [181658:30] ("פעמיים ביום, אחת בבוקר ... ואחת לפני שקיעת החמה")
   - Who holds otherwise:

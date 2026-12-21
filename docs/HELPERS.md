@@ -693,6 +693,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   on a `HalachicClock`.
 - `bedikahMatters`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether a day's missing bedikah matters, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
+- `keptOn`, `missingIsRaised`: the bedikos she keeps on a date (ADR 0088), and whether a day with none that counts
+  is asked about or noted. The engine, the occasions and the snapshot all go through them.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
   seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
   entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
@@ -784,7 +786,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 - `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
-- `BedikahPlan`, `BedikahTime`, `keeps`, `with`: the bedikos of the seven days she keeps (ADR 0088), read as
+- `BedikahPlan`, `BedikahTime`, `on`, `with`: the bedikos of the seven days she keeps (ADR 0088), read as
   `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the week and reminders read its
   `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
 
@@ -830,8 +832,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
-- `bedikahPlan`, `saveBedikahPlan`, `replaceTicksSwitch`: the bedikos of the seven days she keeps, one shared row
-  (ADR 0088), and the step from the old check-offs switch to it.
+- `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`, `dropTicksSwitch`: the bedikos of the seven days she keeps,
+  one shared row (ADR 0088); a new phone's start with none, on that phone only; and the old check-offs switch gone.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
 - `all`: every setting kept, this phone's own too, for a problem report.
@@ -914,6 +916,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   engine's snapshot at an instant, where she is then.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `days147`: the bedikos of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088).
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.

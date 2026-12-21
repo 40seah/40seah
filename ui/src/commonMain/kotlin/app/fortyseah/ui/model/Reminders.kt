@@ -142,17 +142,17 @@ data class NotificationPrefs(
     ): NotificationPrefs = copy(leads = leads + (kind to lead))
 
     /**
-     * When bedikah [number] (from 1) on [date] is due: the second before that day's [sunset] by the bedikah lead,
-     * the first at [bedikahTime], but not before [start], when one counts for the day.
+     * When the bedikah at [time] on [date] is due: the one before sunset by the bedikah lead before that day's
+     * [sunset], the morning one at [bedikahTime], but not before [start], when one counts for the day.
      */
     fun bedikahAt(
         date: LocalDate,
-        number: Int,
+        time: BedikahTime,
         sunset: Instant,
         start: Instant,
         tz: TimeZone,
     ): Instant =
-        if (number == BedikahTime.BEFORE_SUNSET.number) {
+        if (time == BedikahTime.BEFORE_SUNSET) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
             maxOf(LocalDateTime(date, bedikahTime).toInstant(tz), start)
@@ -220,18 +220,16 @@ object Reminders {
                         }
 
                         is Occasion.BedikahDay -> {
-                            o.times.sorted().map { it.slot }.filter { (o.date to it) !in checkedOff }.map { slot ->
-                                val text =
-                                    ReminderText.Bedikah(
-                                        slot,
-                                        o.day,
-                                        o.at.takeIf {
-                                            slot.number ==
-                                                BedikahTime.BEFORE_SUNSET.number
-                                        },
-                                    )
-                                val at = prefs.bedikahAt(o.date, slot.number, o.at, o.from, tz)
-                                Reminder(ReminderKind.BEDIKAH, at, text, o.at, bedikahDay = o.date)
+                            o.times.filter { (o.date to it.slot) !in checkedOff }.map { time ->
+                                val sunset = o.at.takeIf { time == BedikahTime.BEFORE_SUNSET }
+                                val at = prefs.bedikahAt(o.date, time, o.at, o.from, tz)
+                                Reminder(
+                                    ReminderKind.BEDIKAH,
+                                    at,
+                                    ReminderText.Bedikah(time.slot, o.day, sunset),
+                                    o.at,
+                                    bedikahDay = o.date,
+                                )
                             }
                         }
 
