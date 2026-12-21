@@ -260,6 +260,12 @@
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_recount">אויב זי האט נישט געבדקט, ציילט זי איבער</string>
+    <string name="rule_time_dawn">עלות השחר</string>
+    <string name="option_degrees_19_8">19.8°, אדער 90 מינוט פאר הנץ</string>
+    <string name="option_degrees_16_1">16.1°, אדער 72 מינוט פאר הנץ</string>
+    <string name="rule_vestos_reminder_bedikah_until">א דערמאנונג פאר א בדיקה נאך אן עונה: ביז ווען</string>
+    <string name="option_second_onah_or_a_day">דאס שפעטערע פון א טאג און דער סוף פון דער צווייטער עונה דערנאך</string>
+    <string name="option_a_day">א טאג נאך דער עונה</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>

@@ -370,8 +370,18 @@ class OnahRulesTest {
         val onah = h.timeline("2027-02-05", "2027-02-15").onahs.single { "haflagah20" in it.kinds() }
         assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
         assertTrue(onah.awaitsBedikah(onah.end))
-        // With nothing felt the vest lapses: the reminder is gone a day later (p. 69).
-        assertFalse(onah.awaitsBedikah(onah.end + 1.days))
+        // With nothing felt the vest lapses (p. 69): by the stricter default, at the later of a day after and the end
+        // of the second onah after (rav question 30).
+        val until = assertNotNull(onah.bedikahAwaitedUntil)
+        assertTrue(until >= onah.end + 1.days)
+        assertFalse(onah.awaitsBedikah(until))
+        val aDay = customVestos { it.copy(reminderBedikahUntil = ReminderBedikahUntil.A_DAY) }
+        val plain =
+            h.timeline(aDay, LocalDate(2027, 2, 5), LocalDate(2027, 2, 15)).onahs.single {
+                "haflagah20" in
+                    it.kinds()
+            }
+        assertEquals(plain.end + 1.days, plain.bedikahAwaitedUntil)
     }
 
     @Test

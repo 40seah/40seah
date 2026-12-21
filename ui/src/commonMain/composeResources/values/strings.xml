@@ -270,6 +270,12 @@
     <string name="bedikah_before_dawn">%1$s · before dawn</string>
     <string name="type_missed_bedikah">Bedikah missed</string>
     <string name="option_recount">If she missed it, she counts the seven clean days again</string>
+    <string name="rule_time_dawn">Dawn</string>
+    <string name="option_degrees_19_8">19.8°, or 90 minutes before sunrise</string>
+    <string name="option_degrees_16_1">16.1°, or 72 minutes before sunrise</string>
+    <string name="rule_vestos_reminder_bedikah_until">A reminder bedikah after an onah: until when</string>
+    <string name="option_second_onah_or_a_day">The later of a day and the end of the second onah after</string>
+    <string name="option_a_day">A day after the onah</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
     <string name="option_ask_rav">Ask your rav; mikvah night stays</string>

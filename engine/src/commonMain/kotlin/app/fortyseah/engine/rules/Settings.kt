@@ -141,6 +141,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -381,6 +382,15 @@ enum class VestSpan {
     SIGHTING_ONAH,
 }
 
+/** Until when a reminder bedikah after an onah of haflagah or yom hachodesh is asked for. */
+enum class ReminderBedikahUntil {
+    /** The later of a day after the onah and the end of the second onah after it (rav question 30). */
+    SECOND_ONAH_OR_A_DAY,
+
+    /** A day after the onah. */
+    A_DAY,
+}
+
 /** Whether the onah before onah beinonis is kept too: the day of day 29 when the night of day 30 is kept. */
 enum class OrZaruaBeforeBeinonis {
     NEVER,
@@ -599,6 +609,7 @@ data class VestosRules(
     val onahBeinonisLongCycles: LongCycles,
     val beinonisBedikahDays: BeinonisBedikahDays,
     val beinonisBedikah: BeinonisBedikah,
+    val reminderBedikahUntil: ReminderBedikahUntil,
     val orZaruaFor: OrZaruaFor,
     /** The Or Zarua onah before a yom hachodesh carried a month and a longer interval still pending. */
     val orZaruaCarriedOver: Kept,

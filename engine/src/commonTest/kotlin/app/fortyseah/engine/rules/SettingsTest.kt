@@ -33,7 +33,7 @@ class SettingsTest {
             mapOf<String, (HalachicSettings) -> Any>(
                 "separation" to { it.separation },
                 "vestos" to { it.vestos },
-                "time" to { it.onahTimes },
+                "time" to { it.onahTimes to it.time },
             )
         for ((key, value) in changed) {
             val edited = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", key to value))
@@ -62,6 +62,7 @@ class SettingsTest {
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
+                "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
                 "vestos.findings-set-a-vest" to "lechumra",
@@ -72,8 +73,9 @@ class SettingsTest {
                 "vestos.long-cycles" to "always-kept",
                 "vestos.beinonis-bedikah-days" to "days-30-and-31",
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
+                "vestos.reminder-bedikah-until" to "second-onah-or-a-day",
                 "vestos.or-zarua-vestos" to "every-vest",
-                "vestos.onah-before-beinonis" to "never",
+                "vestos.onah-before-beinonis" to "after-night-onset",
                 "vestos.or-zarua-carried-over" to "kept",
                 "vestos.or-zarua-on-mikvah-night" to "kept",
                 "vestos.haflagah-counted" to "days-onset-to-onset",

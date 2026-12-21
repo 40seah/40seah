@@ -12,6 +12,14 @@ class ZmanimTableTest {
         assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), ZmanimTable.timeRules { null })
         assertEquals(listOf("16.1-degrees"), LuachZman.DAWN.starting.map { it.key })
         assertEquals(listOf("chatzos"), LuachZman.MIDDAY.starting.map { it.key })
+        // The dawn the rules count from is the earlier one, 19.8°, until the rav answers question 26.
+        assertEquals(Dawn.DEGREES_19_8, TimeRules().dawn)
+    }
+
+    @Test
+    fun theTableKeepsThePresetsDawn() {
+        val base = TimeRules(dawn = Dawn.DEGREES_16_1)
+        assertEquals(Dawn.DEGREES_16_1, ZmanimTable.timeRules(base) { null }.dawn)
     }
 
     @Test
@@ -20,15 +28,15 @@ class ZmanimTableTest {
         val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 18)
         val rows = ZmanimTable.rows(rules)
         assertEquals(mapOf(CalendarTime.NIGHTFALL.key to "degrees:8.5", CalendarTime.CANDLE_LIGHTING.key to null), rows)
-        assertEquals(rules, ZmanimTable.timeRules(rows::get))
+        assertEquals(rules, ZmanimTable.timeRules(stored = rows::get))
         val candles = TimeRules(candleLightingMinutes = 40)
-        assertEquals(candles, ZmanimTable.timeRules(ZmanimTable.rows(candles)::get))
+        assertEquals(candles, ZmanimTable.timeRules(stored = ZmanimTable.rows(candles)::get))
     }
 
     @Test
     fun aRowThisVersionCannotReadIsTheStartingValue() {
         val bad = mapOf(CalendarTime.NIGHTFALL.key to "minutes:abc", CalendarTime.CANDLE_LIGHTING.key to "91")
-        assertEquals(TimeRules(), ZmanimTable.timeRules(bad::get))
+        assertEquals(TimeRules(), ZmanimTable.timeRules(stored = bad::get))
     }
 
     @Test

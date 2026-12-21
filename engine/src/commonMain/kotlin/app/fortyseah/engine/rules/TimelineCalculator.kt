@@ -856,6 +856,11 @@ internal class TimelineCalculator(
                                 .plusOnahs(
                                     -1,
                                 ).takeIf { withOrZarua && it !in kept && keepBeinonis(it) }
+                        // Kept after a night onset, the stricter side (Taharas Yisrael 189:6; rav question 11).
+                        if (before != null && ves.orZaruaBeforeBeinonis == OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET) {
+                            val q = RavQuestion.ONAH_BEFORE_BEINONIS
+                            flagOnce(Flag(FlagKind.STRICTER_DEFAULT, before.window().start, s.id, q))
+                        }
                         for (slot in slots.filter(::keepBeinonis)) {
                             add(slot, reason, paused, lead, before = before.takeIf { slot == slots.first() })
                         }
@@ -1774,10 +1779,21 @@ internal class TimelineCalculator(
                     bedikah = bedikah,
                     bedikos = bedikos,
                     bedikahAt = bedikahs.filter { it >= window.start }.getOrNull(bedikos - 1)?.takeIf { needsBedikah },
+                    bedikahAwaitedUntil = bedikah?.awaitedFor?.let { reminderUntil(slot, window.end + it) },
                 )
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
             .filter { it.end > rangeStart || (it.heldUntil ?: rangeEnd) > rangeStart }
+
+    /** Until when a reminder bedikah after [slot] is asked for: [aDay] after it, or later by the setting. */
+    private fun reminderUntil(
+        slot: OnahSlot,
+        aDay: Instant,
+    ): Instant =
+        when (ves.reminderBedikahUntil) {
+            ReminderBedikahUntil.SECOND_ONAH_OR_A_DAY -> maxOf(aDay, slot.plusOnahs(REMINDER_ONAHS).window().end)
+            ReminderBedikahUntil.A_DAY -> aDay
+        }
 
     /** Whether [slot], at [window] here, after her latest period, begins sooner on another clock than at its place. */
     private fun startsSoonerHere(
@@ -1912,6 +1928,9 @@ internal class TimelineCalculator(
 
         /** Two terms in a row, intervals or dates, show a step: the second less the first. */
         const val TERMS_OF_A_STEP = 2
+
+        /** A reminder bedikah is asked for until the end of this onah after its own, by the setting (rav question 30). */
+        const val REMINDER_ONAHS = 2
 
         /** How many nights past the planned one a mikvah night can move. */
         const val MAX_MOVE_DAYS = 7

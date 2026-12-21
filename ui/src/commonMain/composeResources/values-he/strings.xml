@@ -262,6 +262,12 @@
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">אם לא בדקה, חוזרת וסופרת</string>
+    <string name="rule_time_dawn">עלות השחר</string>
+    <string name="option_degrees_19_8">19.8°, או 90 דקות לפני הנץ</string>
+    <string name="option_degrees_16_1">16.1°, או 72 דקות לפני הנץ</string>
+    <string name="rule_vestos_reminder_bedikah_until">תזכורת לבדיקה אחר עונה: עד מתי</string>
+    <string name="option_second_onah_or_a_day">המאוחר מבין יום אחד וסוף העונה השנייה שאחריה</string>
+    <string name="option_a_day">יום אחד אחר העונה</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
     <string name="option_ask_rav">לשאול רב; ליל הטבילה נשאר</string>

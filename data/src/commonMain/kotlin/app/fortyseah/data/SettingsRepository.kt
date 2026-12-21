@@ -102,7 +102,7 @@ class SettingsRepository internal constructor(
      */
     fun halachic(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
-        val time = if (settings.isEditable) ZmanimTable.timeRules(::text) else settings.time
+        val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
         return settings.copy(time = time, kavuaDecisions = kavuaDecisions())
     }
 

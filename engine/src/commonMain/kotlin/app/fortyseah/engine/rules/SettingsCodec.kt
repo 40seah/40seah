@@ -1,5 +1,7 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.time.Dawn
+import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.validOrNull
 
 /**
@@ -92,6 +94,7 @@ object SettingsCodec {
     private val life = ves.under(RuleGroup.PREGNANCY_AND_BIRTH)
     private val onahTimes =
         Section("time", RuleGroup.ONAH, { it.onahTimes }, { s, v: OnahTimes -> s.copy(onahTimes = v) })
+    private val zmanim = Section("time", RuleGroup.ONAH, { it.time }, { s, v: TimeRules -> s.copy(time = v) })
 
     /** Every rule, in the order the Custom page lists them within its topics. */
     val rules: List<Rule> =
@@ -123,6 +126,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(tishaBavPutOff = v) }),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
+            zmanim.choice<Dawn>("dawn", { it.dawn }, { r, v -> r.copy(dawn = v) }),
             onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
                 it.beinHashmashosSighting
             }, { r, v -> r.copy(beinHashmashosSighting = v) }),
@@ -149,6 +153,9 @@ object SettingsCodec {
             beinonis.choice<BeinonisBedikah>("beinonis-bedikah", {
                 it.beinonisBedikah
             }, { r, v -> r.copy(beinonisBedikah = v) }),
+            beinonis.choice<ReminderBedikahUntil>("reminder-bedikah-until", {
+                it.reminderBedikahUntil
+            }, { r, v -> r.copy(reminderBedikahUntil = v) }),
             orZarua.choice<OrZaruaFor>("or-zarua-vestos", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
             orZarua.choice<OrZaruaBeforeBeinonis>("onah-before-beinonis", {
                 it.orZaruaBeforeBeinonis

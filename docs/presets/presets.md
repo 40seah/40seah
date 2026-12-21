@@ -193,9 +193,9 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.onah-before-beinonis`: The onah before onah beinonis
 
-- `chassidish`: Not kept (`NEVER`), when day 30 is not also the date (BB 9:8, "כשאינו ביום החודש"); when it is, the date vest's own Or Zarua onah (BB 9:5, `vestos.or-zarua-vestos`) falls on that day
-  - Who holds it: BB 9:8 (as "י"א"); R. Y. C. M. Friedman, Satmar dayan (BB 9 n. 10); Klausenburg (Divrei Yatziv YD 72; Nitei Gavriel 92 n. 37)
-  - Who holds otherwise: Kept after a night onset: Taharas Yisrael 189:6 and the Pupa Rav's glosses on Keren Ledavid 178 (both in BB 9 n. 10); OH 184:4 n. 21 (OCR only); Sugah 31:3. Kept after any onset ("ה' עונות"): Agurah 189:1, from his teachers. BB 9:8 gives only the lenient view in the text, as "י"א"; the stringent one is in n. 10, as "יש סוברים". He does not decide in so many words. N. 10 adds that the practical difference is small, since relations by day are forbidden anyway ("שהרי ביום בלא"ה אסור לשמש")
+- `chassidish`: Kept after a night onset (`AFTER_NIGHT_ONSET`): the stricter side of an open question, awaiting the rav (rulings-log question 11) **(owner's decision, ADR 0086)**. The app before this setting did not keep it when day 30 is not also the date (BB 9:8, "כשאינו ביום החודש"); when it is, the date vest's own Or Zarua onah (BB 9:5, `vestos.or-zarua-vestos`) falls on that day
+  - Who holds it: Taharas Yisrael 189:6 and the Pupa Rav's glosses on Keren Ledavid 178 (both in BB 9 n. 10); OH 184:4 n. 21 (OCR only); Sugah 31:3
+  - Who holds otherwise: Not kept: BB 9:8 (as "י"א"); R. Y. C. M. Friedman, Satmar dayan (BB 9 n. 10); Klausenburg (Divrei Yatziv YD 72; Nitei Gavriel 92 n. 37). Kept after any onset ("ה' עונות"): Agurah 189:1, from his teachers. BB 9:8 gives only the lenient view in the text, as "י"א"; the stringent one is in n. 10, as "יש סוברים". He does not decide in so many words. N. 10 adds that the practical difference is small, since relations by day are forbidden anyway ("שהרי ביום בלא"ה אסור לשמש")
 - `chabad`: Not kept (`NEVER`)
   - Who holds it: Hendel p. 173 [85199:169]: some keep an Or Zarua onah, but the Alter Rebbe neither rules so nor mentions it; KDT keeps one onah for a vest and the 24 hours of day 30 for onah beinonis, and never names an Or Zarua onah (searched "אור זרוע", none; OCR only); TK 24:29, p. תריא [26966:253]: for those who follow the SAH, the 24 hours of day 30 and no more, with the Or Zarua as other communities' custom (n. 57)
   - Who holds otherwise: Kept: RME DT p. ס. After a night onset: the Pupa Rav (BB 9 n. 10); Sugah 31:3
@@ -262,6 +262,18 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `mordechai-eliyahu`: Two bedikos, at the start and the end of the onah kept, and a moch dachuk (or a tampon or tight white undergarment) through the onah, DT: "הבדיקה הטובה ביותר", DTH: "טוב" (`START_AND_END`). When the closing bedikah is done differs between the editions: DT p. סא [70], in his lifetime, at the start of the next onah ("אם עונתה ביום תבדוק עצמה [ב]תחילת הלילה שאחריו, ואם עונתה בלילה תבדוק עצמה בתחילת היום שאחריו. לילה לענין זה: מיציאת הכוכבים ויום מהנץ החמה"); DTH 6:8, p. 94 [92], posthumous, inside the onah (day: after sunrise and before sunset; night: at nightfall and before sunrise), and a woman at work may do the last about two hours before sunset (Q&A ז, "ת: כשעתיים לפני השקיעה")
   - Who holds it: DT p. ס [69] ("בודקת בדיקה פנימית יסודית בתחילת העונה שחוששת בה ובסופה"; moch dachuk, tampon or "בגד תחתון לבן המהודק לגוף") and DT p. סא [70]; DTH 6:8 to 6:9 and Q&A ז, pp. 94 to 95 [92 to 93] ("בודקת בדיקה פנימית יסודית בתחלת העונה ובסופה"; "ת: כשעתיים לפני השקיעה"); the cloth: Shu"t HaRav HaRashi 5748-49, 154, pp. 372 to 373 [Otzar 199578: 375 to 376] (reprinted DTH 6:9 Q&A ח, p. 95 [93]; in his name, by his assistant: "ואין זה חומרא בלבד, אלא חומרא הקרובה לדין"); KDH 155 n. יא, p. תר [622]
   - Who holds otherwise: Once, near the end: ROY TH 3:2. At least once on each of days 30 and 31, best after sunset at the end of the day: Chassidish (BB 11:3, which gives five as the full order; 11 n. 10). Once on day 30, at no stated time: SAH 189 s.k. 1
+
+### `vestos.reminder-bedikah-until`: Until when a reminder bedikah after an onah is asked for
+
+- `chassidish`: The later of a day after the onah and the end of the second onah after it (`SECOND_ONAH_OR_A_DAY`): the stricter side of an open question, awaiting the rav (rulings-log question 30) **(owner's decision, ADR 0086)**. Only the reminder changes; no halachic result does
+  - Who holds it: Code of Jewish Family Purity, p. 69: a day after the onah, after which the vest lapses; counted in onahs, the second onah after can end later than a day, so the later of the two is kept
+  - Who holds otherwise: A day after the onah (`A_DAY`): the app before this setting
+- `chabad`: As Chassidish (`SECOND_ONAH_OR_A_DAY`) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`SECOND_ONAH_OR_A_DAY`) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
 
 ### Note: `mordechai-eliyahu`
 
@@ -514,6 +526,18 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds otherwise: Bach; Shach 184:7
 
 ## Haflagah
+
+### `time.dawn`: Dawn, for a day onah or a bedikah from dawn and the end of mikvah night
+
+- `chassidish`: The sun 19.8° below the horizon, or 90 minutes before sunrise where it never gets so low (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086)**
+  - Who holds it: the earlier dawn is stricter both ways here: a day onah from dawn begins sooner, and mikvah night ends sooner; no sefer read yet, for the rav
+  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting
+- `chabad`: As Chassidish (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086; not searched in the Chabad sefarim, for the rav)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish (`DEGREES_19_8`): the stricter side of an open question, awaiting the rav (rulings-log question 26) **(owner's decision, ADR 0086)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
 
 ### `vestos.haflagah-counted`: How counted
 

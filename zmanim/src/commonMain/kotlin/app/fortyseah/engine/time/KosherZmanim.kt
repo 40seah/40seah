@@ -25,12 +25,7 @@ class KosherZmanim(
         val sunset = calendar.seaLevelSunset
         return DayZmanim(
             date = date,
-            // The luach's first dawn, the one the Zmanim page shows until she chooses.
-            dawn =
-                LuachZman.DAWN.shitos
-                    .first()
-                    .time(calendar)
-                    .momentOfOccurrence,
+            dawn = calendar.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + rules.dawn.degrees),
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),

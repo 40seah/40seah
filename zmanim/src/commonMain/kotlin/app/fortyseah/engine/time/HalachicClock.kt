@@ -88,7 +88,7 @@ class HalachicClock(
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
         // Where the sun never gets there; flagged on its own, as only some onahs use it.
-        val dawn = z.dawn ?: (sunrise - FALLBACK_DAWN_MINUTES.minutes)
+        val dawn = z.dawn ?: (sunrise - rules.dawn.fallbackMinutes.minutes)
         val sunset = orClock(z.sunset, FALLBACK_SUNSET)
 
         fun afterSunset(
@@ -287,9 +287,6 @@ class HalachicClock(
 
         /** Where sunset or a nightfall in degrees is missing and no sunrise follows: Rabbeinu Tam's minutes. */
         const val FALLBACK_NIGHTFALL_MINUTES = TimeRules.RABBEINU_TAM_MINUTES
-
-        /** Where the sun never gets low enough for dawn: these minutes before sunrise, as `alos72`; for the rav. */
-        const val FALLBACK_DAWN_MINUTES = 72
     }
 }
 

@@ -16,6 +16,15 @@ enum class RavQuestion(
     /** A vest kavua on the 30th past a month with no 30th is kept only lechumra. */
     KAVUA_PAST_A_SHORT_MONTH(12),
 
+    /** The onah before onah beinonis is kept after a night onset. */
+    ONAH_BEFORE_BEINONIS(11),
+
+    /** Dawn is at 19.8°, or 90 minutes before sunrise. */
+    EARLY_DAWN(26),
+
+    /** A reminder bedikah is asked for until the end of the second onah after, when that is later than a day. */
+    REMINDER_BEDIKAH(30),
+
     /** An Or Zarua onah on mikvah night keeps her from immersing. */
     OR_ZARUA_ON_MIKVAH_NIGHT(9),
 

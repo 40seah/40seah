@@ -6,6 +6,8 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -23,6 +25,7 @@ class TimelineFactsTest {
         start: Instant,
         end: Instant,
         bedikah: BedikahOnOnah? = BedikahOnOnah.REQUIRED,
+        awaitedUntil: Instant? = null,
     ) = VesesOnah(
         OnahSlot(LocalDate(2027, 1, 11), Onah.NIGHT),
         HebrewLocalDate(5787, HebrewMonth.SHEVAT, 3),
@@ -32,6 +35,7 @@ class TimelineFactsTest {
         isApproximate = false,
         startsSoonerHere = false,
         bedikah = bedikah,
+        bedikahAwaitedUntil = awaitedUntil,
     )
 
     private fun timeline(vararg onahs: VesesOnah) = Timeline(periods, onahs.toList(), emptyList(), emptyList(), null)
@@ -50,10 +54,11 @@ class TimelineFactsTest {
     }
 
     @Test
-    fun aReminderBedikahIsAwaitedADayARequiredOneUntilRecordedAndNoneWhenNoneIsCalledFor() {
+    fun aReminderBedikahIsAwaitedUntilItsTimeARequiredOneUntilRecorded() {
         val end = mikvah + 20.hours
-        assertEquals(end + 1.days, onah(mikvah, end, BedikahOnOnah.REMINDER_ONLY).bedikahAwaitedUntil)
-        assertEquals(null, onah(mikvah, end, BedikahOnOnah.REQUIRED).bedikahAwaitedUntil)
-        assertEquals(null, onah(mikvah, end, null).bedikahAwaitedUntil)
+        val reminder = onah(mikvah, end, BedikahOnOnah.REMINDER_ONLY, awaitedUntil = end + 1.days)
+        assertTrue(reminder.awaitsBedikah(end))
+        assertFalse(reminder.awaitsBedikah(end + 1.days))
+        assertTrue(onah(mikvah, end, BedikahOnOnah.REQUIRED).awaitsBedikah(end + 10.days))
     }
 }

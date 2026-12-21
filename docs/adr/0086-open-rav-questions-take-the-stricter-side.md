@@ -41,6 +41,11 @@ your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accep
   moves with it (question 16, BB 16:1 to 2). R. Ovadia Yosef's and R. Mordechai Eliyahu's presets start the seven days
   again after it instead, as their sources do (TH 2, 13:5; DT pp. קלד to קלה). The popup that asks her comes with the
   shared one for rav questions.
+- **Onahs and times.** After a night onset the day onah before onah beinonis is kept too, with a notice (question 11,
+  Taharas Yisrael 189:6 in BB 9 n. 10). Dawn is 19.8°, or 90 minutes before sunrise where the sun never gets so low
+  (question 26): a halachic rule set with the preset, not in the zmanim table, while the Zmanim page still shows the
+  luach's dawns. A reminder bedikah after an onah of haflagah or yom hachodesh is asked for until the later of a day
+  and the end of the second onah after it (question 30); only the reminder changes.
 
 ## Consequences
 
@@ -56,4 +61,7 @@ each with a bedikah; a weekday vest is offered after three periods; a kavua of t
 patterns in the 24 months after a birth or of blood on a bedikah, add their onahs and keep onah beinonis. Every change
 awaits the rav. `separation.bedikah-from` (`sunrise`) and `separation.missed-bedikah-day` (`add-a-day`) are new too:
 a morning bedikah before sunrise no longer counts, a missing day between now has a note, and a day 1 or 7 she says
-she missed moves mikvah night a day. The later groups of questions are recorded here as they are built.
+she missed moves mikvah night a day. `vestos.onah-before-beinonis` moves for Chassidish from `never` to
+`after-night-onset`, and `time.dawn` (`degrees-19-8`) and `vestos.reminder-bedikah-until` (`second-onah-or-a-day`) are
+new: after a night onset day 29's day onah is kept, and mikvah night, a day onah from dawn and a bedikah from dawn go
+by the earlier dawn. The later groups of questions are recorded here as they are built.

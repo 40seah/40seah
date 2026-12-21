@@ -72,6 +72,25 @@ inline fun <T> validOrNull(read: () -> T): T? =
         null
     }
 
+/** Dawn, for the rules that count from it; the Zmanim page shows the luach's own dawns. */
+enum class Dawn(
+    /** The sun's depression below the geometric horizon. */
+    val degrees: Double,
+    /** Where the sun never gets so low: these minutes before sunrise; for the rav. */
+    val fallbackMinutes: Int,
+) {
+    /** The earlier dawn: the stricter side of an open question for the rav (rulings-log question 26). */
+    DEGREES_19_8(EARLY_DAWN_DEGREES, EARLY_DAWN_MINUTES),
+
+    /** The luach's first dawn, as `alosHashachar`, or 72 minutes, as `alos72`. */
+    DEGREES_16_1(DAWN_DEGREES, DAWN_MINUTES),
+}
+
+private const val EARLY_DAWN_DEGREES = 19.8
+private const val EARLY_DAWN_MINUTES = 90
+private const val DAWN_DEGREES = 16.1
+private const val DAWN_MINUTES = 72
+
 /**
  * Onahs run sunrise to sunset and sunset to sunrise, the night belonging to the next day (Code of Jewish Family
  * Purity, pp. 25, 63), at sea level as printed calendars give them.
@@ -84,6 +103,8 @@ data class TimeRules(
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
     /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
+    /** A halachic rule set with the preset, not in the zmanim table. */
+    val dawn: Dawn = Dawn.DEGREES_19_8,
 ) {
     init {
         require(

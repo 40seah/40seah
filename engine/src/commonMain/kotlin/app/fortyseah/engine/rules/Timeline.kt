@@ -320,6 +320,11 @@ data class VesesOnah(
     val bedikos: Int = ONE_BEDIKAH,
     /** The last of the bedikos recorded from the onah's start, once all are, if they are called for. */
     val bedikahAt: Instant? = null,
+    /**
+     * Until when the bedikah after it is asked for, by [BedikahOnOnah.awaitedFor] and [ReminderBedikahUntil]: null
+     * when it is asked for until recorded, or when none is called for.
+     */
+    val bedikahAwaitedUntil: Instant? = null,
 ) {
     /**
      * Until when the onah keeps her separated: its end, or with a required bedikah the later of its end and the
@@ -327,13 +332,6 @@ data class VesesOnah(
      */
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
-
-    /**
-     * Until when the bedikah after it is asked for, by [BedikahOnOnah.awaitedFor]: null when it is asked for until
-     * recorded, or when none is called for.
-     */
-    val bedikahAwaitedUntil: Instant?
-        get() = bedikah?.awaitedFor?.let { end + it }
 
     /** It calls for a bedikah after it, and none is recorded. */
     val bedikahMissing: Boolean get() = bedikah != null && bedikahAt == null
