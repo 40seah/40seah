@@ -687,6 +687,12 @@ class OnahRulesTest {
             listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
             toAdarI.timeline("2025-03-30", "2025-03-30").ravQuestions(),
         )
+        // Synthetic: a birth on 1 Adar 5785, whose month 24 is Adar I 5787: the question stands.
+        val adar = History().apply { add(EntryType.BIRTH, "2025-03-01T10:00") }
+        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), adar.timeline("2025-03-01", "2025-03-01").ravQuestions())
+        // Synthetic: a birth on 1 Adar II 5787; no leap year's Adar follows in its months: no question.
+        val adarII = History().apply { add(EntryType.BIRTH, "2027-03-10T10:00") }
+        assertEquals(emptyList(), adarII.timeline("2027-03-10", "2027-03-10").ravQuestions())
     }
 
     @Test

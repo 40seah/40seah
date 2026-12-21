@@ -76,6 +76,16 @@ enum class Caution(
                 if (c.together) c.flags.all(kinds::contains) else c.flags.any(kinds::contains)
             }
         }
+
+        /**
+         * The first caution about mikvah night at [night] that [flags] call for. The seven days ending sooner here is
+         * about it only where mikvah night was not moved past that evening.
+         */
+        fun aboutTonight(
+            flags: List<Flag>,
+            night: Instant?,
+        ): Caution? =
+            of(flags.filter { it.kind != FlagKind.SEVEN_DAYS_END_SOONER_HERE || it.at == night }) { it.onMikvahNight }
     }
 }
 
@@ -365,7 +375,11 @@ internal fun todayView(
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else for the rav.
     val caution = Caution.of(status.warnings)
-    val tonight = Caution.of(status.warnings) { it.onMikvahNight }?.takeIf { cycle?.isMikvahNight(today) == true }
+    val tonight =
+        Caution.aboutTonight(status.warnings, cycle?.mikvahNight)?.takeIf {
+            cycle?.isMikvahNight(today) ==
+                true
+        }
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
     when {

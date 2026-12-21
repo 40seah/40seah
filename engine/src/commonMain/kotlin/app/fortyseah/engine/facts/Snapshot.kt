@@ -226,7 +226,7 @@ class Snapshot internal constructor(
             // A record of the day: its bedikos stay once the mikvah has ended the seven days.
             sevenDay = run.sevenDaysOn(date)?.let { sevenDay(it, date) },
             preparation = run.cycles.firstNotNullOfOrNull { it.preparationOn(date) },
-            mikvahHeld = run.cycles.any { it.mikvahNightHeld && it.mikvahNightDate == date },
+            mikvahHeld = run.cycles.any { it.mikvahNightHeld && it.isMikvahNight(date) },
         )
     }
 

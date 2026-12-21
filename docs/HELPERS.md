@@ -708,7 +708,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
 - `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.
-- `mikvahNightAhead`, `mikvahNightHeld`: mikvah night is still to come; a shailah of the cycle holds it.
+- `mikvahNightAhead`, `mikvahNightHeld`, `isMikvahNight`: mikvah night is still to come; a shailah of the cycle holds
+  it; a date is its evening.
 - `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
   (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
   ring and the Shabbat status all read it.

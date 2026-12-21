@@ -179,6 +179,9 @@ class TodayViewTest {
         // A second hefsek after travel: the rav question comes before "another hefsek".
         val sooner = listOf(Flag(FlagKind.HEFSEK_AGAIN, at), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, at))
         assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(sooner))
+        // About mikvah night only where it was not moved past the evening the seven days end.
+        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.aboutTonight(sooner, night = at))
+        assertNull(Caution.aboutTonight(sooner, night = at + 1.days))
     }
 
     @Test
