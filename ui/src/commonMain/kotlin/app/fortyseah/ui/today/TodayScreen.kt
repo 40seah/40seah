@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
-import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
@@ -247,11 +246,9 @@ private fun StatusLines(
             ChipsBlock(null, choices = false, centered = true) {
                 state.ticks.forEach { BedikahChip(it) { onTick(it) } }
             }
-            // The week page is for the seven days' bedikos, not the one after an onah.
-            if (state.ticks.none { it.slot == BedikahSlot.AfterOnah }) {
-                LinkLine(stringResource(Res.string.bedikah_week), onWeek)
-            }
         }
+        // The week page is for the seven days' bedikos, also on a day she keeps none.
+        if (state.inSevenDays) LinkLine(stringResource(Res.string.bedikah_week), onWeek)
     }
 }
 

@@ -2061,8 +2061,12 @@ internal class TimelineCalculator(
         val counted = bedikahDates.values.countedDays
         for (e in entries) {
             val fromSunrise = bedikahDates[e.id] ?: continue
-            // Not for a count a sighting cancelled.
-            val matters = cycles.any { !it.endedBySighting && it.bedikahMatters(fromSunrise.date, sep.missedMiddleDay) }
+            // Not for a count a sighting cancelled. It is recorded, so raised whatever she ticks.
+            val matters =
+                cycles.any {
+                    !it.endedBySighting &&
+                        it.missingIsRaised(fromSunrise.date, sep.missedMiddleDay, settings.bedikos, recorded = true)
+                }
             if (!matters || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
             if (fromDawn.getValue(e.id).tooEarly == null) {
                 flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)

@@ -4,7 +4,8 @@
   the preset is Chassidish since [0028](0028-chassidish-preset.md); slots 3 and 4 and a clock time for each bedikah are
   superseded by [0030](0030-two-bedikos-a-day-at-most.md); the mikvah-night-on-a-fast flag and the shailah minimum-days
   setting are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md); the week sheet is a page with Back since
-  [0070](0070-close-for-a-task-back-for-a-place.md)
+  [0070](0070-close-for-a-task-back-for-a-place.md); the check-offs switch is superseded by
+  [0088](0088-the-bedikos-she-keeps-are-her-ravs-instruction.md)
 - Date: 2026-12-13
 
 ## Context

@@ -4,12 +4,16 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -35,6 +39,7 @@ class RemindersTest {
         now: Instant,
         prefs: NotificationPrefs = NotificationPrefs(),
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
+        settings: HalachicSettings = this.settings,
     ) = Reminders.schedule(Engine.snapshot(entries, settings, brooklyn, now, clock), prefs, checkedOff = checkedOff)
 
     private fun date(at: Instant): LocalDate = at.toLocalDateTime(brooklyn.timeZone).date
@@ -48,10 +53,10 @@ class RemindersTest {
         val start = Instant.parse("2027-01-08T12:20:00Z")
         val sunset = Instant.parse("2027-01-08T21:45:00Z")
         val early = NotificationPrefs(bedikahTime = LocalTime(6, 0))
-        assertEquals(start, early.bedikahAt(date, 1, sunset, start, brooklyn.timeZone))
+        assertEquals(start, early.bedikahAt(date, BedikahTime.MORNING, sunset, start, brooklyn.timeZone))
         assertEquals(
             Instant.parse("2027-01-08T14:00:00Z"),
-            NotificationPrefs().bedikahAt(date, 1, sunset, start, brooklyn.timeZone),
+            NotificationPrefs().bedikahAt(date, BedikahTime.MORNING, sunset, start, brooklyn.timeZone),
         )
     }
 
@@ -98,6 +103,24 @@ class RemindersTest {
         val mikvah = list.single { it.kind == ReminderKind.MIKVAH }
         assertEquals(ReminderText.Mikvah(night), mikvah.text)
         assertEquals(night - 3.hours, mikvah.at)
+    }
+
+    @Test
+    fun onlyTheBedikosSheKeepsAreReminded() {
+        // Synthetic: days 1, 4 and 7, before sunset only (ADR 0088). From day 3, Sunday Dec 6: days 4 and 7.
+        val plan = days147(BedikahTime.BEFORE_SUNSET)
+        val bedikos =
+            schedule(separation, Instant.parse("2026-12-06T02:00:00Z"), settings = settings.copy(bedikos = plan))
+                .ahead
+                .bedikos()
+        val sunsets = listOf(7, 10).map { clock.boundaries(LocalDate(2026, 12, it), brooklyn).sunset }
+        assertEquals(sunsets.map { it - 30.minutes }, bedikos.map { it.at })
+        assertEquals(listOf(4, 7), bedikos.map { (it.text as ReminderText.Bedikah).day })
+        // Keeping none, none is reminded.
+        val none = settings.copy(bedikos = BedikahPlan.NONE)
+        assertTrue(
+            schedule(separation, Instant.parse("2026-12-06T02:00:00Z"), settings = none).ahead.bedikos().isEmpty(),
+        )
     }
 
     @Test

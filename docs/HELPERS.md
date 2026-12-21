@@ -51,6 +51,7 @@ A value or piece that is missing is added here, once.
     Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
+  - `GridColumn`: a check grid's column, room for a heading of two words.
   - `ShadowBlur`, `ShadowDrop`: how soft the app's one shadow is, and how far below a raised surface it falls.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
@@ -122,6 +123,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
+- `rowSpace`: a row's width and padding, shared by `RowFrame` and a row of headings such as `CheckGrid`'s.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/FillOrScroll.kt`
 
@@ -265,6 +267,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   rows.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
 - `ToggleRow`: a row with a switch.
+- `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
 - `Stepper`: a number with − and + beside it.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
@@ -492,8 +495,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `BedikahTick`, `TickState`, `BedikahDay`: a bedikah to check off, whether it is done or asked about, and a day
   of them.
-- `DAY_SLOTS`: a day's two bedikos, morning and afternoon.
-- `SUNSET_SLOT`: which of them goes before sunset: the second, the afternoon one.
+- `DAY_SLOTS`: a day's two bedikos, morning and before sunset.
 - `bedikahTicks`: the ticks of some slots, from the entries that fill them; a slot listed twice takes its entries in
   turn. Given the engine's word on each, it marks one checked off too late or too early for its day.
 - `handledBedikos`: the bedikos checked off or asked about, by the engine's day of each, which need no reminder.
@@ -692,6 +694,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   on a `HalachicClock`.
 - `bedikahMatters`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether a day's missing bedikah matters, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
+- `keptOn`, `missingIsRaised`: the bedikos she keeps on a date (ADR 0088), and whether a day with none that counts
+  is asked about or noted. The engine, the occasions and the snapshot all go through them.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
   seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
   entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
@@ -783,6 +787,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 - `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
+- `BedikahPlan`, `of`, `on`, `keeping`, `keepsNone`, `BedikahTime`, `BedikahTime.of`: the bedikos of the seven days
+  she keeps (ADR 0088), read as `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the
+  week and reminders read its `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
@@ -819,6 +826,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `date`: the civil date of an entry, where it was made.
 - `BedikahSlot`, `bedikahSlot`: which bedikah of the day an entry checks off, kept in its payload.
+- `slot`, `time`: the slot a bedikah of the seven days is checked off in, and a slot's time, one numbering.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
@@ -826,6 +834,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
+- `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`: the bedikos of the seven days she keeps, one shared row
+  (ADR 0088), and a new phone's start with none, on that phone only; `RecordsFile.apply` clears it on a restore.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
 - `all`: every setting kept, this phone's own too, for a problem report.
@@ -908,6 +918,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   engine's snapshot at an instant, where she is then.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `days147`: the bedikos of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088).
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.

@@ -588,9 +588,10 @@
     <string name="status_prepare_shabbos">Mikvah night is on Shabbat: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_yomtov">Mikvah night is on Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="slot_morning">Morning</string>
-    <string name="slot_afternoon">Afternoon</string>
+    <string name="slot_before_sunset">Before sunset</string>
     <string name="slot_after_onah">After onah</string>
-    <string name="notif_bedikah_lead">Afternoon bedikah, before sunset</string>
+    <string name="notif_bedikah_lead">Bedikah before sunset</string>
+    <string name="notif_bedikos_none">No bedikah of the seven clean days is ticked, so none is reminded, and a day with none recorded is not asked about. One recorded that does not count is still noted. Tick them under Bedikos.</string>
     <string name="notify_bedikah_sunset">Bedikah before sunset, %2$s · day %1$s of 7</string>
     <string name="notify_bedikah_after_onah">Bedikah after the onah</string>
     <string name="notify_prepare_mikvah">Mikvah night is %1$s. Prepare before candle lighting and check the mikvah’s hours.</string>
@@ -602,8 +603,8 @@
     <string name="entry_which_bedikah">Which bedikah</string>
     <string name="entry_mikvah_shailah_open">A shailah is still open · mikvah night holds only if it is OK</string>
     <string name="settings_bedikos">Bedikos</string>
-    <string name="bedikos_on_today">Check-offs on Today</string>
-    <string name="bedikos_explain">A personal record: check-offs don’t change the calendar, except the bedikah after an onah, which is needed before being permitted again. Reminder times are under Notifications.</string>
+    <string name="bedikos_explain">Tick the bedikos of the seven clean days your rav told you to do. Only those show on Today to check off and come as reminders, and only about a ticked day with none recorded does the app ask or note it. Ticking never changes whether a bedikah you record counts, and one that does not count is still noted. Reminder times are under Notifications.</string>
+    <string name="bedikos_day">Day %1$s</string>
     <string name="status_prepare_after_shabbos">Mikvah night is after Shabbat: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask your rav</string>
@@ -659,7 +660,7 @@
     <string name="term_permitted">Husband and wife may be together. The line under it counts the days to the next [onah](onah).</string>
     <string name="term_hefsek">Hefsek taharah: a [bedikah](bedikah) shortly before sunset that shows the bleeding has stopped. It can be done from the earliest day the app shows, which follows your [minhag](minhag), and the [seven clean days](seven_clean_days) begin that evening. Before Shabbat and Yom Tov it is done before [candle lighting](candle_lighting).</string>
     <string name="term_seven_clean_days">Seven clean days counted from the evening after the [hefsek](hefsek). Each day she does [bedikos](bedikah); if blood is found, ask your [rav](rav), as a new hefsek and count may be needed. The [mikvah](mikvah) comes only after all seven.</string>
-    <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, morning and afternoon. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
+    <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
     <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbat, Yom Tov or Tisha B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
     <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and it counts as a [sighting](sighting).</string>

@@ -276,11 +276,7 @@ fun RowFrame(
     val p = LocalPalette.current
     val ink = color(if (enabled) p.text else p.textDisabled)
     LineWithEnd(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.Row)
-            .pageSides()
-            .padding(vertical = Space.Small),
+        modifier.heightIn(min = Sizes.Row).rowSpace(),
         start =
             icon?.let {
                 {
@@ -367,6 +363,9 @@ fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)
 
 /** A page's side margins, a row's, for what sits above a scrolling page, such as the zmanim page's place. */
 fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
+
+/** A row's width and padding, shared by [RowFrame] and a row of headings such as [CheckGrid]'s. */
+internal fun Modifier.rowSpace(): Modifier = fillMaxWidth().pageSides().padding(vertical = Space.Small)
 
 /** A full-width page that scrolls, with [pagePadding]; a short page still takes [minHeight], margins and all. */
 @Composable

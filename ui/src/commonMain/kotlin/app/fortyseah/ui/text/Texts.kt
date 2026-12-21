@@ -3,18 +3,19 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.slot
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.model.SUNSET_SLOT
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -39,7 +40,7 @@ import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_stain
 import app.fortyseah.ui.res.slot_after_onah
-import app.fortyseah.ui.res.slot_afternoon
+import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_bedikah_counted_as_missed
@@ -138,12 +139,12 @@ fun kindName(kind: ShailahKind): String =
         },
     )
 
-/** A bedikah's name: "Morning", "Afternoon" or "After onah". */
+/** A bedikah's name: "Morning", "Before sunset" or "After onah". */
 @Composable
 fun slotName(slot: BedikahSlot): String =
     when {
         slot !is BedikahSlot.OfDay -> stringResource(Res.string.slot_after_onah)
-        slot.number == SUNSET_SLOT -> stringResource(Res.string.slot_afternoon)
+        slot == BedikahTime.BEFORE_SUNSET.slot -> stringResource(Res.string.slot_before_sunset)
         else -> stringResource(Res.string.slot_morning)
     }
 

@@ -8,6 +8,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customSeparation
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.sampleSeparation
@@ -385,6 +386,48 @@ class SeparationTest {
         assertEquals(
             MissingBedikah(6, asked = false, LocalDate(2027, 1, 13)),
             h.status("2027-01-15T12:00").missingBedikah,
+        )
+    }
+
+    @Test
+    fun onlyADaySheKeepsABedikahOnIsAskedAboutButEveryRecordedOneCounts() {
+        // Synthetic: days 1, 4 and 7, as a rav may tell a woman with sensitive skin (ADR 0088); day 1 is 8 January.
+        val keeps147 = Presets.of(PresetId.CHASSIDISH).copy(bedikos = days147())
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.bedikah("2027-01-08T09:00")
+        // Days 2 and 3 have none and she keeps none on them: nothing is asked, by the stricter default either.
+        assertNull(h.status("2027-01-11T12:00", keeps147).missingBedikah)
+        // Day 4, 11 January, kept and missed: a question for a rav, as a day between is.
+        assertEquals(
+            MissingBedikah(4, asked = false, LocalDate(2027, 1, 11)),
+            h.status("2027-01-12T12:00", keeps147).missingBedikah,
+        )
+        // Keeping none, she is asked about nothing, day 1 and day 7 included.
+        val none = Presets.of(PresetId.CHASSIDISH).copy(bedikos = BedikahPlan.NONE)
+        h.bedikah("2027-01-11T09:00")
+        assertNull(h.status("2027-01-15T12:00", none).missingBedikah)
+        // One she recorded that does not count still has its note, kept or not: day 6 after its sunset, for the rav.
+        h.bedikah("2027-01-13T17:05")
+        assertEquals(
+            MissingBedikah(6, asked = false, LocalDate(2027, 1, 13), recorded = true),
+            h.status("2027-01-14T12:00", none).missingBedikah,
+        )
+    }
+
+    @Test
+    fun aRecordedBedikahThatDidNotCountStillMovesMikvahNightOnADayNotTicked() {
+        // Synthetic: day 1's only bedikah before sunrise, nothing ticked, under the Chassidish add-a-day (ADR 0088).
+        val h = earlyDayOne().apply { bedikah("2027-01-09T09:00") }
+        val none = Presets.of(PresetId.CHASSIDISH).copy(bedikos = BedikahPlan.NONE)
+        val cycle = h.timeline("2027-01-01", "2027-01-31", none).cycles.single()
+        // Day 1 counts as missed: the seven days start on 9 January, and mikvah night moves a night later.
+        assertEquals(LocalDate(2027, 1, 9), cycle.sevenDays.first())
+        assertEquals(LocalDate(2027, 1, 15), cycle.mikvahNightDate)
+        assertEquals(
+            MissingBedikah(1, asked = false, LocalDate(2027, 1, 8), recorded = true, countedAsMissed = true),
+            h.status("2027-01-10T12:00", none).missingBedikah,
         )
     }
 
