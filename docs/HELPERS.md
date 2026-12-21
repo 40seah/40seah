@@ -137,7 +137,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
-- `MainButtonOrSkip`: the same, with a quiet Skip under it, or another `skipLabel` such as Later.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
   times".
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
@@ -429,7 +428,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
 - `JustSaved`: the entry just saved, deleted or answered, for Undo.
-- `EntryDraft`, `placeOr`, `zone`: an entry being made, and its place or time zone (else the current one).
+- `EntryDraft`: an entry being made, always with a place.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -556,9 +555,14 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
-- `HomeChoices`: the home location card's place and search; the first run's Home step shows the same.
 - `languageName`: the language row's value.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
+
+- `WhereChoices`: what "Where are you?" shows, in Settings, on the first run and whenever no location is known: the
+  advice to allow location, the last known location, the city search and recent places.
+- `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -594,8 +598,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/PlaceSearch.kt` _(selected)_
 
-- `PlaceSearch`: picks a place, from the current location or by search.
-- `placeName`: a place's display name.
+- `PlaceSearch`: picks a place by search, with a row for the current location where the host gives one.
+- `pickOnceFound`: a call that picks the phone's place, once it arrives when it is not known yet.
+- `placeName`, `placeLabel`: a place's display name; in a list, one with no name shows its coordinates.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
 
@@ -1028,7 +1033,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
-- `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
+- `pastFirstRun`: a model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.

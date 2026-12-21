@@ -1,0 +1,98 @@
+package app.fortyseah.ui.settings
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
+import app.fortyseah.engine.place.Place
+import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.CardKind
+import app.fortyseah.ui.LocationSource
+import app.fortyseah.ui.Platform
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.OutlineButton
+import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.place.PlaceSearch
+import app.fortyseah.ui.place.pickOnceFound
+import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.location_allow
+import app.fortyseah.ui.res.location_default
+import app.fortyseah.ui.res.location_last_known
+import app.fortyseah.ui.res.location_recent
+import app.fortyseah.ui.res.location_recommended
+import app.fortyseah.ui.theme.Space
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * What "Where are you?" shows: the advice to allow location while it is off, and a city to pick. The phone's place is
+ * picked once it arrives, unless [takesPhonesPlace] is off, as for an earlier day, when she may have been elsewhere.
+ */
+@Composable
+fun WhereChoices(
+    model: AppModel,
+    platform: Platform,
+    takesPhonesPlace: Boolean = true,
+    onPick: (Place) -> Unit,
+) {
+    val focus = LocalFocusManager.current
+    val pick = { place: Place ->
+        focus.clearFocus()
+        onPick(place)
+    }
+    val location = model.location
+    val phones = location?.takeIf { it.source == LocationSource.PHONE }?.place
+    val lastKnown = phones.takeIf { model.placeNeeded }
+    // Read again when a fix arrives, and on the way back from the phone's prompt or its Settings.
+    val focused = LocalWindowInfo.current.isWindowFocused
+    val allowed = remember(location, model.inFront, focused) { platform.locationAllowed }
+    val useCurrent =
+        pickOnceFound(phones.takeIf { allowed && lastKnown == null }, platform::requestLocation, pick)
+    if (platform.canRequestLocation && !allowed) {
+        Note(stringResource(Res.string.location_recommended))
+        OutlineButton(
+            stringResource(Res.string.location_allow),
+            if (takesPhonesPlace) useCurrent else platform::requestLocation,
+            Modifier.fillMaxWidth().padding(vertical = Space.Medium),
+        )
+    }
+    if (lastKnown != null) PlaceRows(Res.string.location_last_known, listOf(lastKnown), pick)
+    PlaceSearch(model::search, pick, currentPlace = phones, onUseCurrent = useCurrent.takeIf { allowed })
+    val recent = remember(model.revision) { model.recentPlaces() } - setOfNotNull(lastKnown)
+    if (recent.isNotEmpty()) PlaceRows(Res.string.location_recent, recent, pick)
+}
+
+/** [places] to pick from, under [title]. */
+@Composable
+private fun PlaceRows(
+    title: StringResource,
+    places: List<Place>,
+    onPick: (Place) -> Unit,
+) = Section(stringResource(title)) {
+    places.forEach { ListRow(placeLabel(it), onClick = { onPick(it) }, opens = false) }
+}
+
+/** The location kept, titled by where it came from; [onClick] opens "Where are you?". Without it, it only shows. */
+@Composable
+internal fun LocationRow(
+    model: AppModel,
+    onClick: (() -> Unit)? = null,
+) {
+    val location = model.location ?: return
+    val title =
+        when (location.source) {
+            LocationSource.CHOSEN -> Res.string.location_default
+            LocationSource.PHONE -> Res.string.location_last_known
+        }
+    ListRow(
+        stringResource(title),
+        icon = CardKind.WHERE.icon,
+        value = placeLabel(location.place),
+        onClick = onClick,
+    )
+}

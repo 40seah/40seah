@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.data.slot
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.BedikahPlan
@@ -22,8 +21,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
-import app.fortyseah.ui.Location
-import app.fortyseah.ui.LocationSource
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.diagnostics.AdvancedSection
 import app.fortyseah.ui.diagnostics.ReportPage
@@ -50,7 +47,6 @@ import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.PlaceSearch
-import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberPlace
@@ -73,8 +69,6 @@ import app.fortyseah.ui.res.custom_reset_confirm
 import app.fortyseah.ui.res.custom_reset_text
 import app.fortyseah.ui.res.custom_reset_title
 import app.fortyseah.ui.res.group_times
-import app.fortyseah.ui.res.home_explain
-import app.fortyseah.ui.res.home_none
 import app.fortyseah.ui.res.kavua_accept
 import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
@@ -166,7 +160,7 @@ fun SettingsScreen(
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
-            HomeRow(model, open(CardKind.HOME))
+            LocationRow(model, open(CardKind.WHERE))
             Opens(CardKind.PLACE_LOOKUP, lookupName(model.placeLookup(), platform))
         }
         Section(stringResource(Res.string.section_reminders)) {
@@ -212,17 +206,6 @@ private fun LanguageRow(
 ) {
     if (platform.canChooseLanguage) CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = onClick)
 }
-
-/** The Home location row; [onClick] opens it. */
-@Composable
-private fun HomeRow(
-    model: AppModel,
-    onClick: () -> Unit,
-) = CardRow(
-    CardKind.HOME,
-    model.place()?.let { placeName(it) } ?: stringResource(Res.string.home_none),
-    onClick = onClick,
-)
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -310,8 +293,11 @@ fun SettingCard(
                 card.key?.let { ZmanCard(model, it) }
             }
 
-            CardKind.HOME -> {
-                HomeChoices(model, platform, onDone = back)
+            CardKind.WHERE -> {
+                WhereChoices(model, platform) {
+                    model.chooseDefaultPlace(it)
+                    back()
+                }
             }
 
             CardKind.PLACE_LOOKUP -> {
@@ -393,9 +379,6 @@ fun SettingCard(
             CardKind.ZMANIM_CITY -> {
                 PlaceSearch(
                     search = model::search,
-                    currentPlace = null,
-                    canRequestLocation = false,
-                    onRequestLocation = {},
                     onPick = {
                         model.zmanimPlace = it
                         back()
@@ -656,34 +639,6 @@ private fun KavuaChoices(model: AppModel) {
             }
         }
     }
-}
-
-/** The home location card: the place now set, and search to change it. */
-@Composable
-fun HomeChoices(
-    model: AppModel,
-    platform: Platform,
-    onDone: () -> Unit,
-) {
-    val location = model.location
-    val focus = LocalFocusManager.current
-    Note(stringResource(Res.string.home_explain))
-    if (location != null) {
-        Section(null) { RowFrame(placeName(location.place)) }
-    }
-    PlaceSearch(
-        search = model::search,
-        currentPlace = location?.takeIf { it.source == LocationSource.PHONE }?.place,
-        canRequestLocation = platform.canRequestLocation,
-        onRequestLocation = platform::requestLocation,
-        onPick = {
-            // While the phone finds her place, picking that same place leaves it the phone's.
-            val stillThePhones = platform.locationAllowed && model.location == Location(it, LocationSource.PHONE)
-            if (!stillThePhones) model.chooseDefaultPlace(it)
-            focus.clearFocus()
-            onDone()
-        },
-    )
 }
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */

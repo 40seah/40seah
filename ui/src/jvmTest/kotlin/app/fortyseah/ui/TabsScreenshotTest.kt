@@ -19,6 +19,7 @@ import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
@@ -30,10 +31,10 @@ import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
+import app.fortyseah.ui.res.location_why
 import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.setup_continue
-import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.res.welcome_line
@@ -188,7 +189,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
     }
 
-    /** Welcome, at a large font too, then Language and Home, on a phone that has not been set up. */
+    /** Welcome, at a large font too, then Language and "Where are you?", on a phone that has not been set up. */
     private fun firstRunShots(
         suffix: String,
         rtl: Boolean,
@@ -207,14 +208,29 @@ class TabsScreenshotTest : ScreenshotTests() {
             Res.string.testing_notice_body,
         ).forEach { assertTrue(string(it) in shown, "${string(it)} on Welcome") }
         assertEquals(APP_NAME, string(Res.string.app_name), "the name on Welcome is the one in file names")
-        // Past Welcome, so Language and Home show their Back as they do on a phone.
+        // Past Welcome, so the steps after it show their Back as they do on a phone.
         model.nextStep()
         themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
-        val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
-        themed("setup-home-$suffix", rtl, content = home)
-        themed("setup-home-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = home)
-        assertTrue(string(Res.string.setup_later) in textsDrawn(home), "Later on Home")
+        val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation) }
+        lightAndDark("setup-where-$suffix", rtl, content = where)
+        themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
+        assertTrue(string(Res.string.location_why) in textsDrawn(where), "why it asks for location")
+        model.chooseDefaultPlace(brooklyn)
+        themed("setup-where-picked-$suffix", rtl, content = where)
+        // Location turned off after a trip: the last known location, then the places of her entries.
+        val traveled =
+            sampleModel(now).apply {
+                foundPlace(jerusalem)
+                returnToApp()
+            }
+        lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
     }
+
+    /** A phone that can be asked for location, and has not allowed it. */
+    private val asksForLocation =
+        object : Platform {
+            override val canRequestLocation = true
+        }
 
     /** The app's own four tabs, in every window, at the normal and the largest text, in every language: whole. */
     @Test
@@ -229,10 +245,10 @@ class TabsScreenshotTest : ScreenshotTests() {
     fun whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent() {
         val model = AppModel(freshStore(clock), platform, clock)
         val proceed = string(Res.string.setup_continue)
-        val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
+        val where = @Composable { FirstRun(SetupStep.WHERE, model, platform) }
 
         fun scrolls(window: TestWindow) =
-            nodesDrawn(content = home, window = window) { node ->
+            nodesDrawn(content = where, window = window) { node ->
                 if (proceed in textsOf(node)) listOf(node.scrollers(VerticalScrollAxisRange).any()) else emptyList()
             }
         assertEquals(listOf(false), scrolls(TestWindow.PHONE), "pinned at the foot")

@@ -32,7 +32,7 @@ first_run() {
   ui type Brooklyn
   sleep 3
   # The first result row has no text of its own; it is centred, so it is the same in both directions.
-  ui at 540 867
+  ui at 540 1175
   sleep 1.5
   step @setup_continue
   step @offer_past_add

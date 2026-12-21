@@ -35,8 +35,12 @@ import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
-/** [this] model with the first run finished, so the app shows its tabs. */
-fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
+/** [this] model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs. */
+fun AppModel.pastFirstRun() =
+    apply {
+        if (place() == null) chooseDefaultPlace(brooklyn)
+        while (setup != null) nextStep()
+    }
 
 /**
  * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
@@ -158,8 +162,6 @@ fun TodayShot(
     pastPeriodsOffer: Boolean = false,
 ) = TodayScreen(
     state,
-    {},
-    false,
     {},
     openShailahs = openShailahs,
     pastPeriodsOffer = pastPeriodsOffer,

@@ -50,8 +50,6 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
             TodayScreen(
                 state,
                 {},
-                false,
-                {},
                 termsHint = true,
                 today = { model.day(LocalDate(2026, 12, 11)) },
             )

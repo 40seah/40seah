@@ -436,20 +436,6 @@ class AppModelTest {
     }
 
     @Test
-    fun withNoPlaceTheTypeStillChangesAndAPlaceFillsInTheTime() {
-        val model = AppModel(freshStore(clock), platform, clock)
-        now = Instant.parse("2026-11-29T23:30:00Z")
-        model.press(Action.SIGHTING)
-        model.pickType(EntryType.HEFSEK)
-        assertEquals(EntryType.HEFSEK, model.entry.draft?.type)
-        // The location arrives and she picks it: the draft takes it, and the hefsek its time there.
-        model.chooseDefaultPlace(brooklyn)
-        model.pickPlace(brooklyn)
-        assertEquals(brooklyn, model.entry.draft?.place)
-        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) - 30.minutes, model.entry.draft?.at)
-    }
-
-    @Test
     fun editingASavedHefsekKeepsItsTimeUnlessItsDayIsPicked() {
         // A hefsek at 2 PM, then a sighting at 3 PM the same day: opened, moved to a named place nearby and its
         // day confirmed, it stays put.
@@ -519,16 +505,10 @@ class AppModelTest {
     }
 
     @Test
-    fun withNoPlaceNothingSaves() {
-        val store = freshStore(clock)
-        val model = AppModel(store, platform, clock)
+    fun withNoPlaceNoEntryOpens() {
+        val model = AppModel(freshStore(clock), platform, clock)
         model.press(Action.SIGHTING)
-        model.entry.submit()
-        model.leaveApp()
-        assertTrue(store.entries.active().isEmpty())
-        model.entry.edit { it.copy(place = brooklyn) }
-        model.entry.submit()
-        assertEquals(1, store.entries.active().size)
+        assertNull(model.entry.draft)
     }
 
     @Test
@@ -585,7 +565,7 @@ class AppModelTest {
     fun onANewPhoneNothingIsAskedAboutADayWithNoBedikahButTheWeekIsOpen() {
         // Synthetic: the seven days from Friday 4 December 2026 under Chassidish, nothing recorded, nothing ticked.
         val phone = freshStore(clock)
-        val fresh = AppModel(phone, platform, clock).pastFirstRun().also { it.chooseDefaultPlace(brooklyn) }
+        val fresh = AppModel(phone, platform, clock).pastFirstRun()
         phone.add(sampleSeparation())
         now = Instant.parse("2026-12-08T15:00:00Z")
         val today = assertNotNull(fresh.today(now))
@@ -857,7 +837,7 @@ class AppModelTest {
         model.press(Action.SIGHTING)
         model.pickType(EntryType.SHAILAH)
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.CONTINUE) }
-        val preview = assertNotNull(model.previewDraft(assertNotNull(model.entry.draft)))
+        val preview = model.previewDraft(assertNotNull(model.entry.draft))
         assertFalse(StatusLine.BedikahNeeded in preview.lines)
     }
 
@@ -870,7 +850,7 @@ class AppModelTest {
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
         val draft = assertNotNull(model.entry.draft)
         // Niddah would start the count again: a hefsek comes next.
-        assertEquals(Action.HEFSEK, model.previewDraft(draft)?.action)
+        assertEquals(Action.HEFSEK, model.previewDraft(draft).action)
         model.entry.submit()
         val saved = store.entries.active().single { it.type == EntryType.SHAILAH }
         assertEquals(ShailahKind.BEDIKAH, saved.shailahKind)

@@ -34,7 +34,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.hint_counting
-import app.fortyseah.ui.res.hint_needs_place
 import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_paused
 import app.fortyseah.ui.res.submit
@@ -96,7 +95,7 @@ class DraftCountdown(
     fun leaveApp() = step { it.leaveApp() }
 
     private fun step(next: (AutoSave) -> AutoSave) {
-        val d = draft?.takeIf { it.complete } ?: return
+        val d = draft?.takeIf { it.timeChosen } ?: return
         val stepped = d.copy(autoSave = next(d.autoSave))
         draft = stepped
         if (stepped.autoSave.saved) save()
@@ -122,8 +121,8 @@ private fun CountdownTicker(
 }
 
 /**
- * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown while the entry is
- * complete, and Delete under it when editing.
+ * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown once the entry
+ * has its time, and Delete under it when editing.
  */
 @Composable
 internal fun CountdownArea(
@@ -133,7 +132,7 @@ internal fun CountdownArea(
 ) {
     val p = LocalPalette.current
     val autoSave = draft.autoSave
-    val enabled = draft.complete
+    val enabled = draft.timeChosen
     CountdownTicker(autoSave.running && enabled, countdown::tick)
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
@@ -144,7 +143,6 @@ internal fun CountdownArea(
     ) {
         val hint =
             when {
-                draft.place == null -> stringResource(Res.string.hint_needs_place)
                 !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
                 draft.editing != null || autoSave.total == null -> ""
                 autoSave.running -> stringResource(Res.string.hint_counting)

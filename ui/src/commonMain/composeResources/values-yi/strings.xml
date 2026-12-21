@@ -66,21 +66,17 @@
     <string name="reason_veses_kavua">[וסת קבוע](vest_kavua)</string>
     <string name="reason_or_zarua">[אור זרוע](or_zarua)</string>
     <string name="reason_bedikah_onah">[די עונה פריער, צוליב די בדיקות](bedikah_onah)</string>
-    <string name="location_needed">די זמנים דארפן אייער ארט.</string>
-    <string name="location_allow">ניצן מיין ארט</string>
 
     <string name="entry_title">נייע רעקארד</string>
     <string name="entry_type">סארט</string>
     <string name="entry_time">צייט</string>
     <string name="entry_location">ארט</string>
-    <string name="entry_choose_place">אויסקלייבן אן ארט</string>
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
     <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>
     <string name="submit">אפהיטן</string>
     <string name="submit_seconds">אפהיטן · %1$s</string>
     <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
     <string name="hint_paused">אפגעשטעלט · דריקט אפהיטן</string>
-    <string name="hint_needs_place">קלייבט אויס אן ארט צו אפהיטן</string>
     <string name="saved_line">%1$s · %2$s</string>
     <string name="undo">צוריק</string>
 
@@ -183,9 +179,6 @@
     <string name="section_places">ערטער</string>
     <string name="section_reminders">דערמאנונגען</string>
     <string name="section_privacy">פריוואטקייט און דאטא</string>
-    <string name="settings_home">היים ארט</string>
-    <string name="home_none">נישט באשטימט</string>
-    <string name="home_explain">די זמנים ניצן דעם טעלעפאן’ס ארט ווען מען ווייסט אים, און אנדערש דעם ארט.</string>
     <string name="settings_place_lookup">זוכן ערטער</string>
     <string name="lookup_offline">לאקאל</string>
     <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>
@@ -205,7 +198,6 @@
     <string name="past_went">געווען</string>
     <string name="past_not_yet">נאכנישט</string>
     <string name="past_save">אפהיטן</string>
-    <string name="past_needs_place">באשטימט ערשט א היים ארט, כדי די דאטומס זאלן האבן צייטן.</string>
     <string name="past_count">%1$s אפגעהיטן</string>
     <string name="settings_auto_save">אויטאמאטיש אפהיטן</string>
     <string name="auto_save_off">אויס</string>
@@ -218,7 +210,15 @@
     <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם טעלעפאן.</string>
     <string name="welcome_start">אנהייבן</string>
     <string name="setup_continue">ווייטער</string>
-    <string name="setup_later">שפעטער</string>
+
+    <!-- Where are you? -->
+    <string name="where_title">וואו זענט איר?</string>
+    <string name="location_why">די שקיעה ווענדט זיך וואו איר זענט. דערלויבט אן אומגעפערן ארט, כדי די זמנים זאלן בלייבן ריכטיג ווען איר פארט.</string>
+    <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, דערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די אפליקאציע.</string>
+    <string name="location_allow">דערלויבן צו ניצן מיין ארט</string>
+    <string name="location_default">דיפאלט ארט</string>
+    <string name="location_last_known">לעצטער באקאנטער ארט</string>
+    <string name="location_recent">לעצטע</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>

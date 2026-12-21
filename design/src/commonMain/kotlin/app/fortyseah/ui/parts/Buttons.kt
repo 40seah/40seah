@@ -2,7 +2,6 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,7 +40,6 @@ import app.fortyseah.design.res.file_not_saved
 import app.fortyseah.design.res.file_saved
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.increase
-import app.fortyseah.design.res.setup_skip
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -106,21 +104,6 @@ fun SaveFileButton(
     when {
         working -> Note(stringResource(Res.string.file_working))
         saved != null -> Note(stringResource(if (saved == true) Res.string.file_saved else Res.string.file_not_saved))
-    }
-}
-
-/** The main button with a quiet [skipLabel] under it, Skip unless told otherwise, when [onSkip] is given. */
-@Composable
-fun MainButtonOrSkip(
-    label: String,
-    onClick: () -> Unit,
-    onSkip: (() -> Unit)?,
-    enabled: Boolean = true,
-    skipLabel: String = stringResource(Res.string.setup_skip),
-) {
-    Column(Modifier.fillMaxWidth()) {
-        MainButton(label, onClick, enabled)
-        if (onSkip != null) QuietButton(skipLabel, onSkip, Modifier.fillMaxWidth())
     }
 }
 

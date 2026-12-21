@@ -95,7 +95,6 @@ import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_export
-import app.fortyseah.ui.res.settings_home
 import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_minhag
@@ -107,6 +106,7 @@ import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
 import app.fortyseah.ui.res.sharing_title
+import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
@@ -117,10 +117,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -259,6 +257,9 @@ enum class Flag(
 
     /** Today offers to add past periods, until the first entry or "Not now". */
     PAST_PERIODS_OFFER("past-periods-offer"),
+
+    /** The phone has been asked for location once: Android stops showing its prompt after two refusals. */
+    LOCATION_ASKED("location-asked"),
 }
 
 /** A switch, read again whenever a setting changes. */
@@ -297,7 +298,9 @@ enum class CardKind(
     /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
     CUSTOM(Res.string.settings_custom),
     RULE(null),
-    HOME(Res.string.settings_home, LineIcon.HOME),
+
+    /** "Where are you?", on the first run and whenever no location is known too. */
+    WHERE(Res.string.where_title, LineIcon.HOME),
     PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
     PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
     CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
@@ -373,7 +376,7 @@ data class KavuaState(
 enum class SetupStep {
     WELCOME,
     LANGUAGE,
-    HOME,
+    WHERE,
 }
 
 /** The Today screen's content for one moment. */
@@ -396,7 +399,7 @@ data class EntryDraft(
     val type: EntryType,
     /** The effective time: the press, the time chosen, or a hefsek's or mikvah's usual time. Pausing never moves it. */
     val at: Instant,
-    val place: Place?,
+    val place: Place,
     val autoSave: AutoSave,
     val showMore: Boolean = type in EntryChoices.more,
     /** The time she pressed, set or saved, kept while the type is a hefsek or mikvah so it comes back after. */
@@ -426,20 +429,12 @@ data class EntryDraft(
                 .filter { it !in hidden || it == type }
                 .let { chips -> if (type in EntryChoices.main + EntryChoices.more) chips else chips + type }
 
-    /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen. */
+    /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen first. */
     val timeChosen: Boolean get() = type.isOfADay || ownTime != null
-
-    /** Everything needed to save is there. */
-    val complete: Boolean get() = place != null && timeChosen
 
     /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
     val aboutBedikah: Boolean
         get() = type == EntryType.BEDIKAH || (type == EntryType.SHAILAH && kind == ShailahKind.BEDIKAH)
-
-    fun placeOr(fallback: Place?): Place? = place ?: fallback
-
-    /** The time zone the entry's times are in: its place's, else [fallback]'s. */
-    fun zone(fallback: Place?): TimeZone? = placeOr(fallback)?.timeZone
 }
 
 /** The day card's content for one civil date. */
@@ -496,8 +491,14 @@ class AppModel(
     /** The app came to the front with location not allowed, and the phone has found nothing since. */
     private var locationOff: Boolean by mutableStateOf(false)
 
-    /** She picked [place]: it replaces whatever was kept. */
-    fun chooseDefaultPlace(place: Place) = keep(Location(place, LocationSource.CHOSEN))
+    /** She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. */
+    fun chooseDefaultPlace(place: Place) {
+        if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
+            locationOff = false
+        } else {
+            keep(Location(place, LocationSource.CHOSEN))
+        }
+    }
 
     /** The phone found [place]: it replaces whatever was kept, a city she picked too. */
     fun foundPlace(place: Place) {
@@ -651,9 +652,9 @@ class AppModel(
     /** Back on a first-run step goes to the one before; null on the first. */
     val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
 
-    /** The next first-run step; after Home, setup is done and Today opens, offering past periods. */
+    /** The next first-run step; after "Where are you?", once a place is known, Today opens, offering past periods. */
     fun nextStep() {
-        if (setup == null) return
+        if (setup == null || (setup == SetupStep.WHERE && place() == null)) return
         val next = stepAway(1)
         if (next == null) {
             put(SETUP_DONE_KEY, JsonPrimitive(true))
@@ -1103,10 +1104,11 @@ class AppModel(
         val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
         val base =
             if (day.isToday) {
-                newDraft(EntryType.SHAILAH)
+                newDraft(EntryType.SHAILAH, snapshot.place)
             } else {
                 newDraft(
                     EntryType.SHAILAH,
+                    snapshot.place,
                     day.date,
                     slot?.let { bedikahTime(it, day.date, snapshot) },
                 )
@@ -1211,37 +1213,15 @@ class AppModel(
         date: LocalDate,
         action: Action,
     ) {
-        val place = place()
-        val today = place?.dateOf(clock.now())
-        if (place == null || date == today) {
-            press(action)
-            return
-        }
-        entry.draft = newDraft(action.type, date)
+        val place = place() ?: return
+        if (date == place.dateOf(clock.now())) press(action) else entry.draft = newDraft(action.type, place, date)
     }
 
     /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
     override fun pickType(type: EntryType) {
         entry.edit { d ->
-            val place = d.placeOr(place())
-            when {
-                type == d.type -> {
-                    d
-                }
-
-                place == null -> {
-                    d.copy(type = type)
-                }
-
-                // From her own time, the day she means by the new type; else the day the screen shows.
-                else -> {
-                    d.movedTo(
-                        type,
-                        d.ownTime?.let { meantDate(type, it, place) } ?: entryDay(d, place),
-                        place,
-                    )
-                }
-            }
+            // From her own time, the day she means by the new type; else the day the screen shows.
+            if (type == d.type) d else d.movedTo(type, d.ownTime?.let { meantDate(type, it, d.place) } ?: entryDay(d))
         }
     }
 
@@ -1251,9 +1231,8 @@ class AppModel(
      */
     override fun pickDate(date: LocalDate) {
         entry.edit { d ->
-            val place = d.placeOr(place()) ?: return@edit d
-            val days = entryDay(d, place).daysUntil(date)
-            d.copy(ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, place.timeZone)).movedTo(d.type, date, place)
+            val days = entryDay(d).daysUntil(date)
+            d.copy(ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, d.place.timeZone)).movedTo(d.type, date)
         }
     }
 
@@ -1263,11 +1242,9 @@ class AppModel(
      */
     override fun pickPlace(to: Place) {
         entry.edit { d ->
-            // The day it showed; with no place yet, the day she means by it, as for a press.
-            val day = d.place?.let { entryDay(d, it) } ?: meantDate(d.type, d.ownTime ?: d.at, to)
             when {
                 to == d.place -> d
-                d.type.isOfADay || !d.timeChosen -> d.copy(place = to).movedTo(d.type, day, to)
+                d.type.isOfADay || !d.timeChosen -> d.copy(place = to).movedTo(d.type, entryDay(d))
                 else -> d.copy(place = to)
             }
         }
@@ -1280,7 +1257,6 @@ class AppModel(
     private fun EntryDraft.movedTo(
         type: EntryType,
         date: LocalDate,
-        place: Place,
     ): EntryDraft {
         val kept = editing != null && type == this.type && entryDay(type, at, place) == date
         val usual = if (kept) at else usualTime(type, date, place, except = editing)
@@ -1290,7 +1266,7 @@ class AppModel(
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
     override fun pickClock(time: LocalTime) {
         entry.edit { d ->
-            val tz = d.zone(place()) ?: return@edit d
+            val tz = d.place.timeZone
             val at =
                 d.at
                     .toLocalDateTime(tz)
@@ -1305,16 +1281,10 @@ class AppModel(
     fun entryDay(
         type: EntryType,
         at: Instant,
-        place: Place?,
-    ): LocalDate {
-        val where = place ?: place() ?: return at.toLocalDateTime(TimeZone.currentSystemDefault()).date
-        return snapshotOf(where).entryDate(type, at, where)
-    }
-
-    private fun entryDay(
-        d: EntryDraft,
         place: Place,
-    ): LocalDate = entryDay(d.type, d.at, place)
+    ): LocalDate = snapshotOf(place).entryDate(type, at, place)
+
+    private fun entryDay(d: EntryDraft): LocalDate = entryDay(d.type, d.at, d.place)
 
     /** The day she most likely means by an entry of [type] at [at] in [place] ([Snapshot.meantDate]). */
     private fun meantDate(
@@ -1341,18 +1311,21 @@ class AppModel(
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
     fun press(action: Action) {
-        entry.draft = newDraft(action.type)
+        entry.draft = newDraft(action.type, place() ?: return)
     }
 
-    /** From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at [at] if known. */
+    /**
+     * An entry at [place]. From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at
+     * [at] if known.
+     */
     private fun newDraft(
         type: EntryType,
+        place: Place,
         date: LocalDate? = null,
         at: Instant? = null,
     ): EntryDraft {
-        val place = place()
         val now = clock.now()
-        val today by lazy { place?.let { snapshotOf(it, now).today } }
+        val today by lazy { snapshotOf(place, now).today }
         val draft =
             EntryDraft(
                 type,
@@ -1362,10 +1335,10 @@ class AppModel(
                 ownTime = at ?: now.takeIf { date == null },
                 hidden = hiddenTypes { today } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
             )
-        if (place == null || at != null) return draft
+        if (at != null) return draft
         // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
-        if (type == EntryType.MIKVAH && date == null && today?.kind == PeriodKind.SEVEN_DAYS) return draft
-        return draft.movedTo(type, date ?: meantDate(type, now, place), place)
+        if (type == EntryType.MIKVAH && date == null && today.kind == PeriodKind.SEVEN_DAYS) return draft
+        return draft.movedTo(type, date ?: meantDate(type, now, place))
     }
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
@@ -1464,13 +1437,12 @@ class AppModel(
 
     private fun save() {
         val d = entry.draft ?: return
-        val place = d.place ?: return
         if (d.editing != null) {
             store.entries.edit(
                 d.editing,
                 type = d.type,
                 at = d.at,
-                place = place,
+                place = d.place,
                 note = d.note,
                 kind = d.kind,
                 slot = d.slot,
@@ -1484,21 +1456,18 @@ class AppModel(
             entriesChanged()
             return
         }
-        val slot = d.slot ?: likelySlot(d, place)
+        val slot = d.slot ?: likelySlot(d)
         entry.draft = null
-        saved(store.entries.add(d.type, d.at, place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot))
+        saved(store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot))
     }
 
     /**
      * The bedikah a new [d] most likely fills when none was picked: the one after an onah while it is needed, else
      * the first of its day still open. Null for other entries.
      */
-    private fun likelySlot(
-        d: EntryDraft,
-        place: Place,
-    ): BedikahSlot? {
+    private fun likelySlot(d: EntryDraft): BedikahSlot? {
         if (!d.aboutBedikah) return null
-        val then = snapshotOf(place, d.at).today
+        val then = snapshotOf(d.place, d.at).today
         return ticksAt(then.afterOnah, then.sevenDay).firstOrNull { it.state == TickState.OPEN }?.slot
     }
 
@@ -1611,11 +1580,10 @@ class AppModel(
     ): TodayView? = place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
 
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
-    fun previewDraft(d: EntryDraft): TodayView? {
-        val place = d.placeOr(place()) ?: return null
-        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, place, aboutBedikah = d.aboutBedikah)
+    fun previewDraft(d: EntryDraft): TodayView {
+        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
         val others = store.entries.forEngine().filter { it.id != d.editing }
-        return preview(others + shailah, DRAFT_ID, d.outcome, place)
+        return preview(others + shailah, DRAFT_ID, d.outcome, d.place)
     }
 
     /** What Today would show at [place] now, if the shailah [id] among [entries] were answered [outcome]. */
