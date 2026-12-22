@@ -23,6 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigationevent.NavigationEventTransitionState.InProgress
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
@@ -51,6 +54,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlin.time.TimeSource
 
 /** What a screen with an auto-save countdown does with it. */
@@ -126,12 +130,12 @@ private fun CountdownTicker(
 
 /**
  * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown once the entry
- * has its time, and Delete under it when editing, which asks first about the entry, of [day].
+ * has its time, and Delete under it when editing, which asks first about the entry as it is stored.
  */
 @Composable
 internal fun CountdownArea(
     draft: EntryDraft,
-    day: LocalDate,
+    entryDay: (EntryType, Instant, Place) -> LocalDate,
     actions: EntryActions,
     countdown: CountdownActions,
 ) {
@@ -186,15 +190,18 @@ internal fun CountdownArea(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
         }
-        if (draft.editing != null) {
+        draft.editing?.let { stored ->
             val delete = stringResource(Res.string.entry_delete)
             val ask =
-                askFirst<EntryDraft>(
+                askFirst<StoredEntry>(
                     stringResource(Res.string.delete_title),
                     delete,
-                    { entryLines(it.type, day) + stringResource(Res.string.delete_note) },
+                    {
+                        entryLines(it.type, entryDay(it.type, it.at, it.place)) +
+                            stringResource(Res.string.delete_note)
+                    },
                 ) { actions.deleteEditing() }
-            QuietButton(delete, { ask(draft) }, tint = color(p.textMuted))
+            QuietButton(delete, { ask(stored) }, tint = color(p.textMuted))
         }
     }
 }

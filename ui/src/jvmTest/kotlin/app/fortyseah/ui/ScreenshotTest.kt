@@ -55,6 +55,7 @@ import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
+import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
@@ -268,6 +269,16 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
+    @Test
+    fun aDeletedMissedBedikahShowsItsDayAndCityAndNoTime() {
+        val store = freshStore()
+        store.entries.delete(store.entries.add(EntryType.MISSED_BEDIKAH, morning, brooklyn).id)
+        val model = AppModel(store, NoPlatform)
+        val texts = textsDrawn { Column { RecentlyDeleted(model) } }
+        val day = composed { keep -> keep(shortDateText(brooklyn.dateOf(morning))) }
+        assertTrue("$day · ${brooklyn.label}" in texts, "$texts")
+    }
+
     /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */
     private fun mikvahDay(): DayState {
         val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
@@ -288,7 +299,7 @@ class ScreenshotTest : ScreenshotTests() {
             },
         )
 
-    /** The longest lines, chips and rows that name a city, in the narrowest and shortest upright window. */
+    /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
     @Test
     fun theLongestTextsNamingACityAreWholeAtTheLargestFont() {
         val afterSunset = BedikahDate(thursday, afterSunset = true, tooEarly = null)
@@ -312,8 +323,11 @@ class ScreenshotTest : ScreenshotTests() {
                 "week" to { Week(listOf(BedikahDay(thursday, 7, ticks, isToday = false))) },
             )
         inEveryLanguage { tag, rtl ->
-            for ((name, page) in pages) {
-                drawnWhole("city-long-$name-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = page)
+            for (window in listOf(TestWindow.SPLIT, TestWindow.TINY)) {
+                for ((name, page) in pages) {
+                    val shot = "city-long-$name-${window.name.lowercase()}-$tag"
+                    drawnWhole(shot, window, rtl, LARGEST_FONT, asPage = true, content = page)
+                }
             }
         }
     }

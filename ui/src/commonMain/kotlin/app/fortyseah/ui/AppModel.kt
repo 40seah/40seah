@@ -63,6 +63,7 @@ import app.fortyseah.engine.time.utcDate
 import app.fortyseah.engine.time.validOrNull
 import app.fortyseah.ui.entry.DraftCountdown
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.AppTime
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.BedikahDay
@@ -76,7 +77,10 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.model.TimeChoice
+import app.fortyseah.ui.model.ToConfirmCodec
 import app.fortyseah.ui.model.Travel
+import app.fortyseah.ui.model.Waiting
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.bedikahTicks
@@ -127,12 +131,6 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.PairSerializer
-import kotlinx.serialization.builtins.nullable
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -421,8 +419,10 @@ data class EntryDraft(
     val showMore: Boolean = type in EntryChoices.more,
     /** The time she pressed, set or saved, kept while the type is a hefsek or mikvah so it comes back after. */
     val ownTime: Instant? = null,
-    /** The id of the saved entry being changed; null for a new entry. */
-    val editing: String? = null,
+    /** The saved entry being changed, as it is stored; null for a new entry. */
+    val editing: StoredEntry? = null,
+    /** She changed neither the type nor the day of [editing]: back in its own place it has its own moment again. */
+    val asSaved: Boolean = true,
     /** For a saved sighting: whether it counts for vestos and toward a vest kavua (off only on the rav's word). */
     val countsForVestos: Boolean = true,
     val countsForKavua: Boolean = true,
@@ -813,23 +813,6 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
-    /** A way the app chooses the time of an entry of an earlier day, when she gave none. */
-    private enum class TimeChoice {
-        /** A bedikah's usual time, by its slot. */
-        USUAL,
-
-        /** A bedikah she says she did or missed. */
-        MIDDAY,
-        PERIOD_BY_DAY,
-        PERIOD_AT_NIGHT,
-    }
-
-    /** The app's own time for an entry of [date], kept so another city gets its own time for the same day and onah. */
-    private data class AppTime(
-        val date: LocalDate,
-        val choice: TimeChoice,
-    )
-
     /** The time [chosen] gives at the [snapshot]'s place, for a bedikah in its [slot]. */
     private fun timeOf(
         chosen: AppTime,
@@ -860,37 +843,14 @@ class AppModel(
             }
         }
 
-    /** The [entries] of one save, waiting to be confirmed, with the [appTimes] of those whose time the app chose. */
-    private data class Waiting(
-        val entries: List<StoredEntry>,
-        val appTimes: Map<String, AppTime>,
-    )
-
     /** The saves not yet confirmed, oldest first; entries gone or deleted left out. */
     private val toConfirm: List<Waiting>
         get() =
-            validOrNull {
-                store.settings[TO_CONFIRM_KEY]?.let { Json.decodeFromJsonElement(waitingRow, it).map(::waiting) }
-            }.orEmpty()
+            validOrNull { store.settings[TO_CONFIRM_KEY]?.let { ToConfirmCodec.decode(it, ::standing) } }
+                .orEmpty()
                 .filter { it.entries.isNotEmpty() }
 
-    /** A save as [keepToConfirm] keeps it: its entries' ids, each with the day and choice of a time the app chose. */
-    private fun waiting(row: Map<String, Pair<LocalDate, String>?>): Waiting {
-        val appTimes = mutableMapOf<String, AppTime>()
-        for ((id, time) in row) {
-            val (day, choice) = time ?: continue
-            appTimes[id] = AppTime(day, TimeChoice.valueOf(choice))
-        }
-        return Waiting(row.keys.mapNotNull(::standing), appTimes)
-    }
-
-    private fun keepToConfirm(saves: List<Waiting>) {
-        val rows =
-            saves.map { save ->
-                save.entries.associate { e -> e.id to save.appTimes[e.id]?.let { it.date to it.choice.name } }
-            }
-        put(TO_CONFIRM_KEY, Json.encodeToJsonElement(waitingRow, rows))
-    }
+    private fun keepToConfirm(saves: List<Waiting>) = put(TO_CONFIRM_KEY, ToConfirmCodec.encode(saves))
 
     /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
     val confirming: List<StoredEntry> get() = toConfirm.firstOrNull()?.entries.orEmpty()
@@ -1504,14 +1464,17 @@ class AppModel(
 
     /**
      * This entry [to] another place. A time she set keeps its moment; a hefsek or mikvah, or a day still waiting for
-     * its time, stays on the day it showed, at that day's time there.
+     * its time, stays on the day it showed, at that day's time there, or at [savedAt].
      */
     private fun EntryDraft.inPlace(to: Place): EntryDraft =
         when {
             to == place -> this
-            type.isOfADay || !timeChosen -> copy(place = to, at = inOrder(entryDay(this), to))
+            type.isOfADay || !timeChosen -> copy(place = to, at = savedAt(to) ?: inOrder(entryDay(this), to))
             else -> copy(place = to)
         }
+
+    /** The moment it is stored with, if that was at [to] and she changed neither its type nor its day since. */
+    private fun EntryDraft.savedAt(to: Place): Instant? = editing?.takeIf { asSaved && it.place == to }?.at
 
     /**
      * Its [timeOn] at [to]; once saved, held between the entries before and after it, by the least step, so as to pass
@@ -1526,7 +1489,7 @@ class AppModel(
         val (before, after) =
             store.entries
                 .active()
-                .filter { it.id != editing }
+                .filter { it.id != editing.id }
                 .map { it.at }
                 .partition { it < at }
         val held =
@@ -1543,7 +1506,7 @@ class AppModel(
         date: LocalDate,
     ): EntryDraft {
         val kept = editing != null && type == this.type && entryDay(type, at, place) == date
-        return copy(type = type, at = if (kept) at else timeOn(type, date, place))
+        return copy(type = type, at = if (kept) at else timeOn(type, date, place), asSaved = asSaved && kept)
     }
 
     /** A hefsek's or mikvah's [usualTime] of [date] at [place]. Others keep their time, or noon still to choose. */
@@ -1552,7 +1515,7 @@ class AppModel(
         date: LocalDate,
         place: Place,
     ): Instant =
-        usualTime(type, date, place, except = editing) ?: ownTime ?: date.atTime(12, 0).toInstant(place.timeZone)
+        usualTime(type, date, place, except = editing?.id) ?: ownTime ?: date.atTime(12, 0).toInstant(place.timeZone)
 
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
     override fun pickClock(time: LocalTime) {
@@ -1707,6 +1670,8 @@ class AppModel(
         returnedAt = clock.now()
         platform.onReturn()
         inFront = true
+        // Back on the clock of the place it asks about: no wait for the phone to find her.
+        (travel as? Travel.Ask)?.let { if (!offPhonesClock(it.place)) travel = null }
         val left = leftAt
         if (flag(Flag.APP_LOCK) && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
     }
@@ -1727,7 +1692,7 @@ class AppModel(
         val d = entry.draft ?: return
         if (d.editing != null) {
             store.entries.edit(
-                d.editing,
+                d.editing.id,
                 type = d.type,
                 at = d.at,
                 place = d.place,
@@ -1735,10 +1700,10 @@ class AppModel(
                 kind = d.kind,
                 slot = d.slot,
             )
-            val counted = store.entries.setCounts(d.editing, d.countsForVestos, d.countsForKavua)
+            val counted = store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
             // A note on the answer, from before the two notes were one, was moved into the note when opened.
             val edited =
-                if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing, d.outcome) else counted
+                if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing.id, d.outcome) else counted
             entry.draft = null
             settledByHer += edited.id
             closeListWhenNoneOpen()
@@ -1781,7 +1746,7 @@ class AppModel(
             e.place,
             AutoSave(null),
             ownTime = e.at.takeUnless { e.type.isOfADay },
-            editing = e.id,
+            editing = e,
             countsForVestos = e.countsForVestos,
             countsForKavua = e.countsForKavua,
             // A shailah has one note; one on its answer, saved before, joins it.
@@ -1801,7 +1766,7 @@ class AppModel(
     /** Deletes the entry being changed: it moves to Recently deleted, and nothing waits for it. */
     override fun deleteEditing() {
         val d = entry.draft ?: return
-        val id = d.editing ?: return
+        val id = d.editing?.id ?: return
         store.entries.delete(id)
         entry.draft = null
         // Written without it, so an entry restored later is not asked about.
@@ -1859,7 +1824,7 @@ class AppModel(
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView {
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
-        val others = store.entries.forEngine().filter { it.id != d.editing }
+        val others = store.entries.forEngine().filter { it.id != d.editing?.id }
         return preview(others + shailah, DRAFT_ID, d.outcome, d.place)
     }
 
@@ -1878,19 +1843,11 @@ class AppModel(
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */
         const val WHATS_NEW_KEY = "whats-new-seen"
 
-        /** The saves waiting to be confirmed ([waiting]); kept on the phone only too. */
+        /** The saves waiting to be confirmed ([ToConfirmCodec]); kept on the phone only too. */
         const val TO_CONFIRM_KEY = "to-confirm"
 
         /** The time zone the phone was in when she said she is still at her place; kept on the phone only too. */
         const val STAYED_IN_ZONE_KEY = "stayed-in-zone"
-
-        private val waitingRow =
-            ListSerializer(
-                MapSerializer(
-                    String.serializer(),
-                    PairSerializer(LocalDate.serializer(), String.serializer()).nullable,
-                ),
-            )
 
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"

@@ -9,7 +9,7 @@ import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.model.zoneCity
 import app.fortyseah.ui.parts.NoticeDialog
 import app.fortyseah.ui.parts.plainTerms
-import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_plain
 import app.fortyseah.ui.res.moved_title
@@ -31,7 +31,7 @@ fun TravelDialog(
     onSeen: () -> Unit,
 ) = when (travel) {
     is Travel.Ask -> {
-        val place = placeName(travel.place)
+        val place = placeLabel(travel.place)
         NoticeDialog(
             title = stringResource(Res.string.travel_title),
             confirm = stringResource(Res.string.travel_update),
@@ -43,7 +43,7 @@ fun TravelDialog(
     }
 
     is Travel.Moved -> {
-        val place = placeName(travel.place)
+        val place = placeLabel(travel.place)
         val follows = stringResource(Res.string.moved_plain, place)
         NoticeDialog(
             title = if (travel.askRav) follows else stringResource(Res.string.moved_title, place),

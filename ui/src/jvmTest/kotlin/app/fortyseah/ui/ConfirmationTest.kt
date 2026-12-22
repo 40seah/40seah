@@ -52,10 +52,12 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.text.typeName
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -160,6 +162,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.checkOff(BedikahSlot.OfDay(2))
         drawingApp(model) {
             assertEquals(BedikahSlot.OfDay(1), model.confirming.single().bedikahSlot)
+            render()
             tap(confirm)
             assertEquals(BedikahSlot.OfDay(2), model.confirming.single().bedikahSlot)
             assertTrue(title in texts())
@@ -167,6 +170,68 @@ class ConfirmationTest : ScreenshotTests() {
             assertFalse(title in texts())
         }
         assertTrue(model.confirming.isEmpty())
+    }
+
+    @Test
+    fun aDoubleTapOnOkConfirmsOnlyTheWindowSheSaw() {
+        model.checkOff(BedikahSlot.OfDay(1))
+        model.checkOff(BedikahSlot.OfDay(2))
+        drawingApp(model) {
+            render()
+            doubleTap(confirm)
+            assertEquals(BedikahSlot.OfDay(2), model.confirming.single().bedikahSlot)
+            tap(confirm)
+        }
+        assertTrue(model.confirming.isEmpty())
+    }
+
+    @Test
+    fun aTapOutsideTheWindowAnswersNothing() {
+        val entry = savedNow()
+        var answers = 0
+        whileComposed(content = { Saved(listOf(entry)) { answers++ } }) { scene ->
+            val time = scene.settle(0)
+            val tapped = scene.settle(scene.tapAt(DpOffset.Zero, time))
+            assertEquals(0, answers)
+            assertTrue(title in scene.texts())
+            scene.settle(scene.tapOn(scene.nodeShowing(confirm), tapped))
+            assertEquals(1, answers, "a button does answer")
+        }
+    }
+
+    @Test
+    fun whatWaitsIsKeptUnderFixedKeys() {
+        /** The row of the one entry [save] makes, its id left out. */
+        fun kept(save: () -> Unit): String {
+            save()
+            val id = model.confirming.single().id
+            val row = store.settings[AppModel.TO_CONFIRM_KEY].toString()
+            model.confirmed()
+            return row.replace(id, "id")
+        }
+
+        fun period(
+            date: LocalDate,
+            onah: Onah,
+        ) = kept { model.savePastPeriods(listOf(PastPeriod(date, onah)), wentToMikvah = false) }
+        assertEquals("""[{"id":null}]""", kept { model.checkOff(BedikahSlot.OfDay(1)) })
+        assertEquals("""[{"id":{"first":"2026-12-05","second":"usual"}}]""", kept { savedForYesterday() })
+        val missed = kept { model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = false) }
+        assertEquals("""[{"id":{"first":"2026-12-04","second":"midday"}}]""", missed)
+        val byDay = """[{"id":{"first":"2026-11-25","second":"period-by-day"}}]"""
+        assertEquals(byDay, period(LocalDate(2026, 11, 25), Onah.DAY))
+        val atNight = """[{"id":{"first":"2026-11-24","second":"period-at-night"}}]"""
+        assertEquals(atNight, period(LocalDate(2026, 11, 24), Onah.NIGHT))
+    }
+
+    @Test
+    fun aTimeChoiceThisVersionDoesNotKnowKeepsTheEntryWaitingAtItsMoment() {
+        val entry = savedForYesterday()
+        val row = """[{"${entry.id}":{"first":"2026-12-05","second":"unknown"}}]"""
+        store.settings.put(AppModel.TO_CONFIRM_KEY, Json.parseToJsonElement(row))
+        assertEquals(listOf(entry), model.confirming)
+        model.correctPlace(jerusalem)
+        assertEquals(entry.at, model.confirming.single().at)
     }
 
     @Test
@@ -279,8 +344,16 @@ class ConfirmationTest : ScreenshotTests() {
     fun editOpensTheEntryAndDropsTheWindow() {
         model.checkOff(BedikahSlot.OfDay(1))
         val id = model.confirming.single().id
-        drawingApp(model) { tap(string(Res.string.saved_edit)) }
-        assertEquals(id, model.entry.draft?.editing)
+        drawingApp(model) {
+            render()
+            tap(string(Res.string.saved_edit))
+        }
+        assertEquals(
+            id,
+            model.entry.draft
+                ?.editing
+                ?.id,
+        )
         assertTrue(model.confirming.isEmpty())
     }
 
@@ -329,6 +402,20 @@ class ConfirmationTest : ScreenshotTests() {
         }
         assertEquals(listOf(id), model.recentlyDeleted().map { it.id })
         assertTrue(model.confirming.isEmpty())
+    }
+
+    @Test
+    fun deleteAsksAboutTheEntryAsItWasSaved() {
+        savedNow()
+        model.editConfirming()
+        model.pickType(EntryType.SIGHTING)
+        model.pickDate(LocalDate(2026, 12, 4))
+        val saved =
+            composed { keep -> keep(listOf(typeName(EntryType.BEDIKAH), shortDateText(LocalDate(2026, 12, 6)))) }
+        drawingApp(model) {
+            tap(string(Res.string.entry_delete))
+            assertTrue(saved in texts().windowed(2), "${texts()}")
+        }
     }
 
     /** A bedikah made now in Brooklyn, waiting to be confirmed. */
@@ -587,6 +674,54 @@ class ConfirmationTest : ScreenshotTests() {
             model.correctPlace(place)
             assertEquals(listOf(EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH), types(), place.label)
         }
+    }
+
+    /** The saved [entry] on the entry screen, after she picks [cities] one by one and does [then]. */
+    private fun movedOnScreen(
+        entry: StoredEntry,
+        vararg cities: Place,
+        then: () -> Unit = {},
+    ): EntryDraft {
+        model.openEntry(entry.id)
+        cities.forEach(model::pickPlace)
+        then()
+        return assertNotNull(model.entry.draft)
+    }
+
+    @Test
+    fun backInItsOwnCityASavedHefsekOrMikvahHasItsExactTimeAgain() {
+        clock.time = Instant.parse("2026-12-13T15:00:00Z")
+        val closings =
+            listOf(
+                store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T18:07:00Z"), brooklyn),
+                store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T01:13:00Z"), brooklyn),
+            )
+        for (entry in closings) {
+            assertEquals(entry.at, movedOnScreen(entry, jerusalem, miami, brooklyn).at, "${entry.type}")
+            assertTrue(movedOnScreen(entry, miami).at != entry.at, "${entry.type} moves in another city")
+        }
+    }
+
+    @Test
+    fun soDoesAHefsekThatItsOrderMovedToAnotherDayThere() {
+        // As in aHefsekStaysAfterAnEarlierSightingWhereItsDayIsOver: in Jerusalem it is of the next day.
+        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
+        clock.time = Instant.parse("2026-12-06T20:00:00Z")
+        val hefsek = store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-06T19:00:00Z"), brooklyn)
+        assertEquals(hefsek.at, movedOnScreen(hefsek, jerusalem, brooklyn).at)
+    }
+
+    @Test
+    fun aDayShePickedOnTheWayIsKeptBackInItsOwnCity() {
+        clock.time = Instant.parse("2026-12-13T15:00:00Z")
+        val hefsek = store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T18:07:00Z"), brooklyn)
+        val picked = LocalDate(2026, 12, 2)
+        val draft =
+            movedOnScreen(hefsek, miami) {
+                model.pickDate(picked)
+                model.pickPlace(brooklyn)
+            }
+        assertEquals(picked, model.entryDay(EntryType.HEFSEK, draft.at, brooklyn))
     }
 
     @Test
@@ -964,13 +1099,14 @@ class ConfirmationTest : ScreenshotTests() {
     private fun Saved(
         entries: List<StoredEntry>,
         locationOff: Boolean = true,
+        onAnswer: () -> Unit = {},
     ) = SavedDialog(
         entries,
         model::entryDay,
         forNow = entries.size == 1,
         locationOff,
-        onConfirm = {},
-        onElsewhere = {},
-        onEdit = {},
+        onConfirm = onAnswer,
+        onElsewhere = onAnswer,
+        onEdit = onAnswer,
     )
 }

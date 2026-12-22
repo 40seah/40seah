@@ -23,8 +23,11 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.calendar.DayCardContent
+import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.parts.plainTerms
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.location_allow
@@ -39,9 +42,12 @@ import app.fortyseah.ui.res.travel_title
 import app.fortyseah.ui.res.travel_update
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.res.where_title
+import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TravelDialog
+import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_use_current
 import kotlinx.datetime.TimeZone
 import org.jetbrains.skia.Bitmap
@@ -428,6 +434,7 @@ class LocationTest : ScreenshotTests() {
         drawingApp(model) {
             assertTrue(follows in texts() && caution in texts(), "${texts()}")
             assertFalse(greeting in texts())
+            render()
             tap(string(DesignRes.string.ok))
             assertFalse(follows in texts())
         }
@@ -460,6 +467,7 @@ class LocationTest : ScreenshotTests() {
         val title = string(Res.string.travel_title)
         val greeting = string(Res.string.moved_title).withPlace(london)
         drawingApp(model) {
+            render()
             tap(string(Res.string.travel_update))
             assertTrue(string(Res.string.where_title) in texts())
             assertFalse(title in texts())
@@ -490,6 +498,43 @@ class LocationTest : ScreenshotTests() {
             assertFalse(string(Res.string.where_title) in texts())
         }
         assertEquals(Travel.Moved(london, askRav = false), model.travel)
+    }
+
+    /** What she taps with [row] on "Where are you?" is still picked, once found, after the screen is recreated. */
+    private fun waitsThroughARecreation(
+        model: AppModel,
+        row: String,
+    ) {
+        model.open(Card(CardKind.WHERE))
+        val title = string(Res.string.where_title)
+        val saved =
+            drawingApp(model) {
+                tap(row)
+                assertTrue(title in texts())
+                save()
+            }
+        platform.locationAllowed = true
+        drawingApp(model, restored = saved) {
+            assertTrue(title in texts())
+            model.foundPlace(london)
+            render()
+            assertFalse(title in texts())
+        }
+        assertEquals(Location(london, LocationSource.PHONE), model.location)
+    }
+
+    @Test
+    fun allowingLocationIsWaitedForThroughARecreatedScreen() =
+        waitsThroughARecreation(model().pastFirstRun(), string(Res.string.location_allow))
+
+    @Test
+    fun soIsTheCurrentLocationAskedForFromTheQuestion() {
+        platform.locationAllowed = true
+        platform.timeZone = brooklyn.timeZone
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        waitsThroughARecreation(model, string(ZmanimRes.string.place_use_current))
     }
 
     /** Asked in Jerusalem, her place Brooklyn as the phone found it, she taps "Use current location"; [then] follows. */
@@ -695,6 +740,26 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
+    fun aQuestionLeftOpenGoesAtOnceWhenSheReturnsOnHerOwnClock() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        val title = string(Res.string.travel_title)
+
+        /** Whether the question shows as she returns on the clock of [zone], before the phone had time to find her. */
+        fun asksOnReturnIn(zone: TimeZone): Boolean =
+            drawingApp(model, waits = TestWaits()) {
+                model.leaveApp()
+                platform.timeZone = zone
+                model.returnToApp()
+                render()
+                title in texts()
+            }
+        assertTrue(asksOnReturnIn(london.timeZone), "still on another clock")
+        assertFalse(asksOnReturnIn(brooklyn.timeZone))
+    }
+
+    @Test
     fun leavingTheAppEndsTheWait() {
         platform.locationAllowed = true
         val model = inLondon()
@@ -757,6 +822,7 @@ class LocationTest : ScreenshotTests() {
         val saved = string(Res.string.saved_title)
         drawingApp(model) {
             assertTrue(travel in texts() && saved !in texts(), "${texts()}")
+            render()
             tap(string(Res.string.travel_still).withPlace(brooklyn))
             assertTrue(saved in texts() && travel !in texts(), "${texts()}")
         }
@@ -790,6 +856,39 @@ class LocationTest : ScreenshotTests() {
             "moved" to Travel.Moved(london, askRav = false),
             "ask-rav" to Travel.Moved(jerusalem, askRav = true),
         )
+
+    @Test
+    fun aSavedEntryOrTravelToAPlaceWithNoNameShowsItsCoordinates() {
+        val model = inSevenDays()
+        val unnamed = brooklyn.copy(label = null)
+        val bedikah = store.entries.add(EntryType.BEDIKAH, clock.now(), unnamed, slot = BedikahSlot.OfDay(1))
+        store.entries.add(EntryType.SHAILAH, clock.now(), unnamed)
+        store.entries.delete(store.entries.add(EntryType.SIGHTING, clock.now(), unnamed).id)
+        val day = checkNotNull(model.day(brooklyn.dateOf(clock.now())))
+        val coordinates = composed { keep -> keep(placeLabel(unnamed)) }
+        val current = string(ZmanimRes.string.place_current)
+
+        fun named(
+            where: String,
+            texts: List<String>,
+        ) = assertTrue(texts.any { coordinates in it } && texts.none { current in it }, "$where: $texts")
+        val missed = day.copy(entries = listOf(bedikah.copy(type = EntryType.MISSED_BEDIKAH)), bedikos = emptyList())
+        mapOf<String, @Composable () -> Unit>(
+            "the day card" to { DayCardContent(day, {}, {}, {}) },
+            "a missed day" to { DayCardContent(missed, {}, {}, {}) },
+            "the week" to { BedikahWeekScreen(model.bedikahDays(), { _, _ -> }, {}, {}) },
+            "the shailos" to {
+                ShailahListScreen(model.openShailahs(), { _, _ -> null }, {}, { _, _ -> }, {}, here = brooklyn)
+            },
+            "recently deleted" to { Column { RecentlyDeleted(model) } },
+            "the question" to { Shown(Travel.Ask(london.timeZone, unnamed)) },
+            "the greeting" to { Shown(Travel.Moved(unnamed, askRav = false)) },
+        ).forEach { (where, page) -> named(where, textsDrawn(page)) }
+        model.openEntry(bedikah.id)
+        drawingApp(model) { named("the entry screen", texts()) }
+        model.entry.submit()
+        drawingApp(model) { named("the confirmation", texts()) }
+    }
 
     @Test
     fun theWarningTriangleShowsOnlyWhenSheHasSomethingToDo() {

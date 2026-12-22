@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -171,15 +172,18 @@ private fun WaitingWindow(
     }
     val saved = remember(model.revision) { model.confirming }
     if (saved.isEmpty()) return
-    SavedDialog(
-        saved,
-        model::entryDay,
-        forNow = remember(saved, now) { model.confirmingIsForNow },
-        locationOff = model.rememberLocationOff(platform),
-        onConfirm = model::confirmed,
-        onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
-        onEdit = model::editConfirming,
-    )
+    // Each save has a window of its own, so an answer meant for the one before does not reach it.
+    key(saved.map { it.id }) {
+        SavedDialog(
+            saved,
+            model::entryDay,
+            forNow = remember(saved, now) { model.confirmingIsForNow },
+            locationOff = model.rememberLocationOff(platform),
+            onConfirm = model::confirmed,
+            onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
+            onEdit = model::editConfirming,
+        )
+    }
 }
 
 /** The pages on which she sets an entry or her place right: the window waits until they close. */

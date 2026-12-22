@@ -32,7 +32,6 @@ import app.fortyseah.ui.parts.TextDialog
 import app.fortyseah.ui.parts.TimeDialog
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.place.placeLabel
-import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_choose_time
@@ -151,7 +150,7 @@ fun EntryScreen(
         title = stringResource(title),
         onClose = actions::cancel,
         onTap = countdown::pause,
-        footer = { CountdownArea(draft, day, actions, countdown) },
+        footer = { CountdownArea(draft, entryDay, actions, countdown) },
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -183,6 +182,7 @@ fun EntryScreen(
             }
         }
 
+        val place = placeLabel(draft.place, currentPlace)
         RowsCard {
             // The day and the time of day are chosen apart, so an entry from a calendar day opens
             // on that day and a time is one tap. A hefsek or mikvah has no time row: it is of the day, or night.
@@ -208,7 +208,7 @@ fun EntryScreen(
             }
             ListRow(
                 stringResource(Res.string.entry_location),
-                value = placeLabel(draft.place, currentPlace),
+                value = place,
                 onClick = { open(Picker.PLACE) },
             )
             if (draft.type == EntryType.SHAILAH) {
@@ -251,7 +251,7 @@ fun EntryScreen(
                 }
                 if (effect.isEmpty()) {
                     add(
-                        stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, tz), placeName(draft.place)),
+                        stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, tz), place),
                     )
                 }
             }.joinToString("\n")

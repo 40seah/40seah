@@ -14,7 +14,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.parts.NoticeDialog
 import app.fortyseah.ui.parts.OutlineButton
-import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.location_off_note
@@ -69,7 +69,7 @@ fun SavedDialog(
                 val periods = entries.count { it.type == EntryType.SIGHTING }
                 Text(pluralStringResource(Res.plurals.saved_periods, periods, periods))
             }
-            Text(placeName(entries.first().place))
+            Text(placeLabel(entries.first().place))
             if (locationOff) Text(stringResource(Res.string.location_off_note))
             OutlineButton(
                 stringResource(if (forNow) Res.string.somewhere_else_now else Res.string.somewhere_else_then),

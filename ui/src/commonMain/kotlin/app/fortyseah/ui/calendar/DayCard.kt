@@ -33,7 +33,7 @@ import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.pagePadding
-import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_not_checked
 import app.fortyseah.ui.res.day_bedikos
@@ -139,11 +139,10 @@ internal fun DayCardContent(
             val why = stringResource(Res.string.why)
             RowsCard {
                 // Keyed by the day too: a night onah that crosses midnight is on both days, and opens folded on each.
-                day.onahs.forEach {
-                    key(
-                        day.date,
-                        it.start,
-                    ) { FoldingRow(onahName(it.onah), onahTimes(it, day.place), why, onahReasons(it)) }
+                day.onahs.forEach { onah ->
+                    key(day.date, onah.start) {
+                        FoldingRow(onahName(onah.onah), onahTimes(onah, day.place), why, onahReasons(onah))
+                    }
                 }
             }
         }
@@ -162,7 +161,7 @@ internal fun DayCardContent(
                             // Her answer that she missed a day's bedikah is of the day, at no time she gave.
                             value =
                                 if (e.type == EntryType.MISSED_BEDIKAH) {
-                                    placeName(e.place)
+                                    placeLabel(e.place)
                                 } else {
                                     textInPlace(timeText(e.at, e.place.timeZone), e.place)
                                 },
@@ -183,7 +182,7 @@ internal fun DayCardContent(
                     }
                 }
             }
-            Section(textInPlace(stringResource(Res.string.day_times), day.place)) {
+            Section(textInPlace(stringResource(Res.string.day_times), day.place, current = day.place)) {
                 ZmanRows(day.zmanim.keyRows(), tz)
             }
             if (day.zmanim.isApproximate ||

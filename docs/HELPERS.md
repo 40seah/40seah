@@ -275,8 +275,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
   value until she confirms. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
-  pressed, with an optional `LineIcon` in the palette's `warning` color beside its title. All of it
-  scrolls, so its buttons can be reached at the largest text on a short screen.
+  pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
+  `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
+  screen.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
@@ -378,10 +379,10 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `answerName`: a shailah's answer as a choice.
 - `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
-- `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
+- `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
-  never for a notification.
+  never for a notification. A place with no name shows its coordinates, unless it is passed as `current` too.
 - `statusText`: one status line on screen, with its city when it says a time, a day or a night; never for a
   notification.
 - `dayNameText`: what people call the day, for Today's date line.
@@ -436,7 +437,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
 - `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries waiting to be confirmed to the city she was in,
   and whether an entry is of today, so its city is where she is.
-- `EntryDraft`: an entry being made, always with a place.
+- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -493,6 +494,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ToConfirm.kt`
+
+- `Waiting`, `AppTime`, `TimeChoice`: the entries of one save waiting to be confirmed, and the day and way the app chose
+  an entry's time by, so another city gets its own time.
+- `ToConfirmCodec`, `encode`, `decode`: the stored row of those saves, under fixed keys.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Travel.kt`
 
@@ -1016,9 +1023,9 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
   the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
   pager keeps out of view is not on show.
-- `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open,
-  on its side either way, small and smallest phones on their side, half of a split screen upright and on its side,
-  a seven-inch and a ten-inch tablet, and a foldable open.
+- `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open, on
+  its side either way, a small phone on its side, the smallest upright and on its side, half of a split screen upright
+  and on its side, a seven-inch and a ten-inch tablet, and a foldable open.
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
@@ -1069,9 +1076,9 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
-- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
-  taps a text, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its state to draw
-  it again as after a recreation.
+- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back, taps a
+  text once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its
+  state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.

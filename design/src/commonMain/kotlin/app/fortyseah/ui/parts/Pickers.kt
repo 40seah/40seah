@@ -27,12 +27,15 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import app.fortyseah.design.res.Res
@@ -254,8 +257,8 @@ fun <T : Any> askFirst(
 }
 
 /**
- * Something she has to answer: it stays until [confirm] or the [other] button is pressed, whatever Back or a tap
- * outside would do. An [icon] sits beside the [title], in the warning color.
+ * Something she has to answer: only [confirm] or the [other] button closes it, not Back, a tap outside or a double tap
+ * on the window before. An [icon] sits beside the [title], in the warning color.
  */
 @Composable
 fun NoticeDialog(
@@ -266,28 +269,38 @@ fun NoticeDialog(
     onOther: () -> Unit = {},
     icon: LineIcon? = null,
     content: @Composable () -> Unit,
-) = AlertDialog(
-    onDismissRequest = {},
-    // All of it scrolls: on a short screen at the largest text the title alone would push the buttons out of reach.
-    modifier = Modifier.verticalScroll(rememberScrollState()),
-    confirmButton = { QuietButton(confirm, onConfirm) },
-    dismissButton = other?.let { { QuietButton(it, onOther) } },
-    // The content sits in the title's place: in a dialog that scrolls, Material leaves its text's place no height.
-    title = {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.Large)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Space.Small),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                icon?.let { LineIconView(it, color(LocalPalette.current.warning)) }
-                Text(title)
+) {
+    val doubleTap = LocalViewConfiguration.current.doubleTapTimeoutMillis
+    var ready by remember { mutableStateOf(false) }
+    // Counted in frames, not with delay, so it starts once the window is drawn.
+    LaunchedEffect(Unit) {
+        val opened = withFrameMillis { it }
+        while (!ready) withFrameMillis { ready = it - opened >= doubleTap }
+    }
+    val answer = { press: () -> Unit -> { if (ready) press() } }
+    AlertDialog(
+        onDismissRequest = {},
+        // All of it scrolls: on a short screen at the largest text the title alone would push the buttons out of reach.
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        confirmButton = { QuietButton(confirm, answer(onConfirm)) },
+        dismissButton = other?.let { { QuietButton(it, answer(onOther)) } },
+        // The content sits in the title's place: in a dialog that scrolls, Material leaves its text's place no height.
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Large)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    icon?.let { LineIconView(it, color(LocalPalette.current.warning)) }
+                    Text(title)
+                }
+                CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.textContentColor) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium, content)
+                }
             }
-            CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.textContentColor) {
-                ProvideTextStyle(MaterialTheme.typography.bodyMedium, content)
-            }
-        }
-    },
-)
+        },
+    )
+}
 
 /** The dialog a step is asked or typed in: an optional [title], [content], Cancel and the [confirm] button. */
 @Composable

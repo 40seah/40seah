@@ -451,7 +451,7 @@ class AppModelTest {
         // Opened again: no countdown, and Save overwrites the same row.
         model.openEntry(id)
         val draft = assertNotNull(model.entry.draft)
-        assertEquals(id, draft.editing)
+        assertEquals(id, draft.editing?.id)
         assertNull(draft.autoSave.total)
         model.pickClock(LocalTime(9, 0))
         model.entry.submit()
@@ -700,7 +700,12 @@ class AppModelTest {
         assertEquals(TickState.QUESTION, tick.state)
         // Tapped, it opens the shailah on the entry screen.
         model.tapBedikah(tick)
-        assertEquals(shailah.id, model.entry.draft?.editing)
+        assertEquals(
+            shailah.id,
+            model.entry.draft
+                ?.editing
+                ?.id,
+        )
         model.cancel()
         store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
         assertEquals(TickState.DONE, todayTicks().first().state)
@@ -726,7 +731,7 @@ class AppModelTest {
         assertEquals(Page.ShailahList, model.pages.last())
         model.openEntry(shailah.id)
         val draft = assertNotNull(model.entry.draft)
-        assertEquals(shailah.id, draft.editing)
+        assertEquals(shailah.id, draft.editing?.id)
         assertNull(draft.autoSave.total)
         model.pickOutcome(ShailahOutcome.NIDDAH)
         model.pickClock(LocalTime(9, 30))

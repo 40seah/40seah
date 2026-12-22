@@ -275,7 +275,12 @@ class SettingsModelJvmTest {
         val row = composed { keep -> keep(shortDateText(sighting.date)) }
         drawingApp(model) {
             tap(row)
-            assertEquals(sighting.id, model.entry.draft?.editing)
+            assertEquals(
+                sighting.id,
+                model.entry.draft
+                    ?.editing
+                    ?.id,
+            )
             assertEquals(Page.Entry, model.pages.last())
             model.deleteEditing()
             render()

@@ -17,7 +17,7 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -167,12 +167,16 @@ fun answerName(outcome: ShailahOutcome): String =
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
 
-/** [text] with the city its time or day is for: "4:29 PM · Brooklyn, NY". On screen only, never in a notification. */
+/**
+ * [text] with the city its time or day is for: "4:29 PM · Brooklyn, NY", or its coordinates when it has no name and is
+ * not the [current] place. On screen only, never in a notification.
+ */
 @Composable
 fun textInPlace(
     text: String,
     place: Place,
-): String = stringResource(Res.string.text_in_place, text, placeName(place))
+    current: Place? = null,
+): String = stringResource(Res.string.text_in_place, text, placeLabel(place, current))
 
 /** Whether [this] line says a time, a day or a night, which depends on the city. */
 private val StatusLine.namesCity: Boolean
@@ -211,7 +215,7 @@ fun statusText(
     place: Place,
 ): String {
     val text = statusWords(line, place.timeZone)
-    return if (line.namesCity) textInPlace(text, place) else text
+    return if (line.namesCity) textInPlace(text, place, current = place) else text
 }
 
 @Composable
@@ -401,7 +405,7 @@ fun onahTimes(
     val tz = place.timeZone
     val start = onahTime(onah.start, onah, tz)
     val end = onahTime(onah.end, onah, tz)
-    return textInPlace(stringResource(Res.string.status_onah_times, start, end), place)
+    return textInPlace(stringResource(Res.string.status_onah_times, start, end), place, current = place)
 }
 
 /** Every reason for an onah, one to a line. */

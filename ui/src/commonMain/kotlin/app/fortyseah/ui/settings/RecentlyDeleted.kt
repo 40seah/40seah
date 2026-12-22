@@ -2,6 +2,7 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
@@ -12,6 +13,7 @@ import app.fortyseah.ui.res.deleted_explain
 import app.fortyseah.ui.res.deleted_none
 import app.fortyseah.ui.res.deleted_restore
 import app.fortyseah.ui.text.dateTimeText
+import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import org.jetbrains.compose.resources.stringResource
@@ -27,9 +29,12 @@ fun RecentlyDeleted(model: AppModel) {
     }
     Section(null) {
         deleted.forEach { e ->
+            val tz = e.place.timeZone
+            // A missed day's bedikah is of the day, at no time she gave, as on the day card.
+            val at = if (e.type == EntryType.MISSED_BEDIKAH) shortDateText(e.at, tz) else dateTimeText(e.at, tz)
             RowFrame(
                 typeName(e.type),
-                detail = textInPlace(dateTimeText(e.at, e.place.timeZone), e.place),
+                detail = textInPlace(at, e.place),
                 trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) }) },
             )
         }

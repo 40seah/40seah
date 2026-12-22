@@ -111,6 +111,20 @@ class AppScene internal constructor(
         render()
     }
 
+    /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
+    fun doubleTap(text: String) {
+        val at =
+            scene
+                .placedNodes()
+                .last { text in textsOf(it) }
+                .boundsInRoot
+                .middle()
+        time = scene.tapAt(at, time)
+        render(frames = 6)
+        time = scene.tapAt(at, time)
+        render()
+    }
+
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
 
