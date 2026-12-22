@@ -29,7 +29,7 @@ services:
       WORKTREE: ${WORKTREE}
       PYTHONDONTWRITEBYTECODE: "1"
       # Every container reaches the others' Gradle daemons, so each keeps its own registry of them.
-      # An idle daemon and its Kotlin daemon hold about 4 GB, for three hours unless told otherwise; this is 15 minutes.
+      # An idle daemon and its Kotlin daemon hold up to 7 GB, for three hours unless told otherwise; this is 15 minutes.
       GRADLE_OPTS: -Dorg.gradle.daemon.registry.base=/state/gradle-daemon -Dorg.gradle.daemon.idletimeout=900000
     # Emptied on every start, so the emulator's run files never outlive the emulator they describe.
     tmpfs: /run/phone
