@@ -22,8 +22,8 @@ except as described under "What can leave the phone".
 
 ## Location
 
-The app works out zmanim for a place, because sunset and nightfall depend on where you are. On the first run it says so
-and offers to use your approximate (city-level) location, so that your times stay right when you travel. The phone asks
+The app works out zmanim for a place, because sunset and nightfall depend on where you are. On the first run it
+offers to use your approximate (city-level) location, so that your times stay right when you travel. The phone asks
 for your permission only after you tap "Allow location". The page where you choose your city offers it again while
 location is not allowed.
 

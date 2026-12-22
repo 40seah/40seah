@@ -102,7 +102,7 @@ fun PlaceSearch(
 @Composable
 fun placeName(place: Place): String = place.label ?: stringResource(Res.string.place_current)
 
-/** The one name a place has on screen: its label, its coordinates with none, or "Current location" as [current]. */
+/** A place on screen: its name, or its coordinates when it has none and is not the [current] one. */
 @Composable
 fun placeLabel(
     place: Place,

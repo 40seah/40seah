@@ -436,8 +436,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
   per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
-- `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries waiting to be confirmed to the city she was in,
-  and whether an entry is of today, so its city is where she is.
+- `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries the window shows to the city she was in, and
+  whether an entry is of today, so its city is where she is.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
@@ -637,7 +637,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PlaceSearch`: picks a place by search, with a row for the current location where the host gives one.
 - `pickOnceFound`: a call that picks the phone's place, once it arrives when it is not known yet.
-- `placeName`, `placeLabel`: a place's display name; in a list, one with no name shows its coordinates.
+- `placeName`: a place's name, or "Current location" while it has none.
+- `placeLabel`: the same, but a place with no name shows its coordinates unless it is the one passed as `current`.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
 
@@ -779,8 +780,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
-  - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved in
-    another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
+  - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
+    in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
@@ -1082,8 +1083,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
 - `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back, taps a
-  text once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its
-  state to draw it again as after a recreation.
+  text once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and
+  saves its state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
