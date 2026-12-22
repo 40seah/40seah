@@ -96,7 +96,10 @@ enum class TestWindow(
     /** A small phone (360 by 640) on its side, with its status bar. */
     SMALL_SIDE(640, 360, TestInsets(statusBar = 24.dp)),
 
-    /** The smallest phone (320 by 568, or a larger one at its largest display size) on its side. */
+    /** The smallest phone, or a larger one at its largest display size, upright. */
+    TINY(320, 568, TestInsets(statusBar = 24.dp)),
+
+    /** [TINY] on its side. */
     TINY_SIDE(568, 320, TestInsets(statusBar = 24.dp)),
 
     /** Half of [SIDE] in a split screen, the half by the camera: short, and narrower than a phone held upright. */

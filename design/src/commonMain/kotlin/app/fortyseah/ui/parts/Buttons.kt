@@ -107,7 +107,7 @@ fun SaveFileButton(
     }
 }
 
-/** A quiet action in words: Skip, Cancel, Remove, Not yet, a dialog's OK. [tint] is the text's color. */
+/** A quiet action in words: Cancel, Remove, Not yet, a dialog's OK. [tint] is the text's color. */
 @Composable
 fun QuietButton(
     label: String,
