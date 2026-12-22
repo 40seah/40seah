@@ -1,11 +1,11 @@
 # Privacy, platform and dependencies
 
-Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 0015, 0019, 0040, 0049, 0050.
+Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 0015, 0019, 0040, 0049, 0050, 0091.
 
 - No analytics, crash reporting, advertising or any SDK that sends data off the phone. No network call except
   those an ADR names.
-- No new permission or entitlement without its reason in the pull request. Location stays coarse and is asked only
-  on "Use my location".
+- No new permission or entitlement without its reason in the pull request. Location stays coarse and is asked on
+  the first run and from the city search, never required (ADR 0091).
 - Notifications are private, with a public version that says only "Reminder" or "Shabbos". None fires on Shabbos
   or Yom Tov.
 - A bug report holds nothing the tester did not see and choose to save (ADR 0049).
