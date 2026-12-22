@@ -1,7 +1,8 @@
 # Develop in Docker
 
 Gradle and the app run in a container, never on the host, except the iPhone app, which needs a Mac (README.md).
-`docker/dev.sh` is the only entry point. Nothing else calls `docker compose`.
+`docker/dev.sh` is the only entry point. Nothing else calls `docker compose`, except the sync server in `relay/`,
+which has its own Compose files ([The relay](#the-relay)).
 
 ## What you need
 
@@ -133,6 +134,19 @@ once. A Gradle daemon idle for 15 minutes stops and gives its memory back.
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
 a change to the platform-tools pin, run `down` in every worktree, then `docker rm -f fortyseah-net`.
+
+## The relay
+
+The sync server ([relay/README.md](../relay/README.md)) is run with `docker compose` itself. Its tests are
+`docker compose -f relay/compose.yaml run --rm test`. To put it where the dev containers reach it, at
+`http://127.0.0.1:8787` inside them, run `docker/dev.sh up` first, then:
+
+```sh
+docker compose -f relay/compose.yaml -f relay/compose.dev.yaml up -d --build relay
+docker compose -f relay/compose.yaml -f relay/compose.dev.yaml down
+```
+
+It joins `fortyseah-net`, so there is one relay for every worktree: the one from the worktree that ran `up` last.
 
 ## Where things live
 

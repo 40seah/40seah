@@ -61,6 +61,7 @@ jobs:
       oracle: ${{ steps.filter.outputs.oracle }}
       publish: ${{ steps.filter.outputs.publish }}
       pr: ${{ steps.filter.outputs.pr }}
+      relay: ${{ steps.filter.outputs.relay }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,7 +78,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          ios=false; oracle=sample; publish=false
+          ios=false; oracle=sample; publish=false; relay=false
           # The files the trigger's paths list above leaves out, and the docs that tests read.
           not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/(places|retry-macos)\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
@@ -87,23 +88,27 @@ jobs:
           # Per job, the files that cannot change its result, so a path these lists do not know runs every job. JVM
           # tests also read androidApp/ and iosApp/project.yml (CiTriggerTest checks); only iPhone code is spared.
           skip_jvm="^iosApp/iosApp/|$not_built"
-          skip_android="^(iosApp|desktopApp|tools|testkit|screenkit)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
-          skip_ios="^(androidApp|desktopApp|tools)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"
+          skip_android="^(iosApp|desktopApp|tools|testkit|screenkit|relay)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
+          skip_ios="^(androidApp|desktopApp|tools|relay)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"
           # Pull requests run macOS only for iOS-specific code: the iPhone app, the iOS source sets, and CI itself.
           ios_pr_paths='^iosApp/|/src/ios[A-Za-z0-9]*/|^\.github/(workflows/ci\.yml|actions/)'
           # Everything that can move a zman or a Hebrew date runs the full KosherJava comparison; it is deterministic,
           # so no other run needs it.
           zmanim_paths='^zmanim/(src/commonMain/|src/jvmTest/kotlin/app/fortyseah/engine/time/|build\.gradle\.kts$)|^gradle/libs\.versions\.toml$'
+          # The relay's tests run in its container. No phone holds it, but the phones' sync is to be tested against it,
+          # so only skip_android and skip_ios leave relay/ out.
+          relay_paths='^relay/|^\.github/workflows/ci\.yml$'
           touches() { grep -qE "$1" <<< "$changed"; }
           outside() { grep -qvE "$1" <<< "$changed"; }
           changed=
           if [ "$EVENT" = workflow_dispatch ]; then
-            ios=true; oracle=full
+            ios=true; oracle=full; relay=true
           else
             if [ "$EVENT" = "pull_request" ]; then base="origin/$BASE_REF"; else base="$BEFORE"; fi
             if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=origin/develop; fi
             changed=$(git diff --name-only "$base" HEAD || true)
             if touches "$zmanim_paths"; then oracle=full; fi
+            if touches "$relay_paths"; then relay=true; fi
             if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then publish=true; fi
             if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
               if outside "$skip_ios"; then ios=true; fi
@@ -120,8 +125,8 @@ jobs:
           linux="[$(IFS=,; echo "${platforms[*]}")]"
           # A push carries no pull request number: find the one the commit belongs to, if any (a merge finds its own).
           pr=${PR:-$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)}
-          echo "linux=$linux ios=$ios oracle=$oracle publish=$publish pr=$pr"
-          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; echo "pr=$pr"; } >> "$GITHUB_OUTPUT"
+          echo "linux=$linux ios=$ios oracle=$oracle publish=$publish pr=$pr relay=$relay"
+          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; echo "pr=$pr"; echo "relay=$relay"; } >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux (${{ matrix.platform }})
@@ -202,6 +207,19 @@ jobs:
       # A failed run saves its build outputs too, so the push that fixes it starts from what this one built.
       - if: ${{ !cancelled() }}
         uses: ./.github/actions/save
+
+  relay:
+    name: Relay
+    needs: changes
+    # Like the Linux jobs, run pull_request only for forks.
+    if: >-
+      needs.changes.outputs.relay == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose -f relay/compose.yaml run --rm test
 
   ios:
     name: macOS (iOS framework, simulator tests, app)

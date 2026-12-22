@@ -69,6 +69,7 @@ so the bar for privacy and correctness is high.
 | JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
+| Relay tests (Deno, in a container) | | when `relay/` or `ci.yml` changes | the same |
 | Android lint, license check | | yes | yes |
 | Debug app build, iOS code compiles | | when their code changes | when their code changes |
 | Release build with R8 | | | yes |

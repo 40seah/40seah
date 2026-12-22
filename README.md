@@ -40,6 +40,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
+| `relay` | The sync server for partner sharing, which holds sealed calendars it cannot read. TypeScript with no packages. |
 
 Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
 

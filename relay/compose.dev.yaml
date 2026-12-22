@@ -1,0 +1,5 @@
+# The relay on the dev containers' shared network, where they reach it at http://127.0.0.1:8787.
+services:
+  relay:
+    network_mode: "container:fortyseah-net"
+    ports: !reset []
