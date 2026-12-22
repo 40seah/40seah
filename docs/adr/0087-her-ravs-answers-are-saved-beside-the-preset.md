@@ -1,6 +1,6 @@
 # 0087. Her rav's answers are saved beside the preset
 
-- Status: Accepted
+- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md)
 - Date: 2026-12-20
 - Amends: [0083](0083-every-preset-in-one-table.md) and [0086](0086-open-rav-questions-take-the-stricter-side.md)
 

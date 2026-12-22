@@ -31,10 +31,9 @@ import app.fortyseah.ui.parts.SheetPage
 import app.fortyseah.ui.parts.TextDialog
 import app.fortyseah.ui.parts.TimeDialog
 import app.fortyseah.ui.parts.ToggleRow
-import app.fortyseah.ui.place.placeName
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
-import app.fortyseah.ui.res.entry_choose_place
 import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_counts_explain
 import app.fortyseah.ui.res.entry_counts_for_kavua
@@ -53,6 +52,7 @@ import app.fortyseah.ui.res.entry_title
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_type
 import app.fortyseah.ui.res.entry_which_bedikah
+import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
@@ -64,7 +64,6 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -118,14 +117,16 @@ fun EntryScreen(
     recentPlaces: List<Place>,
     sunset: (LocalDate, Place) -> Instant,
     /** The day an entry of a type at a moment is of, at a place: a mikvah entered the morning after is last night's. */
-    entryDay: (EntryType, Instant, Place?) -> LocalDate,
+    entryDay: (EntryType, Instant, Place) -> LocalDate,
     actions: EntryActions,
     countdown: CountdownActions,
+    /** Opens the city search for the entry's place, over this screen. */
+    onSearchPlace: () -> Unit = {},
     preview: (EntryDraft) -> TodayView? = { null },
     shailahOpen: Boolean = false,
 ) {
     val p = LocalPalette.current
-    val tz = draft.zone(currentPlace) ?: TimeZone.currentSystemDefault()
+    val tz = draft.place.timeZone
     // The countdown redraws this screen ten times a second; the day changes only with the entry.
     val day = remember(draft.type, draft.at, draft.place) { entryDay(draft.type, draft.at, draft.place) }
     // The one picker open over the screen; opening one pauses the countdown.
@@ -149,7 +150,7 @@ fun EntryScreen(
         title = stringResource(title),
         onClose = actions::cancel,
         onTap = countdown::pause,
-        footer = { CountdownArea(draft, actions, countdown) },
+        footer = { CountdownArea(draft, entryDay, actions, countdown) },
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -181,6 +182,7 @@ fun EntryScreen(
             }
         }
 
+        val place = placeLabel(draft.place, currentPlace)
         RowsCard {
             // The day and the time of day are chosen apart, so an entry from a calendar day opens
             // on that day and a time is one tap. A hefsek or mikvah has no time row: it is of the day, or night.
@@ -206,7 +208,7 @@ fun EntryScreen(
             }
             ListRow(
                 stringResource(Res.string.entry_location),
-                value = placeLabel(draft.place, currentPlace),
+                value = place,
                 onClick = { open(Picker.PLACE) },
             )
             if (draft.type == EntryType.SHAILAH) {
@@ -224,12 +226,12 @@ fun EntryScreen(
         }
 
         // Sunset changes only with the day or place.
-        val sunsetAt = draft.place?.let { place -> remember(day, place) { sunset(day, place) } }
+        val sunsetAt = remember(day, draft.place) { sunset(day, draft.place) }
         // A shailah saved with its answer: what that answer changes, from the engine.
         val effect =
             if (draft.type == EntryType.SHAILAH) {
                 val key = Triple(draft.at, draft.place, draft.kind)
-                answerEffect(draft.outcome, draft.at, tz, key) { preview(draft) }
+                answerEffect(draft.outcome, draft.at, draft.place, draft.place, key) { preview(draft) }
                     .take(MAX_EFFECT_LINES)
             } else {
                 emptyList()
@@ -247,9 +249,10 @@ fun EntryScreen(
                 ) {
                     add(stringResource(Res.string.entry_time_note))
                 }
-                val place = draft.place
-                if (effect.isEmpty() && place != null && sunsetAt != null) {
-                    add(stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, place.timeZone)))
+                if (effect.isEmpty()) {
+                    add(
+                        stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, tz), place),
+                    )
                 }
             }.joinToString("\n")
         Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)
@@ -302,6 +305,11 @@ fun EntryScreen(
                     (listOfNotNull(currentPlace) + recentPlaces.filter { it != currentPlace })
                         .map { it to placeLabel(it, currentPlace) },
                 selected = draft.place,
+                last =
+                    stringResource(Res.string.place_search) to {
+                        picking = null
+                        onSearchPlace()
+                    },
             ) { done(it, actions::pickPlace) }
         }
 
@@ -329,25 +337,6 @@ private fun TypeChip(
 }
 
 private enum class Picker { DATE, CLOCK, PLACE, ANSWER, NOTE }
-
-@Composable
-private fun placeLabel(
-    place: Place?,
-    current: Place?,
-): String =
-    when {
-        place == null -> {
-            stringResource(Res.string.entry_choose_place)
-        }
-
-        place.label == null && place != current -> {
-            "${(place.latitude * 100).toInt() / 100.0}, ${(place.longitude * 100).toInt() / 100.0}"
-        }
-
-        else -> {
-            placeName(place)
-        }
-    }
 
 /** The helper line under the card has room for three lines. */
 private const val MAX_EFFECT_LINES = 3

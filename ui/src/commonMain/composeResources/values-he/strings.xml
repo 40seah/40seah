@@ -67,23 +67,28 @@
     <string name="reason_veses_kavua">[וסת קבוע](vest_kavua)</string>
     <string name="reason_or_zarua">[אור זרוע](or_zarua)</string>
     <string name="reason_bedikah_onah">[העונה שלפני, בגלל הבדיקות](bedikah_onah)</string>
-    <string name="location_needed">לחישוב הזמנים צריך מיקום.</string>
-    <string name="location_allow">שימוש במיקום שלי</string>
 
     <string name="entry_title">רישום חדש</string>
     <string name="entry_type">סוג</string>
     <string name="entry_time">שעה</string>
     <string name="entry_location">מקום</string>
-    <string name="entry_choose_place">בחירת מקום</string>
+    <string name="place_search">חיפוש עיר</string>
     <string name="entry_time_note">השעה נקבעת לפי רגע הלחיצה על הכפתור.</string>
-    <string name="entry_sunset_today">השקיעה באותו יום %1$s.</string>
+    <string name="entry_sunset_today">השקיעה באותו יום %1$s, %2$s.</string>
     <string name="submit">שמירה</string>
     <string name="submit_seconds">שמירה · %1$s</string>
     <string name="hint_counting">יישמר אוטומטית · לעריכה הקישו בכל מקום</string>
     <string name="hint_paused">מושהה · כדי לשמור הקישו על "שמירה"</string>
-    <string name="hint_needs_place">יש לבחור מקום כדי לשמור</string>
-    <string name="saved_line">%1$s · %2$s</string>
-    <string name="undo">ביטול</string>
+    <string name="saved_title">נשמר</string>
+    <string name="saved_edit">עריכה</string>
+    <string name="location_off_note">המיקום האוטומטי כבוי.</string>
+    <string name="somewhere_else_now">אני במקום אחר</string>
+    <string name="somewhere_else_then">הייתי במקום אחר</string>
+    <plurals name="saved_periods">
+        <item quantity="one">וסת קודמת אחת</item>
+        <item quantity="two">שתי וסתות קודמות</item>
+        <item quantity="other">%1$d וסתות קודמות</item>
+    </plurals>
 
     <string name="answer_ask_rav">לשאול רב</string>
     <string name="answer_ok">טהור</string>
@@ -92,11 +97,9 @@
     <string name="answer_effect_niddah">נחשבת כראייה ב־%1$s</string>
     <string name="answer_waiting">ממתינה לתשובת הרב</string>
     <string name="answer_confirm">אישור</string>
-    <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">כתם</string>
     <string name="shailah_kind_bedikah">בדיקה</string>
     <string name="shailah_kind_other">אחר</string>
-    <string name="shailah_time_kind">%1$s · %2$s</string>
     <string name="shailos_title">שאלות פתוחות</string>
     <string name="shailos_none">אין שאלות פתוחות</string>
     <plurals name="shailos_open">
@@ -185,10 +188,6 @@
     <string name="section_places">מקומות</string>
     <string name="section_reminders">תזכורות</string>
     <string name="section_privacy">פרטיות ונתונים</string>
-    <string name="settings_home">מיקום הבית</string>
-    <string name="home_none">לא נקבע</string>
-    <string name="home_explain">הזמנים מחושבים לפי מיקום הטלפון כשהוא ידוע, ואחרת לפי המקום הזה.</string>
-    <string name="home_remove">הסרה</string>
     <string name="settings_place_lookup">חיפוש מקומות</string>
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
@@ -208,12 +207,11 @@
     <string name="past_went">כן</string>
     <string name="past_not_yet">עדיין לא</string>
     <string name="past_save">שמירה</string>
-    <string name="past_needs_place">יש לקבוע קודם את מיקום הבית, כדי שאפשר יהיה לחשב שעות לתאריכים.</string>
     <string name="past_count">%1$s נשמרו</string>
     <string name="settings_auto_save">שמירה אוטומטית</string>
     <string name="auto_save_off">כבוי</string>
     <string name="auto_save_seconds">%1$s שניות</string>
-    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה לאחור, ואחרי השמירה אפשר לבטל אותו במשך אותו זמן.</string>
+    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה לאחור.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -221,7 +219,22 @@
     <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה.</string>
     <string name="welcome_start">התחלה</string>
     <string name="setup_continue">המשך</string>
-    <string name="setup_later">אחר כך</string>
+
+    <!-- Where are you? -->
+    <string name="where_title">איפה אתם נמצאים?</string>
+    <string name="where_title_then">איפה הייתם?</string>
+    <string name="location_recommended">כדי שהזמנים יהיו מדויקים ככל האפשר, אפשרו גישה למיקום. העיר תתעדכן מעצמה בכל פתיחה של האפליקציה.</string>
+    <string name="location_allow">אישור גישה למיקום</string>
+    <string name="location_default">מיקום ברירת מחדל</string>
+    <string name="location_last_known">המיקום האחרון הידוע</string>
+    <string name="location_recent">אחרונים</string>
+    <string name="change_location">שינוי מיקום</string>
+    <string name="travel_title">הרחקת נסוע</string>
+    <string name="travel_ask">הטלפון לפי שעון %1$s, אבל הזמנים באפליקציה עדיין לפי %2$s. איפה אתם נמצאים עכשיו?</string>
+    <string name="travel_update">עדכון המיקום שלי</string>
+    <string name="travel_still">עדיין ב־%1$s</string>
+    <string name="moved_title">שלום, %1$s</string>
+    <string name="moved_plain">מעכשיו הזמנים לפי %1$s.</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
@@ -470,7 +483,8 @@
     <string name="entry_edit_title">עריכת רישום</string>
     <string name="entry_save">שמירה</string>
     <string name="entry_delete">מחיקה</string>
-    <string name="deleted_line">נמחק · %1$s · %2$s</string>
+    <string name="delete_title">למחוק את הרישום?</string>
+    <string name="delete_note">אפשר לשחזר אותו מתוך "נמחקו לאחרונה" בהגדרות.</string>
     <string name="sharing_title">שיתוף עם בן הזוג</string>
     <string name="sharing_coming_soon">שיתוף עם בן הזוג יגיע בקרוב.</string>
     <string name="settings_deleted">נמחקו לאחרונה</string>

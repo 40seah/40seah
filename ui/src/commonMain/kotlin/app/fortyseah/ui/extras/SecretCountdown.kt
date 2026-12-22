@@ -42,4 +42,4 @@ class SecretCountdown(
  * Whether the celebration may run: only while permitted, with no onah, bedikah or open shailah. A permitted Today
  * is the one with the green countdown ring.
  */
-fun celebrationAllowed(view: TodayView?): Boolean = view != null && view.ring is Ring.Countdown
+fun celebrationAllowed(view: TodayView): Boolean = view.ring is Ring.Countdown

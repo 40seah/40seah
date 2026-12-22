@@ -23,18 +23,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigationevent.NavigationEventTransitionState.InProgress
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.parts.Hint
 import app.fortyseah.ui.parts.QuietButton
+import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.delete_note
+import app.fortyseah.ui.res.delete_title
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.hint_counting
-import app.fortyseah.ui.res.hint_needs_place
 import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_paused
 import app.fortyseah.ui.res.submit
@@ -46,8 +51,10 @@ import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlin.time.TimeSource
 
 /** What a screen with an auto-save countdown does with it. */
@@ -96,7 +103,7 @@ class DraftCountdown(
     fun leaveApp() = step { it.leaveApp() }
 
     private fun step(next: (AutoSave) -> AutoSave) {
-        val d = draft?.takeIf { it.complete } ?: return
+        val d = draft?.takeIf { it.timeChosen } ?: return
         val stepped = d.copy(autoSave = next(d.autoSave))
         draft = stepped
         if (stepped.autoSave.saved) save()
@@ -122,18 +129,19 @@ private fun CountdownTicker(
 }
 
 /**
- * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown while the entry is
- * complete, and Delete under it when editing.
+ * The entry screen's foot: the hint, Submit (Save when editing), whose fill shows the countdown once the entry
+ * has its time, and Delete under it when editing, which asks first about the entry as it is stored.
  */
 @Composable
 internal fun CountdownArea(
     draft: EntryDraft,
+    entryDay: (EntryType, Instant, Place) -> LocalDate,
     actions: EntryActions,
     countdown: CountdownActions,
 ) {
     val p = LocalPalette.current
     val autoSave = draft.autoSave
-    val enabled = draft.complete
+    val enabled = draft.timeChosen
     CountdownTicker(autoSave.running && enabled, countdown::tick)
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
@@ -144,7 +152,6 @@ internal fun CountdownArea(
     ) {
         val hint =
             when {
-                draft.place == null -> stringResource(Res.string.hint_needs_place)
                 !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
                 draft.editing != null || autoSave.total == null -> ""
                 autoSave.running -> stringResource(Res.string.hint_counting)
@@ -183,9 +190,15 @@ internal fun CountdownArea(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
         }
-        // Delete is quiet and comes with Undo, so no confirmation is asked.
-        if (draft.editing != null) {
-            QuietButton(stringResource(Res.string.entry_delete), actions::deleteEditing, tint = color(p.textMuted))
+        draft.editing?.let { stored ->
+            val delete = stringResource(Res.string.entry_delete)
+            val ask =
+                askFirst<StoredEntry>(
+                    stringResource(Res.string.delete_title),
+                    delete,
+                    { entryLines(it, entryDay) + stringResource(Res.string.delete_note) },
+                ) { actions.deleteEditing() }
+            QuietButton(delete, { ask(stored) }, tint = color(p.textMuted))
         }
     }
 }

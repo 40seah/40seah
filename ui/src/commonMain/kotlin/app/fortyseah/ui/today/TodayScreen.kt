@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.facts.Tone
@@ -52,15 +51,12 @@ import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.LineWithEnd
 import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.LocalExplainer
-import app.fortyseah.ui.parts.LocalPageFoot
-import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
-import app.fortyseah.ui.res.location_allow
-import app.fortyseah.ui.res.location_needed
+import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
@@ -75,6 +71,7 @@ import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -90,13 +87,11 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** [state] is null with no place to work out times for yet; the button still records a sighting. */
+/** The Today tab: the status, the round button that records an entry, and what comes next. */
 @Composable
 fun TodayScreen(
-    state: TodayState?,
+    state: TodayState,
     onPress: (Action) -> Unit,
-    canRequestLocation: Boolean,
-    onRequestLocation: () -> Unit,
     modifier: Modifier = Modifier,
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
@@ -111,11 +106,13 @@ fun TodayScreen(
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
     onAskRav: () -> Unit = {},
+    /** Opens "Where are you?" from under the lines; null with location on. */
+    onChangeLocation: (() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
     val explainer = LocalExplainer.current
     // The hidden countdown: hold an empty spot for five seconds, then tap it down to the celebration.
-    val allowed = celebrationAllowed(state?.view)
+    val allowed = celebrationAllowed(state.view)
     val countdown = remember { SecretCountdown() }
     var celebrating by remember { mutableStateOf(false) }
     LaunchedEffect(allowed, countdown.left) {
@@ -132,18 +129,18 @@ fun TodayScreen(
             onTap = { if (allowed && countdown.tap()) celebrating = true },
         ),
     ) {
-        val action = state?.view?.action ?: Action.SIGHTING
+        val action = state.view.action
         FillOrScroll(
             floor = Sizes.SmallRoundButton,
             top = {
-                DateLine(state, openShailahs, onOpenShailahs, notifications.takeIf { state != null })
+                DateLine(state, openShailahs, onOpenShailahs, notifications)
                 if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
             },
             above = {
-                StatusWord(state?.view, state?.let { s -> explainer?.let { { it.open(whyPage(s, today)) } } }, onAskRav)
+                StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)
             },
             below = {
-                StatusLines(state, canRequestLocation, onRequestLocation, onShowDay, onLine, onTick, onWeek, termsHint)
+                StatusLines(state, onShowDay, onLine, onTick, onWeek, termsHint, onChangeLocation)
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -151,14 +148,13 @@ fun TodayScreen(
                 RoundButton(
                     action = action,
                     label = typeName(action.type),
-                    ring = state?.view?.ring ?: Ring.Countdown(1f),
+                    ring = state.view.ring,
                     onClick = { onPress(action) },
-                    modifier = Modifier.statusGlow(state?.view?.tone),
+                    modifier = Modifier.statusGlow(state.view.tone),
                     diameter = minOf(maxWidth, maxHeight).coerceIn(Sizes.SmallRoundButton, Sizes.RoundButton),
                 )
             }
         }
-        LocalPageFoot.current(this)
         countdown.left?.let {
             Text(
                 it.toString(),
@@ -177,7 +173,7 @@ fun TodayScreen(
  */
 @Composable
 private fun DateLine(
-    state: TodayState?,
+    state: TodayState,
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
     notifications: (suspend () -> RecentNotifications)?,
@@ -199,72 +195,63 @@ private fun DateLine(
 ) {
     // As tall as the bell, so the date stays level with it.
     Text(
-        state?.let { dateLineText(dayNameText(it.dayName), hebrewDateText(it.hebrewDate)) } ?: "",
+        dateLineText(dayNameText(state.dayName), hebrewDateText(state.hebrewDate)),
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
         modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
     )
 }
 
-/** The lines under the round button and the bedikah chips, or, with no place yet, the ask for one. */
+/** The lines under the round button and the bedikah chips. */
 @Composable
 private fun StatusLines(
-    state: TodayState?,
-    canRequestLocation: Boolean,
-    onRequestLocation: () -> Unit,
+    state: TodayState,
     onShowDay: (LocalDate) -> Unit,
     onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
     termsHint: Boolean,
+    onChangeLocation: (() -> Unit)?,
 ) = Column(
     Modifier.padding(top = Space.End, start = Space.Section, end = Space.Section).heightIn(min = Sizes.Touch),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(Space.Tight),
 ) {
-    if (state == null) {
-        Text(
-            stringResource(Res.string.location_needed),
-            style = MaterialTheme.typography.bodySmall,
-            color = color(LocalPalette.current.textMuted),
-            textAlign = TextAlign.Center,
+    state.view.lines.forEachIndexed { i, line ->
+        val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
+        LinkLine(
+            statusText(line, state.place),
+            tap?.second,
+            strong = i == 0,
+            label = tap?.let { stringResource(it.first) },
         )
-        if (canRequestLocation) QuietButton(stringResource(Res.string.location_allow), onRequestLocation)
-    } else {
-        val tz = state.place.timeZone
-        state.view.lines.forEachIndexed { i, line ->
-            val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
-            LinkLine(
-                statusText(line, tz),
-                tap?.second,
-                strong = i == 0,
-                label = tap?.let { stringResource(it.first) },
-            )
-        }
-        if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
-        if (state.ticks.isNotEmpty()) {
-            ChipsBlock(null, choices = false, centered = true) {
-                state.ticks.forEach { BedikahChip(it) { onTick(it) } }
-            }
-        }
-        // The week page is for the seven days' bedikos, also on a day she keeps none.
-        if (state.inSevenDays) LinkLine(stringResource(Res.string.bedikah_week), onWeek)
     }
+    if (onChangeLocation != null) {
+        val change = stringResource(Res.string.change_location)
+        LinkLine(textInPlace(change, state.place, current = state.place), onChangeLocation)
+    }
+    if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
+    if (state.ticks.isNotEmpty()) {
+        ChipsBlock(null, choices = false, centered = true) {
+            state.ticks.forEach { BedikahChip(it) { onTick(it) } }
+        }
+    }
+    // The week page is for the seven days' bedikos, also on a day she keeps none.
+    if (state.inSevenDays) LinkLine(stringResource(Res.string.bedikah_week), onWeek)
 }
 
 /**
- * Permitted and separated differ in shape as well as colour, for anyone who cannot tell crimson from green. Empty,
- * keeping its height, until there is a place.
+ * Permitted and separated differ in shape as well as colour, for anyone who cannot tell crimson from green.
  */
 @Composable
 private fun StatusWord(
-    view: TodayView?,
+    view: TodayView,
     onWhy: (() -> Unit)?,
     onAskRav: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val tone = view?.tone
-    val ink = fadingColor(color(p.tone(tone ?: Tone.PERMITTED).text))
+    val tone = view.tone
+    val ink = fadingColor(color(p.tone(tone).text))
     val permitted = tone == Tone.PERMITTED
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -286,14 +273,14 @@ private fun StatusWord(
         ) {
             if (permitted) LineIconView(LineIcon.CHECK, ink, size = Sizes.StatusMark)
             WholeWords(
-                tone?.word?.shownTitle ?: "",
+                tone.word.shownTitle,
                 MaterialTheme.typography.displaySmall,
                 ink,
             )
             // A question for her rav: the mark opens the questions page, and never takes a line's place.
-            if (view?.askRav == true) IconAction(LineIcon.QUESTION, stringResource(Res.string.status_ask_rav), onAskRav)
+            if (view.askRav) IconAction(LineIcon.QUESTION, stringResource(Res.string.status_ask_rav), onAskRav)
         }
-        val days = view?.permittedDays
+        val days = view.permittedDays
         if (permitted && days != null) {
             Text(
                 pluralStringResource(Res.plurals.status_permitted_for, days, days.toString()),
@@ -315,12 +302,11 @@ private fun whyPage(
 ): ExplainPage {
     val term = state.view.tone.word
     return ExplainPage(term.key) {
-        val tz = state.place.timeZone
         val onahs = remember { today()?.onahs.orEmpty() }
-        val lines = state.view.lines.map { statusText(it, tz) }
+        val lines = state.view.lines.map { statusText(it, state.place) }
         val parts =
             listOf(lines.joinToString("\n")) +
-                onahs.map { onahName(it.onah) + "\n" + onahText(it, tz) } +
+                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place) } +
                 stringResource(term.about)
         Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }
@@ -328,13 +314,13 @@ private fun whyPage(
 
 /**
  * A soft wash of the day's calendar tint behind the round button and past its ring, so the reason for being
- * separated reads from the corner of an eye, before any word is read. None when permitted or not known.
+ * separated reads from the corner of an eye, before any word is read. None when permitted.
  */
 @Composable
-private fun Modifier.statusGlow(tone: Tone?): Modifier {
+private fun Modifier.statusGlow(tone: Tone): Modifier {
     val p = LocalPalette.current
     val glow =
-        fadingColor(tone?.let { p.tone(it).glow }?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
+        fadingColor(p.tone(tone).glow?.let { color(it).copy(alpha = GLOW_STRENGTH) } ?: Color.Transparent)
     return drawBehind {
         drawCircle(
             Brush.radialGradient(

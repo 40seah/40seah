@@ -13,6 +13,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -57,7 +58,7 @@ internal class IosPlatform(
     private val recreate: () -> Unit,
 ) : Platform {
     private val scope = MainScope()
-    private val fixes = LocationFixes(scope, { model.currentPlace }) { model.currentPlace = it }
+    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
     private val locationEvents = LocationEvents(fixes::publish, ::permissionChanged)
     private val locations =
         CLLocationManager().apply {
@@ -65,6 +66,9 @@ internal class IosPlatform(
             desiredAccuracy = kCLLocationAccuracyReduced
         }
     private val defaults = NSUserDefaults.standardUserDefaults
+
+    // kotlinx-datetime clears NSTimeZone's cache on every read, so a zone changed while the app runs is seen.
+    override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
 
     override val appVersion: String get() = infoString("CFBundleShortVersionString")
 
@@ -74,6 +78,12 @@ internal class IosPlatform(
 
     override val canRequestLocation: Boolean get() = true
 
+    override val locationAllowed: Boolean
+        get() =
+            locations.authorizationStatus.let {
+                it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways
+            }
+
     /** The phone's prompt the first time; after a refusal, only the app's page in Settings can allow it. */
     override fun requestLocation() {
         when {
@@ -81,7 +91,7 @@ internal class IosPlatform(
                 locations.requestWhenInUseAuthorization()
             }
 
-            locationAllowed() -> {
+            locationAllowed -> {
                 refreshLocation()
             }
 
@@ -109,13 +119,8 @@ internal class IosPlatform(
         refreshLocation()
     }
 
-    private fun locationAllowed(): Boolean =
-        locations.authorizationStatus.let {
-            it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways
-        }
-
     private fun refreshLocation() {
-        if (locationAllowed()) locations.requestLocation()
+        if (locationAllowed) locations.requestLocation()
     }
 
     /** iOS keeps a language per app, also set from the app's page in Settings. */

@@ -6,6 +6,15 @@ under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yi
 [CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
 each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
+## 0.1.4
+
+- Every entry you save is confirmed with its time and city, and a wrong city is corrected right there.
+- The app asks to use your approximate location; if you decline, pick a city and everything works.
+- Times on Today, the day cards and your entries say which city they are for.
+- When the phone's time zone changes, the app asks where you are, and says when to ask your rav.
+- Undo is gone: Edit is on the confirmation, and Delete asks first.
+- A mikvah recorded before nightfall now counts. One saved in an earlier version stays as it was.
+
 ## 0.1.3
 
 - What's new shows once after an update, and again under Settings, About.

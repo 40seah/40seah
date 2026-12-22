@@ -1,16 +1,20 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
@@ -18,14 +22,13 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.parts.LocalPageFoot
-import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.parts.markedTerms
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.zmanim.ui.res.place_current
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,6 +38,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the shailah screens also checks every text they use exists and every layout measures. */
 class ShailahScreenshotTest : ScreenshotTests() {
@@ -43,7 +47,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
     private val store = freshStore(clock)
     private val model =
         AppModel(store, NoPlatform, clock).also {
-            it.currentPlace = brooklyn
+            it.chooseDefaultPlace(brooklyn)
             store.add(sampleSeparation())
             store.entries.add(
                 EntryType.SHAILAH,
@@ -78,7 +82,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val date = where.filterKeys { it != bellName }.values.minBy { it.top }
         assertTrue(bell.top < date.bottom, "the bell is on the date's line in $suffix")
         assertTrue(if (rtl) bell.right <= date.left else bell.left >= date.right, "the bell is at the end in $suffix")
-        val list = @Composable { ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}) }
+        val list = @Composable { ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, brooklyn) }
         lightAndDark("shailah-list-$suffix", rtl, content = list)
         val week = @Composable { BedikahWeekScreen(model.bedikahDays(now), { _, _ -> }, {}, {}) }
         lightAndDark("bedikah-week-$suffix", rtl, content = week)
@@ -93,7 +97,13 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val effect =
             composed { keep ->
                 keep(
-                    answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
+                    answerEffect(
+                        ShailahOutcome.NIDDAH,
+                        shailah.at,
+                        shailah.place,
+                        brooklyn,
+                        shailah,
+                    ) {
                         model.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
                     },
                 )
@@ -119,19 +129,83 @@ class ShailahScreenshotTest : ScreenshotTests() {
         themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
         themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
-            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {})
+            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, brooklyn)
         }
-        // Last, because it changes the history: one shailah answered from the list, with Undo offered.
-        model.answerNow(open.last().id, ShailahOutcome.CONTINUE)
-        val saved = assertNotNull(model.justSaved)
-        val undo =
-            @Composable {
-                CompositionLocalProvider(LocalPageFoot provides { UndoBar(saved, {}) }) {
-                    ShailahListScreen(model.openShailahs(), model::previewAnswer, {}, { _, _ -> }, {})
-                }
+    }
+
+    /** The list previews at the phone's place, so its lines name that city, not the shailah's. */
+    @Test
+    fun theListsPreviewNamesTheCityItsTimesWereWorkedOutFor() {
+        val preview =
+            TodayView(
+                Action.HEFSEK,
+                Ring.Segments(Tone.NIDDAH, 5, 5),
+                listOf(StatusLine.HefsekBy(now, LocalDate(2026, 12, 6))),
+            )
+        val list = @Composable {
+            ShailahListScreen(model.openShailahs(), { _, _ -> preview }, {}, { _, _ -> }, {}, jerusalem)
+        }
+        val asked =
+            whileComposed(content = list) { scene ->
+                val row = scene.placedNodes().first { SemanticsActions.CustomActions in it.config }
+                val niddah = string(Res.string.answer_niddah)
+                row.config[SemanticsActions.CustomActions].first { it.label == niddah }.action()
+                scene.settle(0)
+                scene.texts()
             }
-        lightAndDark("shailah-list-undo-$suffix", rtl, content = undo)
-        themed("shailah-list-undo-large-text-$suffix", rtl, fontScale = LARGEST_FONT, content = undo)
+        val city = checkNotNull(jerusalem.label)
+        assertTrue(asked.any { it.endsWith(" · $city") }, "$asked")
+    }
+
+    /** Asked in Jerusalem, listed at home in Brooklyn: its own time is Jerusalem's, what follows is Brooklyn's. */
+    @Test
+    fun aShailahNamesTheCityItWasMadeIn() {
+        val at = Instant.parse("2026-12-06T08:00:00Z")
+        val there = store.entries.add(EntryType.SHAILAH, at, jerusalem, kind = ShailahKind.BEDIKAH)
+        val end = " · ${jerusalem.label}"
+        inEveryLanguage { tag, rtl ->
+            val list = @Composable {
+                ShailahListScreen(
+                    listOf(there),
+                    model::previewAnswer,
+                    {},
+                    { _, _ -> },
+                    {},
+                    brooklyn,
+                )
+            }
+            assertEquals(1, textsDrawn(list).count { it.endsWith(end) }, "in the list in $tag: ${textsDrawn(list)}")
+            val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
+            val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
+            assertEquals(1, card.count { it.endsWith(end) }, "on the day's card in $tag: $card")
+            val effect =
+                composed { keep ->
+                    keep(
+                        answerEffect(ShailahOutcome.NIDDAH, at, jerusalem, brooklyn, there) {
+                            model.previewAnswer(there.id, ShailahOutcome.NIDDAH)
+                        },
+                    )
+                }
+            assertTrue(effect.first().endsWith(end), "what Niddah counts as in $tag: $effect")
+            assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
+            drawnWhole("city-long-shailah-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = list)
+        }
+    }
+
+    @Test
+    fun oneEffectNamesAPlaceWithNoNameOneWay() {
+        val unnamed = brooklyn.copy(label = null)
+        val effect =
+            composed { keep ->
+                keep(
+                    answerEffect(ShailahOutcome.NIDDAH, now, unnamed, unnamed, null) {
+                        model.previewDraft(newShailah.copy(place = unnamed))
+                    },
+                )
+            }
+        val here = string(ZmanimRes.string.place_current)
+        assertTrue(effect.first().endsWith(" · $here"), "$effect")
+        assertTrue(effect.drop(1).any { it.endsWith(" · $here") }, "$effect")
     }
 
     private val newShailah =
