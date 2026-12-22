@@ -125,6 +125,11 @@ Each worktree has its own container, emulator, phone and Gradle daemons, in the 
 container, `fortyseah-net`, so the emulators pick free ports on their own and Gradle's cache locks work across
 them. Nothing is published on host ports.
 
+A worktree's container may use 16 GB of memory and no swap. Past that the kernel kills a process in it, normally the
+largest: a build then fails with "Gradle build daemon disappeared unexpectedly", or the emulator is gone. The limit is
+for each container, not for all of them together, so on a 64 GB machine run heavy builds in at most three worktrees at
+once. A Gradle daemon idle for 15 minutes stops and gives its memory back.
+
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
 a change to the platform-tools pin, run `down` in every worktree, then `docker rm -f fortyseah-net`.
