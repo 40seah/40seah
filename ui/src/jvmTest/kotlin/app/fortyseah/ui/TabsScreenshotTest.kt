@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
@@ -197,9 +198,11 @@ class TabsScreenshotTest : ScreenshotTests() {
         val model = AppModel(freshStore(clock), platform, clock)
         val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
+        var shown = emptyList<String>()
         // At the large font no word on Welcome may break.
-        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, content = welcome)
-        val shown = textsDrawn(welcome)
+        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, check = {
+            shown = it.texts()
+        }, content = welcome)
         listOf(
             Res.string.app_name,
             Res.string.welcome_line,
@@ -303,28 +306,25 @@ class TabsScreenshotTest : ScreenshotTests() {
             }.toMap()
     }
 
+    /** One sweep for both checks, as it draws hundreds of calendars. */
     @Test
-    fun theCalendarIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("calendar", calendars)
+    fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
+        wholeInEveryWindow("calendar", calendars) { name, _, _, scene -> scene.assertTallEnough(name) }
 
     /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
-    @Test
-    fun everyDayIsAFingerTallAndAScrollingSheetHoldsAWholeWeek() =
-        inEveryWindow("calendar", calendars) { name, window, fontScale, rtl, page ->
-            val (days, sheets) =
-                whereDrawn(window, rtl, fontScale, true, content = page, first = { Selected in it.config }) {
-                    it.scrollsUpAndDown()
-                }
-            assertTrue(days.size >= 35, "the month's days drawn: $name")
-            assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
-            // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
-            val week =
-                days
-                    .map { it.top }
-                    .distinct()
-                    .sorted()
-                    .let { it[1] - it[0] }
-            assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
-        }
+    private fun ImageComposeScene.assertTallEnough(name: String) {
+        val (days, sheets) = whereDrawn({ Selected in it.config }, { it.scrollsUpAndDown() })
+        assertTrue(days.size >= 35, "the month's days drawn: $name")
+        assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
+        // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
+        val week =
+            days
+                .map { it.top }
+                .distinct()
+                .sorted()
+                .let { it[1] - it[0] }
+        assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
+    }
 
     /**
      * Every parsha's name, in every language, on one line of its own right under its week's days, at the narrowest page
@@ -349,38 +349,30 @@ class TabsScreenshotTest : ScreenshotTests() {
                 val page =
                     @Composable { CalendarScreen(month.first, null, 0, { grid }, {}, hebrew = true, otherDates = true) }
                 val name = "calendar-parshiyos-$i-$suffix"
-                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, content = page)
                 val shown = composed { keep -> keep(parshas.map { parshaName(it) }) }
-                val (lines, days) =
-                    whereDrawn(
-                        window,
-                        rtl,
-                        LARGEST_FONT,
-                        true,
-                        content = page,
-                        first = { textsOf(it).any(shown::contains) },
-                    ) {
-                        Selected in it.config
-                    }
-                assertEquals(shown.size, lines.size, "each parsha drawn: $name")
-                assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
-                val lineCounts =
-                    nodesDrawn(rtl, LARGEST_FONT, page, window, asPage = true) { node ->
-                        layoutsOf(node).filter { it.layoutInput.text.text in shown }.map { it.lineCount }
-                    }
-                assertTrue(lineCounts.all { it == 1 }, "each on one line: $name")
-                if (i == 0) assertShabbosShowsItsCivilDate(grid, page, window, rtl)
+                val check = { scene: ImageComposeScene ->
+                    scene.assertUnderItsDays(shown, name)
+                    if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
+                }
+                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, check = check, content = page)
             }
         }
     }
 
-    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
-    private fun assertShabbosShowsItsCivilDate(
-        grid: MonthGrid,
-        page: @Composable () -> Unit,
-        window: TestWindow,
-        rtl: Boolean,
+    /** Each of the parshiyos [shown] is on one line, right under the days of a week. */
+    private fun ImageComposeScene.assertUnderItsDays(
+        shown: List<String>,
+        name: String,
     ) {
+        val (lines, days) = whereDrawn({ textsOf(it).any(shown::contains) }, { Selected in it.config })
+        assertEquals(shown.size, lines.size, "each parsha drawn: $name")
+        assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
+        val layouts = placedNodes().flatMap(::layoutsOf).filter { it.layoutInput.text.text in shown }
+        assertTrue(layouts.all { it.lineCount == 1 }, "each on one line: $name")
+    }
+
+    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
+    private fun ImageComposeScene.assertShabbosShowsItsCivilDate(grid: MonthGrid) {
         val shabbos =
             grid.weeks
                 .first()
@@ -388,9 +380,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 .date
         val square = composed { it(shortDateText(shabbos)) }
         val (squares, numbers) =
-            whereDrawn(window, rtl, LARGEST_FONT, true, content = page, first = { square in descriptionsOf(it) }) {
-                shabbos.day.toString() in textsOf(it)
-            }
+            whereDrawn({ square in descriptionsOf(it) }, { shabbos.day.toString() in textsOf(it) })
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
     }
 
@@ -413,23 +403,18 @@ class TabsScreenshotTest : ScreenshotTests() {
             val day = composed { it(shortDateText(shown)) }
             val title = composed { it(civilMonthYear(shown)) }
 
-            fun settled(first: (SemanticsNode) -> Boolean) =
-                whereDrawn(
-                    TestWindow.TINY_SIDE,
-                    asPage = true,
-                    frames = SETTLING_FRAMES,
-                    content = page,
-                    first = first,
-                ) {
-                    VerticalScrollAxisRange in it.config
-                }
-            val (days, sheets) = settled { day in descriptionsOf(it) }
-            val sheet = sheets.single()
-            assertTrue(days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }, "$shown in view")
-            assertTrue(settled { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
-            val strip = string(Res.string.calendar_dates_shown)
-            val (strips, _) = settled { strip in textsOf(it) }
-            assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
+            whileInWindow(TestWindow.TINY_SIDE, asPage = true, frames = SETTLING_FRAMES, content = page) { scene ->
+                fun drawn(first: (SemanticsNode) -> Boolean) =
+                    scene.whereDrawn(first) { VerticalScrollAxisRange in it.config }
+                val (days, sheets) = drawn { day in descriptionsOf(it) }
+                val sheet = sheets.single()
+                val inView = days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }
+                assertTrue(inView, "$shown in view")
+                assertTrue(drawn { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
+                val strip = string(Res.string.calendar_dates_shown)
+                val strips = drawn { strip in textsOf(it) }.first
+                assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
+            }
         }
     }
 

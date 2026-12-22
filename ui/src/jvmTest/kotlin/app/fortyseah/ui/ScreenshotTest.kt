@@ -390,19 +390,14 @@ class ScreenshotTest : ScreenshotTests() {
             },
         )
 
-    @Test
-    fun todayIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("today", todays)
-
     /** The button is round, 280 dp on an upright phone, and takes the room left: 72 dp where the page scrolls. */
     @Test
-    fun todaysButtonTakesTheRoomLeftDownToItsLeast() =
-        inEveryWindow("today", todays) { name, window, fontScale, rtl, page ->
+    fun inEveryWindowTodayIsWholeAndItsButtonTakesTheRoomLeftDownToItsLeast() =
+        wholeInEveryWindow("today", todays) { name, window, fontScale, scene ->
             val buttons =
                 Action.entries.map { a -> composed { it(stringResource(Res.string.record_action, typeName(a.type))) } }
             val (faces, scrollers) =
-                whereDrawn(window, rtl, fontScale, asPage = true, content = page, first = { node ->
-                    descriptionsOf(node).any { it in buttons }
-                }) { it.scrollsUpAndDown() }
+                scene.whereDrawn({ node -> descriptionsOf(node).any { it in buttons } }, { it.scrollsUpAndDown() })
             val face = faces.single()
             val diameter = face.width / INNER_SHARE
             assertTrue(abs(face.width - face.height) < 1, "round: $name")
@@ -436,16 +431,17 @@ class ScreenshotTest : ScreenshotTests() {
                                     }
                                 }
                             }
-                        drawnWhole(name, TestWindow.PHONE, rtl, fontScale, content = buttons)
-                        val hidden =
-                            nodesDrawn(rtl, fontScale, buttons) { node ->
-                                layoutsOf(node).map { HideFromAccessibility in node.config }
-                            }
-                        assertEquals(
-                            List(Action.entries.size) { true },
-                            hidden,
-                            "each label laid out and hidden: $name",
-                        )
+                        drawnWhole(name, TestWindow.PHONE, rtl, fontScale, content = buttons, check = { scene ->
+                            val hidden =
+                                scene.placedNodes().flatMap { node ->
+                                    layoutsOf(node).map { HideFromAccessibility in node.config }
+                                }
+                            assertEquals(
+                                List(Action.entries.size) { true },
+                                hidden,
+                                "each label laid out and hidden: $name",
+                            )
+                        })
                     }
                 }
             }

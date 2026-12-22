@@ -1034,22 +1034,23 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
   pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
   squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
-  broken inside a word. A page a pager keeps out of view is not on show.
+  broken inside a word. A page a pager keeps out of view is not on show. Pass `check` to look at more in the same
+  drawing, instead of sweeping the same pages twice.
 - `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open, on
   its side either way, a small phone on its side, the smallest upright and on its side, half of a split screen upright
   and on its side, a seven-inch and a ten-inch tablet, and a foldable open.
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
-  names them.
+  names them. With a `check`, looks at more in each of those drawings.
 - `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
   with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
-- `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
-  `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
+  to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
-  kept on screen across steps. `runOn` closes every image it is given or draws except the one it hands back,
-  so read an image before passing it in.
+  kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and
+  closes every image it is given or draws except the one it hands back, so read an image before passing it in.
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
@@ -1080,8 +1081,9 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `tagged`: whether a node carries a test tag.
+- `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
-  keeps aside.
+  keeps aside. Also on a scene already on screen.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
