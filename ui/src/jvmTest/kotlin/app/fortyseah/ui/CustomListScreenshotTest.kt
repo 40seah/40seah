@@ -105,7 +105,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
 
     /** Dawn has no short name in any language; the other's repeats the full one in Hebrew. */
     @Test
-    fun aRuleWithNoShortNameIsNamedOnce() =
+    fun aRulesPageGivesItsFullNameOnce() =
         inEveryLanguage { language, _ ->
             listOf("time.dawn", "vestos.in-pregnancy").forEach { key ->
                 val name = string(ruleTitle(key))

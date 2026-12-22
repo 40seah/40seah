@@ -367,7 +367,7 @@
     <string name="option_kept">Kept</string>
     <string name="option_not_kept">Not kept</string>
     <string name="rule_vestos_bein_hashmashos_onset">A sighting between sunset and nightfall</string>
-    <string name="rule_vestos_bein_hashmashos_onset_short">Sighting before nightfall</string>
+    <string name="rule_vestos_bein_hashmashos_onset_short">Sunset to nightfall</string>
     <string name="option_night_only">A night sighting</string>
     <string name="option_night_only_short">Night</string>
     <string name="option_both_onahs">Vestos from both onahs</string>
@@ -502,13 +502,13 @@
     <string name="option_after_three_past_30">Not after three cycles from day 31 on</string>
     <string name="option_after_three_past_30_short">Until three past 30</string>
     <string name="option_three_away_haflagah_only">After three cycles two days or more from day 30, only the haflagah</string>
-    <string name="option_three_away_haflagah_only_short">Or haflagah only</string>
+    <string name="option_three_away_haflagah_only_short">After three, haflagah only</string>
     <string name="option_once_near_end">Once, near the end of the onah kept</string>
     <string name="option_once_near_end_short">Once, near the end</string>
     <string name="option_start_and_end">At the start and at the end of the onah kept</string>
     <string name="option_start_and_end_short">Start and end</string>
     <string name="option_relations_only">Permitted; only relations are forbidden</string>
-    <string name="option_relations_only_short">Permitted, one bed too</string>
+    <string name="option_relations_only_short">Only relations forbidden</string>
     <string name="option_while_nursing">Not set while nursing; as usual once she stops</string>
     <string name="option_while_nursing_short">Not if nursing</string>
     <string name="option_kavua_within_24_months">Set, but only until the 24 months end</string>

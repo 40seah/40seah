@@ -29,7 +29,7 @@ entry (`HaflagahKept.AT_MOST_THREE_SHORTER(shorter = 3)`), any other in `FixedRu
 | The engine | the behaviour, reading the setting |
 | `docs/presets/presets.md` | the row: a cell per root preset, value (the option's name in code) and who holds what |
 | `docs/presets/<preset>.md` | written again from the table: `docker/dev.sh gradle :ui:presetDocs` |
-| `ui/.../composeResources/values{,-he,-yi}/strings.xml` | `rule_<key>`, `option_<value>`, in all three |
+| `ui/.../composeResources/values{,-he,-yi}/strings.xml` | `rule_<key>`, `option_<value>`, in all three; a `_short` one beside each too long for one line of the Custom list |
 | `engine/src/jvmTest/resources/fixtures/` | synthetic golden fixtures for each option that changes the result |
 | Tests | `SettingsTest`; `PresetTableTest` and `PresetDocsTest` must pass |
 | `docs/adr/` | a new record, through the `new-adr` skill |

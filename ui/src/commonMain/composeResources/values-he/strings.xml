@@ -359,7 +359,7 @@
     <string name="option_kept">נוהגים</string>
     <string name="option_not_kept">לא נוהגים</string>
     <string name="rule_vestos_bein_hashmashos_onset">ראייה בין השקיעה לצאת הכוכבים</string>
-    <string name="rule_vestos_bein_hashmashos_onset_short">ראייה לפני צאת הכוכבים</string>
+    <string name="rule_vestos_bein_hashmashos_onset_short">ראייה בין השמשות</string>
     <string name="option_night_only">ראייה בלילה</string>
     <string name="option_night_only_short">בלילה</string>
     <string name="option_both_onahs">וסתות משתי העונות</string>

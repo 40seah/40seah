@@ -460,7 +460,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
   Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
-- `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
+- `SourceCard`: a source's card, ending with its rule's row, in full.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
@@ -814,9 +814,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
-  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, and its row in
-  docs/presets/presets.md, with a cell for every root preset; a new topic also needs a `group_` string. A time
-  is not a rule: it goes in the zmanim table.
+  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
+  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
+  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
+  zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule an open question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).
