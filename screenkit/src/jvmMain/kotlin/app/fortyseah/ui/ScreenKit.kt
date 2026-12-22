@@ -355,14 +355,19 @@ val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
  * Draws [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, so what it set
- * going runs on; hands back the last.
+ * going runs on; closes [first] and each frame but the last, which it hands back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
     start: Long = 0L,
-): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
+): Image =
+    (1..frames).fold(first) { shown, i ->
+        // A frame is megabytes outside the Java heap, which a collection would free only much later.
+        shown.close()
+        render(start + i * FRAME_NANOS)
+    }
 
 /**
  * A finger pressed at [from] px at [time], moved [step] a frame for [frames] frames and lifted (a tap with none, a fling
@@ -384,7 +389,7 @@ fun ImageComposeScene.touch(
         at += step
         now += FRAME_NANOS
         finger(PointerEventType.Move)
-        render(now)
+        render(now).close()
     }
     finger(PointerEventType.Release)
     return now
@@ -432,7 +437,7 @@ fun ImageComposeScene.settle(
     time: Long,
     frames: Int = SETTLING_FRAMES,
 ): Long {
-    runOn(frames, render(time), time)
+    runOn(frames, render(time), time).close()
     return time + frames * FRAME_NANOS
 }
 
@@ -463,7 +468,7 @@ fun <T> whileComposed(
     then: (ImageComposeScene) -> T,
 ): T =
     testScene(width, height, density, rtl, insets) { FortySeahTheme(false) { content() } }.use {
-        it.runOn(frames, it.render())
+        it.runOn(frames, it.render()).close()
         then(it)
     }
 
