@@ -2,6 +2,8 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.SettingScope
@@ -491,7 +493,7 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
-    fun leavingTheAppOrThePhonesPlaceEndsTheWait() {
+    fun leavingTheAppEndsTheWait() {
         platform.locationAllowed = true
         val model = inLondon()
         val waits = TestWaits()
@@ -508,14 +510,40 @@ class LocationTest : ScreenshotTests() {
             model.leaveApp()
             waits.advance(10.seconds)
             assertNull(model.travel, "she is away")
-            clock.advance(5.seconds)
-            model.returnToApp()
-            render()
+        }
+    }
+
+    @Test
+    fun anOldPlaceFromThePhoneDoesNotSilenceTheQuestion() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        val waits = TestWaits()
+        drawingApp(model, waits = waits) {
+            waits.advance(5.seconds)
             model.foundPlace(brooklyn)
             render()
+            waits.advance(5.seconds)
+            render()
+            assertEquals(ask, model.travel)
+            model.foundPlace(brooklyn)
+            assertEquals(ask, model.travel, "reported again")
+            model.foundPlace(miami)
+            assertEquals(Travel.Ask(london.timeZone, miami), model.travel, "another old place on Brooklyn's clock")
+        }
+    }
+
+    @Test
+    fun theRightPlaceFromThePhoneMeansNoQuestion() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        val waits = TestWaits()
+        drawingApp(model, waits = waits) {
+            model.foundPlace(london)
+            render()
+            tap(string(DesignRes.string.ok))
             waits.advance(10.seconds)
             render()
-            assertNull(model.travel, "the phone says she is in Brooklyn")
+            assertNull(model.travel)
         }
     }
 
@@ -580,15 +608,25 @@ class LocationTest : ScreenshotTests() {
         assertEquals(emptyList(), said)
     }
 
-    /** On a phone on its side the largest text is left out: Material's dialog keeps its title and buttons unscrolled. */
     @Test
-    fun theTravelWindowIsWholeOnTheSmallestPhoneOnItsSideAndAtTheLargestTextUpright() =
-        inEveryLanguage { suffix, rtl ->
-            for ((name, travel) in windows) {
-                drawnWhole("travel-$name-side-$suffix", TestWindow.TINY_SIDE, rtl) { Shown(travel) }
-                drawnWhole("travel-$name-large-$suffix", TestWindow.PHONE, rtl, LARGEST_FONT) { Shown(travel) }
-            }
+    fun theTravelWindowIsWholeOrAScrollAwayInEveryWindow() =
+        wholeInEveryWindow("travel", windows.mapValues { (_, travel) -> { Shown(travel) } })
+
+    @Test
+    fun theLastButtonIsReachedByScrollingOnTheSmallestPhoneOnItsSide() {
+        var stayed = false
+        val small = TestWindow.TINY_SIDE
+        val dialog = @Composable { TravelDialog(ask, onUpdate = {}, onStayed = { stayed = true }, onSeen = {}) }
+        whileComposed(small.width, small.height, Density(1f, LARGEST_FONT), content = dialog) { scene ->
+            val time = scene.settle(0)
+            val scrolls = scene.placedNodes().first { it.scrollsUpAndDown() }
+            scrolls.config[SemanticsActions.ScrollBy].action?.invoke(0f, Float.MAX_VALUE)
+            val scrolled = scene.settle(time)
+            val still = string(Res.string.travel_still).withPlace(brooklyn)
+            scene.settle(scene.tapOn(scene.nodeShowing(still), scrolled))
         }
+        assertTrue(stayed)
+    }
 
     @Composable
     private fun Shown(travel: Travel) = TravelDialog(travel, onUpdate = {}, onStayed = {}, onSeen = {})

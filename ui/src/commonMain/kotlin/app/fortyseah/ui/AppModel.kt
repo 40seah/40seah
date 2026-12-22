@@ -519,7 +519,7 @@ class AppModel(
         val stayedIn = store.settings.text(STAYED_IN_ZONE_KEY)
         if (stayedIn != null && stayedIn != zone.id) store.settings.remove(STAYED_IN_ZONE_KEY)
         if (travel is Travel.Moved) return
-        val asks = !placeFound && stayedIn != zone.id && onAnotherClock(zone, place, clock.now())
+        val asks = stayedIn != zone.id && onAnotherClock(zone, place, clock.now())
         travel = if (asks) Travel.Ask(zone, place) else null
     }
 
@@ -576,19 +576,18 @@ class AppModel(
     /** The phone found [place]: it replaces whatever was kept, a city she picked too. On another clock, she is told. */
     fun foundPlace(place: Place) {
         locationOff = false
-        placeFound = true
         val found = Location(place, LocationSource.PHONE)
         // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
-        if (found == location) {
-            if (travel is Travel.Ask) travel = null
-            return
-        }
+        if (found == location) return
+        val asked = travel is Travel.Ask
         val moved = place != location?.place
         val from = movedFrom ?: place()
         keep(found)
         if (moved) cityArrivedLate(place)
         val traveled = setup == null && from != null && onAnotherClock(from.timeZone, place, clock.now())
         tellMoved(from, if (traveled) Travel.Moved(place, endsSooner(from, place)) else null)
+        // The question stands if this place is not on the phone's clock either.
+        if (asked) checkTravel()
     }
 
     /** An entry made for now before the phone found [place] takes it, unless she chose its city or edited it. */
@@ -645,10 +644,6 @@ class AppModel(
 
     /** When the app last came to the front, or else started. */
     var returnedAt: Instant by mutableStateOf(clock.now())
-        private set
-
-    /** The phone has found its place since [returnedAt]. */
-    var placeFound: Boolean by mutableStateOf(false)
         private set
 
     /** The app is on screen: false between [leaveApp] and [returnToApp], when nothing needs to keep time. */
@@ -1678,7 +1673,6 @@ class AppModel(
     fun returnToApp() {
         settleLocation()
         returnedAt = clock.now()
-        placeFound = false
         platform.onReturn()
         inFront = true
         val left = leftAt

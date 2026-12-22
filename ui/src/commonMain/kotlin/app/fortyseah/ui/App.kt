@@ -101,9 +101,9 @@ private fun Screens(
     // would be worked out from before it, and the button would still ask for the entry just saved.
     LaunchedEffect(model.revision) { now = model.now() }
 
-    // With location on, the phone gets time to find her first; its answer, or a new return, starts this again.
-    LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.placeFound) {
-        if (platform.locationAllowed && !model.placeFound) delay(FIND_TIME)
+    // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may be old.
+    LaunchedEffect(model.returnedAt, model.inFront, model.locked) {
+        if (platform.locationAllowed) delay(FIND_TIME)
         model.checkTravel()
     }
 

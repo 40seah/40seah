@@ -954,6 +954,12 @@ class ConfirmationTest : ScreenshotTests() {
         }
     }
 
+    @Test
+    fun theWindowIsWholeOrAScrollAwayInEveryWindow() {
+        val answered = store.entries.answerShailah(openShailah().id, ShailahOutcome.CONTINUE)
+        wholeInEveryWindow("saved", mapOf("shailah" to { Saved(listOf(answered)) }))
+    }
+
     @Composable
     private fun Saved(
         entries: List<StoredEntry>,

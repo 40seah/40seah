@@ -12,17 +12,21 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -262,10 +266,28 @@ fun NoticeDialog(
     onOther: () -> Unit = {},
     icon: LineIcon? = null,
     content: @Composable () -> Unit,
-) = TwoButtonDialog(title, confirm, onConfirm, other, onOther, onDismiss = {}, icon) {
-    // At a large text size on a short screen the words outgrow the window: they scroll above the buttons.
-    Column(Modifier.verticalScroll(rememberScrollState())) { content() }
-}
+) = AlertDialog(
+    onDismissRequest = {},
+    // All of it scrolls: on a short screen at the largest text the title alone would push the buttons out of reach.
+    modifier = Modifier.verticalScroll(rememberScrollState()),
+    confirmButton = { QuietButton(confirm, onConfirm) },
+    dismissButton = other?.let { { QuietButton(it, onOther) } },
+    // The content sits in the title's place: in a dialog that scrolls, Material leaves its text's place no height.
+    title = {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.Large)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                icon?.let { LineIconView(it, color(LocalPalette.current.warning)) }
+                Text(title)
+            }
+            CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.textContentColor) {
+                ProvideTextStyle(MaterialTheme.typography.bodyMedium, content)
+            }
+        }
+    },
+)
 
 /** The dialog a step is asked or typed in: an optional [title], [content], Cancel and the [confirm] button. */
 @Composable
@@ -275,38 +297,13 @@ private fun OkCancelDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     content: @Composable () -> Unit,
-) = TwoButtonDialog(title, confirm, onConfirm, stringResource(Res.string.cancel), onCancel, onCancel, null, content)
-
-@Composable
-private fun TwoButtonDialog(
-    title: String?,
-    confirm: String,
-    onConfirm: () -> Unit,
-    other: String?,
-    onOther: () -> Unit,
-    onDismiss: () -> Unit,
-    icon: LineIcon?,
-    content: @Composable () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { QuietButton(confirm, onConfirm) },
-        dismissButton = other?.let { { QuietButton(it, onOther) } },
-        title =
-            title?.let {
-                {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Space.Small),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        icon?.let { LineIconView(it, color(LocalPalette.current.warning)) }
-                        Text(title)
-                    }
-                }
-            },
-        text = content,
-    )
-}
+) = AlertDialog(
+    onDismissRequest = onCancel,
+    confirmButton = { QuietButton(confirm, onConfirm) },
+    dismissButton = { CancelButton(onCancel) },
+    title = title?.let { { Text(it) } },
+    text = content,
+)
 
 @Composable
 private fun CancelButton(onClick: () -> Unit) = QuietButton(stringResource(Res.string.cancel), onClick)

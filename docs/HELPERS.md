@@ -274,8 +274,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
   value until she confirms. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
-  pressed, with an optional `LineIcon` in the palette's `warning` color beside its title. Words too long for the
-  screen scroll above the buttons.
+  pressed, with an optional `LineIcon` in the palette's `warning` color beside its title. All of it
+  scrolls, so its buttons can be reached at the largest text on a short screen.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
