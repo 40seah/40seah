@@ -19,6 +19,7 @@ on:
       - "!LICENSE"
       - "!.github/dependabot.yml"
       - "!.github/workflows/places.yml"
+      - "!.github/workflows/retry-macos.yml"
       - "docs/HELPERS.md"
       - "docs/presets/**"
       - "CHANGELOG*.md"
@@ -78,7 +79,7 @@ jobs:
         run: |
           ios=false; oracle=sample; publish=false
           # The files the trigger's paths list above leaves out, and the docs that tests read.
-          not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/places\.yml)$'
+          not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/(places|retry-macos)\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
           # The changelogs, which the app shows (What's new), and the presets' table, which the engine is built from: the
           # JVM tests read them, and the app holds them, so Android builds again too.
@@ -206,9 +207,8 @@ jobs:
     name: macOS (iOS framework, simulator tests, app)
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    # One job, not two side by side: GitHub is short of arm64 macOS runners, and a job not given one within about 15
-    # minutes is cancelled ("not acquired by Runner"), so each extra job is another chance to fail. retry-macos.yml
-    # starts it again, once.
+    # One job, not two side by side: each is another chance to get none of GitHub's few arm64 macOS runners, which
+    # cancels it after about 15 minutes. retry-macos.yml then starts it again, once (ADR 0092).
     runs-on: macos-latest
     timeout-minutes: 45
     steps:

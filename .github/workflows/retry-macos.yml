@@ -1,7 +1,6 @@
 name: Retry macOS
 
-# GitHub is short of arm64 macOS runners and cancels a job that gets none within about 15 minutes, which turns the run
-# red though nothing failed (ADR 0009). This starts that one job again, once; a job that ran and failed is left alone.
+# Starts CI's macOS job again, once, when no runner took it and nothing else failed (ADR 0092).
 on:
   workflow_run:
     workflows: [CI]
@@ -15,7 +14,7 @@ jobs:
     if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    # Runs none of the repository's code, as a pull request from a fork can start it too.
+    # A pull request from a fork can start this too, so it runs none of the repository's code.
     permissions:
       actions: write
     steps:
@@ -23,12 +22,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.event.workflow_run.id }}
+          # A fork names its own branch, so the name reaches the script only as a variable.
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
+          skip() { echo "::notice title=Retry macOS::Not retried: $1"; exit 0; }
+          actions="repos/$GITHUB_REPOSITORY/actions"
+          jobs=$(gh api "$actions/runs/$RUN/attempts/1/jobs?per_page=100")
+          if jq -e 'any(.jobs[]; .conclusion == "failure" or .conclusion == "timed_out")' <<< "$jobs" > /dev/null; then
+            skip "a job really failed."
+          fi
           # A job no runner took has runner 0 and no steps.
-          never_ran='.jobs[] | select(.conclusion == "cancelled" and .runner_id == 0 and (.steps | length) == 0) | .id'
-          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/1/jobs?per_page=100" --jq "$never_ran")
-          if [ -z "$jobs" ]; then echo "Every job got a runner, so the failure is real."; exit 0; fi
-          for job in $jobs; do
-            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$job/rerun"
-            echo "::notice title=Retry macOS::Job $job never got a runner; started it again."
-          done
+          job=$(jq -r 'first(.jobs[] | select((.labels | index("macos-latest")) and .conclusion == "cancelled"
+            and .runner_id == 0 and .steps == [])) | .id' <<< "$jobs")
+          if [ -z "$job" ]; then skip "the macOS job got a runner, or was not asked for."; fi
+          newer=$(gh api -X GET "$actions/workflows/ci.yml/runs" -f branch="$BRANCH" \
+            --jq "[.workflow_runs[] | select(.id > $RUN and .status != \"completed\")] | length")
+          if [ "$newer" -gt 0 ]; then skip "a newer run on this branch has not finished."; fi
+          gh api -X POST "$actions/jobs/$job/rerun"
+          echo "::notice title=Retry macOS::No runner took job $job; started it again."
