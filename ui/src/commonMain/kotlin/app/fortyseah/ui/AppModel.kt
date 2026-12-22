@@ -16,7 +16,7 @@ import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.data.exportCipher
+import app.fortyseah.data.phoneCrypto
 import app.fortyseah.data.slot
 import app.fortyseah.data.time
 import app.fortyseah.diagnostics.DebugLog
@@ -1799,7 +1799,7 @@ class AppModel(
 
     override fun setNote(note: String) = entry.edit { it.copy(note = note) }
 
-    fun canExport(): Boolean = platform.canPickFiles && exportCipher() != null
+    fun canExport(): Boolean = platform.canPickFiles && phoneCrypto() != null
 
     /** Whether this phone has [kind]'s card: a row to it shows only then. */
     fun offers(kind: CardKind): Boolean =
@@ -1812,9 +1812,9 @@ class AppModel(
 
     /** Everything entered, sealed with [passphrase]. The key derivation takes about a second, off the main thread. */
     suspend fun exportFile(passphrase: String): ByteArray {
-        val cipher = exportCipher() ?: error("Export is not available")
+        val crypto = phoneCrypto() ?: error("Export is not available")
         val text = RecordsFile.write(store)
-        return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
+        return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, crypto) }
     }
 
     /** The app as a problem report names it, and where reports go (ADR 0095). */
@@ -1833,10 +1833,10 @@ class AppModel(
         file: ByteArray,
         passphrase: String,
     ): ImportResult {
-        val cipher = exportCipher() ?: return ImportResult.NOT_A_FILE
+        val crypto = phoneCrypto() ?: return ImportResult.NOT_A_FILE
         val text =
             try {
-                withContext(Dispatchers.Default) { ExportFile.open(file, passphrase, cipher) }
+                withContext(Dispatchers.Default) { ExportFile.open(file, passphrase, crypto) }
             } catch (e: ExportFileException) {
                 return when (e.reason) {
                     ExportFileException.Reason.NOT_AN_EXPORT -> ImportResult.NOT_A_FILE

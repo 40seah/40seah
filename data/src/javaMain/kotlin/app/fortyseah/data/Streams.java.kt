@@ -1,4 +1,4 @@
-package app.fortyseah.android
+package app.fortyseah.data
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream

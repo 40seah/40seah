@@ -1,43 +1,5 @@
 package app.fortyseah.data
 
-/**
- * The phone's own crypto, as the export file needs it: AES-256-GCM and PBKDF2-HMAC-SHA256, both standard
- * (NIST SP 800-38D, RFC 8018) and built into Android and iOS, so the app ships no crypto library of its own.
- */
-interface ExportCipher {
-    fun random(size: Int): ByteArray
-
-    /**
-     * PBKDF2-HMAC-SHA256 of the UTF-8 bytes of [passphrase] in Unicode NFC, [size] bytes long. The passphrase is
-     * never empty: the screens ask for one, and Android's own PBKDF2 refuses an empty one.
-     */
-    fun deriveKey(
-        passphrase: String,
-        salt: ByteArray,
-        iterations: Int,
-        size: Int,
-    ): ByteArray
-
-    /** AES-GCM: the ciphertext with its 16-byte tag at the end. */
-    fun seal(
-        key: ByteArray,
-        nonce: ByteArray,
-        plaintext: ByteArray,
-        associatedData: ByteArray,
-    ): ByteArray
-
-    /** AES-GCM; null when the tag does not match (a wrong passphrase or a changed file). */
-    fun open(
-        key: ByteArray,
-        nonce: ByteArray,
-        ciphertext: ByteArray,
-        associatedData: ByteArray,
-    ): ByteArray?
-}
-
-/** The phone's crypto, or null where export is not built yet. */
-expect fun exportCipher(): ExportCipher?
-
 /** Why an export file could not be opened. */
 class ExportFileException(
     val reason: Reason,
@@ -61,7 +23,7 @@ object ExportFile {
     const val MAX_BYTES: Long = 50L * 1024 * 1024
 
     /**
-     * The passphrase each phone's [ExportCipher.deriveKey] starts from. Empty is refused, as Android's PBKDF2 does;
+     * The passphrase each phone's [PhoneCrypto.deriveKey] starts from. Empty is refused, as Android's PBKDF2 does;
      * half of a surrogate pair, where providers differ, becomes the "?" the app has always derived the key from.
      */
     internal fun passphraseText(passphrase: String): String {
@@ -75,24 +37,21 @@ object ExportFile {
     private val MAGIC = "40seahX\n".encodeToByteArray()
     private const val KDF_PBKDF2_SHA256: Byte = 1
     private const val SALT = 16
-    private const val NONCE = 12
-    private const val KEY = 32
-    private const val TAG = 16
-    private val HEADER = MAGIC.size + 2 + 4 + SALT + NONCE
+    private val HEADER = MAGIC.size + 2 + 4 + SALT + PhoneCrypto.NONCE
 
     fun seal(
         text: String,
         passphrase: String,
-        cipher: ExportCipher,
+        crypto: PhoneCrypto,
         iterations: Int = ITERATIONS,
     ): ByteArray {
         require(iterations in 1..MAX_ITERATIONS)
-        val salt = cipher.random(SALT)
-        val nonce = cipher.random(NONCE)
+        val salt = crypto.random(SALT)
+        val nonce = crypto.random(PhoneCrypto.NONCE)
         val header = MAGIC + byteArrayOf(FORMAT_VERSION.toByte(), KDF_PBKDF2_SHA256) + int(iterations) + salt + nonce
-        val key = cipher.deriveKey(passphrase, salt, iterations, KEY)
+        val key = crypto.deriveKey(passphrase, salt, iterations, PhoneCrypto.KEY)
         try {
-            return header + cipher.seal(key, nonce, text.encodeToByteArray(), header)
+            return header + crypto.seal(key, nonce, text.encodeToByteArray(), header)
         } finally {
             key.fill(0)
         }
@@ -102,9 +61,9 @@ object ExportFile {
     fun open(
         file: ByteArray,
         passphrase: String,
-        cipher: ExportCipher,
+        crypto: PhoneCrypto,
     ): String {
-        if (file.size < HEADER + TAG || !file.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)) {
+        if (file.size < HEADER + PhoneCrypto.TAG || !file.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)) {
             throw ExportFileException(ExportFileException.Reason.NOT_AN_EXPORT)
         }
         var at = MAGIC.size
@@ -120,13 +79,13 @@ object ExportFile {
         if (iterations !in 1..MAX_ITERATIONS) throw ExportFileException(ExportFileException.Reason.NOT_AN_EXPORT)
         val salt = file.copyOfRange(at, at + SALT)
         at += SALT
-        val nonce = file.copyOfRange(at, at + NONCE)
-        at += NONCE
+        val nonce = file.copyOfRange(at, at + PhoneCrypto.NONCE)
+        at += PhoneCrypto.NONCE
         val header = file.copyOfRange(0, at)
-        val key = cipher.deriveKey(passphrase, salt, iterations, KEY)
+        val key = crypto.deriveKey(passphrase, salt, iterations, PhoneCrypto.KEY)
         val plain =
             try {
-                cipher.open(key, nonce, file.copyOfRange(at, file.size), header)
+                crypto.open(key, nonce, file.copyOfRange(at, file.size), header)
             } finally {
                 key.fill(0)
             } ?: throw ExportFileException(ExportFileException.Reason.WRONG_PASSPHRASE)

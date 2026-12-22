@@ -921,6 +921,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache. `status` from a
   timeline already worked out answers for another moment without a second run.
+- `RULES_NUMBER`: the version of the app's answers, for telling whether two phones may differ; engine/AGENTS.md says
+  when it goes up.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
@@ -1007,9 +1009,47 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `toNSData`, `toByteArray`: copies between Kotlin's `ByteArray` and Apple's `NSData`.
 
-### `androidApp/src/main/kotlin/app/fortyseah/android/Streams.kt`
+### `data/src/iosMain/kotlin/app/fortyseah/data/CoreFoundation.kt`
+
+- `owned`, `cfDictionary`, `cfData`, `toByteArray`: what Apple's C frameworks take and give, released when the
+  `memScoped` around them ends.
+
+### `data/src/javaMain/kotlin/app/fortyseah/data/Streams.java.kt`
 
 - `readAtMost`: reads a stream with a size limit.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/PhoneCrypto.kt`
+
+- `PhoneCrypto`, `phoneCrypto`: the phone's own AES-GCM, PBKDF2, SHA-256, HMAC, P-256 and random bytes, the app's only
+  crypto. Null on an iPhone until `useAesGcm`, and in a Kotlin test on the simulator.
+- `KeyPair`, `isPublicKeyForm`: a P-256 key pair as bytes, and whether bytes have a public key's form.
+- `sealWithNonce`, `openWithNonce`: AES-GCM with a new random nonce in front, so no caller picks one.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareCode.kt`
+
+- `ShareCode`, `serverAddress`: the QR code's text, and the one check of a server's address.
+- `base64Url`: base64url without padding, as the code and the boxes' names are written.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareKeys.kt`
+
+- `shareRoot`, `shareKeys`, `pairingBox`, `ShareKeys`, `Box`: every key and box name of sharing, from the two public
+  keys. Never derive one elsewhere.
+- `hkdfExtract`, `hkdfExpand`: HKDF over the phone's HMAC, which these are built on.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SealedFile.kt`
+
+- `SealedFile`, `MAX_BYTES`, `seal`, `open`, `Opened`, `Note`: the file the relay holds, a text or a note that sharing is
+  over. `open` never throws.
+- `CalendarFile`, `Receipt`: what is written in it.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Deflate.kt`
+
+- `deflate`, `inflate`: the phone's own zlib, with a limit on what bytes may open to.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/KeyLock.kt`
+
+- `KeyLock`, `KeyLockBusy`: seals sharing's root key with a key of the phone's key store (`AndroidKeyLock`,
+  `AppleKeyLock`).
 
 ### `androidApp/src/main/kotlin/app/fortyseah/android/PhonePauses.kt`
 
@@ -1073,6 +1113,11 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `TestDriver.ios.kt`), for the migration tests.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 
+### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
+
+- `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`).
+- `fiveYears`: a store with five synthetic years of entries, for what depends on a full calendar's size.
+
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
@@ -1106,8 +1151,17 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 ### `data/src/commonTest/kotlin/app/fortyseah/data/KeyDerivationTest.kt`
 
-- `KeyDerivationTest`: the PBKDF2 keys every phone's export cipher must derive, so an export opens on any phone. Each
+- `KeyDerivationTest`: the PBKDF2 keys every phone's crypto must derive, so an export opens on any phone. Each
   platform's test passes its key derivation to it.
+
+### `data/src/commonTest/kotlin/app/fortyseah/data/sync/KeyAgreementTest.kt`
+
+- `KeyAgreementTest`: the published answers every phone's key agreement and hashes must give. Each platform's test
+  passes its `PhoneCrypto` to it.
+
+### `engine/src/jvmTest/kotlin/app/fortyseah/engine/rules/GoldenFixtureTest.kt` _(selected)_
+
+- `goldenFixtures`: the golden fixtures' files, by name.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Thorough.kt`
 
