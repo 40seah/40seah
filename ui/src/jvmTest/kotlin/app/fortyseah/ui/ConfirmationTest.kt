@@ -956,6 +956,35 @@ class ConfirmationTest : ScreenshotTests() {
     }
 
     @Test
+    fun anEntryOpenedBeforeTheAppReturnedKeepsItsCity() {
+        model.press(Action.SIGHTING)
+        // She paused it, so leaving did not save it.
+        model.entry.pause()
+        model.leaveApp()
+        clock.advance(3.hours)
+        model.returnToApp()
+        model.foundPlace(miami)
+        assertEquals(brooklyn, model.entry.draft?.place)
+    }
+
+    @Test
+    fun aCityThatArrivesLateReachesEveryEntryWaiting() {
+        model.returnToApp()
+        savedNow()
+        model.checkOff(BedikahSlot.OfDay(2))
+        model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 5))
+        model.press(Action.SIGHTING)
+        model.foundPlace(miami)
+        assertEquals(miami, model.entry.draft?.place)
+        val places = mutableListOf<Place>()
+        repeat(3) {
+            places += model.confirming.single().place
+            model.confirmed()
+        }
+        assertEquals(listOf(miami, miami, brooklyn), places, "the last is of the day before")
+    }
+
+    @Test
     fun goingBackWithoutPickingChangesNothing() {
         platform.locationAllowed = false
         val entry = savedNow()
@@ -1042,6 +1071,35 @@ class ConfirmationTest : ScreenshotTests() {
         pickMiami(string(Res.string.where_title_then))
         assertEquals(miami, model.entry.draft?.place)
         assertEquals(brooklyn, model.place())
+    }
+
+    /** Where she is once an entry with Miami picked on its screen, opened by [open], is saved. */
+    private fun placeAfterSavingInMiami(open: () -> Unit): Place? {
+        model.chooseDefaultPlace(brooklyn)
+        open()
+        model.pickPlace(miami)
+        assertEquals(brooklyn, model.place(), "nothing moves before it is saved")
+        model.entry.submit()
+        assertEquals(miami, model.confirming.single().place)
+        model.confirmed()
+        return model.place()
+    }
+
+    @Test
+    fun aNewEntrySavedInACityShePickedMovesWhereSheIsWithLocationOff() {
+        platform.locationAllowed = false
+        assertEquals(miami, placeAfterSavingInMiami { model.press(Action.SIGHTING) })
+        assertEquals(LocationSource.CHOSEN, model.location?.source)
+        val earlier =
+            placeAfterSavingInMiami {
+                model.pressOn(LocalDate(2026, 11, 25), Action.SIGHTING)
+                model.pickClock(LocalTime(12, 0))
+            }
+        assertEquals(brooklyn, earlier, "of an earlier day")
+        val saved = store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        assertEquals(brooklyn, placeAfterSavingInMiami { model.openEntry(saved.id) }, "an edit")
+        platform.locationAllowed = true
+        assertEquals(brooklyn, placeAfterSavingInMiami { model.press(Action.SIGHTING) }, "with location on")
     }
 
     /** The texts of the window for a new entry of [type] at [at]. */

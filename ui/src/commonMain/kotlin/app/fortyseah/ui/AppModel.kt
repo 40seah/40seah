@@ -440,6 +440,8 @@ data class EntryDraft(
     val hidden: Set<EntryType> = emptySet(),
     /** She picked [place] herself: one the phone finds later does not replace it. */
     val placeChosen: Boolean = false,
+    /** When the screen opened: a city that arrives late is not that of an entry opened before she left the app. */
+    val openedAt: Instant = at,
 ) {
     /** The type chips: the main ones, and the rest once More… is open; an answer saved as an entry, its own. */
     val types: List<EntryType>
@@ -575,16 +577,18 @@ class AppModel(
 
     /**
      * She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. It
-     * answers the travel window's question, which then speaks only of a question for a rav.
+     * answers the travel window's question. She is told only when the seven days now end sooner.
      */
     fun chooseDefaultPlace(place: Place) {
         val told = travel
-        if (told != null) movedFrom = movedFrom ?: place()
+        val from = place()
+        movedFrom = movedFrom ?: from
         if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
             locationOff = false
         } else {
             keep(Location(place, LocationSource.CHOSEN))
         }
+        if (told is Travel.Ask && place != from) cityArrivedLate(place)
         if (offPhonesClock(place)) rememberZone()
         // Else the phone found this place while she was picking it, and the window tells her so.
         if ((told as? Travel.Moved)?.place != place) tellMoved(greet = false)
@@ -622,15 +626,21 @@ class AppModel(
         if (asked) checkTravel()
     }
 
-    /** An entry made for now before the phone found [place] takes it, unless she chose its city or edited it. */
+    /**
+     * She was at [place] since the app came back: the draft and every save waiting that were made for now since then
+     * take it, unless she chose the city or edited the entry.
+     */
     private fun cityArrivedLate(place: Place) {
-        val draft = entry.draft?.takeIf { it.editing == null && !it.placeChosen && isForNow(it) }
-        if (draft != null) {
-            entry.draft = draft.inPlace(place)
-        } else if (confirmingIsForNow) {
-            val saved = confirming.single()
-            if (saved.createdAt >= returnedAt && saved.id !in settledByHer) moveConfirming(place)
+        entry.draft?.let { d ->
+            val takesIt = d.editing == null && !d.placeChosen && d.openedAt >= returnedAt && isForNow(d)
+            if (takesIt) entry.draft = d.inPlace(place)
         }
+        val saves =
+            toConfirm.filter { save ->
+                val e = save.entries.singleOrNull()
+                e != null && e.createdAt >= returnedAt && e.id !in settledByHer && isToday(e.at, e.place)
+            }
+        moveWaiting(saves, place)
     }
 
     /** The entries saved since the app started that she edited or chose the city of. */
@@ -866,22 +876,35 @@ class AppModel(
         place: Place,
     ): Boolean = place.dateOf(at) == place.dateOf(clock.now())
 
-    /** She said [confirming] was made at [to]. With location off, an entry made for now moves where she is too. */
+    /** She said [confirming] was made at [to]. */
     fun correctPlace(to: Place) {
-        val isWhereSheIs = confirmingIsForNow && !platform.locationAllowed
+        val forNow = confirmingIsForNow
         settledByHer += confirming.map { it.id }
-        moveConfirming(to)
-        if (isWhereSheIs) chooseDefaultPlace(to)
+        moveWaiting(toConfirm.take(1), to)
+        choseCity(to, forNow)
     }
 
-    /** Moves [confirming] to [to] as [inPlace] does, but a time the app chose is chosen again there ([timeOf]). */
-    private fun moveConfirming(to: Place) {
-        val save = toConfirm.firstOrNull() ?: return
+    /** She chose [place] for an entry: with location off, for one made for now ([forNow]) she is there too. */
+    private fun choseCity(
+        place: Place,
+        forNow: Boolean,
+    ) {
+        if (forNow && !platform.locationAllowed) chooseDefaultPlace(place)
+    }
+
+    /** Moves [saves] to [to] as [inPlace] does, but a time the app chose is chosen again there ([timeOf]). */
+    private fun moveWaiting(
+        saves: List<Waiting>,
+        to: Place,
+    ) {
+        if (saves.isEmpty()) return
         val there = snapshotOf(to)
-        save.entries.forEach { e ->
-            // Behind the old city that day may still be going on there: never a time still ahead.
-            val again = save.appTimes[e.id]?.let { timeOf(it, there, e.bedikahSlot).coerceAtMost(there.now) }
-            store.entries.edit(e.id, at = again ?: draftOf(e).inPlace(to).at, place = to)
+        for (save in saves) {
+            for (e in save.entries) {
+                // Behind the old city that day may still be going on there: never a time still ahead.
+                val again = save.appTimes[e.id]?.let { timeOf(it, there, e.bedikahSlot).coerceAtMost(there.now) }
+                store.entries.edit(e.id, at = again ?: draftOf(e).inPlace(to).at, place = to)
+            }
         }
         entriesChanged()
     }
@@ -1588,6 +1611,7 @@ class AppModel(
                 AutoSave(if (date == null) autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
                 hidden = hiddenTypes { today } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                openedAt = now,
             )
         if (at != null) return draft
         // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
@@ -1716,6 +1740,7 @@ class AppModel(
             store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
         if (d.placeChosen) settledByHer += made.id
         saved(listOf(made))
+        choseCity(d.place, forNow = d.placeChosen && isForNow(d))
     }
 
     /**

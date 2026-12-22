@@ -57,6 +57,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
@@ -342,10 +343,46 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
-    fun aCityFromSettingsRaisesNoWindow() {
+    fun aCityFromSettingsShowsOnlyACautionThatIsNew() {
         val model = inSevenDays()
+        model.chooseDefaultPlace(miami)
+        assertNull(model.travel, "the seven days end later there")
         model.chooseDefaultPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel)
+        model.sawTravel()
+        model.chooseDefaultPlace(london)
+        assertNull(model.travel, "the caution stood already, and she knows where she is")
+    }
+
+    @Test
+    fun aCorrectedOrSavedEntryThatMovesHerShowsANewCaution() {
+        val model = inSevenDays()
+        model.checkOff(BedikahSlot.OfDay(1))
+        model.correctPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel, "corrected in the window")
+        model.sawTravel()
+        model.chooseDefaultPlace(brooklyn)
         assertNull(model.travel)
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.pickPlace(jerusalem)
+        model.entry.submit()
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel, "picked on the entry screen")
+    }
+
+    @Test
+    fun aCityChosenFromTheQuestionReachesTheEntryMadeWhileItWaited() {
+        val model = inSevenDays()
+        platform.locationAllowed = true
+        model.leaveApp()
+        clock.advance(1.hours)
+        platform.timeZone = jerusalem.timeZone
+        model.returnToApp()
+        model.checkOff(BedikahSlot.OfDay(1))
+        model.checkTravel()
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.travel)
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(jerusalem, model.confirming.single().place)
     }
 
     @Test
