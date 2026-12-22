@@ -70,7 +70,7 @@ enum class Caution(
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
-    private fun calledFor(flags: List<Flag>): Boolean {
+    internal fun calledFor(flags: List<Flag>): Boolean {
         val kinds = flags.map { it.kind }
         return if (together) this.flags.all(kinds::contains) else this.flags.any(kinds::contains)
     }

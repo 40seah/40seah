@@ -1,0 +1,1004 @@
+package app.fortyseah.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpOffset
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.SettingScope
+import app.fortyseah.data.SettingsRepository
+import app.fortyseah.design.res.ok
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.testing.History
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.helsinki
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.losAngeles
+import app.fortyseah.testing.TestPlaces.miami
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.calendar.DayCardContent
+import app.fortyseah.ui.entry.ShailahListScreen
+import app.fortyseah.ui.model.Travel
+import app.fortyseah.ui.parts.plainTerms
+import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.change_location
+import app.fortyseah.ui.res.location_allow
+import app.fortyseah.ui.res.location_last_known
+import app.fortyseah.ui.res.location_recommended
+import app.fortyseah.ui.res.moved_plain
+import app.fortyseah.ui.res.moved_title
+import app.fortyseah.ui.res.saved_title
+import app.fortyseah.ui.res.status_caution_seven_days_end_sooner_here
+import app.fortyseah.ui.res.travel_still
+import app.fortyseah.ui.res.travel_title
+import app.fortyseah.ui.res.travel_update
+import app.fortyseah.ui.res.type_sighting
+import app.fortyseah.ui.res.where_title
+import app.fortyseah.ui.settings.RecentlyDeleted
+import app.fortyseah.ui.settings.WhereChoices
+import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.ui.today.TravelDialog
+import app.fortyseah.zmanim.ui.res.place_current
+import app.fortyseah.zmanim.ui.res.place_use_current
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.datetime.TimeZone
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
+
+/** The one stored location and where it came from (synthetic history). */
+@OptIn(ExperimentalCoroutinesApi::class)
+class LocationTest : ScreenshotTests() {
+    private val clock = TestClock()
+    private val store = freshStore(clock)
+    private val platform =
+        object : Platform {
+            override val canRequestLocation = true
+            override var locationAllowed = false
+            override var timeZone: TimeZone? = null
+        }
+
+    private fun model() = AppModel(store, platform, clock)
+
+    /** A phone from before one location: it kept both a home and the last place found. */
+    private fun oldPhone(): AppModel {
+        store.settings.putPlace(LocationSource.CHOSEN.key, jerusalem)
+        store.settings.putPlace(LocationSource.PHONE.key, brooklyn)
+        return model().pastFirstRun()
+    }
+
+    @Test
+    fun aCityShePickedReplacesThePhonesAndTheOtherWayRound() {
+        val model = model()
+        model.foundPlace(brooklyn)
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(Location(jerusalem, LocationSource.CHOSEN), model.location)
+        assertEquals(Location(jerusalem, LocationSource.CHOSEN), model().location)
+        model.foundPlace(brooklyn)
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model().location)
+    }
+
+    @Test
+    fun aStoredHomeBecomesTheDefaultLocationWhenLocationIsOff() {
+        val model = oldPhone()
+        model.returnToApp()
+        assertEquals(Location(jerusalem, LocationSource.CHOSEN), model.location)
+        assertFalse(model.placeNeeded)
+        assertNull(store.settings.place(LocationSource.PHONE.key))
+    }
+
+    @Test
+    fun thePhonesPlaceStaysWhenLocationIsOn() {
+        val model = oldPhone()
+        platform.locationAllowed = true
+        model.returnToApp()
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
+        assertNull(store.settings.place(LocationSource.CHOSEN.key))
+    }
+
+    @Test
+    fun turningLocationOffAsksWhereSheIs() {
+        val model = locationTurnedOff()
+        assertTrue(model.placeNeeded)
+        assertEquals(brooklyn, model.place())
+        model.chooseDefaultPlace(jerusalem)
+        assertFalse(model.placeNeeded)
+    }
+
+    @Test
+    fun aFixAfterLocationIsAllowedAgainStopsAsking() {
+        val model = locationTurnedOff()
+        model.foundPlace(brooklyn)
+        assertFalse(model.placeNeeded)
+    }
+
+    @Test
+    fun aRestoredPhoneAsksWhereSheIs() {
+        val model = restoredPhone()
+        assertNull(model.place())
+        assertTrue(model.placeNeeded)
+    }
+
+    @Test
+    fun usingTheCurrentLocationWhileThePhoneFindsItLeavesItThePhones() {
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        platform.locationAllowed = true
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) { tap(string(ZmanimRes.string.place_use_current)) }
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
+    }
+
+    /** A phone restored from a backup: her entries are there, and no location. */
+    private fun restoredPhone(): AppModel {
+        store.entries.add(EntryType.SIGHTING, clock.now(), brooklyn)
+        return model()
+    }
+
+    /** Location was on and found Brooklyn, and is off now. */
+    private fun locationTurnedOff(): AppModel =
+        model().pastFirstRun().apply {
+            foundPlace(brooklyn)
+            returnToApp()
+        }
+
+    @Test
+    fun aPhoneWithNoPlaceOpensOnWhereAreYou() {
+        drawingApp(restoredPhone()) {
+            assertTrue(string(Res.string.where_title) in texts())
+            assertFalse(string(Res.string.type_sighting) in texts(), "Today's button is not drawn")
+            assertTrue(pressBack(), "Back is the phone's, not a way into the app")
+        }
+    }
+
+    @Test
+    fun allowingLocationPicksTheCityWithNoSecondTap() {
+        val model = restoredPhone()
+        drawingApp(model) {
+            tap(string(Res.string.location_allow))
+            platform.locationAllowed = true
+            model.foundPlace(jerusalem)
+            render()
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        assertEquals(Location(jerusalem, LocationSource.PHONE), model.location)
+    }
+
+    /** What "Where are you?" picks when she taps "Allow location" and the phone then finds Jerusalem. */
+    private fun pickedOnceAllowed(takesPhonesPlace: Boolean): List<Place> {
+        val model = model().pastFirstRun()
+        // The store is shared: without this, a place found by an earlier call would be no news in this one.
+        model.chooseDefaultPlace(brooklyn)
+        val picked = mutableListOf<Place>()
+        val content = @Composable { Column { WhereChoices(model, platform, takesPhonesPlace) { picked += it } } }
+        whileComposed(content = content) { scene ->
+            val time = scene.settle(0)
+            val allow = scene.placedNodes().last { string(Res.string.location_allow) in textsOf(it) }
+            scene.settle(scene.tapOn(allow, time)).also {
+                platform.locationAllowed = true
+                model.foundPlace(jerusalem)
+                scene.settle(it)
+            }
+        }
+        return picked
+    }
+
+    @Test
+    fun allowingLocationPicksThePhonesPlaceUnlessItIsForAnEarlierDay() {
+        assertEquals(listOf(jerusalem), pickedOnceAllowed(takesPhonesPlace = true))
+        platform.locationAllowed = false
+        assertEquals(emptyList(), pickedOnceAllowed(takesPhonesPlace = false))
+    }
+
+    @Test
+    fun withLocationOnTheNoteIsGone() {
+        val model = model().pastFirstRun()
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) { assertTrue(string(Res.string.location_recommended) in texts()) }
+        platform.locationAllowed = true
+        drawingApp(model) {
+            assertFalse(string(Res.string.location_recommended) in texts())
+            assertFalse(string(Res.string.location_allow) in texts())
+        }
+    }
+
+    @Test
+    fun allowingLocationInThePhonesSettingsTakesTheNoteAwayOnTheWayBack() {
+        val model = model().pastFirstRun()
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) {
+            model.leaveApp()
+            render()
+            platform.locationAllowed = true
+            model.returnToApp()
+            render()
+            assertFalse(string(Res.string.location_recommended) in texts())
+        }
+    }
+
+    @Test
+    fun anotherCityOnZmanimNeverAsksForLocation() {
+        val model = model().pastFirstRun()
+        model.open(Card(CardKind.ZMANIM_CITY))
+        drawingApp(model) {
+            assertFalse(string(Res.string.location_recommended) in texts())
+            assertFalse(string(Res.string.location_allow) in texts())
+        }
+    }
+
+    @Test
+    fun theLastKnownLocationIsTheFirstChoiceOnceLocationIsOff() {
+        val model = locationTurnedOff()
+        drawingApp(model) {
+            assertTrue(string(Res.string.location_last_known) in texts())
+            tap(checkNotNull(brooklyn.label))
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
+    }
+
+    @Test
+    fun pickingThePhonesPlaceOnceLocationIsAllowedAgainKeepsItThePhones() {
+        val model = locationTurnedOff()
+        platform.locationAllowed = true
+        model.chooseDefaultPlace(brooklyn)
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
+        assertFalse(model.placeNeeded)
+    }
+
+    @Test
+    fun changeLocationShowsOnAnyDayWithLocationOffAndNamesTheCity() {
+        val model = model().pastFirstRun()
+        val change = "${string(Res.string.change_location)} · ${brooklyn.label}"
+
+        /** On this day it shows with location off alone, under the lines, and opens the question. */
+        fun shows(day: String) {
+            platform.locationAllowed = true
+            drawingApp(model) { assertFalse(change in texts(), "location on, $day") }
+            platform.locationAllowed = false
+            val lines =
+                composed { keep ->
+                    keep(checkNotNull(model.today(clock.now())).view.lines.map { plainTerms(statusText(it, brooklyn)) })
+                }
+            drawingApp(model) {
+                val under = texts().dropWhile { it != change }
+                assertTrue(under.isNotEmpty() && under.none { it in lines }, "$day: ${texts()}")
+                tap(change)
+                assertTrue(string(Res.string.where_title) in texts())
+            }
+            model.back()
+        }
+        shows("no entries")
+        store.add(sampleSighting())
+        clock.time = Instant.parse("2026-11-30T17:00:00Z")
+        shows("niddah")
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        clock.time = Instant.parse("2026-12-06T13:00:00Z")
+        shows("the seven days")
+        store.entries.add(EntryType.SHAILAH, clock.now(), brooklyn)
+        shows("a shailah, with no city on its line")
+    }
+
+    @Test
+    fun havingAskedForLocationStaysOnThisPhone() {
+        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(Flag.LOCATION_ASKED.key))
+    }
+
+    /** Her times are for Brooklyn, and the phone's clock is on London's. */
+    private fun inLondon(): AppModel {
+        platform.timeZone = london.timeZone
+        // Before London is on, so choosing Brooklyn here does not say she is still there.
+        return AppModel(store.also { it.settings.putPlace(LocationSource.CHOSEN.key, brooklyn) }, platform, clock)
+            .pastFirstRun()
+    }
+
+    /** What the window shows once the app is back on a phone in [zone]. */
+    private fun AppModel.onReturnIn(zone: TimeZone): Travel? {
+        leaveApp()
+        this@LocationTest.platform.timeZone = zone
+        returnToApp()
+        checkTravel()
+        return travel
+    }
+
+    private val ask = Travel.Ask(london.timeZone, brooklyn)
+
+    @Test
+    fun londonAsksOnceUntilThePhoneIsInAnotherZone() {
+        val model = inLondon()
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        model.stayedInPlace()
+        assertNull(model.travel)
+        assertNull(model.onReturnIn(london.timeZone))
+        // Only New York's clocks have changed: an hour less between them, and still London.
+        clock.time = Instant.parse("2027-03-20T12:00:00Z")
+        assertNull(model.onReturnIn(london.timeZone))
+        assertNull(model.onReturnIn(brooklyn.timeZone))
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+    }
+
+    @Test
+    fun aCityChosenOnAnotherClockIsNotAskedAboutAgain() {
+        val model = inLondon()
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        model.chooseDefaultPlace(jerusalem)
+        assertNull(model.travel)
+        assertNull(model.onReturnIn(london.timeZone))
+        assertEquals(Travel.Ask(losAngeles.timeZone, jerusalem), model.onReturnIn(losAngeles.timeZone))
+    }
+
+    @Test
+    fun aCityFromSettingsShowsOnlyACautionThatIsNew() {
+        val model = inSevenDays()
+        model.chooseDefaultPlace(miami)
+        assertNull(model.travel, "the seven days end later there")
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel)
+        model.sawTravel()
+        model.chooseDefaultPlace(london)
+        assertNull(model.travel, "the caution stood already, and she knows where she is")
+    }
+
+    @Test
+    fun aCorrectedOrSavedEntryThatMovesHerShowsANewCaution() {
+        val model = inSevenDays()
+        model.checkOff(BedikahSlot.OfDay(1))
+        model.correctPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel, "corrected in the window")
+        model.sawTravel()
+        model.chooseDefaultPlace(brooklyn)
+        assertNull(model.travel)
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.pickPlace(jerusalem)
+        model.entry.submit()
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel, "picked on the entry screen")
+    }
+
+    @Test
+    fun aCityChosenFromTheQuestionReachesTheEntryMadeWhileItWaited() {
+        val model = inSevenDays()
+        platform.locationAllowed = true
+        model.leaveApp()
+        clock.advance(1.hours)
+        platform.timeZone = jerusalem.timeZone
+        model.returnToApp()
+        model.checkOff(BedikahSlot.OfDay(1))
+        model.checkTravel()
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.travel)
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(jerusalem, model.confirming.single().place)
+    }
+
+    @Test
+    fun aCityChosenFromTheQuestionLeavesAnEntryOpenedBeforeSheLeft() {
+        val model = inSevenDays()
+        platform.locationAllowed = true
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.entry.pause()
+        model.leaveApp()
+        clock.advance(1.hours)
+        platform.timeZone = jerusalem.timeZone
+        model.returnToApp()
+        model.entry.submit()
+        model.checkTravel()
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.travel)
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(brooklyn, model.confirming.single().place)
+    }
+
+    @Test
+    fun aQuestionTheClocksNoLongerAskIsDropped() {
+        val model = inLondon()
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        assertNull(model.onReturnIn(brooklyn.timeZone))
+    }
+
+    @Test
+    fun nothingIsAskedDuringTheFirstRunNorBehindTheLockNorOnceSheLeft() {
+        platform.timeZone = london.timeZone
+        store.settings.putPlace(LocationSource.CHOSEN.key, brooklyn)
+        val model = model()
+        model.checkTravel()
+        assertNull(model.travel, "the first run")
+        model.pastFirstRun().leaveApp()
+        model.checkTravel()
+        assertNull(model.travel, "in the background")
+        model.setFlag(Flag.APP_LOCK, true)
+        val locked = model()
+        locked.checkTravel()
+        assertNull(locked.travel, "locked")
+        locked.unlock()
+        locked.checkTravel()
+        assertEquals(ask, locked.travel)
+    }
+
+    @Test
+    fun thePhonesPlaceOnAnotherClockIsToldOnce() {
+        val model = inLondon()
+        model.foundPlace(london)
+        assertEquals(Travel.Moved(london, askRav = false), model.travel)
+        model.checkTravel()
+        assertEquals(Travel.Moved(london, askRav = false), model.travel, "it waits to be read")
+        model.sawTravel()
+        assertNull(model.travel)
+        model.foundPlace(london)
+        assertNull(model.travel)
+    }
+
+    @Test
+    fun aFirstLocationIsNotTravel() {
+        val model = restoredPhone()
+        model.foundPlace(london)
+        assertNull(model.travel)
+    }
+
+    @Test
+    fun aMoveInsideOneTimeZoneSaysNothing() {
+        val model = model().pastFirstRun()
+        model.foundPlace(miami)
+        assertNull(model.travel)
+    }
+
+    @Test
+    fun aPlaceFoundOnTheWayAndLeftUnreadIsReplacedByWhereSheIs() {
+        val model = inSevenDays()
+        model.foundPlace(london)
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        model.foundPlace(jerusalem)
+        assertEquals(
+            Travel.Moved(jerusalem, askRav = true),
+            model.travel,
+            "sooner than in Brooklyn, not than in London",
+        )
+        model.foundPlace(brooklyn)
+        assertNull(model.travel, "she is where she was")
+    }
+
+    /** Day 3 of the seven days, in Brooklyn, no bedikah recorded: Today asks about it in place of any caution. */
+    private fun inSevenDays(): AppModel {
+        clock.time = Instant.parse("2026-12-06T13:00:00Z")
+        store.add(sampleSeparation())
+        return model().pastFirstRun()
+    }
+
+    @Test
+    fun travelThatEndsTheSevenDaysSoonerAsksARavAndDropsTheGreeting() {
+        val model = inSevenDays()
+        val caution = plainTerms(string(Res.string.status_caution_seven_days_end_sooner_here))
+        val greeting = string(Res.string.moved_title).withPlace(jerusalem)
+        val follows = string(Res.string.moved_plain).withPlace(jerusalem)
+        model.foundPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel)
+        drawingApp(model) {
+            assertTrue(follows in texts() && caution in texts(), "${texts()}")
+            assertFalse(greeting in texts())
+            render()
+            tap(string(DesignRes.string.ok))
+            assertFalse(follows in texts())
+        }
+        // From Jerusalem to London nothing new is raised: the caution stood already.
+        model.foundPlace(london)
+        assertEquals(Travel.Moved(london, askRav = false), model.travel)
+        drawingApp(model) {
+            assertTrue(string(Res.string.moved_title).withPlace(london) in texts(), "${texts()}")
+            assertTrue(string(Res.string.moved_plain).withPlace(london) in texts())
+        }
+    }
+
+    private fun String.withPlace(place: Place) = replace("%1$" + "s", checkNotNull(place.label))
+
+    @Test
+    fun aCityChosenFromTheQuestionSpeaksOnlyOfARav() {
+        val model = inSevenDays()
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel)
+        // The phone then finds the city she chose: the same window, still unread.
+        platform.locationAllowed = true
+        model.foundPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel)
+    }
+
+    @Test
+    fun updatingTheLocationFromTheQuestionShowsOneWindow() {
+        val model = inLondon()
+        val title = string(Res.string.travel_title)
+        val greeting = string(Res.string.moved_title).withPlace(london)
+        drawingApp(model) {
+            render()
+            tap(string(Res.string.travel_update))
+            assertTrue(string(Res.string.where_title) in texts())
+            assertFalse(title in texts())
+            tap(string(Res.string.location_allow))
+            platform.locationAllowed = true
+            model.foundPlace(london)
+            render()
+            assertTrue(greeting in texts(), "${texts()}")
+            tap(string(DesignRes.string.ok))
+            assertFalse(title in texts() || greeting in texts())
+        }
+        assertNull(model.travel)
+    }
+
+    @Test
+    fun theCurrentLocationFromTheQuestionIsLookedUpAgain() {
+        platform.locationAllowed = true
+        platform.timeZone = brooklyn.timeZone
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) {
+            tap(string(ZmanimRes.string.place_use_current))
+            assertEquals(ask, model.travel, "the place found before the trip is not taken")
+            model.foundPlace(london)
+            render()
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        assertEquals(Travel.Moved(london, askRav = false), model.travel)
+    }
+
+    /** What she taps with [row] on "Where are you?" is still picked, once found, after the screen is recreated. */
+    private fun waitsThroughARecreation(
+        model: AppModel,
+        row: String,
+    ) {
+        model.open(Card(CardKind.WHERE))
+        val title = string(Res.string.where_title)
+        val saved =
+            drawingApp(model) {
+                tap(row)
+                assertTrue(title in texts())
+                save()
+            }
+        platform.locationAllowed = true
+        drawingApp(model, restored = saved) {
+            assertTrue(title in texts())
+            model.foundPlace(london)
+            render()
+            assertFalse(title in texts())
+        }
+        assertEquals(Location(london, LocationSource.PHONE), model.location)
+    }
+
+    @Test
+    fun allowingLocationIsWaitedForThroughARecreatedScreen() =
+        waitsThroughARecreation(model().pastFirstRun(), string(Res.string.location_allow))
+
+    @Test
+    fun soIsTheCurrentLocationAskedForFromTheQuestion() {
+        platform.locationAllowed = true
+        platform.timeZone = brooklyn.timeZone
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        waitsThroughARecreation(model, string(ZmanimRes.string.place_use_current))
+    }
+
+    /** Asked in Jerusalem, her place Brooklyn as the phone found it, she taps "Use current location"; [then] follows. */
+    private fun lookingAgain(then: AppScene.(AppModel) -> Unit): AppModel {
+        platform.locationAllowed = true
+        val model = inSevenDays()
+        model.foundPlace(brooklyn)
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) {
+            assertEquals(1, texts().count { it == brooklyn.label }, "among the recent ones, not on the row")
+            // Reported before her tap: not what she asked for.
+            model.foundPlace(brooklyn)
+            render()
+            tap(string(ZmanimRes.string.place_use_current))
+            assertTrue(string(Res.string.where_title) in texts())
+            then(model)
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        return model
+    }
+
+    @Test
+    fun theSamePlaceReportedAgainAfterHerTapIsTaken() {
+        val model =
+            lookingAgain {
+                it.foundPlace(brooklyn)
+                render()
+            }
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
+        assertNull(model.travel)
+        assertNull(model.onReturnIn(jerusalem.timeZone), "the zone is remembered")
+        model.foundPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel, "a later fix replaces it")
+    }
+
+    @Test
+    fun aPlaceOffThePhonesClockAfterHerTapIsTaken() {
+        val model =
+            lookingAgain {
+                it.foundPlace(london)
+                render()
+            }
+        assertEquals(Location(london, LocationSource.PHONE), model.location)
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        model.sawTravel()
+        assertNull(model.onReturnIn(jerusalem.timeZone), "the zone is remembered")
+    }
+
+    @Test
+    fun aStopOnTheWayIsAskedAboutWhenTheWaitEnds() {
+        platform.locationAllowed = true
+        platform.timeZone = jerusalem.timeZone
+        val model = inSevenDays()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            model.foundPlace(london)
+            render()
+            assertNull(model.travel, "the phone is not on London's clock")
+            waits.advance(10.seconds)
+            render()
+            assertEquals(Travel.Ask(jerusalem.timeZone, london), model.travel)
+            tap(string(Res.string.travel_still).withPlace(london))
+            assertEquals(Travel.Moved(london, askRav = true), model.travel, "sooner than in Brooklyn")
+        }
+    }
+
+    @Test
+    fun aStopReportedAfterTheWaitIsAskedAboutAtOnce() {
+        platform.locationAllowed = true
+        platform.timeZone = brooklyn.timeZone
+        val model = inSevenDays()
+        model.foundPlace(brooklyn)
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            waits.advance(10.seconds)
+            render()
+            assertNull(model.travel)
+            model.foundPlace(london)
+            render()
+            assertEquals(Travel.Ask(brooklyn.timeZone, london), model.travel)
+        }
+    }
+
+    /** Asked in Jerusalem, where the phone still reports Brooklyn, she picked Jerusalem. */
+    private fun pickedJerusalem(): AppModel {
+        platform.locationAllowed = true
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
+        model.chooseDefaultPlace(jerusalem)
+        return model
+    }
+
+    @Test
+    fun anOldPlaceDoesNotReplaceTheCityShePicked() {
+        val model = pickedJerusalem()
+        repeat(3) {
+            model.foundPlace(brooklyn)
+            assertNull(model.onReturnIn(jerusalem.timeZone))
+            assertEquals(Location(jerusalem, LocationSource.CHOSEN), model.location)
+        }
+        model.foundPlace(helsinki)
+        assertEquals(Location(helsinki, LocationSource.PHONE), model.location, "on the phone's clock")
+    }
+
+    @Test
+    fun anOldPlaceDoesNotReachAnEntryMadeInTheCityShePicked() {
+        val model = pickedJerusalem()
+        model.returnToApp()
+        model.press(Action.SIGHTING)
+        model.foundPlace(brooklyn)
+        assertEquals(jerusalem, model.entry.draft?.place)
+        model.entry.submit()
+        model.foundPlace(brooklyn)
+        assertEquals(jerusalem, model.confirming.single().place)
+        model.foundPlace(helsinki)
+        assertEquals(helsinki, model.confirming.single().place, "on the phone's clock")
+    }
+
+    @Test
+    fun thePhonesPlaceIsStillTakenWhenSheAsksForIt() {
+        val model = pickedJerusalem()
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) {
+            tap(string(ZmanimRes.string.place_use_current))
+            model.foundPlace(london)
+            render()
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        assertEquals(london, model.place())
+    }
+
+    @Test
+    fun aQuestionAboutAPlaceNoLongerHersIsDroppedWhileSheIsAway() {
+        val model = pickedJerusalem()
+        val question = Travel.Ask(losAngeles.timeZone, jerusalem)
+        assertEquals(question, model.onReturnIn(losAngeles.timeZone))
+        model.leaveApp()
+        model.foundPlace(london)
+        assertNull(model.travel)
+        model.returnToApp()
+        model.checkTravel()
+        assertEquals(question.copy(place = london), model.travel)
+    }
+
+    @Test
+    fun aStopLeftUnreadIsAskedAboutOnTheNextReturn() {
+        platform.timeZone = london.timeZone
+        val model = inSevenDays()
+        model.foundPlace(london)
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        assertEquals(Travel.Ask(jerusalem.timeZone, london), model.onReturnIn(jerusalem.timeZone))
+        model.stayedInPlace()
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        assertEquals(Travel.Moved(london, askRav = true), model.onReturnIn(jerusalem.timeZone), "it waits to be read")
+    }
+
+    @Test
+    fun sayingSheStayedDoesNotSilenceAnotherPlaceThePhoneFinds() {
+        val model = inLondon()
+        model.onReturnIn(london.timeZone)
+        model.stayedInPlace()
+        model.foundPlace(jerusalem)
+        assertNull(model.travel)
+        assertEquals(Travel.Ask(london.timeZone, jerusalem), model.onReturnIn(london.timeZone))
+    }
+
+    @Test
+    fun theCautionShowsWhenTheClocksPartOnlyLaterInTheSevenDays() {
+        // One clock until Los Angeles leaves summer time on 1 November; day 7 is the 3rd.
+        val phoenix = Place(33.4484, -112.0740, "America/Phoenix", label = "Phoenix")
+        val synthetic =
+            History(losAngeles).apply {
+                sighting("2026-10-22T10:00")
+                hefsek("2026-10-27T15:00")
+            }
+        clock.time = synthetic.at("2026-10-29T10:00")
+        platform.timeZone = phoenix.timeZone
+        store.add(synthetic)
+        val model = model().pastFirstRun()
+        model.chooseDefaultPlace(losAngeles)
+        model.foundPlace(phoenix)
+        assertEquals(Travel.Moved(phoenix, askRav = true), model.travel)
+    }
+
+    @Test
+    fun withLocationOnTheQuestionWaitsForThePhonesPlace() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        val waits = UnconfinedTestDispatcher()
+        val title = string(Res.string.travel_title)
+        drawingApp(model, waits = waits) {
+            waits.advance(9.seconds)
+            render()
+            assertFalse(title in texts(), "too soon")
+            waits.advance(1.seconds)
+            render()
+            assertTrue(title in texts())
+            tap(string(Res.string.travel_still).withPlace(brooklyn))
+            assertFalse(title in texts())
+        }
+    }
+
+    @Test
+    fun aQuestionLeftOpenGoesAtOnceWhenSheReturnsOnHerOwnClock() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        val title = string(Res.string.travel_title)
+
+        /** Whether the question shows as she returns on the clock of [zone], before the phone had time to find her. */
+        fun asksOnReturnIn(zone: TimeZone): Boolean =
+            drawingApp(model, waits = UnconfinedTestDispatcher()) {
+                model.leaveApp()
+                platform.timeZone = zone
+                model.returnToApp()
+                render()
+                title in texts()
+            }
+        assertTrue(asksOnReturnIn(london.timeZone), "still on another clock")
+        assertFalse(asksOnReturnIn(brooklyn.timeZone))
+    }
+
+    @Test
+    fun leavingTheAppEndsTheWait() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            waits.advance(9.seconds)
+            // Nothing is drawn while she is away, as on an iPhone.
+            model.leaveApp()
+            clock.advance(5.seconds)
+            model.returnToApp()
+            render()
+            waits.advance(9.seconds)
+            render()
+            assertNull(model.travel, "a new return waits its own ten seconds")
+            model.leaveApp()
+            waits.advance(10.seconds)
+            assertNull(model.travel, "she is away")
+        }
+    }
+
+    @Test
+    fun anOldPlaceFromThePhoneDoesNotSilenceTheQuestion() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            waits.advance(5.seconds)
+            model.foundPlace(brooklyn)
+            render()
+            waits.advance(5.seconds)
+            render()
+            assertEquals(ask, model.travel)
+            model.foundPlace(brooklyn)
+            assertEquals(ask, model.travel, "reported again")
+            model.foundPlace(miami)
+            assertEquals(Travel.Ask(london.timeZone, miami), model.travel, "another old place on Brooklyn's clock")
+        }
+    }
+
+    @Test
+    fun theRightPlaceFromThePhoneMeansNoQuestion() {
+        platform.locationAllowed = true
+        val model = inLondon()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            model.foundPlace(london)
+            render()
+            tap(string(DesignRes.string.ok))
+            waits.advance(10.seconds)
+            render()
+            assertNull(model.travel)
+        }
+    }
+
+    @Test
+    fun theTravelWindowComesBeforeAWaitingEntry() {
+        val model = inLondon()
+        model.checkOff(BedikahSlot.OfDay(1))
+        val travel = string(Res.string.travel_title)
+        val saved = string(Res.string.saved_title)
+        drawingApp(model) {
+            assertTrue(travel in texts() && saved !in texts(), "${texts()}")
+            render()
+            tap(string(Res.string.travel_still).withPlace(brooklyn))
+            assertTrue(saved in texts() && travel !in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun theTravelWindowWaitsBehindTheAppLock() {
+        inLondon().setFlag(Flag.APP_LOCK, true)
+        val model = model()
+        val title = string(Res.string.travel_title)
+        drawingApp(model) {
+            assertFalse(title in texts())
+            model.unlock()
+            render()
+            assertTrue(title in texts())
+        }
+    }
+
+    @Test
+    fun whereSheSaidSheStayedNeverLeavesThePhone() {
+        val model = inLondon()
+        model.onReturnIn(london.timeZone)
+        model.stayedInPlace()
+        assertEquals(london.tzId, store.settings.text(AppModel.STAYED_IN_ZONE_KEY))
+        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(AppModel.STAYED_IN_ZONE_KEY))
+    }
+
+    private val windows =
+        mapOf(
+            "ask" to ask,
+            "moved" to Travel.Moved(london, askRav = false),
+            "ask-rav" to Travel.Moved(jerusalem, askRav = true),
+        )
+
+    @Test
+    fun aSavedEntryOrTravelToAPlaceWithNoNameShowsItsCoordinates() {
+        val model = inSevenDays()
+        val unnamed = brooklyn.copy(label = null)
+        val bedikah = store.entries.add(EntryType.BEDIKAH, clock.now(), unnamed, slot = BedikahSlot.OfDay(1))
+        store.entries.add(EntryType.SHAILAH, clock.now(), unnamed)
+        store.entries.delete(store.entries.add(EntryType.SIGHTING, clock.now(), unnamed).id)
+        val day = checkNotNull(model.day(brooklyn.dateOf(clock.now())))
+        val coordinates = composed { keep -> keep(placeLabel(unnamed)) }
+        val current = string(ZmanimRes.string.place_current)
+
+        fun named(
+            where: String,
+            texts: List<String>,
+        ) = assertTrue(texts.any { coordinates in it } && texts.none { current in it }, "$where: $texts")
+        val missed = day.copy(entries = listOf(bedikah.copy(type = EntryType.MISSED_BEDIKAH)), bedikos = emptyList())
+        mapOf<String, @Composable () -> Unit>(
+            "the day card" to { DayCardContent(day, {}, {}, {}) },
+            "a missed day" to { DayCardContent(missed, {}, {}, {}) },
+            "the week" to { BedikahWeekScreen(model.bedikahDays(), { _, _ -> }, {}, {}) },
+            "the shailos" to {
+                ShailahListScreen(model.openShailahs(), { _, _ -> null }, {}, { _, _ -> }, {}, here = brooklyn)
+            },
+            "recently deleted" to { Column { RecentlyDeleted(model) } },
+            "the question" to { Shown(Travel.Ask(london.timeZone, unnamed)) },
+            "the greeting" to { Shown(Travel.Moved(unnamed, askRav = false)) },
+        ).forEach { (where, page) -> named(where, textsDrawn(page)) }
+        model.openEntry(bedikah.id)
+        drawingApp(model) { named("the entry screen", texts()) }
+        model.entry.submit()
+        drawingApp(model) { named("the confirmation", texts()) }
+    }
+
+    @Test
+    fun theWarningTriangleShowsOnlyWhenSheHasSomethingToDo() {
+        inEveryLanguage { suffix, rtl ->
+            for ((name, travel) in windows) {
+                // A tap outside changes nothing; after it the window has faded in.
+                val drawn = lightAndDark("travel-$name-$suffix", rtl, tap = DpOffset.Zero) { Shown(travel) }
+                for ((palette, image) in drawn) {
+                    assertEquals(name != "moved", image.shows(palette.warning), "$name in $suffix")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theTriangleIsNotReadAloud() {
+        val said = nodesDrawn(content = { Shown(ask) }, read = ::descriptionsOf)
+        assertEquals(emptyList(), said)
+    }
+
+    @Test
+    fun theTravelWindowIsWholeOrAScrollAwayInEveryWindow() =
+        wholeInEveryWindow("travel", windows.mapValues { (_, travel) -> { Shown(travel) } })
+
+    @Test
+    fun theLastButtonIsReachedByScrollingOnTheSmallestPhoneOnItsSide() {
+        var stayed = false
+        val small = TestWindow.TINY_SIDE
+        val dialog = @Composable { TravelDialog(ask, onUpdate = {}, onStayed = { stayed = true }, onSeen = {}) }
+        whileComposed(small.width, small.height, Density(1f, LARGEST_FONT), content = dialog) { scene ->
+            val time = scene.settle(0)
+            val scrolls = scene.placedNodes().first { it.scrollsUpAndDown() }
+            scrolls.config[SemanticsActions.ScrollBy].action?.invoke(0f, Float.MAX_VALUE)
+            val scrolled = scene.settle(time)
+            val still = string(Res.string.travel_still).withPlace(brooklyn)
+            scene.settle(scene.tapOn(scene.nodeShowing(still), scrolled))
+        }
+        assertTrue(stayed)
+    }
+
+    @Composable
+    private fun Shown(travel: Travel) = TravelDialog(travel, onUpdate = {}, onStayed = {}, onSeen = {})
+
+    /** Whether any pixel is exactly the palette's [rgb]. */
+    private fun Image.shows(rgb: Int): Boolean =
+        Bitmap.makeFromImage(this).use { bitmap ->
+            (0 until height).any { y -> (0 until width).any { x -> bitmap.getColor(x, y) and 0xFFFFFF == rgb } }
+        }
+
+    @Test
+    fun theFirstRunIsNotInterruptedToAskWhereSheIs() {
+        assertFalse(model().placeNeeded)
+    }
+}

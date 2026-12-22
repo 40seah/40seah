@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.data.slot
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.BedikahPlan
@@ -48,7 +47,6 @@ import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.PlaceSearch
-import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberPlace
@@ -71,9 +69,6 @@ import app.fortyseah.ui.res.custom_reset_confirm
 import app.fortyseah.ui.res.custom_reset_text
 import app.fortyseah.ui.res.custom_reset_title
 import app.fortyseah.ui.res.group_times
-import app.fortyseah.ui.res.home_explain
-import app.fortyseah.ui.res.home_none
-import app.fortyseah.ui.res.home_remove
 import app.fortyseah.ui.res.kavua_accept
 import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
@@ -165,7 +160,7 @@ fun SettingsScreen(
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
-            HomeRow(model, open(CardKind.HOME))
+            LocationRow(model, open(CardKind.WHERE))
             Opens(CardKind.PLACE_LOOKUP, lookupName(model.placeLookup(), platform))
         }
         Section(stringResource(Res.string.section_reminders)) {
@@ -211,17 +206,6 @@ private fun LanguageRow(
 ) {
     if (platform.canChooseLanguage) CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = onClick)
 }
-
-/** The Home location row; [onClick] opens it. */
-@Composable
-private fun HomeRow(
-    model: AppModel,
-    onClick: () -> Unit,
-) = CardRow(
-    CardKind.HOME,
-    remember(model.revision) { model.homePlace() }?.let { placeName(it) } ?: stringResource(Res.string.home_none),
-    onClick = onClick,
-)
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -275,8 +259,9 @@ fun SettingCard(
     platform: Platform,
 ) {
     val back = model::closeCard
-    // Past periods has its own Save button, so it draws its own page.
+    // Past periods has its own Save button, and an entry's place its own title, so each draws its own page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
+    if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
     CardPage(cardTitle(card), back) {
         when (card.kind) {
             CardKind.LANGUAGE -> {
@@ -309,8 +294,11 @@ fun SettingCard(
                 card.key?.let { ZmanCard(model, it) }
             }
 
-            CardKind.HOME -> {
-                HomeChoices(model, platform, onDone = back)
+            CardKind.WHERE -> {
+                WhereChoices(model, platform) {
+                    model.chooseDefaultPlace(it)
+                    back()
+                }
             }
 
             CardKind.PLACE_LOOKUP -> {
@@ -392,9 +380,6 @@ fun SettingCard(
             CardKind.ZMANIM_CITY -> {
                 PlaceSearch(
                     search = model::search,
-                    currentPlace = null,
-                    canRequestLocation = false,
-                    onRequestLocation = {},
                     onPick = {
                         model.zmanimPlace = it
                         back()
@@ -659,36 +644,6 @@ private fun KavuaChoices(model: AppModel) {
             }
         }
     }
-}
-
-/** The home location card: the place now set, and search to change it. */
-@Composable
-fun HomeChoices(
-    model: AppModel,
-    platform: Platform,
-    onDone: () -> Unit,
-) {
-    val home = remember(model.revision) { model.homePlace() }
-    val focus = LocalFocusManager.current
-    Note(stringResource(Res.string.home_explain))
-    if (home != null) {
-        Section(null) {
-            RowFrame(placeName(home), trailing = {
-                QuietButton(stringResource(Res.string.home_remove), { model.setHomePlace(null) })
-            })
-        }
-    }
-    PlaceSearch(
-        search = model::search,
-        currentPlace = model.currentPlace,
-        canRequestLocation = platform.canRequestLocation,
-        onRequestLocation = platform::requestLocation,
-        onPick = {
-            model.setHomePlace(it)
-            focus.clearFocus()
-            onDone()
-        },
-    )
 }
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */

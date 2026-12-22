@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.CardPage
@@ -20,18 +21,18 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
 import app.fortyseah.ui.res.answer_effect_ok
-import app.fortyseah.ui.res.shailah_time_kind
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
 import app.fortyseah.ui.text.answerName
+import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
-import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -43,7 +44,10 @@ import kotlin.time.Instant
 internal fun answerEffect(
     outcome: ShailahOutcome,
     at: Instant,
-    tz: TimeZone,
+    /** Where the shailah was asked. */
+    place: Place,
+    /** Where [preview] works out its times. */
+    previewedAt: Place,
     key: Any?,
     preview: () -> TodayView?,
 ): List<String> =
@@ -59,20 +63,22 @@ internal fun answerEffect(
         ShailahOutcome.NIDDAH -> {
             val view = remember(key) { preview() }
             // Other shailahs still open are not this answer's doing.
-            listOf(stringResource(Res.string.answer_effect_niddah, timeText(at, tz))) +
+            val counts = stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone))
+            listOf(textInPlace(counts, place, current = previewedAt)) +
                 view
                     ?.lines
                     .orEmpty()
                     .filter { it != StatusLine.ShailahPending }
-                    .map { statusText(it, tz) }
+                    .map { statusText(it, previewedAt) }
         }
     }
 
-/** A shailah's time and, when picked, what it is about: "9:05 AM · Bedikah". */
+/** A shailah's time, what it is about when picked, and its city: "9:05 AM · Bedikah · Brooklyn, NY". */
 @Composable
 private fun timeAndKind(shailah: StoredEntry): String {
     val time = timeText(shailah.at, shailah.place.timeZone)
-    return shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
+    val text = shailah.shailahKind?.let { dateLineText(time, kindName(it)) } ?: time
+    return textInPlace(text, shailah.place)
 }
 
 /** Filled when it is the picked kind; with [selected] it is one of a set of choices for screen readers. */
@@ -98,8 +104,8 @@ fun ShailahPill(
 }
 
 /**
- * The open-shailos list (spec). Swiping toward the end answers OK at once with Undo; toward the start asks first,
- * showing what Niddah would change.
+ * The open-shailos list (spec). Swiping toward the end answers OK at once; toward the start asks first, showing
+ * what Niddah would change.
  */
 @Composable
 fun ShailahListScreen(
@@ -108,13 +114,15 @@ fun ShailahListScreen(
     onOpen: (String) -> Unit,
     onAnswer: (String, ShailahOutcome) -> Unit,
     onBack: () -> Unit,
+    /** Where [preview] works out its times. */
+    here: Place,
 ) {
     val confirmNiddah =
         askFirst<StoredEntry>(
             answerName(ShailahOutcome.NIDDAH),
             stringResource(Res.string.answer_confirm),
             { shailah ->
-                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
+                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place, here, shailah) {
                     preview(shailah.id, ShailahOutcome.NIDDAH)
                 }
             },
@@ -140,7 +148,7 @@ fun ShailahListScreen(
 }
 
 /**
- * One open shailah: its date, time and kind. Swiped toward the end of the line (right in English, left in Hebrew
+ * One open shailah: its date, time, kind and city. Swiped toward the end of the line (right in English, left in Hebrew
  * and Yiddish) it answers OK; swiped toward the start it asks about Niddah.
  */
 @Composable

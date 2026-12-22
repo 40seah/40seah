@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
@@ -57,15 +59,16 @@ fun Chip(
         } else {
             Modifier.press(onClick)
         }
+    val shape = RoundedCornerShape(Corner.Chip)
     Surface(
         color = if (filled) tint else color(LocalPalette.current.surface),
         contentColor = if (filled) onTint else ink,
-        shape = CircleShape,
+        shape = shape,
         border = BorderStroke(Sizes.Outline, if (filled) tint else outline),
-        modifier = modifier.heightIn(min = Sizes.Touch).clip(CircleShape).then(tap),
+        modifier = modifier.heightIn(min = Sizes.Touch).clip(shape).then(tap),
     ) {
         Row(
-            Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Large),
+            Modifier.heightIn(min = Sizes.Touch).padding(horizontal = Space.Large, vertical = Space.Tight),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.Small),
         ) {

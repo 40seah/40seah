@@ -72,24 +72,28 @@
     <string name="reason_veses_kavua">[vest kavua](vest_kavua)</string>
     <string name="reason_or_zarua">[Or Zarua](or_zarua)</string>
     <string name="reason_bedikah_onah">[the onah before, for the bedikos](bedikah_onah)</string>
-    <string name="location_needed">Times need your location.</string>
-    <string name="location_allow">Use my location</string>
 
     <!-- Entry screen -->
     <string name="entry_title">New entry</string>
     <string name="entry_type">Type</string>
     <string name="entry_time">Time</string>
     <string name="entry_location">Location</string>
-    <string name="entry_choose_place">Choose a place</string>
+    <string name="place_search">Search for a city</string>
     <string name="entry_time_note">Time is when you pressed the button.</string>
-    <string name="entry_sunset_today">Sunset that day %1$s.</string>
+    <string name="entry_sunset_today">Sunset that day %1$s, %2$s.</string>
     <string name="submit">Submit</string>
     <string name="submit_seconds">Submit · %1$s</string>
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
-    <string name="hint_needs_place">Choose a place to save</string>
-    <string name="saved_line">%1$s · %2$s</string>
-    <string name="undo">Undo</string>
+    <string name="saved_title">Saved</string>
+    <string name="saved_edit">Edit</string>
+    <string name="location_off_note">Automatic location is off.</string>
+    <string name="somewhere_else_now">I’m somewhere else</string>
+    <string name="somewhere_else_then">I was somewhere else</string>
+    <plurals name="saved_periods">
+        <item quantity="one">%1$d past period</item>
+        <item quantity="other">%1$d past periods</item>
+    </plurals>
 
     <!-- Shailah answer -->
     <string name="answer_ask_rav">Ask rav</string>
@@ -99,11 +103,9 @@
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
     <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>
-    <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">Stain</string>
     <string name="shailah_kind_bedikah">Bedikah</string>
     <string name="shailah_kind_other">Other</string>
-    <string name="shailah_time_kind">%1$s · %2$s</string>
     <string name="shailos_title">Open shailos</string>
     <string name="shailos_none">No open shailos</string>
     <plurals name="shailos_open">
@@ -193,10 +195,6 @@
     <string name="section_places">Places</string>
     <string name="section_reminders">Reminders</string>
     <string name="section_privacy">Privacy and data</string>
-    <string name="settings_home">Home location</string>
-    <string name="home_none">Not set</string>
-    <string name="home_explain">Times use the phone’s location when it is known, and this place otherwise.</string>
-    <string name="home_remove">Remove</string>
     <string name="settings_place_lookup">Place lookup</string>
     <string name="lookup_offline">Local</string>
     <string name="lookup_offline_note">Works with no internet; nothing is sent</string>
@@ -216,12 +214,11 @@
     <string name="past_went">Went</string>
     <string name="past_not_yet">Not yet</string>
     <string name="past_save">Save</string>
-    <string name="past_needs_place">Set a home location first, so the dates have times.</string>
     <string name="past_count">%1$s saved</string>
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
-    <string name="auto_save_explain">A new entry saves by itself after this countdown. Undo stays open for the same time.</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -229,7 +226,22 @@
     <string name="welcome_private">Private: what you enter stays on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
-    <string name="setup_later">Later</string>
+
+    <!-- Where are you? -->
+    <string name="where_title">Where are you?</string>
+    <string name="where_title_then">Where were you?</string>
+    <string name="location_recommended">For the most accurate times, allow location. Your city then updates by itself when you open the app.</string>
+    <string name="location_allow">Allow location</string>
+    <string name="location_default">Default location</string>
+    <string name="location_last_known">Last known location</string>
+    <string name="location_recent">Recent</string>
+    <string name="change_location">Change location</string>
+    <string name="travel_title">You’ve traveled far away</string>
+    <string name="travel_ask">Your phone is on %1$s time, but your times are still for %2$s. Where are you now?</string>
+    <string name="travel_update">Update my location</string>
+    <string name="travel_still">Still in %1$s</string>
+    <string name="moved_title">Hello, %1$s</string>
+    <string name="moved_plain">Your times now follow %1$s.</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbat or Yom Tov</string>
@@ -596,7 +608,8 @@
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
     <string name="entry_delete">Delete</string>
-    <string name="deleted_line">Deleted · %1$s · %2$s</string>
+    <string name="delete_title">Delete this entry?</string>
+    <string name="delete_note">You can restore it from Recently deleted in Settings.</string>
     <string name="sharing_title">Share with partner</string>
     <string name="sharing_coming_soon">Sharing with your partner is coming soon.</string>
     <string name="settings_deleted">Recently deleted</string>

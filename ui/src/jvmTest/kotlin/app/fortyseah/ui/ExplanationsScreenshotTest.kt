@@ -50,8 +50,6 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
             TodayScreen(
                 state,
                 {},
-                false,
-                {},
                 termsHint = true,
                 today = { model.day(LocalDate(2026, 12, 11)) },
             )
@@ -77,11 +75,10 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val day = days.first { it.onahs.isNotEmpty() }
         val dayCard = dayCard(day)
         lightAndDark("explanations-day-card-$suffix", rtl) { dayCard() }
-        val tz = day.place.timeZone
-        val parts = day.onahs.map { onah -> composed { keep -> keep(onahTimes(onah, tz) to onahReasons(onah)) } }
+        val parts = day.onahs.map { onah -> composed { keep -> keep(onahTimes(onah, day.place) to onahReasons(onah)) } }
         day.onahs.zip(parts).forEach { (onah, part) ->
             assertEquals(onah.why.size, part.second.lines().count { it.isNotEmpty() }, "one line for each reason")
-            val why = composed { keep -> keep(onahText(onah, tz)) }
+            val why = composed { keep -> keep(onahText(onah, day.place)) }
             assertEquals(1 + onah.why.size, why.lines().size, "Today's Why: the times, then one line for each reason")
         }
         val folded = textsDrawn(dayCard)
@@ -139,7 +136,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val date = LocalDate(2026, 12, 28)
 
         fun shown(at: Place) =
-            sampleModel(now).apply { currentPlace = at }.let { model ->
+            sampleModel(now).apply { chooseDefaultPlace(at) }.let { model ->
                 textsDrawn(dayCard(assertNotNull(model.day(date, now))))
             }
         assertTrue(note in shown(TestPlaces.jerusalem))

@@ -14,7 +14,6 @@ import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.PastPeriod
@@ -24,7 +23,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.res.undo
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.text.shortDateText
 import kotlinx.datetime.LocalDate
@@ -45,17 +43,28 @@ class SettingsModelJvmTest {
 
     private fun model() = AppModel(store, platform, clock)
 
-    private fun modelInBrooklyn() = model().also { it.currentPlace = brooklyn }
+    private fun modelInBrooklyn() = model().also { it.chooseDefaultPlace(brooklyn) }
 
     @Test
-    fun firstRunIsWelcomeAndHomeWhereTheLanguageCannotBeChosen() {
+    fun firstRunIsWelcomeAndWhereSheIsWhereTheLanguageCannotBeChosen() {
         val model = model()
         assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
-        assertEquals(SetupStep.HOME, model.setup)
+        assertEquals(SetupStep.WHERE, model.setup)
+        model.chooseDefaultPlace(brooklyn)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
+    }
+
+    @Test
+    fun theFirstRunCannotFinishWithoutACity() {
+        val model = model()
+        repeat(5) { model.nextStep() }
+        assertEquals(SetupStep.WHERE, model.setup)
+        model.chooseDefaultPlace(brooklyn)
+        model.nextStep()
+        assertNull(model.setup)
     }
 
     /** A first run on a phone that offers the language step. */
@@ -105,10 +114,11 @@ class SettingsModelJvmTest {
 
     @Test
     fun theOfferNeverReturnsOnceAnEntryWasRecorded() {
-        val model = modelInBrooklyn().pastFirstRun()
+        val model = model().pastFirstRun()
         model.press(Action.SIGHTING)
         model.entry.submit()
-        model.undo()
+        model.editConfirming()
+        model.deleteEditing()
         assertTrue(store.entries.active().isEmpty())
         assertFalse(model.pastPeriodsOffer())
         assertFalse(model().pastPeriodsOffer())
@@ -186,19 +196,6 @@ class SettingsModelJvmTest {
     }
 
     @Test
-    fun homeLocationIsUsedWithoutTheCurrentPlace() {
-        val model = model()
-        assertNull(model.place())
-        model.setHomePlace(jerusalem)
-        assertEquals(jerusalem, model.homePlace())
-        assertEquals(jerusalem, model.place())
-        model.currentPlace = brooklyn
-        assertEquals(brooklyn, model.place())
-        model.setHomePlace(null)
-        assertNull(model.homePlace())
-    }
-
-    @Test
     fun simpleSettingsRoundTrip() {
         val model = model()
         assertEquals(10, model.autoSaveSeconds())
@@ -270,21 +267,25 @@ class SettingsModelJvmTest {
     }
 
     @Test
-    fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItOffersUndoThere() {
-        val model = modelInBrooklyn().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
+    fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItGoesBackThere() {
+        val model = model().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
         val sighting = model.sightings().single()
         val card = Card(CardKind.PAST_PERIODS)
         model.open(card)
         val row = composed { keep -> keep(shortDateText(sighting.date)) }
-        val undo = string(Res.string.undo)
         drawingApp(model) {
             tap(row)
-            assertEquals(sighting.id, model.entry.draft?.editing)
+            assertEquals(
+                sighting.id,
+                model.entry.draft
+                    ?.editing
+                    ?.id,
+            )
             assertEquals(Page.Entry, model.pages.last())
             model.deleteEditing()
             render()
             assertEquals(Page.Setting(card), model.pages.last())
-            assertTrue(undo in texts(), "Undo on the card after a delete")
+            assertTrue(row !in texts(), "it is gone from the card")
         }
     }
 
@@ -302,17 +303,6 @@ class SettingsModelJvmTest {
         val model = model().pastFirstRun()
         model.open(Card(CardKind.ABOUT))
         drawingApp(model) { assertTrue(string(Res.string.about_privacy) in texts()) }
-    }
-
-    @Test
-    fun aTabWithNoPlaceYetShowsUndoOnceAfterADelete() {
-        val model = model().pastFirstRun()
-        val sighting = store.entries.add(EntryType.SIGHTING, now, brooklyn)
-        model.openEntry(sighting.id)
-        model.deleteEditing()
-        model.selectTab(Tab.Calendar)
-        val undo = string(Res.string.undo)
-        drawingApp(model) { assertEquals(1, texts().count { it == undo }, "Undo once on the Calendar with no place") }
     }
 
     @Test

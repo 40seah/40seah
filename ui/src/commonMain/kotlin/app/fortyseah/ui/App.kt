@@ -4,17 +4,18 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -24,19 +25,21 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
+import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.entry.ShailahListScreen
-import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.askedAbout
+import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Explained
-import app.fortyseah.ui.parts.LocalPageFoot
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
-import app.fortyseah.ui.parts.UndoBar
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
+import app.fortyseah.ui.settings.WhereChoices
+import app.fortyseah.ui.settings.cardTitle
+import app.fortyseah.ui.settings.rememberLocationOff
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.Term
@@ -46,12 +49,14 @@ import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.TodayScreen
+import app.fortyseah.ui.today.TravelDialog
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -98,17 +103,16 @@ private fun Screens(
     // would be worked out from before it, and the button would still ask for the entry just saved.
     LaunchedEffect(model.revision) { now = model.now() }
 
+    // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may
+    // be old. One reported later is checked as it comes.
+    LaunchedEffect(model.returnedAt, model.inFront, model.locked) {
+        if (platform.locationAllowed) delay(FIND_TIME)
+        snapshotFlow { model.location }.collect { model.checkTravel() }
+    }
+
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    // The Undo bar's time runs from the save, whichever page is open.
-    val pendingUndo = model.justSaved
-    if (pendingUndo != null) {
-        LaunchedEffect(pendingUndo) {
-            delay(model.undoLeft())
-            model.expireUndo()
-        }
-    }
-    // The pages keep their saved state while the lock or the first run is drawn instead (ADR 0065).
+    // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead (ADR 0065).
     val pages = rememberSaveableStateHolder()
     when {
         model.locked -> {
@@ -122,6 +126,13 @@ private fun Screens(
             }
         }
 
+        // No screen is drawn without a place; the page goes as soon as there is one.
+        model.placeNeeded -> {
+            CardPage(cardTitle(Card(CardKind.WHERE)), onBack = null) {
+                WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
+            }
+        }
+
         else -> {
             pages.SaveableStateProvider(PAGES) {
                 TabFrame(
@@ -131,23 +142,11 @@ private fun Screens(
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
                     val lessMotion = LocalReduceMotion.current
-                    // Undo, after a save, delete or answer, at the foot of Today and of every page gone into.
-                    CompositionLocalProvider(
-                        LocalPageFoot provides { model.justSaved?.let { UndoBar(it, model::undo) } },
-                    ) {
-                        NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
-                            NavEntry(page, metadata = motionOf(page, lessMotion)) {
-                                TermPage {
-                                    PageContent(
-                                        page,
-                                        model,
-                                        platform,
-                                        now,
-                                        modifier,
-                                        zmanimDay,
-                                    ) { zmanimDay = it }
-                                }
-                            }
+                    NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
+                        NavEntry(page, metadata = motionOf(page, lessMotion)) {
+                            TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
+                            // Drawn after its page, so it opens over the page's own sheets, such as a day's card.
+                            if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
                         }
                     }
                 }
@@ -155,6 +154,41 @@ private fun Screens(
         }
     }
 }
+
+/** The one window she has to answer now, if any: where she is after travel, then the first save to be confirmed. */
+@Composable
+private fun WaitingWindow(
+    model: AppModel,
+    platform: Platform,
+    now: Instant,
+) {
+    model.travel?.let { travel ->
+        return TravelDialog(
+            travel,
+            onUpdate = { model.open(Card(CardKind.WHERE)) },
+            onStayed = model::stayedInPlace,
+            onSeen = model::sawTravel,
+        )
+    }
+    val saved = remember(model.revision) { model.confirming }
+    if (saved.isEmpty()) return
+    // Each save has a window of its own, so an answer meant for the one before does not reach it.
+    key(saved.map { it.id }) {
+        SavedDialog(
+            saved,
+            model::entryDay,
+            forNow = remember(saved, now) { model.confirmingIsForNow },
+            locationOff = model.rememberLocationOff(platform),
+            onConfirm = model::confirmed,
+            onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
+            onEdit = model::editConfirming,
+        )
+    }
+}
+
+/** The pages on which she sets an entry or her place right: the window waits until they close. */
+private val CORRECTING =
+    setOf(Page.Entry, Page.Setting(Card(CardKind.WHERE)), Page.Setting(Card(CardKind.ENTRY_PLACE)))
 
 /** [page] on the back stack: a tab's in the frame's room ([modifier]); any other over the whole window. */
 @Composable
@@ -181,11 +215,12 @@ private fun PageContent(
                 EntryScreen(
                     draft = draft,
                     now = now,
-                    currentPlace = model.currentPlace,
+                    currentPlace = model.place(),
                     recentPlaces = remember(model.revision) { model.recentPlaces() },
                     sunset = model::sunset,
                     entryDay = model::entryDay,
                     actions = model,
+                    onSearchPlace = { model.open(Card(CardKind.ENTRY_PLACE)) },
                     countdown = model.entry,
                     preview = model::previewDraft,
                     shailahOpen = remember(model.revision) { model.openShailahs().isNotEmpty() },
@@ -194,12 +229,14 @@ private fun PageContent(
         }
 
         Page.ShailahList -> {
+            val here = model.rememberPlace() ?: return
             ShailahListScreen(
                 shailahs = remember(model.revision) { model.openShailahs() },
                 preview = model::previewAnswer,
                 onOpen = model::openEntry,
                 onAnswer = model::answerNow,
                 onBack = model::closeShailahList,
+                here = here,
             )
         }
 
@@ -214,7 +251,10 @@ private fun PageContent(
     }
 }
 
-/** The page of [tab], in the frame's room ([modifier]); [zmanimDay] is kept above the pages, as tabs switch. */
+/**
+ * The page of [tab], in the frame's room ([modifier]); [zmanimDay] is kept above the pages, as tabs switch. [Screens]
+ * draws the tabs only once a place is known, so nothing here shows without one.
+ */
 @Composable
 private fun TabPage(
     tab: Tab,
@@ -227,14 +267,12 @@ private fun TabPage(
 ) {
     when (tab) {
         Tab.Today -> {
-            val state = remember(model.revision, now, model.currentPlace) { model.today(now) }
+            val state = remember(model.revision, now, model.location) { model.today(now) } ?: return
             val clock24 = LocalUses24HourClock.current
             var missing by remember { mutableStateOf<MissingBedikah?>(null) }
             TodayScreen(
                 state = state,
                 onPress = model::press,
-                canRequestLocation = platform.canRequestLocation,
-                onRequestLocation = platform::requestLocation,
                 onShowDay = model::showDay,
                 onLine = { line -> lineAction(line) { missing = it } },
                 onAskRav = { model.open(Card(CardKind.RAV)) },
@@ -243,12 +281,14 @@ private fun TabPage(
                 onOpenShailahs = model::openShailahList,
                 onTick = { model.tapBedikah(it) },
                 onWeek = model::openBedikahWeek,
+                onChangeLocation =
+                    { model.open(Card(CardKind.WHERE)) }.takeIf { model.rememberLocationOff(platform) },
                 // Read again whenever an entry is saved or restored, which all bump the revision.
                 pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
                 onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
                 onDismissOffer = model::dismissPastPeriodsOffer,
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
-                today = { state?.let { model.day(it.date, now) } },
+                today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
             )
             remember(model.revision) { model.whatsNew() }?.let { WhatsNewSheet(it, model::sawWhatsNew) }
@@ -261,81 +301,57 @@ private fun TabPage(
         }
 
         Tab.Calendar -> {
-            val today =
-                remember(now, model.revision, model.currentPlace) {
-                    model.place()?.dateOf(now)
-                }
-            if (today == null) {
-                NoPlaceYet(model, platform, modifier)
-            } else {
-                val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
-                CalendarScreen(
-                    today = today,
-                    selected = model.calendarDay,
-                    // The time too: today's square and the shading up to now move on with it.
-                    revision = Triple(model.revision, model.currentPlace, now),
-                    month = { model.month(it, hebrew, now) },
-                    onSelect = { model.calendarDay = it },
-                    modifier = modifier,
-                    hebrew = hebrew,
-                    otherDates = model.rememberFlag(Flag.OTHER_DATES),
-                    onTapCalendar = model::tapCalendar,
-                    onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
-                )
-            }
+            val place = model.rememberPlace() ?: return
+            val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
+            CalendarScreen(
+                today = place.dateOf(now),
+                selected = model.calendarDay,
+                // The time too: today's square and the shading up to now move on with it.
+                revision = Triple(model.revision, model.location, now),
+                month = { model.month(it, hebrew, now) },
+                onSelect = { model.calendarDay = it },
+                modifier = modifier,
+                hebrew = hebrew,
+                otherDates = model.rememberFlag(Flag.OTHER_DATES),
+                onTapCalendar = model::tapCalendar,
+                onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
+            )
             val shown = model.calendarDay
             if (shown != null) {
                 val state =
-                    remember(shown, model.revision, now, model.currentPlace) { model.day(shown, now) }
+                    remember(shown, model.revision, now, model.location) { model.day(shown, now) }
                 if (state != null) {
                     DayCard(
                         day = state,
                         onMove = { model.calendarDay = shown.plusDays(it) },
                         onPress = { model.pressOn(shown, it) },
                         onClose = model::closeDay,
-                        onOpenEntry = {
-                            model.calendarDay = null
-                            model.openEntry(it)
-                        },
-                        onTick = { tick ->
-                            // An entry behind the tick opens over the calendar, as from the list above.
-                            if (tick.state != TickState.OPEN) model.calendarDay = null
-                            model.tapBedikah(tick, shown)
-                        },
+                        onOpenEntry = model::openEntry,
+                        onTick = { model.tapBedikah(it, shown) },
                     )
-                }
-            }
-            // After a delete or a check-off from the day card, Undo shows over the calendar.
-            model.justSaved?.takeIf { it.deleted || it.checkedOff }?.let { saved ->
-                Box(modifier) {
-                    UndoBar(saved, model::undo)
                 }
             }
         }
 
         Tab.Zmanim -> {
-            val place = model.zmanimPlace ?: model.rememberPlace()
+            val place = model.zmanimPlace ?: model.rememberPlace() ?: return
             val full = model.rememberFlag(Flag.ZMANIM_ALL)
-            if (place == null) {
-                NoPlaceYet(model, platform, modifier)
-            } else {
-                ZmanimScreen(
-                    place = place,
-                    shownDay = zmanimDay?.let(LocalDate::fromEpochDays),
-                    revision = model.revision,
-                    day = { model.zmanim(it, place, full) },
-                    now = now,
-                    full = full,
-                    otherCity = model.zmanimPlace != null,
-                    onDayShown = { onZmanimDay(it.toEpochDays()) },
-                    onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
-                    onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
-                    onBackHere = { model.zmanimPlace = null },
-                    onSettings = { model.open(Card(CardKind.ZMANIM)) },
-                    modifier = modifier,
-                    onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
-                )
-            }
+            ZmanimScreen(
+                place = place,
+                shownDay = zmanimDay?.let(LocalDate::fromEpochDays),
+                revision = model.revision,
+                day = { model.zmanim(it, place, full) },
+                now = now,
+                full = full,
+                otherCity = model.zmanimPlace != null,
+                onDayShown = { onZmanimDay(it.toEpochDays()) },
+                onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
+                onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
+                onBackHere = { model.zmanimPlace = null },
+                onSettings = { model.open(Card(CardKind.ZMANIM)) },
+                modifier = modifier,
+                onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
+            )
         }
 
         Tab.Settings -> {
@@ -358,17 +374,6 @@ private fun <T : Any> lastOf(value: T?): T? {
     return last.value
 }
 
-/** A tab with no place yet to work out times for: the Today screen's request for a location, and its button. */
-@Composable
-private fun NoPlaceYet(
-    model: AppModel,
-    platform: Platform,
-    modifier: Modifier,
-) = // Without Today's Undo: the Calendar shows its own.
-    CompositionLocalProvider(LocalPageFoot provides {}) {
-        TodayScreen(null, model::press, platform.canRequestLocation, platform::requestLocation, modifier)
-    }
-
 /** What a tap on Today's [line] does, with its label for a screen reader ([askedAbout]); [ask] opens the question. */
 private fun lineAction(
     line: StatusLine,
@@ -377,7 +382,10 @@ private fun lineAction(
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 
-/** The key the pages' saved state is kept under while the lock or the first run is drawn instead. */
+/** How long the phone gets to find her place before she is asked about another time zone. */
+private val FIND_TIME = 10.seconds
+
+/** The key the pages' saved state is kept under while another screen is drawn instead of them. */
 private const val PAGES = "pages"
 
 private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None

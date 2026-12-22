@@ -30,7 +30,7 @@ enum class SettingScope(
     /** The custom and its rule values: backed up, and synced between spouses after the MVP. */
     SHARED("shared"),
 
-    /** Notifications, Shabbos mode, app lock, last place, role: never leave the phone. */
+    /** Notifications, Shabbos mode, app lock, location, role: never leave the phone. */
     DEVICE("device"),
 }
 
@@ -218,12 +218,17 @@ class SettingsRepository internal constructor(
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */
     fun place(key: String): Place? = get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
 
+    /** Keeps [place] under [key], removing [replacing] in the same transaction. */
     fun putPlace(
         key: String,
         place: Place,
+        replacing: String? = null,
     ) {
         val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.label)
-        put(key, recordJson.encodeToJsonElement(stored))
+        store.transaction {
+            put(key, recordJson.encodeToJsonElement(stored))
+            replacing?.let(::remove)
+        }
     }
 
     private fun save(record: SettingRecord) {

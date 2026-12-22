@@ -34,7 +34,6 @@ import app.fortyseah.ui.res.past_already
 import app.fortyseah.ui.res.past_day
 import app.fortyseah.ui.res.past_intro
 import app.fortyseah.ui.res.past_mikvah_question
-import app.fortyseah.ui.res.past_needs_place
 import app.fortyseah.ui.res.past_night
 import app.fortyseah.ui.res.past_not_yet
 import app.fortyseah.ui.res.past_remove
@@ -74,9 +73,8 @@ fun PastPeriodsCard(
     var periods by rememberSaveable(stateSaver = pastPeriodsSaver) { mutableStateOf(emptyList<PastPeriod>()) }
     var went by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var picking by remember { mutableStateOf(false) }
-    val place = model.rememberPlace()
-    val hasPlace = place != null
-    val today = remember(place) { place?.dateOf(model.now()) }
+    val place = model.rememberPlace() ?: return
+    val today = remember(place) { place.dateOf(model.now()) }
     val saved = remember(model.revision) { model.sightings().take(PastPeriods.MAX) }
     // Only the newest period needs the question; one already saved and newer has its own entries.
     val asks = periods.isNotEmpty() && saved.none { it.date > periods.first().date }
@@ -88,12 +86,11 @@ fun PastPeriodsCard(
             MainButton(
                 stringResource(Res.string.past_save),
                 onClick = { if (model.savePastPeriods(periods, went == true)) onDone() },
-                enabled = hasPlace && periods.isNotEmpty() && (went != null || !asks),
+                enabled = periods.isNotEmpty() && (went != null || !asks),
             )
         },
     ) {
         Note(stringResource(Res.string.past_intro))
-        if (!hasPlace) Note(stringResource(Res.string.past_needs_place))
         if (saved.isNotEmpty()) {
             Section(stringResource(Res.string.past_already)) {
                 saved.forEach { ListRow(shortDateText(it.date), onClick = { model.openEntry(it.id) }) }
@@ -124,7 +121,7 @@ fun PastPeriodsCard(
                 }
             }
         }
-        if (periods.size < PastPeriods.MAX && today != null) {
+        if (periods.size < PastPeriods.MAX) {
             OutlineButton(
                 stringResource(Res.string.past_add),
                 { picking = true },
@@ -142,7 +139,7 @@ fun PastPeriodsCard(
         }
     }
 
-    if (picking && today != null) {
+    if (picking) {
         DateDialog(
             initial = null,
             latest = today,

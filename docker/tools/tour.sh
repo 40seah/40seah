@@ -24,16 +24,15 @@ add_past_date() {
   step @past_add
 }
 
-# The offer card on Today, not a setup step, leads to the past-periods dates; Save closes its card.
+# The offer card on Today, not a setup step, leads to the past-periods dates; Save closes its card, and OK its window.
 first_run() {
   step @welcome_start
   step @setup_continue
   step @place_search_hint 1
   ui type Brooklyn
   sleep 3
-  # The first result row has no text of its own; it is centred, so it is the same in both directions.
-  ui at 540 867
-  sleep 1.5
+  # City names are in English letters in every language.
+  step "Brooklyn, NY"
   step @setup_continue
   step @offer_past_add
   add_past_date 2026 11 18
@@ -41,6 +40,7 @@ first_run() {
   add_past_date 2026 09 21
   step @past_went 1
   step @past_save
+  step @ok
 }
 
 # Saves the phone's screen as <screen>.png of this language's tour.
