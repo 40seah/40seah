@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Running a scene on frees each frame it is done with, and leaves the one it hands back to read. */
+/** A scene frees each frame it is done with, leaving the one it hands back to read, and its own pixels at the end. */
 class RunOnTest {
     @Test
     fun noMoreFramesLeaveTheFirstOpen() =
@@ -21,4 +21,10 @@ class RunOnTest {
                 assertFalse(last.isClosed)
             }
         }
+
+    @Test
+    fun aScenesPixelsAreFreedOnceItIsDoneWith() {
+        val pixels = whileComposed(content = {}) { scene -> scene.pixels().also { assertFalse(it.isClosed) } }
+        assertTrue(pixels.isClosed)
+    }
 }

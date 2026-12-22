@@ -53,6 +53,8 @@ tasks.named<Sync>("aliasLanguageResources") {
 // The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
 // the presets' tables, each app's manifest, resources and versions, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmTest") {
+    // Most of its time is drawing screens on one thread. At most four processes, as each takes about 1 GB.
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     val read =
         listOf(
             "**/*.kt",

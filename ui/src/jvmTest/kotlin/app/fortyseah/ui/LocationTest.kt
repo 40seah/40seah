@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.DpOffset
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.SettingScope
 import app.fortyseah.data.SettingsRepository
@@ -53,7 +52,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.Image
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -953,11 +951,10 @@ class LocationTest : ScreenshotTests() {
     fun theWarningTriangleShowsOnlyWhenSheHasSomethingToDo() {
         inEveryLanguage { suffix, rtl ->
             for ((name, travel) in windows) {
-                // A tap outside changes nothing; after it the window has faded in.
-                val drawn = lightAndDark("travel-$name-$suffix", rtl, tap = DpOffset.Zero) { Shown(travel) }
-                for ((palette, image) in drawn) {
-                    assertEquals(name != "moved", image.shows(palette.warning), "$name in $suffix")
-                }
+                // Drawn once the window has faded in.
+                lightAndDark("travel-$name-$suffix", rtl, frames = SETTLING_FRAMES, read = { palette, bitmap ->
+                    assertEquals(name != "moved", bitmap.shows(palette.warning), "$name in $suffix")
+                }) { Shown(travel) }
             }
         }
     }
@@ -992,10 +989,8 @@ class LocationTest : ScreenshotTests() {
     private fun Shown(travel: Travel) = TravelDialog(travel, onUpdate = {}, onStayed = {}, onSeen = {})
 
     /** Whether any pixel is exactly the palette's [rgb]. */
-    private fun Image.shows(rgb: Int): Boolean =
-        Bitmap.makeFromImage(this).use { bitmap ->
-            (0 until height).any { y -> (0 until width).any { x -> bitmap.getColor(x, y) and 0xFFFFFF == rgb } }
-        }
+    private fun Bitmap.shows(rgb: Int): Boolean =
+        (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }
 
     @Test
     fun theFirstRunIsNotInterruptedToAskWhereSheIs() {

@@ -476,16 +476,15 @@ class ScreenshotTest : ScreenshotTests() {
     fun ringFillsInTheReadingDirection() {
         val p = Palette.LIGHT
         for (rtl in listOf(false, true)) {
-            val image =
-                themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = SIZE, height = SIZE) {
-                    RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
-                }
-            image.usePixels { bitmap ->
+            val read = { bitmap: Bitmap ->
                 val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock
                 val last = 360.0 - first
                 val at = { deg: Double -> bitmap.around(RING_RADIUS, if (rtl) -deg else deg) }
                 assertClose(p.status.sevenDaysRing, at(first), "first segment, rtl=$rtl")
                 assertClose(p.status.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
+            }
+            themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = SIZE, height = SIZE, read = read) {
+                RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
             }
         }
     }
@@ -498,26 +497,25 @@ class ScreenshotTest : ScreenshotTests() {
     fun theFaceIsQuietOnlyWhilePermitted() {
         for (ring in Tone.entries.map { if (it == Tone.PERMITTED) Ring.Countdown(1f) else Ring.Solid(it) } + null) {
             val name = "round-button-face-${ring?.tone?.name?.lowercase() ?: "plain"}"
-            lightAndDark(name, width = SIZE, height = SIZE) {
-                RoundButton(Action.SIGHTING, "Sighting", ring, {})
-            }.forEach { (p, image) ->
-                image.usePixels { bitmap ->
-                    val quiet = ring?.tone == Tone.PERMITTED
-                    // A plain button's face fills the whole of it, so the same spot sits a little further out.
-                    val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
-                    val face = if (quiet) p.status.quietSighting else p.status.sighting
-                    assertClose(face, bitmap.around(at, FACE_SAMPLE_ANGLE), name)
-                    if (quiet) {
-                        // Just above and below the label, from a third of the face left of center to a third right of it.
-                        for (x in -3..3) {
-                            for (y in listOf(-1, 1)) {
-                                val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
-                                val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
-                                assertContrast(where, p.status.onQuietSighting, lit, 4.5)
-                            }
+            val read = { p: Palette, bitmap: Bitmap ->
+                val quiet = ring?.tone == Tone.PERMITTED
+                // A plain button's face fills the whole of it, so the same spot sits a little further out.
+                val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
+                val face = if (quiet) p.status.quietSighting else p.status.sighting
+                assertClose(face, bitmap.around(at, FACE_SAMPLE_ANGLE), name)
+                if (quiet) {
+                    // Just above and below the label, from a third of the face left of center to a third right of it.
+                    for (x in -3..3) {
+                        for (y in listOf(-1, 1)) {
+                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                            val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
+                            assertContrast(where, p.status.onQuietSighting, lit, 4.5)
                         }
                     }
                 }
+            }
+            lightAndDark(name, width = SIZE, height = SIZE, read = read) {
+                RoundButton(Action.SIGHTING, "Sighting", ring, {})
             }
         }
     }
@@ -553,17 +551,16 @@ class ScreenshotTest : ScreenshotTests() {
             for (action in Action.entries) {
                 val size = diameter.toInt()
                 val name = "round-button-${action.name.lowercase()}-$size"
-                val image =
-                    themed(name, width = size, height = size) {
-                        RoundButton(action, action.name, Ring.Segments(Tone.NIDDAH, 5, 0), {}, diameter = diameter.dp)
-                    }
-                image.usePixels { bitmap ->
+                val read = { bitmap: Bitmap ->
                     val past = diameter.dp * PAST_FACE
                     val solid =
                         (0 until 360 step 5).filter {
                             bitmap.around(past, it.toDouble(), diameter) ushr 24 > SEE_THROUGH
                         }
                     assertTrue(solid.isEmpty(), "$name draws past its face at $solid degrees")
+                }
+                themed(name, width = size, height = size, read = read) {
+                    RoundButton(action, action.name, Ring.Segments(Tone.NIDDAH, 5, 0), {}, diameter = diameter.dp)
                 }
             }
         }

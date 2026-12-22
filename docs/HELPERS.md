@@ -1027,13 +1027,14 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 `jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
-  light and dark (either after a `tap`), in a language. Each test starts in English. Images go to the module's
-  `build/screenshots`; `lightAndDark` returns each with its `Palette`, for tests that read pixels.
-- `usePixels`: what a test reads from a drawn image's pixels, such as one `themed` hands back; closes it after.
-- `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
-  on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
-  the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
-  pager keeps out of view is not on show.
+  light and dark (either after a `tap` or some `frames`), in a language. Each test starts in English. Images go to
+  the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
+- `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
+- `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
+- `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
+  pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
+  squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
+  broken inside a word. A page a pager keeps out of view is not on show.
 - `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open, on
   its side either way, a small phone on its side, the smallest upright and on its side, half of a split screen upright
   and on its side, a seven-inch and a ten-inch tablet, and a foldable open.
