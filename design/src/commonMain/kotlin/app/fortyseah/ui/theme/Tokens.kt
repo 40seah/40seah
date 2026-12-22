@@ -32,8 +32,11 @@ object Space {
 
 /** Corner rounding, from the smallest to the largest surface. */
 object Corner {
-    /** An icon's tile, a chip. */
+    /** An icon's tile. */
     val Small = 10.dp
+
+    /** A chip: half of [Sizes.Touch], so one line has round ends and more lines are not cut at the corners. */
+    val Chip = 24.dp
 
     /** A calendar key's swatch. */
     val Tiny = 4.dp

@@ -33,6 +33,7 @@ import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.pagePadding
+import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_not_checked
 import app.fortyseah.ui.res.day_bedikos
@@ -54,6 +55,7 @@ import app.fortyseah.ui.text.onahTimes
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.Sizes
@@ -138,7 +140,10 @@ internal fun DayCardContent(
             RowsCard {
                 // Keyed by the day too: a night onah that crosses midnight is on both days, and opens folded on each.
                 day.onahs.forEach {
-                    key(day.date, it.start) { FoldingRow(onahName(it.onah), onahTimes(it, tz), why, onahReasons(it)) }
+                    key(
+                        day.date,
+                        it.start,
+                    ) { FoldingRow(onahName(it.onah), onahTimes(it, day.place), why, onahReasons(it)) }
                 }
             }
         }
@@ -155,7 +160,12 @@ internal fun DayCardContent(
                             typeName(e.type),
                             detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
                             // Her answer that she missed a day's bedikah is of the day, at no time she gave.
-                            value = timeText(e.at, e.place.timeZone).takeUnless { e.type == EntryType.MISSED_BEDIKAH },
+                            value =
+                                if (e.type == EntryType.MISSED_BEDIKAH) {
+                                    placeName(e.place)
+                                } else {
+                                    textInPlace(timeText(e.at, e.place.timeZone), e.place)
+                                },
                             onClick = { onOpenEntry(e.id) },
                         )
                     }
@@ -173,7 +183,7 @@ internal fun DayCardContent(
                     }
                 }
             }
-            Section(stringResource(Res.string.day_times)) {
+            Section(textInPlace(stringResource(Res.string.day_times), day.place)) {
                 ZmanRows(day.zmanim.keyRows(), tz)
             }
             if (day.zmanim.isApproximate ||

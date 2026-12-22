@@ -40,7 +40,8 @@ A value or piece that is missing is added here, once.
   - `Section` (24): between sections.
   - `End` (32): the foot of a scrolling page.
 - `Corner`: rounding.
-  - `Tiny`, `Small`: a key's swatch; icon tiles and chips.
+  - `Tiny`, `Small`: a key's swatch; icon tiles.
+  - `Chip`: a chip of one line or more.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
   - `AppMark`: the app icon's tile on Welcome.
 - `Sizes`: fixed sizes of the shared pieces.
@@ -223,7 +224,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Chip.kt`
 
 - `Chip`: the one chip. It can be one of a few choices, or a small button. It can be outlined or filled, with an
-  optional dot or `LineIcon` and its own tint.
+  optional dot or `LineIcon` and its own tint. A long text wraps inside it.
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
   a row's gap above it.
   With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
@@ -379,8 +380,10 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `onahName`: "Night onah" or "Day onah".
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
-- `statusText`: one status line on screen, with its city where its time depends on it; never for a notification.
-- `namesCity`: whether a status line ends in the city's name.
+- `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
+  never for a notification.
+- `statusText`: one status line on screen, with its city when it says a time, a day or a night; never for a
+  notification.
 - `dayNameText`: what people call the day, for Today's date line.
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
 - `onahText`, `onahTimes`, `onahReasons`: what Today's Why says of an onah under its name, its times then every

@@ -98,7 +98,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                     answerEffect(
                         ShailahOutcome.NIDDAH,
                         shailah.at,
-                        shailah.place.timeZone,
+                        shailah.place,
                         brooklyn,
                         shailah,
                     ) {
@@ -153,6 +153,41 @@ class ShailahScreenshotTest : ScreenshotTests() {
             }
         val city = checkNotNull(jerusalem.label)
         assertTrue(asked.any { it.endsWith(" · $city") }, "$asked")
+    }
+
+    /** Asked in Jerusalem, listed at home in Brooklyn: its own time is Jerusalem's, what follows is Brooklyn's. */
+    @Test
+    fun aShailahNamesTheCityItWasMadeIn() {
+        val at = Instant.parse("2026-12-06T08:00:00Z")
+        val there = store.entries.add(EntryType.SHAILAH, at, jerusalem, kind = ShailahKind.BEDIKAH)
+        val end = " · ${jerusalem.label}"
+        inEveryLanguage { tag, rtl ->
+            val list = @Composable {
+                ShailahListScreen(
+                    listOf(there),
+                    model::previewAnswer,
+                    {},
+                    { _, _ -> },
+                    {},
+                    brooklyn,
+                )
+            }
+            assertEquals(1, textsDrawn(list).count { it.endsWith(end) }, "in the list in $tag: ${textsDrawn(list)}")
+            val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
+            val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
+            assertEquals(1, card.count { it.endsWith(end) }, "on the day's card in $tag: $card")
+            val effect =
+                composed { keep ->
+                    keep(
+                        answerEffect(ShailahOutcome.NIDDAH, at, jerusalem, brooklyn, there) {
+                            model.previewAnswer(there.id, ShailahOutcome.NIDDAH)
+                        },
+                    )
+                }
+            assertTrue(effect.first().endsWith(end), "what Niddah counts as in $tag: $effect")
+            assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
+            drawnWhole("city-long-shailah-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = list)
+        }
     }
 
     private val newShailah =

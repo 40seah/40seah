@@ -22,6 +22,7 @@ import app.fortyseah.testing.TestPlaces.losAngeles
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
@@ -39,6 +40,7 @@ import app.fortyseah.ui.res.travel_update
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.WhereChoices
+import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.today.TravelDialog
 import app.fortyseah.zmanim.ui.res.place_use_current
 import kotlinx.datetime.TimeZone
@@ -254,22 +256,35 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
-    fun theLinkToChangeLocationShowsOnlyWithLocationOff() {
+    fun changeLocationShowsOnAnyDayWithLocationOff() {
         val model = model().pastFirstRun()
-        clock.time = Instant.parse("2026-12-06T13:00:00Z")
-        store.add(sampleSeparation())
-        platform.locationAllowed = true
-        drawingApp(model) { assertFalse(string(Res.string.change_location) in texts()) }
-        platform.locationAllowed = false
-        drawingApp(model) {
-            tap(string(Res.string.change_location))
-            assertTrue(string(Res.string.where_title) in texts())
-        }
-    }
 
-    @Test
-    fun aDayWithNoCityOnItsLinesHasNoLinkToChangeLocation() {
-        drawingApp(model().pastFirstRun()) { assertFalse(string(Res.string.change_location) in texts()) }
+        /** On this day it shows with location off alone, under the lines, and opens the question. */
+        fun shows(day: String) {
+            platform.locationAllowed = true
+            drawingApp(model) { assertFalse(string(Res.string.change_location) in texts(), "location on, $day") }
+            platform.locationAllowed = false
+            val lines =
+                composed { keep ->
+                    keep(checkNotNull(model.today(clock.now())).view.lines.map { plainTerms(statusText(it, brooklyn)) })
+                }
+            drawingApp(model) {
+                val under = texts().dropWhile { it != string(Res.string.change_location) }
+                assertTrue(under.isNotEmpty() && under.none { it in lines }, "$day: ${texts()}")
+                tap(string(Res.string.change_location))
+                assertTrue(string(Res.string.where_title) in texts())
+            }
+            model.back()
+        }
+        shows("no entries")
+        store.add(sampleSighting())
+        clock.time = Instant.parse("2026-11-30T17:00:00Z")
+        shows("niddah")
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        clock.time = Instant.parse("2026-12-06T13:00:00Z")
+        shows("the seven days")
+        store.entries.add(EntryType.SHAILAH, clock.now(), brooklyn)
+        shows("a shailah, with no city on its line")
     }
 
     @Test

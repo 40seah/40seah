@@ -231,7 +231,7 @@ fun EntryScreen(
         val effect =
             if (draft.type == EntryType.SHAILAH) {
                 val key = Triple(draft.at, draft.place, draft.kind)
-                answerEffect(draft.outcome, draft.at, tz, draft.place, key) { preview(draft) }
+                answerEffect(draft.outcome, draft.at, draft.place, draft.place, key) { preview(draft) }
                     .take(MAX_EFFECT_LINES)
             } else {
                 emptyList()

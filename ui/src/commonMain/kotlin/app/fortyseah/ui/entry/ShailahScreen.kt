@@ -28,11 +28,11 @@ import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
-import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -44,7 +44,8 @@ import kotlin.time.Instant
 internal fun answerEffect(
     outcome: ShailahOutcome,
     at: Instant,
-    tz: TimeZone,
+    /** Where the shailah was asked. */
+    place: Place,
     /** Where [preview] works out its times. */
     previewedAt: Place,
     key: Any?,
@@ -62,7 +63,7 @@ internal fun answerEffect(
         ShailahOutcome.NIDDAH -> {
             val view = remember(key) { preview() }
             // Other shailahs still open are not this answer's doing.
-            listOf(stringResource(Res.string.answer_effect_niddah, timeText(at, tz))) +
+            listOf(textInPlace(stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone)), place)) +
                 view
                     ?.lines
                     .orEmpty()
@@ -71,11 +72,12 @@ internal fun answerEffect(
         }
     }
 
-/** A shailah's time and, when picked, what it is about: "9:05 AM · Bedikah". */
+/** A shailah's time, what it is about when picked, and its city: "9:05 AM · Bedikah · Brooklyn, NY". */
 @Composable
 private fun timeAndKind(shailah: StoredEntry): String {
     val time = timeText(shailah.at, shailah.place.timeZone)
-    return shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
+    val text = shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
+    return textInPlace(text, shailah.place)
 }
 
 /** Filled when it is the picked kind; with [selected] it is one of a set of choices for screen readers. */
@@ -119,7 +121,7 @@ fun ShailahListScreen(
             answerName(ShailahOutcome.NIDDAH),
             stringResource(Res.string.answer_confirm),
             { shailah ->
-                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, here, shailah) {
+                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place, here, shailah) {
                     preview(shailah.id, ShailahOutcome.NIDDAH)
                 }
             },
@@ -145,7 +147,7 @@ fun ShailahListScreen(
 }
 
 /**
- * One open shailah: its date, time and kind. Swiped toward the end of the line (right in English, left in Hebrew
+ * One open shailah: its date, time, kind and city. Swiped toward the end of the line (right in English, left in Hebrew
  * and Yiddish) it answers OK; swiped toward the start it asks about Niddah.
  */
 @Composable

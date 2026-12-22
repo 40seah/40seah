@@ -68,7 +68,6 @@ import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.dayNameText
 import app.fortyseah.ui.text.hebrewDateText
-import app.fortyseah.ui.text.namesCity
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
@@ -106,7 +105,7 @@ fun TodayScreen(
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
     onAskRav: () -> Unit = {},
-    /** Opens "Where are you?" from under the lines that name a city; null with location on. */
+    /** Opens "Where are you?" from under the lines; null with location on. */
     onChangeLocation: (() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
@@ -226,7 +225,7 @@ private fun StatusLines(
             label = tap?.let { stringResource(it.first) },
         )
     }
-    if (onChangeLocation != null && state.view.lines.any { it.namesCity }) {
+    if (onChangeLocation != null) {
         LinkLine(stringResource(Res.string.change_location), onChangeLocation)
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
@@ -301,12 +300,11 @@ private fun whyPage(
 ): ExplainPage {
     val term = state.view.tone.word
     return ExplainPage(term.key) {
-        val tz = state.place.timeZone
         val onahs = remember { today()?.onahs.orEmpty() }
         val lines = state.view.lines.map { statusText(it, state.place) }
         val parts =
             listOf(lines.joinToString("\n")) +
-                onahs.map { onahName(it.onah) + "\n" + onahText(it, tz) } +
+                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place) } +
                 stringResource(term.about)
         Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }

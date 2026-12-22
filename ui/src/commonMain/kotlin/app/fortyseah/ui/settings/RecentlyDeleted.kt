@@ -12,6 +12,7 @@ import app.fortyseah.ui.res.deleted_explain
 import app.fortyseah.ui.res.deleted_none
 import app.fortyseah.ui.res.deleted_restore
 import app.fortyseah.ui.text.dateTimeText
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import org.jetbrains.compose.resources.stringResource
 
@@ -28,7 +29,7 @@ fun RecentlyDeleted(model: AppModel) {
         deleted.forEach { e ->
             RowFrame(
                 typeName(e.type),
-                detail = dateTimeText(e.at, e.place.timeZone),
+                detail = textInPlace(dateTimeText(e.at, e.place.timeZone), e.place),
                 trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) }) },
             )
         }
