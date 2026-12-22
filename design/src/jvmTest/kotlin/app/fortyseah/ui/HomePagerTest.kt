@@ -38,7 +38,7 @@ class HomePagerTest {
         }) { scene ->
             assertEquals(setOf(0), built)
             runBlocking { pager.pager.scrollBy(10f) }
-            scene.render()
+            scene.render().close()
             assertEquals(setOf(0, 1), built)
         }
     }
