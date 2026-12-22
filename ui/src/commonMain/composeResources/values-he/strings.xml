@@ -223,7 +223,6 @@
     <!-- Where are you? -->
     <string name="where_title">איפה אתם נמצאים?</string>
     <string name="where_title_then">איפה הייתם?</string>
-    <string name="location_why">השקיעה תלויה במקום שבו אתם נמצאים. כדי שהזמנים יישארו נכונים גם בנסיעות, אפשרו גישה למיקום משוער.</string>
     <string name="location_recommended">כדי שהזמנים יהיו מדויקים ככל האפשר, אפשרו גישה למיקום. העיר תתעדכן מעצמה בכל פתיחה של האפליקציה.</string>
     <string name="location_allow">אישור גישה למיקום</string>
     <string name="location_default">מיקום ברירת מחדל</string>

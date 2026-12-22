@@ -60,17 +60,12 @@ fun SavedDialog(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             if (entry != null) {
-                val timed = entry.type.hasTime && !entry.type.isOfADay
-                val time = if (timed) timeText(entry.at, entry.place.timeZone) else null
-                entryLines(entry.type, entryDay(entry.type, entry.at, entry.place), time).forEach { Text(it) }
-                if (entry.type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
-                    Text(answerName(entry.shailahOutcome))
-                }
+                entryLines(entry, entryDay).forEach { Text(it) }
             } else {
                 val periods = entries.count { it.type == EntryType.SIGHTING }
                 Text(pluralStringResource(Res.plurals.saved_periods, periods, periods))
+                Text(placeLabel(entries.first().place))
             }
-            Text(placeLabel(entries.first().place))
             if (locationOff) Text(stringResource(Res.string.location_off_note))
             OutlineButton(
                 stringResource(if (forNow) Res.string.somewhere_else_now else Res.string.somewhere_else_then),
@@ -81,17 +76,27 @@ fun SavedDialog(
     }
 }
 
-/** An entry in words, for a dialog about it: its type, then its [day], a mikvah's under "Night of", with any [time]. */
+/** A saved [entry] in words, for a dialog about it: its type, its day or night, any time and answer, and its city. */
 @Composable
 internal fun entryLines(
-    type: EntryType,
-    day: LocalDate,
-    time: String? = null,
+    entry: StoredEntry,
+    entryDay: (EntryType, Instant, Place) -> LocalDate,
 ): List<String> {
-    val date = shortDateText(day)
+    val type = entry.type
+    val date = shortDateText(entryDay(type, entry.at, entry.place))
+    val time = timeText(entry.at, entry.place.timeZone)
     return listOfNotNull(
         typeName(type),
-        if (type == EntryType.MIKVAH) stringResource(Res.string.entry_night_of) else null,
-        time?.let { stringResource(DesignRes.string.two_parts, date, it) } ?: date,
+        when {
+            type == EntryType.MIKVAH -> "${stringResource(Res.string.entry_night_of)} $date"
+            type.hasTime && !type.isOfADay -> stringResource(DesignRes.string.two_parts, date, time)
+            else -> date
+        },
+        if (type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
+            answerName(entry.shailahOutcome)
+        } else {
+            null
+        },
+        placeLabel(entry.place),
     )
 }

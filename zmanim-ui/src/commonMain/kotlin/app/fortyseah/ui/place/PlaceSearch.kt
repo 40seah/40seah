@@ -17,6 +17,7 @@ import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
@@ -70,7 +71,7 @@ fun PlaceSearch(
 
     Column(modifier.fillMaxWidth()) {
         if (onUseCurrent != null) {
-            RowsCard {
+            Section(null) {
                 ListRow(
                     stringResource(Res.string.place_use_current),
                     detail = currentPlace?.let { placeName(it) },
@@ -101,7 +102,7 @@ fun PlaceSearch(
 @Composable
 fun placeName(place: Place): String = place.label ?: stringResource(Res.string.place_current)
 
-/** A place in a list: its name, or its coordinates when it has none and is not the [current] one. */
+/** The one name a place has on screen: its label, its coordinates with none, or "Current location" as [current]. */
 @Composable
 fun placeLabel(
     place: Place,

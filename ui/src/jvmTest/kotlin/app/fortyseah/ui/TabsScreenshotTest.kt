@@ -31,7 +31,7 @@ import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
-import app.fortyseah.ui.res.location_why
+import app.fortyseah.ui.res.location_recommended
 import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.setup_continue
@@ -214,7 +214,11 @@ class TabsScreenshotTest : ScreenshotTests() {
         val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation) }
         lightAndDark("setup-where-$suffix", rtl, content = where)
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
-        assertTrue(string(Res.string.location_why) in textsDrawn(where), "why it asks for location")
+        val asks = textsDrawn(where)
+        assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
+        assertTrue(string(Res.string.location_recommended) in asks, "$asks")
+        val allowed = textsDrawn { FirstRun(SetupStep.WHERE, model, allowsLocation) }
+        assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
         model.chooseDefaultPlace(brooklyn)
         themed("setup-where-picked-$suffix", rtl, content = where)
         // Location turned off after a trip: the last known location, then the places of her entries.
@@ -230,6 +234,13 @@ class TabsScreenshotTest : ScreenshotTests() {
     private val asksForLocation =
         object : Platform {
             override val canRequestLocation = true
+        }
+
+    /** A phone that has allowed location. */
+    private val allowsLocation =
+        object : Platform {
+            override val canRequestLocation = true
+            override val locationAllowed = true
         }
 
     /** The app's own four tabs, in every window, at the normal and the largest text, in every language: whole. */
@@ -434,6 +445,9 @@ class TabsScreenshotTest : ScreenshotTests() {
     private companion object {
         /** How many months on from today's to look for a five-week and a six-week month. */
         const val MONTHS_AHEAD = 6
+
+        /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
+        const val LONGEST_LABEL = 40
 
         const val NOON = 12
     }

@@ -220,7 +220,6 @@
     <!-- Where are you? -->
     <string name="where_title">וואו זענט איר?</string>
     <string name="where_title_then">וואו זענט איר געווען?</string>
-    <string name="location_why">די שקיעה ווענדט זיך וואו איר זענט. דערלויבט אן אומגעפערן ארט, כדי די זמנים זאלן בלייבן ריכטיג ווען איר פארט.</string>
     <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, דערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די אפליקאציע.</string>
     <string name="location_allow">דערלויבן צו ניצן מיין ארט</string>
     <string name="location_default">דיפאלט ארט</string>

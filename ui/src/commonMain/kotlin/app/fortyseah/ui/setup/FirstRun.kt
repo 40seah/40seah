@@ -20,12 +20,10 @@ import app.fortyseah.ui.SetupStep
 import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.MainButton
-import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
-import app.fortyseah.ui.res.location_why
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_private
@@ -70,7 +68,6 @@ fun FirstRun(
                 back,
                 bottom = { MainButton(proceed, next, enabled = model.place() != null) },
             ) {
-                Note(stringResource(Res.string.location_why))
                 // The city found or picked so far: Continue takes it.
                 if (model.location != null) Section(null) { LocationRow(model) }
                 WhereChoices(model, platform, onPick = model::chooseDefaultPlace)

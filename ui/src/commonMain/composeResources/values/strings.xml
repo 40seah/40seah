@@ -230,7 +230,6 @@
     <!-- Where are you? -->
     <string name="where_title">Where are you?</string>
     <string name="where_title_then">Where were you?</string>
-    <string name="location_why">Sunset depends on where you are. Allow approximate location so your times stay right when you travel.</string>
     <string name="location_recommended">For the most accurate times, allow location. Your city then updates by itself when you open the app.</string>
     <string name="location_allow">Allow location</string>
     <string name="location_default">Default location</string>

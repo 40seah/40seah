@@ -32,6 +32,7 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.delete_title
@@ -49,6 +50,7 @@ import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.ui.settings.EntryPlacePage
 import app.fortyseah.ui.text.checkOffReminder
+import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
@@ -411,10 +413,27 @@ class ConfirmationTest : ScreenshotTests() {
         model.pickType(EntryType.SIGHTING)
         model.pickDate(LocalDate(2026, 12, 4))
         val saved =
-            composed { keep -> keep(listOf(typeName(EntryType.BEDIKAH), shortDateText(LocalDate(2026, 12, 6)))) }
+            composed { keep ->
+                keep(listOf(typeName(EntryType.BEDIKAH), dateTimeText(now, brooklyn.timeZone), placeLabel(brooklyn)))
+            }
         drawingApp(model) {
             tap(string(Res.string.entry_delete))
-            assertTrue(saved in texts().windowed(2), "${texts()}")
+            assertTrue(saved in texts().windowed(3), "${texts()}")
+        }
+    }
+
+    @Test
+    fun deleteAsksAboutAMissedBedikahWithNoTime() {
+        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = false)
+        val missed = model.confirming.single()
+        model.editConfirming()
+        val time = composed { keep -> keep(timeText(missed.at, missed.place.timeZone)) }
+        val day = composed { keep -> keep(shortDateText(missed.date)) }
+        drawingApp(model) {
+            val before = texts().count { time in it }
+            tap(string(Res.string.entry_delete))
+            assertTrue(texts().any { day in it }, "${texts()}")
+            assertEquals(before, texts().count { time in it }, "${texts()}")
         }
     }
 
@@ -1135,7 +1154,9 @@ class ConfirmationTest : ScreenshotTests() {
     @Test
     fun aMikvahShowsItsNight() {
         val texts = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
-        assertTrue(string(Res.string.entry_night_of) in texts, "$texts")
+        val night = string(Res.string.entry_night_of)
+        val date = composed { keep -> keep(shortDateText(LocalDate(2026, 12, 10))) }
+        assertTrue("$night $date" in texts, "$texts")
     }
 
     @Test

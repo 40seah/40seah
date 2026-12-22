@@ -266,22 +266,23 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
-    fun changeLocationShowsOnAnyDayWithLocationOff() {
+    fun changeLocationShowsOnAnyDayWithLocationOffAndNamesTheCity() {
         val model = model().pastFirstRun()
+        val change = "${string(Res.string.change_location)} · ${brooklyn.label}"
 
         /** On this day it shows with location off alone, under the lines, and opens the question. */
         fun shows(day: String) {
             platform.locationAllowed = true
-            drawingApp(model) { assertFalse(string(Res.string.change_location) in texts(), "location on, $day") }
+            drawingApp(model) { assertFalse(change in texts(), "location on, $day") }
             platform.locationAllowed = false
             val lines =
                 composed { keep ->
                     keep(checkNotNull(model.today(clock.now())).view.lines.map { plainTerms(statusText(it, brooklyn)) })
                 }
             drawingApp(model) {
-                val under = texts().dropWhile { it != string(Res.string.change_location) }
+                val under = texts().dropWhile { it != change }
                 assertTrue(under.isNotEmpty() && under.none { it in lines }, "$day: ${texts()}")
-                tap(string(Res.string.change_location))
+                tap(change)
                 assertTrue(string(Res.string.where_title) in texts())
             }
             model.back()

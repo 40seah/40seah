@@ -28,7 +28,6 @@ enum class LineIcon(
     GLOSSARY("M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"),
     REPEAT("M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"),
     HISTORY("M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"),
-    HOME("M3 11l9-7 9 7M5 10v10h14V10"),
     PIN("M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z" + circle(12f, 10f, 2f)),
     BELL("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"),
     SUNSET("M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M5 10l2 1.2M19 10l-2 1.2"),

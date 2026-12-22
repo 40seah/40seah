@@ -313,7 +313,7 @@ enum class CardKind(
     RULE(null),
 
     /** "Where are you?", on the first run and whenever no location is known too. */
-    WHERE(Res.string.where_title, LineIcon.HOME),
+    WHERE(Res.string.where_title, LineIcon.PIN),
 
     /** Where one entry was made: "Where are you?" or, for an earlier day, "Where were you?". */
     ENTRY_PLACE(null),
@@ -1518,8 +1518,7 @@ class AppModel(
         type: EntryType,
         date: LocalDate,
         place: Place,
-    ): Instant =
-        usualTime(type, date, place, except = editing?.id) ?: ownTime ?: Estimates.noon(date, place)
+    ): Instant = usualTime(type, date, place, except = editing?.id) ?: ownTime ?: Estimates.noon(date, place)
 
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
     override fun pickClock(time: LocalTime) {

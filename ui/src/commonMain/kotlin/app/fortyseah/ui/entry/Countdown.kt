@@ -196,10 +196,7 @@ internal fun CountdownArea(
                 askFirst<StoredEntry>(
                     stringResource(Res.string.delete_title),
                     delete,
-                    {
-                        entryLines(it.type, entryDay(it.type, it.at, it.place)) +
-                            stringResource(Res.string.delete_note)
-                    },
+                    { entryLines(it, entryDay) + stringResource(Res.string.delete_note) },
                 ) { actions.deleteEditing() }
             QuietButton(delete, { ask(stored) }, tint = color(p.textMuted))
         }

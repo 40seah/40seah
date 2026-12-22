@@ -31,9 +31,8 @@ first_run() {
   step @place_search_hint 1
   ui type Brooklyn
   sleep 3
-  # The first result row has no text of its own; it is centred, so it is the same in both directions.
-  ui at 540 1175
-  sleep 1.5
+  # City names are in English letters in every language.
+  step "Brooklyn, NY"
   step @setup_continue
   step @offer_past_add
   add_past_date 2026 11 18

@@ -321,7 +321,8 @@ its page.
 
 - `SavedDialog`: the window that confirms every saved entry, or past periods saved together, with the city and a
   button to correct it.
-- `entryLines`: an entry in words for a dialog about it: its type and its day or night, with its time if given.
+- `entryLines`: a saved entry in words, for a dialog about it: its type, its day or night, any time and answer, and its
+  city. The saved window and Delete's question both show it.
 
 ## Text
 

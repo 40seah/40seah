@@ -63,7 +63,8 @@ internal fun answerEffect(
         ShailahOutcome.NIDDAH -> {
             val view = remember(key) { preview() }
             // Other shailahs still open are not this answer's doing.
-            listOf(textInPlace(stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone)), place)) +
+            val counts = stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone))
+            listOf(textInPlace(counts, place, current = previewedAt)) +
                 view
                     ?.lines
                     .orEmpty()

@@ -28,6 +28,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.zmanim.ui.res.place_current
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +38,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the shailah screens also checks every text they use exists and every layout measures. */
 class ShailahScreenshotTest : ScreenshotTests() {
@@ -188,6 +190,22 @@ class ShailahScreenshotTest : ScreenshotTests() {
             assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
             drawnWhole("city-long-shailah-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = list)
         }
+    }
+
+    @Test
+    fun oneEffectNamesAPlaceWithNoNameOneWay() {
+        val unnamed = brooklyn.copy(label = null)
+        val effect =
+            composed { keep ->
+                keep(
+                    answerEffect(ShailahOutcome.NIDDAH, now, unnamed, unnamed, null) {
+                        model.previewDraft(newShailah.copy(place = unnamed))
+                    },
+                )
+            }
+        val here = string(ZmanimRes.string.place_current)
+        assertTrue(effect.first().endsWith(" · $here"), "$effect")
+        assertTrue(effect.drop(1).any { it.endsWith(" · $here") }, "$effect")
     }
 
     private val newShailah =

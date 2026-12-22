@@ -71,6 +71,7 @@ import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -226,7 +227,8 @@ private fun StatusLines(
         )
     }
     if (onChangeLocation != null) {
-        LinkLine(stringResource(Res.string.change_location), onChangeLocation)
+        val change = stringResource(Res.string.change_location)
+        LinkLine(textInPlace(change, state.place, current = state.place), onChangeLocation)
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
     if (state.ticks.isNotEmpty()) {
