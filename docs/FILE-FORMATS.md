@@ -70,7 +70,8 @@ its first byte says what follows:
 ```
 
 **The form of a note is frozen.** Whatever comes later, a note is version 1, kind 0 and one of those two words, so a phone
-with an old version still learns that sharing is over. `SealedFileTest.aNoteOpensWhateverComesLater` holds two for good.
+with an old version still learns that sharing is over. `SealedFileTest` holds two for good, and checks that new ones are
+written the same way.
 
 A version, a kind or a note that the app does not know is from a newer one. A file that does not authenticate, or opens
 to over 64 MiB, is unreadable.

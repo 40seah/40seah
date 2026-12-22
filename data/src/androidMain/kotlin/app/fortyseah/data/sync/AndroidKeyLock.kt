@@ -42,7 +42,10 @@ class AndroidKeyLock : KeyLock {
 
     private fun keyStore() = KeyStore.getInstance(STORE).apply { load(null) }
 
-    private fun key(): SecretKey? = keyStore().getKey(ALIAS, null) as SecretKey?
+    /** Asked twice: up to Android 11, a Keystore that dies while it is asked answers that there is no such key. */
+    private fun key(): SecretKey? = storedKey() ?: storedKey()
+
+    private fun storedKey() = keyStore().getKey(ALIAS, null) as SecretKey?
 
     private fun newKey(): SecretKey {
         val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT

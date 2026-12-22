@@ -16,7 +16,6 @@ import java.security.spec.ECPoint
 import java.security.spec.ECPrivateKeySpec
 import java.security.spec.ECPublicKeySpec
 import java.text.Normalizer
-import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
 import javax.crypto.Mac
@@ -68,8 +67,6 @@ internal object JcaPhoneCrypto : PhoneCrypto {
     ): ByteArray? =
         try {
             gcm(Cipher.DECRYPT_MODE, key, nonce, associatedData).doFinal(ciphertext)
-        } catch (e: AEADBadTagException) {
-            null
         } catch (e: GeneralSecurityException) {
             null
         }
@@ -142,7 +139,7 @@ internal object JcaPhoneCrypto : PhoneCrypto {
         associatedData: ByteArray,
     ): Cipher =
         Cipher.getInstance("AES/GCM/NoPadding").apply {
-            init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(128, nonce))
+            init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(PhoneCrypto.TAG * Byte.SIZE_BITS, nonce))
             updateAAD(associatedData)
         }
 }

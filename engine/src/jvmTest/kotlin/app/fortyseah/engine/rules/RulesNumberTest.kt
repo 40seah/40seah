@@ -38,7 +38,7 @@ class RulesNumberTest {
     fun theNumberGoesUpWhenAnAnswerChanges() {
         val highest = written.values.maxOf { (number) -> number }
         val raised = maxOf(Engine.RULES_NUMBER, highest + 1)
-        val raise = "Raise Engine.RULES_NUMBER to $raised, once in each change, and write:"
+        val raise = "Raise Engine.RULES_NUMBER to $raised, unless this change already raised it, and write:"
         val wrong =
             digests.mapNotNull { (name, digest) ->
                 when (written[name]?.second) {

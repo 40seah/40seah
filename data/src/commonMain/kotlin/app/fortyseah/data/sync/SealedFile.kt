@@ -34,12 +34,13 @@ sealed interface Opened {
 
 /** The file the relay holds; its form is in docs/FILE-FORMATS.md. */
 object SealedFile {
-    /** The relay takes no bigger file, so a bigger one is neither sent nor read. */
+    /** The relay takes no bigger file. Whoever sends or fetches one checks this: [seal] and [open] do not. */
     const val MAX_BYTES: Int = 1024 * 1024
 
     /** A file that opens to more is refused, so a crafted one cannot fill the phone's memory. */
     private const val MAX_TEXT_BYTES = 64L * 1024 * 1024
 
+    /** A later format is for texts only: a [Note] is always written in format 1, or old phones could not read it. */
     private const val FORMAT: Byte = 1
     private const val NOTE: Byte = 0
     private const val TEXT: Byte = 1

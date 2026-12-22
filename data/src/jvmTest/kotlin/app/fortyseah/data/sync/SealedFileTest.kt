@@ -3,11 +3,13 @@ package app.fortyseah.data.sync
 import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.openWithNonce
 import app.fortyseah.data.recordJson
 import app.fortyseah.data.sealWithNonce
 import app.fortyseah.engine.Engine
 import app.fortyseah.testing.fiveYears
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -18,6 +20,9 @@ class SealedFileTest {
     /** A key of 0 to 31, and a name of 32 to 63. */
     private val box = Box("ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8", ByteArray(32) { it.toByte() })
 
+    /** What a file of format 1 in [box] is bound to. */
+    private val formatAndName = byteArrayOf(1) + box.name.encodeToByteArray()
+
     private fun open(
         bytes: ByteArray,
         box: Box = this.box,
@@ -25,7 +30,7 @@ class SealedFileTest {
 
     /** A file whose insides are [inside], as only the other phone can make. */
     private fun sealed(inside: ByteArray): ByteArray =
-        byteArrayOf(1) + crypto.sealWithNonce(box.key, inside, byteArrayOf(1) + box.name.encodeToByteArray())
+        byteArrayOf(1) + crypto.sealWithNonce(box.key, inside, formatAndName)
 
     @Test
     fun aFileOpensToWhatWasSealed() {
@@ -80,6 +85,16 @@ class SealedFileTest {
         ).forEach { (note, file) ->
             assertEquals(note, assertIs<Opened.Over>(open(file.hexToByteArray())).note)
             assertEquals(note, assertIs<Opened.Over>(open(SealedFile.seal(note, box, crypto))).note)
+        }
+    }
+
+    @Test
+    fun aNoteIsAlwaysWrittenInFormatOne() {
+        mapOf(Note.ENDED to "ended", Note.STOPPED to "stopped").forEach { (note, word) ->
+            val file = SealedFile.seal(note, box, crypto)
+            assertEquals(1, file[0])
+            val inside = crypto.openWithNonce(box.key, file.copyOfRange(1, file.size), formatAndName)
+            assertContentEquals(byteArrayOf(0) + word.encodeToByteArray(), inside)
         }
     }
 

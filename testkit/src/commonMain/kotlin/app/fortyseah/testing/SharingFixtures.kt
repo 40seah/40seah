@@ -1,6 +1,7 @@
 package app.fortyseah.testing
 
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.sync.KeyLock
 import app.fortyseah.data.sync.KeyLockBusy
 import app.fortyseah.engine.rules.EntryType
@@ -43,7 +44,7 @@ class TestKeyLock : KeyLock {
 
     private companion object {
         /** As long as a phone's: a nonce, the root and a tag. */
-        const val LOCKED = 12 + 32 + 16
+        const val LOCKED = PhoneCrypto.NONCE + PhoneCrypto.KEY + PhoneCrypto.TAG
     }
 }
 
