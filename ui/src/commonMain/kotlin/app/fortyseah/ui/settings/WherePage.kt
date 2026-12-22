@@ -54,7 +54,7 @@ fun WhereChoices(
     val allowed = model.rememberLocationAllowed(platform)
     val useCurrent =
         pickOnceFound(phones.takeIf { allowed && lastKnown == null }, platform::requestLocation, pick)
-    if (platform.canRequestLocation && !allowed) {
+    if (model.rememberLocationOff(platform)) {
         Note(stringResource(Res.string.location_recommended))
         OutlineButton(
             stringResource(Res.string.location_allow),
@@ -86,9 +86,14 @@ internal fun EntryPlacePage(
     }
 }
 
+/** Whether the phone offers location and it is not allowed. */
+@Composable
+internal fun AppModel.rememberLocationOff(platform: Platform): Boolean =
+    platform.canRequestLocation && !rememberLocationAllowed(platform)
+
 /** Whether location is allowed, read again when a fix arrives and on the way back from the prompt or the Settings. */
 @Composable
-internal fun AppModel.rememberLocationAllowed(platform: Platform): Boolean {
+private fun AppModel.rememberLocationAllowed(platform: Platform): Boolean {
     val focused = LocalWindowInfo.current.isWindowFocused
     return remember(location, inFront, focused) { platform.locationAllowed }
 }

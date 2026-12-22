@@ -4,6 +4,8 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.text.NotificationText
@@ -64,6 +66,25 @@ class ScheduledRemindersTest {
             val texts = schedule().map { it.text.text }
             assertTrue(texts.isNotEmpty())
             assertTrue(texts.all { it == string(Res.string.notify_public) })
+        }
+
+    @Test
+    fun aReminderNamesNoCity() =
+        runBlocking {
+            // The hefsek reminder comes before her hefsek, the mikvah one after it.
+            val texts = mutableListOf<NotificationText>()
+            val kinds = mutableSetOf<Any>()
+            for (history in listOf(sampleSighting(), sampleSeparation())) {
+                val store = freshStore(clock).also { it.add(history) }
+                clock.time = history.entries.last().at
+                val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
+                val ahead = scheduledReminders(model, uses24HourClock = false)
+                val card = recentNotifications(model, uses24HourClock = false)
+                texts += ahead.map { it.text } + (listOfNotNull(card.next) + card.earlier).map { it.text }
+                kinds.addAll(ahead.map { it.reminder.text::class })
+            }
+            assertTrue(ReminderText.Hefsek::class in kinds && ReminderText.Mikvah::class in kinds, "$kinds")
+            assertTrue(texts.none { "Brooklyn" in it.text || "Brooklyn" in it.public }, "$texts")
         }
 
     @Test

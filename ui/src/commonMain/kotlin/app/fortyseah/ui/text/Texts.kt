@@ -10,12 +10,14 @@ import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -71,6 +73,7 @@ import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
 import app.fortyseah.ui.res.status_seven_days_begin
 import app.fortyseah.ui.res.status_shailah_pending
+import app.fortyseah.ui.res.text_in_place
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_birth
 import app.fortyseah.ui.res.type_hefsek
@@ -164,9 +167,24 @@ fun answerName(outcome: ShailahOutcome): String =
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
 
-/** One status line in the user's language. */
+/** Whether [this] line's time or night depends on the city, so it ends in the city's name. */
+val StatusLine.namesCity: Boolean
+    get() =
+        this is StatusLine.HefsekBy || this is StatusLine.MikvahNight ||
+            this == StatusLine.MikvahTonight || this is StatusLine.AfterNightfall
+
+/** One status line in the user's language, its times worked out for [place]. On screen only: it may name a city. */
 @Composable
 fun statusText(
+    line: StatusLine,
+    place: Place,
+): String {
+    val text = statusWords(line, place.timeZone)
+    return if (line.namesCity) stringResource(Res.string.text_in_place, text, placeName(place)) else text
+}
+
+@Composable
+private fun statusWords(
     line: StatusLine,
     tz: TimeZone,
 ): String =

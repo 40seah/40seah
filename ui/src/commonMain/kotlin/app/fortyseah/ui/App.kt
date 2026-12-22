@@ -37,7 +37,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.settings.cardTitle
-import app.fortyseah.ui.settings.rememberLocationAllowed
+import app.fortyseah.ui.settings.rememberLocationOff
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.Term
@@ -157,7 +157,7 @@ private fun Confirmation(
         saved,
         model::entryDay,
         forNow = remember(saved, now) { model.confirmingIsForNow },
-        locationOff = platform.canRequestLocation && !model.rememberLocationAllowed(platform),
+        locationOff = model.rememberLocationOff(platform),
         onConfirm = model::confirmed,
         onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
         onEdit = model::editConfirming,
@@ -207,12 +207,14 @@ private fun PageContent(
         }
 
         Page.ShailahList -> {
+            val here = model.rememberPlace() ?: return
             ShailahListScreen(
                 shailahs = remember(model.revision) { model.openShailahs() },
                 preview = model::previewAnswer,
                 onOpen = model::openEntry,
                 onAnswer = model::answerNow,
                 onBack = model::closeShailahList,
+                here = here,
             )
         }
 
@@ -257,6 +259,8 @@ private fun TabPage(
                 onOpenShailahs = model::openShailahList,
                 onTick = { model.tapBedikah(it) },
                 onWeek = model::openBedikahWeek,
+                onChangeLocation =
+                    { model.open(Card(CardKind.WHERE)) }.takeIf { model.rememberLocationOff(platform) },
                 // Read again whenever an entry is saved or restored, which all bump the revision.
                 pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
                 onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },

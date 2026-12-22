@@ -10,7 +10,9 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_last_known
 import app.fortyseah.ui.res.location_recommended
@@ -23,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one stored location and where it came from (synthetic history). */
@@ -221,6 +224,25 @@ class LocationTest {
         model.chooseDefaultPlace(brooklyn)
         assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
         assertFalse(model.placeNeeded)
+    }
+
+    @Test
+    fun theLinkToChangeLocationShowsOnlyWithLocationOff() {
+        val model = model().pastFirstRun()
+        clock.time = Instant.parse("2026-12-06T13:00:00Z")
+        store.add(sampleSeparation())
+        platform.locationAllowed = true
+        drawingApp(model) { assertFalse(string(Res.string.change_location) in texts()) }
+        platform.locationAllowed = false
+        drawingApp(model) {
+            tap(string(Res.string.change_location))
+            assertTrue(string(Res.string.where_title) in texts())
+        }
+    }
+
+    @Test
+    fun aDayWithNoCityOnItsLinesHasNoLinkToChangeLocation() {
+        drawingApp(model().pastFirstRun()) { assertFalse(string(Res.string.change_location) in texts()) }
     }
 
     @Test

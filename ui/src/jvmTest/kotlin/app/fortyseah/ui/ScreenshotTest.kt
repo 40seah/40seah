@@ -21,7 +21,11 @@ import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.facts.tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BedikahTick
@@ -122,6 +126,40 @@ class ScreenshotTest : ScreenshotTests() {
             DayName.Weekday(DayOfWeek.FRIDAY),
             HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,
+        )
+
+    /** The states whose lines give a time or a night that differs by city. */
+    private val cityStates = listOf("4-hefsek-day", "5-seven-days", "6-mikvah-night")
+
+    @Test
+    fun mikvahNightAndTheHefsekDeadlineSayTheirCity() {
+        val city = checkNotNull(brooklyn.label)
+        inEveryLanguage { tag, _ ->
+            val today = cityStates.flatMap { textsDrawn { TodayShot(today(states.getValue(it))) } }
+            assertEquals(4, today.count { it.endsWith(" · $city") }, "four lines on Today in $tag: $today")
+            val day = mikvahDay()
+            val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
+            assertTrue(card.any { it.endsWith(" · $city") }, "the day card in $tag: $card")
+            val entry = textsDrawn { Entry() }
+            assertTrue(entry.any { ", $city" in it }, "the entry screen's sunset in $tag: $entry")
+        }
+    }
+
+    /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */
+    private fun mikvahDay(): DayState {
+        val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
+        val store = freshStore(clock).also { it.add(sampleSeparation()) }
+        val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
+        return checkNotNull(model.day(LocalDate(2026, 12, 10), clock.now()))
+    }
+
+    @Test
+    fun theLinesNamingACityAreWholeAtEverySizeWithTheirLink() =
+        wholeInEveryWindow(
+            "today-city",
+            cityStates.associateWith { name ->
+                @Composable { TodayShot(today(states.getValue(name)), onChangeLocation = {}) }
+            },
         )
 
     @Test

@@ -378,7 +378,8 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `onahName`: "Night onah" or "Day onah".
 - `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
 - `kavuaText`: a kavua pattern in words.
-- `statusText`: one status line.
+- `statusText`: one status line on screen, with its city where its time depends on it; never for a notification.
+- `namesCity`: whether a status line ends in the city's name.
 - `dayNameText`: what people call the day, for Today's date line.
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
 - `onahText`, `onahTimes`, `onahReasons`: what Today's Why says of an onah under its name, its times then every
@@ -568,7 +569,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   advice to allow location, the last known location, the city search and recent places.
 - `EntryPlacePage`: `WhereChoices` for one entry, from the entry screen or the confirmation window: "Where are you?",
   or "Where were you?" for an earlier day.
-- `rememberLocationAllowed`: whether location is allowed, read again on the way back from the phone's prompt.
+- `rememberLocationOff`: whether the phone offers location and it is not allowed, read again on the way back from the
+  phone's prompt.
 - `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_

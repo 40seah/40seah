@@ -5,11 +5,16 @@ import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
@@ -75,7 +80,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val date = where.filterKeys { it != bellName }.values.minBy { it.top }
         assertTrue(bell.top < date.bottom, "the bell is on the date's line in $suffix")
         assertTrue(if (rtl) bell.right <= date.left else bell.left >= date.right, "the bell is at the end in $suffix")
-        val list = @Composable { ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}) }
+        val list = @Composable { ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, brooklyn) }
         lightAndDark("shailah-list-$suffix", rtl, content = list)
         val week = @Composable { BedikahWeekScreen(model.bedikahDays(now), { _, _ -> }, {}, {}) }
         lightAndDark("bedikah-week-$suffix", rtl, content = week)
@@ -90,7 +95,13 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val effect =
             composed { keep ->
                 keep(
-                    answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
+                    answerEffect(
+                        ShailahOutcome.NIDDAH,
+                        shailah.at,
+                        shailah.place.timeZone,
+                        brooklyn,
+                        shailah,
+                    ) {
                         model.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
                     },
                 )
@@ -116,8 +127,32 @@ class ShailahScreenshotTest : ScreenshotTests() {
         themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
         themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
-            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {})
+            ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, brooklyn)
         }
+    }
+
+    /** The list previews at the phone's place, so its lines name that city, not the shailah's. */
+    @Test
+    fun theListsPreviewNamesTheCityItsTimesWereWorkedOutFor() {
+        val preview =
+            TodayView(
+                Action.HEFSEK,
+                Ring.Segments(Tone.NIDDAH, 5, 5),
+                listOf(StatusLine.HefsekBy(now, LocalDate(2026, 12, 6))),
+            )
+        val list = @Composable {
+            ShailahListScreen(model.openShailahs(), { _, _ -> preview }, {}, { _, _ -> }, {}, jerusalem)
+        }
+        val asked =
+            whileComposed(content = list) { scene ->
+                val row = scene.placedNodes().first { SemanticsActions.CustomActions in it.config }
+                val niddah = string(Res.string.answer_niddah)
+                row.config[SemanticsActions.CustomActions].first { it.label == niddah }.action()
+                scene.settle(0)
+                scene.texts()
+            }
+        val city = checkNotNull(jerusalem.label)
+        assertTrue(asked.any { it.endsWith(" · $city") }, "$asked")
     }
 
     private val newShailah =

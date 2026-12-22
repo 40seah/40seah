@@ -56,6 +56,7 @@ import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
+import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
@@ -67,6 +68,7 @@ import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.dayNameText
 import app.fortyseah.ui.text.hebrewDateText
+import app.fortyseah.ui.text.namesCity
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
@@ -104,6 +106,8 @@ fun TodayScreen(
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
     onAskRav: () -> Unit = {},
+    /** Opens "Where are you?" from under the lines that name a city; null with location on. */
+    onChangeLocation: (() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
     val explainer = LocalExplainer.current
@@ -136,7 +140,7 @@ fun TodayScreen(
                 StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)
             },
             below = {
-                StatusLines(state, onShowDay, onLine, onTick, onWeek, termsHint)
+                StatusLines(state, onShowDay, onLine, onTick, onWeek, termsHint, onChangeLocation)
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -207,20 +211,23 @@ private fun StatusLines(
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
     termsHint: Boolean,
+    onChangeLocation: (() -> Unit)?,
 ) = Column(
     Modifier.padding(top = Space.End, start = Space.Section, end = Space.Section).heightIn(min = Sizes.Touch),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(Space.Tight),
 ) {
-    val tz = state.place.timeZone
     state.view.lines.forEachIndexed { i, line ->
         val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
         LinkLine(
-            statusText(line, tz),
+            statusText(line, state.place),
             tap?.second,
             strong = i == 0,
             label = tap?.let { stringResource(it.first) },
         )
+    }
+    if (onChangeLocation != null && state.view.lines.any { it.namesCity }) {
+        LinkLine(stringResource(Res.string.change_location), onChangeLocation)
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
     if (state.ticks.isNotEmpty()) {
@@ -296,7 +303,7 @@ private fun whyPage(
     return ExplainPage(term.key) {
         val tz = state.place.timeZone
         val onahs = remember { today()?.onahs.orEmpty() }
-        val lines = state.view.lines.map { statusText(it, tz) }
+        val lines = state.view.lines.map { statusText(it, state.place) }
         val parts =
             listOf(lines.joinToString("\n")) +
                 onahs.map { onahName(it.onah) + "\n" + onahText(it, tz) } +

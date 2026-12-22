@@ -73,7 +73,7 @@
     <string name="entry_location">ארט</string>
     <string name="place_search">זוכן א שטאט</string>
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
-    <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>
+    <string name="entry_sunset_today">שקיעה יענעם טאג %1$s, %2$s.</string>
     <string name="submit">אפהיטן</string>
     <string name="submit_seconds">אפהיטן · %1$s</string>
     <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
@@ -227,6 +227,8 @@
     <string name="location_default">דיפאלט ארט</string>
     <string name="location_last_known">לעצטער באקאנטער ארט</string>
     <string name="location_recent">לעצטע</string>
+    <string name="change_location">טוישן דעם ארט</string>
+    <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>

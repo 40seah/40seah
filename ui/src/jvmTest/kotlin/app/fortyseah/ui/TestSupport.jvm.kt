@@ -163,12 +163,14 @@ fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
     pastPeriodsOffer: Boolean = false,
+    onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
     {},
     openShailahs = openShailahs,
     pastPeriodsOffer = pastPeriodsOffer,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
+    onChangeLocation = onChangeLocation,
 )
 
 /** A countdown that does nothing, for drawing the screens that have one. */

@@ -32,6 +32,7 @@ import app.fortyseah.ui.parts.TextDialog
 import app.fortyseah.ui.parts.TimeDialog
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_choose_time
@@ -230,7 +231,7 @@ fun EntryScreen(
         val effect =
             if (draft.type == EntryType.SHAILAH) {
                 val key = Triple(draft.at, draft.place, draft.kind)
-                answerEffect(draft.outcome, draft.at, tz, key) { preview(draft) }
+                answerEffect(draft.outcome, draft.at, tz, draft.place, key) { preview(draft) }
                     .take(MAX_EFFECT_LINES)
             } else {
                 emptyList()
@@ -249,7 +250,9 @@ fun EntryScreen(
                     add(stringResource(Res.string.entry_time_note))
                 }
                 if (effect.isEmpty()) {
-                    add(stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, tz)))
+                    add(
+                        stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, tz), placeName(draft.place)),
+                    )
                 }
             }.joinToString("\n")
         Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)

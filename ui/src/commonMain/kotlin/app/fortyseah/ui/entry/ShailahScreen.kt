@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.CardPage
@@ -44,6 +45,8 @@ internal fun answerEffect(
     outcome: ShailahOutcome,
     at: Instant,
     tz: TimeZone,
+    /** Where [preview] works out its times. */
+    previewedAt: Place,
     key: Any?,
     preview: () -> TodayView?,
 ): List<String> =
@@ -64,7 +67,7 @@ internal fun answerEffect(
                     ?.lines
                     .orEmpty()
                     .filter { it != StatusLine.ShailahPending }
-                    .map { statusText(it, tz) }
+                    .map { statusText(it, previewedAt) }
         }
     }
 
@@ -108,13 +111,15 @@ fun ShailahListScreen(
     onOpen: (String) -> Unit,
     onAnswer: (String, ShailahOutcome) -> Unit,
     onBack: () -> Unit,
+    /** Where [preview] works out its times. */
+    here: Place,
 ) {
     val confirmNiddah =
         askFirst<StoredEntry>(
             answerName(ShailahOutcome.NIDDAH),
             stringResource(Res.string.answer_confirm),
             { shailah ->
-                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, shailah) {
+                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place.timeZone, here, shailah) {
                     preview(shailah.id, ShailahOutcome.NIDDAH)
                 }
             },

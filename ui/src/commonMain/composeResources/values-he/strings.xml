@@ -74,7 +74,7 @@
     <string name="entry_location">מקום</string>
     <string name="place_search">חיפוש עיר</string>
     <string name="entry_time_note">השעה נקבעת לפי רגע הלחיצה על הכפתור.</string>
-    <string name="entry_sunset_today">השקיעה באותו יום %1$s.</string>
+    <string name="entry_sunset_today">השקיעה באותו יום %1$s, %2$s.</string>
     <string name="submit">שמירה</string>
     <string name="submit_seconds">שמירה · %1$s</string>
     <string name="hint_counting">יישמר אוטומטית · לעריכה הקישו בכל מקום</string>
@@ -230,6 +230,8 @@
     <string name="location_default">מיקום ברירת מחדל</string>
     <string name="location_last_known">המיקום האחרון הידוע</string>
     <string name="location_recent">אחרונים</string>
+    <string name="change_location">שינוי מיקום</string>
+    <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>

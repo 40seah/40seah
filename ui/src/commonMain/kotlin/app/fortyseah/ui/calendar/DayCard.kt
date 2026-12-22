@@ -120,7 +120,7 @@ internal fun DayCardContent(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
-                day.status?.let { DetailText(statusText(it, tz)) }
+                day.status?.let { DetailText(statusText(it, day.place)) }
             }
             if (!day.isFuture) {
                 val label = typeName(day.action.type)
@@ -143,7 +143,7 @@ internal fun DayCardContent(
             }
         }
         if (day.onahs.any { it.startsSoonerHere }) Note(stringResource(Res.string.onah_sooner_here))
-        day.preparation?.let { Note(statusText(it, tz)) }
+        day.preparation?.let { Note(statusText(it, day.place)) }
         if (day.mikvahHeld) Note(stringResource(Res.string.entry_mikvah_shailah_open))
 
         Column {

@@ -80,7 +80,7 @@
     <string name="entry_location">Location</string>
     <string name="place_search">Search for a city</string>
     <string name="entry_time_note">Time is when you pressed the button.</string>
-    <string name="entry_sunset_today">Sunset that day %1$s.</string>
+    <string name="entry_sunset_today">Sunset that day %1$s, %2$s.</string>
     <string name="submit">Submit</string>
     <string name="submit_seconds">Submit · %1$s</string>
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
@@ -237,6 +237,8 @@
     <string name="location_default">Default location</string>
     <string name="location_last_known">Last known location</string>
     <string name="location_recent">Recent</string>
+    <string name="change_location">Change location</string>
+    <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbat or Yom Tov</string>
