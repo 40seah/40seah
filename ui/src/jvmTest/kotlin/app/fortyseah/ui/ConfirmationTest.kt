@@ -602,6 +602,60 @@ class ConfirmationTest : ScreenshotTests() {
         assertTrue(assertNotNull(model.entry.draft).at >= inMiami.nightfall(night))
     }
 
+    /** The mikvah of tonight, Dec 10, saved by [save] in the city of [there], counts once night has come there. */
+    private fun countsAfterNightfall(
+        there: AppModel,
+        save: () -> Unit,
+    ) {
+        val night = LocalDate(2026, 12, 10)
+        save()
+        val mikvah = model.confirming.single()
+        assertEquals(EntryType.MIKVAH to there.place(), mikvah.type to mikvah.place)
+        model.chooseDefaultPlace(mikvah.place)
+        assertTrue(clock.time < there.nightfall(night), "saved before nightfall there")
+        clock.advance(4.hours)
+        val lines = assertNotNull(model.today()).view.lines
+        assertFalse(StatusLine.MikvahTonight in lines, "$lines")
+        clock.advance(24.hours)
+        assertEquals(Action.SIGHTING, assertNotNull(model.today()).view.action)
+    }
+
+    /** Dec 10 at 5:50 PM in Brooklyn: after nightfall there, and before it in Miami. */
+    private val betweenNightfalls = Instant.parse("2026-12-10T22:50:00Z")
+
+    @Test
+    fun aMikvahOfTonightCorrectedBeforeNightfallThereCounts() {
+        clock.time = betweenNightfalls
+        countsAfterNightfall(inMiami) {
+            model.press(Action.MIKVAH)
+            model.entry.submit()
+            assertTrue(model.confirming.single().at >= inBrooklyn.nightfall(LocalDate(2026, 12, 10)))
+            model.correctPlace(miami)
+        }
+    }
+
+    @Test
+    fun soDoesOneCorrectedOnTheEntryScreen() {
+        clock.time = betweenNightfalls
+        countsAfterNightfall(inMiami) {
+            model.press(Action.MIKVAH)
+            model.entry.submit()
+            model.editConfirming()
+            model.pickPlace(miami)
+            model.entry.submit()
+        }
+    }
+
+    @Test
+    fun soDoesOneEnteredBeforeNightfallWithNoChangeOfPlace() {
+        clock.time = Instant.parse("2026-12-10T22:00:00Z")
+        countsAfterNightfall(inBrooklyn) {
+            model.press(Action.SIGHTING)
+            model.pickType(EntryType.MIKVAH)
+            model.entry.submit()
+        }
+    }
+
     private val inBrooklyn by lazy { AppModel(freshStore(clock), NoPlatform, clock).pastFirstRun() }
 
     /** A phone in Miami, for its times. */

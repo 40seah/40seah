@@ -441,6 +441,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   on the phone, and whether she picked it or the phone found it. `place` is its place.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
+- `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every `usualTime` is.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).

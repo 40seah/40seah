@@ -472,6 +472,12 @@ data class DayState(
     val mikvahHeld: Boolean = false,
 )
 
+/** This moment in whole milliseconds, rounded up: the store drops the rest, putting one at nightfall just before it. */
+internal fun Instant.wholeMillisUp(): Instant {
+    val whole = Instant.fromEpochMilliseconds(toEpochMilliseconds())
+    return if (whole < this) whole + 1.milliseconds else whole
+}
+
 /**
  * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
  * write. All calls come from the main thread, so the store's writes stay in one place.
@@ -1478,7 +1484,7 @@ class AppModel(
         date: LocalDate,
         place: Place,
         except: String? = null,
-    ): Instant? = snapshotOf(place).usualTime(type, date, place, except)
+    ): Instant? = snapshotOf(place).usualTime(type, date, place, except)?.wholeMillisUp()
 
     /** Sunset on [date] at [place], for the helper line under the entry form. */
     fun sunset(

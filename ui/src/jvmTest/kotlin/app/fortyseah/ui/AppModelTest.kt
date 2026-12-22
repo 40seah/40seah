@@ -261,7 +261,7 @@ class AppModelTest {
         // Tonight's mikvah, entered right after nightfall, is saved as entered.
         now = model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 5.minutes
         model.press(Action.MIKVAH)
-        assertEquals(now, model.entry.draft?.at)
+        assertEquals(now.wholeMillisUp(), model.entry.draft?.at)
     }
 
     @Test
@@ -270,7 +270,7 @@ class AppModelTest {
         model.pressOn(LocalDate(2026, 11, 24), Action.HEFSEK)
         val tuesday = assertNotNull(model.entry.draft)
         assertTrue(tuesday.timeChosen)
-        assertEquals(model.sunset(LocalDate(2026, 11, 24), brooklyn) - 30.minutes, tuesday.at)
+        assertEquals((model.sunset(LocalDate(2026, 11, 24), brooklyn) - 30.minutes).wholeMillisUp(), tuesday.at)
         // Moved to Friday, Nov 27: half an hour before candle lighting.
         model.pickDate(LocalDate(2026, 11, 27))
         val friday = assertNotNull(model.entry.draft).at
@@ -291,7 +291,7 @@ class AppModelTest {
     @Test
     fun aHefsekEnteredAfterSunsetIsSavedBeforeIt() {
         val today = LocalDate(2026, 11, 29)
-        val beforeSunset = model.sunset(today, brooklyn) - 30.minutes
+        val beforeSunset = (model.sunset(today, brooklyn) - 30.minutes).wholeMillisUp()
         // Pressed at 2 PM: the press time, well before sunset.
         now = Instant.parse("2026-11-29T19:00:00Z")
         model.press(Action.HEFSEK)
@@ -361,7 +361,8 @@ class AppModelTest {
         // Sunday night's mikvah, entered at 8 AM Monday: half an hour after Sunday's nightfall, 72 minutes after sunset.
         now = Instant.parse("2026-11-30T13:00:00Z")
         model.press(Action.MIKVAH)
-        assertEquals(model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 30.minutes, model.entry.draft?.at)
+        val intoNight = model.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 30.minutes
+        assertEquals(intoNight.wholeMillisUp(), model.entry.draft?.at)
         assertEquals(LocalDate(2026, 11, 29), model.entryDay(EntryType.MIKVAH, now, brooklyn))
     }
 
@@ -372,7 +373,7 @@ class AppModelTest {
         store.entries.add(EntryType.SIGHTING, sunset - 20.seconds, brooklyn)
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.press(Action.HEFSEK)
-        assertEquals(sunset - 1.milliseconds, model.entry.draft?.at)
+        assertEquals((sunset - 1.milliseconds).wholeMillisUp(), model.entry.draft?.at)
     }
 
     @Test
@@ -392,7 +393,7 @@ class AppModelTest {
         val sunday = LocalDate(2026, 11, 29)
         now = Instant.parse("2026-11-30T05:30:00Z")
         model.press(Action.HEFSEK)
-        assertEquals(model.sunset(sunday, brooklyn) - 30.minutes, model.entry.draft?.at)
+        assertEquals((model.sunset(sunday, brooklyn) - 30.minutes).wholeMillisUp(), model.entry.draft?.at)
         model.pickType(EntryType.MIKVAH)
         assertEquals(model.usualTime(EntryType.MIKVAH, sunday, brooklyn), model.entry.draft?.at)
         assertTrue(assertNotNull(model.entry.draft).at < now)
