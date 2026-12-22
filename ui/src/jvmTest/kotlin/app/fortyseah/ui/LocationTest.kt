@@ -9,11 +9,13 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.SettingScope
 import app.fortyseah.data.SettingsRepository
 import app.fortyseah.design.res.ok
+import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.losAngeles
@@ -545,6 +547,7 @@ class LocationTest : ScreenshotTests() {
         platform.locationAllowed = true
         platform.timeZone = brooklyn.timeZone
         val model = inSevenDays()
+        model.foundPlace(brooklyn)
         val waits = TestWaits()
         drawingApp(model, waits = waits) {
             waits.advance(10.seconds)
@@ -554,6 +557,68 @@ class LocationTest : ScreenshotTests() {
             render()
             assertEquals(Travel.Ask(brooklyn.timeZone, london), model.travel)
         }
+    }
+
+    /** Asked in Jerusalem, where the phone still reports Brooklyn, she picked Jerusalem. */
+    private fun pickedJerusalem(): AppModel {
+        platform.locationAllowed = true
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
+        model.chooseDefaultPlace(jerusalem)
+        return model
+    }
+
+    @Test
+    fun anOldPlaceDoesNotReplaceTheCityShePicked() {
+        val model = pickedJerusalem()
+        repeat(3) {
+            model.foundPlace(brooklyn)
+            assertNull(model.onReturnIn(jerusalem.timeZone))
+            assertEquals(Location(jerusalem, LocationSource.CHOSEN), model.location)
+        }
+        model.foundPlace(helsinki)
+        assertEquals(Location(helsinki, LocationSource.PHONE), model.location, "on the phone's clock")
+    }
+
+    @Test
+    fun anOldPlaceDoesNotReachAnEntryMadeInTheCityShePicked() {
+        val model = pickedJerusalem()
+        model.returnToApp()
+        model.press(Action.SIGHTING)
+        model.foundPlace(brooklyn)
+        assertEquals(jerusalem, model.entry.draft?.place)
+        model.entry.submit()
+        model.foundPlace(brooklyn)
+        assertEquals(jerusalem, model.confirming.single().place)
+        model.foundPlace(helsinki)
+        assertEquals(helsinki, model.confirming.single().place, "on the phone's clock")
+    }
+
+    @Test
+    fun thePhonesPlaceIsStillTakenWhenSheAsksForIt() {
+        val model = pickedJerusalem()
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) {
+            tap(string(ZmanimRes.string.place_use_current))
+            model.foundPlace(london)
+            render()
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        assertEquals(london, model.place())
+    }
+
+    @Test
+    fun aQuestionAboutAPlaceNoLongerHersIsDroppedWhileSheIsAway() {
+        val model = pickedJerusalem()
+        val question = Travel.Ask(losAngeles.timeZone, jerusalem)
+        assertEquals(question, model.onReturnIn(losAngeles.timeZone))
+        model.leaveApp()
+        model.foundPlace(london)
+        assertNull(model.travel)
+        model.returnToApp()
+        model.checkTravel()
+        assertEquals(question.copy(place = london), model.travel)
     }
 
     @Test

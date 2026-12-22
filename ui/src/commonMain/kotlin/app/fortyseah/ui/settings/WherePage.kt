@@ -57,13 +57,14 @@ fun WhereChoices(
     val phones = location?.takeIf { it.source == LocationSource.PHONE }?.place
     val lastKnown = phones.takeIf { model.placeNeeded }
     val allowed = model.rememberLocationAllowed(platform)
-    // While she is asked where she is after travel, only what the phone reports after her tap is taken.
+    // What the phone reports after her tap is taken whatever it is, and nothing else while the travel question is open.
     val asked = model.travel is Travel.Ask
     var foundAtTap by rememberSaveable { mutableStateOf<Int?>(null) }
-    val reported = !asked || foundAtTap.let { it != null && it != model.timesFound }
+    val reported = model.lastFound.takeIf { foundAtTap != null && foundAtTap != model.timesFound }
+    val current = if (asked) reported else phones ?: reported
     val useCurrent =
         pickOnceFound(
-            phones.takeIf { allowed && lastKnown == null && reported },
+            current.takeIf { allowed && lastKnown == null },
             onRequestLocation = {
                 foundAtTap = model.timesFound
                 platform.requestLocation()

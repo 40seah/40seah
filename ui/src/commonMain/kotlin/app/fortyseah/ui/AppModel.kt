@@ -514,6 +514,10 @@ class AppModel(
     var timesFound: Int by mutableIntStateOf(0)
         private set
 
+    /** The place the phone last reported, even one [foundPlace] did not take. */
+    var lastFound: Place? by mutableStateOf(null)
+        private set
+
     /** Asks where she is if the phone's clock is not that of her place, unless she said she is still there. */
     fun checkTravel() {
         if (!inFront || locked || setup != null) return
@@ -587,20 +591,24 @@ class AppModel(
     }
 
     /**
-     * The phone found [place]: it replaces whatever was kept, a city she picked too. She is told of a move, unless
-     * the place is off the phone's own clock: that one may be old, so [checkTravel] asks.
+     * The phone found [place]: it replaces what was kept, and she is told of a move. One off the phone's own clock may
+     * be old: it does not replace a city she picked that is on that clock, and otherwise [checkTravel] asks.
      */
     fun foundPlace(place: Place) {
         timesFound++
+        lastFound = place
         locationOff = false
         val found = Location(place, LocationSource.PHONE)
         // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
         if (found == location) return
+        val offClock = offPhonesClock(place)
+        val picked = location?.takeIf { it.source == LocationSource.CHOSEN }?.place
+        if (offClock && picked != null && !offPhonesClock(picked)) return
         val from = place()
         if (setup == null) movedFrom = movedFrom ?: from
         keep(found)
         if (place != from) cityArrivedLate(place)
-        if (!offPhonesClock(place)) {
+        if (!offClock) {
             tellMoved(greet = true)
             return
         }
@@ -608,7 +616,10 @@ class AppModel(
         if (from != null && onAnotherClock(from.timeZone, place, clock.now())) {
             store.settings.remove(STAYED_IN_ZONE_KEY)
         }
-        if (travel is Travel.Ask) checkTravel() else travel = null
+        // The question was about where she was, and [checkTravel] asks nothing while she is away.
+        val asked = travel is Travel.Ask
+        travel = null
+        if (asked) checkTravel()
     }
 
     /** An entry made for now before the phone found [place] takes it, unless she chose its city or edited it. */
