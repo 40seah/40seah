@@ -1166,19 +1166,20 @@ class ConfirmationTest : ScreenshotTests() {
     fun theWindowDrawsInEveryLanguage() {
         val answered = store.entries.answerShailah(openShailah().id, ShailahOutcome.CONTINUE)
         val mikvah = store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"), brooklyn)
-        // A tap outside changes nothing; after it the window has faded in.
-        val outside = DpOffset.Zero
         inEveryLanguage { suffix, rtl ->
             mapOf(
                 "shailah" to listOf(answered),
                 "mikvah" to listOf(mikvah),
                 "periods" to store.entries.active(),
             ).forEach { (name, entries) ->
-                lightAndDark("saved-$name-$suffix", rtl, tap = outside) { Saved(entries) }
+                // Drawn once the window has faded in.
+                lightAndDark("saved-$name-$suffix", rtl, frames = SETTLING_FRAMES) { Saved(entries) }
             }
             lightAndDark("where-then-$suffix", rtl) { EntryPlacePage(model, platform, onBack = {}) }
             assertTrue(string(Res.string.answer_ok) in textsDrawn { Saved(listOf(answered)) }, "the answer in $suffix")
-            themed("saved-large-text-$suffix", rtl, fontScale = LARGEST_FONT, tap = outside) { Saved(listOf(answered)) }
+            themed("saved-large-text-$suffix", rtl, fontScale = LARGEST_FONT, frames = SETTLING_FRAMES) {
+                Saved(listOf(answered))
+            }
         }
     }
 
