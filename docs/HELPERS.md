@@ -757,7 +757,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
-  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now.
+  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
+    the caution after travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.

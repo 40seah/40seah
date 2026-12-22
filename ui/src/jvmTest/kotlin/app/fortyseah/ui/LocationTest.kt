@@ -392,9 +392,9 @@ class LocationTest : ScreenshotTests() {
         assertNull(model.travel, "she is where she was")
     }
 
-    /** Day 1 of the seven days, in Brooklyn: no bedikah is missing yet, whose question Today shows first. */
+    /** Day 3 of the seven days, in Brooklyn, no bedikah recorded: Today asks about it in place of any caution. */
     private fun inSevenDays(): AppModel {
-        clock.time = Instant.parse("2026-12-04T13:00:00Z")
+        clock.time = Instant.parse("2026-12-06T13:00:00Z")
         store.add(sampleSeparation())
         return model().pastFirstRun()
     }

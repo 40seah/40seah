@@ -24,7 +24,6 @@ import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
-import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.SevenDay
@@ -540,16 +539,14 @@ class AppModel(
         movedFrom = from.takeIf { moved != null }
     }
 
-    /** Whether Today warns at [to], and not at [from], that the seven days end sooner here. */
+    /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
     private fun endsSooner(
         from: Place,
         to: Place,
     ): Boolean {
         val now = clock.now()
-        val warnedAt = { place: Place ->
-            StatusLine.Cautioned(Caution.SEVEN_DAYS_END_SOONER_HERE) in snapshotOf(place, now).today.view.lines
-        }
-        return warnedAt(to) && !warnedAt(from)
+        val soonerAt = { place: Place -> snapshotOf(place, now).today.sevenDaysEndSooner }
+        return soonerAt(to) && !soonerAt(from)
     }
 
     /**
