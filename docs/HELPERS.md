@@ -442,7 +442,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`, `placeNeeded`: the one location kept
   on the phone, and whether she picked it or the phone found it. `place` is its place.
 - `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
-  where she is when the phone's clock is another than her place's, or tells her a found place is on another clock.
+  where she is when the phone's clock is another than her place's, or tells her a found place is on another clock or
+  ends the seven days sooner. `timesFound` counts the phone's reports, the same place again included.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every `usualTime` is.

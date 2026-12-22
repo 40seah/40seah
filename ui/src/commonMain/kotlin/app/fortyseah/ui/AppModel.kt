@@ -507,8 +507,12 @@ class AppModel(
     var travel: Travel? by mutableStateOf(null)
         private set
 
-    /** Where she was before the move an unread [Travel.Moved] tells of. */
+    /** Where she was before a move she has not yet been told of, or has not read about. */
     private var movedFrom: Place? = null
+
+    /** How many times the phone has reported its place, the same one again included. */
+    var timesFound: Int by mutableIntStateOf(0)
+        private set
 
     /** Asks where she is if the phone's clock is not that of her place, unless she said she is still there. */
     fun checkTravel() {
@@ -517,27 +521,43 @@ class AppModel(
         val place = place() ?: return
         val stayedIn = store.settings.text(STAYED_IN_ZONE_KEY)
         if (stayedIn != null && stayedIn != zone.id) store.settings.remove(STAYED_IN_ZONE_KEY)
-        if (travel is Travel.Moved) return
-        val asks = stayedIn != zone.id && onAnotherClock(zone, place, clock.now())
-        travel = if (asks) Travel.Ask(zone, place) else null
+        if (stayedIn != zone.id && onAnotherClock(zone, place, clock.now())) {
+            travel = Travel.Ask(zone, place)
+        } else if (travel !is Travel.Moved) {
+            tellMoved(greet = true)
+        }
     }
 
     /** She is still at her place, whatever clock the phone is on: not asked again until it is in another zone. */
     fun stayedInPlace() {
+        rememberZone()
+        tellMoved(greet = false)
+    }
+
+    private fun rememberZone() {
         platform.timeZone?.let { put(STAYED_IN_ZONE_KEY, JsonPrimitive(it.id)) }
-        travel = null
     }
 
     /** She read that her times moved with her. */
-    fun sawTravel() = tellMoved(from = null, moved = null)
-
-    private fun tellMoved(
-        from: Place?,
-        moved: Travel.Moved?,
-    ) {
-        travel = moved
-        movedFrom = from.takeIf { moved != null }
+    fun sawTravel() {
+        travel = null
+        movedFrom = null
     }
+
+    /** Tells her what the move from [movedFrom] did: the caution always, another clock only if [greet]. */
+    private fun tellMoved(greet: Boolean) {
+        val from = movedFrom
+        val to = place()
+        sawTravel()
+        if (from == null || to == null) return
+        val sooner = endsSooner(from, to)
+        if (sooner || (greet && onAnotherClock(from.timeZone, to, clock.now()))) {
+            travel = Travel.Moved(to, sooner)
+            movedFrom = from
+        }
+    }
+
+    private fun offPhonesClock(place: Place) = platform.timeZone?.let { onAnotherClock(it, place, clock.now()) } == true
 
     /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
     private fun endsSooner(
@@ -555,36 +575,40 @@ class AppModel(
      */
     fun chooseDefaultPlace(place: Place) {
         val told = travel
-        val from = movedFrom ?: place()
+        if (told != null) movedFrom = movedFrom ?: place()
         if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
             locationOff = false
         } else {
             keep(Location(place, LocationSource.CHOSEN))
         }
-        if (platform.timeZone?.let { onAnotherClock(it, place, clock.now()) } == true) stayedInPlace()
-        // Nothing was asked, or the phone found this place while she was picking it and the window tells her so.
-        if (told == null || (told as? Travel.Moved)?.place == place) {
-            travel = told
-        } else {
-            tellMoved(from, Travel.Moved(place, askRav = true).takeIf { from != null && endsSooner(from, place) })
-        }
+        if (offPhonesClock(place)) rememberZone()
+        // Else the phone found this place while she was picking it, and the window tells her so.
+        if ((told as? Travel.Moved)?.place != place) tellMoved(greet = false)
     }
 
-    /** The phone found [place]: it replaces whatever was kept, a city she picked too. On another clock, she is told. */
+    /**
+     * The phone found [place]: it replaces whatever was kept, a city she picked too. She is told of a move, unless
+     * the place is off the phone's own clock: that one may be old, so [checkTravel] asks.
+     */
     fun foundPlace(place: Place) {
+        timesFound++
         locationOff = false
         val found = Location(place, LocationSource.PHONE)
         // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
         if (found == location) return
-        val asked = travel is Travel.Ask
-        val moved = place != location?.place
-        val from = movedFrom ?: place()
+        val from = place()
+        if (setup == null) movedFrom = movedFrom ?: from
         keep(found)
-        if (moved) cityArrivedLate(place)
-        val traveled = setup == null && from != null && onAnotherClock(from.timeZone, place, clock.now())
-        tellMoved(from, if (traveled) Travel.Moved(place, endsSooner(from, place)) else null)
-        // The question stands if this place is not on the phone's clock either.
-        if (asked) checkTravel()
+        if (place != from) cityArrivedLate(place)
+        if (!offPhonesClock(place)) {
+            tellMoved(greet = true)
+            return
+        }
+        // "Still in ..." was said of where she was.
+        if (from != null && onAnotherClock(from.timeZone, place, clock.now())) {
+            store.settings.remove(STAYED_IN_ZONE_KEY)
+        }
+        if (travel is Travel.Ask) checkTravel() else travel = null
     }
 
     /** An entry made for now before the phone found [place] takes it, unless she chose its city or edited it. */

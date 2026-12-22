@@ -3,7 +3,11 @@ package app.fortyseah.ui.settings
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -53,9 +57,19 @@ fun WhereChoices(
     val phones = location?.takeIf { it.source == LocationSource.PHONE }?.place
     val lastKnown = phones.takeIf { model.placeNeeded }
     val allowed = model.rememberLocationAllowed(platform)
-    // While she is asked where she is after travel, the place found before is not taken: the phone looks again.
-    val current = phones.takeIf { allowed && lastKnown == null && model.travel !is Travel.Ask }
-    val useCurrent = pickOnceFound(current, platform::requestLocation, pick)
+    // While she is asked where she is after travel, only what the phone reports after her tap is taken.
+    val asked = model.travel is Travel.Ask
+    var foundAtTap by rememberSaveable { mutableStateOf<Int?>(null) }
+    val reported = !asked || foundAtTap.let { it != null && it != model.timesFound }
+    val useCurrent =
+        pickOnceFound(
+            phones.takeIf { allowed && lastKnown == null && reported },
+            onRequestLocation = {
+                foundAtTap = model.timesFound
+                platform.requestLocation()
+            },
+            onPick = pick,
+        )
     if (model.rememberLocationOff(platform)) {
         Note(stringResource(Res.string.location_recommended))
         OutlineButton(
@@ -65,7 +79,12 @@ fun WhereChoices(
         )
     }
     if (lastKnown != null) PlaceRows(Res.string.location_last_known, listOf(lastKnown), pick)
-    PlaceSearch(model::search, pick, currentPlace = phones, onUseCurrent = useCurrent.takeIf { allowed })
+    PlaceSearch(
+        model::search,
+        pick,
+        currentPlace = phones.takeUnless { asked },
+        onUseCurrent = useCurrent.takeIf { allowed },
+    )
     val recent = remember(model.revision) { model.recentPlaces() } - setOfNotNull(lastKnown)
     if (recent.isNotEmpty()) PlaceRows(Res.string.location_recent, recent, pick)
 }

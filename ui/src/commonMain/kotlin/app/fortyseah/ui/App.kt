@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
@@ -101,10 +102,11 @@ private fun Screens(
     // would be worked out from before it, and the button would still ask for the entry just saved.
     LaunchedEffect(model.revision) { now = model.now() }
 
-    // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may be old.
+    // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may
+    // be old. One reported later is checked as it comes.
     LaunchedEffect(model.returnedAt, model.inFront, model.locked) {
         if (platform.locationAllowed) delay(FIND_TIME)
-        model.checkTravel()
+        snapshotFlow { model.location }.collect { model.checkTravel() }
     }
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }

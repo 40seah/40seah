@@ -11,6 +11,7 @@ import app.fortyseah.data.SettingsRepository
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -472,6 +473,127 @@ class LocationTest : ScreenshotTests() {
             assertFalse(string(Res.string.where_title) in texts())
         }
         assertEquals(Travel.Moved(london, askRav = false), model.travel)
+    }
+
+    /** Asked in Jerusalem, her place Brooklyn as the phone found it, she taps "Use current location"; [then] follows. */
+    private fun lookingAgain(then: AppScene.(AppModel) -> Unit): AppModel {
+        platform.locationAllowed = true
+        val model = inSevenDays()
+        model.foundPlace(brooklyn)
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
+        model.open(Card(CardKind.WHERE))
+        drawingApp(model) {
+            assertEquals(1, texts().count { it == brooklyn.label }, "among the recent ones, not on the row")
+            // Reported before her tap: not what she asked for.
+            model.foundPlace(brooklyn)
+            render()
+            tap(string(ZmanimRes.string.place_use_current))
+            assertTrue(string(Res.string.where_title) in texts())
+            then(model)
+            assertFalse(string(Res.string.where_title) in texts())
+        }
+        return model
+    }
+
+    @Test
+    fun theSamePlaceReportedAgainAfterHerTapIsTaken() {
+        val model =
+            lookingAgain {
+                it.foundPlace(brooklyn)
+                render()
+            }
+        assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
+        assertNull(model.travel)
+        assertNull(model.onReturnIn(jerusalem.timeZone), "the zone is remembered")
+        model.foundPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel, "a later fix replaces it")
+    }
+
+    @Test
+    fun aPlaceOffThePhonesClockAfterHerTapIsTaken() {
+        val model =
+            lookingAgain {
+                it.foundPlace(london)
+                render()
+            }
+        assertEquals(Location(london, LocationSource.PHONE), model.location)
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        model.sawTravel()
+        assertNull(model.onReturnIn(jerusalem.timeZone), "the zone is remembered")
+    }
+
+    @Test
+    fun aStopOnTheWayIsAskedAboutWhenTheWaitEnds() {
+        platform.locationAllowed = true
+        platform.timeZone = jerusalem.timeZone
+        val model = inSevenDays()
+        val waits = TestWaits()
+        drawingApp(model, waits = waits) {
+            model.foundPlace(london)
+            render()
+            assertNull(model.travel, "the phone is not on London's clock")
+            waits.advance(10.seconds)
+            render()
+            assertEquals(Travel.Ask(jerusalem.timeZone, london), model.travel)
+            tap(string(Res.string.travel_still).withPlace(london))
+            assertEquals(Travel.Moved(london, askRav = true), model.travel, "sooner than in Brooklyn")
+        }
+    }
+
+    @Test
+    fun aStopReportedAfterTheWaitIsAskedAboutAtOnce() {
+        platform.locationAllowed = true
+        platform.timeZone = brooklyn.timeZone
+        val model = inSevenDays()
+        val waits = TestWaits()
+        drawingApp(model, waits = waits) {
+            waits.advance(10.seconds)
+            render()
+            assertNull(model.travel)
+            model.foundPlace(london)
+            render()
+            assertEquals(Travel.Ask(brooklyn.timeZone, london), model.travel)
+        }
+    }
+
+    @Test
+    fun aStopLeftUnreadIsAskedAboutOnTheNextReturn() {
+        platform.timeZone = london.timeZone
+        val model = inSevenDays()
+        model.foundPlace(london)
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        assertEquals(Travel.Ask(jerusalem.timeZone, london), model.onReturnIn(jerusalem.timeZone))
+        model.stayedInPlace()
+        assertEquals(Travel.Moved(london, askRav = true), model.travel)
+        assertEquals(Travel.Moved(london, askRav = true), model.onReturnIn(jerusalem.timeZone), "it waits to be read")
+    }
+
+    @Test
+    fun sayingSheStayedDoesNotSilenceAnotherPlaceThePhoneFinds() {
+        val model = inLondon()
+        model.onReturnIn(london.timeZone)
+        model.stayedInPlace()
+        model.foundPlace(jerusalem)
+        assertNull(model.travel)
+        assertEquals(Travel.Ask(london.timeZone, jerusalem), model.onReturnIn(london.timeZone))
+    }
+
+    @Test
+    fun theCautionShowsWhenTheClocksPartOnlyLaterInTheSevenDays() {
+        // One clock until Los Angeles leaves summer time on 1 November; day 7 is the 3rd.
+        val phoenix = Place(33.4484, -112.0740, "America/Phoenix", label = "Phoenix")
+        val synthetic =
+            History(losAngeles).apply {
+                sighting("2026-10-22T10:00")
+                hefsek("2026-10-27T15:00")
+            }
+        clock.time = synthetic.at("2026-10-29T10:00")
+        platform.timeZone = phoenix.timeZone
+        store.add(synthetic)
+        val model = model().pastFirstRun()
+        model.chooseDefaultPlace(losAngeles)
+        model.foundPlace(phoenix)
+        assertEquals(Travel.Moved(phoenix, askRav = true), model.travel)
     }
 
     @Test
