@@ -22,21 +22,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.event.workflow_run.id }}
-          # A fork names its own branch, so the name reaches the script only as a variable.
+          # A fork names its own branch, so these reach the script only as variables.
           BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          EVENT: ${{ github.event.workflow_run.event }}
         run: |
-          skip() { echo "::notice title=Retry macOS::Not retried: $1"; exit 0; }
+          skip() { echo "::${2:-notice} title=Retry macOS::Not retried: $1"; exit 0; }
           actions="repos/$GITHUB_REPOSITORY/actions"
           jobs=$(gh api "$actions/runs/$RUN/attempts/1/jobs?per_page=100")
-          if jq -e 'any(.jobs[]; .conclusion == "failure" or .conclusion == "timed_out")' <<< "$jobs" > /dev/null; then
-            skip "a job really failed."
-          fi
           # A job no runner took has runner 0 and no steps.
           job=$(jq -r 'first(.jobs[] | select((.labels | index("macos-latest")) and .conclusion == "cancelled"
             and .runner_id == 0 and .steps == [])) | .id' <<< "$jobs")
           if [ -z "$job" ]; then skip "the macOS job got a runner, or was not asked for."; fi
-          newer=$(gh api -X GET "$actions/workflows/ci.yml/runs" -f branch="$BRANCH" \
-            --jq "[.workflow_runs[] | select(.id > $RUN and .status != \"completed\")] | length")
-          if [ "$newer" -gt 0 ]; then skip "a newer run on this branch has not finished."; fi
+          others=$(jq --argjson job "$job" '[.jobs[] | select(.id != $job and .conclusion != "success"
+            and .conclusion != "skipped")] | length' <<< "$jobs")
+          if [ "$others" -gt 0 ]; then skip "another job did not pass."; fi
+          # Only a run in the same concurrency group counts: a pull request's never shares one with its branch's own.
+          newer=$(gh api -X GET "$actions/workflows/ci.yml/runs" -f branch="$BRANCH" | jq --argjson run "$RUN" '
+            [.workflow_runs[] | select(.id > $run and .status != "completed" and .head_repository.full_name == env.REPO
+              and (.event == "pull_request") == (env.EVENT == "pull_request"))] | length')
+          if [ "$newer" -gt 0 ]; then
+            skip "a newer run has not finished. Unless it runs macOS, iOS is untested since this commit." warning
+          fi
           gh api -X POST "$actions/jobs/$job/rerun"
           echo "::notice title=Retry macOS::No runner took job $job; started it again."
