@@ -16,6 +16,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.ruleTitle
+import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.settings.shortRuleTitle
 import kotlin.math.abs
 import kotlin.test.Test
@@ -68,6 +69,21 @@ class CustomListScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun theCustomListShowsTheShortNamesAndValues() =
+        inEveryLanguage { language, _ ->
+            val settings = model.halachic()
+            val texts = textsOn(Card(CardKind.CUSTOM))
+            SettingsCodec.rules.filterNot { it.setByRav(settings) }.forEach { rule ->
+                val short = string(shortRuleTitle(rule.key))
+                val full = string(ruleTitle(rule.key))
+                val value = string(shortOptionLabel(rule.value(settings)))
+                assertTrue(short in texts, "the short name of ${rule.key} in $language")
+                assertTrue(value in texts, "the short value of ${rule.key} in $language")
+                assertTrue(full == short || full !in texts, "no full name of ${rule.key} in $language")
+            }
+        }
+
+    @Test
     fun theCustomListIsWholeOrAScrollAwayInEveryWindow() =
         wholeInEveryWindow(
             "custom",
@@ -103,6 +119,8 @@ class CustomListScreenshotTest : ScreenshotTests() {
             val source = Source.WHOLE_DAYS
             val texts = textsOn(Card(CardKind.SOURCE, source = source))
             assertTrue(string(ruleTitle(source.rule)) in texts, "the full name in $language")
+            val value = SettingsCodec.rule(source.rule).value(model.halachic())
+            assertTrue(string(optionLabel(value)) in texts, "the full value in $language")
             assertTrue(string(shortRuleTitle(source.rule)) !in texts, "no short name in $language")
         }
 

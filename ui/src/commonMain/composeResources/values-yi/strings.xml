@@ -247,7 +247,7 @@
     <string name="option_confirm_all">נאר ווען איך נעם עס אן</string>
     <string name="option_confirm_all_short">נאר ווען איך נעם אן</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
-    <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת די נאכט</string>
+    <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת ליל טבילה</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו א שפעטערע נאכט</string>
     <string name="option_moves_short">א שפעטערע נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
@@ -464,7 +464,7 @@
     <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
     <string name="option_prepare_that_night_short">זיך צוגרייטן דערנאך</string>
     <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>
-    <string name="option_kavua_apart_others_stay_short">זיך אפהאלטן נאר ביי וסת קבוע</string>
+    <string name="option_kavua_apart_others_stay_short">זיך אפהאלטן נאר ביי קבוע</string>
     <string name="rule_vestos_bedikah_blood">בלוט געפונען ביי א בדיקה</string>
     <string name="rule_vestos_bedikah_blood_short">בלוט ביי א בדיקה</string>
     <string name="option_no_vest">מאכט נישט קיין וסת</string>
