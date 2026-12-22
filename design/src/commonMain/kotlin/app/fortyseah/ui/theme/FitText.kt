@@ -28,14 +28,18 @@ fun OneLine(
     modifier: Modifier = Modifier,
 ) = Fitted(text, style, color, Fit.ONE_LINE, modifier)
 
-/** Wraps only at spaces: where a word would not fit, the whole text steps down through the theme's sizes. */
+/**
+ * Wraps only at spaces and after hyphens: where a word would not fit, the whole text steps down through the theme's
+ * sizes. Its lines are centered, as on a button, or aligned by [textAlign].
+ */
 @Composable
 fun WholeWords(
     text: String,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
-) = Fitted(text, style.copy(textAlign = TextAlign.Center), color, Fit.WHOLE_WORDS, modifier)
+    textAlign: TextAlign = TextAlign.Center,
+) = Fitted(text, style.copy(textAlign = textAlign), color, Fit.WHOLE_WORDS, modifier)
 
 @Composable
 private fun Fitted(
@@ -72,14 +76,19 @@ internal enum class Fit {
             }
 }
 
-/** Whether any line of [layout] ends partway through a word. */
+/** Whether any line of [layout] ends partway through a word; a hyphen or maqaf in the text ends one, a slash does not. */
 fun breaksInsideAWord(layout: TextLayoutResult): Boolean {
     val text = layout.layoutInput.text.text
     return (1 until layout.lineCount).any { line ->
         val start = layout.getLineStart(line)
-        start in 1 until text.length && !text[start - 1].isWhitespace() && !text[start].isWhitespace()
+        start in 1 until text.length && !text[start - 1].endsAWord() && !text[start].isWhitespace()
     }
 }
+
+private fun Char.endsAWord(): Boolean = isWhitespace() || this == '-' || this == MAQAF
+
+/** The Hebrew hyphen. */
+private const val MAQAF = '\u05BE'
 
 /**
  * The theme's text sizes from [max] down, largest first: the only sizes fitted text may take, so it never lands

@@ -53,6 +53,21 @@ class FitTextTest {
     }
 
     @Test
+    fun aBreakAfterAHyphenOrAMaqafIsNotInsideAWord() {
+        // Each of these texts has room for its first word and the mark on a line, but not for both words.
+        fun caught(text: String): Boolean =
+            measuring(text, 70) { _, layout ->
+                val drawn = layout(12.sp)
+                assertEquals(listOf(0, text.length / 2 + 1), (0 until drawn.lineCount).map(drawn::getLineStart), text)
+                breaksInsideAWord(drawn)
+            }
+        assertFalse(caught("Sukkos-Sukkos"), "after a hyphen")
+        assertFalse(caught("שבועות\u05BEשבועות"), "after a maqaf")
+        assertTrue(caught("Sukkos/Sukkos"), "after a slash")
+        assertTrue(measuring("Sukkos-Sukkos", 30) { _, layout -> breaksInsideAWord(layout(20.sp)) }, "between letters")
+    }
+
+    @Test
     fun wholeWordsStepsDownUntilEachWordFits() {
         val wide = measuring("Sukkos", 300) { sizes, layout -> firstFitting(sizes, Fit.WHOLE_WORDS, layout) }
         val narrow = measuring("Sukkos", 50) { sizes, layout -> firstFitting(sizes, Fit.WHOLE_WORDS, layout) }
