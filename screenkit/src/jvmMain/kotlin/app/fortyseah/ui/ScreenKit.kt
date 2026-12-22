@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
@@ -250,7 +251,7 @@ abstract class ScreenshotTests {
 
     /**
      * Draws [content] in [window], or [asPage] in its page's room, at [fontScale] and one pixel per dp, as [name], and
-     * fails on anything it shows only in part, or a word it breaks across two lines.
+     * fails on anything it shows only in part, or a word broken across two lines; then runs [check] on the same scene.
      */
     protected fun drawnWhole(
         name: String,
@@ -258,14 +259,15 @@ abstract class ScreenshotTests {
         rtl: Boolean = false,
         fontScale: Float = 1f,
         asPage: Boolean = false,
+        check: (ImageComposeScene) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         val (width, height, insets) = scene(window, asPage, fontScale)
-        val cut =
-            whileComposed(width, height, Density(1f, fontScale), rtl, insets, content = content) { scene ->
-                scene.cutOff(insets.clearAcross(width.toFloat())).also { scene.render().use { save(name, it) } }
-            }
-        assertEquals(emptyList(), cut, "cut off in $name")
+        whileComposed(width, height, Density(1f, fontScale), rtl, insets, content = content) { scene ->
+            scene.render().use { save(name, it) }
+            assertEquals(emptyList(), scene.cutOff(insets.clearAcross(width.toFloat())), "cut off in $name")
+            check(scene)
+        }
     }
 
     /** [themed] twice, as [name]-light and [name]-dark; [read] gets the pixels of each with its palette. */
@@ -357,7 +359,7 @@ private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(
 /** The text of [key] in the language the test is in. */
 fun string(key: StringResource): String = runBlocking { getString(key) }
 
-/** Two seconds of frames at 60 a second: long enough for any of the app's motion to settle. */
+/** Two seconds of frames at 60 a second: the most any of the app's motion takes to settle ([runOn] stops before). */
 const val SETTLING_FRAMES = 120
 
 /** One frame at 60 a second, in nanoseconds, for a scene's clock. */
@@ -370,20 +372,32 @@ const val LARGEST_FONT = 2f
 val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
- * Draws [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, so what it set
- * going runs on; closes [first] and each frame but the last, which it hands back open.
+ * Draws up to [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, stopping once
+ * nothing is left to change; closes [first] and each frame but the last, which it hands back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
     start: Long = 0L,
-): Image =
-    (1..frames).fold(first) { shown, i ->
+): Image {
+    var shown = first
+    for (i in 1..frames) {
+        if (isStill()) break
         // A frame is megabytes outside the Java heap, which a collection would free only much later.
         shown.close()
-        render(start + i * FRAME_NANOS)
+        shown = render(start + i * FRAME_NANOS)
     }
+    return shown
+}
+
+/** Whether every later frame would be the same: nothing is moving, or waits to be drawn. */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun ImageComposeScene.isStill(): Boolean {
+    // A state written since the last frame counts only once it is sent.
+    Snapshot.sendApplyNotifications()
+    return !hasInvalidations()
+}
 
 /**
  * A finger pressed at [from] px at [time], moved [step] a frame for [frames] frames and lifted (a tap with none, a fling
@@ -633,8 +647,19 @@ fun whereDrawn(
     first: (SemanticsNode) -> Boolean,
     second: (SemanticsNode) -> Boolean,
 ): Pair<List<Rect>, List<Rect>> {
+    val (width, height, insets) = scene(window, asPage, fontScale)
+    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content) {
+        it.whereDrawn(first, second)
+    }
+}
+
+/** [whereDrawn] on a scene already on screen, such as in the `check` of `drawnWhole`. */
+fun ImageComposeScene.whereDrawn(
+    first: (SemanticsNode) -> Boolean,
+    second: (SemanticsNode) -> Boolean,
+): Pair<List<Rect>, List<Rect>> {
     val found =
-        nodesDrawn(rtl, fontScale, content, window, asPage, frames) { node ->
+        placedNodes().flatMap { node ->
             val at = node.drawnBounds()
             when {
                 node.onAPageAside() -> emptyList()

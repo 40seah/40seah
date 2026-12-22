@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
@@ -303,28 +304,28 @@ class TabsScreenshotTest : ScreenshotTests() {
             }.toMap()
     }
 
+    /** One sweep for both checks, as it draws hundreds of calendars. */
     @Test
-    fun theCalendarIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("calendar", calendars)
+    fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
+        inEveryWindow("calendar", calendars) { name, window, fontScale, rtl, page ->
+            val check = { scene: ImageComposeScene -> scene.assertTallEnough(name) }
+            drawnWhole(name, window, rtl, fontScale, asPage = true, check = check, content = page)
+        }
 
     /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
-    @Test
-    fun everyDayIsAFingerTallAndAScrollingSheetHoldsAWholeWeek() =
-        inEveryWindow("calendar", calendars) { name, window, fontScale, rtl, page ->
-            val (days, sheets) =
-                whereDrawn(window, rtl, fontScale, true, content = page, first = { Selected in it.config }) {
-                    it.scrollsUpAndDown()
-                }
-            assertTrue(days.size >= 35, "the month's days drawn: $name")
-            assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
-            // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
-            val week =
-                days
-                    .map { it.top }
-                    .distinct()
-                    .sorted()
-                    .let { it[1] - it[0] }
-            assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
-        }
+    private fun ImageComposeScene.assertTallEnough(name: String) {
+        val (days, sheets) = whereDrawn({ Selected in it.config }, { it.scrollsUpAndDown() })
+        assertTrue(days.size >= 35, "the month's days drawn: $name")
+        assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
+        // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
+        val week =
+            days
+                .map { it.top }
+                .distinct()
+                .sorted()
+                .let { it[1] - it[0] }
+        assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
+    }
 
     /**
      * Every parsha's name, in every language, on one line of its own right under its week's days, at the narrowest page
