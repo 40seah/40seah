@@ -1042,15 +1042,15 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
-  names them.
+  names them. With a `check`, looks at more in each of those drawings.
 - `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
   with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, the most any of the app's motion takes to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
-  kept on screen across steps. `runOn` stops once nothing is left to change, and closes every image it is given or
-  draws except the one it hands back, so read an image before passing it in.
+  kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and
+  closes every image it is given or draws except the one it hands back, so read an image before passing it in.
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.

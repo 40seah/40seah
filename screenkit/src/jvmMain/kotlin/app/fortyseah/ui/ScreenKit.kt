@@ -262,8 +262,8 @@ abstract class ScreenshotTests {
         check: (ImageComposeScene) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
-        val (width, height, insets) = scene(window, asPage, fontScale)
-        whileComposed(width, height, Density(1f, fontScale), rtl, insets, content = content) { scene ->
+        val (width, _, insets) = scene(window, asPage, fontScale)
+        whileInWindow(window, rtl, fontScale, asPage, content = content) { scene ->
             scene.render().use { save(name, it) }
             assertEquals(emptyList(), scene.cutOff(insets.clearAcross(width.toFloat())), "cut off in $name")
             check(scene)
@@ -327,12 +327,16 @@ abstract class ScreenshotTests {
         }
     }
 
-    /** Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]). */
+    /**
+     * Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]); then runs
+     * [check] on each drawing, given its name.
+     */
     protected fun wholeInEveryWindow(
         prefix: String,
         pages: Map<String, @Composable () -> Unit>,
+        check: (name: String, scene: ImageComposeScene) -> Unit = { _, _ -> },
     ) = inEveryWindow(prefix, pages) { name, window, fontScale, rtl, page ->
-        drawnWhole(name, window, rtl, fontScale, asPage = true, content = page)
+        drawnWhole(name, window, rtl, fontScale, asPage = true, check = { check(name, it) }, content = page)
     }
 
     /** Once what shows has settled, such as a sheet rising, taps [at] with a finger, then lets that settle too. */
@@ -372,8 +376,8 @@ const val LARGEST_FONT = 2f
 val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
- * Draws up to [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, stopping once
- * nothing is left to change; closes [first] and each frame but the last, which it hands back open.
+ * Draws up to [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, until nothing
+ * moves (a `delay` is no motion: see [advance]); closes [first] and each frame but the last, which it hands back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
@@ -391,7 +395,7 @@ fun ImageComposeScene.runOn(
     return shown
 }
 
-/** Whether every later frame would be the same: nothing is moving, or waits to be drawn. */
+/** Whether nothing is moving or waits to be drawn. Compose does not count a `delay` still running. */
 @OptIn(ExperimentalComposeUiApi::class)
 private fun ImageComposeScene.isStill(): Boolean {
     // A state written since the last frame counts only once it is sent.
@@ -460,8 +464,8 @@ fun SemanticsNode.perform(action: SemanticsAction) {
 typealias SemanticsAction = SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>
 
 /**
- * Draws [frames] from [time] on this scene's clock, by default until what the last step set going has settled; hands
- * back the time after them, for the next step.
+ * Draws up to [frames] from [time] on this scene's clock, by default until what the last step set going has settled;
+ * hands back the time after all of them, drawn or not, for the next step.
  */
 fun ImageComposeScene.settle(
     time: Long,
@@ -554,11 +558,20 @@ fun <T> nodesDrawn(
     asPage: Boolean = false,
     frames: Int = 0,
     read: (SemanticsNode) -> List<T>,
-): List<T> {
+): List<T> = whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.placedNodes().flatMap(read) }
+
+/** [whileComposed] in [window] or, [asPage], its page's room, one pixel per dp, at [fontScale]. */
+private fun <T> whileInWindow(
+    window: TestWindow,
+    rtl: Boolean,
+    fontScale: Float,
+    asPage: Boolean,
+    frames: Int = 0,
+    content: @Composable () -> Unit,
+    then: (ImageComposeScene) -> T,
+): T {
     val (width, height, insets) = scene(window, asPage, fontScale)
-    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content) {
-        it.placedNodes().flatMap(read)
-    }
+    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content, then = then)
 }
 
 /** Every text this scene shows now, such as after a tap. */
@@ -646,12 +659,8 @@ fun whereDrawn(
     content: @Composable () -> Unit,
     first: (SemanticsNode) -> Boolean,
     second: (SemanticsNode) -> Boolean,
-): Pair<List<Rect>, List<Rect>> {
-    val (width, height, insets) = scene(window, asPage, fontScale)
-    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content) {
-        it.whereDrawn(first, second)
-    }
-}
+): Pair<List<Rect>, List<Rect>> =
+    whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.whereDrawn(first, second) }
 
 /** [whereDrawn] on a scene already on screen, such as in the `check` of `drawnWhole`. */
 fun ImageComposeScene.whereDrawn(

@@ -307,10 +307,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     /** One sweep for both checks, as it draws hundreds of calendars. */
     @Test
     fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
-        inEveryWindow("calendar", calendars) { name, window, fontScale, rtl, page ->
-            val check = { scene: ImageComposeScene -> scene.assertTallEnough(name) }
-            drawnWhole(name, window, rtl, fontScale, asPage = true, check = check, content = page)
-        }
+        wholeInEveryWindow("calendar", calendars) { name, scene -> scene.assertTallEnough(name) }
 
     /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
     private fun ImageComposeScene.assertTallEnough(name: String) {
@@ -350,38 +347,30 @@ class TabsScreenshotTest : ScreenshotTests() {
                 val page =
                     @Composable { CalendarScreen(month.first, null, 0, { grid }, {}, hebrew = true, otherDates = true) }
                 val name = "calendar-parshiyos-$i-$suffix"
-                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, content = page)
                 val shown = composed { keep -> keep(parshas.map { parshaName(it) }) }
-                val (lines, days) =
-                    whereDrawn(
-                        window,
-                        rtl,
-                        LARGEST_FONT,
-                        true,
-                        content = page,
-                        first = { textsOf(it).any(shown::contains) },
-                    ) {
-                        Selected in it.config
-                    }
-                assertEquals(shown.size, lines.size, "each parsha drawn: $name")
-                assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
-                val lineCounts =
-                    nodesDrawn(rtl, LARGEST_FONT, page, window, asPage = true) { node ->
-                        layoutsOf(node).filter { it.layoutInput.text.text in shown }.map { it.lineCount }
-                    }
-                assertTrue(lineCounts.all { it == 1 }, "each on one line: $name")
-                if (i == 0) assertShabbosShowsItsCivilDate(grid, page, window, rtl)
+                val check = { scene: ImageComposeScene ->
+                    scene.assertUnderItsDays(shown, name)
+                    if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
+                }
+                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, check = check, content = page)
             }
         }
     }
 
-    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
-    private fun assertShabbosShowsItsCivilDate(
-        grid: MonthGrid,
-        page: @Composable () -> Unit,
-        window: TestWindow,
-        rtl: Boolean,
+    /** Each of the parshiyos [shown] is on one line, right under the days of a week. */
+    private fun ImageComposeScene.assertUnderItsDays(
+        shown: List<String>,
+        name: String,
     ) {
+        val (lines, days) = whereDrawn({ textsOf(it).any(shown::contains) }, { Selected in it.config })
+        assertEquals(shown.size, lines.size, "each parsha drawn: $name")
+        assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
+        val layouts = placedNodes().flatMap(::layoutsOf).filter { it.layoutInput.text.text in shown }
+        assertTrue(layouts.all { it.lineCount == 1 }, "each on one line: $name")
+    }
+
+    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
+    private fun ImageComposeScene.assertShabbosShowsItsCivilDate(grid: MonthGrid) {
         val shabbos =
             grid.weeks
                 .first()
@@ -389,9 +378,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 .date
         val square = composed { it(shortDateText(shabbos)) }
         val (squares, numbers) =
-            whereDrawn(window, rtl, LARGEST_FONT, true, content = page, first = { square in descriptionsOf(it) }) {
-                shabbos.day.toString() in textsOf(it)
-            }
+            whereDrawn({ square in descriptionsOf(it) }, { shabbos.day.toString() in textsOf(it) })
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
     }
 
