@@ -409,12 +409,10 @@ class AppModelTest {
 
     @Test
     fun editingASavedHefsekKeepsItsTimeUnlessItsDayIsPicked() {
-        // A hefsek at 2 PM, then a sighting at 3 PM the same day: opened, moved to a named place nearby and its
-        // day confirmed, it stays put.
+        // A hefsek at 2 PM, then a sighting at 3 PM the same day: opened and its day confirmed, it stays put.
         val hefsek = store.entries.add(EntryType.HEFSEK, Instant.parse("2026-11-24T19:00:00Z"), brooklyn)
         store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-24T20:00:00Z"), brooklyn)
         model.openEntry(hefsek.id)
-        model.pickPlace(brooklyn.copy(label = "Home"))
         model.pickDate(LocalDate(2026, 11, 24))
         assertEquals(hefsek.at, model.entry.draft?.at)
         model.cancel()

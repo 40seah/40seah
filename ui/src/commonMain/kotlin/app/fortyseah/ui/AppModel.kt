@@ -1396,22 +1396,26 @@ class AppModel(
     private fun EntryDraft.inPlace(to: Place): EntryDraft =
         when {
             to == place -> this
-            type.isOfADay || !timeChosen -> copy(place = to).movedTo(type, entryDay(this))
+            type.isOfADay || !timeChosen -> copy(place = to, at = timeOn(type, entryDay(this), to))
             else -> copy(place = to)
         }
 
-    /**
-     * A hefsek or mikvah takes its [usualTime], unless saved and still on its own day. Others keep their time, or noon
-     * still to choose.
-     */
+    /** This entry as a [type] of [date], at its [timeOn] that day, unless it is saved and still on its own day. */
     private fun EntryDraft.movedTo(
         type: EntryType,
         date: LocalDate,
     ): EntryDraft {
         val kept = editing != null && type == this.type && entryDay(type, at, place) == date
-        val usual = if (kept) at else usualTime(type, date, place, except = editing)
-        return copy(type = type, at = usual ?: ownTime ?: date.atTime(12, 0).toInstant(place.timeZone))
+        return copy(type = type, at = if (kept) at else timeOn(type, date, place))
     }
+
+    /** A hefsek's or mikvah's [usualTime] of [date] at [place]. Others keep their time, or noon still to choose. */
+    private fun EntryDraft.timeOn(
+        type: EntryType,
+        date: LocalDate,
+        place: Place,
+    ): Instant =
+        usualTime(type, date, place, except = editing) ?: ownTime ?: date.atTime(12, 0).toInstant(place.timeZone)
 
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
     override fun pickClock(time: LocalTime) {

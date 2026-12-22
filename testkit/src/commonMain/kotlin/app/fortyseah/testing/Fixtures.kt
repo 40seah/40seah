@@ -19,6 +19,7 @@ object TestPlaces {
     val london = Place(51.5074, -0.1278, "Europe/London", label = "London")
     val boston = Place(42.3601, -71.0589, "America/New_York", label = "Boston")
     val miami = Place(25.7617, -80.1918, "America/New_York", label = "Miami")
+    val losAngeles = Place(34.0522, -118.2437, "America/Los_Angeles", label = "Los Angeles")
 }
 
 /** A wall clock the test moves by hand. */

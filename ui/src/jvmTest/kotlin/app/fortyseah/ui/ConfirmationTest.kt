@@ -12,6 +12,7 @@ import app.fortyseah.design.res.ok
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
@@ -22,6 +23,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.losAngeles
 import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.freshStore
@@ -49,6 +51,7 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -425,28 +428,113 @@ class ConfirmationTest : ScreenshotTests() {
         assertTrue(hefsek.at < model.sunset(day, jerusalem))
     }
 
-    /** What the engine makes of sightings from [first] on: those filed on each day, and its onahs and why. */
-    private fun factsFrom(first: LocalDate) =
-        (0..70).mapNotNull { model.day(first.plusDays(it)) }.map { day ->
-            val sightings = day.entries.filter { it.type == EntryType.SIGHTING }.map { it.id }
-            Triple(day.hebrewDate, sightings, day.onahs.map { it.onah to it.why })
-        }
+    /** One day as the engine has it: the sightings filed on it, its onahs and why, and where she stood. */
+    private data class DayFacts(
+        val hebrewDate: HebrewLocalDate,
+        val sightings: List<String>,
+        val onahs: List<Pair<Onah, List<WhyLine>>>,
+        val standing: StatusLine?,
+    )
 
-    /** Past periods on [days], saved in [from], keep the engine's facts in each city of [corrections], one by one. */
+    /** What the app makes of its entries: every day, the days of the closing entries, and Today. */
+    private data class Facts(
+        val days: List<DayFacts>,
+        val closings: Map<String, LocalDate>,
+        val standing: StatusLine?,
+        val action: Action,
+        val cautions: List<StatusLine.Cautioned>,
+    )
+
+    /** [standing] without the time an onah begins today, which is sunset and so differs from city to city. */
+    private fun anyStart(standing: StatusLine?): StatusLine? =
+        if (standing is StatusLine.NextOnahToday) standing.copy(start = Instant.DISTANT_PAST) else standing
+
+    private fun AppModel.factsFrom(first: LocalDate): Facts {
+        val days =
+            (0..70).mapNotNull { day(first.plusDays(it)) }.map { day ->
+                val sightings = day.entries.filter { it.type == EntryType.SIGHTING }.map { it.id }
+                DayFacts(day.hebrewDate, sightings, day.onahs.map { it.onah to it.why }, anyStart(day.status))
+            }
+        val closings = confirming.filter { it.type.isOfADay }.associate { it.id to entryDay(it.type, it.at, it.place) }
+        val view = assertNotNull(today()).view
+        return Facts(days, closings, view.standing, view.action, view.lines.filterIsInstance<StatusLine.Cautioned>())
+    }
+
+    /** Past periods on [days], her only entries, saved in [from], keep their facts in each of [cities], one by one. */
     private fun keepsFacts(
         days: Map<LocalDate, Onah>,
         from: Place,
-        corrections: List<Place>,
+        cities: List<Place>,
     ) {
+        val model = AppModel(freshStore(clock), platform, clock).pastFirstRun()
         model.chooseDefaultPlace(from)
         model.savePastPeriods(days.map { (date, onah) -> PastPeriod(date, onah) }, wentToMikvah = true)
-        val before = factsFrom(days.keys.min())
-        assertTrue(before.any { it.third.isNotEmpty() })
-        for (place in corrections) {
+        val before = model.factsFrom(days.keys.min())
+        assertTrue(before.days.any { it.onahs.isNotEmpty() })
+        assertEquals(days.size * 2, before.closings.size)
+        for (place in cities) {
             model.correctPlace(place)
+            model.chooseDefaultPlace(place)
             assertEquals(setOf(place), model.confirming.map { it.place }.toSet())
-            assertEquals(before, factsFrom(days.keys.min()), "${from.label} to ${place.label}")
+            assertEquals(before, model.factsFrom(days.keys.min()), "${from.label} to ${place.label}")
+            for (closing in model.confirming.filter { it.type.isOfADay }) {
+                val day = assertNotNull(model.day(before.closings.getValue(closing.id))).zmanim
+                val inItsPart =
+                    if (closing.type == EntryType.MIKVAH) {
+                        closing.at >= day.nightfall
+                    } else {
+                        closing.at > day.sunrise && closing.at < day.sunset
+                    }
+                assertTrue(inItsPart, "${closing.type} at ${closing.at} in ${place.label}")
+            }
         }
+    }
+
+    /** Nightfall on [date] where she is. */
+    private fun AppModel.nightfall(date: LocalDate): Instant = assertNotNull(day(date)).zmanim.nightfall
+
+    private val november = mapOf(LocalDate(2026, 11, 1) to Onah.DAY)
+
+    @Test
+    fun aMikvahAfterAPastPeriodStaysAtNightWhereNightFallsLater() = keepsFacts(november, brooklyn, listOf(miami))
+
+    @Test
+    fun soDoThoseOfTwoPastPeriods() =
+        keepsFacts(november + (LocalDate(2026, 10, 4) to Onah.DAY), brooklyn, listOf(miami))
+
+    @Test
+    fun theHefsekAndMikvahOfAPastPeriodStayInTheirDaysFarToTheWest() =
+        keepsFacts(mapOf(LocalDate(2026, 11, 22) to Onah.DAY), jerusalem, listOf(losAngeles))
+
+    @Test
+    fun aMikvahOfAnEarlierNightStaysAtNightWhereverItsCityIsCorrected() {
+        val night = LocalDate(2026, 12, 10)
+        clock.time = Instant.parse("2026-12-13T15:00:00Z")
+
+        /** Saves the mikvah in Brooklyn, corrects it with [correct], and checks that it is after nightfall in Miami. */
+        fun staysAtNight(correct: () -> Unit) {
+            model.pressOn(night, Action.MIKVAH)
+            model.entry.submit()
+            val made = model.confirming.single()
+            correct()
+            val moved = model.confirming.single()
+            assertEquals(made.id to miami, moved.id to moved.place)
+            assertEquals(night, model.entryDay(EntryType.MIKVAH, moved.at, miami))
+            assertTrue(made.at < inMiami.nightfall(night), "the moment it had is before nightfall there")
+            assertTrue(moved.at >= inMiami.nightfall(night))
+            store.entries.delete(made.id)
+        }
+        staysAtNight { model.correctPlace(miami) }
+        staysAtNight {
+            model.editConfirming()
+            model.pickPlace(miami)
+            model.entry.submit()
+        }
+    }
+
+    /** A phone in Miami, for its times. */
+    private val inMiami by lazy {
+        AppModel(freshStore(clock), NoPlatform, clock).also { it.chooseDefaultPlace(miami) }
     }
 
     @Test
