@@ -393,7 +393,7 @@ class ScreenshotTest : ScreenshotTests() {
     /** The button is round, 280 dp on an upright phone, and takes the room left: 72 dp where the page scrolls. */
     @Test
     fun inEveryWindowTodayIsWholeAndItsButtonTakesTheRoomLeftDownToItsLeast() =
-        wholeInEveryWindow("today", todays) { name, scene ->
+        wholeInEveryWindow("today", todays) { name, window, fontScale, scene ->
             val buttons =
                 Action.entries.map { a -> composed { it(stringResource(Res.string.record_action, typeName(a.type))) } }
             val (faces, scrollers) =
@@ -402,7 +402,7 @@ class ScreenshotTest : ScreenshotTests() {
             val diameter = face.width / INNER_SHARE
             assertTrue(abs(face.width - face.height) < 1, "round: $name")
             assertTrue(diameter in LEAST - 1..FULL + 1, "between its least and its full size: $name")
-            if (name.startsWith("today-plain-phone-x1-")) {
+            if (window == TestWindow.PHONE && fontScale == 1f && "plain" in name) {
                 assertTrue(diameter > FULL - 1, "full size: $name")
             }
             // A button below its full size that the page does not scroll for would leave room it could take.

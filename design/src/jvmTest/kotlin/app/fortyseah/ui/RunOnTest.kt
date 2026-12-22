@@ -20,7 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** A scene frees each frame it is done with, leaving the one it hands back to read, and its own pixels at the end. */
+/** A scene draws on only until it is still, and frees each frame but the one handed back, and its pixels at the end. */
 class RunOnTest {
     @Test
     fun noMoreFramesLeaveTheFirstOpen() =

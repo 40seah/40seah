@@ -1046,8 +1046,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
   with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
-- `SETTLING_FRAMES`: two seconds of frames, the most any of the app's motion takes to settle; pass it as `frames` to
-  `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
+  to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
   kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and
   closes every image it is given or draws except the one it hands back, so read an image before passing it in.
@@ -1081,6 +1081,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `tagged`: whether a node carries a test tag.
+- `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
   keeps aside. Also on a scene already on screen.
 

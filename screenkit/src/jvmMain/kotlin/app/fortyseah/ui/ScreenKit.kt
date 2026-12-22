@@ -329,14 +329,16 @@ abstract class ScreenshotTests {
 
     /**
      * Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]); then runs
-     * [check] on each drawing, given its name.
+     * [check] on each drawing, given its name, window and font size.
      */
     protected fun wholeInEveryWindow(
         prefix: String,
         pages: Map<String, @Composable () -> Unit>,
-        check: (name: String, scene: ImageComposeScene) -> Unit = { _, _ -> },
+        check: (name: String, window: TestWindow, fontScale: Float, scene: ImageComposeScene) -> Unit =
+            { _, _, _, _ -> },
     ) = inEveryWindow(prefix, pages) { name, window, fontScale, rtl, page ->
-        drawnWhole(name, window, rtl, fontScale, asPage = true, check = { check(name, it) }, content = page)
+        val checked = { scene: ImageComposeScene -> check(name, window, fontScale, scene) }
+        drawnWhole(name, window, rtl, fontScale, asPage = true, check = checked, content = page)
     }
 
     /** Once what shows has settled, such as a sheet rising, taps [at] with a finger, then lets that settle too. */
@@ -363,7 +365,7 @@ private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(
 /** The text of [key] in the language the test is in. */
 fun string(key: StringResource): String = runBlocking { getString(key) }
 
-/** Two seconds of frames at 60 a second: the most any of the app's motion takes to settle ([runOn] stops before). */
+/** Two seconds of frames at 60 a second, enough for all the app's motion but the celebration; [runOn] stops sooner. */
 const val SETTLING_FRAMES = 120
 
 /** One frame at 60 a second, in nanoseconds, for a scene's clock. */
@@ -376,8 +378,8 @@ const val LARGEST_FONT = 2f
 val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
- * Draws up to [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, until nothing
- * moves (a `delay` is no motion: see [advance]); closes [first] and each frame but the last, which it hands back open.
+ * Draws up to [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, until
+ * nothing moves (a `delay` is no motion: see [advance]); closes [first] and each frame but the last, handed back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
@@ -561,11 +563,11 @@ fun <T> nodesDrawn(
 ): List<T> = whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.placedNodes().flatMap(read) }
 
 /** [whileComposed] in [window] or, [asPage], its page's room, one pixel per dp, at [fontScale]. */
-private fun <T> whileInWindow(
+fun <T> whileInWindow(
     window: TestWindow,
-    rtl: Boolean,
-    fontScale: Float,
-    asPage: Boolean,
+    rtl: Boolean = false,
+    fontScale: Float = 1f,
+    asPage: Boolean = false,
     frames: Int = 0,
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,

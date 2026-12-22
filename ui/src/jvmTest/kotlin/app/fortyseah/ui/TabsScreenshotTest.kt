@@ -198,9 +198,11 @@ class TabsScreenshotTest : ScreenshotTests() {
         val model = AppModel(freshStore(clock), platform, clock)
         val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
+        var shown = emptyList<String>()
         // At the large font no word on Welcome may break.
-        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, content = welcome)
-        val shown = textsDrawn(welcome)
+        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, check = {
+            shown = it.texts()
+        }, content = welcome)
         listOf(
             Res.string.app_name,
             Res.string.welcome_line,
@@ -307,7 +309,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     /** One sweep for both checks, as it draws hundreds of calendars. */
     @Test
     fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
-        wholeInEveryWindow("calendar", calendars) { name, scene -> scene.assertTallEnough(name) }
+        wholeInEveryWindow("calendar", calendars) { name, _, _, scene -> scene.assertTallEnough(name) }
 
     /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
     private fun ImageComposeScene.assertTallEnough(name: String) {
@@ -401,23 +403,18 @@ class TabsScreenshotTest : ScreenshotTests() {
             val day = composed { it(shortDateText(shown)) }
             val title = composed { it(civilMonthYear(shown)) }
 
-            fun settled(first: (SemanticsNode) -> Boolean) =
-                whereDrawn(
-                    TestWindow.TINY_SIDE,
-                    asPage = true,
-                    frames = SETTLING_FRAMES,
-                    content = page,
-                    first = first,
-                ) {
-                    VerticalScrollAxisRange in it.config
-                }
-            val (days, sheets) = settled { day in descriptionsOf(it) }
-            val sheet = sheets.single()
-            assertTrue(days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }, "$shown in view")
-            assertTrue(settled { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
-            val strip = string(Res.string.calendar_dates_shown)
-            val (strips, _) = settled { strip in textsOf(it) }
-            assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
+            whileInWindow(TestWindow.TINY_SIDE, asPage = true, frames = SETTLING_FRAMES, content = page) { scene ->
+                fun drawn(first: (SemanticsNode) -> Boolean) =
+                    scene.whereDrawn(first) { VerticalScrollAxisRange in it.config }
+                val (days, sheets) = drawn { day in descriptionsOf(it) }
+                val sheet = sheets.single()
+                val inView = days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }
+                assertTrue(inView, "$shown in view")
+                assertTrue(drawn { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
+                val strip = string(Res.string.calendar_dates_shown)
+                val strips = drawn { strip in textsOf(it) }.first
+                assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
+            }
         }
     }
 
