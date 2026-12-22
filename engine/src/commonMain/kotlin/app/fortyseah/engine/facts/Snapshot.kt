@@ -34,8 +34,10 @@ import app.fortyseah.engine.time.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.yearMonth
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -208,6 +210,29 @@ class Snapshot internal constructor(
         // Just after the last entry, but never past the deadline itself.
         return last?.let { (it + Estimates.MOMENT).coerceAtMost(deadline - 1.milliseconds).coerceAtLeast(before) }
             ?: before
+    }
+
+    /**
+     * An entry of [type] at [at] in [from], with no time she gave, moved [to] a place: its day's [usualTime] or noon
+     * there. If saved ([id]) it passes no other entry, unless a mikvah would be before nightfall and so not count.
+     */
+    fun timeInPlace(
+        type: EntryType,
+        at: Instant,
+        from: Place,
+        to: Place,
+        id: String? = null,
+    ): Instant {
+        val date = entryDate(type, at, from)
+        val time = usualTime(type, date, to, except = id) ?: Estimates.noon(date, to)
+        if (id == null) return time
+        val (before, after) = entries.filter { it.id != id }.map { it.at }.partition { it < at }
+        val held =
+            time
+                .coerceAtMost((after.minOrNull() ?: Instant.DISTANT_FUTURE) - 1.milliseconds)
+                .coerceAtLeast((before.maxOrNull() ?: Instant.DISTANT_PAST) + 1.milliseconds)
+        val beforeNight = type == EntryType.MIKVAH && held < clock.boundaries(date, to).nightfall
+        return if (beforeNight) time else held
     }
 
     /** A day's card: today's from what Today shows now, another's from the middle of its day. */
@@ -401,6 +426,8 @@ class Snapshot internal constructor(
 object Estimates {
     private val MARGIN = 30.minutes
 
+    private const val NOON = 12
+
     /** A step past an entry, to place or check the next; the mikvah is held one before a limit, the hefsek two. */
     internal val MOMENT = 1.minutes
 
@@ -415,4 +442,10 @@ object Estimates {
 
     /** An entry with no time of its own at night, such as a mikvah: half an hour after [nightfall], well inside it. */
     fun intoNight(nightfall: Instant): Instant = nightfall + MARGIN
+
+    /** An entry of [date] at [place] whose time she has still to choose: noon. */
+    fun noon(
+        date: LocalDate,
+        place: Place,
+    ): Instant = date.atTime(NOON, 0).toInstant(place.timeZone)
 }

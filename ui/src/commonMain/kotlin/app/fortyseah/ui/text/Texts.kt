@@ -73,7 +73,6 @@ import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
 import app.fortyseah.ui.res.status_seven_days_begin
 import app.fortyseah.ui.res.status_shailah_pending
-import app.fortyseah.ui.res.text_in_place
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_birth
 import app.fortyseah.ui.res.type_hefsek
@@ -176,7 +175,7 @@ fun textInPlace(
     text: String,
     place: Place,
     current: Place? = null,
-): String = stringResource(Res.string.text_in_place, text, placeLabel(place, current))
+): String = dateLineText(text, placeLabel(place, current))
 
 /** Whether [this] line says a time, a day or a night, which depends on the city. */
 private val StatusLine.namesCity: Boolean

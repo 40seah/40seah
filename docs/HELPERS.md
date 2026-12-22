@@ -343,7 +343,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `shortDateText`: "Thu, Dec 17".
   - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
-  - `dateLineText`: two parts of a line about a date, joined: "Friday · 26 Kislev".
+  - `dateLineText`: two parts of one line, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
   - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
@@ -451,7 +451,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   even one not taken.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
-- `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every `usualTime` is.
+- `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
+  hefsek or mikvah is.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
@@ -777,11 +778,13 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
+  - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved in
+    another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
-- `Estimates`, `beforeDeadline`, `intoNight`, and internal to the engine `hefsekBefore`, `mikvahBefore` and `MOMENT`:
-  where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, or just before a
-  limit; and a moment past an entry.
+- `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
+  `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
+  until she chooses a time, or just before a limit; and a moment past an entry.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 
@@ -813,6 +816,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `asksAboutBedikah`: a shailah about a bedikah with a given answer; pending, it holds that bedikah's tick and
   counts as asked for the missing-bedikah warning.
 - `isOfADay`: a hefsek or mikvah, of a day or a night, with no time row of its own.
+- `hasTime`: whether an entry's saved time may be shown: not a missed bedikah's, which only stands for its day.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
@@ -1054,8 +1058,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
-- `TestWaits`, `advance`: a scene's delays on a clock the test moves by hand, passed to `whileComposed` or `drawingApp`
-  as `waits`. Never wait in real time.
+- `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
+  `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Never wait in real time.
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.

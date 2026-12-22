@@ -2,7 +2,6 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.QuietButton
@@ -30,8 +29,7 @@ fun RecentlyDeleted(model: AppModel) {
     Section(null) {
         deleted.forEach { e ->
             val tz = e.place.timeZone
-            // A missed day's bedikah is of the day, at no time she gave, as on the day card.
-            val at = if (e.type == EntryType.MISSED_BEDIKAH) shortDateText(e.at, tz) else dateTimeText(e.at, tz)
+            val at = if (e.type.hasTime) dateTimeText(e.at, tz) else shortDateText(e.at, tz)
             RowFrame(
                 typeName(e.type),
                 detail = textInPlace(at, e.place),

@@ -49,6 +49,8 @@ import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TravelDialog
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_use_current
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
@@ -64,6 +66,7 @@ import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one stored location and where it came from (synthetic history). */
+@OptIn(ExperimentalCoroutinesApi::class)
 class LocationTest : ScreenshotTests() {
     private val clock = TestClock()
     private val store = freshStore(clock)
@@ -626,7 +629,7 @@ class LocationTest : ScreenshotTests() {
         platform.locationAllowed = true
         platform.timeZone = jerusalem.timeZone
         val model = inSevenDays()
-        val waits = TestWaits()
+        val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
             model.foundPlace(london)
             render()
@@ -645,7 +648,7 @@ class LocationTest : ScreenshotTests() {
         platform.timeZone = brooklyn.timeZone
         val model = inSevenDays()
         model.foundPlace(brooklyn)
-        val waits = TestWaits()
+        val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
             waits.advance(10.seconds)
             render()
@@ -762,7 +765,7 @@ class LocationTest : ScreenshotTests() {
     fun withLocationOnTheQuestionWaitsForThePhonesPlace() {
         platform.locationAllowed = true
         val model = inLondon()
-        val waits = TestWaits()
+        val waits = UnconfinedTestDispatcher()
         val title = string(Res.string.travel_title)
         drawingApp(model, waits = waits) {
             waits.advance(9.seconds)
@@ -785,7 +788,7 @@ class LocationTest : ScreenshotTests() {
 
         /** Whether the question shows as she returns on the clock of [zone], before the phone had time to find her. */
         fun asksOnReturnIn(zone: TimeZone): Boolean =
-            drawingApp(model, waits = TestWaits()) {
+            drawingApp(model, waits = UnconfinedTestDispatcher()) {
                 model.leaveApp()
                 platform.timeZone = zone
                 model.returnToApp()
@@ -800,7 +803,7 @@ class LocationTest : ScreenshotTests() {
     fun leavingTheAppEndsTheWait() {
         platform.locationAllowed = true
         val model = inLondon()
-        val waits = TestWaits()
+        val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
             waits.advance(9.seconds)
             // Nothing is drawn while she is away, as on an iPhone.
@@ -821,7 +824,7 @@ class LocationTest : ScreenshotTests() {
     fun anOldPlaceFromThePhoneDoesNotSilenceTheQuestion() {
         platform.locationAllowed = true
         val model = inLondon()
-        val waits = TestWaits()
+        val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
             waits.advance(5.seconds)
             model.foundPlace(brooklyn)
@@ -840,7 +843,7 @@ class LocationTest : ScreenshotTests() {
     fun theRightPlaceFromThePhoneMeansNoQuestion() {
         platform.locationAllowed = true
         val model = inLondon()
-        val waits = TestWaits()
+        val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
             model.foundPlace(london)
             render()

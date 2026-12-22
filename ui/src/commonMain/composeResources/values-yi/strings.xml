@@ -98,7 +98,6 @@
     <string name="shailah_kind_stain">פלעק</string>
     <string name="shailah_kind_bedikah">בדיקה</string>
     <string name="shailah_kind_other">אנדערש</string>
-    <string name="shailah_time_kind">%1$s · %2$s</string>
     <string name="shailos_title">אפענע שאלות</string>
     <string name="shailos_none">קיין אפענע שאלות</string>
     <plurals name="shailos_open">
@@ -234,7 +233,6 @@
     <string name="travel_still">נאך אלץ אין %1$s</string>
     <string name="moved_title">שלום עליכם, %1$s</string>
     <string name="moved_plain">די זמנים גייען יעצט לויט %1$s.</string>
-    <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>

@@ -21,10 +21,10 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
 import app.fortyseah.ui.res.answer_effect_ok
-import app.fortyseah.ui.res.shailah_time_kind
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
 import app.fortyseah.ui.text.answerName
+import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.statusText
@@ -76,7 +76,7 @@ internal fun answerEffect(
 @Composable
 private fun timeAndKind(shailah: StoredEntry): String {
     val time = timeText(shailah.at, shailah.place.timeZone)
-    val text = shailah.shailahKind?.let { stringResource(Res.string.shailah_time_kind, time, kindName(it)) } ?: time
+    val text = shailah.shailahKind?.let { dateLineText(time, kindName(it)) } ?: time
     return textInPlace(text, shailah.place)
 }
 

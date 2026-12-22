@@ -1122,6 +1122,17 @@ class ConfirmationTest : ScreenshotTests() {
     }
 
     @Test
+    fun aMissedBedikahShowsItsDayAndNotTheAppsMidday() {
+        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = false)
+        val missed = model.confirming.single()
+        val texts = textsDrawn { Saved(listOf(missed), locationOff = false) }
+        val (day, time) =
+            composed { keep -> keep(shortDateText(missed.date) to timeText(missed.at, missed.place.timeZone)) }
+        assertTrue(day in texts, "$texts")
+        assertTrue(texts.none { time in it }, "$texts")
+    }
+
+    @Test
     fun aMikvahShowsItsNight() {
         val texts = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
         assertTrue(string(Res.string.entry_night_of) in texts, "$texts")

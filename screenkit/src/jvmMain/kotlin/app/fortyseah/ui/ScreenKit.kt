@@ -45,13 +45,10 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.breaksInsideAWord
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Delay
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.InternalCoroutinesApi
-import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.skia.EncodedImageFormat
@@ -60,7 +57,6 @@ import java.awt.ComponentOrientation
 import java.io.File
 import java.util.Locale
 import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -69,7 +65,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 
 /**
@@ -481,36 +476,12 @@ fun <T> whileComposed(
         then(it)
     }
 
-/**
- * A scene's delays on a clock that moves only by [advance], never in real time. Ours, as kotlinx-coroutines-test is
- * not taken.
- */
-@OptIn(InternalCoroutinesApi::class)
-class TestWaits :
-    CoroutineDispatcher(),
-    Delay {
-    private var time = Duration.ZERO
-    private val waiting = mutableListOf<Pair<Duration, CancellableContinuation<Unit>>>()
-
-    override fun dispatch(
-        context: CoroutineContext,
-        block: Runnable,
-    ) = block.run()
-
-    override fun scheduleResumeAfterDelay(
-        timeMillis: Long,
-        continuation: CancellableContinuation<Unit>,
-    ) {
-        waiting += time + timeMillis.milliseconds to continuation
-    }
-
-    /** Moves the clock on [by], ending every delay that is over by then. */
-    fun advance(by: Duration) {
-        time += by
-        val over = waiting.filter { (end, _) -> end <= time }
-        waiting -= over.toSet()
-        over.forEach { (_, continuation) -> continuation.resume(Unit) }
-    }
+/** Moves the clock of a scene's delays on [by], ending every one that is over by then; none waits in real time. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestDispatcher.advance(by: Duration) {
+    scheduler.advanceTimeBy(by)
+    // The line above stops just before what is due at that very moment.
+    scheduler.runCurrent()
 }
 
 /** A scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the 24 hour clock. */

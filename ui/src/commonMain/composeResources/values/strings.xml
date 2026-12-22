@@ -106,7 +106,6 @@
     <string name="shailah_kind_stain">Stain</string>
     <string name="shailah_kind_bedikah">Bedikah</string>
     <string name="shailah_kind_other">Other</string>
-    <string name="shailah_time_kind">%1$s · %2$s</string>
     <string name="shailos_title">Open shailos</string>
     <string name="shailos_none">No open shailos</string>
     <plurals name="shailos_open">
@@ -244,7 +243,6 @@
     <string name="travel_still">Still in %1$s</string>
     <string name="moved_title">Hello, %1$s</string>
     <string name="moved_plain">Your times now follow %1$s.</string>
-    <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbat or Yom Tov</string>

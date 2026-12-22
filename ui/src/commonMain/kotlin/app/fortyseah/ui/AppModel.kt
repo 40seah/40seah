@@ -25,6 +25,7 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
 import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.Estimates
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.SevenDay
 import app.fortyseah.engine.facts.Snapshot
@@ -1492,36 +1493,16 @@ class AppModel(
     private fun EntryDraft.inPlace(to: Place): EntryDraft =
         when {
             to == place -> this
-            type.isOfADay || !timeChosen -> copy(place = to, at = savedAt(to) ?: inOrder(entryDay(this), to))
+            type.isOfADay || !timeChosen -> copy(place = to, at = savedAt(to) ?: timeInPlace(to))
             else -> copy(place = to)
         }
 
+    /** When it is saved, having no time she gave, once moved [to] a place ([Snapshot.timeInPlace]). */
+    private fun EntryDraft.timeInPlace(to: Place): Instant =
+        snapshotOf(to).timeInPlace(type, at, place, to, editing?.id).wholeMillisUp()
+
     /** The moment it is stored with, if that was at [to] and she changed neither its type nor its day since. */
     private fun EntryDraft.savedAt(to: Place): Instant? = editing?.takeIf { asSaved && it.place == to }?.at
-
-    /**
-     * Its [timeOn] at [to]; once saved, held between the entries before and after it, by the least step, so as to pass
-     * none. A mikvah is never held before nightfall, when it would not count.
-     */
-    private fun EntryDraft.inOrder(
-        date: LocalDate,
-        to: Place,
-    ): Instant {
-        val time = timeOn(type, date, to)
-        if (editing == null) return time
-        val (before, after) =
-            store.entries
-                .active()
-                .filter { it.id != editing.id }
-                .map { it.at }
-                .partition { it < at }
-        val held =
-            time
-                .coerceAtMost((after.minOrNull() ?: Instant.DISTANT_FUTURE) - 1.milliseconds)
-                .coerceAtLeast((before.maxOrNull() ?: Instant.DISTANT_PAST) + 1.milliseconds)
-        val beforeNight = type == EntryType.MIKVAH && held < halachicClock().boundaries(date, to).nightfall
-        return if (beforeNight) time else held
-    }
 
     /** This entry as a [type] of [date], at its [timeOn] that day, unless it is saved and still on its own day. */
     private fun EntryDraft.movedTo(
@@ -1538,7 +1519,7 @@ class AppModel(
         date: LocalDate,
         place: Place,
     ): Instant =
-        usualTime(type, date, place, except = editing?.id) ?: ownTime ?: date.atTime(12, 0).toInstant(place.timeZone)
+        usualTime(type, date, place, except = editing?.id) ?: ownTime ?: Estimates.noon(date, place)
 
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
     override fun pickClock(time: LocalTime) {

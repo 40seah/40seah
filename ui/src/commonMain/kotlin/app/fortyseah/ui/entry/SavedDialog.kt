@@ -60,7 +60,8 @@ fun SavedDialog(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
             if (entry != null) {
-                val time = if (entry.type.isOfADay) null else timeText(entry.at, entry.place.timeZone)
+                val timed = entry.type.hasTime && !entry.type.isOfADay
+                val time = if (timed) timeText(entry.at, entry.place.timeZone) else null
                 entryLines(entry.type, entryDay(entry.type, entry.at, entry.place), time).forEach { Text(it) }
                 if (entry.type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
                     Text(answerName(entry.shailahOutcome))

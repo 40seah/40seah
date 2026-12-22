@@ -205,7 +205,7 @@ private fun monthsSpan(
 fun hebrewNumber(number: Int): String =
     if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(number) else number.toString()
 
-/** Two parts of a line about a date, joined: "Friday · 26 Kislev". */
+/** Two parts of one line, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY". */
 @Composable
 fun dateLineText(
     first: String,
