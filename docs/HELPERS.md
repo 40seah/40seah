@@ -84,8 +84,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name;
   past the smallest it wraps.
-- `WholeWords`: text that may wrap between words but never inside one, stepping down to fit, such as the round
-  button's label.
+- `WholeWords`: text that may wrap between words, or after a dash, but never inside a word, stepping down to fit, such as
+  the round button's label or a row's title. Centered unless told otherwise.
 - `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
   `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
 
@@ -422,6 +422,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
+- `shortRuleTitle`, `shortOptionLabel`: the same two in the few words a row of the Custom list has room for
+  (`rule_<key>_short`, `option_<value>_short`), or the full text where there is no short one.
 - `ravQuestionTitle`: a question for the rav's title, its rule's or `rav_question_<key>`.
 - `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
   and as shown.
@@ -475,7 +477,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
   Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
-- `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
+- `SourceCard`: a source's card, ending with its rule's row, in full.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
@@ -582,10 +584,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
+- `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
 - `languageName`: the language row's value.
-- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
+- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
+  full.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 
@@ -860,9 +863,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
-  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, and its row in
-  docs/presets/presets.md, with a cell for every root preset; a new topic also needs a `group_` string. A time
-  is not a rule: it goes in the zmanim table.
+  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
+  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
+  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
+  zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule an open question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).

@@ -14,6 +14,7 @@ each item on one line, since GitHub shows every line break in release notes and 
 - When the phone's time zone changes, the app asks where you are, and says when to ask your rav.
 - Undo is gone: Edit is on the confirmation, and Delete asks first.
 - A mikvah recorded before nightfall now counts. One saved in an earlier version stays as it was.
+- The Custom list is easier to scan: a short name and value for each rule, explained on its own page.
 
 ## 0.1.3
 

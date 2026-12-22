@@ -1,9 +1,11 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.model.changelog
 import app.fortyseah.ui.parts.markedTerms
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.parts.termWords
+import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import java.io.File
@@ -56,6 +58,17 @@ class StringsTest {
     fun noTextIsWrittenInTwoModules() {
         val twice = keys(ENGLISH).repeated()
         assertTrue(twice.isEmpty(), "Keep each text in one module, the lowest that shows it: $twice")
+    }
+
+    @Test
+    fun noTwoOptionsOfARuleReadTheSameInTheCustomList() {
+        (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
+            val texts = texts(language)
+            SettingsCodec.rules.forEach { rule ->
+                val same = rule.options.map { texts.getValue(shortOptionLabel(it).key) }.repeated()
+                assertTrue(same.isEmpty(), "$language ${rule.key} has options that read the same: $same")
+            }
+        }
     }
 
     /** All of [language]'s text and its changelog, which What's new shows too (ADR 0073). */

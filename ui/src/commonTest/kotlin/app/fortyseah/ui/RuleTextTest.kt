@@ -16,6 +16,8 @@ import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.settings.ravQuestionTitle
 import app.fortyseah.ui.settings.ruleTitle
+import app.fortyseah.ui.settings.shortOptionLabel
+import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.ui.text.named
 import app.fortyseah.ui.text.namedOrNull
@@ -39,6 +41,14 @@ class RuleTextTest {
         RavQuestion.entries.forEach { assertNotNull(ravQuestionTitle(it)) }
         // Each of the calendar's times says, on its card, what the calendar counts from it.
         CalendarTime.entries.forEach { Res.allStringResources.named(it.key + ".note") }
+    }
+
+    @Test
+    fun aShortNameOrValueIsUsedWhereThereIsOneAndTheFullTextElsewhere() {
+        assertEquals("rule_vestos_during_the_onah_short", shortRuleTitle("vestos.during-the-onah").key)
+        assertEquals("option_affection_a_stringency_short", shortOptionLabel("affection-a-stringency").key)
+        assertEquals(ruleTitle("time.dawn"), shortRuleTitle("time.dawn"))
+        assertEquals(optionLabel("kept"), shortOptionLabel("kept"))
     }
 
     @Test

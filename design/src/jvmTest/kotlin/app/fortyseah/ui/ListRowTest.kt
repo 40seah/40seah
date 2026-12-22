@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
@@ -7,9 +8,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.theme.breaksInsideAWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** A row's value sits beside its title when both fit on one line, and under it otherwise, so no word breaks. */
@@ -40,6 +44,17 @@ class ListRowTest {
         val beside = size(800, "The phone's language").height
         val under = size(300, "The phone's language").height
         assertTrue(under > beside, "$under should hold the value on a line under the title, taller than $beside")
+    }
+
+    @Test
+    fun aTitleTooWideForItsRowKeepsItsWordWhole() {
+        val title =
+            nodesDrawn(
+                fontScale = LARGEST_FONT,
+                content = { Box(Modifier.width(240.dp)) { ListRow("Notifications") } },
+                read = ::layoutsOf,
+            ).single()
+        assertFalse(breaksInsideAWord(title))
     }
 
     @Test

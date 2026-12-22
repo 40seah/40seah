@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import app.fortyseah.ui.theme.CapFontScale
@@ -50,6 +51,7 @@ import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 
 // The one list style (design canvas, "Settings · less flat", option B): every list is built from these.
@@ -293,7 +295,7 @@ fun RowFrame(
         end = end,
     ) {
         Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
+            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, textAlign = TextAlign.Start)
             if (detail != null) DetailText(detail, enabled = enabled)
         }
     }
