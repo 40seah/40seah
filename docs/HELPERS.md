@@ -416,6 +416,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
+- `shortRuleTitle`, `shortOptionLabel`: the same two in the few words a row of the Custom list has room for
+  (`rule_<key>_short`, `option_<value>_short`), or the full text where there is no short one.
 - `ravQuestionTitle`: a question for the rav's title, its rule's or `rav_question_<key>`.
 - `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
   and as shown.

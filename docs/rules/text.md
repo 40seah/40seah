@@ -10,7 +10,10 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
 - Android's `iw` and `ji` folders are copied by the build. Never edit or add them by hand.
 - A key lives in the lowest module that shows it, once. Never write the same text under two keys.
 - Rule and preset text follows the pattern `RuleText.kt` reads: `rule_<key>`, `option_<value>`,
-  `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores.
+  `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores. A rule or option too long for
+  one line of the Custom list has a short text beside it too, `rule_<key>_short` or `option_<value>_short`. It may
+  say less than the full text, never something else, and no two options of a rule may read the same. It may repeat
+  another key's text.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells
   שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0077, `StringsTest`). Keys and code names keep their
   current spelling.

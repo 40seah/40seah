@@ -18,7 +18,13 @@ internal fun textNamed(name: String): StringResource = Res.allStringResources.na
 /** As [textNamed], or null where there is no string called [name]. */
 internal fun textNamedOrNull(name: String): StringResource? = Res.allStringResources.namedOrNull(name)
 
+/** The text called [name] as a row of the Custom list has room for it: `<name>_short`, or the full text without one. */
+private fun shortTextNamed(name: String): StringResource = textNamedOrNull("${name}_short") ?: textNamed(name)
+
 fun ruleTitle(key: String): StringResource = textNamed("rule_$key")
+
+/** A rule's name on the Custom list: `rule_<key>_short`, or [ruleTitle] where there is none. */
+fun shortRuleTitle(key: String): StringResource = shortTextNamed("rule_$key")
 
 /** The heading of one topic of the Custom page: `group_<topic>`. */
 fun groupTitle(group: RuleGroup): StringResource = textNamed("group_${group.name.lowercase()}")
@@ -29,6 +35,9 @@ fun ravQuestionTitle(question: RavQuestion): StringResource =
 
 /** The label of one option of a choice rule. */
 fun optionLabel(option: String): StringResource = textNamed("option_$option")
+
+/** An option's label on the Custom list: `option_<value>_short`, or [optionLabel] where there is none. */
+fun shortOptionLabel(option: String): StringResource = shortTextNamed("option_$option")
 
 fun presetTitle(preset: PresetId): StringResource = textNamed("preset_${preset.key}")
 
