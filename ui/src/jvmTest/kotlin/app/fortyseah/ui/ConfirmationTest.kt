@@ -7,9 +7,13 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SettingScope
 import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.slot
 import app.fortyseah.design.res.ok
+import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
@@ -18,6 +22,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
@@ -47,7 +52,6 @@ import app.fortyseah.ui.text.timeText
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -334,9 +338,6 @@ class ConfirmationTest : ScreenshotTests() {
         return model.confirming.single()
     }
 
-    /** [entry]'s local time where it was made. */
-    private fun clockTimeOf(entry: StoredEntry) = entry.at.toLocalDateTime(entry.place.timeZone)
-
     @Test
     fun correctingAnEntryMadeNowMovesMikvahNightWithLocationOff() {
         // The hefsek of Thursday Dec 3, pressed at 3 PM in Brooklyn.
@@ -424,49 +425,122 @@ class ConfirmationTest : ScreenshotTests() {
         assertTrue(hefsek.at < model.sunset(day, jerusalem))
     }
 
-    @Test
-    fun correctingPastPeriodsKeepsTheirDatesAndOnahs() {
-        val days = listOf(LocalDate(2026, 10, 25) to Onah.DAY, LocalDate(2026, 9, 27) to Onah.NIGHT)
+    /** What the engine makes of sightings from [first] on: those filed on each day, and its onahs and why. */
+    private fun factsFrom(first: LocalDate) =
+        (0..70).mapNotNull { model.day(first.plusDays(it)) }.map { day ->
+            val sightings = day.entries.filter { it.type == EntryType.SIGHTING }.map { it.id }
+            Triple(day.hebrewDate, sightings, day.onahs.map { it.onah to it.why })
+        }
 
-        /** What the engine makes of the periods, a day at a time: the entries filed on it, and its onahs and why. */
-        fun facts() =
-            (0..70).mapNotNull { model.day(LocalDate(2026, 9, 27).plusDays(it)) }.map { day ->
-                val sightings = day.entries.filter { it.type == EntryType.SIGHTING }.map { it.id }
-                Triple(day.hebrewDate, sightings, day.onahs.map { it.onah to it.why })
-            }
+    /** Past periods on [days], saved in [from], keep the engine's facts in each city of [corrections], one by one. */
+    private fun keepsFacts(
+        days: Map<LocalDate, Onah>,
+        from: Place,
+        corrections: List<Place>,
+    ) {
+        model.chooseDefaultPlace(from)
         model.savePastPeriods(days.map { (date, onah) -> PastPeriod(date, onah) }, wentToMikvah = true)
-        val before = facts()
+        val before = factsFrom(days.keys.min())
         assertTrue(before.any { it.third.isNotEmpty() })
-        // A city picked by mistake first: the times stay the app's own.
-        for (place in listOf(jerusalem, london, jerusalem)) {
+        for (place in corrections) {
             model.correctPlace(place)
             assertEquals(setOf(place), model.confirming.map { it.place }.toSet())
-            assertEquals(before, facts(), place.label)
+            assertEquals(before, factsFrom(days.keys.min()), "${from.label} to ${place.label}")
         }
     }
 
     @Test
-    fun aSinglePastPeriodKeepsItsClockTimeEachTimeItIsCorrected() {
-        model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 5), Onah.DAY)), wentToMikvah = false)
-        val time = clockTimeOf(model.confirming.single())
+    fun correctingPastPeriodsKeepsTheirDatesAndOnahs() =
+        // A city picked by mistake first: the next one still gets its own time.
+        keepsFacts(
+            mapOf(LocalDate(2026, 10, 25) to Onah.DAY, LocalDate(2026, 9, 27) to Onah.NIGHT),
+            brooklyn,
+            listOf(jerusalem, london, jerusalem),
+        )
+
+    private val june = mapOf(LocalDate(2026, 6, 22) to Onah.DAY, LocalDate(2026, 5, 25) to Onah.NIGHT)
+
+    @Test
+    fun pastPeriodsKeepTheirOnahsWhereTheSummerSunSetsMuchLater() = keepsFacts(june, brooklyn, listOf(london))
+
+    @Test
+    fun aNightPeriodStaysAtNightWhereItsClockTimeIsStillDay() = keepsFacts(june, melbourne, listOf(london))
+
+    @Test
+    fun aSinglePastPeriodGetsItsOwnTimeInEachCityEvenAfterARestart() {
+        val day = LocalDate(2026, 12, 5)
+        model.savePastPeriods(listOf(PastPeriod(day, Onah.DAY)), wentToMikvah = false)
         for (place in listOf(jerusalem, london)) {
-            model.correctPlace(place)
-            assertEquals(place, model.confirming.single().place)
-            assertEquals(time, clockTimeOf(model.confirming.single()))
+            reopened().correctPlace(place)
+            val moved = model.confirming.single()
+            assertEquals(place, moved.place)
+            val own = Engine.snapshot(emptyList(), model.halachic(), place, now).pastPeriodTime(day, Onah.DAY)
+            // The store keeps whole milliseconds.
+            assertEquals(own.toEpochMilliseconds(), moved.at.toEpochMilliseconds())
         }
     }
 
     @Test
-    fun aBedikahOfAnEarlierDayKeepsItsClockTime() {
-        val ticked = clockTimeOf(savedForYesterday())
-        model.correctPlace(jerusalem)
-        assertEquals(ticked, clockTimeOf(model.confirming.single()))
-        model.confirmed()
-        model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = false)
+    fun aBeforeSunsetBedikahOfAnEarlierDayStaysBeforeSunset() {
+        val day = LocalDate(2026, 12, 5)
+        model.chooseDefaultPlace(miami)
+        model.checkOff(BedikahTime.BEFORE_SUNSET.slot, day)
+        val old = model.confirming.single()
+        assertTrue(old.at > model.sunset(day, brooklyn), "its moment, and its clock time, are after sunset there")
+        model.correctPlace(brooklyn)
+        val moved = model.confirming.single()
+        assertEquals(day, moved.date)
+        assertTrue(moved.at < model.sunset(day, brooklyn))
+        val filed = model.bedikahDays().single { it.date == day }
+        assertEquals(listOf(moved.id), filed.ticks.mapNotNull { it.entry?.id })
+    }
+
+    @Test
+    fun aTimeTheAppChoosesAgainIsNeverStillAhead() {
+        // Half past midnight on Dec 6 in Melbourne is 8:30 AM on Dec 5 in Brooklyn: its sunset is still to come.
+        clock.time = Instant.parse("2026-12-05T13:30:00Z")
+        val day = LocalDate(2026, 12, 5)
+        model.chooseDefaultPlace(melbourne)
+        model.checkOff(BedikahTime.BEFORE_SUNSET.slot, day)
+        model.correctPlace(brooklyn)
+        assertEquals(clock.time, model.confirming.single().at)
+        assertEquals(day, model.confirming.single().date)
+    }
+
+    @Test
+    fun aMissedBedikahStaysOnItsDay() {
+        val day = LocalDate(2026, 12, 4)
+        model.answerMissingBedikah(day, checked = false)
         val missed = model.confirming.single()
-        assertEquals(EntryType.MISSED_BEDIKAH, missed.type)
         model.correctPlace(jerusalem)
-        assertEquals(clockTimeOf(missed), clockTimeOf(model.confirming.single()))
+        val moved = model.confirming.single()
+        assertEquals(EntryType.MISSED_BEDIKAH, moved.type)
+        assertEquals(day, moved.date)
+        assertTrue(moved.at < missed.at, "midday comes sooner there")
+        assertTrue(moved.at < model.sunset(day, jerusalem))
+    }
+
+    @Test
+    fun aBedikahSheEnteredForAnEarlierDayKeepsItsMoment() {
+        model.pressOn(LocalDate(2026, 12, 5), Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.pickClock(LocalTime(12, 0))
+        model.entry.submit()
+        val hers = model.confirming.single()
+        assertEquals(EntryType.BEDIKAH, hers.type)
+        model.correctPlace(jerusalem)
+        assertEquals(jerusalem, model.confirming.single().place)
+        assertEquals(hers.at, model.confirming.single().at)
+    }
+
+    @Test
+    fun aTickedBedikahSheThenEditsKeepsItsMoment() {
+        val ticked = savedForYesterday()
+        model.openEntry(ticked.id)
+        model.entry.submit()
+        model.correctPlace(jerusalem)
+        assertEquals(jerusalem, model.confirming.single().place)
+        assertEquals(ticked.at, model.confirming.single().at)
     }
 
     @Test

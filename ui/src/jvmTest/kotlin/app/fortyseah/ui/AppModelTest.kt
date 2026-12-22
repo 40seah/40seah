@@ -115,7 +115,8 @@ class AppModelTest {
         store.add(sampleSeparation())
         now = Instant.parse("2026-12-04T16:00:00Z")
         val day1 = LocalDate(2026, 12, 4)
-        model.checkOff(BedikahSlot.OfDay(1), day1) { Instant.parse("2026-12-04T11:30:00Z") }
+        val early = Instant.parse("2026-12-04T11:30:00Z")
+        store.entries.add(EntryType.BEDIKAH, early, brooklyn, slot = BedikahSlot.OfDay(1))
         assertEquals(
             false,
             card(4)

@@ -56,6 +56,7 @@ import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.KosherZmanim
 import app.fortyseah.engine.time.LuachZman
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
 import app.fortyseah.engine.time.utcDate
@@ -124,7 +125,9 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.PairSerializer
+import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -697,25 +700,84 @@ class AppModel(
 
     fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
 
-    /** The [entries] of one save, waiting to be confirmed; for [pastPeriods] the app chose the times. */
+    /** A way the app chooses the time of an entry of an earlier day, when she gave none. */
+    private enum class TimeChoice {
+        /** A bedikah's usual time, by its slot. */
+        USUAL,
+
+        /** A bedikah she says she did or missed. */
+        MIDDAY,
+        PERIOD_BY_DAY,
+        PERIOD_AT_NIGHT,
+    }
+
+    /** The app's own time for an entry of [date], kept so another city gets its own time for the same day and onah. */
+    private data class AppTime(
+        val date: LocalDate,
+        val choice: TimeChoice,
+    )
+
+    /** The time [chosen] gives at the [snapshot]'s place, for a bedikah in its [slot]. */
+    private fun timeOf(
+        chosen: AppTime,
+        snapshot: Snapshot,
+        slot: BedikahSlot? = null,
+    ): Instant =
+        when (chosen.choice) {
+            TimeChoice.USUAL -> {
+                notificationPrefs().bedikahAt(
+                    chosen.date,
+                    checkNotNull(slot?.ofDay) { "Chosen only for a bedikah with a usual time" },
+                    snapshot.bedikahDeadline(chosen.date),
+                    snapshot.bedikahStart(chosen.date),
+                    snapshot.place.timeZone,
+                )
+            }
+
+            TimeChoice.MIDDAY -> {
+                snapshot.bedikahTimeOf(chosen.date)
+            }
+
+            TimeChoice.PERIOD_BY_DAY -> {
+                snapshot.pastPeriodTime(chosen.date, Onah.DAY)
+            }
+
+            TimeChoice.PERIOD_AT_NIGHT -> {
+                snapshot.pastPeriodTime(chosen.date, Onah.NIGHT)
+            }
+        }
+
+    /** The [entries] of one save, waiting to be confirmed, with the [appTimes] of those whose time the app chose. */
     private data class Waiting(
         val entries: List<StoredEntry>,
-        val pastPeriods: Boolean = false,
+        val appTimes: Map<String, AppTime>,
     )
 
     /** The saves not yet confirmed, oldest first; entries gone or deleted left out. */
     private val toConfirm: List<Waiting>
         get() =
-            validOrNull { store.settings[TO_CONFIRM_KEY]?.let { Json.decodeFromJsonElement(waitingIds, it) } }
-                .orEmpty()
-                .map { (ids, pastPeriods) -> Waiting(ids.mapNotNull(::standing), pastPeriods) }
+            validOrNull {
+                store.settings[TO_CONFIRM_KEY]?.let { Json.decodeFromJsonElement(waitingRow, it).map(::waiting) }
+            }.orEmpty()
                 .filter { it.entries.isNotEmpty() }
 
-    private fun keepToConfirm(saves: List<Waiting>) =
-        put(
-            TO_CONFIRM_KEY,
-            Json.encodeToJsonElement(waitingIds, saves.map { save -> save.entries.map { it.id } to save.pastPeriods }),
-        )
+    /** A save as [keepToConfirm] keeps it: its entries' ids, each with the day and choice of a time the app chose. */
+    private fun waiting(row: Map<String, Pair<LocalDate, String>?>): Waiting {
+        val appTimes = mutableMapOf<String, AppTime>()
+        for ((id, time) in row) {
+            val (day, choice) = time ?: continue
+            appTimes[id] = AppTime(day, TimeChoice.valueOf(choice))
+        }
+        return Waiting(row.keys.mapNotNull(::standing), appTimes)
+    }
+
+    private fun keepToConfirm(saves: List<Waiting>) {
+        val rows =
+            saves.map { save ->
+                save.entries.associate { e -> e.id to save.appTimes[e.id]?.let { it.date to it.choice.name } }
+            }
+        put(TO_CONFIRM_KEY, Json.encodeToJsonElement(waitingRow, rows))
+    }
 
     /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
     val confirming: List<StoredEntry> get() = toConfirm.firstOrNull()?.entries.orEmpty()
@@ -739,22 +801,17 @@ class AppModel(
         if (isWhereSheIs) chooseDefaultPlace(to)
     }
 
-    /** Moves [confirming] to [to] as [inPlace] does, but a time the app chose keeps its clock time, not its moment. */
+    /** Moves [confirming] to [to] as [inPlace] does, but a time the app chose is chosen again there ([timeOf]). */
     private fun moveConfirming(to: Place) {
         val save = toConfirm.firstOrNull() ?: return
+        val there = snapshotOf(to)
         save.entries.forEach { e ->
-            val moved = draftOf(e).inPlace(to)
-            val keepsClock = !e.type.isOfADay && (save.pastPeriods || e.timeIsTheApps)
-            val at = if (keepsClock) e.at.toLocalDateTime(e.place.timeZone).toInstant(to.timeZone) else moved.at
-            store.entries.edit(e.id, at = at, place = moved.place)
+            // Behind the old city that day may still be going on there: never a time still ahead.
+            val again = save.appTimes[e.id]?.let { timeOf(it, there, e.bedikahSlot).coerceAtMost(there.now) }
+            store.entries.edit(e.id, at = again ?: draftOf(e).inPlace(to).at, place = to)
         }
         entriesChanged()
     }
-
-    /** The app chose its time: a missed bedikah's, or that of one ticked for an earlier day than it was saved. */
-    private val StoredEntry.timeIsTheApps: Boolean
-        get() =
-            type == EntryType.MISSED_BEDIKAH || (type == EntryType.BEDIKAH && date < place.dateOf(createdAt))
 
     /** She confirmed [confirming]: the next save waiting, if any, shows. */
     fun confirmed() = keepToConfirm(toConfirm.drop(1))
@@ -769,11 +826,14 @@ class AppModel(
     /** After [entries] are saved together or answered: they wait to be confirmed, an entry already waiting only once. */
     private fun saved(
         entries: List<StoredEntry>,
-        pastPeriods: Boolean = false,
+        appTimes: Map<String, AppTime> = emptyMap(),
     ) {
         val ids = entries.map { it.id }
-        val others = toConfirm.filter { save -> save.entries.map { it.id } != ids }
-        keepToConfirm(others + Waiting(entries, pastPeriods))
+        val others =
+            toConfirm
+                .map { save -> save.copy(entries = save.entries.filter { it.id !in ids }) }
+                .filter { it.entries.isNotEmpty() }
+        keepToConfirm(others + Waiting(entries, appTimes))
         entriesChanged()
     }
 
@@ -942,6 +1002,7 @@ class AppModel(
         checked: Boolean,
     ) {
         val snapshot = snapshot() ?: return
+        val time = AppTime(date, TimeChoice.MIDDAY)
         // She is asked only about a day she keeps with none recorded, so its first kept slot is open.
         if (checked) {
             val first =
@@ -952,9 +1013,10 @@ class AppModel(
                         ?.times
                         ?.firstOrNull(),
                 ) { "Asked about a day she keeps" }
-            return checkOff(first.slot, date) { it.bedikahTimeOf(date) }
+            return checkOff(first.slot, date, time)
         }
-        saved(listOf(store.entries.add(EntryType.MISSED_BEDIKAH, snapshot.bedikahTimeOf(date), snapshot.place)))
+        val missed = store.entries.add(EntryType.MISSED_BEDIKAH, timeOf(time, snapshot), snapshot.place)
+        saved(listOf(missed), mapOf(missed.id to time))
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
@@ -1017,14 +1079,16 @@ class AppModel(
         val now = clock.now()
         val saved = sightings().mapTo(mutableSetOf()) { it.date }
         val snapshot = snapshotOf(place, now)
-        val times =
+        val chosen =
             periods
                 .filter { it.date !in saved }
-                .map { snapshot.pastPeriodTime(it.date, it.onah) }
-                .filter { it < now }
-                .sorted()
+                .map {
+                    AppTime(it.date, if (it.onah == Onah.DAY) TimeChoice.PERIOD_BY_DAY else TimeChoice.PERIOD_AT_NIGHT)
+                }.associateBy { timeOf(it, snapshot) }
+        val times = chosen.keys.filter { it < now }.sorted()
         if (times.isEmpty()) return true
         val made = times.map { store.entries.add(EntryType.SIGHTING, it, place) }.toMutableList()
+        val appTimes = made.zip(times) { sighting, at -> sighting.id to chosen.getValue(at) }.toMap()
         val sightingTimes =
             store.entries
                 .forEngine()
@@ -1038,7 +1102,7 @@ class AppModel(
                 made += closePeriod(start, next, fitsOnly = true, place)
             }
         }
-        saved(made, pastPeriods = true)
+        saved(made, appTimes)
         return true
     }
 
@@ -1160,7 +1224,13 @@ class AppModel(
     fun checkOff(
         slot: BedikahSlot,
         date: LocalDate? = null,
-        time: ((Snapshot) -> Instant)? = null,
+    ) = checkOff(slot, date, chosen = null)
+
+    /** As [checkOff], at the time [chosen] gives, or else as [bedikahTime] has it. */
+    private fun checkOff(
+        slot: BedikahSlot,
+        date: LocalDate?,
+        chosen: AppTime?,
     ) {
         val now = clock.now()
         val snapshot = snapshot(now) ?: return
@@ -1174,8 +1244,10 @@ class AppModel(
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return
-        val at = time?.invoke(snapshot) ?: bedikahTime(slot, day, snapshot)
-        saved(listOf(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)))
+        val time = chosen ?: usualOf(slot, day, snapshot)
+        val at = time?.let { timeOf(it, snapshot, slot) } ?: now
+        val made = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
+        saved(listOf(made), listOfNotNull(time).associateBy { made.id })
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -1196,23 +1268,22 @@ class AppModel(
         entry.draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
     }
 
-    /** When bedikah [slot] of [day] is saved: [now] for today's or the one after an onah, else its usual time. */
+    /** When bedikah [slot] of [day] is saved: now for today's or the one after an onah, else its usual time. */
     private fun bedikahTime(
         slot: BedikahSlot,
         day: LocalDate,
         snapshot: Snapshot,
-    ): Instant {
-        val time = (slot as? BedikahSlot.OfDay)?.time
-        if (day == snapshot.date || time == null) return snapshot.now
-        val deadline = snapshot.bedikahDeadline(day)
-        return notificationPrefs().bedikahAt(
-            day,
-            time,
-            deadline,
-            snapshot.bedikahStart(day),
-            snapshot.place.timeZone,
-        )
-    }
+    ): Instant = usualOf(slot, day, snapshot)?.let { timeOf(it, snapshot, slot) } ?: snapshot.now
+
+    /** The choice of bedikah [slot]'s usual time on [day]; null for one done now, today's or the one after an onah. */
+    private fun usualOf(
+        slot: BedikahSlot,
+        day: LocalDate,
+        snapshot: Snapshot,
+    ): AppTime? = AppTime(day, TimeChoice.USUAL).takeIf { day != snapshot.date && slot.ofDay != null }
+
+    /** When in the day the bedikah is; null for the one after an onah. */
+    private val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.time
 
     /** The Hebrew date whose daytime falls on [date]. */
     fun hebrewDate(date: LocalDate): HebrewLocalDate = halachicClock().hebrewDate(date)
@@ -1666,11 +1737,16 @@ class AppModel(
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */
         const val WHATS_NEW_KEY = "whats-new-seen"
 
-        /** The saves waiting to be confirmed, each its entries' ids and whether they are past periods; per phone too. */
+        /** The saves waiting to be confirmed ([waiting]); kept on the phone only too. */
         const val TO_CONFIRM_KEY = "to-confirm"
 
-        private val waitingIds =
-            ListSerializer(PairSerializer(ListSerializer(String.serializer()), Boolean.serializer()))
+        private val waitingRow =
+            ListSerializer(
+                MapSerializer(
+                    String.serializer(),
+                    PairSerializer(LocalDate.serializer(), String.serializer()).nullable,
+                ),
+            )
 
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"
