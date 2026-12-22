@@ -308,7 +308,7 @@
     <string name="rule_vestos_reminder_bedikah_until">א דערמאנונג פאר א בדיקה נאך אן עונה: ביז ווען</string>
     <string name="rule_vestos_reminder_bedikah_until_short">בדיקה דערמאנונג</string>
     <string name="option_second_onah_or_a_day">דאס שפעטערע פון א טאג און דער סוף פון דער צווייטער עונה דערנאך</string>
-    <string name="option_second_onah_or_a_day_short">ביזן סוף צווייטע עונה</string>
+    <string name="option_second_onah_or_a_day_short">ביזן סוף פון דער צווייטער עונה</string>
     <string name="option_a_day">א טאג נאך דער עונה</string>
     <string name="option_a_day_short">א טאג</string>
     <string name="status_ask_rav">א שאלה פארן רב</string>
@@ -464,7 +464,7 @@
     <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
     <string name="option_prepare_that_night_short">זיך צוגרייטן דערנאך</string>
     <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>
-    <string name="option_kavua_apart_others_stay_short">אפהאלטן נאר ביי וסת קבוע</string>
+    <string name="option_kavua_apart_others_stay_short">זיך אפהאלטן נאר ביי וסת קבוע</string>
     <string name="rule_vestos_bedikah_blood">בלוט געפונען ביי א בדיקה</string>
     <string name="rule_vestos_bedikah_blood_short">בלוט ביי א בדיקה</string>
     <string name="option_no_vest">מאכט נישט קיין וסת</string>
