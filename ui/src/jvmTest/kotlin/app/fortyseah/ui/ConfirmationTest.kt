@@ -19,6 +19,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -63,6 +64,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
@@ -531,6 +533,76 @@ class ConfirmationTest : ScreenshotTests() {
             model.entry.submit()
         }
     }
+
+    /**
+     * Synthetic: a hefsek on Nov 24 at 2 PM and a sighting at 3 PM. Naming Miami for the hefsek at [corrected] keeps it
+     * before the sighting, and Today as it was.
+     */
+    private fun staysBeforeTheSighting(corrected: String) {
+        val history =
+            History().apply {
+                sighting("2026-11-19T10:00")
+                hefsek("2026-11-24T14:00")
+                sighting("2026-11-24T15:00")
+            }
+        val store = freshStore(clock).also { it.add(history) }
+        clock.time = history.at(corrected)
+        val model = AppModel(store, platform, clock).pastFirstRun()
+        val (hefsek, sighting) = store.entries.active().takeLast(2)
+        val before = assertNotNull(model.today()).view
+        model.openEntry(hefsek.id)
+        model.pickPlace(miami)
+        model.entry.submit()
+        val moved = model.confirming.single()
+        assertEquals(hefsek.id to miami, moved.id to moved.place)
+        assertTrue(moved.at < sighting.at, "$moved")
+        assertEquals(before, assertNotNull(model.today()).view)
+    }
+
+    @Test
+    fun aHefsekStaysBeforeALaterSightingInAnotherCity() = staysBeforeTheSighting(corrected = "2026-11-25T10:00")
+
+    @Test
+    fun soDoesOneOfTodayWhileItsDeadlineIsAhead() = staysBeforeTheSighting(corrected = "2026-11-24T15:30")
+
+    @Test
+    fun aHefsekStaysAfterAnEarlierSightingWhereItsDayIsOver() {
+        // 1 PM in Brooklyn is after sunset in Jerusalem, so the day's own time there would be before the sighting.
+        val sighting = store.entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
+        clock.time = Instant.parse("2026-12-06T20:00:00Z")
+        model.press(Action.HEFSEK)
+        model.entry.submit()
+        model.correctPlace(jerusalem)
+        assertTrue(model.confirming.single().at > sighting.at)
+    }
+
+    @Test
+    fun theHefsekAndMikvahOfARecentPastPeriodKeepTheirOrder() {
+        val model = AppModel(freshStore(clock), platform, clock).pastFirstRun()
+        model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 12, 2), Onah.DAY)), wentToMikvah = true)
+
+        fun types() = model.confirming.sortedBy { it.at }.map { it.type }
+        assertTrue(model.confirming.last().at > now - 5.minutes, "held just before now")
+        for (place in listOf(miami, jerusalem, losAngeles)) {
+            model.correctPlace(place)
+            assertEquals(listOf(EntryType.SIGHTING, EntryType.HEFSEK, EntryType.MIKVAH), types(), place.label)
+        }
+    }
+
+    @Test
+    fun aMikvahIsNeverHeldBeforeNightfallByWhatFollowedIt() {
+        val night = LocalDate(2026, 12, 10)
+        // Nightfall is later in Miami than both of these.
+        val mikvah = store.entries.add(EntryType.MIKVAH, inBrooklyn.nightfall(night) + 1.minutes, brooklyn)
+        val next = store.entries.add(EntryType.SIGHTING, mikvah.at + 1.minutes, brooklyn)
+        clock.time = Instant.parse("2026-12-11T15:00:00Z")
+        model.openEntry(mikvah.id)
+        model.pickPlace(miami)
+        assertTrue(next.at < inMiami.nightfall(night))
+        assertTrue(assertNotNull(model.entry.draft).at >= inMiami.nightfall(night))
+    }
+
+    private val inBrooklyn by lazy { AppModel(freshStore(clock), NoPlatform, clock).pastFirstRun() }
 
     /** A phone in Miami, for its times. */
     private val inMiami by lazy {

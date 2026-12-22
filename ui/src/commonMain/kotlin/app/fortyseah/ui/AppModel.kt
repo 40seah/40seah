@@ -138,6 +138,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
@@ -1396,9 +1397,33 @@ class AppModel(
     private fun EntryDraft.inPlace(to: Place): EntryDraft =
         when {
             to == place -> this
-            type.isOfADay || !timeChosen -> copy(place = to, at = timeOn(type, entryDay(this), to))
+            type.isOfADay || !timeChosen -> copy(place = to, at = inOrder(entryDay(this), to))
             else -> copy(place = to)
         }
+
+    /**
+     * Its [timeOn] at [to]; once saved, held between the entries before and after it, by the least step, so as to pass
+     * none. A mikvah is never held before nightfall, when it would not count.
+     */
+    private fun EntryDraft.inOrder(
+        date: LocalDate,
+        to: Place,
+    ): Instant {
+        val time = timeOn(type, date, to)
+        if (editing == null) return time
+        val (before, after) =
+            store.entries
+                .active()
+                .filter { it.id != editing }
+                .map { it.at }
+                .partition { it < at }
+        val held =
+            time
+                .coerceAtMost((after.minOrNull() ?: Instant.DISTANT_FUTURE) - 1.milliseconds)
+                .coerceAtLeast((before.maxOrNull() ?: Instant.DISTANT_PAST) + 1.milliseconds)
+        val beforeNight = type == EntryType.MIKVAH && held < halachicClock().boundaries(date, to).nightfall
+        return if (beforeNight) time else held
+    }
 
     /** This entry as a [type] of [date], at its [timeOn] that day, unless it is saved and still on its own day. */
     private fun EntryDraft.movedTo(
