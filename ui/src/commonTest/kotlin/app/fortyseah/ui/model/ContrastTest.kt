@@ -43,6 +43,8 @@ class ContrastTest {
             assertContrast("$theme day number on the lit top of $tint", p.text, top, 4.5)
             assertContrast("$theme muted text on the lit top of $tint", p.textMuted, top, 4.5)
         }
+        // The triangle in a dialog, on the surface dialogs are drawn on (WCAG 1.4.11).
+        assertContrast("$theme warning on surface", p.warning, p.surface, 3.0)
         // A control that is off still has to be found (WCAG 1.4.11 asks 3:1 of what is needed to see a control).
         assertContrast("$theme disabled text", p.textDisabled, p.background, 3.0)
         assertContrast("$theme disabled text on surface", p.textDisabled, p.surface, 3.0)

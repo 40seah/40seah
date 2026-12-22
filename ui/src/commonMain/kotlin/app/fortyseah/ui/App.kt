@@ -47,12 +47,14 @@ import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.TodayScreen
+import app.fortyseah.ui.today.TravelDialog
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -99,6 +101,12 @@ private fun Screens(
     // would be worked out from before it, and the button would still ask for the entry just saved.
     LaunchedEffect(model.revision) { now = model.now() }
 
+    // With location on, the phone gets time to find her first; its answer, or a new return, starts this again.
+    LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.placeFound) {
+        if (platform.locationAllowed && !model.placeFound) delay(FIND_TIME)
+        model.checkTravel()
+    }
+
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead (ADR 0065).
@@ -135,7 +143,7 @@ private fun Screens(
                         NavEntry(page, metadata = motionOf(page, lessMotion)) {
                             TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
                             // Drawn after its page, so it opens over the page's own sheets, such as a day's card.
-                            if (page == model.pages.last() && page !in CORRECTING) Confirmation(model, platform, now)
+                            if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
                         }
                     }
                 }
@@ -144,13 +152,21 @@ private fun Screens(
     }
 }
 
-/** The window for the first save waiting to be confirmed, if any. */
+/** The one window she has to answer now, if any: where she is after travel, then the first save to be confirmed. */
 @Composable
-private fun Confirmation(
+private fun WaitingWindow(
     model: AppModel,
     platform: Platform,
     now: Instant,
 ) {
+    model.travel?.let { travel ->
+        return TravelDialog(
+            travel,
+            onUpdate = { model.open(Card(CardKind.WHERE)) },
+            onStayed = model::stayedInPlace,
+            onSeen = model::sawTravel,
+        )
+    }
     val saved = remember(model.revision) { model.confirming }
     if (saved.isEmpty()) return
     SavedDialog(
@@ -359,6 +375,9 @@ private fun lineAction(
 ): Pair<StringResource, () -> Unit>? = askedAbout(line)?.let { missing -> Res.string.entry_answer to { ask(missing) } }
 
 private val MINUTE_MS = 1.minutes.inWholeMilliseconds
+
+/** How long the phone gets to find her place before she is asked about another time zone. */
+private val FIND_TIME = 10.seconds
 
 /** The key the pages' saved state is kept under while another screen is drawn instead of them. */
 private const val PAGES = "pages"

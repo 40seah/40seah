@@ -75,7 +75,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/LineIcon.kt`
 
 - `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
-  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`,
+  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`, `WARNING`,
   `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`. Add an icon here, never a `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
 
@@ -274,7 +274,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
   value until she confirms. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
-  pressed, with an optional `LineIcon` beside its title.
+  pressed, with an optional `LineIcon` in the palette's `warning` color beside its title. Words too long for the
+  screen scroll above the buttons.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
@@ -440,6 +441,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   are worked out for, read again in a screen when settings (or, for the place, the location) change.
 - `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`, `placeNeeded`: the one location kept
   on the phone, and whether she picked it or the phone found it. `place` is its place.
+- `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
+  where she is when the phone's clock is another than her place's, or tells her a found place is on another clock.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every `usualTime` is.
@@ -485,6 +488,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Travel.kt`
+
+- `Travel`, `Ask`, `Moved`: what the travel window says, a question or news.
+- `onAnotherClock`: whether a time zone and a place show another time at a moment.
+- `zoneCity`: the city a time zone is named for, "New York".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
@@ -532,6 +541,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `of`: the dark palette or the light one.
   - `accent`, `onAccent`: the theme's main color and the text on it.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
+  - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
   - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
@@ -592,6 +602,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `tickValue`: where a tick stands, beside its name, on a chip or a day card's row.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TravelDialog.kt`
+
+- `TravelDialog`: the window for a `Travel`, drawn by `App` before the one that confirms an entry.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
 
@@ -1027,6 +1041,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
+- `TestWaits`, `advance`: a scene's delays on a clock the test moves by hand, passed to `whileComposed` or `drawingApp`
+  as `waits`. Never wait in real time.
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.

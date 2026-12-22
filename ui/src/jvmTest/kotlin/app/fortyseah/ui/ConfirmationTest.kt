@@ -877,6 +877,7 @@ class ConfirmationTest : ScreenshotTests() {
             platform.locationAllowed = true
             model.foundPlace(jerusalem)
             render()
+            tap(confirm) // She has moved to another clock: the travel window goes first.
             assertTrue(title in texts())
         }
         assertEquals(jerusalem, model.confirming.single().place)

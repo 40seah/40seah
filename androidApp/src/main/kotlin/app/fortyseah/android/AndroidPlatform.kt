@@ -41,6 +41,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
 import java.io.File
 import java.io.IOException
 
@@ -114,6 +115,8 @@ class AndroidPlatform(
     override val canRequestLocation: Boolean get() = true
 
     override val locationAllowed: Boolean get() = hasPermission()
+
+    override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
 
     override val appVersion: String
         get() =

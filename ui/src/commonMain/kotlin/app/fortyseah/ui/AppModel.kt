@@ -24,6 +24,7 @@ import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
+import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.SevenDay
@@ -76,11 +77,13 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.monthAt
+import app.fortyseah.ui.model.onAnotherClock
 import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
 import app.fortyseah.ui.model.spanGrid
@@ -119,6 +122,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
@@ -193,6 +197,9 @@ interface Platform {
 
     /** Whether the phone lets this app post notifications. */
     val notificationsAllowed: Boolean get() = true
+
+    /** The time zone the phone's own clock is on now; null where it is not asked about. */
+    val timeZone: TimeZone? get() = null
 
     /** Asks for permission to post notifications, with the phone's prompt if needed. */
     fun requestNotifications() {}
@@ -497,24 +504,91 @@ class AppModel(
     /** The app came to the front with location not allowed, and the phone has found nothing since. */
     private var locationOff: Boolean by mutableStateOf(false)
 
-    /** She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. */
+    /** What the travel window shows, if anything. */
+    var travel: Travel? by mutableStateOf(null)
+        private set
+
+    /** Where she was before the move an unread [Travel.Moved] tells of. */
+    private var movedFrom: Place? = null
+
+    /** Asks where she is if the phone's clock is not that of her place, unless she said she is still there. */
+    fun checkTravel() {
+        if (!inFront || locked || setup != null) return
+        val zone = platform.timeZone ?: return
+        val place = place() ?: return
+        val stayedIn = store.settings.text(STAYED_IN_ZONE_KEY)
+        if (stayedIn != null && stayedIn != zone.id) store.settings.remove(STAYED_IN_ZONE_KEY)
+        if (travel is Travel.Moved) return
+        val asks = !placeFound && stayedIn != zone.id && onAnotherClock(zone, place, clock.now())
+        travel = if (asks) Travel.Ask(zone, place) else null
+    }
+
+    /** She is still at her place, whatever clock the phone is on: not asked again until it is in another zone. */
+    fun stayedInPlace() {
+        platform.timeZone?.let { put(STAYED_IN_ZONE_KEY, JsonPrimitive(it.id)) }
+        travel = null
+    }
+
+    /** She read that her times moved with her. */
+    fun sawTravel() = tellMoved(from = null, moved = null)
+
+    private fun tellMoved(
+        from: Place?,
+        moved: Travel.Moved?,
+    ) {
+        travel = moved
+        movedFrom = from.takeIf { moved != null }
+    }
+
+    /** Whether Today warns at [to], and not at [from], that the seven days end sooner here. */
+    private fun endsSooner(
+        from: Place,
+        to: Place,
+    ): Boolean {
+        val now = clock.now()
+        val warnedAt = { place: Place ->
+            StatusLine.Cautioned(Caution.SEVEN_DAYS_END_SOONER_HERE) in snapshotOf(place, now).today.view.lines
+        }
+        return warnedAt(to) && !warnedAt(from)
+    }
+
+    /**
+     * She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. It
+     * answers the travel window's question, which then speaks only of a question for a rav.
+     */
     fun chooseDefaultPlace(place: Place) {
+        val told = travel
+        val from = movedFrom ?: place()
         if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
             locationOff = false
         } else {
             keep(Location(place, LocationSource.CHOSEN))
         }
+        if (platform.timeZone?.let { onAnotherClock(it, place, clock.now()) } == true) stayedInPlace()
+        // Nothing was asked, or the phone found this place while she was picking it and the window tells her so.
+        if (told == null || (told as? Travel.Moved)?.place == place) {
+            travel = told
+        } else {
+            tellMoved(from, Travel.Moved(place, askRav = true).takeIf { from != null && endsSooner(from, place) })
+        }
     }
 
-    /** The phone found [place]: it replaces whatever was kept, a city she picked too. */
+    /** The phone found [place]: it replaces whatever was kept, a city she picked too. On another clock, she is told. */
     fun foundPlace(place: Place) {
         locationOff = false
+        placeFound = true
         val found = Location(place, LocationSource.PHONE)
         // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
-        if (found == location) return
+        if (found == location) {
+            if (travel is Travel.Ask) travel = null
+            return
+        }
         val moved = place != location?.place
+        val from = movedFrom ?: place()
         keep(found)
         if (moved) cityArrivedLate(place)
+        val traveled = setup == null && from != null && onAnotherClock(from.timeZone, place, clock.now())
+        tellMoved(from, if (traveled) Travel.Moved(place, endsSooner(from, place)) else null)
     }
 
     /** An entry made for now before the phone found [place] takes it, unless she chose its city or edited it. */
@@ -570,7 +644,12 @@ class AppModel(
     private var leftAt: Instant? = null
 
     /** When the app last came to the front, or else started. */
-    private var returnedAt: Instant = clock.now()
+    var returnedAt: Instant by mutableStateOf(clock.now())
+        private set
+
+    /** The phone has found its place since [returnedAt]. */
+    var placeFound: Boolean by mutableStateOf(false)
+        private set
 
     /** The app is on screen: false between [leaveApp] and [returnToApp], when nothing needs to keep time. */
     var inFront: Boolean by mutableStateOf(true)
@@ -1599,6 +1678,7 @@ class AppModel(
     fun returnToApp() {
         settleLocation()
         returnedAt = clock.now()
+        placeFound = false
         platform.onReturn()
         inFront = true
         val left = leftAt
@@ -1774,6 +1854,9 @@ class AppModel(
 
         /** The saves waiting to be confirmed ([waiting]); kept on the phone only too. */
         const val TO_CONFIRM_KEY = "to-confirm"
+
+        /** The time zone the phone was in when she said she is still at her place; kept on the phone only too. */
+        const val STAYED_IN_ZONE_KEY = "stayed-in-zone"
 
         private val waitingRow =
             ListSerializer(

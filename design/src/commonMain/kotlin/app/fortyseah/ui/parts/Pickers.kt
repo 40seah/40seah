@@ -7,14 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -250,7 +251,7 @@ fun <T : Any> askFirst(
 
 /**
  * Something she has to answer: it stays until [confirm] or the [other] button is pressed, whatever Back or a tap
- * outside would do. An [icon] sits beside the [title].
+ * outside would do. An [icon] sits beside the [title], in the warning color.
  */
 @Composable
 fun NoticeDialog(
@@ -261,7 +262,10 @@ fun NoticeDialog(
     onOther: () -> Unit = {},
     icon: LineIcon? = null,
     content: @Composable () -> Unit,
-) = TwoButtonDialog(title, confirm, onConfirm, other, onOther, onDismiss = {}, icon, content)
+) = TwoButtonDialog(title, confirm, onConfirm, other, onOther, onDismiss = {}, icon) {
+    // At a large text size on a short screen the words outgrow the window: they scroll above the buttons.
+    Column(Modifier.verticalScroll(rememberScrollState())) { content() }
+}
 
 /** The dialog a step is asked or typed in: an optional [title], [content], Cancel and the [confirm] button. */
 @Composable
@@ -295,7 +299,7 @@ private fun TwoButtonDialog(
                         horizontalArrangement = Arrangement.spacedBy(Space.Small),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        icon?.let { LineIconView(it, LocalContentColor.current) }
+                        icon?.let { LineIconView(it, color(LocalPalette.current.warning)) }
                         Text(title)
                     }
                 }

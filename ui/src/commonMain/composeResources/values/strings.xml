@@ -238,6 +238,12 @@
     <string name="location_last_known">Last known location</string>
     <string name="location_recent">Recent</string>
     <string name="change_location">Change location</string>
+    <string name="travel_title">You’ve traveled far away</string>
+    <string name="travel_ask">Your phone is on %1$s time, but your times are still for %2$s. Where are you now?</string>
+    <string name="travel_update">Update my location</string>
+    <string name="travel_still">Still in %1$s</string>
+    <string name="moved_title">Hello, %1$s</string>
+    <string name="moved_plain">Your times now follow %1$s.</string>
     <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->

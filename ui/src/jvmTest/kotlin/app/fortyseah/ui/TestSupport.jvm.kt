@@ -28,8 +28,10 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -53,15 +55,16 @@ fun pressBack(
 
 /**
  * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
- * [AppScene.save], as the phone gives it back after the activity is recreated.
+ * [AppScene.save], as the phone gives it back after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
+    waits: CoroutineContext = Dispatchers.Unconfined,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(content = { app.Content(model) }) { app.on(it).act() }
+    return whileComposed(waits = waits, content = { app.Content(model) }) { app.on(it).act() }
 }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */

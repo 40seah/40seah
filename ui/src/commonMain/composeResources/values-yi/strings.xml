@@ -228,6 +228,12 @@
     <string name="location_last_known">לעצטער באקאנטער ארט</string>
     <string name="location_recent">לעצטע</string>
     <string name="change_location">טוישן דעם ארט</string>
+    <string name="travel_title">איר זענט ווייט געפארן</string>
+    <string name="travel_ask">דער טעלעפאן גייט לויט די צייט אין %1$s, אבער די זמנים זענען נאך אלץ פאר %2$s. וואו זענט איר יעצט?</string>
+    <string name="travel_update">אפדעיטן מיין ארט</string>
+    <string name="travel_still">נאך אלץ אין %1$s</string>
+    <string name="moved_title">שלום עליכם, %1$s</string>
+    <string name="moved_plain">די זמנים גייען יעצט לויט %1$s.</string>
     <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->

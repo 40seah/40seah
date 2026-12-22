@@ -16,6 +16,8 @@ data class Palette(
     val onAccent: Int,
     /** The accent as text on the page or a card, such as an offer's action: lighter on the dark page, so it reads. */
     val accentText: Int,
+    /** The triangle beside the title of a window she has to act on. */
+    val warning: Int,
     /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
     val tintedShadows: Boolean,
     /** How much lighter a calendar tint is at its top. None on the dark page, where it would dim the muted dates. */
@@ -46,6 +48,7 @@ data class Palette(
                 accent = 0x2F6FB3,
                 onAccent = 0xFFFFFF,
                 accentText = 0x2F6FB3,
+                warning = 0x9A5B00,
                 tintedShadows = true,
                 sheen = 0.16f,
             )
@@ -62,6 +65,7 @@ data class Palette(
                 accent = 0x2B629E,
                 onAccent = 0xFFFFFF,
                 accentText = 0x6AA3E4,
+                warning = 0xF2B84B,
                 tintedShadows = false,
                 sheen = 0f,
             )

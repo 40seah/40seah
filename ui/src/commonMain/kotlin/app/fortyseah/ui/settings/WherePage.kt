@@ -12,6 +12,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.LocationSource
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
@@ -52,8 +53,9 @@ fun WhereChoices(
     val phones = location?.takeIf { it.source == LocationSource.PHONE }?.place
     val lastKnown = phones.takeIf { model.placeNeeded }
     val allowed = model.rememberLocationAllowed(platform)
-    val useCurrent =
-        pickOnceFound(phones.takeIf { allowed && lastKnown == null }, platform::requestLocation, pick)
+    // While she is asked where she is after travel, the place found before is not taken: the phone looks again.
+    val current = phones.takeIf { allowed && lastKnown == null && model.travel !is Travel.Ask }
+    val useCurrent = pickOnceFound(current, platform::requestLocation, pick)
     if (model.rememberLocationOff(platform)) {
         Note(stringResource(Res.string.location_recommended))
         OutlineButton(

@@ -231,6 +231,12 @@
     <string name="location_last_known">המיקום האחרון הידוע</string>
     <string name="location_recent">אחרונים</string>
     <string name="change_location">שינוי מיקום</string>
+    <string name="travel_title">הרחקת נסוע</string>
+    <string name="travel_ask">הטלפון לפי שעון %1$s, אבל הזמנים באפליקציה עדיין לפי %2$s. איפה אתם נמצאים עכשיו?</string>
+    <string name="travel_update">עדכון המיקום שלי</string>
+    <string name="travel_still">עדיין ב־%1$s</string>
+    <string name="moved_title">שלום, %1$s</string>
+    <string name="moved_plain">מעכשיו הזמנים לפי %1$s.</string>
     <string name="text_in_place">%1$s · %2$s</string>
 
     <!-- Rules -->
