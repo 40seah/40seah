@@ -20,7 +20,7 @@ fun main() {
     val home = System.getProperty("user.home")
     DebugLog.start(File(home, ".fortyseah-desktop").path)
     val store = LocalStore(openDriver(File(home, ".fortyseah-desktop.db").absolutePath))
-    val model = AppModel(store).apply { currentPlace = placeFromEnvironment() }
+    val model = AppModel(store).apply { chooseDefaultPlace(placeFromEnvironment()) }
     application {
         Window(
             onCloseRequest = ::exitApplication,

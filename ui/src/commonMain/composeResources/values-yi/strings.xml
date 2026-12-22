@@ -66,23 +66,27 @@
     <string name="reason_veses_kavua">[וסת קבוע](vest_kavua)</string>
     <string name="reason_or_zarua">[אור זרוע](or_zarua)</string>
     <string name="reason_bedikah_onah">[די עונה פריער, צוליב די בדיקות](bedikah_onah)</string>
-    <string name="location_needed">די זמנים דארפן אייער ארט.</string>
-    <string name="location_allow">ניצן מיין ארט</string>
 
     <string name="entry_title">נייע רעקארד</string>
     <string name="entry_type">סארט</string>
     <string name="entry_time">צייט</string>
     <string name="entry_location">ארט</string>
-    <string name="entry_choose_place">אויסקלייבן אן ארט</string>
+    <string name="place_search">זוכן א שטאט</string>
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
-    <string name="entry_sunset_today">שקיעה יענעם טאג %1$s.</string>
+    <string name="entry_sunset_today">שקיעה יענעם טאג %1$s, %2$s.</string>
     <string name="submit">אפהיטן</string>
     <string name="submit_seconds">אפהיטן · %1$s</string>
     <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
     <string name="hint_paused">אפגעשטעלט · דריקט אפהיטן</string>
-    <string name="hint_needs_place">קלייבט אויס אן ארט צו אפהיטן</string>
-    <string name="saved_line">%1$s · %2$s</string>
-    <string name="undo">צוריק</string>
+    <string name="saved_title">אפגעהיטן</string>
+    <string name="saved_edit">טוישן</string>
+    <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>
+    <string name="somewhere_else_now">איך בין ערגעץ אנדערש</string>
+    <string name="somewhere_else_then">איך בין געווען ערגעץ אנדערש</string>
+    <plurals name="saved_periods">
+        <item quantity="one">איין פריערדיגע וסת</item>
+        <item quantity="other">%1$d פריערדיגע וסתות</item>
+    </plurals>
 
     <string name="answer_ask_rav">פרעגן א רב</string>
     <string name="answer_ok">טהור</string>
@@ -91,11 +95,9 @@
     <string name="answer_effect_niddah">ווערט גערעכנט ווי זי האט געזעהן ביי %1$s</string>
     <string name="answer_waiting">ווארט אויפן רב׳ס תשובה</string>
     <string name="answer_confirm">באשטעטיגן</string>
-    <string name="answered_line">%1$s · %2$s · %3$s</string>
     <string name="shailah_kind_stain">פלעק</string>
     <string name="shailah_kind_bedikah">בדיקה</string>
     <string name="shailah_kind_other">אנדערש</string>
-    <string name="shailah_time_kind">%1$s · %2$s</string>
     <string name="shailos_title">אפענע שאלות</string>
     <string name="shailos_none">קיין אפענע שאלות</string>
     <plurals name="shailos_open">
@@ -183,10 +185,6 @@
     <string name="section_places">ערטער</string>
     <string name="section_reminders">דערמאנונגען</string>
     <string name="section_privacy">פריוואטקייט און דאטא</string>
-    <string name="settings_home">היים ארט</string>
-    <string name="home_none">נישט באשטימט</string>
-    <string name="home_explain">די זמנים ניצן דעם פאון’ס ארט ווען מען ווייסט אים, און אנדערש דעם ארט.</string>
-    <string name="home_remove">אראפנעמען</string>
     <string name="settings_place_lookup">זוכן ערטער</string>
     <string name="lookup_offline">לאקאל</string>
     <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>
@@ -206,12 +204,11 @@
     <string name="past_went">געווען</string>
     <string name="past_not_yet">נאכנישט</string>
     <string name="past_save">אפהיטן</string>
-    <string name="past_needs_place">באשטימט ערשט א היים ארט, כדי די דאטומס זאלן האבן צייטן.</string>
     <string name="past_count">%1$s אפגעהיטן</string>
     <string name="settings_auto_save">אויטאמאטיש אפהיטן</string>
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
-    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן. מען קען צוריקציען די זעלבע צייט.</string>
+    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -219,7 +216,22 @@
     <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם פאון.</string>
     <string name="welcome_start">אנהייבן</string>
     <string name="setup_continue">ווייטער</string>
-    <string name="setup_later">שפעטער</string>
+
+    <!-- Where are you? -->
+    <string name="where_title">וואו זענט איר?</string>
+    <string name="where_title_then">וואו זענט איר געווען?</string>
+    <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, דערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די עפ.</string>
+    <string name="location_allow">דערלויבן צו ניצן מיין ארט</string>
+    <string name="location_default">דיפאלט ארט</string>
+    <string name="location_last_known">לעצטער באקאנטער ארט</string>
+    <string name="location_recent">לעצטע</string>
+    <string name="change_location">טוישן דעם ארט</string>
+    <string name="travel_title">איר זענט ווייט געפארן</string>
+    <string name="travel_ask">דער פאון גייט לויט די צייט אין %1$s, אבער די זמנים זענען נאך אלץ פאר %2$s. וואו זענט איר יעצט?</string>
+    <string name="travel_update">אפדעיטן מיין ארט</string>
+    <string name="travel_still">נאך אלץ אין %1$s</string>
+    <string name="moved_title">שלום עליכם, %1$s</string>
+    <string name="moved_plain">די זמנים גייען יעצט לויט %1$s.</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>
@@ -468,7 +480,8 @@
     <string name="entry_edit_title">טוישן די רעקארד</string>
     <string name="entry_save">היט אפ</string>
     <string name="entry_delete">אויסמעקן</string>
-    <string name="deleted_line">אויסגעמעקט · %1$s · %2$s</string>
+    <string name="delete_title">אויסמעקן די רעקארד?</string>
+    <string name="delete_note">מען קען עס צוריקשטעלן פון "לעצטנס אויסגעמעקט" אין סעטינגס.</string>
     <string name="sharing_title">שעירן מיטן מאן</string>
     <string name="sharing_coming_soon">שעירן מיטן מאן קומט באלד.</string>
     <string name="settings_deleted">לעצטנס אויסגעמעקט</string>

@@ -1,6 +1,6 @@
 # 0057. The first run opens on a welcome screen and asks only for the language and the home location
 
-- Status: Accepted
+- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md)
 - Date: 2026-12-16
 - Amends: [0015](0015-calendar-settings-first-run-and-reminders.md)
 

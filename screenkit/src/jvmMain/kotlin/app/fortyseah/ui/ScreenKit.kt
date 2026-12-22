@@ -45,14 +45,19 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.breaksInsideAWord
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.awt.ComponentOrientation
 import java.io.File
 import java.util.Locale
+import kotlin.coroutines.CoroutineContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -60,6 +65,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
 
 /**
@@ -86,7 +92,10 @@ enum class TestWindow(
     /** A small phone (360 by 640) on its side, with its status bar. */
     SMALL_SIDE(640, 360, TestInsets(statusBar = 24.dp)),
 
-    /** The smallest phone (320 by 568, or a larger one at its largest display size) on its side. */
+    /** The smallest phone, or a larger one at its largest display size, upright. */
+    TINY(320, 568, TestInsets(statusBar = 24.dp)),
+
+    /** [TINY] on its side. */
     TINY_SIDE(568, 320, TestInsets(statusBar = 24.dp)),
 
     /** Half of [SIDE] in a split screen, the half by the camera: short, and narrower than a phone held upright. */
@@ -222,9 +231,9 @@ abstract class ScreenshotTests {
     ): Image {
         val density = Density(SCALE.toFloat(), fontScale)
         val image =
-            testScene(width * SCALE, height * SCALE, density, rtl, insets, content)
+            testScene(width * SCALE, height * SCALE, density, rtl, insets, content = content)
                 .use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
-        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.use { it.bytes })
         return image
     }
 
@@ -255,7 +264,7 @@ abstract class ScreenshotTests {
         content: @Composable () -> Unit,
     ) {
         val (width, height, insets) = scene(window, asPage, fontScale)
-        themed(name, rtl, false, window, width, height, fontScale, insets = insets, content = content)
+        themed(name, rtl, false, window, width, height, fontScale, insets = insets, content = content).close()
         assertEquals(emptyList(), cutOff(window, rtl, fontScale, asPage, content), "cut off in $name")
     }
 
@@ -338,6 +347,9 @@ abstract class ScreenshotTests {
     }
 }
 
+/** What [read] makes of this image's pixels; closes the image and its bitmap after. */
+fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { Bitmap.makeFromImage(it).use(read) }
+
 /** The text of [key] in the language the test is in. */
 fun string(key: StringResource): String = runBlocking { getString(key) }
 
@@ -355,14 +367,19 @@ val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
  * Draws [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, so what it set
- * going runs on; hands back the last.
+ * going runs on; closes [first] and each frame but the last, which it hands back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
     start: Long = 0L,
-): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
+): Image =
+    (1..frames).fold(first) { shown, i ->
+        // A frame is megabytes outside the Java heap, which a collection would free only much later.
+        shown.close()
+        render(start + i * FRAME_NANOS)
+    }
 
 /**
  * A finger pressed at [from] px at [time], moved [step] a frame for [frames] frames and lifted (a tap with none, a fling
@@ -384,7 +401,7 @@ fun ImageComposeScene.touch(
         at += step
         now += FRAME_NANOS
         finger(PointerEventType.Move)
-        render(now)
+        render(now).close()
     }
     finger(PointerEventType.Release)
     return now
@@ -432,7 +449,7 @@ fun ImageComposeScene.settle(
     time: Long,
     frames: Int = SETTLING_FRAMES,
 ): Long {
-    runOn(frames, render(time), time)
+    runOn(frames, render(time), time).close()
     return time + frames * FRAME_NANOS
 }
 
@@ -449,8 +466,8 @@ fun <T> composed(
 }
 
 /**
- * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right
- * to left if [rtl], [frames] frames on, then hands back what [then] makes of the scene while it is still on screen.
+ * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right to
+ * left if [rtl], [frames] frames on, its delays on [waits], then hands back what [then] makes of it while on screen.
  */
 fun <T> whileComposed(
     width: Int = TestWindow.PHONE.width,
@@ -459,13 +476,22 @@ fun <T> whileComposed(
     rtl: Boolean = false,
     insets: TestInsets = TestInsets(),
     frames: Int = 0,
+    waits: CoroutineContext = Dispatchers.Unconfined,
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T =
-    testScene(width, height, density, rtl, insets) { FortySeahTheme(false) { content() } }.use {
-        it.runOn(frames, it.render())
+    testScene(width, height, density, rtl, insets, waits) { FortySeahTheme(false) { content() } }.use {
+        it.settle(0L, frames)
         then(it)
     }
+
+/** Moves the clock of a scene's delays on [by], ending every one that is over by then; none waits in real time. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestDispatcher.advance(by: Duration) {
+    scheduler.advanceTimeBy(by)
+    // The line above stops just before what is due at that very moment.
+    scheduler.runCurrent()
+}
 
 /** A scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the 24 hour clock. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -475,8 +501,9 @@ private fun testScene(
     density: Density,
     rtl: Boolean,
     insets: TestInsets,
+    waits: CoroutineContext = Dispatchers.Unconfined,
     content: @Composable () -> Unit,
-) = ImageComposeScene(width, height, density) {
+) = ImageComposeScene(width, height, density, coroutineContext = waits) {
     CompositionLocalProvider(
         LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalUses24HourClock provides (Locale.getDefault().language == "he"),
@@ -497,7 +524,7 @@ fun <T> nodesDrawn(
     read: (SemanticsNode) -> List<T>,
 ): List<T> {
     val (width, height, insets) = scene(window, asPage, fontScale)
-    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content) {
+    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content) {
         it.placedNodes().flatMap(read)
     }
 }

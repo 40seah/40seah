@@ -21,7 +21,6 @@ class HiddenExtrasTest {
         assertFalse(celebrationAllowed(sampleCycle().todayView("2026-12-28T12:00")), "onah beinonis")
         val shailah = sampleCycle().apply { shailah("2026-12-14T09:00") }
         assertFalse(celebrationAllowed(shailah.todayView("2026-12-14T10:00")), "open shailah")
-        assertFalse(celebrationAllowed(null), "no place yet")
     }
 
     @Test

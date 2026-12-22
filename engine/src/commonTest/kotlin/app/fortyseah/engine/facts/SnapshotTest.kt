@@ -1,6 +1,8 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
@@ -9,6 +11,8 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import kotlinx.datetime.DateTimeUnit
@@ -21,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -99,6 +104,69 @@ class SnapshotTest {
         val snapshot = snapshot(history, "2026-12-12T12:00")
         assertTrue(mikvah.id in snapshot.day(LocalDate(2026, 12, 10)).entryIds)
         assertTrue(mikvah.id !in snapshot.day(LocalDate(2026, 12, 11)).entryIds)
+    }
+
+    /** Where [entry], recorded in Brooklyn, goes in [to] by the snapshot at [now], and the day it is of there. */
+    private fun History.moved(
+        entry: Entry,
+        to: Place,
+        now: String,
+    ): Pair<Instant, LocalDate> {
+        val snapshot = snapshot(this, now)
+        val at = snapshot.timeInPlace(entry.type, entry.at, entry.place, to, entry.id)
+        return at to snapshot.entryDate(entry.type, at, to)
+    }
+
+    @Test
+    fun aHefsekOrMikvahInAnotherCityIsOfItsOwnDayAtThatDaysUsualTime() {
+        val history = sampleSeparation()
+        val hefsek = history.entries.last()
+        val mikvah = history.mikvah("2026-12-10T20:00")
+        val now = "2026-12-13T10:00"
+        val snapshot = snapshot(history, now)
+        for (entry in listOf(hefsek, mikvah)) {
+            val day = snapshot.entryDate(entry.type, entry.at, brooklyn)
+            val usual = snapshot.usualTime(entry.type, day, jerusalem, except = entry.id)
+            assertEquals(usual to day, history.moved(entry, jerusalem, now), "${entry.type}")
+            // One not saved yet has no place among the others to keep.
+            assertEquals(usual, snapshot.timeInPlace(entry.type, entry.at, brooklyn, jerusalem), "a new ${entry.type}")
+        }
+    }
+
+    @Test
+    fun aSavedHefsekPassesNoOtherEntryInAnotherCity() {
+        // Synthetic: 1 PM in Brooklyn is after sunset in Jerusalem, and 3 PM is before Miami's usual time.
+        val history = sampleSighting().apply { sighting("2026-12-04T13:00") }
+        val hefsek = history.hefsek("2026-12-04T14:00")
+        val next = history.sighting("2026-12-04T15:00")
+        val now = "2026-12-05T21:00"
+        assertEquals(next.at - 1.milliseconds, history.moved(hefsek, miami, now).first)
+        val (at, day) = history.moved(hefsek, jerusalem, now)
+        assertEquals(history.at("2026-12-04T13:00") + 1.milliseconds, at)
+        assertEquals(LocalDate(2026, 12, 5), day, "its order wins over its day")
+    }
+
+    @Test
+    fun aMikvahIsHeldInItsOrderButNeverBeforeNightfall() {
+        // Synthetic: nightfall in Miami is later than in Brooklyn, after the first of these and before the second.
+        val now = "2026-12-13T10:00"
+        val nightfall = clock.boundaries(LocalDate(2026, 12, 10), miami).nightfall
+        for ((next, held) in listOf(nightfall - 5.minutes to false, nightfall + 5.minutes to true)) {
+            val history = sampleSeparation()
+            val mikvah = history.add(EntryType.MIKVAH, next - 1.minutes)
+            history.add(EntryType.SIGHTING, next)
+            val at = history.moved(mikvah, miami, now).first
+            assertTrue(at >= nightfall)
+            assertEquals(held, at == next - 1.milliseconds)
+        }
+    }
+
+    @Test
+    fun anEntryStillWaitingForItsTimeIsAtNoonOfItsDayInAnotherCity() {
+        val snapshot = snapshot(History(), "2026-12-13T10:00")
+        val noon = History().at("2026-12-04T12:00")
+        val there = snapshot.timeInPlace(EntryType.SIGHTING, noon, brooklyn, jerusalem)
+        assertEquals(History(jerusalem).at("2026-12-04T12:00"), there)
     }
 
     @Test

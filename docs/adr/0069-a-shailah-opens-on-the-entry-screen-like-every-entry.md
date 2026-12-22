@@ -1,6 +1,6 @@
 # 0069. A shailah opens on the entry screen, like every entry
 
-- Status: Accepted; amended by [0070](0070-close-for-a-task-back-for-a-place.md)
+- Status: Accepted; amended by [0070](0070-close-for-a-task-back-for-a-place.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md)
 - Date: 2026-12-19
 - Amends: [0022](0022-shailah-screens.md)
 

@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.BedikahFact
+import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.Ring
@@ -19,11 +21,22 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.facts.tone
+import app.fortyseah.engine.rules.BedikahDate
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.MikvahPreparation
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.Palette
@@ -32,15 +45,23 @@ import app.fortyseah.ui.model.assertContrast
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
+import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_dismiss
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.settings.RecentlyDeleted
+import app.fortyseah.ui.text.onahTimes
+import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.statusText
+import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.today.BedikahWeekScreen
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.DayOfWeek
@@ -123,6 +144,193 @@ class ScreenshotTest : ScreenshotTests() {
             HebrewLocalDate(5787, HebrewMonth.TEVES, 1),
             brooklyn,
         )
+
+    private val thursday = LocalDate(2026, 12, 17)
+    private val longOnah = StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.BEDIKAH_ONAH)
+    private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = false, after = true))
+
+    /** Every line that says a time, a day or a night. */
+    private val linesWithACity =
+        listOf(
+            StatusLine.EarliestHefsek(thursday),
+            StatusLine.HefsekToday,
+            StatusLine.HefsekBy(night, thursday),
+            StatusLine.SevenDaysBegin,
+            StatusLine.MikvahNight(night, thursday),
+            StatusLine.MikvahTonight,
+            StatusLine.AfterNightfall(night, thursday),
+            StatusLine.OnahTimes(night, night + (14 * 3600).seconds, reason = null),
+            longOnah,
+            StatusLine.NextOnahToday(Onah.NIGHT, night, thursday),
+            StatusLine.NextOnahToday(Onah.DAY, night, thursday),
+            StatusLine.NextOnah(Onah.NIGHT, thursday),
+            prepare,
+        )
+
+    private val linesWithNoCity =
+        listOf(
+            StatusLine.Separated(3),
+            StatusLine.DayOfSeven(3),
+            StatusLine.BeforeMikvah,
+            StatusLine.OnahNow(Onah.NIGHT),
+            StatusLine.ShailahPending,
+            StatusLine.PredictionsPaused,
+            StatusLine.BedikahNeeded,
+            StatusLine.KavuaSuggested,
+            StatusLine.BedikahMissing(MissingBedikah(1, asked = true, thursday)),
+            StatusLine.Cautioned(Caution.MIKVAH_EARLY),
+        )
+
+    @Test
+    fun everyLineWithATimeOrADayNamesItsCity() {
+        val city = checkNotNull(brooklyn.label)
+        inEveryLanguage { tag, _ ->
+            val said = { lines: List<StatusLine> ->
+                composed { keep -> keep(lines.map { statusText(it, brooklyn) }) }
+            }
+            assertEquals(emptyList(), said(linesWithACity).filterNot { it.endsWith(" · $city") }, "no city in $tag")
+            assertEquals(emptyList(), said(linesWithNoCity).filter { city in it }, "a city in $tag")
+            val entry = textsDrawn { Entry() }
+            assertTrue(entry.any { ", $city" in it }, "the entry screen's sunset in $tag: $entry")
+        }
+    }
+
+    /** What the day card works out for her place, beside its entries: its line, its onahs and its times. */
+    @Test
+    fun aDaysCardNamesHerCityByItsOnahsAndTimes() {
+        val model = sampleModel(Instant.parse("2026-12-11T17:00:00Z"))
+        val day =
+            (0..60).firstNotNullOf { ahead ->
+                model.day(LocalDate(2026, 12, 11).plusDays(ahead))?.takeIf { it.onahs.isNotEmpty() }
+            }
+        val mikvahDay = mikvahDay()
+        inEveryLanguage { tag, _ ->
+            val end = " · ${brooklyn.label}"
+            val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
+            assertTrue(string(Res.string.day_times) + end in card, "the times in $tag: $card")
+            val onahs = composed { keep -> keep(day.onahs.map { onahTimes(it, brooklyn) }) }
+            assertTrue(card.containsAll(onahs) && onahs.all { it.endsWith(end) }, "the onahs in $tag: $card")
+            val status = composed { keep -> keep(plainTerms(statusText(checkNotNull(mikvahDay.status), brooklyn))) }
+            val mikvah = textsDrawn { DayCardContent(mikvahDay, {}, {}, {}) }
+            assertTrue(status in mikvah && status.endsWith(end), "the line in $tag: $mikvah")
+        }
+    }
+
+    private val saved = freshStore().entries
+    private val morning = Instant.parse("2026-12-06T14:05:00Z")
+    private val bedikah = saved.add(EntryType.BEDIKAH, morning, jerusalem, slot = DAY_SLOTS.first())
+    private val ticked = BedikahTick(DAY_SLOTS.first(), TickState.DONE, bedikah)
+
+    @Test
+    fun anEntryOnADaysCardNamesItsOwnCity() {
+        val day =
+            mikvahDay().copy(
+                entries =
+                    listOf(
+                        saved.add(EntryType.SIGHTING, morning, brooklyn),
+                        bedikah,
+                        saved.add(EntryType.MISSED_BEDIKAH, morning, london),
+                    ),
+                bedikos = listOf(ticked),
+            )
+        inEveryLanguage { tag, _ ->
+            val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
+            val (here, there) =
+                composed { keep -> keep(listOf(brooklyn, jerusalem).map { timeText(morning, it.timeZone) }) }
+            assertTrue("$here · ${brooklyn.label}" in card, "the sighting in $tag: $card")
+            assertEquals(2, card.count { it == "$there · ${jerusalem.label}" }, "the bedikah, twice, in $tag: $card")
+            assertTrue(london.label in card, "an entry with no time names its city alone in $tag: $card")
+        }
+    }
+
+    @Test
+    fun aBedikahCheckedOffNamesItsOwnCityOnTodayAndInTheWeek() {
+        val today = today(states.getValue("5-seven-days")).copy(ticks = listOf(ticked))
+        val week = listOf(BedikahDay(LocalDate(2026, 12, 6), 3, listOf(ticked), isToday = true))
+        inEveryLanguage { tag, _ ->
+            for (page in listOf<@Composable () -> Unit>({ TodayShot(today) }, { Week(week) })) {
+                val texts = textsDrawn(page)
+                assertTrue(texts.any { it.endsWith(" · ${jerusalem.label}") }, "in $tag: $texts")
+            }
+        }
+    }
+
+    @Composable
+    private fun Week(days: List<BedikahDay>) = BedikahWeekScreen(days, { _, _ -> }, {}, {})
+
+    @Test
+    fun aDeletedEntryNamesItsOwnCity() {
+        val store = freshStore()
+        store.entries.delete(store.entries.add(EntryType.SIGHTING, morning, jerusalem).id)
+        val model = AppModel(store, NoPlatform).also { it.chooseDefaultPlace(brooklyn) }
+        inEveryLanguage { tag, _ ->
+            val texts = textsDrawn { Column { RecentlyDeleted(model) } }
+            assertTrue(texts.any { it.endsWith(" · ${jerusalem.label}") }, "in $tag: $texts")
+        }
+    }
+
+    @Test
+    fun aDeletedMissedBedikahShowsItsDayAndCityAndNoTime() {
+        val store = freshStore()
+        store.entries.delete(store.entries.add(EntryType.MISSED_BEDIKAH, morning, brooklyn).id)
+        val model = AppModel(store, NoPlatform)
+        val texts = textsDrawn { Column { RecentlyDeleted(model) } }
+        val day = composed { keep -> keep(shortDateText(brooklyn.dateOf(morning))) }
+        assertTrue("$day · ${brooklyn.label}" in texts, "$texts")
+    }
+
+    /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */
+    private fun mikvahDay(): DayState {
+        val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
+        val store = freshStore(clock).also { it.add(sampleSeparation()) }
+        val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
+        return checkNotNull(model.day(LocalDate(2026, 12, 10), clock.now()))
+    }
+
+    /** The states whose lines are not the longest, with the link under them. */
+    private val cityStates = listOf("4-hefsek-day", "5-seven-days", "6-mikvah-night")
+
+    @Test
+    fun theLinesNamingACityAreWholeAtEverySizeWithTheirLink() =
+        wholeInEveryWindow(
+            "today-city",
+            cityStates.associateWith { name ->
+                @Composable { TodayShot(today(states.getValue(name)), onChangeLocation = {}) }
+            },
+        )
+
+    /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
+    @Test
+    fun theLongestTextsNamingACityAreWholeAtTheLargestFont() {
+        val afterSunset = BedikahDate(thursday, afterSunset = true, tooEarly = null)
+        val late = ticked.copy(entry = bedikah.copy(place = brooklyn), fact = BedikahFact(bedikah.id, afterSunset))
+        val ticks = listOf(late, late.copy(slot = DAY_SLOTS.last()))
+        val full = states.getValue("2-onah")
+        val pages =
+            mapOf<String, @Composable () -> Unit>(
+                "onah" to {
+                    val onah = full.copy(lines = listOf(StatusLine.OnahNow(Onah.NIGHT), longOnah))
+                    TodayShot(today(onah).copy(ticks = ticks), onChangeLocation = {})
+                },
+                "prepare" to {
+                    val lines = listOf(StatusLine.NextOnahToday(Onah.NIGHT, night, thursday), prepare)
+                    TodayShot(today(full.copy(lines = lines)), onChangeLocation = {})
+                },
+                "day" to {
+                    val day = mikvahDay().copy(entries = listOf(bedikah), bedikos = ticks, preparation = prepare)
+                    DayCardContent(day, {}, {}, {})
+                },
+                "week" to { Week(listOf(BedikahDay(thursday, 7, ticks, isToday = false))) },
+            )
+        inEveryLanguage { tag, rtl ->
+            for (window in listOf(TestWindow.SPLIT, TestWindow.TINY)) {
+                for ((name, page) in pages) {
+                    val shot = "city-long-$name-${window.name.lowercase()}-$tag"
+                    drawnWhole(shot, window, rtl, LARGEST_FONT, asPage = true, content = page)
+                }
+            }
+        }
+    }
 
     @Test
     fun everyRingStateInLightAndDark() {
@@ -272,12 +480,13 @@ class ScreenshotTest : ScreenshotTests() {
                 themed("ring-seven-days-${if (rtl) "rtl" else "ltr"}", rtl, width = SIZE, height = SIZE) {
                     RoundButton(Action.MIKVAH, "Mikvah", Ring.Segments(Tone.SEVEN_DAYS, 7, 3), {})
                 }
-            val bitmap = Bitmap.makeFromImage(image)
-            val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock
-            val last = 360.0 - first
-            val at = { deg: Double -> bitmap.around(RING_RADIUS, if (rtl) -deg else deg) }
-            assertClose(p.status.sevenDaysRing, at(first), "first segment, rtl=$rtl")
-            assertClose(p.status.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
+            image.usePixels { bitmap ->
+                val first = 360.0 / 14 // the middle of the first segment, clockwise from twelve o'clock
+                val last = 360.0 - first
+                val at = { deg: Double -> bitmap.around(RING_RADIUS, if (rtl) -deg else deg) }
+                assertClose(p.status.sevenDaysRing, at(first), "first segment, rtl=$rtl")
+                assertClose(p.status.sevenDaysTrack, at(last), "last segment, rtl=$rtl")
+            }
         }
     }
 
@@ -292,19 +501,20 @@ class ScreenshotTest : ScreenshotTests() {
             lightAndDark(name, width = SIZE, height = SIZE) {
                 RoundButton(Action.SIGHTING, "Sighting", ring, {})
             }.forEach { (p, image) ->
-                val bitmap = Bitmap.makeFromImage(image)
-                val quiet = ring?.tone == Tone.PERMITTED
-                // A plain button's face fills the whole of it, so the same spot sits a little further out.
-                val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
-                val face = if (quiet) p.status.quietSighting else p.status.sighting
-                assertClose(face, bitmap.around(at, FACE_SAMPLE_ANGLE), name)
-                if (quiet) {
-                    // Just above and below the label, from a third of the face left of center to a third right of it.
-                    for (x in -3..3) {
-                        for (y in listOf(-1, 1)) {
-                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
-                            val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
-                            assertContrast(where, p.status.onQuietSighting, lit, 4.5)
+                image.usePixels { bitmap ->
+                    val quiet = ring?.tone == Tone.PERMITTED
+                    // A plain button's face fills the whole of it, so the same spot sits a little further out.
+                    val at = if (ring == null) FACE_SAMPLE / INNER_SHARE else FACE_SAMPLE
+                    val face = if (quiet) p.status.quietSighting else p.status.sighting
+                    assertClose(face, bitmap.around(at, FACE_SAMPLE_ANGLE), name)
+                    if (quiet) {
+                        // Just above and below the label, from a third of the face left of center to a third right of it.
+                        for (x in -3..3) {
+                            for (y in listOf(-1, 1)) {
+                                val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                                val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
+                                assertContrast(where, p.status.onQuietSighting, lit, 4.5)
+                            }
                         }
                     }
                 }
@@ -318,7 +528,7 @@ class ScreenshotTest : ScreenshotTests() {
         val p = Palette.LIGHT
         for (reduced in listOf(false, true)) {
             var ring: Ring by mutableStateOf(Ring.Countdown(1f))
-            val face = { image: Image -> Bitmap.makeFromImage(image).around(FACE_SAMPLE, FACE_SAMPLE_ANGLE) }
+            val face = { image: Image -> image.usePixels { it.around(FACE_SAMPLE, FACE_SAMPLE_ANGLE) } }
             whileComposed(SIZE * SCALE, SIZE * SCALE, Density(SCALE.toFloat()), content = {
                 CompositionLocalProvider(LocalReduceMotion provides reduced) {
                     RoundButton(Action.SIGHTING, "Sighting", ring, {})
@@ -329,7 +539,8 @@ class ScreenshotTest : ScreenshotTests() {
                 val partway = scene.runOn(FADE_FRAMES, scene.render(FRAME_NANOS), FRAME_NANOS)
                 val full = p.status.sighting
                 assertEquals(reduced, close(full, face(partway)), "full partway only when reduced")
-                val settled = scene.runOn(SETTLING_FRAMES, partway, (FADE_FRAMES + 1) * FRAME_NANOS)
+                val faded = (FADE_FRAMES + 1) * FRAME_NANOS
+                val settled = scene.runOn(SETTLING_FRAMES, scene.render(faded), faded)
                 assertClose(full, face(settled), "full once settled, reduced=$reduced")
             }
         }
@@ -346,11 +557,14 @@ class ScreenshotTest : ScreenshotTests() {
                     themed(name, width = size, height = size) {
                         RoundButton(action, action.name, Ring.Segments(Tone.NIDDAH, 5, 0), {}, diameter = diameter.dp)
                     }
-                val bitmap = Bitmap.makeFromImage(image)
-                val past = diameter.dp * PAST_FACE
-                val solid =
-                    (0 until 360 step 5).filter { bitmap.around(past, it.toDouble(), diameter) ushr 24 > SEE_THROUGH }
-                assertTrue(solid.isEmpty(), "$name draws past its face at $solid degrees")
+                image.usePixels { bitmap ->
+                    val past = diameter.dp * PAST_FACE
+                    val solid =
+                        (0 until 360 step 5).filter {
+                            bitmap.around(past, it.toDouble(), diameter) ushr 24 > SEE_THROUGH
+                        }
+                    assertTrue(solid.isEmpty(), "$name draws past its face at $solid degrees")
+                }
             }
         }
     }

@@ -28,15 +28,21 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
-/** [this] model with the first run finished, so the app shows its tabs. */
-fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
+/** [this] model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs. */
+fun AppModel.pastFirstRun() =
+    apply {
+        if (place() == null) chooseDefaultPlace(brooklyn)
+        while (setup != null) nextStep()
+    }
 
 /**
  * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
@@ -49,15 +55,16 @@ fun pressBack(
 
 /**
  * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
- * [AppScene.save], as the phone gives it back after the activity is recreated.
+ * [AppScene.save], as the phone gives it back after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
+    waits: CoroutineContext = Dispatchers.Unconfined,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(content = { app.Content(model) }) { app.on(it).act() }
+    return whileComposed(waits = waits, content = { app.Content(model) }) { app.on(it).act() }
 }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
@@ -104,6 +111,20 @@ class AppScene internal constructor(
         render()
     }
 
+    /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
+    fun doubleTap(text: String) {
+        val at =
+            scene
+                .placedNodes()
+                .last { text in textsOf(it) }
+                .boundsInRoot
+                .middle()
+        time = scene.tapAt(at, time)
+        render(frames = 6)
+        time = scene.tapAt(at, time)
+        render()
+    }
+
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
 
@@ -127,9 +148,12 @@ class AppScene internal constructor(
             .maxBy { it.size.width * it.size.height }
 }
 
-/** [this] model with one past period saved, by day on [date], with the mikvah after it. */
+/** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
 fun AppModel.withPastPeriod(date: LocalDate) =
-    apply { savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true) }
+    apply {
+        savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
+        confirmed()
+    }
 
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
 fun sampleModel(
@@ -140,8 +164,7 @@ fun sampleModel(
     val store = freshStore(clock).also { it.add(sampleCycle()) }
     bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, NoPlatform, clock).also {
-        it.currentPlace = brooklyn
-        it.setHomePlace(brooklyn)
+        it.chooseDefaultPlace(brooklyn)
     }
 }
 
@@ -157,14 +180,14 @@ fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
     pastPeriodsOffer: Boolean = false,
+    onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
-    {},
-    false,
     {},
     openShailahs = openShailahs,
     pastPeriodsOffer = pastPeriodsOffer,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
+    onChangeLocation = onChangeLocation,
 )
 
 /** A countdown that does nothing, for drawing the screens that have one. */

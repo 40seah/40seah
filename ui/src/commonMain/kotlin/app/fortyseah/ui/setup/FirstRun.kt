@@ -20,17 +20,17 @@ import app.fortyseah.ui.SetupStep
 import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.MainButton
-import app.fortyseah.ui.parts.MainButtonOrSkip
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.setup_continue
-import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
-import app.fortyseah.ui.settings.HomeChoices
 import app.fortyseah.ui.settings.LanguageChoices
+import app.fortyseah.ui.settings.LocationRow
+import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
@@ -38,7 +38,7 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The first run: Welcome, the language where the phone offers a choice, then the home location. Each step after
+ * The first run: Welcome, the language where the phone offers a choice, then where she is. Each step after
  * Welcome is the same card as in Settings; everything else keeps its default and is set later in Settings.
  */
 @Composable
@@ -62,15 +62,15 @@ fun FirstRun(
             }
         }
 
-        SetupStep.HOME -> {
+        SetupStep.WHERE -> {
             CardPage(
-                cardTitle(Card(CardKind.HOME)),
+                cardTitle(Card(CardKind.WHERE)),
                 back,
-                bottom = {
-                    MainButtonOrSkip(proceed, next, onSkip = next, skipLabel = stringResource(Res.string.setup_later))
-                },
+                bottom = { MainButton(proceed, next, enabled = model.place() != null) },
             ) {
-                HomeChoices(model, platform, onDone = {})
+                // The city found or picked so far: Continue takes it.
+                if (model.location != null) Section(null) { LocationRow(model) }
+                WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
             }
         }
     }

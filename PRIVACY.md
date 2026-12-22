@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 20, 2026
+Last updated: December 21, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
@@ -22,20 +22,30 @@ except as described under "What can leave the phone".
 
 ## Location
 
-The app works out zmanim for a place. You can type a city or ZIP code, which is looked up in a city list that ships
-inside the app and needs no internet. If you tap "Use current location", the app asks the phone for your approximate
-(city-level) location, while the app is open only. It never asks for precise location or for location in the
-background. The location is used on the phone and stored with your entries and settings there.
+The app works out zmanim for a place, because sunset and nightfall depend on where you are. On the first run it
+offers to use your approximate (city-level) location, so that your times stay right when you travel. The phone asks
+for your permission only after you tap "Allow location". The page where you choose your city offers it again while
+location is not allowed.
+
+You never have to allow it. Everything in the app works from a city or ZIP code you type, which is looked up in a city
+list that ships inside the app and needs no internet.
+
+If you allow location, the app reads it only while the app is open. It never asks for precise location or for location in
+the background. The location is used on the phone, named from the city list inside the app, and stored with your entries
+and settings there.
+
+The app also reads the phone's time zone, which needs no permission, and compares it on the phone with the place your
+times are for, to ask where you are after you travel.
 
 ## What can leave the phone
 
 Each of these is off unless you turn it on.
 
 - **Place lookup by Google (Android only).** If you choose Google instead of the built-in city list, the city or ZIP
-  code you type, or your approximate coordinates when you use your current location, are sent to Google through
-  Android's place lookup so it can name the place. Google handles that request under its own
-  [privacy policy](https://policies.google.com/privacy). Nothing else about you or your entries is sent. With the
-  built-in list, which is the default, the app does not use the internet at all.
+  code you type is sent to Google through Android's place lookup so it can find the place. Google handles that request
+  under its own [privacy policy](https://policies.google.com/privacy). Nothing else about you or your entries is sent,
+  and neither is the location the phone finds. With the built-in list, which is the default, the app does not use the
+  internet at all.
 - **Backup (Android only).** If you turn on backup, your entries and rule settings are included in Android's own
   backup to your Google account, and only when that backup is end-to-end encrypted with your phone's screen lock.
   Phones that cannot encrypt their backup are not backed up. The 40seah project cannot read these backups. On

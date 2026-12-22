@@ -29,7 +29,8 @@ import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import app.fortyseah.data.ExportFile
 import app.fortyseah.engine.place.LocationService
-import app.fortyseah.engine.place.Place
+import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.place.LocationFixes
@@ -40,6 +41,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
 import java.io.File
 import java.io.IOException
 
@@ -48,14 +50,13 @@ import java.io.IOException
  */
 class AndroidPlatform(
     private val activity: ComponentActivity,
-    known: () -> Place?,
-    onPlace: (Place) -> Unit,
+    private val model: AppModel,
 ) : Platform {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
     private val app get() = activity.application as FortySeahApplication
-    private val fixes = LocationFixes(scope, known, onPlace)
+    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
 
     init {
         // The city list that was downloaded before it shipped in the app (ADR 0033).
@@ -64,8 +65,25 @@ class AndroidPlatform(
 
     private val permission: ActivityResultLauncher<String> =
         activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) refreshLocation()
+            if (granted) {
+                refreshLocation()
+            } else if (promptMayBeOver && !offersRationale()) {
+                openAppPage()
+            }
         }
+
+    /** Location was asked for before, with no rationale to offer now: a refusal may mean the prompt never showed. */
+    private var promptMayBeOver = false
+
+    /** True after one refusal; false before any, and once Android stops showing the prompt. */
+    private fun offersRationale(): Boolean =
+        activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    /** The app's page in the phone's Settings, where location can still be allowed. */
+    private fun openAppPage() =
+        activity.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)),
+        )
 
     override fun accessibilityTimeout(millis: Long): Long =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -96,6 +114,10 @@ class AndroidPlatform(
 
     override val canRequestLocation: Boolean get() = true
 
+    override val locationAllowed: Boolean get() = hasPermission()
+
+    override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
+
     override val appVersion: String
         get() =
             activity.packageManager
@@ -108,8 +130,12 @@ class AndroidPlatform(
 
     override val uses24HourClock: Boolean get() = activity.phoneUses24HourClock()
 
+    /** The phone's prompt; after two refusals Android shows none, and the app's page in Settings opens instead. */
     override fun requestLocation() {
-        if (hasPermission()) refreshLocation() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (hasPermission()) return refreshLocation()
+        promptMayBeOver = model.flag(Flag.LOCATION_ASKED) && !offersRationale()
+        model.setFlag(Flag.LOCATION_ASKED, true)
+        permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
     override fun phoneLookup(offline: LocationService): LocationService? =

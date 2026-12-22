@@ -2,29 +2,40 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import app.fortyseah.design.res.Res
@@ -37,6 +48,7 @@ import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.hebrewSpan
 import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
@@ -158,7 +170,7 @@ fun TimeDialog(
 
 /**
  * A short list of choices in a dialog, under an optional [note], the current one in bold; [onDone] gets null when it
- * is dismissed.
+ * is dismissed. A [last] line, with what it does, opens something else to choose from, such as a search.
  */
 @Composable
 fun <T> ChoiceDialog(
@@ -166,6 +178,7 @@ fun <T> ChoiceDialog(
     choices: List<Pair<T, String>>,
     selected: T,
     note: String? = null,
+    last: Pair<String, () -> Unit>? = null,
     onDone: (T?) -> Unit,
 ) {
     AlertDialog(
@@ -176,24 +189,33 @@ fun <T> ChoiceDialog(
             Column(Modifier.selectableGroup()) {
                 note?.let { Text(plainTerms(it), Modifier.padding(bottom = Space.Small)) }
                 choices.forEach { (value, label) ->
-                    Text(
-                        label,
-                        style =
-                            MaterialTheme.typography.bodyLarge.copy(
-                                fontWeight = if (value == selected) FontWeight.SemiBold else FontWeight.Normal,
-                            ),
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .selectable(value == selected, role = Role.RadioButton) { onDone(value) }
-                                .heightIn(min = Sizes.Touch)
-                                .wrapContentHeight(),
-                    )
+                    val chosen = value == selected
+                    ChoiceLine(label, Modifier.selectable(chosen, role = Role.RadioButton) { onDone(value) }, chosen)
                 }
+                last?.let { (label, open) -> ChoiceLine(label, Modifier.press(open)) }
             }
         },
     )
 }
+
+/** A line of [ChoiceDialog], tapped through [tap], in bold when it is the current choice. */
+@Composable
+private fun ChoiceLine(
+    label: String,
+    tap: Modifier,
+    bold: Boolean = false,
+) = Text(
+    label,
+    Modifier
+        .fillMaxWidth()
+        .then(tap)
+        .heightIn(min = Sizes.Touch)
+        .wrapContentHeight(),
+    style =
+        MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+        ),
+)
 
 /** A line of text to type, such as a note; [onDone] gets null when it is cancelled. */
 @Composable
@@ -234,7 +256,53 @@ fun <T : Any> askFirst(
     return { pending = it }
 }
 
-/** The dialog the others are built on: an optional [title], [content], Cancel and the [confirm] button. */
+/**
+ * Something she has to answer: only [confirm] or the [other] button closes it, not Back, a tap outside or a double tap
+ * on the window before. An [icon] sits beside the [title], in the warning color.
+ */
+@Composable
+fun NoticeDialog(
+    title: String,
+    confirm: String,
+    onConfirm: () -> Unit,
+    other: String? = null,
+    onOther: () -> Unit = {},
+    icon: LineIcon? = null,
+    content: @Composable () -> Unit,
+) {
+    val doubleTap = LocalViewConfiguration.current.doubleTapTimeoutMillis
+    var ready by remember { mutableStateOf(false) }
+    // Counted in frames, not with delay, so it starts once the window is drawn.
+    LaunchedEffect(Unit) {
+        val opened = withFrameMillis { it }
+        while (!ready) withFrameMillis { ready = it - opened >= doubleTap }
+    }
+    val answer = { press: () -> Unit -> { if (ready) press() } }
+    AlertDialog(
+        onDismissRequest = {},
+        // All of it scrolls: on a short screen at the largest text the title alone would push the buttons out of reach.
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        confirmButton = { QuietButton(confirm, answer(onConfirm)) },
+        dismissButton = other?.let { { QuietButton(it, answer(onOther)) } },
+        // The content sits in the title's place: in a dialog that scrolls, Material leaves its text's place no height.
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.Large)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Space.Small),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    icon?.let { LineIconView(it, color(LocalPalette.current.warning)) }
+                    Text(title)
+                }
+                CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.textContentColor) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium, content)
+                }
+            }
+        },
+    )
+}
+
+/** The dialog a step is asked or typed in: an optional [title], [content], Cancel and the [confirm] button. */
 @Composable
 private fun OkCancelDialog(
     title: String?,
@@ -242,15 +310,13 @@ private fun OkCancelDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     content: @Composable () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        confirmButton = { QuietButton(confirm, onConfirm) },
-        dismissButton = { CancelButton(onCancel) },
-        title = title?.let { { Text(it) } },
-        text = content,
-    )
-}
+) = AlertDialog(
+    onDismissRequest = onCancel,
+    confirmButton = { QuietButton(confirm, onConfirm) },
+    dismissButton = { CancelButton(onCancel) },
+    title = title?.let { { Text(it) } },
+    text = content,
+)
 
 @Composable
 private fun CancelButton(onClick: () -> Unit) = QuietButton(stringResource(Res.string.cancel), onClick)

@@ -1,6 +1,6 @@
 # 0070. Close for a task, Back for a place
 
-- Status: Accepted
+- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md)
 - Date: 2026-12-19
 - Amends: [0022](0022-shailah-screens.md), [0026](0026-bedikah-check-offs-and-mikvah-night-moves.md),
   [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md),
