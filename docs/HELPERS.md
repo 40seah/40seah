@@ -1025,6 +1025,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
   light and dark (either after a `tap`), in a language. Each test starts in English. Images go to the module's
   `build/screenshots`; `lightAndDark` returns each with its `Palette`, for tests that read pixels.
+- `usePixels`: what a test reads from a drawn image's pixels, such as one `themed` hands back; closes it after.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
   on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
   the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
@@ -1042,7 +1043,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
-  kept on screen across steps.
+  kept on screen across steps. `runOn` closes every image it is given or draws except the one it hands back,
+  so read an image before passing it in.
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.

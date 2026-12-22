@@ -51,6 +51,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.awt.ComponentOrientation
@@ -232,7 +233,7 @@ abstract class ScreenshotTests {
         val image =
             testScene(width * SCALE, height * SCALE, density, rtl, insets, content = content)
                 .use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
-        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.use { it.bytes })
         return image
     }
 
@@ -263,7 +264,7 @@ abstract class ScreenshotTests {
         content: @Composable () -> Unit,
     ) {
         val (width, height, insets) = scene(window, asPage, fontScale)
-        themed(name, rtl, false, window, width, height, fontScale, insets = insets, content = content)
+        themed(name, rtl, false, window, width, height, fontScale, insets = insets, content = content).close()
         assertEquals(emptyList(), cutOff(window, rtl, fontScale, asPage, content), "cut off in $name")
     }
 
@@ -346,6 +347,9 @@ abstract class ScreenshotTests {
     }
 }
 
+/** What [read] makes of this image's pixels; closes the image and its bitmap after. */
+fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { Bitmap.makeFromImage(it).use(read) }
+
 /** The text of [key] in the language the test is in. */
 fun string(key: StringResource): String = runBlocking { getString(key) }
 
@@ -363,14 +367,19 @@ val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
  * Draws [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, so what it set
- * going runs on; hands back the last.
+ * going runs on; closes [first] and each frame but the last, which it hands back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
     start: Long = 0L,
-): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
+): Image =
+    (1..frames).fold(first) { shown, i ->
+        // A frame is megabytes outside the Java heap, which a collection would free only much later.
+        shown.close()
+        render(start + i * FRAME_NANOS)
+    }
 
 /**
  * A finger pressed at [from] px at [time], moved [step] a frame for [frames] frames and lifted (a tap with none, a fling
@@ -392,7 +401,7 @@ fun ImageComposeScene.touch(
         at += step
         now += FRAME_NANOS
         finger(PointerEventType.Move)
-        render(now)
+        render(now).close()
     }
     finger(PointerEventType.Release)
     return now
@@ -440,7 +449,7 @@ fun ImageComposeScene.settle(
     time: Long,
     frames: Int = SETTLING_FRAMES,
 ): Long {
-    runOn(frames, render(time), time)
+    runOn(frames, render(time), time).close()
     return time + frames * FRAME_NANOS
 }
 
@@ -472,7 +481,7 @@ fun <T> whileComposed(
     then: (ImageComposeScene) -> T,
 ): T =
     testScene(width, height, density, rtl, insets, waits) { FortySeahTheme(false) { content() } }.use {
-        it.runOn(frames, it.render())
+        it.settle(0L, frames)
         then(it)
     }
 
