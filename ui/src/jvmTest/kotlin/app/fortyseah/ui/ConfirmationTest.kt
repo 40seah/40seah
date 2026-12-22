@@ -984,6 +984,9 @@ class ConfirmationTest : ScreenshotTests() {
         model.returnToApp()
         model.foundPlace(miami)
         assertEquals(brooklyn, model.entry.draft?.place)
+        model.entry.submit()
+        model.foundPlace(london)
+        assertEquals(brooklyn, model.confirming.single().place, "saved after she returned")
     }
 
     @Test

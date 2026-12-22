@@ -633,7 +633,7 @@ class AppModel(
      */
     private fun cityArrivedLate(place: Place) {
         entry.draft?.let { d ->
-            val takesIt = d.editing == null && !d.placeChosen && d.openedAt >= returnedAt && isForNow(d)
+            val takesIt = d.editing == null && !d.keepsItsCity && isForNow(d)
             if (takesIt) entry.draft = d.inPlace(place)
         }
         val saves =
@@ -644,7 +644,10 @@ class AppModel(
         moveWaiting(saves, place)
     }
 
-    /** The entries saved since the app started that she edited or chose the city of. */
+    /** She chose its city, or opened it before the app came back: a city that arrives late is not its own. */
+    private val EntryDraft.keepsItsCity: Boolean get() = placeChosen || openedAt < returnedAt
+
+    /** The entries saved since the app started that she edited or that keep their city ([keepsItsCity]). */
     private val settledByHer = mutableSetOf<String>()
 
     private fun keep(kept: Location) {
@@ -1718,7 +1721,7 @@ class AppModel(
         entry.draft = null
         val made =
             store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
-        if (d.placeChosen) settledByHer += made.id
+        if (d.keepsItsCity) settledByHer += made.id
         saved(listOf(made))
         choseCity(d.place, forNow = d.placeChosen && isForNow(d))
     }

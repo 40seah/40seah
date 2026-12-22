@@ -390,6 +390,24 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
+    fun aCityChosenFromTheQuestionLeavesAnEntryOpenedBeforeSheLeft() {
+        val model = inSevenDays()
+        platform.locationAllowed = true
+        model.press(Action.SIGHTING)
+        model.pickType(EntryType.BEDIKAH)
+        model.entry.pause()
+        model.leaveApp()
+        clock.advance(1.hours)
+        platform.timeZone = jerusalem.timeZone
+        model.returnToApp()
+        model.entry.submit()
+        model.checkTravel()
+        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.travel)
+        model.chooseDefaultPlace(jerusalem)
+        assertEquals(brooklyn, model.confirming.single().place)
+    }
+
+    @Test
     fun aQuestionTheClocksNoLongerAskIsDropped() {
         val model = inLondon()
         assertEquals(ask, model.onReturnIn(london.timeZone))
