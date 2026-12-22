@@ -11,7 +11,7 @@ function missing(error: unknown): null {
     throw error;
 }
 
-// To the disk before going on, so that a power cut cannot leave a name on half a file.
+// To the disk before going on: a power cut then leaves a written file whole and a deleted one gone.
 async function sync(path: string) {
     using file = await Deno.open(path);
     await file.sync();
@@ -48,7 +48,9 @@ export async function diskStore(root: string) {
             }
         },
         async delete(key) {
-            await Deno.remove(`${root}/${key}`).catch(missing);
+            const path = `${root}/${key}`;
+            await Deno.remove(path).catch(missing);
+            await sync(dirname(path));
         },
         /** Removes each file that is past its time at [now], by the file's own time. */
         async sweep(now: number) {

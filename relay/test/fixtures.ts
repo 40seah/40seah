@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 
 // Synthetic: 43 base64url characters, as a box's name is.
 export const NAME = "-_aZ09".padEnd(43, "x");
+export const PAIRING = `/h/${NAME}`;
+export const CALENDAR = `/m/${NAME}`;
 
 export const request = (method: string, path: string, init: RequestInit = {}) =>
     new Request(`https://relay.test${path}`, { ...init, method });

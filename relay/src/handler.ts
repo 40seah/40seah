@@ -5,7 +5,8 @@ export interface Store {
     delete(key: string): Promise<void>;
 }
 
-// Matched against the address as sent: a URL parser would resolve ".." and drop an empty "?" first.
+// Matched against the address unparsed: a URL parser would resolve ".." and drop an empty "?". Only the container
+// gets it as sent: Cloudflare resolves ".." before the Worker sees it.
 const BOX = /^https?:\/\/[^/]+\/([hm])\/([A-Za-z0-9_-]{43})$/;
 
 /** The box [request] asks for, when its path is a box's name and nothing else. */
@@ -61,7 +62,7 @@ async function route(request: Request, store: Store) {
     }
 }
 
-export function handle(request: Request, store: Store): Promise<Response> {
-    // Nothing is logged: an error may name a box.
-    return route(request, store).catch(() => answer(500));
-}
+/** [answered], or a bare 500 when it fails. Nothing is logged: an error may name a box. */
+export const or500 = (answered: Promise<Response>) => answered.catch(() => answer(500));
+
+export const handle = (request: Request, store: Store) => or500(route(request, store));

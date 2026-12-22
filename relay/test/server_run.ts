@@ -1,9 +1,9 @@
 // Run by handler_test.ts to hear all the server prints: it starts, fails in the ways it can, and stops.
-import { serve } from "../src/server.ts";
+import { start } from "../src/server.ts";
 import { NAME } from "./fixtures.ts";
 
 const root = Deno.args[0];
-const server = await serve(root, 0);
+const server = await start(root, 0);
 const { port } = server.addr;
 const url = `http://127.0.0.1:${port}/m/${NAME}`;
 

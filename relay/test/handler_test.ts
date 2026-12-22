@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import { DAY, diskStore } from "../src/disk.ts";
 import { handle, type Store } from "../src/handler.ts";
 import { serve } from "../src/server.ts";
-import { assertMarked, broken, NAME, request } from "./fixtures.ts";
+import { assertMarked, broken, CALENDAR, NAME, PAIRING, request } from "./fixtures.ts";
 
-const PAIRING = `/h/${NAME}`;
-const CALENDAR = `/m/${NAME}`;
 const KIB = 1024;
 const MIB = 1024 * KIB;
 
@@ -232,18 +230,52 @@ Deno.test("aCrashBeforeTheRenameLeavesNothingServedOrKept", async () => {
     assert.deepEqual(left(), []);
 });
 
-// In a process of its own, since what Deno itself prints does not go through the console.
+/** A `deno run` of its own: what Deno itself prints does not go through the console. */
+async function run(...args: string[]) {
+    const command = new Deno.Command(Deno.execPath(), { args: ["run", "--no-prompt", ...args] });
+    const { code, stdout, stderr } = await command.output();
+    return { code, printed: new TextDecoder().decode(stdout) + new TextDecoder().decode(stderr) };
+}
+
+/** test/server_run.ts on [root], allowed what the server has in its image, for its own folder. */
+function runServer(root: string) {
+    const script = new URL("./server_run.ts", import.meta.url).pathname;
+    return run("--allow-net", `--allow-read=${root}`, `--allow-write=${root}`, script, root);
+}
+
 Deno.test("theServerSweepsAsItStartsAndPrintsNothing", async () => {
     const root = await Deno.makeTempDir();
     await (await diskStore(root)).put(`h/${NAME}`, new Uint8Array(1), true);
     await age(`${root}/h/${NAME}`, 25, Date.now());
-    const script = new URL("./server_run.ts", import.meta.url).pathname;
-    const allowed = ["--allow-net", `--allow-read=${root}`, `--allow-write=${root}`];
-    const run = new Deno.Command(Deno.execPath(), { args: ["run", "--no-prompt", ...allowed, script, root] });
-    const { code, stdout, stderr } = await run.output();
-    assert.equal(new TextDecoder().decode(stdout) + new TextDecoder().decode(stderr), "");
+    const { code, printed } = await runServer(root);
+    assert.equal(printed, "");
     assert.equal(code, 0);
     assert.equal(await (await diskStore(root)).get(`h/${NAME}`), null);
+});
+
+Deno.test("aServerThatCannotReadItsFolderDoesNotStartOrNameIt", async () => {
+    const root = await Deno.makeTempDir();
+    await Deno.mkdir(`${root}/m`, { mode: 0o000 }); // the sweep at the start cannot list it
+    const { code, printed } = await runServer(root);
+    assert.equal(printed, "The relay did not start: PermissionDenied\n");
+    assert.equal(code, 1);
+});
+
+Deno.test("aDailySweepThatFailsIsCaughtAndTheNextTriesAgain", async () => {
+    const root = await Deno.makeTempDir();
+    // The daily timer is kept here, to be run at once.
+    let daily!: () => Promise<void>;
+    const real = globalThis.setInterval;
+    globalThis.setInterval = ((timed: typeof daily) => (daily = timed, 0)) as unknown as typeof real;
+    await using _server = await serve(root, 0).finally(() => globalThis.setInterval = real);
+    const old = `${root}/m/${NAME}`;
+    await Deno.writeTextFile(old, "an old calendar");
+    await age(old, 31 * 24, Date.now());
+    await Deno.chmod(`${root}/m`, 0o000);
+    await daily();
+    await Deno.chmod(`${root}/m`, 0o700);
+    await daily();
+    await assert.rejects(Deno.stat(old), Deno.errors.NotFound);
 });
 
 // A URL parser would tidy these into a box's address, so only a real server can show that it does not.

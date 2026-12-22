@@ -17,12 +17,13 @@ enabled = false
 binding = "BUCKET"
 bucket_name = "40seah-sync"
 
+# Workers in one account that give the same namespace_id share its counts, so these two are picked at random.
 [[ratelimits]]
 name = "ADDRESS_LIMIT"
-namespace_id = "1001"
+namespace_id = "20859897"
 simple = { limit = 300, period = 60 }
 
 [[ratelimits]]
 name = "NAME_LIMIT"
-namespace_id = "1002"
+namespace_id = "53499853"
 simple = { limit = 60, period = 60 }

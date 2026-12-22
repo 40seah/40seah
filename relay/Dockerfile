@@ -1,4 +1,5 @@
-# The tests run in this stage, on the worktree's relay/. The newest Deno, pinned by version and digest.
+# The tests run in this stage, on the worktree's relay/.
+# Deno is pinned by version and digest, and Dependabot offers newer ones.
 FROM denoland/deno:alpine-2.9.10@sha256:680ec22f2d0d183a2eb33bec35370a3177e05eceb71f22795e6b7b881d67ba38 AS deno
 
 FROM deno

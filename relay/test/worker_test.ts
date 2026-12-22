@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import worker, { type Env } from "../src/worker.ts";
-import { assertMarked, broken, NAME, request } from "./fixtures.ts";
+import { assertMarked, broken, CALENDAR, NAME, PAIRING, request } from "./fixtures.ts";
 
 const WRANGLER = await Deno.readTextFile(new URL("../wrangler.toml", import.meta.url));
-const PAIRING = `/h/${NAME}`;
-const CALENDAR = `/m/${NAME}`;
 const ADDRESS = "203.0.113.7";
 
 /** R2 as far as the Worker uses it; [asked] lists what it was asked to do. */
@@ -58,7 +56,7 @@ const ask = (env: Env, method: string, path: string, init: RequestInit = {}) =>
     worker.fetch(request(method, path, { headers: { "CF-Connecting-IP": ADDRESS }, ...init }), env);
 
 /** Everything written to the console while [run] runs. */
-export async function said(run: () => Promise<void>): Promise<unknown[]> {
+async function said(run: () => Promise<void>): Promise<unknown[]> {
     const heard: unknown[] = [];
     const methods = console as unknown as Record<string, unknown>;
     const real = Object.getOwnPropertyNames(console)
@@ -92,6 +90,17 @@ Deno.test("theWorkerRefusesPastEitherLimit", async () => {
     }
 });
 
+Deno.test("aLimiterThatFailsAnswersABare500ThatIsMarked", async () => {
+    for (const binding of ["ADDRESS_LIMIT", "NAME_LIMIT"] as const) {
+        const { env, bucket } = bindings({ [binding]: { limit: broken.get } });
+        const answer = await ask(env, "PUT", CALENDAR, { body: "calendar" });
+        assert.equal(answer.status, 500, binding);
+        assert.equal(answer.body, null);
+        assertMarked(answer);
+        assert.deepEqual(bucket.asked, []);
+    }
+});
+
 Deno.test("theWorkerAsksTheBucketToWriteOnce", async () => {
     const { env, bucket } = bindings();
     const put = async (path: string) => (await ask(env, "PUT", path, { body: "bytes" })).status;
@@ -112,7 +121,12 @@ Deno.test("theWorkerServesAndDeletesTheBucketsFiles", async () => {
 Deno.test("nothingIsLogged", async () => {
     const answered = new Set<number>();
     const heard = await said(async () => {
-        const envs = [bindings(), bindings({ BUCKET: broken }), bindings({ NAME_LIMIT: fakeLimiter(false) })];
+        const envs = [
+            bindings(),
+            bindings({ BUCKET: broken }),
+            bindings({ NAME_LIMIT: fakeLimiter(false) }),
+            bindings({ ADDRESS_LIMIT: { limit: broken.get } }),
+        ];
         for (const { env } of envs) {
             for (const path of [PAIRING, CALENDAR, "/"]) {
                 for (const method of ["PUT", "PUT", "GET", "DELETE", "GET", "POST"]) {

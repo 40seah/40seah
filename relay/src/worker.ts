@@ -1,4 +1,4 @@
-import { answer, boxOf, handle, type Store } from "./handler.ts";
+import { answer, boxOf, handle, or500, type Store } from "./handler.ts";
 
 // The little of Cloudflare's types that the Worker uses, declared here so the relay needs no package.
 interface Bucket {
@@ -33,11 +33,13 @@ const r2Store = (bucket: Bucket): Store => ({
 
 const over = async (limiter: Limiter, key: string) => !(await limiter.limit({ key })).success;
 
+async function throughLimits(request: Request, env: Env) {
+    if (await over(env.ADDRESS_LIMIT, request.headers.get("CF-Connecting-IP") ?? "")) return answer(429);
+    const box = boxOf(request);
+    if (box && await over(env.NAME_LIMIT, box.name)) return answer(429);
+    return handle(request, r2Store(env.BUCKET));
+}
+
 export default {
-    async fetch(request: Request, env: Env): Promise<Response> {
-        if (await over(env.ADDRESS_LIMIT, request.headers.get("CF-Connecting-IP") ?? "")) return answer(429);
-        const box = boxOf(request);
-        if (box && await over(env.NAME_LIMIT, box.name)) return answer(429);
-        return handle(request, r2Store(env.BUCKET));
-    },
+    fetch: (request: Request, env: Env) => or500(throughLimits(request, env)),
 };
