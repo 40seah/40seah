@@ -992,8 +992,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
   `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
-  kept on screen across steps. `runOn` closes the image it is given and each it draws but the last, so
-  read that one before passing it on.
+  kept on screen across steps. `runOn` closes every image it is given or draws except the one it hands back,
+  so read an image before passing it in.
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
