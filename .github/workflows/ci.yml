@@ -207,7 +207,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
     # One job, not two side by side: GitHub is short of arm64 macOS runners, and a job not given one within about 15
-    # minutes is cancelled ("not acquired by Runner"), so each extra job is another chance to fail. Re-run it then.
+    # minutes is cancelled ("not acquired by Runner"), so each extra job is another chance to fail. retry-macos.yml
+    # starts it again, once.
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
