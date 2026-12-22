@@ -554,11 +554,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
+- `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
 - `HomeChoices`: the home location card's search and current place; the first run's Home step shows the same.
 - `languageName`: the language row's value.
-- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
+- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
+  full.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 

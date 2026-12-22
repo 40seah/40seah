@@ -247,9 +247,9 @@
     <string name="option_confirm_all">נאר ווען איך נעם עס אן</string>
     <string name="option_confirm_all_short">נאר ווען איך נעם אן</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
-    <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת אויף ליל טבילה</string>
+    <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת די נאכט</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו א שפעטערע נאכט</string>
-    <string name="option_moves_short">צו א שפעטערע נאכט</string>
+    <string name="option_moves_short">א שפעטערע נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov_short">אפגעשטופט אויף יום טוב</string>
     <string name="option_stays">ליל טבילה בלייבט</string>
@@ -281,7 +281,7 @@
     <string name="option_no_kavua">מען שטעלט נישט קיין וסת אין זיי</string>
     <string name="option_no_kavua_short">קיין וסת קבוע</string>
     <string name="rule_vestos_findings_set_a_vest">בלוט אויף א בדיקה דריי מאל אויף איין טאג אדער הפלגה</string>
-    <string name="rule_vestos_findings_set_a_vest_short">דריי מאל בלוט ביי בדיקה</string>
+    <string name="rule_vestos_findings_set_a_vest_short">ג׳ מאל בלוט ביי בדיקה</string>
     <string name="rule_separation_bedikah_from">פון ווען א בדיקה ציילט פאר איר טאג</string>
     <string name="rule_separation_bedikah_from_short">א בדיקה ציילט</string>
     <string name="option_sunrise">פון נץ החמה</string>
@@ -460,7 +460,7 @@
     <string name="option_later_day">דער טאג דערנאך</string>
     <string name="option_later_day_short">דער טאג דערנאך</string>
     <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף אן אפגעשטופטן תשעה באב</string>
-    <string name="rule_separation_tisha_bav_put_off_short">אפגעשטופטער תשעה באב</string>
+    <string name="rule_separation_tisha_bav_put_off_short">אפגעשטופטער ט׳ באב</string>
     <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
     <string name="option_prepare_that_night_short">זיך צוגרייטן דערנאך</string>
     <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>

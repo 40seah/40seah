@@ -355,7 +355,7 @@
     <string name="option_dawn_and_nightfall">עונת היום מעלות השחר עד צאת הכוכבים</string>
     <string name="option_dawn_and_nightfall_short">מעלות השחר עד צאת הכוכבים</string>
     <string name="rule_time_twelve_hours">עונה קצרה מורחבת לשתים עשרה שעות</string>
-    <string name="rule_time_twelve_hours_short">עונה מורחבת לשתים עשרה שעות</string>
+    <string name="rule_time_twelve_hours_short">הרחבה לשתים עשרה שעות</string>
     <string name="option_kept">נוהגים</string>
     <string name="option_not_kept">לא נוהגים</string>
     <string name="rule_vestos_bein_hashmashos_onset">ראייה בין השקיעה לצאת הכוכבים</string>
@@ -450,7 +450,7 @@
     <string name="option_resume_with_first_period">נקבע כרגיל מהראייה הראשונה</string>
     <string name="option_resume_with_first_period_short">נקבע כרגיל</string>
     <string name="rule_separation_hefsek_earliest_day">היום המוקדם ביותר להפסק טהרה</string>
-    <string name="rule_separation_hefsek_earliest_day_short">היום המוקדם להפסק טהרה</string>
+    <string name="rule_separation_hefsek_earliest_day_short">היום המוקדם להפסק</string>
     <string name="option_day_5">יום ה׳ מהראייה</string>
     <string name="option_day_5_short">יום ה׳ מהראייה</string>
     <string name="option_day_4">יום ד׳ מהראייה</string>
@@ -466,7 +466,7 @@
     <string name="option_prepare_that_night">נשאר; להכין באותו לילה</string>
     <string name="option_prepare_that_night_short">להכין באותו לילה</string>
     <string name="option_kavua_apart_others_stay">נשאר; פורשים באותו לילה רק בווסת קבוע</string>
-    <string name="option_kavua_apart_others_stay_short">נשאר; פורשים רק בווסת קבוע</string>
+    <string name="option_kavua_apart_others_stay_short">פורשים רק בווסת קבוע</string>
     <string name="rule_vestos_bedikah_blood">דם שנמצא בבדיקה</string>
     <string name="rule_vestos_bedikah_blood_short">דם בבדיקה</string>
     <string name="option_no_vest">אינו קובע וסת</string>

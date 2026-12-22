@@ -233,13 +233,13 @@
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbat or Yom Tov</string>
-    <string name="rule_separation_mikvah_night_after_rest_day_short">After Shabbat or Yom Tov</string>
+    <string name="rule_separation_mikvah_night_after_rest_day_short">After Shabbat, Yom Tov</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
-    <string name="option_prepare_before_short">Prepare before</string>
+    <string name="option_prepare_before_short">Prepare early</string>
     <string name="option_next_night">Postpone to the next night</string>
     <string name="option_next_night_short">Next night</string>
     <string name="rule_vestos_missing_30th">Yom hachodesh when the month lacks the date</string>
-    <string name="rule_vestos_missing_30th_short">Month with no 30th</string>
+    <string name="rule_vestos_missing_30th_short">Missing 30th</string>
     <string name="option_both_and_next_30th">The 29th, the 1st and the next 30th</string>
     <string name="option_both_and_next_30th_short">29th, 1st, next 30th</string>
     <string name="option_both">Both the 29th and the 1st</string>
@@ -257,7 +257,7 @@
     <string name="option_confirm_all">Only when I accept it</string>
     <string name="option_confirm_all_short">When I accept</string>
     <string name="rule_separation_vest_onah_on_mikvah_night">A vest’s own onah, or the night of day 30, on mikvah night</string>
-    <string name="rule_separation_vest_onah_on_mikvah_night_short">Vest on mikvah night</string>
+    <string name="rule_separation_vest_onah_on_mikvah_night_short">Vest that night</string>
     <string name="option_moves">Mikvah night is postponed to a later night</string>
     <string name="option_moves_short">Postponed</string>
     <string name="rule_separation_moved_onto_yom_tov">A mikvah night moved onto Yom Tov night</string>
@@ -291,7 +291,7 @@
     <string name="option_no_kavua">No vest kavua within them</string>
     <string name="option_no_kavua_short">None</string>
     <string name="rule_vestos_findings_set_a_vest">Blood found on a bedikah three times on one date or interval</string>
-    <string name="rule_vestos_findings_set_a_vest_short">Blood on three bedikos</string>
+    <string name="rule_vestos_findings_set_a_vest_short">Blood three times</string>
     <string name="rule_separation_bedikah_from">From when a bedikah counts for its day</string>
     <string name="rule_separation_bedikah_from_short">Bedikah counts</string>
     <string name="option_sunrise">From sunrise</string>
@@ -446,13 +446,13 @@
     <string name="rule_vestos_yom_hachodesh_carried">A yom hachodesh that fell during a later flow, a month on</string>
     <string name="rule_vestos_yom_hachodesh_carried_short">During a later flow</string>
     <string name="rule_vestos_in_pregnancy">Vestos stop in pregnancy</string>
-    <string name="rule_vestos_in_pregnancy_short">Vestos stop in pregnancy</string>
+    <string name="rule_vestos_in_pregnancy_short">In pregnancy</string>
     <string name="option_at_three_months">From three months</string>
-    <string name="option_at_three_months_short">At 3 months</string>
+    <string name="option_at_three_months_short">Stop at 3 months</string>
     <string name="option_when_entered">From the day it is entered</string>
-    <string name="option_when_entered_short">Once entered</string>
+    <string name="option_when_entered_short">Stop once entered</string>
     <string name="rule_vestos_kavua_after_birth">A vest kavua within 24 months of a birth</string>
-    <string name="rule_vestos_kavua_after_birth_short">Vest kavua after a birth</string>
+    <string name="rule_vestos_kavua_after_birth_short">Vest kavua after birth</string>
     <string name="option_exempt_24_months">Not set; a period then is irregular</string>
     <string name="option_exempt_24_months_short">Not set</string>
     <string name="option_resume_with_first_period">Set as usual from the first period</string>
@@ -512,7 +512,7 @@
     <string name="option_while_nursing">Not set while nursing; as usual once she stops</string>
     <string name="option_while_nursing_short">Not if nursing</string>
     <string name="option_kavua_within_24_months">Set, but only until the 24 months end</string>
-    <string name="option_kavua_within_24_months_short">Until 24 months</string>
+    <string name="option_kavua_within_24_months_short">For 24 months</string>
     <string name="option_sunrise_to_nightfall">The day onah from sunrise to nightfall</string>
     <string name="option_sunrise_to_nightfall_short">Sunrise to nightfall</string>
 

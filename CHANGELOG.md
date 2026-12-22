@@ -6,6 +6,10 @@ under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yi
 [CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
 each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
+## 0.1.4
+
+- The Custom list is easier to scan: a short name and value for each rule, explained on its own page.
+
 ## 0.1.3
 
 - What's new shows once after an update, and again under Settings, About.

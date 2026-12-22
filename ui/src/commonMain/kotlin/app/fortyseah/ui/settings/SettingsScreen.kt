@@ -249,7 +249,7 @@ private fun PastPeriodsRow(
 fun cardTitle(card: Card): String =
     when (card.kind) {
         CardKind.RULE -> {
-            stringResource(ruleTitle(card.key.orEmpty()))
+            stringResource(shortRuleTitle(card.key.orEmpty()))
         }
 
         CardKind.SOURCE -> {
@@ -523,23 +523,24 @@ private fun RuleSections(
     }
     // A rule this preset leaves to the rav, or that he answered, is changed only on the questions page (ADR 0087).
     SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
-        Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it) } }
+        Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it, short = true) } }
     }
 }
 
 /**
  * A rule with its value in [settings], marked when her rav's answer set it; under Custom it opens the rule's card,
- * unless an open question for the rav sets it.
+ * unless an open question for the rav sets it. The Custom list, under its topics' headings, shows it [short].
  */
 @Composable
 internal fun RuleRow(
     model: AppModel,
     settings: HalachicSettings,
     rule: Rule,
+    short: Boolean = false,
 ) = ListRow(
-    stringResource(ruleTitle(rule.key)),
+    stringResource(if (short) shortRuleTitle(rule.key) else ruleTitle(rule.key)),
     detail = ravChangedMark(rule.question, settings),
-    value = stringResource(optionLabel(rule.value(settings))),
+    value = stringResource(rule.value(settings).let { if (short) shortOptionLabel(it) else optionLabel(it) }),
     onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
 )
 
@@ -587,7 +588,7 @@ private fun ZmanCard(
     )
 }
 
-/** One rule's card: its options, each saved at once, and its source. */
+/** One rule's card, titled with its short name: its full name if that says more, its options, and its source. */
 @Composable
 private fun RuleEditor(
     model: AppModel,
@@ -595,6 +596,9 @@ private fun RuleEditor(
 ) {
     val settings = model.rememberHalachic()
     val rule = SettingsCodec.rule(key)
+    // The texts are compared, not their keys: a short name may repeat the full one in some languages.
+    val name = stringResource(ruleTitle(key))
+    if (name != stringResource(shortRuleTitle(key))) Note(name)
     Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.setRule(key, it) }
     RuleSourceRow(model, key)
 }
