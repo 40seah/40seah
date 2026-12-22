@@ -65,8 +65,8 @@ class StringsTest {
         (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
             val texts = texts(language)
             SettingsCodec.rules.forEach { rule ->
-                val shown = rule.options.map { texts.getValue(shortOptionLabel(it).key) }
-                assertEquals(shown.distinct(), shown, "$language ${rule.key}")
+                val same = rule.options.map { texts.getValue(shortOptionLabel(it).key) }.repeated()
+                assertTrue(same.isEmpty(), "$language ${rule.key} has options that read the same: $same")
             }
         }
     }

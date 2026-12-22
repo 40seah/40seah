@@ -225,7 +225,7 @@
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>
     <string name="rule_separation_mikvah_night_after_rest_day_short">נאך שבת אדער יום טוב</string>
     <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
-    <string name="option_prepare_before_short">פריער צוגרייטן</string>
+    <string name="option_prepare_before_short">זיך צוגרייטן פריער</string>
     <string name="option_next_night">אפשטופן צו דער קומענדיגער נאכט</string>
     <string name="option_next_night_short">קומענדיגע נאכט</string>
     <string name="rule_vestos_missing_30th">יום החודש ווען דער חודש האט נישט דעם דאטום</string>
@@ -249,7 +249,7 @@
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
     <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת אויף ליל טבילה</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו א שפעטערע נאכט</string>
-    <string name="option_moves_short">ווערט אפגעשטופט</string>
+    <string name="option_moves_short">צו א שפעטערע נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov_short">אפגעשטופט אויף יום טוב</string>
     <string name="option_stays">ליל טבילה בלייבט</string>
@@ -275,7 +275,7 @@
     <string name="option_lechumra">נאר לחומרא</string>
     <string name="option_lechumra_short">נאר לחומרא</string>
     <string name="option_full">א וסת קבוע ווי יעדער</string>
-    <string name="option_full_short">ווי יעדער</string>
+    <string name="option_full_short">ווי יעדער וסת קבוע</string>
     <string name="rule_vestos_kavua_within_24_months">א וסת קבוע פון ראיות אין די כ״ד חדשים נאך א לידה</string>
     <string name="rule_vestos_kavua_within_24_months_short">פון ראיות נאך א לידה</string>
     <string name="option_no_kavua">מען שטעלט נישט קיין וסת אין זיי</string>
@@ -289,15 +289,15 @@
     <string name="rule_separation_missed_bedikah_day">טאג א׳ אדער ז׳ אן א בדיקה</string>
     <string name="rule_separation_missed_bedikah_day_short">א׳ אדער ז׳ אן א בדיקה</string>
     <string name="rule_separation_missed_middle_day">א טאג צווישן א׳ און ז׳ אן א בדיקה</string>
-    <string name="rule_separation_missed_middle_day_short">טאג ב׳ ביז ו׳ אן א בדיקה</string>
+    <string name="rule_separation_missed_middle_day_short">צווישן א׳ און ז׳ אן א בדיקה</string>
     <string name="option_add_a_day">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, לייגט מען צו א טאג</string>
-    <string name="option_add_a_day_short">מען פרעגט; נאך א טאג</string>
+    <string name="option_add_a_day_short">מען לייגט צו א טאג</string>
     <string name="status_bedikah_missing_asked">קיין בדיקה נישט פארשריבן אויף טאג %1$s · זענט איר בודק געווען?</string>
     <string name="bedikah_before_sunrise">%1$s · פאר נץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_recount">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, ציילט איר איבער</string>
-    <string name="option_recount_short">מען פרעגט; ציילט איבער</string>
+    <string name="option_recount_short">מען ציילט איבער</string>
     <string name="option_day_1_and_7_enough">בדיעבד איז גענוג טאג א׳ און טאג ז׳</string>
     <string name="option_day_1_and_7_enough_short">בדיעבד גענוג</string>
     <string name="rule_time_dawn">עלות השחר</string>
@@ -308,7 +308,7 @@
     <string name="rule_vestos_reminder_bedikah_until">א דערמאנונג פאר א בדיקה נאך אן עונה: ביז ווען</string>
     <string name="rule_vestos_reminder_bedikah_until_short">בדיקה דערמאנונג</string>
     <string name="option_second_onah_or_a_day">דאס שפעטערע פון א טאג און דער סוף פון דער צווייטער עונה דערנאך</string>
-    <string name="option_second_onah_or_a_day_short">ביז דער צווייטער עונה</string>
+    <string name="option_second_onah_or_a_day_short">ביזן סוף צווייטע עונה</string>
     <string name="option_a_day">א טאג נאך דער עונה</string>
     <string name="option_a_day_short">א טאג</string>
     <string name="status_ask_rav">א שאלה פארן רב</string>
@@ -339,7 +339,7 @@
     <string name="status_bedikah_not_in_time">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט · פרעגט א רב</string>
     <string name="status_bedikah_counted_as_missed">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, ווערט דער טאג גערעכנט ווי נישט בודק געווען · פרעגט א רב</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
-    <string name="option_stays_apart_short">בלייבט; אפגעשיידט</string>
+    <string name="option_stays_apart_short">בלייבט; מען האלט זיך אפ</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
     <string name="rule_separation_day_31_on_mikvah_night_short">טאג ל״א אויף ליל טבילה</string>
     <string name="option_ask_rav">פרעגט א רב; ליל טבילה בלייבט</string>
@@ -462,9 +462,9 @@
     <string name="rule_separation_tisha_bav_put_off">ליל טבילה אויף אן אפגעשטופטן תשעה באב</string>
     <string name="rule_separation_tisha_bav_put_off_short">אפגעשטופטער תשעה באב</string>
     <string name="option_prepare_that_night">עס בלייבט; גרייט זיך צו יענע נאכט</string>
-    <string name="option_prepare_that_night_short">דערנאך צוגרייטן</string>
+    <string name="option_prepare_that_night_short">זיך צוגרייטן דערנאך</string>
     <string name="option_kavua_apart_others_stay">עס בלייבט; מען האלט זיך אפ יענע נאכט נאר ביי א וסת קבוע</string>
-    <string name="option_kavua_apart_others_stay_short">אפגעשיידט ביי וסת קבוע</string>
+    <string name="option_kavua_apart_others_stay_short">אפהאלטן נאר ביי וסת קבוע</string>
     <string name="rule_vestos_bedikah_blood">בלוט געפונען ביי א בדיקה</string>
     <string name="rule_vestos_bedikah_blood_short">בלוט ביי א בדיקה</string>
     <string name="option_no_vest">מאכט נישט קיין וסת</string>
