@@ -84,8 +84,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name;
   past the smallest it wraps.
-- `WholeWords`: text that may wrap between words, or after a hyphen or maqaf, but never inside a word, stepping down to
-  fit, such as the round button's label or a row's title. Centered unless told otherwise.
+- `WholeWords`: text that may wrap between words, or after a dash, but never inside a word, stepping down to fit, such as
+  the round button's label or a row's title. Centered unless told otherwise.
 - `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
   `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
 
