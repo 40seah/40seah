@@ -57,7 +57,6 @@ import app.fortyseah.ui.parts.press
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.change_location
-import app.fortyseah.ui.res.how_to_hint
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
@@ -103,8 +102,6 @@ fun TodayScreen(
     pastPeriodsOffer: Boolean = false,
     onAddPastPeriods: () -> Unit = {},
     onDismissOffer: () -> Unit = {},
-    /** Opens Help, How to, from a line of its own; null once it has been opened. */
-    onHowTo: (() -> Unit)? = null,
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
@@ -143,7 +140,7 @@ fun TodayScreen(
                 StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)
             },
             below = {
-                StatusLines(state, onShowDay, onLine, onTick, onWeek, onHowTo, termsHint, onChangeLocation)
+                StatusLines(state, onShowDay, onLine, onTick, onWeek, termsHint, onChangeLocation)
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -213,7 +210,6 @@ private fun StatusLines(
     onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
     onTick: (BedikahTick) -> Unit,
     onWeek: () -> Unit,
-    onHowTo: (() -> Unit)?,
     termsHint: Boolean,
     onChangeLocation: (() -> Unit)?,
 ) = Column(
@@ -234,12 +230,7 @@ private fun StatusLines(
         val change = stringResource(Res.string.change_location)
         LinkLine(textInPlace(change, state.place, current = state.place), onChangeLocation)
     }
-    // One hint at a time: the one about underlined words waits until How to is opened.
-    if (onHowTo != null) {
-        LinkLine(stringResource(Res.string.how_to_hint), onHowTo)
-    } else if (termsHint) {
-        Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
-    }
+    if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
     if (state.ticks.isNotEmpty()) {
         ChipsBlock(null, choices = false, centered = true) {
             state.ticks.forEach { BedikahChip(it) { onTick(it) } }

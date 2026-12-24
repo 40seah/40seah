@@ -287,8 +287,6 @@ private fun TabPage(
                 pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
                 onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
                 onDismissOffer = model::dismissPastPeriodsOffer,
-                onHowTo =
-                    { model.open(Card(CardKind.HOW_TO)) }.takeUnless { model.rememberFlag(Flag.HOW_TO_OPENED) },
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
