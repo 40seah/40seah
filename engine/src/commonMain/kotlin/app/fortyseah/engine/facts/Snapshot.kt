@@ -269,6 +269,9 @@ class Snapshot internal constructor(
         return dayTints(date, range.timeline, tz, now, range.projection)
     }
 
+    /** It is Shabbos or Yom Tov at [place] now, from candle lighting to nightfall. */
+    val resting: Boolean get() = dayName(now, place, clock).let { it == DayName.Shabbos || it == DayName.YomTov }
+
     /** [date], or the last weekday before it when it is Shabbos or Yom Tov at [place]. */
     fun weekdayBy(date: LocalDate): LocalDate =
         clock.restWindows(date, date, place).firstOrNull { w -> w.days.any { it.date == date } }?.eve ?: date

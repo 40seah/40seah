@@ -10,7 +10,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
-import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.res.Res
@@ -202,7 +201,10 @@ suspend fun scheduledReminders(
 data class ScheduledBackup(
     val at: LocalDateTime,
     val text: NotificationText,
-)
+) {
+    /** As [Reminder.key]. */
+    val key: String get() = "BACKUP-$at"
+}
 
 /** The reminders to open the app that a phone needs for [which]. Main thread only, as [scheduledReminders]. */
 suspend fun backupReminders(
@@ -251,7 +253,7 @@ suspend fun recentNotifications(
     return RecentNotifications(
         schedule.ahead.firstOrNull()?.let { onCard(it) },
         schedule.earlier.map { onCard(it) },
-        allOff = ReminderKind.entries.none(settings::on),
+        allOff = settings.allOff,
     )
 }
 

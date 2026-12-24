@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toNSDateComponents
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
 import platform.UIKit.UIBackgroundTaskInvalid
@@ -146,14 +148,17 @@ internal object IosReminders {
                     }
             // By the phone's own clock, so in another time zone too none comes on Shabbos.
             val backups =
-                backupReminders(model, setOf(BackupReminders.IPHONE)).map { (at, text) ->
+                backupReminders(model, setOf(BackupReminders.IPHONE)).map { backup ->
                     val time =
-                        at.date.toNSDateComponents().apply {
-                            hour = at.hour.toLong()
-                            minute = at.minute.toLong()
+                        backup.at.date.toNSDateComponents().apply {
+                            // The time by hand: LocalDateTime's own conversion adds nanoseconds, which a trigger would match.
+                            hour = backup.at.hour.toLong()
+                            minute = backup.at.minute.toLong()
+                            // Or iOS would read the year by the calendar the phone uses.
+                            calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
                         }
                     val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(time, repeats = false)
-                    Planned("BACKUP-$at", text, trigger)
+                    Planned(backup.key, backup.text, trigger)
                 }
             val upcoming = reminders + backups
             val done =

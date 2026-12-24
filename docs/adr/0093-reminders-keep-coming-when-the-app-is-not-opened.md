@@ -21,7 +21,7 @@ and decided what follows, except where it says it was settled while building.
 - **A hefsek is reminded every day until one is recorded,** on both phones, but never on Shabbat or Yom Tov. The owner
   accepted this for the beta and may look at it again after.
 - **A reminder to open the app.** `BackupReminders` says why a phone may stop the others, and how many days after the app
-  was last open to say "Open the app to keep reminders coming": 14 on a Samsung, 60 and 75 where Android may pause the
+  was last open to say "Open the app to keep reminders coming": 14 and 15 on a Samsung, 60 and 75 where Android may pause the
   app, and 56 and then every 30 on an iPhone. It comes at 11:00 by the phone's clock, or on the weekday before a Shabbat
   or Yom Tov (`Snapshot.weekdayBy`), and says only "Reminder" on a locked phone. A phone that will not stop them gets
   none, nor does one with every kind off. `last-opened` keeps when the app was last on screen, on this phone only.
@@ -44,7 +44,9 @@ and decided what follows, except where it says it was settled while building.
 Settled while building, not by the owner:
 
 - **A move found while a question is on screen** is told once it is answered, rather than lost.
-- **Android opens the app where it is,** `singleTop`, so the link does not put a second one over it.
+- **There is one app window on Android,** `singleTask`, so the link does not open a second one.
+- **A reminder that comes too late shows nothing.** A sleeping Android phone can hold one that is not exact for hours,
+  even into Shabbat. `AppModel.mayRemind` drops one when what it is about is over, and any on Shabbat or Yom Tov.
 
 ## Consequences
 
@@ -62,5 +64,3 @@ app; `ScheduledRemindersTest` their words and cities; `TabsScreenshotTest` the p
   open, the app's page in the phone's Settings does.
 - An iPhone that allowed notifications before this is asked again for the link, without a prompt. No source says that iOS
   then shows it.
-- Someone who refused notifications twice in 0.1.3 may find that her first tap on "Allow reminders" does nothing, as with
-  location in ADR 0091.

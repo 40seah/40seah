@@ -123,8 +123,11 @@ data class ReminderSchedule(
 enum class BackupReminders(
     val after: List<Int>,
 ) {
-    /** Samsung puts an app to sleep after 16 days, unless she put it on the list of those that never sleep. */
-    SAMSUNG(listOf(14)),
+    /**
+     * Samsung puts an app to sleep after 16 days, unless she put it on the list of those that never sleep. Twice, as a
+     * phone that is off misses one.
+     */
+    SAMSUNG(listOf(14, 15)),
 
     /** Android pauses an unused app after about 90 days, unless she turned that off for it. */
     PAUSED(listOf(60, 75)),
@@ -145,6 +148,9 @@ data class NotificationPrefs(
     val discreet: Boolean = false,
     val discreetText: String = "",
 ) {
+    /** Every kind is turned off: no reminder comes at all. */
+    val allOff: Boolean get() = ReminderKind.entries.none(::on)
+
     fun on(kind: ReminderKind): Boolean = kind !in off
 
     fun lead(kind: ReminderKind): Duration = leads[kind] ?: kind.defaultLead
@@ -291,7 +297,7 @@ object Reminders {
         now: LocalDateTime,
         which: Set<BackupReminders>,
     ): List<LocalDateTime> =
-        if (ReminderKind.entries.none(prefs::on)) {
+        if (prefs.allOff) {
             emptyList()
         } else {
             which

@@ -40,13 +40,13 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FortySeah">
         <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it, so nothing open or
-             typed is lost and nothing goes into saved state (ADR 0059). A reminder or the phone's settings opens it
-             where it is, not a second one over it. -->
+             typed is lost and nothing goes into saved state (ADR 0059). singleTask: there is one of it, which a
+             reminder and the link in the phone's settings both open. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

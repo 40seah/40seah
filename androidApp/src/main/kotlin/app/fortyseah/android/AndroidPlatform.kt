@@ -113,10 +113,15 @@ class AndroidPlatform(
         }
 
     /** The app's page in the phone's Settings: its permissions, and whether Android may pause it. */
-    private fun openAppPage() =
-        activity.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)),
-        )
+    private val appPage =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null))
+
+    private fun openAppPage() = activity.startActivity(appPage)
+
+    /** Opens the first of [pages] this phone has. */
+    private fun openFirst(vararg pages: Intent) {
+        for (page in pages) if (runCatching { activity.startActivity(page) }.isSuccess) return
+    }
 
     private fun openNotificationPage() =
         activity.startActivity(
@@ -156,9 +161,7 @@ class AndroidPlatform(
 
     override val hasNeverSleepingList: Boolean get() = isSamsung
 
-    override fun openNeverSleepingList() {
-        runCatching { activity.startActivity(neverSleepingList) }.onFailure { openAppPage() }
-    }
+    override fun openNeverSleepingList() = openFirst(neverSleepingList, appPage)
 
     override val canRequestLocation: Boolean get() = true
 
@@ -276,11 +279,8 @@ class AndroidPlatform(
 
     // BackupManager.requestBackup is a SystemApi, so only the phone's backup screen can back up now. The first action
     // is AOSP Settings' own for that screen, which hands on to Google's; it is not in the SDK.
-    override fun openBackupSettings() {
-        listOf("com.android.settings.BACKUP_SETTINGS", Settings.ACTION_SETTINGS).any {
-            runCatching { activity.startActivity(Intent(it)) }.isSuccess
-        }
-    }
+    override fun openBackupSettings() =
+        openFirst(Intent("com.android.settings.BACKUP_SETTINGS"), Intent(Settings.ACTION_SETTINGS))
 
     private val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
 

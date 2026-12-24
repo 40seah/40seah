@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         model = app.model
         platform = AndroidPlatform(this, model)
+        model.platform = platform
         if (savedInstanceState == null) follow(intent)
 
         secure(model.flag(Flag.APP_LOCK))
@@ -54,8 +55,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Here, not once: the phone may show the app twice, as from its settings.
-        model.platform = platform
         model.returnToApp()
     }
 
@@ -73,8 +72,7 @@ class MainActivity : ComponentActivity() {
      * reminder schedule is rebuilt.
      */
     override fun onStop() {
-        // Another of these may have come to the front already.
-        if (model.platform === platform) model.leaveApp()
+        model.leaveApp()
         super.onStop()
     }
 

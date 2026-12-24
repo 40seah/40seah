@@ -17,6 +17,7 @@ import app.fortyseah.testing.days147
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.everyReminderOff
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -76,29 +77,30 @@ class RemindersTest {
     @Test
     fun theBackupComesAtElevenAfterItsDays() {
         val opened = LocalDate(2026, 12, 8)
-        assertEquals(listOf(LocalDateTime(2026, 12, 22, 11, 0)), backups(opened, BackupReminders.SAMSUNG))
+        val due = listOf(LocalDateTime(2026, 12, 22, 11, 0), LocalDateTime(2026, 12, 23, 11, 0))
+        assertEquals(due, backups(opened, BackupReminders.SAMSUNG))
     }
 
     @Test
     fun aBackupOnShabbosOrYomTovComesOnTheWeekdayBefore() {
         // Fourteen days on is Shabbos, April 24, 2027, the end of a Yom Tov that began on Wednesday night.
         val opened = LocalDate(2027, 4, 10)
-        assertEquals(listOf(LocalDateTime(2027, 4, 21, 11, 0)), backups(opened, BackupReminders.SAMSUNG))
+        val due = listOf(LocalDateTime(2027, 4, 21, 11, 0), LocalDateTime(2027, 4, 25, 11, 0))
+        assertEquals(due, backups(opened, BackupReminders.SAMSUNG))
     }
 
     @Test
     fun aBackupAlreadyPastIsNotSet() {
         val opened = LocalDate(2026, 12, 8)
-        val due = LocalDateTime(2026, 12, 22, 11, 0)
+        val due = LocalDateTime(2026, 12, 23, 11, 0)
         assertEquals(emptyList(), backups(opened, BackupReminders.SAMSUNG, now = due))
-        val before = LocalDateTime(2026, 12, 22, 10, 59)
+        val before = LocalDateTime(2026, 12, 23, 10, 59)
         assertEquals(listOf(due), backups(opened, BackupReminders.SAMSUNG, now = before))
     }
 
     @Test
     fun withEveryKindOffThereIsNoBackup() {
-        val off = NotificationPrefs(off = ReminderKind.entries.toSet())
-        assertEquals(emptyList(), backups(LocalDate(2026, 12, 8), BackupReminders.PAUSED, prefs = off))
+        assertEquals(emptyList(), backups(LocalDate(2026, 12, 8), BackupReminders.PAUSED, prefs = everyReminderOff))
     }
 
     @Test

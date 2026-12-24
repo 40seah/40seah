@@ -78,7 +78,6 @@ import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
-import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.TickState
@@ -848,9 +847,7 @@ class AppModel(
 
     /** Reminders come here now, but not once Android pauses the app. */
     private fun remindersMayStop(): Boolean =
-        platform.notificationsAllowed == true && platform.pausesWhenUnused == true && anyReminderOn()
-
-    private fun anyReminderOn(): Boolean = ReminderKind.entries.any(notificationPrefs()::on)
+        platform.notificationsAllowed == true && platform.pausesWhenUnused == true && !notificationPrefs().allOff
 
     /** The step [offset] places from the one on screen, if there is one. */
     private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
@@ -881,7 +878,11 @@ class AppModel(
         val firstRun = asked() == 0
         put(SETUP_DONE_KEY, JsonPrimitive(true))
         put(ASKED_KEY, JsonPrimitive(SetupStep.LATEST))
-        if (!firstRun) return
+        if (!firstRun) {
+            // Setup always asked for notifications before this was kept, so another prompt may never show.
+            setFlag(Flag.NOTIFICATIONS_ASKED, true)
+            return
+        }
         setFlag(Flag.PAST_PERIODS_OFFER, true)
         // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
         store.settings.startsWithNone(true)
@@ -906,7 +907,7 @@ class AppModel(
         when (offer) {
             Offer.REMINDERS_OFF -> {
                 flag(Flag.REMINDERS_CAME) && platform.notificationsAllowed == false &&
-                    anyReminderOn()
+                    !notificationPrefs().allOff
             }
 
             Offer.PAST_PERIODS -> {
@@ -1263,6 +1264,19 @@ class AppModel(
             checkedOff = handledBedikos(store.entries.active(), snapshot),
         )
     }
+
+    /** Why this Android phone may stop the reminders: what `Platform` calls by the same names, asked behind the app too. */
+    fun backupsNeeded(
+        pausesWhenUnused: Boolean?,
+        hasNeverSleepingList: Boolean,
+    ): Set<BackupReminders> =
+        setOfNotNull(
+            BackupReminders.SAMSUNG.takeIf { hasNeverSleepingList && !flag(Flag.NEVER_SLEEPING) },
+            BackupReminders.PAUSED.takeIf { pausesWhenUnused == true },
+        )
+
+    /** Whether a reminder about something over at [ends] may still show now: not once it is, nor on Shabbos or Yom Tov. */
+    fun mayRemind(ends: Instant): Boolean = clock.now() < ends && snapshot()?.resting != true
 
     /** When to ask her to open the app, on the phone's clock, where [which] may stop the reminders; none with no place. */
     fun backups(which: Set<BackupReminders>): List<LocalDateTime> {
@@ -1829,6 +1843,8 @@ class AppModel(
         inFront = false
         leftAt = clock.now()
         keepOpened()
+        // Allowed since she opened the app, as in setup.
+        noteReminders()
         entry.leaveApp()
         platform.onLeave()
     }

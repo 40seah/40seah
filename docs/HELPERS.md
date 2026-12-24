@@ -1023,6 +1023,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
 
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
+
+- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, and keep a list as Samsung does.
+- `everyReminderOff`: her notification settings with every kind turned off.
+
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
 
 - `luminance`, `assertContrast`: a color's WCAG relative luminance, and a check that two colors reach a contrast

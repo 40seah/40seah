@@ -44,6 +44,9 @@ object ReminderScheduler {
     const val EXTRA_TEXT = "text"
     const val EXTRA_PUBLIC = "public"
     const val EXTRA_ID = "id"
+
+    /** When what the reminder is about is over; none for one that asks her to open the app. */
+    private const val EXTRA_ENDS = "ends"
     const val CHANNEL = "reminders"
 
     private const val PREFS = "alarms"
@@ -61,7 +64,7 @@ object ReminderScheduler {
         val (scheduled, backups) =
             withContext(Dispatchers.Main) {
                 scheduledReminders(model, context.phoneUses24HourClock()) to
-                    backupReminders(model, context.backupsNeeded(model))
+                    backupReminders(model, model.backupsNeeded(context.pausesWhenUnused(), isSamsung))
             }
         withContext(Dispatchers.IO) {
             val alarms = context.getSystemService(AlarmManager::class.java)
@@ -77,6 +80,7 @@ object ReminderScheduler {
                 key: String,
                 at: Instant,
                 text: NotificationText,
+                ends: Instant? = null,
                 exact: Boolean = false,
                 done: Map<String, String>? = null,
             ) {
@@ -86,6 +90,7 @@ object ReminderScheduler {
                         .putExtra(EXTRA_TEXT, text.text)
                         .putExtra(EXTRA_PUBLIC, text.public)
                         .putExtra(EXTRA_ID, code)
+                ends?.let { intent.putExtra(EXTRA_ENDS, it.toEpochMilliseconds()) }
                 done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
                 val operation = broadcast(context, code, intent)
                 val millis = at.toEpochMilliseconds()
@@ -96,8 +101,10 @@ object ReminderScheduler {
                 }
                 codes += code.toString()
             }
-            scheduled.forEach { (reminder, text, done) -> set(reminder.key, reminder.at, text, reminder.exact, done) }
-            backups.forEach { (at, text) -> set("BACKUP-$at", at.toInstant(TimeZone.currentSystemDefault()), text) }
+            scheduled.forEach { (reminder, text, done) ->
+                set(reminder.key, reminder.at, text, reminder.ends, reminder.exact, done)
+            }
+            backups.forEach { set(it.key, it.at.toInstant(TimeZone.currentSystemDefault()), it.text) }
             prefs.edit { putStringSet(CODES, codes) }
 
             // Roll the schedule forward once a day.
@@ -107,13 +114,16 @@ object ReminderScheduler {
     }
 
     /**
-     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". A
-     * bedikah reminder (its [alarm] names the bedikah) has a Done button, on the private version only.
+     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". A sleeping
+     * phone can hold an [alarm] for hours, so one that comes too late shows nothing.
      */
     suspend fun show(
         context: Context,
+        model: AppModel,
         alarm: Intent,
     ) {
+        val ends = alarm.getLongExtra(EXTRA_ENDS, Long.MAX_VALUE)
+        if (!withContext(Dispatchers.Main) { model.mayRemind(Instant.fromEpochMilliseconds(ends)) }) return
         val id = alarm.getIntExtra(EXTRA_ID, 0)
         val words =
             NotificationText(alarm.getStringExtra(EXTRA_TEXT).orEmpty(), alarm.getStringExtra(EXTRA_PUBLIC).orEmpty())

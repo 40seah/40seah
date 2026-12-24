@@ -155,6 +155,10 @@ private fun Screens(
     }
 }
 
+/** The entries whose save she has still to confirm, read again whenever anything is saved. */
+@Composable
+private fun AppModel.rememberConfirming() = remember(revision) { confirming }
+
 /** The one window she has to answer now, if any: where she is after travel, then the first save to be confirmed. */
 @Composable
 private fun WaitingWindow(
@@ -170,7 +174,7 @@ private fun WaitingWindow(
             onSeen = model::sawTravel,
         )
     }
-    val saved = remember(model.revision) { model.confirming }
+    val saved = model.rememberConfirming()
     if (saved.isEmpty()) return
     // Each save has a window of its own, so an answer meant for the one before does not reach it.
     key(saved.map { it.id }) {
@@ -293,7 +297,7 @@ private fun TabPage(
             val whatsNew = remember(model.revision) { model.whatsNew() }
             if (whatsNew != null) WhatsNewSheet(whatsNew, model::sawWhatsNew)
             // Whatever waits for her answer comes before a question about settings.
-            val waits = whatsNew != null || model.travel != null || remember(model.revision) { model.confirming }.any()
+            val waits = whatsNew != null || model.travel != null || model.rememberConfirming().any()
             LaunchedEffect(waits) { if (!waits) model.askNew() }
             missing?.let { m ->
                 MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->

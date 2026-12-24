@@ -9,7 +9,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Offer
-import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.offer_reminders_title
@@ -81,8 +80,7 @@ class SetupQuestionsTest {
                 "the phone never pauses apps" to { phone.pausesWhenUnused = null },
                 "the phone was told not to pause it" to { phone.pausesWhenUnused = false },
                 "every reminder is off" to { model ->
-                    val off = ReminderKind.entries.fold(model.notificationPrefs()) { p, kind -> p.turned(kind, false) }
-                    model.setNotificationPrefs(off)
+                    model.setNotificationPrefs(everyReminderOff)
                 },
             )
         for ((why, set) in reasons) {
@@ -223,9 +221,33 @@ class SetupQuestionsTest {
         model.platformChanged()
         phone.notificationsAllowed = false
         assertEquals(Offer.REMINDERS_OFF, model.offer())
-        val off = ReminderKind.entries.fold(model.notificationPrefs()) { p, kind -> p.turned(kind, false) }
-        model.setNotificationPrefs(off)
+        model.setNotificationPrefs(everyReminderOff)
         assertNull(model.offer(), "she turned every kind off in the app")
+    }
+
+    @Test
+    fun remindersAllowedInSetupAndTurnedOffBeforeSheIsBackAreSaidToBeOff() {
+        phone.notificationsAllowed = false
+        val model = opened().pastFirstRun()
+        model.returnToApp()
+        // The prompt over the app: Android does not say that she is back from it.
+        phone.notificationsAllowed = true
+        model.leaveApp()
+        phone.notificationsAllowed = false
+        model.returnToApp()
+        assertEquals(Offer.REMINDERS_OFF, model.offer())
+    }
+
+    @Test
+    fun onlyAPhoneSetUpBeforeCountsAsAskedForNotifications() {
+        val new = opened().pastFirstRun()
+        assertFalse(new.flag(Flag.NOTIFICATIONS_ASKED), "its prompt has still to show")
+        store.settings.remove(AppModel.ASKED_KEY)
+        phone.notificationsAllowed = false
+        val before = opened()
+        before.sawWhatsNew()
+        before.askNew()
+        assertTrue(before.flag(Flag.NOTIFICATIONS_ASKED), "setup asked it")
     }
 
     @Test

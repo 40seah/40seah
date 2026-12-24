@@ -28,8 +28,11 @@ import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -163,26 +166,26 @@ class ScheduledRemindersTest {
     fun theLastOpenedDayIsKeptThroughRebuildsBehindTheApp() =
         runBlocking {
             val first = backupsNow()
-            assertEquals(1, first.size)
+            assertEquals(2, first.size)
             clock.time += 3.days
             assertEquals(first, backupsNow())
             model.leaveApp()
             val left = backupsNow()
             assertEquals(
                 first
-                    .single()
+                    .first()
                     .at.date
                     .plusDays(3),
-                left.single().at.date,
+                left.first().at.date,
             )
             clock.time += 1.days
             model.returnToApp()
             assertEquals(
                 left
-                    .single()
+                    .first()
                     .at.date
                     .plusDays(1),
-                backupsNow().single().at.date,
+                backupsNow().first().at.date,
             )
         }
 
@@ -190,10 +193,39 @@ class ScheduledRemindersTest {
     fun aBackupSaysOnlyReminderLockedAndHerWordsWithDetailsHidden() =
         runBlocking {
             val reminder = string(Res.string.notify_public)
-            assertEquals(NotificationText(string(Res.string.notify_backup), reminder), backupsNow().single().text)
+            assertEquals(NotificationText(string(Res.string.notify_backup), reminder), backupsNow().first().text)
             hideDetails("Water the plants")
-            assertEquals(NotificationText("Water the plants", reminder), backupsNow().single().text)
+            assertEquals(NotificationText("Water the plants", reminder), backupsNow().first().text)
         }
+
+    @Test
+    fun aReminderThatComesTooLateDoesNotShow() {
+        fun mayRemind(
+            at: String,
+            ends: String = "2027-02-01T12:00",
+        ): Boolean {
+            clock.time = LocalDateTime.parse(at).toInstant(brooklyn.timeZone)
+            return model.mayRemind(LocalDateTime.parse(ends).toInstant(brooklyn.timeZone))
+        }
+        assertTrue(mayRemind("2027-01-07T12:00"))
+        assertFalse(mayRemind("2027-01-07T12:00", ends = "2027-01-07T12:00"), "what it is about is over")
+        // Friday, January 8: candles are lit at about half past four, and Shabbos ends on Saturday evening.
+        assertTrue(mayRemind("2027-01-08T15:00"))
+        assertFalse(mayRemind("2027-01-08T18:00"), "Shabbos")
+        assertFalse(mayRemind("2027-01-09T12:00"), "Shabbos day")
+        assertTrue(mayRemind("2027-01-09T21:00"))
+        assertFalse(mayRemind("2027-04-22T12:00", ends = "2027-05-01T12:00"), "Yom Tov")
+    }
+
+    @Test
+    fun aPhoneNeedsABackupOnlyForWhatMayStopItsReminders() {
+        assertEquals(emptySet(), model.backupsNeeded(pausesWhenUnused = null, hasNeverSleepingList = false))
+        assertEquals(emptySet(), model.backupsNeeded(pausesWhenUnused = false, hasNeverSleepingList = false))
+        assertEquals(setOf(BackupReminders.PAUSED), model.backupsNeeded(true, hasNeverSleepingList = false))
+        assertEquals(setOf(BackupReminders.SAMSUNG), model.backupsNeeded(false, hasNeverSleepingList = true))
+        model.setFlag(Flag.NEVER_SLEEPING, true)
+        assertEquals(setOf(BackupReminders.PAUSED), model.backupsNeeded(true, hasNeverSleepingList = true))
+    }
 
     @Test
     fun theFirstLineIsTheTitle() {

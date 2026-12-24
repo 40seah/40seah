@@ -3,9 +3,6 @@ package app.fortyseah.android
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
-import app.fortyseah.ui.model.BackupReminders
 
 // What a phone may do to an app left unopened, asked both by the app on screen and by the reminders behind it.
 
@@ -21,10 +18,3 @@ val neverSleepingList: Intent get() =
     Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
         .setPackage("com.samsung.android.lool")
         .putExtra("activity_type", 2)
-
-/** Why this phone may stop the reminders. */
-fun Context.backupsNeeded(model: AppModel): Set<BackupReminders> =
-    setOfNotNull(
-        BackupReminders.SAMSUNG.takeIf { isSamsung && !model.flag(Flag.NEVER_SLEEPING) },
-        BackupReminders.PAUSED.takeIf { pausesWhenUnused() == true },
-    )
