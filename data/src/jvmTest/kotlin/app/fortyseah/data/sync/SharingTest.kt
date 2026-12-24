@@ -14,8 +14,10 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.withUnknownType
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -50,6 +52,8 @@ class SharingTest {
         work()
         return relay.calls.toList()
     }
+
+    private suspend fun bothTry() = couple.herSharing.sync().also { couple.hisSharing.sync() }
 
     private suspend fun bothSync() {
         couple.herSharing.sync()
@@ -349,6 +353,21 @@ class SharingTest {
         }
 
     @Test
+    fun aRemovedCalendarIsToldThoughTheSyncThatRemovedItWasCancelled() =
+        runTest {
+            val couple = Couple(background = StandardTestDispatcher(testScheduler))
+            couple.pair()
+            couple.herSharing.stop()
+            val sync = launch { couple.hisSharing.sync() }
+            while (couple.his.viewing) yield()
+            sync.cancel()
+            sync.join()
+            assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(couple.hisSharing.newCode()))
+            assertTrue(couple.hisSharing.sync(), "his reminders are still those of her calendar")
+            assertFalse(couple.hisSharing.sync())
+        }
+
+    @Test
     fun sendingEveryDayDoesNotHideThatNoReceiptComes() =
         paired {
             couple.sheAdds()
@@ -541,7 +560,6 @@ class SharingTest {
             couple.herPhone.lock.busy = true
             couple.hisPhone.lock.busy = true
 
-            suspend fun bothTry() = couple.herSharing.sync().also { couple.hisSharing.sync() }
             repeat(24) {
                 bothTry()
                 assertEquals(SharingLine.NOT_CHECKED to SharingLine.CHECK_FAILED, hers.line to his.line, "hour $it")
@@ -644,7 +662,6 @@ class SharingTest {
             couple.herPhone.lock.busy = true
             couple.hisPhone.lock.busy = true
 
-            suspend fun bothTry() = couple.herSharing.sync().also { couple.hisSharing.sync() }
             bothTry()
             clock.advance(2.days)
             assertEquals(SharingLine.NOT_CHECKED to SharingLine.CHECK_FAILED, hers.line to his.line)

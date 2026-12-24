@@ -23,6 +23,9 @@ internal class SharingWork(
     val state get() = store.shareState
     val on: Boolean get() = state.pairing != null
 
+    /** Where her first file is on its way to, before that sharing is saved. */
+    var beginning: Link? = null
+
     /** What went wrong on a phone too full to save even that; until a try ends otherwise, or the app closes. */
     private var unsaved: String? = null
 
@@ -120,7 +123,7 @@ internal class SharingWork(
 
     /** For the status: this pairing's last try ended with [failure], or went well. */
     fun ended(failure: Failure?) {
-        val kind = unsaved
+        val kind = unsaved.takeIf { failure != null }
         unsaved = null
         record { copy(pairing = pairing?.tried(failed = failure), lastFailure = kind ?: lastFailure) }
     }

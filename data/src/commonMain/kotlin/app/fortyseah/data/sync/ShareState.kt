@@ -100,8 +100,10 @@ internal data class Link(
 @SerialName("sending")
 internal data class Sending(
     override val link: Link,
-    /** Until the relay takes it or refuses it. */
-    val answer: Answer? = null,
+    /** The one of his code. */
+    val pairingBox: String,
+    /** Her public key, her answer to his code, until the relay takes it or refuses it. */
+    val answer: String? = null,
     /** The sharing this one ends, once the relay has taken the [answer]. */
     val earlier: Sending? = null,
     val number: Long,
@@ -140,13 +142,6 @@ internal fun Sending.withReceipt(
 
 /** For [Sending.sentLog] while a file is on its way, so that one whose sending was cut short is still due. */
 internal const val NOT_TAKEN = -1L
-
-/** Her answer to his code: her [publicKey], for the pairing [box]. */
-@Serializable
-internal data class Answer(
-    val box: String,
-    val publicKey: String,
-)
 
 /** His phone. [number], [sentAt] and [theirRules] are of the file it shows. */
 @Serializable

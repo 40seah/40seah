@@ -70,14 +70,14 @@ private suspend fun SharingWork.lookForReceipt(box: Box) {
 
 /** Leaves her key for his phone, if that is still to be done. When someone else's is there, this sharing is over. */
 internal suspend fun SharingWork.answerTaken(): Boolean {
-    val (link, answer) = hers ?: return false
-    if (answer == null) return true
-    val key = base64Url.decode(answer.publicKey)
+    val sharing = hers ?: return false
+    val link = sharing.link
+    val key = base64Url.decode(sharing.answer ?: return true)
     val taken =
         ask(link.relay) {
             // Her own key in the box: an earlier try got through, and only its answer was lost.
-            putPairing(answer.box, key) ||
-                (pairing(answer.box) ?: throw RelayUnreachable(refused = false)).contentEquals(key)
+            putPairing(sharing.pairingBox, key) ||
+                (pairing(sharing.pairingBox) ?: throw RelayUnreachable(refused = false)).contentEquals(key)
         }
     if (!taken) ask(link.relay) { delete(link.calendarBox) }
     update {
@@ -106,6 +106,10 @@ internal fun SharingWork.endedNotes(sharing: Sending?): List<WaitingNote> =
         .filterNot { it.stoppedThere }
         .map { it.link.waitingNote(it.link.calendarBox, Note.ENDED) }
         .toList()
+
+/** For a first file on its way as she stops, whose sharing is never saved. */
+internal fun SharingWork.beginningNote(): List<WaitingNote> =
+    listOfNotNull(beginning?.run { waitingNote(calendarBox, Note.ENDED) })
 
 /** The calendar as it is now, sealed to be sent; [log] is the change log's size with it. */
 internal class SealedCalendar(

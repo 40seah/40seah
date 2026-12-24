@@ -3,7 +3,11 @@ package app.fortyseah.data.sync
 import app.fortyseah.data.KeyPair
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.CoroutineContext
@@ -36,13 +40,13 @@ class ShownCode internal constructor(
 
     /** Wipes its private key. For when he leaves the page, or a new code takes its place. */
     fun forget() {
-        if (outcome == null) settled(ShowResult.NOTHING_YET)
+        settled(ShowResult.NOTHING_YET)
     }
 
+    /** The first [result] stays. */
     internal fun settled(result: ShowResult): ShowResult {
-        outcome = result
         keys.privateKey.fill(0)
-        return result
+        return outcome ?: result.also { outcome = it }
     }
 }
 
@@ -55,6 +59,9 @@ enum class ShareResult {
     UPDATE_BOTH,
     OTHER_SERVER,
     SOMEONE_ANSWERED,
+
+    /** She stopped before it was done. The page has nothing to say of it. */
+    STOPPED,
     NO_CONNECTION,
     SERVER_BUSY,
     TOO_BIG,
@@ -92,11 +99,13 @@ class Sharing(
     /** Which calendar of hers is shown here. */
     private val shown get() = (state.pairing as? Showing)?.run { link.calendarBox to number }
 
-    /** The one that a caller was last told of. Not when it was cancelled, so [sync] still says that it changed. */
+    /** The one that a caller was last told of. Set only as a call that tells it returns, so [sync] tells the rest. */
     private var told = shown
 
-    private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T =
-        turn.withLock { work.step().also { told = shown } }
+    /** Her shares that are not done, which a [stop] ends wherever they are. */
+    private val shares = mutableSetOf<Job>()
+
+    private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T = turn.withLock { work.step() }
 
     val on: Boolean get() = work.on
 
@@ -136,13 +145,22 @@ class Sharing(
     }
 
     /** Sends her calendar to the phone whose code was [scanned]. */
-    suspend fun share(scanned: String): ShareResult = inTurn { share(scanned) }
+    suspend fun share(scanned: String): ShareResult {
+        var result = ShareResult.STOPPED
+        coroutineScope {
+            val share = launch(start = CoroutineStart.UNDISPATCHED) { result = inTurn { share(scanned) } }
+            shares += share
+            share.invokeOnCompletion { shares -= share }
+        }
+        return result
+    }
 
     /** A code for her phone to scan. Throws [RelayUnreachable] with no connection, as his phone could not go on. */
     suspend fun newCode(): ShownCode = work.newCode()
 
     /** One look for the answer to [code], and then for the calendar, which takes the place of this phone's own. */
-    suspend fun lookForCalendar(code: ShownCode): ShowResult = inTurn { lookForCalendar(code) }
+    suspend fun lookForCalendar(code: ShownCode): ShowResult =
+        inTurn { lookForCalendar(code).also { if (it == ShowResult.SHOWN) told = shown } }
 
     /**
      * Sends what waits, or on his phone asks for a new calendar; true when the calendar here changed since a caller was
@@ -151,7 +169,7 @@ class Sharing(
     suspend fun sync(look: Boolean = true): Boolean =
         inTurn {
             orFailed { syncNow(look) }
-            shown != told
+            (shown != told).also { told = shown }
         }
 
     private suspend fun SharingWork.syncNow(look: Boolean) {
@@ -165,7 +183,7 @@ class Sharing(
         when (state.pairing) {
             is Sending -> syncHers(look)
             is Showing -> syncHis()
-            null -> Unit
+            null -> ended(failure = null)
         }
     }
 
@@ -175,21 +193,19 @@ class Sharing(
      */
     suspend fun stop() {
         if (!work.attempt { work.end() }) return
+        // Whatever a share was waiting for, it never goes on to save anything.
+        shares.toList().forEach { it.cancel() }
         inTurn {
-            orFailed {
-                // Once more, for a sharing that began meanwhile.
-                end()
-                syncNow(look = false)
-            }
+            orFailed { syncNow(look = false) }
+            told = shown
         }
     }
 
     private fun SharingWork.end() =
         update {
             when (pairing) {
-                is Sending -> copy(pairing = null, waitingNotes = waitingNotes + endedNotes(pairing))
                 is Showing -> copy(pairing = pairing.copy(stopping = true))
-                null -> this
+                is Sending? -> copy(pairing = null, waitingNotes = waitingNotes + endedNotes(pairing) + beginningNote())
             }
         }
 
@@ -197,6 +213,7 @@ class Sharing(
     suspend fun removeNow() =
         inTurn {
             orFailed { if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false) }
+            told = shown
         }
 
     /** Tries [address] first, unless it is the standard server's; "" is that one too. */
@@ -206,10 +223,10 @@ class Sharing(
             val chosen = if (address.isEmpty()) address else serverAddress(address) ?: return@inTurn false
             val own = chosen.takeUnless { it == STANDARD_RELAY }.orEmpty()
             beginTry()
-            failureOf {
+            attempt {
                 if (own.isNotEmpty()) ask(own) { tryOut() }
                 update { copy(server = own) }
-            } == null
+            }
         }
 
     private suspend fun Relay.tryOut() {

@@ -18,7 +18,7 @@ class SharingStatusTest {
     private val receipt =
         Receipt(number = 3, checksum = "sum", taken.toEpochMilliseconds(), Engine.RULES_NUMBER, everyMinutes = 240)
     private val matched =
-        Sending(link, number = 3, checksum = "sum", sentAt = sentAt, sentLog = LOG, receipt = receipt)
+        Sending(link, "box", number = 3, checksum = "sum", sentAt = sentAt, sentLog = LOG, receipt = receipt)
     private val waitingForHim =
         matched.copy(receipt = receipt.copy(number = 2, checksum = "earlier"), silentSince = sentAt)
     private val shown =
@@ -87,14 +87,14 @@ class SharingStatusTest {
         for (why in Failure.entries) {
             check(matched.copy(failed = why), SharingLine.WAITING, dot = true, why = why, log = LOG + 1)
         }
-        val answering = matched.copy(answer = Answer("box", "key"), failed = Failure.NO_ANSWER)
+        val answering = matched.copy(answer = "key", failed = Failure.NO_ANSWER)
         check(answering, SharingLine.WAITING, dot = true, why = Failure.NO_ANSWER)
     }
 
     @Test
     fun somethingWaits() {
         check(matched, SharingLine.SENDING, dot = false, log = LOG + 1)
-        check(matched.copy(answer = Answer("box", "key")), SharingLine.SENDING, dot = false)
+        check(matched.copy(answer = "key"), SharingLine.SENDING, dot = false)
         check(matched.copy(sentLog = NOT_TAKEN), SharingLine.SENDING, dot = false)
         check(matched, SharingLine.SENDING, dot = false, later = 7.days)
         check(matched, SharingLine.SENDING, dot = false, later = (-1).hours)

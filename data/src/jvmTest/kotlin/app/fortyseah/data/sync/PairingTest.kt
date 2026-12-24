@@ -251,6 +251,55 @@ class PairingTest {
         }
 
     @Test
+    fun theSameCodeScannedOnceItIsSharedIsNoFailure() =
+        runTest {
+            val code = couple.hisSharing.newCode()
+            relay.loseAnswerTo(Call.PUT_PAIRING)
+            assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
+            couple.herSharing.sync()
+            relay.down = true
+            couple.herSharing.sync()
+            relay.down = false
+            relay.calls.clear()
+            assertEquals(ShareResult.SHARED, couple.herSharing.share(code.text))
+            assertEquals(emptyList(), relay.calls)
+            assertEquals(Failure.NO_ANSWER, couple.herSharing.status().why, "nothing was tried that went well since")
+            assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
+
+            couple.hisSharing.stop()
+            couple.herSharing.sync()
+            assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
+            assertEquals(SharingLine.STOPPED_THERE, couple.herSharing.status().line)
+        }
+
+    @Test
+    fun leavingThePageEndsALookUnderWay() =
+        runTest {
+            val own = heHasHisOwn()
+            for (call in listOf(Call.PAIRING, Call.GET)) {
+                val code = couple.hisSharing.newCode()
+                couple.herSharing.share(code.text)
+                relay.after = { if (it == call) code.forget() }
+                assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(code), "$call")
+                relay.after = {}
+                assertFalse(couple.hisSharing.on, "$call")
+                assertEquals(listOf(own), hisEntries(), "$call")
+                assertEquals(0, couple.hisPhone.arrived, "$call")
+                assertTrue(couple.hisSharing.reportLines().none { "failure" in it }, "$call: its key was not used")
+            }
+            // Whatever the look would have said, he left first.
+            val code = couple.hisSharing.newCode()
+            couple.herSharing.share(code.text)
+            relay.before = {
+                if (it == Call.GET) {
+                    code.forget()
+                    relay.files.clear()
+                }
+            }
+            assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(code))
+        }
+
+    @Test
     fun aLookCancelledAfterTheCalendarCameIsToldNext() =
         runTest {
             val code = couple.hisSharing.newCode()

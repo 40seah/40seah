@@ -1063,7 +1063,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
 
-- `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `Answer`, `WaitingNote`, `Failure`: what sharing keeps between
+- `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `WaitingNote`, `Failure`: what sharing keeps between
   runs, read and written as `LocalStore.shareState`. `Failure` is also what the status page says of a failed try.
 - `CountedDays`, `withTry`: days counted by tries, at most one a day whatever the clock does: for the days without a
   file, a waiting note and a key store that fails.
@@ -1175,7 +1175,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`);
   `opens` is how many roots its key still opens.
 - `Couple`: two phones and the relay between them, `pair`ed as they would in person; `sheAdds` changes her calendar.
-- `SharingTestPhone`: one such phone, which a test can close and `open` again, or fill up (`room`);
+- `SharingTestPhone`: one such phone, which a test can close and `open` again, fill up (`room`) or give a `background`;
   `onArrival` runs as her calendar first comes.
 - `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,

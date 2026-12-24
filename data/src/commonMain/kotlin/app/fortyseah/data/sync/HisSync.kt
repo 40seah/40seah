@@ -34,7 +34,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
         }
 
         is Fetched.File -> {
-            when (take(file, box, shown)) {
+            when (take(file, box, shown) { his != null }) {
                 Taken.SHOWN, Taken.UNWANTED -> {}
 
                 Taken.SAME -> {
@@ -61,11 +61,12 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
 
 internal enum class Taken { SHOWN, SAME, OLDER, OVER, NEWER, NOT_HERS, UNWANTED }
 
-/** Shows the calendar in [file] in place of this phone's, when it is newer than what is [shown]. */
+/** Shows the calendar in [file] in place of this phone's, when it is newer than what is [shown] and still [wanted]. */
 internal suspend fun SharingWork.take(
     file: Fetched.File,
     box: Box,
     shown: Showing,
+    wanted: () -> Boolean,
 ): Taken {
     val text =
         when (val opened = open(file.bytes, box)) {
@@ -82,8 +83,8 @@ internal suspend fun SharingWork.take(
 
         new.number == shown.number -> Taken.SAME
 
-        // He stopped while it came.
-        on && his == null -> Taken.UNWANTED
+        // He stopped, or left the page of his code, while it came.
+        !wanted() -> Taken.UNWANTED
 
         replaced(calendar, new) -> Taken.SHOWN
 

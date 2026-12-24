@@ -30,40 +30,48 @@ internal suspend fun SharingWork.share(scanned: String): ShareResult {
 private suspend fun SharingWork.shareWith(code: ShareCode): ShareResult {
     val box = inBackground { pairingBox(crypto, code.publicKey) }
     // The same code once more: her answer to it may have got through, and only a new one would be refused.
-    if ((state.pairing as? Sending)?.answer?.box == box) return answered()
+    val same = (state.pairing as? Sending)?.takeIf { it.pairingBox == box }
+    if (same != null) return if (same.answer == null && !same.stoppedThere) ShareResult.SHARED else answered()
     return wiping { secrets ->
         val mine = inBackground { crypto.newKeyPair().also { secrets.keep(it.privateKey) } }
         val agreed = agree(mine, code.publicKey, secrets) ?: return@wiping ShareResult.NOT_A_CODE
         val (link, keys) = newLink(code.relay, agreed, code.publicKey, mine.publicKey, Note.ENDED, secrets)
-        begin(link, keys, Answer(box, base64Url.encode(mine.publicKey)))
+        begin(link, keys, box, base64Url.encode(mine.publicKey))
     }
 }
 
 private suspend fun SharingWork.begin(
     link: Link,
     keys: ShareKeys,
-    answer: Answer,
+    pairingBox: String,
+    answer: String,
 ): ShareResult {
     // On a phone where she ticked none, "none" is a setting of the phone, which the other would read as every one.
     store.settings.saveBedikahPlan(store.settings.bedikahPlan())
     val file = sealCalendar(number = 1, keys.calendar)
     if (file.tooBig) return ShareResult.TOO_BIG
-    ask(link.relay) { put(link.calendarBox, file.bytes) }
-    // Before the answer, so that his phone never shows her calendar while hers says that nothing is shared.
-    update {
-        val earlier = (pairing as? Sending)?.takeUnless { it.stoppedThere }
-        val sending =
-            Sending(
-                link,
-                answer,
-                earlier,
-                number = 1,
-                file.checksum,
-                file.sentAt,
-                sentLog = file.log,
-                silentSince = file.sentAt,
-            )
-        copy(pairing = sending, endedThere = false)
+    beginning = link
+    try {
+        ask(link.relay) { put(link.calendarBox, file.bytes) }
+        // Before the answer, so that his phone never shows her calendar while hers says that nothing is shared.
+        update {
+            val earlier = (pairing as? Sending)?.takeUnless { it.stoppedThere }
+            val sending =
+                Sending(
+                    link,
+                    pairingBox,
+                    answer,
+                    earlier,
+                    number = 1,
+                    file.checksum,
+                    file.sentAt,
+                    sentLog = file.log,
+                    silentSince = file.sentAt,
+                )
+            copy(pairing = sending, endedThere = false)
+        }
+    } finally {
+        beginning = null
     }
     return answered()
 }
@@ -108,28 +116,37 @@ internal suspend fun SharingWork.lookForCalendar(code: ShownCode): ShowResult {
     check(!on) { "This phone shares already" }
     beginTry()
     var result = ShowResult.NOTHING_YET
-    return if (failureOf { result = look(code) } == Failure.PHONE) ShowResult.PHONE_FAILED else result
+    val failure = failureOf { result = look(code) }.also(::ended)
+    // He may have left the page meanwhile.
+    return code.outcome ?: if (failure == Failure.PHONE) ShowResult.PHONE_FAILED else result
 }
 
 private suspend fun SharingWork.look(code: ShownCode): ShowResult =
     wiping { secrets ->
         val mine = code.keys.publicKey
         val hers = ask(code.relay) { pairing(pairingBox(crypto, mine)) } ?: return@wiping ShowResult.NOTHING_YET
+        // Its key is gone.
+        if (code.outcome != null) return@wiping ShowResult.NOTHING_YET
         val agreed = agree(code.keys, hers, secrets) ?: return@wiping code.settled(ShowResult.SOMEONE_ANSWERED)
         val (link, keys) = newLink(code.relay, agreed, mine, hers, Note.STOPPED, secrets)
         val file = ask(link.relay) { get(link.calendarBox, tag = null) }
         val nothingYet = Showing(link, number = 0, tag = "", sentAt = 0, theirRules = 0)
-        when (if (file is Fetched.File) take(file, keys.calendar, nothingYet) else Taken.NOT_HERS) {
+        val taken =
+            if (file is Fetched.File) {
+                take(file, keys.calendar, nothingYet) { code.outcome == null }
+            } else {
+                Taken.NOT_HERS
+            }
+        when (taken) {
             Taken.SHOWN -> {
                 // Before anything that can be cancelled: the next look says that it came.
                 code.settled(ShowResult.SHOWN)
-                ended(failure = null)
                 failureOf { sendReceipt(keys.receipt) }
                 ShowResult.SHOWN
             }
 
-            // She stopped before he looked. His code runs out by itself.
-            Taken.OVER -> {
+            // She stopped before he looked, and his code runs out by itself; or he left the page.
+            Taken.OVER, Taken.UNWANTED -> {
                 ShowResult.NOTHING_YET
             }
 
@@ -138,7 +155,7 @@ private suspend fun SharingWork.look(code: ShownCode): ShowResult =
                 code.settled(ShowResult.UPDATE_THIS).also { sendNotes() }
             }
 
-            Taken.NOT_HERS, Taken.SAME, Taken.OLDER, Taken.UNWANTED -> {
+            Taken.NOT_HERS, Taken.SAME, Taken.OLDER -> {
                 code.settled(ShowResult.SOMEONE_ANSWERED)
             }
         }

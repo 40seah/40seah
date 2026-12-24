@@ -329,11 +329,13 @@ class SharedCalendarTest {
         val link =
             Link("", lockedRoot = "synthetic-root", calendarBox = "calendar-box", receiptBox = "receipt-box", "note")
         val receipt = Receipt(number = 1, checksum = "sum", takenAt = 2, rules = 1, everyMinutes = 240)
-        val first = Sending(link, number = 1, checksum = "sum", sentAt = 1, sentLog = 5, receipt = receipt)
+        val first =
+            Sending(link, "pairing-box", number = 1, checksum = "sum", sentAt = 1, sentLog = 5, receipt = receipt)
         val sending =
             Sending(
                 link,
-                Answer("pairing-box", "public-key"),
+                "pairing-box",
+                "public-key",
                 earlier = first,
                 number = 2,
                 checksum = "sum 2",

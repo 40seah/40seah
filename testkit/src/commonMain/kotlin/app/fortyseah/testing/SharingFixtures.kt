@@ -26,6 +26,7 @@ import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
 import kotlinx.coroutines.Dispatchers
+import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -250,12 +251,13 @@ private class FillingDriver(
 }
 
 /**
- * A synthetic phone that can share, over [relay], and that can be closed and opened again. Its background is another
- * dispatcher, as on a phone, so that a call that is cancelled there never hears the result.
+ * A synthetic phone that can share, over [relay], and that can be closed and opened again. Its [background] is another
+ * dispatcher, as on a phone, so that a call that is cancelled there never hears the result; this one never waits.
  */
 class SharingTestPhone(
     private val clock: TestClock,
     private val crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
+    private val background: CoroutineContext = Dispatchers.Unconfined,
     private val relay: (String) -> Relay,
 ) {
     private val driver = FillingDriver(emptyDriver()).also { FortyseahDatabase.Schema.create(it) }
@@ -288,7 +290,7 @@ class SharingTestPhone(
     /** Opens the app, again if it was open: only what the database holds is still there. */
     fun open() {
         store = LocalStore(driver, clock)
-        val phone = SharingPhone(crypto, lock, relay, background = Dispatchers.Unconfined)
+        val phone = SharingPhone(crypto, lock, relay, background)
         sharing = Sharing(store, phone, clock, { onArrival().also { arrived++ } }, { removed++ })
     }
 }
@@ -299,10 +301,11 @@ class Couple(
     val relay: MemoryRelay = MemoryRelay(),
     crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
     val hisClock: TestClock = clock,
+    background: CoroutineContext = Dispatchers.Unconfined,
     server: (String) -> Relay = { relay },
 ) {
-    val herPhone = SharingTestPhone(clock, crypto, server)
-    val hisPhone = SharingTestPhone(hisClock, crypto, server)
+    val herPhone = SharingTestPhone(clock, crypto, background, server)
+    val hisPhone = SharingTestPhone(hisClock, crypto, background, server)
     val hers get() = herPhone.store
     val his get() = hisPhone.store
     val herSharing get() = herPhone.sharing

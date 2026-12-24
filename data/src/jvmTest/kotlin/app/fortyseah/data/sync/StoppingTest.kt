@@ -6,7 +6,11 @@ import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -217,6 +221,7 @@ class StoppingTest {
             relay.before = { assertTrue(couple.his.viewing, "it goes only once his note got through") }
             couple.hisSharing.stop()
             relay.before = {}
+            assertFalse(couple.hisSharing.sync(), "whoever stopped it knows")
             assertGoneFromHisPhone(endedThere = false)
             assertEquals(ShareState(), couple.his.shareState, "and what he chose for it")
             assertNote(Note.STOPPED, keys.receipt)
@@ -243,6 +248,7 @@ class StoppingTest {
             relay.down = true
             couple.hisSharing.stop()
             couple.hisSharing.removeNow()
+            assertFalse(couple.hisSharing.sync(), "whoever removed it knows")
             assertGoneFromHisPhone(endedThere = false)
             val plan = couple.hisSharing.plan()
             assertEquals(false to null, plan.soon to plan.every)
@@ -344,19 +350,148 @@ class StoppingTest {
         phone: SharingTestPhone,
         at: Call,
         then: suspend (sync: Job, stop: Job) -> Unit,
+    ) = stopDuring(phone, at, onceDone = false, { sync() }, then)
+
+    /** Taps Stop on [phone] while its [work] waits at the first request [at], or has it [onceDone]. */
+    private suspend fun TestScope.stopDuring(
+        phone: SharingTestPhone,
+        at: Call,
+        onceDone: Boolean,
+        work: suspend Sharing.() -> Unit,
+        then: suspend (work: Job, stop: Job) -> Unit,
     ) {
         val held = CompletableDeferred<Unit>()
-        relay.before = { if (it == at) held.await() }
-        val sync = launch { phone.sharing.sync() }
+        val hold: suspend (Call) -> Unit = { if (it == at) held.await() }
+        if (onceDone) relay.after = hold else relay.before = hold
+        val working = launch { phone.sharing.work() }
         testScheduler.runCurrent()
         val stop = launch { phone.sharing.stop() }
+        assertEquals(at, relay.calls.last(), "it waits")
         testScheduler.runCurrent()
-        assertEquals(at, relay.calls.last(), "both wait")
         relay.before = {}
-        then(sync, stop)
+        relay.after = {}
+        then(working, stop)
         held.complete(Unit)
-        joinAll(sync, stop)
+        joinAll(working, stop)
     }
+
+    private enum class Then { NOTHING, STOP_CANCELLED, APP_CLOSED }
+
+    /** Her stop while she shares by the code of [other], and what became of each phone. */
+    private suspend fun TestScope.assertStopEndsTheShare(
+        couple: Couple,
+        other: SharingTestPhone,
+        at: Call,
+        onceDone: Boolean,
+        then: Then,
+        work: suspend Sharing.(ShownCode) -> ShareResult,
+    ) {
+        val case = "stopped at $at${if (onceDone) ", once done" else ""}, then $then"
+        val code = other.sharing.newCode()
+        val before =
+            couple.relay.files.values
+                .toList()
+        var result: ShareResult? = null
+        stopDuring(couple.herPhone, at, onceDone, { result = work(code) }) { share, stop ->
+            if (then != Then.NOTHING) stop.cancel()
+            if (then == Then.APP_CLOSED) share.cancel()
+        }
+        if (then == Then.APP_CLOSED) couple.herPhone.open() else assertEquals(ShareResult.STOPPED, result, case)
+        assertFalse(couple.herSharing.on, case)
+        couple.herSharing.sync()
+        assertEquals(ShareState(), couple.hers.shareState, case)
+        assertEquals(0, couple.herPhone.lock.opens, case)
+        val left =
+            couple.relay.files.values
+                .filter { file -> before.none { it === file } }
+        assertTrue(left.all { it.size < NOTE_BYTES }, "$case: only notes are left on the relay")
+        assertEquals(ShowResult.NOTHING_YET, other.sharing.lookForCalendar(code), case)
+        couple.hisSharing.sync()
+        assertFalse(couple.his.viewing, case)
+    }
+
+    @Test
+    fun herStopEndsAShareUnderWay() =
+        runTest {
+            for (earlier in listOf(true, false)) {
+                for (at in listOf(Call.PUT, Call.PUT_PAIRING)) {
+                    for (onceDone in listOf(false, true)) {
+                        for (then in Then.entries) {
+                            val couple = Couple(clock, relay)
+                            if (earlier) couple.pair()
+                            val other = SharingTestPhone(clock) { relay }
+                            assertStopEndsTheShare(couple, other, at, onceDone, then) { share(it.text) }
+                        }
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun herStopEndsAShareThatGoesOnWithItsAnswer() =
+        runTest {
+            for (onceDone in listOf(false, true)) {
+                for (then in Then.entries) {
+                    val couple = Couple(clock, relay)
+                    couple.pair()
+                    val other = SharingTestPhone(clock) { relay }
+                    val code = other.sharing.newCode()
+                    relay.loseAnswerTo(Call.PUT_PAIRING)
+                    assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
+                    assertStopEndsTheShare(couple, other, Call.PUT_PAIRING, onceDone, then) { share(code.text) }
+                    assertEquals(ShowResult.NOTHING_YET, other.sharing.lookForCalendar(code))
+                }
+            }
+        }
+
+    /** The share was tapped first, and waits for a sync that is running. */
+    @Test
+    fun herStopEndsAShareThatWaits() =
+        runTest {
+            for (then in Then.entries) {
+                val couple = Couple(clock, relay)
+                couple.pair()
+                couple.sheAdds()
+                val other = SharingTestPhone(clock) { relay }
+                assertStopEndsTheShare(couple, other, Call.PUT, onceDone = false, then) { code ->
+                    coroutineScope {
+                        launch { sync() }
+                        async(start = CoroutineStart.LAZY) { share(code.text) }.await()
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun aShareAfterAStopIsNotEndedByIt() =
+        paired {
+            val other = SharingTestPhone(clock) { relay }
+            val code = other.sharing.newCode()
+            couple.sheAdds()
+            var shared: Deferred<ShareResult>? = null
+            stopDuringASync(couple.herPhone, Call.PUT) { _, _ -> shared = async { couple.herSharing.share(code.text) } }
+            assertEquals(ShareResult.SHARED, shared?.await())
+            assertTrue(couple.herSharing.on)
+            assertEquals(ShowResult.SHOWN, other.sharing.lookForCalendar(code))
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = true)
+        }
+
+    @Test
+    fun aPhoneWithRoomAgainForgetsThatItWasFull() =
+        paired {
+            relay.down = true
+            couple.herSharing.stop()
+            relay.down = false
+            couple.herPhone.room = 0
+            couple.herSharing.sync()
+            assertTrue("Last failure: PhoneFull" in couple.herSharing.reportLines())
+            couple.herPhone.room = null
+            couple.herSharing.sync()
+            assertEquals(SharingLine.OFF, couple.herSharing.status().line)
+            assertTrue(couple.herSharing.reportLines().none { "failure" in it })
+            assertEquals(ShareState(), couple.hers.shareState)
+        }
 
     @Test
     fun herStopHoldsThoughTheAppClosesDuringASend() =
@@ -472,4 +607,9 @@ class StoppingTest {
             couple.herSharing.sync()
             assertEquals(ShareState(lastFailure = "no connection"), couple.hers.shareState)
         }
+
+    private companion object {
+        /** A sealed note is shorter than this, and a calendar of every kind of change longer. */
+        const val NOTE_BYTES = 200
+    }
 }
