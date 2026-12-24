@@ -225,8 +225,8 @@
     <!-- Where are you? -->
     <string name="where_title">וואו זענט איר?</string>
     <string name="where_title_then">וואו זענט איר געווען?</string>
-    <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, דערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די עפ.</string>
-    <string name="location_allow">דערלויבן צו ניצן מיין ארט</string>
+    <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, ערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די עפ.</string>
+    <string name="location_allow">ערלויבן צו ניצן מיין ארט</string>
     <string name="location_default">דיפאלט ארט</string>
     <string name="location_last_known">לעצטער באקאנטער ארט</string>
     <string name="location_recent">לעצטע</string>
@@ -556,7 +556,7 @@
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">וויפיל פריער</string>
     <string name="notif_mikvah_lead">וויפיל פאר צאת הכוכבים</string>
-    <string name="notif_allow">דערלויבן דערמאנונגען</string>
+    <string name="notif_allow">ערלויבן דערמאנונגען</string>
     <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
     <string name="notif_about">באקומט א דערמאנונג פאר א הפסק טהרה, אן עונה, בדיקות און ליל טבילה.</string>
     <string name="notif_keep">זיי זאלן ווייטער קומען אויב איך עפן נישט די עפ פאר א ווייל</string>
@@ -933,11 +933,11 @@
     <string name="how_to_city">טוישן אייער שטאט</string>
     <string name="how_to_city_1">אין סעטינגס, דריקט אויפן ארט אונטער "ערטער"</string>
     <string name="how_to_city_2">זוכט די שטאט און דריקט דערויף</string>
-    <string name="how_to_city_note">ווען איר דערלויבט צו ניצן אייער ארט, טוישט זיך די שטאט פון זיך אליין ווען איר עפנט די עפ. צו טוישן די שטאט פון נאר איין רעקארד, עפנט די אפגעהיטענע רעקארד און דריקט אויף "ארט".</string>
+    <string name="how_to_city_note">ווען איר ערלויבט צו ניצן אייער ארט, טוישט זיך די שטאט פון זיך אליין ווען איר עפנט די עפ. צו טוישן די שטאט פון נאר איין רעקארד, עפנט די אפגעהיטענע רעקארד און דריקט אויף "ארט".</string>
 
     <string name="how_to_reminders">אויסקלייבן דערמאנונגען</string>
     <string name="how_to_reminders_1">אין סעטינגס, עפנט "מעלדונגען" און שטעלט אן די וואס איר ווילט</string>
-    <string name="how_to_reminders_1_detail">אויב "דערלויבן דערמאנונגען" איז דארט נישט אנגעצייכנט, דריקט דאס ערשט.</string>
+    <string name="how_to_reminders_1_detail">אויב "ערלויבן דערמאנונגען" איז דארט נישט אנגעצייכנט, דריקט דאס ערשט.</string>
     <string name="how_to_reminders_2">אונטער יעדע קלייבט וויפיל פריער זי זאל קומען</string>
     <string name="how_to_reminders_3">עפנט "שבת מאוד" פאר די וואס קומט פאר שבת און יום טוב</string>
     <string name="how_to_reminders_note">דערמאנונגען פאר די בדיקות פון די זיבן ריינע טעג קומען נאר פאר די וואס זענען אנגעצייכנט אונטער "בדיקות".</string>
