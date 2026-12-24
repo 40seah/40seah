@@ -22,6 +22,7 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.REPOSITORY
 import app.fortyseah.ui.diagnostics.AdvancedSection
 import app.fortyseah.ui.diagnostics.ReportPage
 import app.fortyseah.ui.extras.AboutChoices
@@ -51,6 +52,7 @@ import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberPlace
 import app.fortyseah.ui.rememberShitos
+import app.fortyseah.ui.reportedApp
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
@@ -93,6 +95,7 @@ import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
+import app.fortyseah.ui.res.report_prompt
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_help
@@ -185,7 +188,7 @@ fun SettingsScreen(
             Opens(CardKind.TERMS)
         }
         Section(null) { Opens(CardKind.ABOUT, platform.appVersion) }
-        AdvancedSection(platform.canPickFiles) { Opens(CardKind.REPORT) }
+        AdvancedSection()
     }
 }
 
@@ -370,11 +373,17 @@ fun SettingCard(
             }
 
             CardKind.ABOUT -> {
-                AboutChoices(platform)
+                AboutChoices(platform) { model.open(Card(CardKind.REPORT)) }
             }
 
             CardKind.REPORT -> {
-                ReportPage(model::report, platform::saveFile)
+                ReportPage(
+                    reportedApp(platform.appVersion),
+                    stringResource(Res.string.report_prompt, REPOSITORY),
+                    platform.canPickFiles,
+                    model::report,
+                    platform::saveFile,
+                )
             }
 
             CardKind.ZMANIM_CITY -> {

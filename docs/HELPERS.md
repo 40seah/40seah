@@ -152,6 +152,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `linkOpener`: opens a link outside the app, in the browser or the GitHub app, doing nothing where no app can open
   it, such as About's links and What's new's link to the changelogs. Never call `openUri` in a screen.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Clip.kt`
+
+- `textCopier`, `plainClip`: copies a text to the phone's clipboard, then calls back, such as Report a problem's prompt;
+  and the clipboard's entry for a text, on each phone.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 
 - `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
@@ -462,7 +467,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
 - `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
-- `report`: a tester's problem report as of now (ADR 0049).
+- `reportedApp`: 40seah as a problem report names it, with the address reports go to (ADR 0095).
+- `report`: a tester's full report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
@@ -924,8 +930,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## Bug reports
 
-The `diagnostics` module: debug mode, its log and a problem report the tester saves and sends, shared by every app
-on this base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the
+The `diagnostics` module: the page that reports a problem by email (ADR 0095), debug mode, its log and the full report a
+tester saves and sends (ADR 0049), shared by every app on this base. It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the
 report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
@@ -936,14 +942,16 @@ report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
-- `Report`, `text`, `fileName`: a problem report as one text file, and the name it is saved under.
+- `ReportedApp`, `facts`, `mail`: the app a report is about, its facts (version, phone, language) as every report and the
+  AI prompt state them, and the link that opens an email with the person's words and those facts.
+- `Report`, `text`, `fileName`: a full report as one text file, and the name it is saved under.
 - `ReportSection`: a part of a report from the app.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/ui/diagnostics/ReportScreens.kt`
 
-- `AdvancedSection`: Settings' last section, the Debug mode switch and, while it is on, the app's row to Report a
-  problem.
-- `ReportPage`: the report's page: what it holds, the tester's own words, and saving it as a file.
+- `AdvancedSection`: Settings' last section, the Debug mode switch.
+- `ReportPage`: Report a problem: the person's own words, emailed; the app's prompt to copy into an AI app; the public
+  issues; and in debug mode the full report, saved as a file.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 

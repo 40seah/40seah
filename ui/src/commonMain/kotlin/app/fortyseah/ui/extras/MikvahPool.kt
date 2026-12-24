@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.fortyseah.ui.Card
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.REPOSITORY
 import app.fortyseah.ui.model.WhatsNew
@@ -42,7 +44,6 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.linkOpener
 import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.about_issues
 import app.fortyseah.ui.res.about_license
 import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.res.about_source
@@ -50,6 +51,7 @@ import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.res.whats_new
+import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Space
@@ -64,13 +66,18 @@ const val SEAH = 40
 private val LINKS =
     listOf(
         Res.string.about_source to REPOSITORY,
-        Res.string.about_issues to "$REPOSITORY/issues",
         Res.string.about_privacy to repositoryFile("PRIVACY.md"),
     )
 
-/** Each tap on the version pours one seah into a small pool; at [SEAH] it ripples. Nothing is kept. */
+/**
+ * About, whose [onReport] opens Report a problem. Each tap on the version pours one seah into a small pool; at [SEAH] it
+ * ripples. Nothing is kept.
+ */
 @Composable
-fun AboutChoices(platform: Platform) {
+fun AboutChoices(
+    platform: Platform,
+    onReport: () -> Unit,
+) {
     var seah by remember { mutableIntStateOf(0) }
     var whatsNew by remember { mutableStateOf(false) }
     val open = linkOpener()
@@ -82,6 +89,7 @@ fun AboutChoices(platform: Platform) {
             opens = false,
         )
         if (platform.release.isNotEmpty()) ListRow(stringResource(Res.string.whats_new), onClick = { whatsNew = true })
+        ListRow(cardTitle(Card(CardKind.REPORT)), onClick = onReport)
         LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { open(url) }) }
     }
     Note(stringResource(Res.string.about_license))

@@ -6,7 +6,7 @@
 <resources>
     <string name="settings_advanced">Advanced</string>
     <string name="debug_mode">Debug mode</string>
-    <string name="debug_mode_note">For testers: keeps a log on this phone of what happens in the app. Turning it off deletes the log.</string>
+    <string name="debug_mode_note">For testers: keeps a log on this phone of what happens in the app. While it is on, Report a problem can also save a full report. Turning it off deletes the log.</string>
     <string name="report_problem">Report a problem</string>
     <string name="report_contains">This report holds your calendar data exactly as it is on this phone: your entries with their exact times and places, their notes (deleted entries and earlier versions too), your settings, what the app worked out from them, and the debug log. The app adds no name, but your notes go in as you wrote them. The app sends nothing: you save the file, and you decide whether to send it and to whom.</string>
     <string name="report_what">What went wrong?</string>
@@ -14,4 +14,15 @@
     <string name="report_preparing">Preparing the report…</string>
     <string name="report_save">Save the report</string>
     <string name="report_failed">The report could not be prepared.</string>
+    <string name="report_mail">Email it to us</string>
+    <string name="report_mail_note">Opens your email app with your words, the app version and your phone model, to %1$s. Nothing from your calendar is added.</string>
+    <string name="report_ai">Want help writing it?</string>
+    <string name="report_ai_note">If you use an AI app, add your problem at the top of this prompt, copy it and paste it there. It asks the AI to read the app’s public code, ask you what is missing and write the report, which you then paste above. What you type there goes to that AI’s company, so leave out names and real dates.</string>
+    <string name="report_prompt_field">Prompt for your AI</string>
+    <string name="report_prompt_problem">My problem:</string>
+    <string name="report_copy">Copy the prompt</string>
+    <string name="report_copied">Copied. Paste it into your AI app.</string>
+    <string name="report_public">Report it or suggest an idea on GitHub</string>
+    <string name="report_public_note">Anyone can read what you post there.</string>
+    <string name="report_full">Full report</string>
 </resources>

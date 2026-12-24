@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 21, 2026
+Last updated: December 24, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
@@ -50,12 +50,17 @@ Each of these is off unless you turn it on.
   backup to your Google account, and only when that backup is end-to-end encrypted with your phone's screen lock.
   Phones that cannot encrypt their backup are not backed up. The 40seah project cannot read these backups. On
   iPhone, the app keeps its database, with your entries and settings, out of the iCloud backup.
-- **Problem reports.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what happens
-  in the app, including crashes, and offers to save a problem report. The report holds your entries with their exact
-  times and places and their notes (deleted entries and earlier versions too), your settings, what the app worked out
-  from them, that log, what you write about the problem, the app's version and language, and the phone's model and
-  system. The app does not send it: it saves the file where you pick, and you decide whether to send it and to whom.
-  Turning debug mode off deletes the log.
+- **Problem reports.** Report a problem, under Settings, About, opens your own email app with an email to
+  help@40seah.org. It holds what you wrote, the app's version and language, and the phone's model and system, and
+  nothing from your calendar. You see all of it, and nothing is sent until you send it. The page also has a prompt you
+  can copy into an AI app of your choice, to help you write the report. The app sends nothing to any AI; what you paste
+  or type there goes to the company behind it, under that company's own privacy policy.
+- **Full reports for testers.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what
+  happens in the app, including crashes. While it is on, Report a problem also offers to save a full report. It holds
+  your entries with their exact times and places and their notes (deleted entries and earlier versions too), your
+  settings, what the app worked out from them, that log, what you write about the problem, the app's version and
+  language, and the phone's model and system. The app does not send it: it saves the file where you pick, and you decide
+  whether to send it and to whom. Turning debug mode off deletes the log.
 - **Export.** You can save your entries to a file locked with a passphrase you choose (AES-256). The file goes
   only where you put it. Without the passphrase it cannot be opened, by us or by anyone. On Android the app does not
   offer the passphrase to a password manager, so it is not synced anywhere unless you copy it there yourself.
@@ -84,8 +89,9 @@ Your data stays on your phone until you delete it. You can delete single entries
 or on Android clearing its storage in the phone's settings, deletes everything it kept on the phone. A backup in your
 Google account is managed, and can be deleted, in your Google account's backup settings. Export files are yours to
 keep or delete. A problem report you send the 40seah project is kept only until the root cause of the problem is
-found, then deleted; to have yours deleted sooner, ask. An address on the Google Play tester list stays there until
-you ask to be removed, by writing to invite@40seah.org, or until the app is open to everyone on Google Play.
+found, then deleted; to have yours deleted sooner, write to help@40seah.org. An address on the Google Play tester list
+stays there until you ask to be removed, by writing to invite@40seah.org, or until the app is open to everyone on Google
+Play.
 
 ## Children
 

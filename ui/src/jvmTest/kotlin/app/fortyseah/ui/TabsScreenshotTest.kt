@@ -143,6 +143,10 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) }
         // On a phone with a version, so About offers What's new.
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, VersionedPhone("0.1.2")) }
+        lightAndDark(
+            "settings-report-$suffix",
+            rtl,
+        ) { SettingCard(Card(CardKind.REPORT), model, VersionedPhone("0.1.2")) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
         val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
         assertTrue(onShabbos.earlier.isNotEmpty())
