@@ -195,7 +195,9 @@
     <string name="offer_past_title">להוסיף את הווסתות האחרונות?</string>
     <string name="offer_past_body">אם תוסיפו כמה תאריכי התחלה קודמים, הלוח יוכל להציג את ימי העונה כבר מההתחלה.</string>
     <string name="offer_past_add">הוספת וסתות קודמות</string>
-    <string name="offer_past_dismiss">לא עכשיו</string>
+    <string name="offer_reminders_title">התזכורות כבויות</string>
+    <string name="offer_reminders_body">הטלפון כבר לא מאפשר לתזכורות של האפליקציה להגיע.</string>
+    <string name="offer_dismiss">לא עכשיו</string>
     <string name="settings_past_periods">וסתות קודמות</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>

@@ -39,6 +39,7 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.assertContrast
@@ -48,9 +49,9 @@ import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
+import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
-import app.fortyseah.ui.res.offer_past_dismiss
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.settings.RecentlyDeleted
@@ -64,11 +65,6 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.today.BedikahWeekScreen
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
-import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.Image
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -78,6 +74,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 
 /** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -355,14 +356,15 @@ class ScreenshotTest : ScreenshotTests() {
                 Res.string.offer_past_title,
                 Res.string.offer_past_body,
                 Res.string.offer_past_add,
-                Res.string.offer_past_dismiss,
+                Res.string.offer_dismiss,
             )
         val state = today(states.getValue("1-permitted"))
         inEveryLanguage { tag, rtl ->
-            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, pastPeriodsOffer = true) }
+            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, offer = Offer.PAST_PERIODS) }
+            lightAndDark("today-reminders-off-$tag", rtl) { TodayShot(state, offer = Offer.REMINDERS_OFF) }
             val texts = offer.map(::string)
             val tops =
-                nodesDrawn(rtl, content = { TodayShot(state, pastPeriodsOffer = true) }) { node ->
+                nodesDrawn(rtl, content = { TodayShot(state, offer = Offer.PAST_PERIODS) }) { node ->
                     textsOf(node).map { it to node.boundsInRoot }
                 }.toMap()
             texts.forEach { assertTrue(it in tops, "$it on Today in $tag") }
@@ -385,7 +387,7 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayShot(
                     today(states.getValue("5-seven-days")).copy(ticks = ticks, inSevenDays = true),
                     2,
-                    pastPeriodsOffer = true,
+                    offer = Offer.PAST_PERIODS,
                 )
             },
         )

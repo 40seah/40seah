@@ -40,14 +40,21 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FortySeah">
         <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it, so nothing open or
-             typed is lost and nothing goes into saved state (ADR 0059). -->
+             typed is lost and nothing goes into saved state (ADR 0059). A reminder or the phone's settings opens it
+             where it is, not a second one over it. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The phone's notification settings for the app link to the app's own. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.NOTIFICATION_PREFERENCES" />
             </intent-filter>
         </activity>
         <!-- Not exported: only the app's own alarms and the system broadcasts below reach it. -->

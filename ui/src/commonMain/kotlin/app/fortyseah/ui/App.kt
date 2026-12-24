@@ -283,10 +283,9 @@ private fun TabPage(
                 onWeek = model::openBedikahWeek,
                 onChangeLocation =
                     { model.open(Card(CardKind.WHERE)) }.takeIf { model.rememberLocationOff(platform) },
-                // Read again whenever an entry is saved or restored, which all bump the revision.
-                pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
-                onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
-                onDismissOffer = model::dismissPastPeriodsOffer,
+                offer = model.rememberFromPhone { model.offer() },
+                onTakeOffer = model::take,
+                onDismissOffer = model::dismiss,
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },

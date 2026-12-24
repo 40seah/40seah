@@ -202,7 +202,9 @@
     <string name="offer_past_title">Add your last periods?</string>
     <string name="offer_past_body">With a few past start dates, the calendar can show the onah days from the start.</string>
     <string name="offer_past_add">Add past periods</string>
-    <string name="offer_past_dismiss">Not now</string>
+    <string name="offer_reminders_title">Reminders are off</string>
+    <string name="offer_reminders_body">This phone no longer lets reminders from the app come.</string>
+    <string name="offer_dismiss">Not now</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>

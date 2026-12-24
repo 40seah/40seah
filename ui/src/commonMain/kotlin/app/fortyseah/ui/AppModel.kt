@@ -76,6 +76,7 @@ import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderSchedule
@@ -290,6 +291,12 @@ enum class Flag(
 
     /** The phone has been asked for location once: Android stops showing its prompt after two refusals. */
     LOCATION_ASKED("location-asked"),
+
+    /** The same for notifications. */
+    NOTIFICATIONS_ASKED("notifications-asked"),
+
+    /** The phone let reminders come when the app was last open, and she has not said Not now since it stopped. */
+    REMINDERS_CAME("reminders-came"),
 
     /** She says the app is on the phone's own list of apps that never sleep, which the app cannot read. */
     NEVER_SLEEPING("never-sleeping"),
@@ -836,12 +843,14 @@ class AppModel(
         when (step) {
             SetupStep.WELCOME, SetupStep.WHERE -> true
             SetupStep.LANGUAGE -> platform.canChooseLanguage
-            SetupStep.REMINDERS -> neverSetUp || (remindersComeHere() && platform.pausesWhenUnused == true)
+            SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
         }
 
-    /** The phone lets reminders come, and at least one kind is on. */
-    private fun remindersComeHere(): Boolean =
-        platform.notificationsAllowed == true && ReminderKind.entries.any(notificationPrefs()::on)
+    /** Reminders come here now, but not once Android pauses the app. */
+    private fun remindersMayStop(): Boolean =
+        platform.notificationsAllowed == true && platform.pausesWhenUnused == true && anyReminderOn()
+
+    private fun anyReminderOn(): Boolean = ReminderKind.entries.any(notificationPrefs()::on)
 
     /** The step [offset] places from the one on screen, if there is one. */
     private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
@@ -890,10 +899,32 @@ class AppModel(
     /** What's new was closed, or had nothing to show for this version. */
     fun sawWhatsNew() = put(WHATS_NEW_KEY, JsonPrimitive(platform.release))
 
-    /** Whether Today offers past periods; [entriesChanged] ends the offer for good once any entry is recorded. */
-    fun pastPeriodsOffer(): Boolean = flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
+    /** What the card at the top of Today offers, if anything. */
+    fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
 
-    fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
+    private fun applies(offer: Offer): Boolean =
+        when (offer) {
+            Offer.REMINDERS_OFF -> flag(Flag.REMINDERS_CAME) && platform.notificationsAllowed == false && anyReminderOn()
+            Offer.PAST_PERIODS -> flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
+        }
+
+    fun take(offer: Offer) =
+        when (offer) {
+            Offer.REMINDERS_OFF -> platform.requestNotifications()
+            Offer.PAST_PERIODS -> open(Card(CardKind.PAST_PERIODS))
+        }
+
+    /** Not now: past periods are not offered again, nor are reminders until they have come again. */
+    fun dismiss(offer: Offer) =
+        when (offer) {
+            Offer.REMINDERS_OFF -> setFlag(Flag.REMINDERS_CAME, false)
+            Offer.PAST_PERIODS -> setFlag(Flag.PAST_PERIODS_OFFER, false)
+        }
+
+    /** Remembers that the phone lets reminders come, to say so if it stops. */
+    private fun noteReminders() {
+        if (platform.notificationsAllowed == true && !flag(Flag.REMINDERS_CAME)) setFlag(Flag.REMINDERS_CAME, true)
+    }
 
     /** The time [chosen] gives at the [snapshot]'s place, for a bedikah in its [slot]. */
     private fun timeOf(
@@ -1007,7 +1038,7 @@ class AppModel(
 
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
     private fun entriesChanged() {
-        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
+        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismiss(Offer.PAST_PERIODS)
         revision++
     }
 
@@ -1251,6 +1282,7 @@ class AppModel(
     /** A platform setting outside the store changed: screens read it again. */
     fun platformChanged() {
         revision++
+        noteReminders()
     }
 
     /** Searches through the chosen lookup, with the city list in the app behind it. */
@@ -1771,6 +1803,7 @@ class AppModel(
         settleLocation()
         returnedAt = clock.now()
         platform.onReturn()
+        noteReminders()
         inFront = true
         // Back on the clock of the place it asks about: no wait for the phone to find her.
         (travel as? Travel.Ask)?.let { if (!offPhonesClock(it.place)) travel = null }

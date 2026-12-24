@@ -231,7 +231,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.chooseDefaultPlace(brooklyn)
         themed("setup-where-picked-$suffix", rtl, content = where)
         lightAndDark("setup-reminders-$suffix", rtl) {
-            FirstRun(SetupStep.REMINDERS, model, pausing(allowed = true, samsung = true))
+            FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true))
         }
         // Location turned off after a trip: the last known location, then the places of her entries.
         val traveled =
@@ -255,17 +255,6 @@ class TabsScreenshotTest : ScreenshotTests() {
             override val locationAllowed = true
         }
 
-    /** An Android phone that may pause an app left unused, a Samsung if [samsung], letting reminders come if [allowed]. */
-    private fun pausing(
-        allowed: Boolean,
-        samsung: Boolean = false,
-        pauses: Boolean = true,
-    ) = object : Platform {
-        override val notificationsAllowed = allowed
-        override val pausesWhenUnused = pauses
-        override val hasNeverSleepingList = samsung
-    }
-
     /** What the last question of the first run says on [platform]. */
     private fun remindersPage(platform: Platform): List<String> =
         textsDrawn { FirstRun(SetupStep.REMINDERS, model(), platform) }
@@ -275,11 +264,11 @@ class TabsScreenshotTest : ScreenshotTests() {
         val allow = string(Res.string.notif_allow)
         val keep = string(Res.string.notif_keep)
         val never = string(Res.string.notif_never_sleeping)
-        val before = remindersPage(pausing(allowed = false, samsung = true))
+        val before = remindersPage(ReminderPhone(false, hasNeverSleepingList = true))
         assertTrue(allow in before && keep !in before && never !in before, "$before")
-        val samsung = remindersPage(pausing(allowed = true, samsung = true))
+        val samsung = remindersPage(ReminderPhone(hasNeverSleepingList = true))
         assertTrue(allow in samsung && keep in samsung && never in samsung, "$samsung")
-        val other = remindersPage(pausing(allowed = true))
+        val other = remindersPage(ReminderPhone())
         assertTrue(keep in other && never !in other, "$other")
         // An iPhone, which never pauses the app, has nothing more to allow.
         val iPhone = remindersPage(allowsLocation)
@@ -290,9 +279,9 @@ class TabsScreenshotTest : ScreenshotTests() {
     fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
         val later = string(Res.string.setup_later)
         val done = string(Res.string.setup_done)
-        val before = remindersPage(pausing(allowed = false))
+        val before = remindersPage(ReminderPhone(false))
         assertTrue(later in before && done !in before, "$before")
-        val after = remindersPage(pausing(allowed = true))
+        val after = remindersPage(ReminderPhone())
         assertTrue(done in after && later !in after, "$after")
         assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
     }
@@ -304,7 +293,7 @@ class TabsScreenshotTest : ScreenshotTests() {
 
         fun lineOpens(pauses: Boolean): Int {
             val phone =
-                object : Platform by pausing(allowed = true, pauses = pauses) {
+                object : ReminderPhone(pausesWhenUnused = pauses) {
                     override fun openPauseSetting() {
                         opened++
                     }

@@ -1,5 +1,7 @@
 package app.fortyseah.android
 
+import android.app.Notification
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -9,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Card
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.NoPlatform
 import app.fortyseah.ui.rememberFlag
@@ -23,7 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         model = app.model
         platform = AndroidPlatform(this, model)
-        model.platform = platform
+        if (savedInstanceState == null) follow(intent)
 
         secure(model.flag(Flag.APP_LOCK))
         // No password manager is offered the export passphrase, nor anything else typed here (ADR 0058).
@@ -36,8 +40,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        follow(intent)
+    }
+
+    /** The phone's own notification settings for the app link to the app's. */
+    private fun follow(intent: Intent) {
+        if (intent.hasCategory(Notification.INTENT_CATEGORY_NOTIFICATION_PREFERENCES)) {
+            model.open(Card(CardKind.NOTIFICATIONS))
+        }
+    }
+
     override fun onStart() {
         super.onStart()
+        // Here, not once: the phone may show the app twice, as from its settings.
+        model.platform = platform
         model.returnToApp()
     }
 
@@ -55,7 +73,8 @@ class MainActivity : ComponentActivity() {
      * reminder schedule is rebuilt.
      */
     override fun onStop() {
-        model.leaveApp()
+        // Another of these may have come to the front already.
+        if (model.platform === platform) model.leaveApp()
         super.onStop()
     }
 

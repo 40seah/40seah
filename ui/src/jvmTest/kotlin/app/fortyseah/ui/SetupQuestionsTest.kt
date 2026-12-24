@@ -8,24 +8,25 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_title
-import kotlinx.datetime.TimeZone
-import kotlinx.serialization.json.JsonPrimitive
+import app.fortyseah.ui.res.offer_reminders_title
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.serialization.json.JsonPrimitive
 
 /** The one list of questions, asked in setup and once after an update. The entries are synthetic. */
 class SetupQuestionsTest {
     private val now = Instant.parse("2026-12-24T17:00:00Z")
     private val clock = TestClock(now)
     private val store = freshStore(clock)
-    private val phone = PausingPhone()
+    private val phone = ReminderPhone()
 
     /** The app opened on this phone: again, when the store already has a run. */
     private fun opened() = AppModel(store, phone, clock)
@@ -66,7 +67,7 @@ class SetupQuestionsTest {
         assertNull(model.stepBack, "nothing before it")
         model.nextStep()
         assertNull(model.setup)
-        assertFalse(model.pastPeriodsOffer(), "only a first run offers past periods")
+        assertNull(model.offer(), "only a first run offers past periods")
         val again = opened()
         again.askNew()
         assertNull(again.setup)
@@ -199,13 +200,39 @@ class SetupQuestionsTest {
             setOf(SettingScope.DEVICE),
             listOf(AppModel.ASKED_KEY, AppModel.LAST_OPENED_KEY).map(SettingsRepository::scopeOf).toSet(),
         )
-}
 
-/** An Android phone that may pause an app left unused, with notifications allowed, on version 0.1.4. */
-private class PausingPhone(
-    override var notificationsAllowed: Boolean? = true,
-    override var pausesWhenUnused: Boolean? = true,
-) : Platform {
-    override val appVersion = "0.1.4"
-    override var timeZone: TimeZone? = null
+    @Test
+    fun remindersTheAppNoLongerSendsAreSaidOnTodayUntilNotNow() {
+        fromBefore()
+        phone.pausesWhenUnused = false
+        val model = opened()
+        model.sawWhatsNew()
+        model.returnToApp()
+        assertNull(model.offer())
+        phone.notificationsAllowed = null
+        assertNull(model.offer(), "the phone has not said yet")
+        phone.notificationsAllowed = false
+        drawingApp(model) { assertTrue(string(Res.string.offer_reminders_title) in texts(), "${texts()}") }
+        assertEquals(Offer.REMINDERS_OFF, opened().offer(), "until she answers")
+        model.dismiss(Offer.REMINDERS_OFF)
+        model.returnToApp()
+        assertNull(model.offer())
+        // On again, as an iPhone tells it, then off: said again.
+        phone.notificationsAllowed = true
+        model.platformChanged()
+        phone.notificationsAllowed = false
+        assertEquals(Offer.REMINDERS_OFF, model.offer())
+        val off = ReminderKind.entries.fold(model.notificationPrefs()) { p, kind -> p.turned(kind, false) }
+        model.setNotificationPrefs(off)
+        assertNull(model.offer(), "she turned every kind off in the app")
+    }
+
+    @Test
+    fun remindersNeverAllowedAreNotSaidToBeOff() {
+        fromBefore()
+        phone.notificationsAllowed = false
+        val model = opened()
+        model.returnToApp()
+        assertNull(model.offer())
+    }
 }

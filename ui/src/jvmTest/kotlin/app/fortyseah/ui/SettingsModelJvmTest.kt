@@ -16,6 +16,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
@@ -25,8 +26,6 @@ import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.text.shortDateText
-import kotlinx.datetime.LocalDate
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -34,6 +33,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.JsonPrimitive
 
 class SettingsModelJvmTest {
     private val now = Instant.parse("2026-12-09T17:00:00Z")
@@ -102,18 +103,18 @@ class SettingsModelJvmTest {
     @Test
     fun finishingTheFirstRunOffersPastPeriodsOnToday() {
         val model = model()
-        assertFalse(model.pastPeriodsOffer())
+        assertNull(model.offer())
         model.pastFirstRun()
-        assertTrue(model.pastPeriodsOffer())
-        assertTrue(model().pastPeriodsOffer())
+        assertEquals(Offer.PAST_PERIODS, model.offer())
+        assertEquals(Offer.PAST_PERIODS, model().offer())
     }
 
     @Test
     fun notNowHidesTheOfferForGood() {
         val model = model().pastFirstRun()
-        model.dismissPastPeriodsOffer()
-        assertFalse(model.pastPeriodsOffer())
-        assertFalse(model().pastPeriodsOffer())
+        model.dismiss(Offer.PAST_PERIODS)
+        assertNull(model.offer())
+        assertNull(model().offer())
     }
 
     @Test
@@ -124,15 +125,15 @@ class SettingsModelJvmTest {
         model.editConfirming()
         model.deleteEditing()
         assertTrue(store.entries.active().isEmpty())
-        assertFalse(model.pastPeriodsOffer())
-        assertFalse(model().pastPeriodsOffer())
+        assertNull(model.offer())
+        assertNull(model().offer())
     }
 
     @Test
     fun aPhoneSetUpBeforeThisChangeNeverSeesTheOffer() {
         store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
         assertNull(model().setup)
-        assertFalse(model().pastPeriodsOffer())
+        assertNull(model().offer())
     }
 
     @Test

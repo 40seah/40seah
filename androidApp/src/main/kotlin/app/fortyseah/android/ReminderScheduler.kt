@@ -15,6 +15,7 @@ import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.text.NotificationText
+import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
 import app.fortyseah.ui.text.scheduledReminders
@@ -22,7 +23,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /**
  * Each rebuild replaces the last alarms, exact for the hefsek deadline; a daily alarm keeps it rolling. Only
@@ -54,7 +58,11 @@ object ReminderScheduler {
         model: AppModel,
     ) = lock.withLock {
         // The model is main-thread only (its zmanim cache is not thread-safe); with the cache warm this is quick.
-        val scheduled = withContext(Dispatchers.Main) { scheduledReminders(model, context.phoneUses24HourClock()) }
+        val (scheduled, backups) =
+            withContext(Dispatchers.Main) {
+                scheduledReminders(model, context.phoneUses24HourClock()) to
+                    backupReminders(model, context.backupsNeeded(model))
+            }
         withContext(Dispatchers.IO) {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -64,8 +72,15 @@ object ReminderScheduler {
 
             val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
             val codes = mutableSetOf<String>()
-            scheduled.forEach { (reminder, text, done) ->
-                val code = reminder.key.hashCode()
+
+            fun set(
+                key: String,
+                at: Instant,
+                text: NotificationText,
+                exact: Boolean = false,
+                done: Map<String, String>? = null,
+            ) {
+                val code = key.hashCode()
                 val intent =
                     receiver(context, ACTION_SHOW)
                         .putExtra(EXTRA_TEXT, text.text)
@@ -73,14 +88,16 @@ object ReminderScheduler {
                         .putExtra(EXTRA_ID, code)
                 done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
                 val operation = broadcast(context, code, intent)
-                val at = reminder.at.toEpochMilliseconds()
-                if (reminder.exact && exactAllowed) {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+                val millis = at.toEpochMilliseconds()
+                if (exact && exactAllowed) {
+                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, operation)
                 } else {
-                    alarms.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, operation)
+                    alarms.setWindow(AlarmManager.RTC_WAKEUP, millis, WINDOW_MS, operation)
                 }
                 codes += code.toString()
             }
+            scheduled.forEach { (reminder, text, done) -> set(reminder.key, reminder.at, text, reminder.exact, done) }
+            backups.forEach { (at, text) -> set("BACKUP-$at", at.toInstant(TimeZone.currentSystemDefault()), text) }
             prefs.edit { putStringSet(CODES, codes) }
 
             // Roll the schedule forward once a day.

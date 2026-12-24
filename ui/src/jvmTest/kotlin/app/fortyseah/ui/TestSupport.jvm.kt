@@ -25,15 +25,16 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
@@ -181,13 +182,13 @@ fun LocalStore.add(history: History) =
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-    pastPeriodsOffer: Boolean = false,
+    offer: Offer? = null,
     onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
     {},
     openShailahs = openShailahs,
-    pastPeriodsOffer = pastPeriodsOffer,
+    offer = offer,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
     onChangeLocation = onChangeLocation,
 )
