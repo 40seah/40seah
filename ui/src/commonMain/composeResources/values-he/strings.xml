@@ -788,7 +788,7 @@
     <string name="term_bedikah">בדיקה פנימית בעד, בד לבן ורך, לראות שאין דם. ב[שבעה נקיים](seven_clean_days) בודקים פעמיים ביום, בבוקר ולפני השקיעה, או כפי שהרב אומר. בודקים גם אחרי חלק מ[העונות](onah), לפני שחוזרים להיות יחד. גם [הפסק הטהרה](hefsek) הוא בדיקה.</string>
     <string name="term_mikvah">בריכת מים שנעשתה לפי ההלכה, שבה טובלים אחרי [שבעה נקיים](seven_clean_days). אחרי הטבילה בני הזוג מותרים זה לזה.</string>
     <string name="term_mikvah_night">הלילה שאחרי היום השביעי הנקי, מ[צאת הכוכבים](nightfall), שבו הולכים ל[מקווה](mikvah). כשחלים בו [עונה](onah), שבת, יום טוב או תשעה באב, האפליקציה אומרת מה לעשות: לדחות, להכין מוקדם, או לשאול [רב](rav).</string>
-    <string name="term_shailah">שאלה ל[רב](rav), למשל על [כתם](stain) או על עד בדיקה. האפליקציה משאירה אותה פתוחה עד שרושמים את התשובה: טהור, ושום דבר לא משתנה; או נדה, והיא נחשבת [כראייה](sighting).</string>
+    <string name="term_shailah">שאלה ל[רב](rav), למשל על [כתם](stain) או על עד בדיקה. האפליקציה משאירה אותה פתוחה עד שרושמים את התשובה: טהור, ושום דבר לא משתנה; או נדה, וימי ה[נדה](niddah) נספרים ממנה.</string>
     <string name="term_stain">כתם צבע שנמצא על בגד, על סדין או על הגוף, ולא בבדיקה. האם היא [נדה](niddah) בגללו תלוי בגודל, בצבע ובמקום, ולכן רושמים אותו כ[שאלה](shailah). כתם אינו קובע וסת.</string>
     <string name="term_rav">רב הפוסק בהלכות אלה. כשהפוסקים חלוקים, או שהתשובה תלויה בפרטים, האפליקציה כותבת “יש לשאול רב” ואינה מכריעה.</string>
     <string name="term_onah">חצי יממה, הלילה או היום, שבו הווסת הבאה עשויה להגיע, לפי [הווסתות](vestos) הקודמות. בעונה אין משמשים, ומה עוד שומרים תלוי ב[מנהג](minhag). אחרי חלק מהעונות צריך [בדיקה](bedikah) לפני שחוזרים להיות יחד.</string>
@@ -800,7 +800,7 @@
     <string name="term_or_zarua">[העונה](onah) שלפני עונת וסת, שחוששים לה גם כן, לשיטת האור זרוע (מהראשונים). אם הווסת ביום, חוששים גם ללילה שלפניו. האם חוששים לה, ולפני אילו וסתות, תלוי ב[מנהג](minhag).</string>
     <string name="term_bedikah_onah">כש[בבדיקות](bedikah) נמצא דם זמן קבוע לפני הווסת, שלוש פעמים, יש פוסקים שחוששים גם ל[עונה](onah) שבאותו מרחק לפני כל וסת. האפליקציה מראה אותה רק כש[המנהג](minhag) חושש לה.</string>
     <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה מעוררת ספק, ולכן האפליקציה מציעה לשאול [רב](rav).</string>
-    <string name="term_vestos_paused">אחרי רישום הריון, לידה או הפלה האפליקציה מפסיקה לחשב [וסתות](vestos), כי הדינים משתנים. יש לשאול [רב](rav) למה לחשוש בינתיים.</string>
+    <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos), כי הדינים משתנים. יש לשאול [רב](rav) למה לחשוש בינתיים.</string>
     <string name="term_zmanim">זמני היום ההלכתיים, כמו [עלות השחר](dawn), שקיעה ו[צאת הכוכבים](nightfall), לפי המיקום. הלוח מחשב לפיהם את [העונות](onah), [הפסק הטהרה](hefsek) ו[ליל הטבילה](mikvah_night).</string>
     <string name="term_nightfall">הזמן שבו יוצאים שלושה כוכבים, תחילת הלילה להלכה. [ליל הטבילה](mikvah_night), סוף [שבעה נקיים](seven_clean_days) ומוצאי שבת נקבעים לפיו. כמה זמן אחרי השקיעה תלוי ב[מנהג](minhag), ואפשר לשנות זאת בהגדרות, תחת זמנים.</string>
     <string name="term_candle_lighting">זמן הדלקת נרות שבת ויום טוב, לפני השקיעה. בערבים אלה עושים לפניו את [הפסק הטהרה](hefsek), וגם את ההכנה ל[טבילה](mikvah).</string>
@@ -818,4 +818,134 @@
     <string name="term_title_forty_seah">40 סאה</string>
     <string name="settings_terms">מונחים</string>
     <string name="terms_hint">הקישו על מילה עם קו תחתון כדי לראות מה פירושה</string>
+
+    <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
+         over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
+    <string name="settings_tour">סיור באפליקציה</string>
+    <string name="tour_coming_soon">סיור באפליקציה יגיע בקרוב.</string>
+    <string name="settings_how_to">מדריך שימוש</string>
+    <string name="how_to_hint">חדשים כאן? כך משתמשים באפליקציה</string>
+    <string name="how_to_every_day">בכל יום</string>
+    <string name="how_to_setting_up">הגדרה ראשונית</string>
+    <string name="how_to_your_phone">פרטיות והטלפון שלך</string>
+    <string name="how_to_open_today">פתיחת מסך היום</string>
+    <string name="how_to_open_calendar">פתיחת לוח השנה</string>
+    <string name="how_to_tap_button">במסך היום, הקישו על הכפתור העגול</string>
+    <string name="how_to_tap_day">בלוח השנה, הקישו על היום הרצוי</string>
+
+    <string name="how_to_today">איך קוראים את מסך היום</string>
+    <string name="how_to_today_1">המילה למעלה</string>
+    <string name="how_to_today_1_detail">המצב עכשיו: אסורה או מותרת. הקישו עליה כדי לראות למה.</string>
+    <string name="how_to_today_2">הטבעת</string>
+    <string name="how_to_today_2_detail">היכן עומדים עכשיו. היא מתמלאת ככל שנספרים הימים, וכשמותרת היא מתרוקנת ככל ש[העונה](onah) הבאה מתקרבת.</string>
+    <string name="how_to_today_3">הכפתור העגול</string>
+    <string name="how_to_today_3_detail">הדבר הבא שיש לרשום. הקישו עליו כשזה קורה.</string>
+    <string name="how_to_today_4">השורות שמתחתיו</string>
+    <string name="how_to_today_4_detail">מה צפוי, ומתי. הקישו על שורה שמזכירה יום כדי לפתוח אותו בלוח השנה.</string>
+    <string name="how_to_today_note">הפעמון מציג את ההתראה הבאה ואת הקודמות. סימן שאלה ליד המילה אומר שיש שאלה ל[רב](rav). הקישו על כל מילה עם קו תחתון כדי לראות מה פירושה.</string>
+
+    <string name="how_to_entry">הוספת רישום</string>
+    <string name="how_to_entry_1">בדקו את הסוג</string>
+    <string name="how_to_entry_1_detail">כבר מסומן מה שבא בדרך כלל עכשיו. לדבר אחר הקישו על סוג אחר; תחת "עוד…" יש עוד כמה.</string>
+    <string name="how_to_entry_2">בדקו את היום, השעה והמקום</string>
+    <string name="how_to_entry_2_detail">הקישו בכל מקום כדי לעצור את הספירה לאחור, ואז הקישו על שורה כדי לשנות אותה.</string>
+    <string name="how_to_entry_3">הקישו על "שמירה". אם לא עצרתם את הספירה, זה נשמר מעצמו</string>
+    <string name="how_to_entry_3_detail">אורך הספירה לאחור, או ביטולה, נמצא תחת "שמירה אוטומטית" בהגדרות.</string>
+    <string name="how_to_entry_note">אחר כך חלון מראה מה נשמר. אם משהו לא נכון, הקישו שם על "עריכה".</string>
+
+    <string name="how_to_earlier_day">הוספת רישום מיום קודם</string>
+    <string name="how_to_earlier_day_1">בכרטיס שנפתח, הקישו על הכפתור העגול</string>
+    <string name="how_to_earlier_day_2">בדקו את הסוג ובחרו את השעה</string>
+    <string name="how_to_earlier_day_2_detail">ל[הפסק טהרה](hefsek) ול[טבילה](mikvah) לא צריך שעה.</string>
+    <string name="how_to_earlier_day_3">הקישו על "שמירה"</string>
+    <string name="how_to_earlier_day_note">לווסתות מלפני שהתחלתם להשתמש באפליקציה יש "וסתות קודמות".</string>
+
+    <string name="how_to_fix_entry">תיקון או מחיקה של רישום</string>
+    <string name="how_to_fix_entry_1">תחת "רישומים", הקישו על הרישום</string>
+    <string name="how_to_fix_entry_1_detail">אם אינו נראה, משכו את הכרטיס למעלה.</string>
+    <string name="how_to_fix_entry_2">שנו אותו והקישו על "שמירה", או הקישו על "מחיקה"</string>
+    <string name="how_to_fix_entry_note">רישום שנמחק אפשר להחזיר מתוך "נמחקו לאחרונה".</string>
+
+    <string name="how_to_bedikos">סימון בדיקות</string>
+    <string name="how_to_bedikos_1">בהגדרות, פתחו את "בדיקות" וסמנו את אלה שאתם עושים</string>
+    <string name="how_to_bedikos_1_detail">סמנו מה שה[רב](rav) אמר. זה נחוץ רק פעם אחת.</string>
+    <string name="how_to_bedikos_2">בשבעה נקיים, הקישו על הבדיקה במסך היום</string>
+    <string name="how_to_bedikos_2_detail">היא נשמרת כבדיקה שנעשתה באותו רגע.</string>
+    <string name="how_to_bedikos_3">ליום קודם, הקישו על "השבוע" שמתחתן</string>
+    <string name="how_to_bedikos_3_detail">שם אפשר גם לרשום ספק בבדיקה: הקישו על "שאלה" שלידה.</string>
+
+    <string name="how_to_shailah">רישום שאלה ותשובתה</string>
+    <string name="how_to_shailah_1">בחרו "שאלה", ובמה היא עוסקת</string>
+    <string name="how_to_shailah_1_detail">בימים שלפני [הפסק הטהרה](hefsek) היא אינה מוצעת.</string>
+    <string name="how_to_shailah_2">השאירו את התשובה על "לשאול רב" והקישו על "שמירה"</string>
+    <string name="how_to_shailah_3">כשהוא עונה, הקישו במסך היום על השורה עם השאלות הפתוחות</string>
+    <string name="how_to_shailah_3_detail">הקישו על השאלה, בחרו את תשובתו והקישו על "שמירה".</string>
+    <string name="how_to_shailah_note">בתשובה "טהור" שום דבר לא משתנה. בתשובה "נדה" ימי הנדה נספרים ממנה.</string>
+
+    <string name="how_to_pregnancy">רישום הריון או לידה</string>
+    <string name="how_to_pregnancy_1">הקישו על "עוד…" ובחרו "הריון", "לידה" או "הפלה"</string>
+    <string name="how_to_pregnancy_2">בדקו את היום והשעה, והקישו על "שמירה"</string>
+    <string name="how_to_pregnancy_note">אחרי לידה או הפלה האפליקציה מפסיקה לחשב [וסתות](vestos); בהריון היא מפסיקה בזמן שלפי המנהג שלכם. שאלו את ה[רב](rav) למה לחשוש בינתיים.</string>
+
+    <string name="how_to_calendar">איך קוראים את לוח השנה</string>
+    <string name="how_to_colors">צבעים</string>
+    <string name="how_to_tint_niddah">מ[הראייה](sighting) עד [הפסק הטהרה](hefsek)</string>
+    <string name="how_to_tint_seven_days">מהפסק הטהרה עד [הטבילה](mikvah)</string>
+    <string name="how_to_tint_onah">הזמן שבו הווסת עלולה לבוא</string>
+    <string name="how_to_colors_note">כל צבע מתחיל ומסתיים בשעה שלו, ולכן עונה שמתחילה בשקיעה ממלאת רק את סוף המשבצת.</string>
+    <string name="how_to_calendar_parts">מעבר בין ימים וחודשים</string>
+    <string name="how_to_calendar_1">הקישו על יום כדי לראות את הזמנים והרישומים שלו</string>
+    <string name="how_to_calendar_2">החליקו הצידה כדי לעבור לחודש אחר</string>
+
+    <string name="how_to_why_onah">למה יום מסוים הוא עונה</string>
+    <string name="how_to_why_onah_1">הקישו על "למה" ליד העונה</string>
+    <string name="how_to_why_onah_1_detail">הסיבות נפתחות מתחתיה, וליד כל אחת ממה היא באה.</string>
+    <string name="how_to_why_onah_note">לגבי היום, אפשר גם להקיש על המילה שבראש מסך היום.</string>
+
+    <string name="how_to_hebrew_dates">הצגת תאריכים עבריים</string>
+    <string name="how_to_hebrew_dates_1">בלוח השנה, משכו את הדף למטה</string>
+    <string name="how_to_hebrew_dates_1_detail">או הקישו על הפס הקצר שבקצהו העליון.</string>
+    <string name="how_to_hebrew_dates_2">הקישו על "א" כדי להוסיף את התאריכים העבריים</string>
+    <string name="how_to_hebrew_dates_3">הקישו שוב כדי לעבור לחודשים עבריים</string>
+    <string name="how_to_hebrew_dates_3_detail">הקישו על 12 כדי לחזור לחודשים הלועזיים, ופעם נוספת כדי להסתיר את התאריכים העבריים.</string>
+
+    <string name="how_to_past_periods_1">בהגדרות, פתחו את "וסתות קודמות"</string>
+    <string name="how_to_past_periods_2">הקישו על "הוספת תאריך" ובחרו את היום שבו התחילה הווסת</string>
+    <string name="how_to_past_periods_2_detail">התחילו מהאחרונה. עד שש מספיקות.</string>
+    <string name="how_to_past_periods_3">לכל אחת, בחרו אם התחילה ביום או בלילה</string>
+    <string name="how_to_past_periods_4">אם נשאלתם על הטבילה, ענו, והקישו על "שמירה"</string>
+
+    <string name="how_to_minhag">הגדרת המנהג ותשובות הרב</string>
+    <string name="how_to_minhag_1">בהגדרות, פתחו את "מנהג" ובחרו את שלכם</string>
+    <string name="how_to_minhag_2">כדי לשנות כללים בודדים, בחרו "מותאם אישית: הערכים שלך"</string>
+    <string name="how_to_minhag_2_detail">בפעם הראשונה זה מתחיל מהמנהג שהיה לכם. שאלו את ה[רב](rav) לפני שמשנים כלל.</string>
+    <string name="how_to_minhag_3">כשליד "שאלות לרב" מופיע מספר, פתחו אותן</string>
+    <string name="how_to_minhag_3_detail">שאלו אותו, ובחרו את מה שאמר. עד אז האפליקציה ממשיכה לפי מה שיש עכשיו.</string>
+
+    <string name="how_to_city">שינוי העיר</string>
+    <string name="how_to_city_1">בהגדרות, הקישו על המיקום שתחת "מקומות"</string>
+    <string name="how_to_city_2">חפשו את העיר והקישו עליה</string>
+    <string name="how_to_city_note">כשיש גישה למיקום, העיר מתעדכנת מעצמה בכל פתיחה של האפליקציה. כדי לשנות את העיר של רישום אחד בלבד, פתחו את הרישום השמור והקישו על "מקום".</string>
+
+    <string name="how_to_reminders">בחירת תזכורות</string>
+    <string name="how_to_reminders_1">בהגדרות, פתחו את "התראות" והפעילו את אלה שתרצו</string>
+    <string name="how_to_reminders_1_detail">אם מופיע שם "אישור התראות", הקישו עליו קודם.</string>
+    <string name="how_to_reminders_2">תחת כל אחת, בחרו כמה זמן לפני היא מגיעה</string>
+    <string name="how_to_reminders_3">פתחו את "מצב שבת" לתזכורת שלפני שבת ויום טוב</string>
+    <string name="how_to_reminders_note">תזכורות לבדיקות של שבעה נקיים מגיעות רק לאלה שסומנו תחת "בדיקות".</string>
+
+    <string name="how_to_privacy">שמירה על פרטיות</string>
+    <string name="how_to_privacy_1">בהגדרות, הפעילו את "נעילת האפליקציה"</string>
+    <string name="how_to_privacy_1_detail">מאז האפליקציה נפתחת רק בטביעת אצבע, בזיהוי פנים או בנעילת המסך.</string>
+    <string name="how_to_privacy_2">הפעילו את "הסתרת פרטים בהתראות"</string>
+    <string name="how_to_privacy_2_detail">בטלפון נעול ההתראות מציגות רק "תזכורת". כשאפשרות זו מופעלת, כך גם כשהוא פתוח.</string>
+    <string name="how_to_privacy_note">מה שרושמים נשאר בטלפון הזה, חוץ מגיבוי או קובץ שבחרתם ליצור.</string>
+
+    <string name="how_to_new_phone">מעבר לטלפון חדש</string>
+    <string name="how_to_new_phone_1">בהגדרות, פתחו את "ייצוא" ובחרו סיסמה</string>
+    <string name="how_to_new_phone_1_detail">שמרו אותה במקום בטוח. בלעדיה איש לא יוכל לפתוח את הקובץ, גם לא אתם.</string>
+    <string name="how_to_new_phone_2">הקישו על "שמירת קובץ", והעבירו את הקובץ לטלפון החדש</string>
+    <string name="how_to_new_phone_3">שם, פתחו שוב את "ייצוא" והקישו על "בחירת קובץ"</string>
+    <string name="how_to_new_phone_4">הזינו את הסיסמה והקישו על "שחזור"</string>
+    <string name="how_to_new_phone_note">בטלפון Android שבו "גיבוי" מופעל, הרישומים חוזרים גם כשמשחזרים את האפליקציה בטלפון החדש.</string>
 </resources>

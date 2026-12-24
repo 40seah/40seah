@@ -796,7 +796,7 @@
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
     <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbat, Yom Tov or Tisha B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
-    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and it counts as a [sighting](sighting).</string>
+    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and the [niddah](niddah) days are counted from it.</string>
     <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
     <string name="term_onah">A half-day, the night or the day, when her next period may come, worked out from her past periods (the [vestos](vestos)). During an onah husband and wife do not have relations; what else they keep follows your [minhag](minhag). After some onahs a [bedikah](bedikah) is needed before they are together again.</string>
@@ -808,7 +808,7 @@
     <string name="term_or_zarua">The [onah](onah) just before an expected onah, kept as well, following the Or Zarua, one of the Rishonim. If a vest falls by day, the night before it is kept too. Whether it is kept, and before which vestos, follows your [minhag](minhag).</string>
     <string name="term_bedikah_onah">When [bedikos](bedikah) found blood a set time before her periods, three times, some poskim keep the [onah](onah) that long before each vest as well. The app shows it only when your [minhag](minhag) keeps it.</string>
     <string name="term_bein_hashmashos">Twilight after sunset, when it is unclear whether it is still day or already night. Which minutes count as bein hashmashos follows your [minhag](minhag). A [sighting](sighting) then leaves a doubt, so the app asks you to ask your [rav](rav).</string>
-    <string name="term_vestos_paused">After a pregnancy, birth or miscarriage entry the app stops working out [vestos](vestos), since the rules change then. Ask your [rav](rav) what to keep meanwhile.</string>
+    <string name="term_vestos_paused">After a birth or miscarriage entry, and in a pregnancy from when your minhag says, the app stops working out [vestos](vestos), since the rules change then. Ask your [rav](rav) what to keep meanwhile.</string>
     <string name="term_zmanim">The halachic times of the day, such as [dawn](dawn), sunset and [nightfall](nightfall), worked out for your location. The calendar counts the [onahs](onah), the [hefsek](hefsek) and [mikvah night](mikvah_night) by them.</string>
     <string name="term_nightfall">Tzeis hakochavim, when three stars appear: the start of night in halacha. [Mikvah night](mikvah_night), the end of the [seven clean days](seven_clean_days) and the end of Shabbat count from it. How long after sunset follows your [minhag](minhag), and can be changed under Zmanim in Settings.</string>
     <string name="term_candle_lighting">The time Shabbat and Yom Tov candles are lit, before sunset. On those eves the [hefsek](hefsek), and preparing for the [mikvah](mikvah), are done before it.</string>
@@ -826,4 +826,134 @@
     <string name="term_title_forty_seah">40 seah</string>
     <string name="settings_terms">Terms</string>
     <string name="terms_hint">Tap an underlined word to see what it means</string>
+
+    <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
+         over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
+    <string name="settings_tour">Tour</string>
+    <string name="tour_coming_soon">A tour of the app is coming soon.</string>
+    <string name="settings_how_to">How to</string>
+    <string name="how_to_hint">New here? See how to use the app</string>
+    <string name="how_to_every_day">Every day</string>
+    <string name="how_to_setting_up">Setting up</string>
+    <string name="how_to_your_phone">Privacy and your phone</string>
+    <string name="how_to_open_today">Open Today</string>
+    <string name="how_to_open_calendar">Open the calendar</string>
+    <string name="how_to_tap_button">On Today, tap the round button</string>
+    <string name="how_to_tap_day">In the calendar, tap the day</string>
+
+    <string name="how_to_today">Read the Today screen</string>
+    <string name="how_to_today_1">The word at the top</string>
+    <string name="how_to_today_1_detail">Whether you are apart or permitted now. Tap it to see why.</string>
+    <string name="how_to_today_2">The ring</string>
+    <string name="how_to_today_2_detail">Where things stand. It fills as the days are counted, and while you are permitted it empties as the next [onah](onah) comes near.</string>
+    <string name="how_to_today_3">The round button</string>
+    <string name="how_to_today_3_detail">What there is to record next. Tap it when it happens.</string>
+    <string name="how_to_today_4">The lines under it</string>
+    <string name="how_to_today_4_detail">What is due, and when. Tap a line about a day to open that day in the calendar.</string>
+    <string name="how_to_today_note">The bell shows the next notification and the earlier ones. A question mark beside the word means there is a question for your [rav](rav). Tap any underlined word to see what it means.</string>
+
+    <string name="how_to_entry">Record an entry</string>
+    <string name="how_to_entry_1">Check the type</string>
+    <string name="how_to_entry_1_detail">What usually comes next is already picked. For something else tap another one; under More… there are a few more.</string>
+    <string name="how_to_entry_2">Check the day, the time and the location</string>
+    <string name="how_to_entry_2_detail">Tap anywhere to stop the countdown, then tap a row to change it.</string>
+    <string name="how_to_entry_3">Tap Submit. If you did not stop the countdown, it saves by itself</string>
+    <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings.</string>
+    <string name="how_to_entry_note">A window then shows what was saved. Tap Edit there if something is wrong.</string>
+
+    <string name="how_to_earlier_day">Add something from an earlier day</string>
+    <string name="how_to_earlier_day_1">On its card, tap the round button</string>
+    <string name="how_to_earlier_day_2">Check the type and choose the time</string>
+    <string name="how_to_earlier_day_2_detail">A [hefsek](hefsek) and a [mikvah](mikvah) need no time.</string>
+    <string name="how_to_earlier_day_3">Tap Submit</string>
+    <string name="how_to_earlier_day_note">For periods from before you had the app, use Past periods.</string>
+
+    <string name="how_to_fix_entry">Fix or delete an entry</string>
+    <string name="how_to_fix_entry_1">Under Entries, tap the entry</string>
+    <string name="how_to_fix_entry_1_detail">Pull the card up if you do not see it.</string>
+    <string name="how_to_fix_entry_2">Change it and tap Save, or tap Delete</string>
+    <string name="how_to_fix_entry_note">A deleted entry can be brought back from Recently deleted.</string>
+
+    <string name="how_to_bedikos">Check off bedikos</string>
+    <string name="how_to_bedikos_1">In Settings, open Bedikos and tick the ones you do</string>
+    <string name="how_to_bedikos_1_detail">Tick what your [rav](rav) told you. This is needed only once.</string>
+    <string name="how_to_bedikos_2">In the seven clean days, tap the bedikah on Today</string>
+    <string name="how_to_bedikos_2_detail">It is saved as done at that moment.</string>
+    <string name="how_to_bedikos_3">For an earlier day, tap This week under them</string>
+    <string name="how_to_bedikos_3_detail">There you can also ask about one that is not clear: tap Shailah beside it.</string>
+
+    <string name="how_to_shailah">Record a shailah and its answer</string>
+    <string name="how_to_shailah_1">Pick Shailah, and what it is about</string>
+    <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it is not offered.</string>
+    <string name="how_to_shailah_2">Leave the answer on Ask rav and tap Submit</string>
+    <string name="how_to_shailah_3">When he answers, tap the line with your open shailos on Today</string>
+    <string name="how_to_shailah_3_detail">Tap the shailah, pick his answer and tap Save.</string>
+    <string name="how_to_shailah_note">Answered OK, nothing changes. Answered Niddah, the niddah days are counted from it.</string>
+
+    <string name="how_to_pregnancy">Record a pregnancy or birth</string>
+    <string name="how_to_pregnancy_1">Tap More… and pick Pregnancy, Birth or Miscarriage</string>
+    <string name="how_to_pregnancy_2">Check the day and the time, and tap Submit</string>
+    <string name="how_to_pregnancy_note">After a birth or miscarriage the app stops working out [vestos](vestos); in a pregnancy it stops when your minhag says. Ask your [rav](rav) what to keep meanwhile.</string>
+
+    <string name="how_to_calendar">Read the calendar</string>
+    <string name="how_to_colors">Colors</string>
+    <string name="how_to_tint_niddah">From the [sighting](sighting) to the [hefsek](hefsek)</string>
+    <string name="how_to_tint_seven_days">From the hefsek to the [mikvah](mikvah)</string>
+    <string name="how_to_tint_onah">When a period may come</string>
+    <string name="how_to_colors_note">A color starts and stops at its time of day, so an onah that begins at sunset fills only the end of the square.</string>
+    <string name="how_to_calendar_parts">Getting around</string>
+    <string name="how_to_calendar_1">Tap a day for its times and entries</string>
+    <string name="how_to_calendar_2">Swipe sideways for another month</string>
+
+    <string name="how_to_why_onah">See why a day is an onah</string>
+    <string name="how_to_why_onah_1">Tap Why beside the onah</string>
+    <string name="how_to_why_onah_1_detail">The reasons open under it, each with where it comes from.</string>
+    <string name="how_to_why_onah_note">For today, you can also tap the word at the top of Today.</string>
+
+    <string name="how_to_hebrew_dates">Show Hebrew dates</string>
+    <string name="how_to_hebrew_dates_1">In the calendar, pull the page down</string>
+    <string name="how_to_hebrew_dates_1_detail">Or tap the short bar at its top edge.</string>
+    <string name="how_to_hebrew_dates_2">Tap א to add the Hebrew dates</string>
+    <string name="how_to_hebrew_dates_3">Tap it again to page by Hebrew months</string>
+    <string name="how_to_hebrew_dates_3_detail">Tap 12 to go back to Gregorian months, and once more to hide the Hebrew dates.</string>
+
+    <string name="how_to_past_periods_1">In Settings, open Past periods</string>
+    <string name="how_to_past_periods_2">Tap Add a date and pick the day a period began</string>
+    <string name="how_to_past_periods_2_detail">Start with the latest. Up to six are enough.</string>
+    <string name="how_to_past_periods_3">For each, pick whether it began by day or at night</string>
+    <string name="how_to_past_periods_4">If asked about the mikvah, answer, and tap Save</string>
+
+    <string name="how_to_minhag">Set your minhag and your rav’s answers</string>
+    <string name="how_to_minhag_1">In Settings, open Minhag and pick yours</string>
+    <string name="how_to_minhag_2">To change single rules, pick Custom: your own values</string>
+    <string name="how_to_minhag_2_detail">The first time, it starts from the minhag you had. Ask your [rav](rav) before changing a rule.</string>
+    <string name="how_to_minhag_3">When Questions for your rav shows a number, open it</string>
+    <string name="how_to_minhag_3_detail">Ask him, then pick what he said. Until then the app keeps to what it has now.</string>
+
+    <string name="how_to_city">Change your city</string>
+    <string name="how_to_city_1">In Settings, tap the location under Places</string>
+    <string name="how_to_city_2">Search for the city and tap it</string>
+    <string name="how_to_city_note">With location allowed, the city updates by itself when you open the app. To change only one entry’s city, open the saved entry and tap Location.</string>
+
+    <string name="how_to_reminders">Choose your reminders</string>
+    <string name="how_to_reminders_1">In Settings, open Notifications and turn on the ones you want</string>
+    <string name="how_to_reminders_1_detail">If you see Allow notifications there, tap it first.</string>
+    <string name="how_to_reminders_2">Under each, pick how long before it comes</string>
+    <string name="how_to_reminders_3">Open Shabbat mode for the one before Shabbat and Yom Tov</string>
+    <string name="how_to_reminders_note">Reminders for the bedikos of the seven clean days come only for the ones ticked under Bedikos.</string>
+
+    <string name="how_to_privacy">Keep the app private</string>
+    <string name="how_to_privacy_1">In Settings, turn on App lock</string>
+    <string name="how_to_privacy_1_detail">The app then opens only with your fingerprint, face or screen lock.</string>
+    <string name="how_to_privacy_2">Turn on Hide notification details</string>
+    <string name="how_to_privacy_2_detail">On a locked phone notifications say only Reminder. With this on, they say only that when it is unlocked too.</string>
+    <string name="how_to_privacy_note">What you enter stays on this phone, except in a backup or a file you choose to make.</string>
+
+    <string name="how_to_new_phone">Move to a new phone</string>
+    <string name="how_to_new_phone_1">In Settings, open Export and choose a passphrase</string>
+    <string name="how_to_new_phone_1_detail">Keep it somewhere safe. Without it no one can open the file, not even you.</string>
+    <string name="how_to_new_phone_2">Tap Save file, and bring the file to the new phone</string>
+    <string name="how_to_new_phone_3">There, open Export again and tap Choose file</string>
+    <string name="how_to_new_phone_4">Enter the passphrase and tap Restore</string>
+    <string name="how_to_new_phone_note">On an Android phone with Backup on, your entries also come back when the app is restored on the new phone.</string>
 </resources>

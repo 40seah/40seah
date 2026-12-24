@@ -183,9 +183,8 @@ fun ListRow(
     strong: Boolean = false,
 ) {
     val p = LocalPalette.current
-    val tap = onClick?.let { Modifier.press(it) } ?: Modifier
     val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong) } }
-    RowFrame(title, modifier.then(tap), icon, detail, trailing = valueText) {
+    RowFrame(title, modifier.press(onClick), icon, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
@@ -263,7 +262,7 @@ fun ActionRow(
 
 /**
  * [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
- * text; [end] (a chevron, a switch) is always last.
+ * text; [end] (a chevron, a switch) is always last. [start] stands where the [icon] would, such as a [NumberTile].
  */
 @Composable
 fun RowFrame(
@@ -272,6 +271,7 @@ fun RowFrame(
     icon: LineIcon? = null,
     detail: String? = null,
     enabled: Boolean = true,
+    start: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
@@ -279,18 +279,7 @@ fun RowFrame(
     val ink = color(if (enabled) p.text else p.textDisabled)
     LineWithEnd(
         modifier.heightIn(min = Sizes.Row).rowSpace(),
-        start =
-            icon?.let {
-                {
-                    Box(
-                        Modifier
-                            .size(Sizes.IconTile)
-                            .clip(RoundedCornerShape(Corner.Small))
-                            .background(color(p.background)),
-                        contentAlignment = Alignment.Center,
-                    ) { LineIconView(it, ink) }
-                }
-            },
+        start = start ?: icon?.let { { RowTile { LineIconView(it, ink) } } },
         trailing = { trailing?.invoke() },
         end = end,
     ) {
@@ -300,6 +289,31 @@ fun RowFrame(
         }
     }
 }
+
+/** The tile at a row's start that holds its icon or number. */
+@Composable
+private fun RowTile(content: @Composable () -> Unit) =
+    Box(
+        Modifier
+            .size(Sizes.IconTile)
+            .clip(RoundedCornerShape(Corner.Small))
+            .background(color(LocalPalette.current.background)),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+
+/** A step's [number] in the tile an icon has on other rows, for a list to follow in order. */
+@Composable
+fun NumberTile(number: Int) =
+    RowTile {
+        // The tile does not grow with the phone's font size, as an icon's does not.
+        CapFontScale(1f) {
+            Text(
+                number.toString(),
+                style = MaterialTheme.typography.titleSmall,
+                color = color(LocalPalette.current.text),
+            )
+        }
+    }
 
 /**
  * [start], then [leading] with [trailing] beside or under it ([BesideOrUnder]), then [end], always last on the first

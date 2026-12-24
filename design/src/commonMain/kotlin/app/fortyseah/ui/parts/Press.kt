@@ -15,19 +15,23 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
 /**
- * The one tap for anything not already a shared button, chip or row, with the theme's touch feedback. [label] and
+ * The one tap for anything not already a shared button, chip or row, or nothing with no [onClick]. [label] and
  * [description] name the action and a textless element aloud; [interactionSource] lets a piece follow the press.
  */
 fun Modifier.press(
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     role: Role = Role.Button,
     label: String? = null,
     description: String? = null,
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 ): Modifier =
-    clickable(enabled, label, role, interactionSource, onClick)
-        .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
+    if (onClick == null) {
+        this
+    } else {
+        clickable(enabled, label, role, interactionSource, onClick)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
+    }
 
 /**
  * Calls [onHold] when a finger rests on this element for [millis] without lifting, and [onTap] for a press that
