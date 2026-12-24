@@ -1,6 +1,7 @@
 package app.fortyseah.data.sync
 
 import app.fortyseah.data.ChangeRecord
+import app.fortyseah.data.Hlc
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
@@ -180,12 +181,14 @@ class SharedCalendarTest {
     }
 
     @Test
-    fun aRecordOfAnotherPhoneThanItsTextSaysIsRefused() {
+    fun aRecordOfAnotherClockValueOrPhoneThanItsTextIsRefused() {
         val before = everything(his)
-        // An entry and a setting: `currentCalendar` would leave such a record out.
-        hers.currentCalendar().distinctBy { it.table }.forEach {
-            assertFailsWith<IllegalStateException>(it.table) { his.take(listOf(it.copy(deviceId = "synthetic-other"))) }
-            assertEquals(before, everything(his))
+        // An entry and a setting.
+        for (record in hers.currentCalendar().distinctBy { it.table }) {
+            listOf(record.copy(hlc = Hlc.ZERO), record.copy(deviceId = "synthetic-other")).forEach {
+                assertFailsWith<IllegalStateException>("$it") { his.take(listOf(it)) }
+                assertEquals(before, everything(his))
+            }
         }
     }
 
