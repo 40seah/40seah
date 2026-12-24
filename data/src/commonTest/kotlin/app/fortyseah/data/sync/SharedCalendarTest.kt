@@ -7,24 +7,22 @@ import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SyncFormatMismatchException
 import app.fortyseah.data.db.FortyseahDatabase
-import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.KavuaActivation
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
-import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.addEveryKind
 import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.withUnknownType
+import app.fortyseah.testing.workings
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,34 +30,20 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Two synthetic phones: hers has a calendar with every kind of change in it, and his is given it. */
 class SharedCalendarTest {
     private val clock = TestClock(Instant.parse("2026-12-14T12:00:00Z"))
-    private val hers = freshStore(clock).also(::fill)
+    private val hers =
+        freshStore(clock).also {
+            it.addEveryKind(clock)
+            it.settings.put(REMINDER, JsonPrimitive(false))
+        }
     private val his = freshStore(clock)
-
-    private fun fill(store: LocalStore) {
-        store.add(sampleCycle())
-        val noted = store.entries.active().first()
-        store.entries.edit(noted.id, note = "first wording")
-        clock.advance(1.minutes)
-        store.entries.edit(noted.id, note = "second wording")
-        store.entries.delete(store.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn, id = STRAY).id)
-        store.settings.saveHalachic(customVestos { it.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL) })
-        store.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
-        store.settings.decideKavua(KAVUA, KavuaDecision(KAVUA, KavuaChoice.IGNORED))
-        store.settings.saveBedikahPlan(BedikahPlan.NONE)
-        store.settings.put(REMINDER, JsonPrimitive(false))
-    }
 
     private fun LocalStore.take(records: List<ChangeRecord>) =
         replaceCalendar(records, LocalStore.SYNC_FORMAT_VERSION) { shareState = ShareState(pairing = showing) }
-
-    private fun workings(store: LocalStore): String =
-        Engine.workings(store.entries.forEngine(), store.settings.halachic(), brooklyn, clock.now())
 
     /** All that a store holds, deleted rows and the phone's own settings too. */
     private fun everything(store: LocalStore) =
@@ -105,7 +89,7 @@ class SharedCalendarTest {
         assertEquals(hers.currentCalendar(), his.currentCalendar())
         assertEquals(hers.currentCalendar().toSet(), his.changeLog.all().toSet(), "and no other change is kept")
         assertEquals(hers.entries.active(), his.entries.active())
-        assertEquals(workings(hers), workings(his))
+        assertEquals(hers.workings(clock.now()), his.workings(clock.now()))
     }
 
     @Test
@@ -156,10 +140,7 @@ class SharedCalendarTest {
         hers.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
         val records = hers.currentCalendar()
         val (settings, entries) = records.partition { it.table == ChangeRecord.SETTINGS }
-        val unknown =
-            entries.last().let {
-                it.copy(contents = it.contents.replace(Regex("\"type\":\"\\w+\""), "\"type\":\"future\""))
-            }
+        val unknown = entries.last().withUnknownType()
 
         var told = false
         assertFailsWith<NewerDataException> {
@@ -244,7 +225,7 @@ class SharedCalendarTest {
             }
         his.take(records)
         assertEquals(records, his.currentCalendar())
-        assertEquals(workings(hers), workings(his))
+        assertEquals(hers.workings(clock.now()), his.workings(clock.now()))
     }
 
     @Test
@@ -274,7 +255,7 @@ class SharedCalendarTest {
                 "answerRav" to { his.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
                 "saveHalachic" to { his.settings.saveHalachic(Presets.custom()) },
                 "saveBedikahPlan" to { his.settings.saveBedikahPlan(BedikahPlan.EVERY) },
-                "decideKavua" to { his.settings.decideKavua(KAVUA, null) },
+                "decideKavua" to { his.settings.decideKavua(SAMPLE_KAVUA, null) },
                 "a file" to { RecordsFile.apply(his, file) },
             )
         writes.forEach { (name, write) ->
@@ -344,8 +325,6 @@ class SharedCalendarTest {
 
     private companion object {
         const val REMINDER = "notifications.enabled"
-        const val STRAY = "a-deleted-entry"
-        const val KAVUA = "haflagah:28:0:day:a"
 
         val link =
             Link("", lockedRoot = "synthetic-root", calendarBox = "calendar-box", receiptBox = "receipt-box", "note")

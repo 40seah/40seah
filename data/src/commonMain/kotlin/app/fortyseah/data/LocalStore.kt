@@ -50,7 +50,7 @@ class LocalStore(
             last = meta(HLC_KEY)?.let { Hlc.parse(it) } ?: Hlc.ZERO
         }
         state = storedState()
-        if (meta(CLEAN_UP_KEY) != null) cleanUp()
+        cleanUpIfDue()
         deviceId = checkNotNull(id)
         clock = HybridLogicalClock({ wallClock.now().toEpochMilliseconds() }, last)
     }
@@ -141,6 +141,11 @@ class LocalStore(
             afterCommit { cleanUp() }
         }
 
+    /** Tries again a clean-up that did not get done, as when the file was in use or the phone full. */
+    internal fun cleanUpIfDue() {
+        if (meta(CLEAN_UP_KEY) != null) cleanUp()
+    }
+
     private fun cleanUp() {
         try {
             driver.execute(null, "VACUUM", 0)
@@ -157,7 +162,7 @@ class LocalStore(
                 )
             if (inUse.value == 0L) db.metaQueries.remove(CLEAN_UP_KEY)
         } catch (e: Exception) {
-            // Each platform throws its own, as when the phone is full. The mark stays, so the next open tries again.
+            // Each platform throws its own, as when the phone is full. The mark stays, so it is tried again.
         }
     }
 

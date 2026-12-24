@@ -15,6 +15,7 @@ kotlin {
             api(project(":engine"))
             // Stored rows and change records are JSON, so backup and sync can carry them unchanged.
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             implementation(libs.sqldelight.android.driver)
@@ -25,6 +26,17 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
         }
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
+}
+
+// A relay that is running, for RealRelayTest, which is skipped without one: -Pfortyseah.relay=http://127.0.0.1:8787.
+tasks.named<Test>("jvmTest") {
+    providers.gradleProperty("fortyseah.relay").orNull?.let {
+        systemProperty("fortyseah.relay", it)
+        inputs.dir(rootDir.resolve("relay/src")).withPropertyName("relay").withPathSensitivity(PathSensitivity.RELATIVE)
     }
 }
 

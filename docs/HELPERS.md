@@ -977,6 +977,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
+- `cleanUpIfDue`: tries that clean-up again when it did not get done.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
@@ -1043,7 +1044,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareKeys.kt`
 
 - `shareRoot`, `shareKeys`, `pairingBox`, `ShareKeys`, `Box`: every key and box name of sharing, from the two public
-  keys. Never derive one elsewhere.
+  keys. Never derive one elsewhere. `ShareKeys.wipe` overwrites the keys once they were used.
 - `hkdfExtract`, `hkdfExpand`: HKDF over the phone's HMAC, which these are built on.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SealedFile.kt`
@@ -1063,6 +1064,31 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `Answer`, `WaitingNote`, `Failure`: what sharing keeps between
   runs, read and written as `LocalStore.shareState`.
+- `tried`: a pairing with what its last try found, the same on both phones.
+- `NOT_TAKEN`: the mark of a file on its way, which the relay may not have.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Sharing.kt`
+
+- `Sharing`: the one way to share, show, sync and stop, on either phone, with `status`, `plan` and `reportLines` for the
+  screens, the background and a problem report. Call it on the main thread.
+- `SharingPhone`, `sharingPhone`: what it takes from the phone (crypto, key store, relay, background), null on the desktop.
+- `ShownCode`, `ShareResult`, `ShowResult`: the code on his screen, and what came of pairing on each phone.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingStatus.kt`
+
+- `SharingStatus`, `SharingLine`, `status`: the Sharing page's one line and its red dot, decided only here.
+- `SyncPlan`, `plan`: what the phone should wake the app for.
+- `fileDue`, `matched`, `otherChecksum`: whether her calendar has to be sent, and what his receipt says of the last file.
+- `DAY`, `asTime`: a day in milliseconds, and a stored time as an `Instant`.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Relay.kt`
+
+- `Relay`, `Fetched`, `RelayUnreachable`, `STANDARD_RELAY`: the server that holds the sealed files, and its one failure.
+- `httpRelay`: the relay at an address, over the phone's own HTTP (`HttpRelay.java.kt`, `HttpRelay.ios.kt`).
+- `HttpRelay`, `HttpExchange`, `HttpAnswer`: what is asked and how an answer is read, once for both phones, which only
+  carry one request each.
+- `FIXED_HEADERS`, `MARK`, `PATIENCE`: the headers every request has, the one only the relay answers with, and how long a
+  phone waits.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Deflate.kt`
 
@@ -1138,6 +1164,13 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
 
 - `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`).
+- `Couple`: two phones and the relay between them, `pair`ed as they would in person; `sheAdds` changes her calendar.
+- `SharingTestPhone`: one such phone, which a test can close and `open` again.
+- `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request; its `calls`.
+- `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
+- `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
+- `withUnknownType`: an entry's record of a type this version does not know.
+- `workings`: all that the engine works out from a store, as text, to compare two phones.
 - `fiveYears`: a store with five synthetic years of entries, for what depends on a full calendar's size.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`

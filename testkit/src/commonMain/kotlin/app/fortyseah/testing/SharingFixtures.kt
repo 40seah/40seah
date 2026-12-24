@@ -1,13 +1,33 @@
 package app.fortyseah.testing
 
+import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
+import app.fortyseah.data.db.FortyseahDatabase
+import app.fortyseah.data.phoneCrypto
+import app.fortyseah.data.sync.Fetched
 import app.fortyseah.data.sync.KeyLock
 import app.fortyseah.data.sync.KeyLockBusy
+import app.fortyseah.data.sync.Relay
+import app.fortyseah.data.sync.RelayUnreachable
+import app.fortyseah.data.sync.SealedFile
+import app.fortyseah.data.sync.ShareResult
+import app.fortyseah.data.sync.Sharing
+import app.fortyseah.data.sync.SharingPhone
+import app.fortyseah.data.sync.ShowResult
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.KavuaActivation
+import app.fortyseah.engine.rules.KavuaChoice
+import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.RavQuestion
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /**
  * A phone's key store, in memory. The iPhone simulator has no AES-GCM, so instead of sealing a root it keeps it and
@@ -69,4 +89,195 @@ fun fiveYears(): LocalStore {
         clock.time = start + 28.days
     }
     return store
+}
+
+/**
+ * Saves the sample cycle with a note, a changed rule, a rav's answer, a kavua and no bedikos, and with what is never
+ * shared: an earlier wording of the note, [DELETED_ENTRY], and two settings of the phone, one of them a place.
+ */
+fun LocalStore.addEveryKind(clock: TestClock) {
+    add(sampleCycle())
+    val noted = entries.active().first()
+    entries.edit(noted.id, note = "first wording")
+    clock.advance(1.minutes)
+    entries.edit(noted.id, note = "second wording")
+    entries.delete(entries.add(EntryType.BEDIKAH, clock.now(), TestPlaces.brooklyn, id = DELETED_ENTRY).id)
+    settings.saveHalachic(customVestos { it.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL) })
+    settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+    settings.decideKavua(SAMPLE_KAVUA, KavuaDecision(SAMPLE_KAVUA, KavuaChoice.IGNORED))
+    settings.saveBedikahPlan(BedikahPlan.NONE)
+    settings.startsWithNone(true)
+    settings.putPlace("synthetic-place", TestPlaces.melbourne)
+}
+
+const val DELETED_ENTRY = "a-deleted-entry"
+const val SAMPLE_KAVUA = "haflagah:28:0:day:a"
+
+/** An entry's record as a later version might write it, of a type this one does not know. */
+fun ChangeRecord.withUnknownType(): ChangeRecord =
+    copy(contents = contents.replace(Regex("\"type\":\"\\w+\""), "\"type\":\"future\""))
+
+/** All that the engine works out from this store at [now] in Brooklyn, as text. */
+fun LocalStore.workings(now: Instant): String =
+    Engine.workings(entries.forEngine(), settings.halachic(), TestPlaces.brooklyn, now)
+
+/** The app was closed here: nothing it was about to do is done. An [Error], so that no code takes it for a failure. */
+class AppStopped : Error("Synthetic")
+
+/** A [Relay] in memory, which a test can make fail, forget or lose an answer. */
+class MemoryRelay : Relay {
+    enum class Call { HAS, PUT_PAIRING, PAIRING, PUT, GET, DELETE }
+
+    val files = mutableMapOf<String, ByteArray>()
+    private val pairings = mutableMapOf<String, ByteArray>()
+
+    /** Every request that was made, the ones that failed too. */
+    val calls = mutableListOf<Call>()
+
+    /** Nothing gets through. */
+    var down = false
+
+    /** Every request is answered with 503. */
+    var refuses = false
+
+    /** Runs before each request, and may hold it. */
+    var before: suspend (Call) -> Unit = {}
+
+    private var losesAnswerTo: Call? = null
+    private var stopAt: Int? = null
+    private var stopsOnceDone = false
+
+    /** The next [call] is done, but the phone does not hear of it. */
+    fun loseAnswerTo(call: Call) {
+        losesAnswerTo = call
+    }
+
+    /** The app is closed before the request [call], counted from 1 and over every phone, or [onceDone] right after it. */
+    fun stopBefore(
+        call: Int,
+        onceDone: Boolean = false,
+    ) {
+        stopAt = calls.size + call
+        stopsOnceDone = onceDone
+    }
+
+    /** Drops the box [name], as a full relay does. */
+    fun forget(name: String) {
+        files -= name
+        pairings -= name
+    }
+
+    private suspend fun <T> answer(
+        call: Call,
+        work: () -> T,
+    ): T {
+        calls += call
+        before(call)
+        val stops = calls.size == stopAt
+        if (stops && !stopsOnceDone) throw AppStopped()
+        if (down) throw RelayUnreachable(refused = false)
+        if (refuses) throw RelayUnreachable(refused = true, IllegalStateException("status 503"))
+        val answer = work()
+        if (stops) throw AppStopped()
+        if (losesAnswerTo == call) {
+            losesAnswerTo = null
+            throw RelayUnreachable(refused = false)
+        }
+        return answer
+    }
+
+    override suspend fun has(name: String) = answer(Call.HAS) { name in files }
+
+    override suspend fun putPairing(
+        name: String,
+        body: ByteArray,
+    ) = answer(Call.PUT_PAIRING) { (name !in pairings).also { if (it) pairings[name] = body } }
+
+    override suspend fun pairing(name: String) = answer(Call.PAIRING) { pairings[name] }
+
+    override suspend fun put(
+        name: String,
+        body: ByteArray,
+    ) = answer(Call.PUT) {
+        require(body.size <= SealedFile.MAX_BYTES) { "Too big for the relay" }
+        files[name] = body
+    }
+
+    override suspend fun get(
+        name: String,
+        tag: String?,
+    ) = answer(Call.GET) {
+        val file = files[name]
+        val current = "\"${file.contentHashCode()}\""
+        when {
+            file == null -> Fetched.Missing
+            tag == current -> Fetched.Same
+            else -> Fetched.File(file, current)
+        }
+    }
+
+    override suspend fun delete(name: String) = answer(Call.DELETE) { files -= name }
+}
+
+/** A synthetic phone that can share, over [relay], and that can be closed and opened again. */
+class SharingTestPhone(
+    private val clock: TestClock,
+    private val crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
+    private val relay: (String) -> Relay,
+) {
+    private val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+    val lock = TestKeyLock()
+
+    /** How often another phone's calendar came for the first time, and went. */
+    var arrived = 0
+    var removed = 0
+
+    lateinit var store: LocalStore
+        private set
+    lateinit var sharing: Sharing
+        private set
+
+    init {
+        open()
+    }
+
+    /** Opens the app, again if it was open: only what the database holds is still there. */
+    fun open() {
+        store = LocalStore(driver, clock)
+        val phone = SharingPhone(crypto, lock, relay, background = EmptyCoroutineContext)
+        sharing = Sharing(store, phone, clock, { arrived++ }, { removed++ })
+    }
+}
+
+/** Two synthetic phones and the relay between them: hers with a calendar of every kind of change, his with none. */
+class Couple(
+    val clock: TestClock = TestClock(Instant.parse("2026-12-14T12:00:00Z")),
+    val relay: MemoryRelay = MemoryRelay(),
+    crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
+    server: (String) -> Relay = { relay },
+) {
+    val herPhone = SharingTestPhone(clock, crypto, server)
+    val hisPhone = SharingTestPhone(clock, crypto, server)
+    val hers get() = herPhone.store
+    val his get() = hisPhone.store
+    val herSharing get() = herPhone.sharing
+    val hisSharing get() = hisPhone.sharing
+
+    init {
+        hers.addEveryKind(clock)
+    }
+
+    /** Pairs them as they would in person, until both say that they match. */
+    suspend fun pair() {
+        val code = hisSharing.newCode()
+        check(herSharing.share(code.text) == ShareResult.SHARED)
+        check(hisSharing.lookForCalendar(code) == ShowResult.SHOWN)
+        herSharing.sync()
+    }
+
+    /** She enters something, a minute after the last. */
+    fun sheAdds(note: String = "synthetic") {
+        clock.advance(1.minutes)
+        hers.entries.add(EntryType.BEDIKAH, clock.now(), TestPlaces.brooklyn, note = note)
+    }
 }

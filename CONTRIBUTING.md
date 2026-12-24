@@ -67,6 +67,7 @@ so the bar for privacy and correctness is high.
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
 | JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
+| Two phones syncing over the relay itself (`RealRelayTest`) | by hand ([docker/README.md](docker/README.md#the-relay)) | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
 | Relay tests (Deno, in a container) | | when `relay/` or `ci.yml` changes | the same |

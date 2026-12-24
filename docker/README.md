@@ -146,6 +146,12 @@ docker compose -f relay/compose.yaml -f relay/compose.dev.yaml up -d --build rel
 docker compose -f relay/compose.yaml -f relay/compose.dev.yaml down
 ```
 
+While it runs, the app's own client is tested against it with this, which skips nothing:
+
+```sh
+docker/dev.sh gradle :data:jvmTest --tests '*RealRelayTest' -Pfortyseah.relay=http://127.0.0.1:8787
+```
+
 It joins `fortyseah-net`, so there is one relay for every worktree: the one from the worktree that ran `up` last.
 
 ## Where things live

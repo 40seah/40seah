@@ -46,8 +46,14 @@ class ShareCode(
 private const val LONGEST_ADDRESS = 255
 
 // No user name, query or fragment, and only plain letters. Kotlin has no URL parser that both phones share.
-private val ADDRESS = Regex("""https://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?""")
+private val ADDRESS = Regex("""https://[A-Za-z0-9][A-Za-z0-9.-]*(?::([0-9]{1,5}))?(/[A-Za-z0-9._~/-]*)?""")
+
+private const val LAST_PORT = 65_535
 
 /** [text] as a server's address: https, without a trailing slash. Null when it is none. */
-fun serverAddress(text: String): String? =
-    text.trimEnd('/').takeIf { it.length <= LONGEST_ADDRESS && ADDRESS.matches(it) }
+fun serverAddress(text: String): String? {
+    val address = text.trimEnd('/').takeIf { it.length <= LONGEST_ADDRESS } ?: return null
+    val port = (ADDRESS.matchEntire(address) ?: return null).groupValues[1]
+    // Java throws for a port past the last, as if the app were at fault.
+    return address.takeIf { port.isEmpty() || port.toInt() <= LAST_PORT }
+}

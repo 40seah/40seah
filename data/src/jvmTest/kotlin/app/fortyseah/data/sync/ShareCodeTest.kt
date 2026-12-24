@@ -68,6 +68,7 @@ class ShareCodeTest {
         assertEquals("https://a.org", serverAddress("https://a.org"))
         assertEquals("https://a.org", serverAddress("https://a.org/"))
         assertEquals("https://a.org:8443/sync", serverAddress("https://a.org:8443/sync/"))
+        assertEquals("https://a.org:65535", serverAddress("https://a.org:65535"))
         listOf(
             "",
             "http://a.org",
@@ -79,6 +80,7 @@ class ShareCodeTest {
             "https://a.org#a",
             "https://user:password@a.org",
             "https://a.org\n",
+            "https://a.org:65536",
             // The code gives its length in one byte.
             "https://a.org/" + "a".repeat(255),
         ).forEach { assertNull(serverAddress(it), it) }

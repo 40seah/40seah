@@ -3,14 +3,17 @@ package app.fortyseah.data.sync
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
+import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestKeyLock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
+import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.sql.DriverManager
 import kotlin.io.path.createTempDirectory
@@ -92,19 +95,36 @@ class RemovedForGoodTest {
             assertFalse(cleanUpIsDue(again))
         }
 
+    /** A store whose calendar was removed while its file was being read, so that the clean-up is still due. */
+    private fun Phone.removedWhileRead(): LocalStore {
+        val store = open().fill()
+        connection.createStatement().use { reader ->
+            reader.executeQuery("SELECT * FROM entries").use { rows ->
+                assertTrue(rows.next())
+                store.removeCalendar {}
+                assertTrue(holds(NOTE) && cleanUpIsDue(store))
+            }
+        }
+        return store
+    }
+
     @Test
     fun aCleanUpWhileTheFileIsReadIsDoneAtTheNextOpen() =
         Phone("WAL").use { phone ->
-            val store = phone.open().fill()
-            phone.connection.createStatement().use { reader ->
-                reader.executeQuery("SELECT * FROM entries").use { rows ->
-                    assertTrue(rows.next())
-                    store.removeCalendar {}
-                    assertTrue(phone.holds(NOTE) && cleanUpIsDue(store))
-                }
-            }
+            phone.removedWhileRead()
             phone.open()
             assertFalse(phone.holds(NOTE))
+        }
+
+    @Test
+    fun aCleanUpStillDueIsDoneAtTheNextSync() =
+        runTest {
+            Phone("WAL").use { phone ->
+                val store = phone.removedWhileRead()
+                val sharing = SharingPhone(JcaPhoneCrypto, TestKeyLock(), { error("This phone does not share") })
+                assertFalse(Sharing(store, sharing, now).sync())
+                assertFalse(phone.holds(NOTE) || cleanUpIsDue(store))
+            }
         }
 
     /** The app is stopped once the removal is saved, before its clean-up. */

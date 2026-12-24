@@ -12,7 +12,13 @@ class Box(
 class ShareKeys(
     val calendar: Box,
     val receipt: Box,
-)
+) {
+    /** For whoever is done with them. */
+    internal fun wipe() {
+        calendar.key.fill(0)
+        receipt.key.fill(0)
+    }
+}
 
 /** The one secret everything else comes from. Bound to both public keys, so without his, off his screen, none has it. */
 fun shareRoot(

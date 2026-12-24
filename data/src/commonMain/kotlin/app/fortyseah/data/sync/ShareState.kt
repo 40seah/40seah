@@ -1,5 +1,6 @@
 package app.fortyseah.data.sync
 
+import app.fortyseah.engine.Engine
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -36,6 +37,17 @@ internal sealed interface Pairing {
     val busySince: Long?
 }
 
+/** This pairing with what its last try found, the same on both phones. */
+internal fun Pairing.tried(
+    failed: Failure? = this.failed,
+    keyLost: Boolean = this.keyLost,
+    busySince: Long? = this.busySince,
+): Pairing =
+    when (this) {
+        is Sending -> copy(failed = failed, keyLost = keyLost, busySince = busySince)
+        is Showing -> copy(failed = failed, keyLost = keyLost, busySince = busySince)
+    }
+
 @Serializable
 internal enum class Failure {
     @SerialName("no-answer")
@@ -57,7 +69,7 @@ internal data class Link(
     val note: String,
 )
 
-/** Her phone. The last file is described by [number], [checksum] and [sentAt], which are saved before it is sent. */
+/** Her phone. The last file is described by [number], [checksum], [sentAt] and [rules], saved before it is sent. */
 @Serializable
 @SerialName("sending")
 internal data class Sending(
@@ -69,8 +81,10 @@ internal data class Sending(
     val number: Long,
     val checksum: String,
     val sentAt: Long,
-    /** The change log's size as of the last file the relay took: more changes than that wait to be sent. */
+    /** The change log's size as of the last file the relay took, or [NOT_TAKEN]: more changes than that wait to be sent. */
     val sentLog: Long,
+    /** This app's rules number then. */
+    val rules: Int = Engine.RULES_NUMBER,
     /** The last one she has from his phone. */
     val receipt: Receipt? = null,
     /** The last file went a second time, since his checksum was another. */
@@ -83,6 +97,9 @@ internal data class Sending(
     /** His phone stopped showing it. */
     val stoppedThere: Boolean = false,
 ) : Pairing
+
+/** For [Sending.sentLog] while a file is on its way, so that one whose sending was cut short is still due. */
+internal const val NOT_TAKEN = -1L
 
 /** Her answer to his code: her [publicKey], for the pairing [box]. */
 @Serializable

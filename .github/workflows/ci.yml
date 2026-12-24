@@ -95,8 +95,8 @@ jobs:
           # Everything that can move a zman or a Hebrew date runs the full KosherJava comparison; it is deterministic,
           # so no other run needs it.
           zmanim_paths='^zmanim/(src/commonMain/|src/jvmTest/kotlin/app/fortyseah/engine/time/|build\.gradle\.kts$)|^gradle/libs\.versions\.toml$'
-          # The relay's tests run in its container. No phone holds it, but the phones' sync is to be tested against it,
-          # so only skip_android and skip_ios leave relay/ out.
+          # The relay's tests run in its container. No phone holds it, but the JVM job tests the phones' sync against it
+          # (RealRelayTest), so only skip_android and skip_ios leave relay/ out.
           relay_paths='^relay/|^\.github/workflows/ci\.yml$'
           touches() { grep -qE "$1" <<< "$changed"; }
           outside() { grep -qvE "$1" <<< "$changed"; }
@@ -147,6 +147,12 @@ jobs:
         with:
           id: ${{ matrix.platform }}
           cache: ${{ needs.changes.outputs.publish != 'true' }}
+      # For RealRelayTest, which is skipped without a relay.
+      - name: Start the relay
+        if: matrix.platform == 'jvm'
+        run: |
+          docker compose -f relay/compose.yaml up -d --build relay
+          curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8787/
       # The three task lists together are `check` and the app build. The release build (R8) takes about a minute and
       # rarely breaks alone, so branches skip it: it runs on merges, by hand, and on pull requests from forks.
       - name: Build and check
@@ -160,7 +166,7 @@ jobs:
           FORTYSEAH_PR: ${{ needs.changes.outputs.pr }}
         run: |
           case "$PLATFORM" in
-            jvm) tasks=(quick :desktopApp:check) ;;
+            jvm) tasks=(quick :desktopApp:check -Pfortyseah.relay=http://127.0.0.1:8787) ;;
             android)
               tasks=(:androidApp:check :androidApp:assembleDebug)
               if [ "$RELEASE" = "true" ]; then tasks+=(:androidApp:assembleRelease); fi
