@@ -220,7 +220,7 @@ private fun StatusLines(
     state.view.lines.forEachIndexed { i, line ->
         val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
         LinkLine(
-            statusText(line, state.place),
+            statusText(line, state.place.timeZone),
             tap?.second,
             strong = i == 0,
             label = tap?.let { stringResource(it.first) },
@@ -303,10 +303,10 @@ private fun whyPage(
     val term = state.view.tone.word
     return ExplainPage(term.key) {
         val onahs = remember { today()?.onahs.orEmpty() }
-        val lines = state.view.lines.map { statusText(it, state.place) }
+        val lines = state.view.lines.map { statusText(it, state.place.timeZone) }
         val parts =
             listOf(lines.joinToString("\n")) +
-                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place) } +
+                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place.timeZone) } +
                 stringResource(term.about)
         Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }

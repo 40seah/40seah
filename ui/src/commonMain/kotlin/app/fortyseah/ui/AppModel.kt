@@ -68,6 +68,7 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AppTime
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
+import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
@@ -123,10 +124,16 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -139,12 +146,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.StringResource
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -647,7 +650,8 @@ class AppModel(
         val picked = location?.takeIf { it.source == LocationSource.CHOSEN }?.place
         if (offClock && picked != null && !offPhonesClock(picked)) return
         val from = place()
-        if (setup == null) movedFrom = movedFrom ?: from
+        // In the first run she is only now saying where she is.
+        if (asked() > 0) movedFrom = movedFrom ?: from
         keep(found)
         if (place != from) cityArrivedLate(place)
         if (!offClock) {
@@ -791,6 +795,8 @@ class AppModel(
         location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
         if (asked() == 0) setup = steps().first()
+        // From before this was kept, or restored: counted from now.
+        if (lastOpened() == null) keepOpened()
     }
 
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
@@ -1206,15 +1212,41 @@ class AppModel(
 
     fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
-    /** The rolling reminder schedule from [now], and those already due that still matter; none with no place. */
-    fun reminders(now: Instant = clock.now()): ReminderSchedule {
-        val snapshot = snapshot(now) ?: return ReminderSchedule(emptyList(), emptyList())
+    /** The first [max] reminders of the next [days] days, and those already due that still matter; none with no place. */
+    fun reminders(
+        days: Int = Reminders.DAYS,
+        max: Int = Reminders.MAX_REMINDERS,
+    ): ReminderSchedule {
+        val snapshot = snapshot() ?: return ReminderSchedule(emptyList(), emptyList())
         return Reminders.schedule(
             snapshot,
             notificationPrefs(),
+            days,
+            max,
             checkedOff = handledBedikos(store.entries.active(), snapshot),
         )
     }
+
+    /** When to ask her to open the app, on the phone's clock, where [which] may stop the reminders; none with no place. */
+    fun backups(which: Set<BackupReminders>): List<LocalDateTime> {
+        val snapshot = snapshot() ?: return emptyList()
+        val phones = TimeZone.currentSystemDefault()
+        val opened = lastOpened()?.toLocalDateTime(phones) ?: return emptyList()
+        return Reminders.backups(
+            snapshot,
+            notificationPrefs(),
+            opened.date,
+            clock.now().toLocalDateTime(phones),
+            which,
+        )
+    }
+
+    /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
+    private fun lastOpened(): Instant? =
+        store.settings[LAST_OPENED_KEY]?.jsonPrimitive?.longOrNull?.let(Instant::fromEpochMilliseconds)
+
+    /** Kept without a new [revision]: no screen shows it. */
+    private fun keepOpened() = store.settings.put(LAST_OPENED_KEY, JsonPrimitive(clock.now().toEpochMilliseconds()))
 
     /** A platform setting outside the store changed: screens read it again. */
     fun platformChanged() {
@@ -1735,6 +1767,7 @@ class AppModel(
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
+        keepOpened()
         settleLocation()
         returnedAt = clock.now()
         platform.onReturn()
@@ -1753,6 +1786,7 @@ class AppModel(
     fun leaveApp() {
         inFront = false
         leftAt = clock.now()
+        keepOpened()
         entry.leaveApp()
         platform.onLeave()
     }
@@ -1911,6 +1945,9 @@ class AppModel(
 
         /** The highest number of a [SetupStep] this phone was asked; kept on the phone only. */
         const val ASKED_KEY = "asked"
+
+        /** When the app was last on screen, in epoch milliseconds; kept on the phone only. */
+        const val LAST_OPENED_KEY = "last-opened"
         const val NOTIFICATIONS_KEY = "notifications"
 
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */

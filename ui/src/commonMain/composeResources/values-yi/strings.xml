@@ -524,6 +524,8 @@
     <!-- Notifications -->
     <string name="notify_channel">דערמאנונגען</string>
     <string name="notify_public">דערמאנונג</string>
+    <string name="notify_time_in_city">%1$s - %2$s</string>
+    <string name="notify_backup">עפנט די עפ כדי די דערמאנונגען זאלן ווייטער קומען</string>
     <string name="notify_hefsek">הפסק טהרה ביז %1$s</string>
     <string name="notify_onah_night">עונה היינט ביינאכט פון %1$s</string>
     <string name="notify_onah_day">עונה היינט פון %1$s</string>

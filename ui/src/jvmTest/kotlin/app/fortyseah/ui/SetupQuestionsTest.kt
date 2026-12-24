@@ -6,8 +6,12 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.moved_title
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -172,7 +176,29 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun whatWasAskedStaysOnThisPhone() = assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(AppModel.ASKED_KEY))
+    fun aMoveFoundDuringAQuestionIsToldAfterIt() {
+        fromBefore()
+        phone.timeZone = jerusalem.timeZone
+        val model = opened()
+        model.sawWhatsNew()
+        model.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup)
+        drawingApp(model) {
+            model.foundPlace(jerusalem)
+            render()
+            val told = string(Res.string.moved_title).withPlace(jerusalem)
+            assertFalse(told in texts(), "one question at a time")
+            model.nextStep()
+            render()
+            assertTrue(told in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun whatWasAskedAndWhenItWasOpenedStayOnThisPhone() = assertEquals(
+            setOf(SettingScope.DEVICE),
+            listOf(AppModel.ASKED_KEY, AppModel.LAST_OPENED_KEY).map(SettingsRepository::scopeOf).toSet(),
+        )
 }
 
 /** An Android phone that may pause an app left unused, with notifications allowed, on version 0.1.4. */
@@ -181,4 +207,5 @@ private class PausingPhone(
     override var pausesWhenUnused: Boolean? = true,
 ) : Platform {
     override val appVersion = "0.1.4"
+    override var timeZone: TimeZone? = null
 }

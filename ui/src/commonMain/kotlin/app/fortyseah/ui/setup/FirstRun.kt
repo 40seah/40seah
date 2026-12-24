@@ -47,9 +47,8 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The questions of the first run: Welcome, the language where the phone offers a choice, where she is, then what the
- * phone must allow for reminders. Each after Welcome is the same card as in Settings, where the rest is set later; one
- * new since an update is asked on the same page.
+ * One question of the first run, or one new since an update. Each after Welcome is the same card as in Settings, where
+ * everything else is set later.
  */
 @Composable
 fun FirstRun(

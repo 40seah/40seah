@@ -1,24 +1,40 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.facts.RestState
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.model.BackupReminders
+import app.fortyseah.ui.model.NotificationPrefs
+import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderText
+import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.notify_backup
 import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.text.NotificationText
+import app.fortyseah.ui.text.RecentNotifications
+import app.fortyseah.ui.text.ScheduledReminder
+import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.recentNotifications
+import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
-import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+import kotlinx.coroutines.runBlocking
 
 /** What each phone's scheduler is handed, and what a reminder's Done hands back. */
 class ScheduledRemindersTest {
@@ -68,23 +84,102 @@ class ScheduledRemindersTest {
             assertTrue(texts.all { it == string(Res.string.notify_public) })
         }
 
+    /** What the phone is handed, and what Today's card shows, just after [history] at [place]. */
+    private suspend fun textsAfter(
+        history: History,
+        place: Place = brooklyn,
+        prefs: NotificationPrefs = NotificationPrefs(),
+    ): Pair<List<ScheduledReminder>, RecentNotifications> {
+        val store = freshStore(clock).also { it.add(history) }
+        clock.time = history.entries.last().at
+        val model = AppModel(store, NoPlatform, clock)
+        model.chooseDefaultPlace(place)
+        model.setNotificationPrefs(prefs)
+        return scheduledReminders(model, false, days = Reminders.IPHONE_DAYS) to recentNotifications(model, false)
+    }
+
+    /** Between them they have every kind: before a hefsek, after one, and after a mikvah. */
+    private val histories = listOf(sampleSighting(), sampleSeparation(), sampleCycle())
+
     @Test
-    fun aReminderNamesNoCity() =
+    fun aReminderWithATimeNamesItsCityAndNoOtherDoes() =
         runBlocking {
-            // The hefsek reminder comes before her hefsek, the mikvah one after it.
-            val texts = mutableListOf<NotificationText>()
-            val kinds = mutableSetOf<Any>()
-            for (history in listOf(sampleSighting(), sampleSeparation())) {
-                val store = freshStore(clock).also { it.add(history) }
-                clock.time = history.entries.last().at
-                val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
-                val ahead = scheduledReminders(model, uses24HourClock = false)
-                val card = recentNotifications(model, uses24HourClock = false)
-                texts += ahead.map { it.text } + (listOfNotNull(card.next) + card.earlier).map { it.text }
-                kinds.addAll(ahead.map { it.reminder.text::class })
+            val scheduled = histories.flatMap { textsAfter(it).first }
+            assertEquals(ReminderKind.entries.toSet(), scheduled.map { it.reminder.kind }.toSet())
+            val city = " - ${brooklyn.label}"
+            for ((_, text) in scheduled) {
+                val lines = text.text.lines()
+                assertTrue(lines.all { (TIME in it) == (city in it) }, text.text)
             }
-            assertTrue(ReminderText.Hefsek::class in kinds && ReminderText.Mikvah::class in kinds, "$kinds")
-            assertTrue(texts.none { "Brooklyn" in it.text || "Brooklyn" in it.public }, "$texts")
+            // Beside the time, wherever the words put it.
+            val timed = scheduled.flatMap { it.text.text.lines() }.filter { TIME in it }
+            assertTrue(timed.all { Regex("[AP]M" + Regex.escape(city)) in it }, "$timed")
+        }
+
+    @Test
+    fun aShabbosApartForPartNamesTheCityOnceForItsTwoTimes() =
+        runBlocking {
+            // Friday, December 11, 2026, 4:12 PM to Shabbos 7:15 AM in New York.
+            val span = Instant.parse("2026-12-11T21:12:00Z")..<Instant.parse("2026-12-12T12:15:00Z")
+            val status = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
+            val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
+            val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
+            assertEquals("Apart from Friday 4:12 PM to Shabbat 7:15 AM - Brooklyn", text.text)
+        }
+
+    @Test
+    fun lockedOrHiddenAReminderNamesNoCity() =
+        runBlocking {
+            val hidden = NotificationPrefs(discreet = true)
+            for (history in histories) {
+                assertTrue(textsAfter(history).first.none { "Brooklyn" in it.text.public })
+                assertTrue(textsAfter(history, prefs = hidden).first.none { "Brooklyn" in it.text.text })
+            }
+        }
+
+    @Test
+    fun todaysCardNamesNoCity() =
+        runBlocking {
+            for (history in histories) {
+                val card = textsAfter(history).second
+                val texts = listOfNotNull(card.next) + card.earlier
+                assertTrue(texts.isNotEmpty())
+                assertTrue(texts.none { "Brooklyn" in it.text.text || "Brooklyn" in it.time }, "$texts")
+            }
+        }
+
+    @Test
+    fun aPlaceWithNoNameAddsNothing() =
+        runBlocking {
+            val texts = textsAfter(sampleSighting(), brooklyn.copy(label = null)).first.map { it.text.text }
+            assertTrue(texts.any { TIME in it })
+            assertTrue(texts.none { " - " in it }, "$texts")
+        }
+
+    private suspend fun backupsNow() = backupReminders(AppModel(store, NoPlatform, clock), setOf(BackupReminders.SAMSUNG))
+
+    @Test
+    fun theLastOpenedDayIsKeptThroughRebuildsBehindTheApp() =
+        runBlocking {
+            val first = backupsNow()
+            assertEquals(1, first.size)
+            clock.time += 3.days
+            assertEquals(first, backupsNow())
+            model.leaveApp()
+            val left = backupsNow()
+            assertEquals(first.single().at.date.plusDays(3), left.single().at.date)
+            clock.time += 1.days
+            model.returnToApp()
+            assertEquals(left.single().at.date.plusDays(1), backupsNow().single().at.date)
+        }
+
+    @Test
+    fun aBackupSaysOnlyReminderLockedAndHerWordsWithDetailsHidden() =
+        runBlocking {
+            val reminder = string(Res.string.notify_public)
+            assertEquals(NotificationText(string(Res.string.notify_backup), reminder), backupsNow().single().text)
+            hideDetails("Water the plants")
+            assertEquals(NotificationText("Water the plants", reminder), backupsNow().single().text)
         }
 
     @Test
@@ -93,5 +188,10 @@ class ScheduledRemindersTest {
         assertEquals("Shabbat", text.title)
         assertEquals("Apart from 4 PM Hefsek before candles", text.body)
         assertEquals("", NotificationText("Reminder", "Reminder").body)
+    }
+
+    private companion object {
+        /** A clock time in English. */
+        val TIME = Regex("\\d{1,2}:\\d{2} [AP]M")
     }
 }

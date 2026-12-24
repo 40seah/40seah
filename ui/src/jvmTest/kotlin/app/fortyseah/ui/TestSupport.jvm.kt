@@ -37,10 +37,11 @@ import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
-/** [this] model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs. */
+/** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
     apply {
         if (place() == null) chooseDefaultPlace(brooklyn)
+        askNew()
         while (setup != null) nextStep()
     }
 
@@ -155,6 +156,9 @@ fun AppModel.withPastPeriod(date: LocalDate) =
         confirmed()
     }
 
+/** This string of the app's with [place]'s name in it. */
+fun String.withPlace(place: Place) = replace("%1$" + "s", checkNotNull(place.label))
+
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
 fun sampleModel(
     at: Instant,
@@ -163,9 +167,7 @@ fun sampleModel(
     val clock = TestClock(at)
     val store = freshStore(clock).also { it.add(sampleCycle()) }
     bedikos?.let(store.settings::saveBedikahPlan)
-    return AppModel(store, NoPlatform, clock).also {
-        it.chooseDefaultPlace(brooklyn)
-    }
+    return AppModel(store, NoPlatform, clock).pastFirstRun()
 }
 
 fun LocalStore.add(history: History) =

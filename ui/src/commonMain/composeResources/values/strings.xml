@@ -534,6 +534,8 @@
     <!-- Notifications -->
     <string name="notify_channel">Reminders</string>
     <string name="notify_public">Reminder</string>
+    <string name="notify_time_in_city">%1$s - %2$s</string>
+    <string name="notify_backup">Open the app to keep reminders coming</string>
     <string name="notify_hefsek">Hefsek by %1$s</string>
     <string name="notify_onah_night">Onah tonight from %1$s</string>
     <string name="notify_onah_day">Onah today from %1$s</string>

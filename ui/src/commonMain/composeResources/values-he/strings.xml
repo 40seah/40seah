@@ -527,6 +527,8 @@
     <!-- Notifications -->
     <string name="notify_channel">תזכורות</string>
     <string name="notify_public">תזכורת</string>
+    <string name="notify_time_in_city">%1$s - %2$s</string>
+    <string name="notify_backup">פתחו את האפליקציה כדי שהתזכורות ימשיכו להגיע</string>
     <string name="notify_hefsek">הפסק טהרה עד %1$s</string>
     <string name="notify_onah_night">עונה הלילה מ־%1$s</string>
     <string name="notify_onah_day">עונה היום מ־%1$s</string>

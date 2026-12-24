@@ -116,6 +116,23 @@ data class ReminderSchedule(
     val earlier: List<Reminder>,
 )
 
+/**
+ * Why a phone may stop the reminders while the app goes unopened, and [after] how many days since it was last opened
+ * each asks her to open it, before that happens or as it does.
+ */
+enum class BackupReminders(
+    val after: List<Int>,
+) {
+    /** Samsung puts an app to sleep after 16 days, unless she put it on the list of those that never sleep. */
+    SAMSUNG(listOf(14)),
+
+    /** Android pauses an unused app after about 90 days, unless she turned that off for it. */
+    PAUSED(listOf(60, 75)),
+
+    /** An iPhone has only the reminders set when the app was last open ([Reminders.IPHONE_DAYS]). */
+    IPHONE(List(6) { 56 + 30 * it }),
+}
+
 /** The per-phone notification settings: never backed up or synced. */
 data class NotificationPrefs(
     /** The kinds turned off; every kind starts on. */
@@ -170,19 +187,26 @@ data class NotificationPrefs(
  * not checked; one status notification goes before each instead.
  */
 object Reminders {
+    /** Days ahead on a phone that wakes the app each day to roll the schedule forward. */
     const val DAYS: Int = 8
 
-    /** iPhones keep at most 64 pending notifications; the same rolling limit is used on both phones. */
     const val MAX_REMINDERS: Int = 48
 
+    /** Days ahead on an iPhone, which wakes the app for nothing: what it was given last is all that comes. */
+    const val IPHONE_DAYS: Int = 60
+
+    /** An iPhone keeps 64 notifications set ahead; the rest of them are its [BackupReminders]. */
+    val IPHONE_REMINDERS: Int = 64 - BackupReminders.IPHONE.after.size
+
     /**
-     * The reminders of [snapshot] by [prefs] over [days] days. [checkedOff] holds the day's bedikos already checked
-     * off or asked about, which need no reminder.
+     * The first [max] reminders of [snapshot] by [prefs] over [days] days. [checkedOff] holds the day's bedikos
+     * already checked off or asked about, which need no reminder.
      */
     fun schedule(
         snapshot: Snapshot,
         prefs: NotificationPrefs,
         days: Int = DAYS,
+        max: Int = MAX_REMINDERS,
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
     ): ReminderSchedule {
         val now = snapshot.now
@@ -200,16 +224,12 @@ object Reminders {
             exact: Boolean = false,
         ) = Reminder(kind, at - prefs.lead(kind), text, ends, exact)
 
-        val hefsek = occasions.filterIsInstance<Occasion.Hefsek>().take(HEFSEK_DAYS)
         val out =
             occasions
                 .flatMap { o ->
                     when (o) {
                         is Occasion.Hefsek -> {
-                            listOfNotNull(
-                                before(ReminderKind.HEFSEK, o.at, ReminderText.Hefsek(o.at), exact = true)
-                                    .takeIf { o in hefsek },
-                            )
+                            listOf(before(ReminderKind.HEFSEK, o.at, ReminderText.Hefsek(o.at), exact = true))
                         }
 
                         is Occasion.Mikvah -> {
@@ -255,11 +275,33 @@ object Reminders {
         // None goes inside a window, so none is listed as earlier from one.
         val listed = out.filter { r -> windows.none { r.at in it } }.distinctBy { it.key }.sortedBy { it.at }
         return ReminderSchedule(
-            ahead = listed.filter { it.at > now && it.at < until }.take(MAX_REMINDERS),
+            ahead = listed.filter { it.at > now && it.at < until }.take(max),
             earlier = listed.filter { it.at <= now && it.ends > now }.asReversed(),
         )
     }
 
-    /** Reminders for the hefsek go out on the earliest day and the two after it, then wait for the next rebuild. */
-    private const val HEFSEK_DAYS = 3
+    /**
+     * When to ask her to open the app: 11:00 on each day of [which] since she last [opened] it, or on the weekday
+     * before a Shabbos or Yom Tov, without the ones past by [now]. None with every kind off. Both times are the phone's.
+     */
+    fun backups(
+        snapshot: Snapshot,
+        prefs: NotificationPrefs,
+        opened: LocalDate,
+        now: LocalDateTime,
+        which: Set<BackupReminders>,
+    ): List<LocalDateTime> =
+        if (ReminderKind.entries.none(prefs::on)) {
+            emptyList()
+        } else {
+            which
+                .flatMap { it.after }
+                .map { LocalDateTime(snapshot.weekdayBy(opened.plusDays(it)), BACKUP_TIME) }
+                .filter { it > now }
+                .distinct()
+                .sorted()
+        }
+
+    /** Late enough to be up, and before candle lighting on any day of the year. */
+    private val BACKUP_TIME = LocalTime(11, 0)
 }
