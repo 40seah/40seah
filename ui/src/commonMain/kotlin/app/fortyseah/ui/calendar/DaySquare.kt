@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -19,7 +21,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import app.fortyseah.engine.time.hebrewNumeral
 import app.fortyseah.ui.model.DayCell
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
@@ -37,15 +42,17 @@ import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.layoutIsRtl
+import kotlinx.datetime.LocalDate
 
 /**
  * The tints run midnight to midnight in the reading direction, so a shade starts and stops at the moment it does,
- * rounded where its stretch ends or meets the week's edge.
+ * rounded where its stretch ends or meets the week's edge. With no [onClick] it is a picture of a day.
  */
 @Composable
-internal fun DaySquare(
+private fun DaySquare(
     cell: DayCell,
     hebrew: Boolean,
     otherDates: Boolean,
@@ -53,7 +60,7 @@ internal fun DaySquare(
     weekStart: Boolean,
     weekEnd: Boolean,
     circle: Dp,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val p = LocalPalette.current
@@ -83,23 +90,10 @@ internal fun DaySquare(
                     p.sheen,
                 )
             }
-            // A faint slate hatch where a shailah waits for its answer.
             cell.pending.forEach { span ->
                 val a = x(span.start)
                 val b = x(span.endInclusive)
-                clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) {
-                    val step = Sizes.Hatch.toPx()
-                    var i = -size.height
-                    while (i < size.width) {
-                        drawLine(
-                            color(p.status.shailah).copy(alpha = 0.28f),
-                            Offset(i, size.height),
-                            Offset(i + size.height, 0f),
-                            strokeWidth = Sizes.Line.toPx(),
-                        )
-                        i += step
-                    }
-                }
+                clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) { drawHatch(p) }
             }
         }
         val ring = Modifier.size(circle)
@@ -162,6 +156,59 @@ internal fun DaySquare(
         }
     }
 }
+
+/** The faint slate hatch where a shailah waits for its answer, over the whole of what is drawn on. */
+internal fun DrawScope.drawHatch(p: Palette) {
+    val step = Sizes.Hatch.toPx()
+    var i = -size.height
+    while (i < size.width) {
+        drawLine(
+            color(p.status.shailah).copy(alpha = 0.28f),
+            Offset(i, size.height),
+            Offset(i + size.height, 0f),
+            strokeWidth = Sizes.Line.toPx(),
+        )
+        i += step
+    }
+}
+
+/** A week's squares side by side, in the calendar's own; with no [onSelect] a picture of a week. */
+@Composable
+internal fun WeekRow(
+    week: List<DayCell>,
+    modifier: Modifier = Modifier,
+    hebrew: Boolean = false,
+    otherDates: Boolean = false,
+    selected: LocalDate? = null,
+    onSelect: ((LocalDate) -> Unit)? = null,
+) {
+    val circle = dayCircle()
+    Row(modifier.fillMaxWidth()) {
+        week.forEachIndexed { i, cell ->
+            DaySquare(
+                cell = cell,
+                hebrew = hebrew,
+                otherDates = otherDates,
+                isSelected = cell.date == selected,
+                weekStart = i == 0,
+                weekEnd = i == week.lastIndex,
+                circle = circle,
+                onClick = onSelect?.let { { it(cell.date) } },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
+    }
+}
+
+/** The circle around a day's number, which grows with the phone's font size. */
+@Composable
+internal fun dayCircle(): Dp =
+    with(LocalDensity.current) {
+        (
+            MaterialTheme.typography.titleMedium.lineHeight
+                .toDp() + Space.Small
+        ).coerceIn(Sizes.DayMark, Sizes.Touch)
+    }
 
 /**
  * A day of the Hebrew month for a square: Hebrew letters without the geresh marks, in every language, as printed

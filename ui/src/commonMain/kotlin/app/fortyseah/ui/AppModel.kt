@@ -104,6 +104,7 @@ import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_export
+import app.fortyseah.ui.res.settings_how_to
 import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_minhag
@@ -114,8 +115,10 @@ import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
+import app.fortyseah.ui.res.settings_tour
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.where_title
+import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
@@ -268,6 +271,9 @@ enum class Flag(
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
 
+    /** Today's line that points to Help, How to, until How to is first opened. */
+    HOW_TO_OPENED("how-to-opened"),
+
     /** Today offers to add past periods, until the first entry or "Not now". */
     PAST_PERIODS_OFFER("past-periods-offer"),
 
@@ -342,8 +348,15 @@ enum class CardKind(
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
 
+    /** Help: how to do each thing in the app, each opening its own page (ADR 0096). */
+    HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
+    HOW_TO_PAGE(null),
+
+    /** Help: a tour of the main screens. Not built yet. */
+    TOUR(Res.string.settings_tour, LineIcon.PLAY),
+
     /** Help: the sources of rulings, each opening its own card. */
-    SOURCES(Res.string.settings_sources, LineIcon.QUESTION),
+    SOURCES(Res.string.settings_sources, LineIcon.BOOK),
     SOURCE(null),
 
     /** Help: every term the app explains, each opening its explanation. */
@@ -359,12 +372,13 @@ enum class CardKind(
 
 /**
  * An open card; [key] names the rule for [CardKind.RULE] or the zmanim table row for [CardKind.ZMAN], [source] the
- * source for [CardKind.SOURCE].
+ * source for [CardKind.SOURCE], [howTo] the page for [CardKind.HOW_TO_PAGE].
  */
 data class Card(
     val kind: CardKind,
     val key: String? = null,
     val source: Source? = null,
+    val howTo: HowTo? = null,
 )
 
 /** Where a [Location] came from: she picked it, or the phone found it. */
@@ -771,6 +785,7 @@ class AppModel(
     /** Opens [card] on top, or goes back to it when it is already open ([push]). */
     fun open(card: Card) {
         DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
+        if (card.kind == CardKind.HOW_TO && !flag(Flag.HOW_TO_OPENED)) setFlag(Flag.HOW_TO_OPENED, true)
         push(Page.Setting(card))
     }
 
@@ -780,8 +795,7 @@ class AppModel(
 
     private fun steps(): List<SetupStep> =
         SetupStep.entries.filter {
-            it != SetupStep.LANGUAGE ||
-                platform.canChooseLanguage
+            it != SetupStep.LANGUAGE || offers(CardKind.LANGUAGE)
         }
 
     private fun firstStep(): SetupStep = steps().first()
@@ -1626,6 +1640,15 @@ class AppModel(
     override fun setNote(note: String) = entry.edit { it.copy(note = note) }
 
     fun canExport(): Boolean = platform.canPickFiles && exportCipher() != null
+
+    /** Whether this phone has [kind]'s card: a row to it shows only then. */
+    fun offers(kind: CardKind): Boolean =
+        when (kind) {
+            CardKind.LANGUAGE -> platform.canChooseLanguage
+            CardKind.BACKUP -> platform.backupName != null
+            CardKind.EXPORT -> canExport()
+            else -> true
+        }
 
     /** Everything entered, sealed with [passphrase]. The key derivation takes about a second, off the main thread. */
     suspend fun exportFile(passphrase: String): ByteArray {
