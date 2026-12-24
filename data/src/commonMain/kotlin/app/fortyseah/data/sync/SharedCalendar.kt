@@ -4,12 +4,17 @@ import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.bigEndian
+import app.fortyseah.data.toRecord
 
 /**
  * The calendar as it is now, each row as the text it was stored as: entries, then shared settings, each by row id. No
  * deleted entry, earlier version or setting of the phone is in it.
  */
-fun LocalStore.currentCalendar(): List<ChangeRecord> = changeLog.current()
+fun LocalStore.currentCalendar(): List<ChangeRecord> =
+    db.changeLogQueries
+        .current()
+        .executeAsList()
+        .map { it.toRecord() }
 
 /** Tells whether two phones hold the same calendar. Its form is in docs/FILE-FORMATS.md. */
 fun checksum(
@@ -47,9 +52,12 @@ internal fun LocalStore.replaceCalendar(
 /** Removes every entry, shared setting and change record, from the bytes of the file too, and runs [also] with it. */
 internal fun LocalStore.removeCalendar(also: () -> Unit) =
     transaction {
-        cleanUpOnceCommitted()
-        db.entriesQueries.removeAll()
-        db.settingsQueries.removeShared()
-        db.changeLogQueries.removeAll()
+        // One of its own, so that [also] no longer reads what was kept in memory before it.
+        transaction {
+            cleanUpOnceCommitted()
+            db.entriesQueries.removeAll()
+            db.settingsQueries.removeShared()
+            db.changeLogQueries.removeAll()
+        }
         also()
     }

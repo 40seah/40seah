@@ -18,7 +18,6 @@ INSERT OR IGNORE INTO change_log(table_name, row_id, hlc, device_id, contents) V
 all:
 SELECT * FROM change_log ORDER BY seq;
 
--- The record behind each row as it is now: entries not deleted, then shared settings not removed.
 current:
 SELECT * FROM change_log
 WHERE (table_name = 'entries' AND EXISTS (

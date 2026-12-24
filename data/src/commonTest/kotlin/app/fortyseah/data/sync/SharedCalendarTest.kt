@@ -180,6 +180,37 @@ class SharedCalendarTest {
     }
 
     @Test
+    fun aRecordOfAnotherPhoneThanItsTextSaysIsRefused() {
+        val before = everything(his)
+        // An entry and a setting: `currentCalendar` would leave such a record out.
+        hers.currentCalendar().distinctBy { it.table }.forEach {
+            assertFailsWith<IllegalStateException>(it.table) { his.take(listOf(it.copy(deviceId = "synthetic-other"))) }
+            assertEquals(before, everything(his))
+        }
+    }
+
+    @Test
+    fun ofTwoPhonesChangesAtOneClockValueOnlyTheOneThatHoldsIsRead() {
+        val first = hers.currentCalendar()
+        // After any random id, so this phone's changes hold.
+        val other = "synthetic-other"
+        val second =
+            first.map { it.copy(deviceId = other, contents = it.contents.replace(hers.deviceId, other)) }
+        his.take(first + second)
+        assertEquals(second, his.currentCalendar())
+    }
+
+    @Test
+    fun whatIsRemovedIsGoneForWhatRunsWithIt() {
+        assertTrue(hers.entries.active().isNotEmpty() && hers.settings.ravAnswers().isNotEmpty())
+        hers.removeCalendar {
+            assertEquals(emptyList(), hers.entries.active())
+            assertEquals(emptyList(), hers.entries.forEngine())
+            assertEquals(emptyMap(), hers.settings.ravAnswers())
+        }
+    }
+
+    @Test
     fun aStateWrittenInAFailedTransactionIsForgotten() {
         val before = ShareState(server = "https://one.example")
         hers.shareState = before

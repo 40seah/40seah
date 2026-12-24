@@ -14,9 +14,6 @@ class ChangeLog internal constructor(
     /** Every record, oldest first. */
     fun all(): List<ChangeRecord> = queries.all().executeAsList().map { it.toRecord() }
 
-    /** The record behind each row as it is now: entries, then shared settings, each by row id. */
-    internal fun current(): List<ChangeRecord> = queries.current().executeAsList().map { it.toRecord() }
-
     internal fun size(): Long = queries.count().executeAsOne()
 
     internal fun append(record: ChangeRecord) =
@@ -40,9 +37,7 @@ class ChangeLog internal constructor(
                 when (record.table) {
                     ChangeRecord.ENTRIES -> {
                         val row = recordJson.decodeFromString(EntryRecord.serializer(), record.contents)
-                        check(
-                            row.id == record.rowId && row.hlc == record.hlc.encode(),
-                        ) { "Record does not match its row" }
+                        record.checkRow(row.id, row.hlc, row.deviceId)
                         readable { StoredEntry.fromRecord(row) }
                         val current = store.entries.currentVersion(row.id)
                         if (current == null || record.version > current) store.entries.upsert(row)
@@ -50,9 +45,7 @@ class ChangeLog internal constructor(
 
                     ChangeRecord.SETTINGS -> {
                         val row = recordJson.decodeFromString(SettingRecord.serializer(), record.contents)
-                        check(
-                            row.key == record.rowId && row.hlc == record.hlc.encode(),
-                        ) { "Record does not match its row" }
+                        record.checkRow(row.key, row.hlc, row.deviceId)
                         check(row.scope == SettingScope.SHARED.key) { "Per-phone settings are never replayed" }
                         val current = store.settings.currentVersion(row.key)
                         if (current == null || record.version > current) store.settings.upsert(row)
@@ -67,6 +60,12 @@ class ChangeLog internal constructor(
             store.saveClock()
         }
     }
+
+    private fun ChangeRecord.checkRow(
+        id: String,
+        hlc: String,
+        deviceId: String,
+    ) = check(id == rowId && hlc == this.hlc.encode() && deviceId == this.deviceId) { "Record does not match its row" }
 
     /** An unknown entry type, time zone, preset or rule value would break every later read: refuse it now. */
     private fun readable(read: () -> Unit) {
@@ -90,4 +89,4 @@ class SyncFormatMismatchException(
     val ours: Int,
 ) : NewerDataException("Data format $theirs cannot be read by this app (format $ours). Update the app.")
 
-private fun Change_log.toRecord() = ChangeRecord(table_name, row_id, Hlc.parse(hlc), device_id, contents)
+internal fun Change_log.toRecord() = ChangeRecord(table_name, row_id, Hlc.parse(hlc), device_id, contents)

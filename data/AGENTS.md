@@ -9,7 +9,8 @@ Source: ADRs 0003, 0012, 0016, 0051, PRIVACY.md. `MigrationTest` and `verifyMigr
 - Every write runs in one transaction that takes a new clock value, writes the row and appends its change record.
   Never write a table outside that path, and never from more than one thread.
 - Halachic rule keys are `shared` and logged. Everything else is `device` and never logged, so it never leaves the
-  phone (`SettingScope.DEVICE` lists them).
+  phone (`SettingScope.DEVICE` lists them). A key never changes its scope once released: a row that a phone already has
+  under it would win over the one sent to it. What has to change gets a new key.
 - Delete sets `deleted`. Rows are purged only by `replaceCalendar` and `removeCalendar`, all of them at once, and then
   the file is compacted so that nothing of them can be read in it.
 - While `canEdit` is false the phone shows another phone's calendar, and the store refuses every change to it. Only

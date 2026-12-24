@@ -294,7 +294,10 @@ class SettingsRepository internal constructor(
         /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
         private const val START_NONE_KEY = "bedikos-start-none"
 
-        /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
+        /**
+         * Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. A
+         * released key never changes its scope, or a row a phone already has would win over what is sent: use a new key.
+         */
         fun scopeOf(key: String): SettingScope {
             val shared =
                 key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||
