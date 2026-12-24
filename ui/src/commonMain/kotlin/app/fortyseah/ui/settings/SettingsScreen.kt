@@ -103,6 +103,7 @@ import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.tab_settings
+import app.fortyseah.ui.res.tour_coming_soon
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
@@ -141,7 +142,9 @@ fun SettingsScreen(
         ) = CardRow(kind, value, detail, open(kind))
 
         Section(stringResource(Res.string.section_general)) {
-            LanguageRow(platform, open(CardKind.LANGUAGE))
+            if (model.offers(CardKind.LANGUAGE)) {
+                CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = open(CardKind.LANGUAGE))
+            }
             val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
             Opens(CardKind.CALENDAR, calendarName(hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
@@ -171,16 +174,18 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_privacy)) {
             Opens(CardKind.APP_LOCK, onOff(model.rememberFlag(Flag.APP_LOCK)))
-            if (platform.backupName != null) {
+            if (model.offers(CardKind.BACKUP)) {
                 // While backup is on, the row says when it last ran; otherwise On or Off.
                 val record = remember(revision) { platform.backupRecord() }
                 Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
             Opens(CardKind.SHARING)
-            if (model.canExport()) Opens(CardKind.EXPORT)
+            if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
             Opens(CardKind.DELETED)
         }
         Section(stringResource(Res.string.section_help)) {
+            Opens(CardKind.HOW_TO)
+            Opens(CardKind.TOUR)
             Opens(CardKind.SOURCES)
             Opens(CardKind.TERMS)
         }
@@ -191,21 +196,12 @@ fun SettingsScreen(
 
 /** A row that opens a card, with the card's title and icon; without [onClick] it only shows, as on the first run. */
 @Composable
-private fun CardRow(
+internal fun CardRow(
     kind: CardKind,
     value: String? = null,
     detail: String? = null,
     onClick: (() -> Unit)?,
 ) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
-
-/** The Language row, shown only where the app can choose its own language; [onClick] opens it. */
-@Composable
-private fun LanguageRow(
-    platform: Platform,
-    onClick: () -> Unit,
-) {
-    if (platform.canChooseLanguage) CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = onClick)
-}
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -238,6 +234,10 @@ fun cardTitle(card: Card): String =
 
         CardKind.SOURCE -> {
             card.source?.let { stringResource(it.title) }.orEmpty()
+        }
+
+        CardKind.HOW_TO_PAGE -> {
+            card.howTo?.let { stringResource(it.title) }.orEmpty()
         }
 
         CardKind.ZMAN -> {
@@ -351,6 +351,18 @@ fun SettingCard(
 
             CardKind.DELETED -> {
                 RecentlyDeleted(model)
+            }
+
+            CardKind.HOW_TO -> {
+                HowToList(model)
+            }
+
+            CardKind.HOW_TO_PAGE -> {
+                card.howTo?.let { HowToPage(model, it) }
+            }
+
+            CardKind.TOUR -> {
+                Note(stringResource(Res.string.tour_coming_soon))
             }
 
             CardKind.SOURCES -> {

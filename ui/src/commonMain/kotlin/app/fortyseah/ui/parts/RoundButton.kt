@@ -68,7 +68,8 @@ fun RoundButton(
     action: Action,
     label: String,
     ring: Ring?,
-    onClick: () -> Unit,
+    /** Null for a picture of one, which takes no taps. */
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     diameter: Dp = Sizes.RoundButton,
 ) {
