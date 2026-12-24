@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { dirname } from "node:path";
-import type { Files } from "./forgetting.ts";
-import type { Store } from "./handler.ts";
+import type { Files, Forgetting } from "./forgetting.ts";
 
 export const DAY = 24 * 60 * 60 * 1000;
 // How long a file is kept after its last write, as the bucket's deletion rules have it (README.md).
@@ -63,15 +62,13 @@ export async function diskStore(root: string) {
             return boxes;
         },
         /** Deletes from [store], which is over these files, each one that is past its time at [now]. */
-        async sweep(now: number, store: Pick<Store, "delete">) {
+        async sweep(now: number, store: Pick<Forgetting, "deleteIf">) {
             for (const [box, kept] of Object.entries(KEPT)) {
                 for await (const { name } of Deno.readDir(`${root}/${box}`)) {
                     const key = `${box}/${name}`;
-                    try {
-                        if (await written(`${root}/${key}`) < now - kept) await store.delete(key);
-                    } catch {
-                        // Unlogged, as the error would name the box; a file that stays is tried again.
-                    }
+                    const old = async () => await written(`${root}/${key}`) < now - kept;
+                    // Unlogged, as the error would name the box; a file that stays is tried again.
+                    await store.deleteIf(key, old).catch(() => {});
                 }
             }
         },

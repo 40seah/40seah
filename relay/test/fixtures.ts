@@ -65,13 +65,19 @@ export function stoppedClock() {
     return { [Symbol.dispose]: () => mock.timers.reset() };
 }
 
-/** Keeps what is set on [timer] from now on, for the test to run. */
-export function keptTimers(timer: "setTimeout" | "setInterval") {
-    const real = globalThis[timer];
+/** Keeps each timer set from now on until it is cleared, for the test to run. */
+export function keptTimers() {
+    const { setTimeout, clearTimeout, setInterval } = globalThis;
     const kept: { run: () => Promise<void>; after: number }[] = [];
-    Object.assign(globalThis, { [timer]: (run: () => Promise<void>, after: number) => kept.push({ run, after }) });
-    return { kept, [Symbol.dispose]: () => void Object.assign(globalThis, { [timer]: real }) };
+    const set = (run: () => Promise<void>, after: number) => kept[kept.push({ run, after }) - 1];
+    const clear = (timer: typeof kept[number]) => void kept.splice(kept.indexOf(timer), 1);
+    Object.assign(globalThis, { setTimeout: set, clearTimeout: clear, setInterval: set });
+    const dispose = () => void Object.assign(globalThis, { setTimeout, clearTimeout, setInterval });
+    return { kept, [Symbol.dispose]: dispose };
 }
+
+/** Ends once all that can run without a timer or the disk has run. */
+export const idle = () => new Promise((run) => setImmediate(run));
 
 /** R2 as far as the Worker uses it, listing [page] files at a time; [asked] is what it was asked to do. */
 export function fakeBucket(page = 1000) {
@@ -87,7 +93,7 @@ export function fakeBucket(page = 1000) {
             return Promise.resolve(file ? { body: new Blob([file.body]).stream(), httpEtag: `"${file.tag}"` } : null);
         },
         // As R2 does, null when the condition fails.
-        put(key, body, { onlyIf, customMetadata }) {
+        put(key, body, { onlyIf, customMetadata }): Promise<object | null> {
             const condition = onlyIf?.get("If-None-Match");
             asked.push(`put ${key} ${condition ?? "always"}`);
             if (condition === "*" && files.has(key)) return Promise.resolve(null);
@@ -159,8 +165,17 @@ const HOSTS = {
         const root = await Deno.makeTempDir();
         const files = await diskStore(root);
         const store = new Forgetting(files, most);
+        const { delete: remove } = files;
+        const removals: Promise<void>[] = [];
+        files.delete = (key) => removals[removals.push(remove(key)) - 1];
         return {
-            ask: (method, path, asked) => handle(request(method, path, asked), store),
+            // No answer waits for the files that are pushed out, so the next request does.
+            async ask(method, path, asked) {
+                const response = await handle(request(method, path, asked), store);
+                await idle();
+                await Promise.all(removals);
+                return response;
+            },
             given: () =>
                 ["h", "m"].flatMap((box) =>
                     Array.from(Deno.readDirSync(`${root}/${box}`), (file) => `${box}/${file.name}`)

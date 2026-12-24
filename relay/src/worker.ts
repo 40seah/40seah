@@ -55,9 +55,6 @@ const r2Files = (bucket: Bucket): Files => ({
     },
 });
 
-/** How many new boxes one group of addresses can make in a day (UTC) while the relay is full. */
-const SHARE = 300;
-
 /** An IPv4 address's /24 or an IPv6 one's /48. A "::" stands for zeros, so what is before it is enough. */
 function groupOf(address: string) {
     if (!address.includes(":")) return address.split(".", 3).join(".");
@@ -68,7 +65,6 @@ function groupOf(address: string) {
 export class Writer {
     private readonly store: Forgetting;
     private day = "";
-    private made = new Map<string, number>();
     private awake = false;
 
     /** Cloudflare gives the first two; only a test gives [most]. */
@@ -78,34 +74,22 @@ export class Writer {
 
     async fetch(request: Request) {
         this.startDay();
-        const response = await or500(this.withinShare(request));
-        await this.stayAwake();
-        return response;
-    }
-
-    private async withinShare(request: Request) {
-        const box = await boxOf(request);
-        if (request.method !== "PUT" || !box || !await this.store.pushesOut(box.key)) {
-            return handle(request, this.store);
-        }
         const group = groupOf(request.headers.get("CF-Connecting-IP") ?? "");
-        const made = this.made; // a new day brings a new one
-        const count = made.get(group) ?? 0;
-        if (count >= SHARE) return answer(429);
-        // Counted before the body is read, so that many at once cannot pass, and taken back when no box was made.
-        made.set(group, count + 1);
-        const response = await handle(request, this.store);
-        if (!response.ok) made.set(group, made.get(group)! - 1);
+        const response = await handle(request, {
+            get: (key) => this.store.get(key),
+            put: (key, body, once) => this.store.put(key, body, once, group),
+            delete: (key) => this.store.delete(key),
+        });
+        this.stayAwake(); // not awaited: the answer is ready
         return response;
     }
 
-    /** At the first request of a day the counts go, and the list is read again, without what R2's own rules deleted. */
+    // A day begins with its first request, at midnight UTC or later.
     private startDay() {
         const day = new Date().toISOString().slice(0, 10);
         if (day === this.day) return;
         this.day = day;
-        this.made = new Map();
-        this.store.readAgain();
+        this.store.startDay();
     }
 
     /** While the relay is full a timer is always set, or the idle object would be put to sleep and lose its counts. */
@@ -114,7 +98,6 @@ export class Writer {
         this.awake = true;
         setTimeout(() => {
             this.awake = false;
-            this.startDay();
             return this.stayAwake();
         }, 10 * 60 * 1000);
     }

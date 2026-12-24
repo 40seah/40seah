@@ -32,9 +32,11 @@ sharing.
   both hosts, and `aNewBoxTakesTheOldestsPlace` and the tests beside it hold it.
 - **300 new boxes a day for each address group, while it is full.** The next one is refused with 429. A group is an IPv4
   /24 or an IPv6 /48. This is the one refusal left. It keeps one address from turning the whole relay over in an hour,
-  and is high enough for couples behind one internet filter. A box that exists can always be written again. `Writer` in
-  `relay/src/worker.ts` counts, and `anAddressPastItsShareIsRefusedOnlyWhenTheRelayIsFull` holds it. The container does
-  not count: behind a proxy it sees only the proxy.
+  and is high enough for couples behind one internet filter. A box that exists can always be written again. A new box is
+  counted as its write begins, and those being written count as held, or many at once would all find the last place
+  free. One that is not written is not counted. `Forgetting` counts, for the groups that `Writer` in
+  `relay/src/worker.ts` gives it, and `anAddressPastItsShareIsRefusedOnlyWhenTheRelayIsFull` and the tests after it hold
+  it. The container gives no group and so does not count: behind a proxy it sees only the proxy.
 - **The phones put back their own.** At every sync that sends nothing, her phone asks whether the relay still holds its
   file (`GET` with `If-None-Match: *`), and sends the calendar again if not. His phone asks about its receipt once a
   day.

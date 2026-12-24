@@ -16,8 +16,10 @@ oldest when the relay is full. Installed apps ask exactly what it answers now.
   the relay is full. Both are only in memory.
 - **Never refuse because the relay is full,** except past an address group's share. A refusal lets a stranger lock out
   new couples; a forgotten file is put back by its phone (ADR 0093).
-- **No `await` between looking at the list and changing it** or beginning a write: requests interleave there, in the
-  Durable Object too.
+- **No `await` between looking at the list and counting a new box,** or between choosing what to push out and taking it
+  off: requests interleave there, in the Durable Object too.
+- **Nothing waits for a call that may never end,** except work on the same box. A write has no time limit, since one that
+  ends late could undo a deletion. The list has one, and follows each write and deletion when it ends.
 
 Whatever hosts it keeps these:
 

@@ -71,7 +71,8 @@ async function route(request: Request, store: Store) {
     }
 }
 
-/** [answered], or a bare 500 when it fails. Nothing is logged: an error may name a box. */
-export const or500 = (answered: Promise<Response>) => answered.catch(() => answer(500));
+/** [answered], or the answer it threw, or a bare 500 when it fails. Nothing is logged: an error may name a box. */
+export const or500 = (answered: Promise<Response>) =>
+    answered.catch((error) => error instanceof Response ? error : answer(500));
 
 export const handle = (request: Request, store: Store) => or500(route(request, store));

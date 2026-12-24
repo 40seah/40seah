@@ -1,7 +1,10 @@
-import type { Store } from "./handler.ts";
+import { answer, type Store } from "./handler.ts";
 
 /** The most boxes a relay holds, in `h/` and `m/` together. */
 export const MOST_BOXES = 16_000;
+/** How many new boxes one group of addresses can make in a day while the relay is full. */
+const SHARE = 300;
+const LONGEST_READING = 30 * 1000;
 
 /** What a host stores: R2, or the disk. A file's [born] is when its box was first written. */
 export interface Files {
@@ -11,11 +14,17 @@ export interface Files {
     list(): Promise<{ key: string; born: number }[]>;
 }
 
+/** When each box was first written, by its key. */
+type Births = Map<string, number>;
+
 /** A host's files. A new box past [most] takes the place of the one that was first written longest ago. */
 export class Forgetting implements Store {
-    // The births by key, the oldest first, or undefined until they are read.
-    private boxes?: Map<string, number>;
-    private reading?: Promise<void>;
+    // Unset until a write needs it, and again when a day begins.
+    private listed?: Promise<Births>;
+    // How many new boxes are being written. They are not on the list yet, but their places are taken.
+    private coming = 0;
+    // How many new boxes each group of addresses made today while the relay was full.
+    private made = new Map<string, number>();
     // The last work begun on each key.
     private readonly turns = new Map<string, Promise<unknown>>();
 
@@ -25,83 +34,109 @@ export class Forgetting implements Store {
         return this.files.get(key);
     }
 
-    async put(key: string, body: Uint8Array<ArrayBuffer>, once: boolean) {
-        while (!this.boxes) await this.read();
-        const boxes = this.boxes;
-        let removed: Promise<void>[] = [];
-        const written = await this.inTurn(key, async () => {
-            const known = boxes.get(key);
-            const born = known ?? Date.now();
-            if (!await this.files.put(key, body, once, born)) return false;
-            if (known === undefined) {
-                boxes.set(key, born);
-                removed = this.pushOut(boxes);
+    /** Also throws an answer of 429 when [group] is given and has made its share of new boxes. */
+    put(key: string, body: Uint8Array<ArrayBuffer>, once: boolean, group?: string) {
+        return this.inTurn(key, async () => {
+            const boxes = await this.list();
+            // No await from here to the write: of many at once, each must see the places that the others took.
+            const isNew = !boxes.has(key);
+            const born = boxes.get(key) ?? Date.now();
+            const uncount = isNew && boxes.size + this.coming >= this.most ? this.count(group) : undefined;
+            if (isNew) this.coming++;
+            let written = false;
+            try {
+                written = await this.files.put(key, body, once, born);
+                return written;
+            } finally {
+                if (!written) uncount?.();
+                this.follow((listed) => {
+                    if (isNew) this.coming--;
+                    if (!written || !listed) return;
+                    if (!listed.has(key)) listed.set(key, born);
+                    this.pushOut(listed, isNew ? key : undefined);
+                });
             }
-            return true;
         });
-        // Not in its own turn: two boxes that push each other out would wait for each other.
-        await Promise.all(removed);
-        return written;
     }
 
-    async delete(key: string) {
-        while (!this.boxes) await this.read();
-        const boxes = this.boxes;
-        await this.inTurn(key, async () => {
+    delete(key: string) {
+        return this.deleteIf(key, () => true);
+    }
+
+    /** Deletes [key] if [still] holds in its turn, since work begun before may have written it again. */
+    deleteIf(key: string, still: () => boolean | Promise<boolean>) {
+        return this.inTurn(key, async () => {
+            if (!await still()) return;
             await this.files.delete(key);
-            boxes.delete(key);
+            this.follow((boxes) => boxes?.delete(key));
         });
     }
 
-    /** Whether writing [key] would make a new box and push another out. */
-    async pushesOut(key: string) {
-        while (!this.boxes) await this.read();
-        return !this.boxes.has(key) && this.isFull();
-    }
-
+    /** Whether every place is taken, as far as the list is read. */
     async isFull() {
-        while (!this.boxes) await this.read();
-        return this.boxes.size >= this.most;
+        return ((await this.listed)?.size ?? 0) >= this.most;
     }
 
-    /** Has the next request read the list again, which leaves out what the host itself deleted. */
-    readAgain() {
-        this.boxes = undefined;
+    /** The counts start again, and the next write reads the list again, without what the host itself deleted. */
+    startDay() {
+        this.made = new Map();
+        this.listed = undefined;
     }
 
-    // One reading for all who wait. Each looks at the list again itself, since what it does next must follow with no
-    // await between: else another reading could begin, and miss it.
-    private read() {
-        return this.reading ??= this.readList().finally(() => this.reading = undefined);
+    // Adds a new box to the count of [group], and gives what takes it back.
+    private count(group?: string) {
+        if (group === undefined) return;
+        const made = this.made; // the next day has another
+        const before = made.get(group) ?? 0;
+        if (before >= SHARE) throw answer(429);
+        made.set(group, before + 1);
+        return () => made.set(group, made.get(group)! - 1);
     }
 
-    // Nothing is begun until it is done, and what was under way ends first, so the list misses nothing.
-    private async readList() {
-        while (this.turns.size > 0) await Promise.allSettled(this.turns.values());
-        const list = await this.files.list();
-        this.boxes = new Map(list.sort((a, b) => a.born - b.born).map(({ key, born }) => [key, born]));
+    // One reading for all who wait. One that fails, or takes too long, is tried again by the next who asks.
+    private list() {
+        if (!this.listed) {
+            this.listed = inTime(this.files.list())
+                .then((boxes) => new Map(boxes.map(({ key, born }) => [key, born])));
+            this.listed.catch(() => this.listed = undefined);
+        }
+        return this.listed;
     }
 
-    // Takes the oldest past the cap off the list at once, then removes their files. The newest is last, so it stays.
-    private pushOut(boxes: Map<string, number>) {
-        return boxes.keys().take(Math.max(0, boxes.size - this.most)).map((key) => {
+    // Has the list follow what was just done to a file, after a reading under way, which may have missed it. The answer
+    // does not wait. With no list there is nothing to do: the next reading finds the files as they are.
+    private follow(change: (boxes?: Births) => void) {
+        if (this.listed) this.listed.then(change, () => change());
+        else change();
+    }
+
+    // Takes the oldest past the cap off the list, but never [fresh], just written, even if the clock was set back.
+    private pushOut(boxes: Births, fresh?: string) {
+        const over = boxes.size - this.most;
+        if (over <= 0) return;
+        const others = [...boxes].filter(([key]) => key !== fresh).sort(([, a], [, b]) => a - b);
+        for (const [key] of others.slice(0, over)) {
             boxes.delete(key);
-            const removal = this.inTurn(key, async () => {
-                if (!boxes.has(key)) await this.files.delete(key); // else it was written anew meanwhile
-            });
-            // The new box is written all the same. A file that stays is found when the list is read again.
-            return removal.catch(() => {});
-        }).toArray();
+            // Stays if it was written anew meanwhile. One that cannot be deleted is found by the next reading.
+            this.deleteIf(key, async () => !(await this.list()).has(key));
+        }
     }
 
-    /** Does [work] after all that was begun on [key], so that the list changes in the order the files do. */
+    /** Does [work] after all that was begun on [key], so that a late write cannot undo a deletion. */
     private inTurn<T>(key: string, work: () => Promise<T>) {
         const turn = (this.turns.get(key) ?? Promise.resolve()).then(work, work);
         const end = () => {
             if (this.turns.get(key) === turn) this.turns.delete(key);
         };
         this.turns.set(key, turn);
-        turn.then(end, end);
+        turn.then(end, end); // also keeps a failure nobody awaits from being an uncaught error
         return turn;
     }
+}
+
+// AbortSignal.timeout cannot be cleared, and a pending timer would keep Cloudflare's object awake.
+function inTime<T>(reading: Promise<T>) {
+    const { promise: late, reject } = Promise.withResolvers<never>();
+    const timer = setTimeout(() => reject(new Error("The reading took too long")), LONGEST_READING);
+    return Promise.race([reading, late]).finally(() => clearTimeout(timer));
 }

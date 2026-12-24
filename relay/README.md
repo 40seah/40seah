@@ -1,8 +1,8 @@
 # relay: the sync server
 
 Partner sharing shows a wife's calendar on her husband's phone. Her phone seals it and leaves it here, and his phone
-picks it up. The server cannot read it. It keeps each file under the name the phones give it, replaces it whole,
-deletes what is not written again in time, drops the oldest when it is full, and logs nothing.
+picks it up. The server cannot read it. It keeps each file under a hash of the name the phones give it, replaces
+it whole, deletes what is not written again in time, drops the oldest when it is full, and logs nothing.
 
 You can run your own in a container or on your own Cloudflare account. The phones take only an https address.
 
@@ -72,9 +72,9 @@ requests for about a month, and no box's name: that is in a header, and R2's met
 
 **Limits and cost.** The Worker takes 300 requests a minute from each address and 60 a minute for each name
 (`wrangler.toml`). It holds at most 16,000 files of at most 256 KiB, so at most 4.2 GB. While it is full, each new file
-takes the place of the oldest, and one address group (an IPv4 /24 or an IPv6 /48) can make 300 new files a day. One
-Durable Object takes every write and deletion and keeps the order and those counts in its memory. It stores nothing, and
-`wrangler deploy` makes it.
+takes the place of the oldest, and one address group (an IPv4 /24 or an IPv6 /48) can make 300 new files a day. A new
+file still being written already counts as held. One Durable Object takes every write and deletion and keeps the order
+and those counts in its memory. It stores nothing, and `wrangler deploy` makes it.
 
 The free plan allows 100,000 requests a day, and past that they fail until midnight UTC; a single address within these
 limits can use them up in under six hours. R2 use beyond its free amount each month is charged, which is what the budget

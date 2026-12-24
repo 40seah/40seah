@@ -186,7 +186,7 @@ Deno.test("theSweepRemovesOnlyWhatIsPastItsTime", async () => {
         await store.put(key, new Uint8Array(1), false);
         await age(`${root}/${key}`, old, now);
     }
-    await store.sweep(now, store);
+    await store.sweep(now, new Forgetting(store));
     for (const key of Object.keys(hours)) {
         assert.equal(await store.get(key) !== null, key.endsWith("kept"), key);
     }
@@ -249,7 +249,7 @@ Deno.test("aServerThatCannotReadItsFolderDoesNotStartOrNameIt", async () => {
 
 Deno.test("aDailySweepThatFailsIsCaughtAndTheNextTriesAgain", async () => {
     const root = await Deno.makeTempDir();
-    using timers = keptTimers("setInterval");
+    using timers = keptTimers();
     await using _server = await serve(root, 0);
     const daily = timers.kept[0].run;
     const old = `${root}/m/${NAME}`;

@@ -11,6 +11,7 @@ import {
     fakeLimiter,
     HASH,
     held,
+    idle,
     keptTimers,
     nameOf,
     PAIRING,
@@ -63,8 +64,8 @@ Deno.test("aBindingThatFailsAnswersABare500ThatIsMarked", async () => {
         NAME_LIMIT: { limit: fail },
         WRITER: { getByName: () => ({ fetch: fail }) },
     };
-    for (const [binding, broken] of Object.entries(bindings)) {
-        const { ask, bucket } = workerRelay({ [binding]: broken });
+    for (const [binding, failing] of Object.entries(bindings)) {
+        const { ask, bucket } = workerRelay({ [binding]: failing });
         const answer = await ask("PUT", CALENDAR, { body: "calendar" });
         assert.equal(answer.status, 500, binding);
         assert.equal(answer.body, null);
@@ -148,15 +149,7 @@ Deno.test("anAddressPastItsShareIsRefusedOnlyWhenTheRelayIsFull", async () => {
     const mine = { name: nameOf("mine") };
     assert.deepEqual(await answered(299, () => from("203.0.113.7")), [200]);
     assert.equal(await from("203.0.113.8", mine), 200);
-    let read = false;
-    const body = new ReadableStream({
-        pull(controller) {
-            read = true;
-            controller.close();
-        },
-    }, { highWaterMark: 0 });
-    assert.equal(await from("203.0.113.200", { body }), 429);
-    assert.equal(read, false);
+    assert.equal(await from("203.0.113.200"), 429);
     assert.equal(await from("203.0.113.7", mine), 200);
     assert.equal(await from("203.0.114.7"), 200);
 
@@ -166,12 +159,82 @@ Deno.test("anAddressPastItsShareIsRefusedOnlyWhenTheRelayIsFull", async () => {
     assert.equal(await from("2001:db8:1::1"), 200);
 });
 
-Deno.test("aBoxThatWasNotWrittenIsNotCounted", async () => {
+/** A body that ends when [end] is called, as if the phone were still sending it; [asked] is when it is first read. */
+function heldBody() {
+    const { promise: asked, resolve: ask } = Promise.withResolvers<void>();
+    const { promise: ended, resolve: end } = Promise.withResolvers<void>();
+    const body = new ReadableStream({
+        async pull(controller) {
+            ask();
+            await ended;
+            controller.close();
+        },
+    }, { highWaterMark: 0 });
+    return { body, asked, end };
+}
+
+Deno.test("aFreePlaceLetsOnlyOneNewBoxPastTheShare", async () => {
+    using _clock = stoppedClock();
+    const { ask, bucket } = workerRelay({ most: 500 });
+    const others = Array.from({ length: 499 }, (_, i) => `other-${i}`);
+    for (const label of [...others, "mine"]) await write(ask, label);
+    const { put } = bucket;
+    bucket.put = async (...asked) => (await idle(), put(...asked));
+    const taken = ["mine"];
+    for (let round = 0; round < 10; round++) {
+        await ask("DELETE", CALENDAR, { name: nameOf(taken.at(-1)!) });
+        const labels = Array.from({ length: 49 }, (_, i) => `${round}-${i}`);
+        const answers = await Promise.all(labels.map((label) => write(ask, label)));
+        taken.push(...labels.filter((_, i) => answers[i] === 200));
+    }
+    assert.equal(taken.length, 1 + 10 + 300);
+    assert.equal((await held(ask, others)).length, 199);
+});
+
+Deno.test("boxesWhoseBodiesAreHeldBackAreCounted", async () => {
+    using _clock = stoppedClock();
+    const { ask } = workerRelay({ most: 500 });
+    for (let i = 0; i < 499; i++) await write(ask, `other-${i}`);
+    const bodies = Array.from({ length: 400 }, heldBody);
+    const answers = bodies.map(({ body }, i) => status(ask("PUT", CALENDAR, { name: nameOf(i), body })));
+    await Promise.all(bodies.map(({ asked }) => asked));
+    bodies.forEach(({ end }) => end());
+    assert.equal((await Promise.all(answers)).filter((answer) => answer === 429).length, 99);
+});
+
+Deno.test("aBoxDeletedWhileItsBodyComesIsCountedAsNew", async () => {
+    using _clock = stoppedClock();
+    const { ask, from } = await fullRelay();
+    const mine = { name: nameOf("mine") };
+    assert.equal(await from(ADDRESS, mine), 200);
+    const { body, asked, end } = heldBody();
+    const again = from(ADDRESS, { ...mine, body });
+    await asked;
+    await ask("DELETE", CALENDAR, mine);
+    assert.deepEqual(await answered(300, () => from(ADDRESS)), [200]);
+    assert.equal(await from(ADDRESS), 429);
+    end();
+    assert.equal(await again, 429);
+});
+
+Deno.test("aNewNameWrittenTwiceAtOnceIsCountedOnce", async () => {
     using _clock = stoppedClock();
     const { from } = await fullRelay();
-    const body = new Uint8Array(256 * 1024 + 1);
-    assert.deepEqual(await answered(300, () => from(ADDRESS, { body })), [413]);
-    assert.equal(await from(ADDRESS), 200);
+    assert.deepEqual(await answered(299, () => from(ADDRESS)), [200]);
+    const mine = { name: nameOf("mine") };
+    assert.deepEqual(await Promise.all([from(ADDRESS, mine), from(ADDRESS, mine)]), [200, 200]);
+    assert.equal(await from(ADDRESS), 429);
+});
+
+Deno.test("aBoxThatWasNotWrittenIsNotCounted", async () => {
+    using _clock = stoppedClock();
+    const { bucket, from } = await fullRelay();
+    const { put } = bucket;
+    bucket.put = fail;
+    assert.deepEqual(await answered(300, () => from(ADDRESS)), [500]);
+    bucket.put = put;
+    assert.deepEqual(await answered(300, () => from(ADDRESS)), [200]);
+    assert.equal(await from(ADDRESS), 429);
 });
 
 Deno.test("aNewDayStartsTheCountsAgain", async () => {
@@ -191,18 +254,36 @@ Deno.test("aNewDayStartsTheCountsAgain", async () => {
 });
 
 Deno.test("aFullObjectStaysAwake", async () => {
-    using timers = keptTimers("setTimeout");
+    using timers = keptTimers();
     const { ask } = workerRelay({ most: 2 });
+    const end = async () => {
+        await timers.kept.shift()!.run();
+    };
     await write(ask, "a");
-    assert.equal(timers.kept.length, 0);
+    await idle();
+    assert.equal(timers.kept.length, 0, "the time limit of the reading is cleared");
     for (const label of ["b", "c", "c"]) await write(ask, label);
+    await idle();
+    assert.deepEqual(timers.kept.map(({ after }) => after), [10 * 60 * 1000]);
+    await end();
     assert.equal(timers.kept.length, 1);
-    assert.equal(timers.kept[0].after, 10 * 60 * 1000);
-    await timers.kept[0].run();
-    assert.equal(timers.kept.length, 2);
     await ask("DELETE", CALENDAR, { name: nameOf("c") });
-    await timers.kept[1].run();
-    assert.equal(timers.kept.length, 2);
+    await end();
+    assert.equal(timers.kept.length, 0);
+});
+
+Deno.test("anAnswerThatIsReadyDoesNotWaitForTheList", async () => {
+    using _clock = stoppedClock();
+    const { ask, bucket } = workerRelay();
+    await write(ask, "a");
+    mock.timers.tick(12 * 60 * 60 * 1000);
+    const { promise: reading, resolve: listing } = Promise.withResolvers<void>();
+    bucket.list = () => (listing(), new Promise(() => {}));
+    const waits = write(ask, "b");
+    await reading;
+    assert.equal(await status(ask("DELETE", CALENDAR, { name: nameOf("a") })), 204);
+    mock.timers.tick(30 * 1000);
+    assert.equal(await waits, 500);
 });
 
 Deno.test("nothingIsLogged", async () => {
