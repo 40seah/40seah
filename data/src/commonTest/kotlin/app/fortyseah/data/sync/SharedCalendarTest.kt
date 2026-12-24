@@ -302,8 +302,8 @@ class SharedCalendarTest {
     @Test
     fun theStateIsKeptBetweenRuns() {
         val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
-        val note = WaitingNote("", "box", "sealed", Note.STOPPED, since = 3)
-        for (pairing in listOf(sending, showing, null)) {
+        val note = WaitingNote("", "box", "sealed", Note.STOPPED, CountedDays(days = 2, counted = 3))
+        for (pairing in listOf(sending, sending.copy(silentSince = 2), showing, null)) {
             val state = ShareState(pairing, listOf(note), "https://sync.example", 15, endedThere = true, "status 503")
             LocalStore(driver, clock).shareState = state
             val reopened = LocalStore(driver, clock)
@@ -341,9 +341,9 @@ class SharedCalendarTest {
                 sentLog = 6,
                 sentAgain = true,
                 failed = Failure.REFUSED,
-                busySince = 4,
+                keyBusy = CountedDays(counted = 4),
             )
         val showing =
-            Showing(link, number = 1, tag = "\"tag\"", sentAt = 1, theirRules = 1, noFileDays = 0, noFileCounted = 5)
+            Showing(link, number = 1, tag = "\"tag\"", sentAt = 1, theirRules = 1, noFile = CountedDays(counted = 5))
     }
 }

@@ -72,7 +72,7 @@ internal val PATIENCE = 15.seconds
 private val LONGEST_REQUEST = 1.minutes
 
 /** What the phone sends with every request, in place of its own values, which name the app, the phone or its languages. */
-internal val FIXED_HEADERS =
+private val FIXED_HEADERS =
     mapOf("User-Agent" to USER_AGENT, "Accept" to "*/*", "Accept-Encoding" to "identity", "Accept-Language" to "en")
 
 internal class HttpAnswer(

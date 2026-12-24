@@ -14,6 +14,7 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -207,24 +208,33 @@ class HttpRelayTest {
     @Test
     fun aBodyWithoutEndIsCutOff() =
         runBlocking {
-            val stopped = CountDownLatch(1)
-            respond = { exchange ->
-                exchange.responseHeaders["Sync-Relay"] = "1"
-                exchange.sendResponseHeaders(200, 0)
-                try {
-                    while (true) exchange.responseBody.write(ByteArray(64 * 1024))
-                } finally {
-                    stopped.countDown()
+            // A file, and the page of someone in between, which is not read at all.
+            for (status in listOf(200, 404)) {
+                val stopped = CountDownLatch(1)
+                respond = { exchange ->
+                    if (status == 200) exchange.responseHeaders["Sync-Relay"] = "1"
+                    exchange.sendResponseHeaders(status, 0)
+                    try {
+                        while (true) exchange.responseBody.write(ByteArray(64 * 1024))
+                    } finally {
+                        stopped.countDown()
+                    }
                 }
+                assertFails(refused = false) { relay.get(name, null) }
+                // Its writing only fails once the phone closed the connection; the time is for a failure alone.
+                assertTrue(withContext(Dispatchers.IO) { stopped.await(5, TimeUnit.SECONDS) }, "$status")
             }
-            assertFails(refused = false) { relay.get(name, null) }
-            // The phone closed the connection, or this would wait for ever.
-            withContext(Dispatchers.IO) { stopped.await() }
             respond = { it.answer(200, ByteArray(SealedFile.MAX_BYTES + 1)) }
             assertFails(refused = false) { relay.get(name, null) }
             respond = { it.answer(200, ByteArray(SealedFile.MAX_BYTES)) }
             assertEquals(SealedFile.MAX_BYTES, assertIs<Fetched.File>(relay.get(name, null)).bytes.size)
         }
+
+    @Test
+    fun itWaitsFifteenSeconds() {
+        val connection = relayConnection("http://127.0.0.1", "GET", emptyMap())
+        assertEquals(15_000 to 15_000, connection.connectTimeout to connection.readTimeout)
+    }
 
     @Test
     fun aBodyThatEndsEarlyIsNoFile() =

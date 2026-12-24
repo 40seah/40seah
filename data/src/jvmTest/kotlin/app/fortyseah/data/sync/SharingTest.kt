@@ -1,7 +1,6 @@
 package app.fortyseah.data.sync
 
 import app.fortyseah.data.JcaPhoneCrypto
-import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SettingsRepository.Companion.BEDIKOS_KEY
 import app.fortyseah.data.recordJson
@@ -14,6 +13,8 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.withUnknownType
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
@@ -36,7 +37,7 @@ class SharingTest {
     private val hers get() = couple.herSharing.status()
     private val his get() = couple.hisSharing.status()
 
-    private fun paired(test: suspend () -> Unit) =
+    private fun paired(test: suspend TestScope.() -> Unit) =
         runTest {
             couple.pair()
             relay.calls.clear()
@@ -212,20 +213,20 @@ class SharingTest {
                 clock.advance(1.days)
                 couple.hisSharing.sync()
             }
-            assertEquals(0, couple.showing.noFileDays)
+            assertEquals(0, couple.showing.noFile?.days)
             relay.down = false
             couple.hisSharing.sync()
-            assertEquals(1, couple.showing.noFileDays, "40 days without an answer, and then one")
+            assertEquals(1, couple.showing.noFile?.days, "40 days without an answer, and then one")
             // They were the clock's own, and it is set right.
             clock.advance((-40).days)
             repeat(3) {
                 couple.hisSharing.sync()
                 clock.advance(1.hours)
             }
-            assertEquals(1, couple.showing.noFileDays)
+            assertEquals(1, couple.showing.noFile?.days)
             clock.advance(1.days)
             couple.hisSharing.sync()
-            assertEquals(2, couple.showing.noFileDays, "it counts on from there")
+            assertEquals(2, couple.showing.noFile?.days, "it counts on from there")
             assertTrue(couple.his.viewing)
         }
 
@@ -278,22 +279,115 @@ class SharingTest {
             relay.refuses = true
             couple.herSharing.sync()
             couple.hisSharing.sync()
-            assertEquals(SharingLine.NOT_CHECKED to true, hers.line to hers.refused)
-            assertEquals(SharingLine.CHECK_FAILED to true, his.line to his.refused)
+            assertEquals(SharingLine.NOT_CHECKED to Failure.REFUSED, hers.line to hers.why)
+            assertEquals(SharingLine.CHECK_FAILED to Failure.REFUSED, his.line to his.why)
             assertEquals("status 503", couple.his.shareState.lastFailure)
             couple.sheAdds()
-            assertEquals(SharingLine.WAITING to true, hers.line to hers.refused)
+            assertEquals(SharingLine.WAITING to Failure.REFUSED, hers.line to hers.why)
 
             relay.refuses = false
             relay.down = true
             couple.herSharing.sync()
             couple.hisSharing.sync()
-            assertFalse(hers.refused || his.refused)
+            assertEquals(Failure.NO_ANSWER to Failure.NO_ANSWER, hers.why to his.why)
             assertEquals("no connection", couple.hers.shareState.lastFailure)
             relay.down = false
             bothSync()
             assertBothMatch()
             assertNull(couple.hers.shareState.lastFailure ?: couple.his.shareState.lastFailure)
+        }
+
+    @Test
+    fun aFullPhoneIsAFailedTry() =
+        paired {
+            couple.sheAdds()
+            val before = couple.his.currentCalendar()
+            // Full from the first write, and with room for a few: what failed cannot be saved, and then it can.
+            couple.herPhone.room = 0
+            couple.herSharing.sync()
+            assertEquals(SharingLine.WAITING to true, hers.line to hers.dot)
+            assertFalse(Call.PUT in relay.calls, "no number is sent that was not saved")
+            assertTrue(couple.herSharing.reportLines().any { "PhoneFull" in it })
+            couple.herPhone.room = null
+            couple.herSharing.sync()
+            // Up to where the calendar fits, and only the receipt after it does not.
+            for (room in 0..5) {
+                couple.hisPhone.room = room
+                assertFalse(couple.hisSharing.sync())
+                assertEquals(before, couple.his.currentCalendar())
+                assertEquals(SharingLine.CHECK_FAILED to true, his.line to his.dot, "room for $room")
+                assertTrue(couple.hisSharing.reportLines().any { "PhoneFull" in it }, "room for $room")
+            }
+            couple.hisPhone.room = null
+            bothSync()
+            assertBothMatch()
+        }
+
+    @Test
+    fun aFailedCheckPutsTheDotOnACalendarThatMayBeOld() =
+        paired {
+            relay.forget(couple.showing.link.calendarBox)
+            couple.hisSharing.sync()
+            assertEquals(SharingLine.MAY_BE_OLD to false, his.line to his.dot)
+            relay.down = true
+            couple.hisSharing.sync()
+            assertEquals(SharingLine.MAY_BE_OLD to true, his.line to his.dot)
+        }
+
+    @Test
+    fun aNewCalendarIsToldThoughTheSyncThatBroughtItWasCancelled() =
+        paired {
+            couple.sheAdds()
+            couple.herSharing.sync()
+            val sync = launch { couple.hisSharing.sync() }
+            relay.before = { if (it == Call.PUT) sync.cancel() }
+            sync.join()
+            relay.before = {}
+            assertEquals(2, couple.showing.number)
+            assertTrue(couple.hisSharing.sync(), "his reminders are still to be set")
+            assertFalse(couple.hisSharing.sync())
+        }
+
+    @Test
+    fun sendingEveryDayDoesNotHideThatNoReceiptComes() =
+        paired {
+            couple.sheAdds()
+            couple.herSharing.sync()
+            assertFalse(hers.dot)
+            repeat(3) {
+                clock.advance(1.days)
+                couple.sheAdds()
+                couple.herSharing.sync()
+                assertEquals(Triple(SharingLine.SENT, true, clock.now()), Triple(hers.line, hers.dot, hers.at))
+            }
+            couple.hisSharing.sync()
+            couple.herSharing.sync()
+            assertBothMatch()
+            couple.sheAdds()
+            couple.herSharing.sync()
+            assertFalse(hers.dot, "a day from his last sign of life")
+            // His receipt for it is seen only when the next one goes out.
+            couple.hisSharing.sync()
+            clock.advance(23.hours)
+            couple.sheAdds()
+            couple.herSharing.sync()
+            clock.advance(23.hours)
+            assertFalse(hers.dot)
+            clock.advance(1.hours)
+            assertTrue(hers.dot)
+        }
+
+    @Test
+    fun aClockThatWasAheadDoesNotHideThatNoReceiptComes() =
+        paired {
+            clock.advance(40.days)
+            couple.sheAdds()
+            couple.herSharing.sync()
+            clock.advance((-40).days)
+            couple.herSharing.sync()
+            assertEquals(SharingLine.SENT to false, hers.line to hers.dot)
+            clock.advance(1.days)
+            assertEquals(SharingLine.SENT to true, hers.line to hers.dot)
         }
 
     @Test
@@ -375,6 +469,8 @@ class SharingTest {
             relay.before = { if (it == Call.PUT) relay.down = true }
             couple.hisSharing.sync()
             assertEquals(2, couple.showing.number)
+            assertEquals(SharingLine.UPDATED to false, his.line to his.dot, "the calendar did come")
+            assertEquals("no connection", couple.his.shareState.lastFailure)
             assertTrue(couple.hisSharing.plan().soon)
             relay.before = {}
             relay.down = false
@@ -444,12 +540,15 @@ class SharingTest {
         paired {
             couple.herPhone.lock.busy = true
             couple.hisPhone.lock.busy = true
+
+            suspend fun bothTry() = couple.herSharing.sync().also { couple.hisSharing.sync() }
             repeat(24) {
-                couple.herSharing.sync()
-                couple.hisSharing.sync()
+                bothTry()
                 assertEquals(SharingLine.NOT_CHECKED to SharingLine.CHECK_FAILED, hers.line to his.line, "hour $it")
                 clock.advance(1.hours)
             }
+            assertEquals(Failure.PHONE to Failure.PHONE, hers.why to his.why)
+            bothTry()
             assertEquals(SharingLine.SET_UP_AGAIN to SharingLine.SHOW_AGAIN, hers.line to his.line)
             couple.herPhone.lock.busy = false
             couple.hisPhone.lock.busy = false
@@ -469,10 +568,12 @@ class SharingTest {
             // The clock is put right while it lasts: the day is counted from there.
             clock.advance((-40).days)
             couple.hisSharing.sync()
-            clock.advance(1.days)
-            assertEquals(SharingLine.SHOW_AGAIN, his.line)
-            clock.advance((-1).hours)
+            clock.advance(23.hours)
+            couple.hisSharing.sync()
             assertEquals(SharingLine.CHECK_FAILED, his.line)
+            clock.advance(1.hours)
+            couple.hisSharing.sync()
+            assertEquals(SharingLine.SHOW_AGAIN, his.line)
             couple.herPhone.lock.busy = false
             couple.hisPhone.lock.busy = false
             bothSync()
@@ -516,6 +617,50 @@ class SharingTest {
         }
 
     @Test
+    fun aChoiceMadeWhileTheReceiptIsSentIsToldNext() =
+        paired {
+            couple.sheAdds()
+            couple.herSharing.sync()
+            relay.before = { if (it == Call.PUT) couple.hisSharing.every = 15.minutes }
+            couple.hisSharing.sync()
+            relay.before = {}
+            assertTrue(couple.hisSharing.plan().soon)
+            bothSync()
+            assertEquals(15.minutes, couple.herSharing.every)
+        }
+
+    @Test
+    fun aForgottenFileIsNotPutBackForAPhoneThatStopped() =
+        paired {
+            couple.hisSharing.stop()
+            relay.forget(couple.sending.link.calendarBox)
+            assertEquals(listOf(Call.HAS, Call.GET, Call.DELETE), asked { couple.herSharing.sync(look = false) })
+            assertEquals(SharingLine.STOPPED_THERE, hers.line)
+        }
+
+    @Test
+    fun oneBusyTryLongAgoIsNoLostKey() =
+        paired {
+            couple.herPhone.lock.busy = true
+            couple.hisPhone.lock.busy = true
+
+            suspend fun bothTry() = couple.herSharing.sync().also { couple.hisSharing.sync() }
+            bothTry()
+            clock.advance(2.days)
+            assertEquals(SharingLine.NOT_CHECKED to SharingLine.CHECK_FAILED, hers.line to his.line)
+            bothTry()
+            assertEquals(SharingLine.SET_UP_AGAIN to SharingLine.SHOW_AGAIN, hers.line to his.line)
+        }
+
+    @Test
+    fun aFailureIsKeptWithoutThePhonesOwnWords() =
+        paired {
+            couple.herPhone.lock.busy = true
+            couple.herSharing.sync()
+            assertEquals("IllegalStateException 7", couple.hers.shareState.lastFailure)
+        }
+
+    @Test
     fun aServerOfOnesOwnIsTriedFirst() =
         runTest {
             val sharing = couple.hisSharing
@@ -549,41 +694,4 @@ class SharingTest {
             }
             assertTrue(lines.none { "42seah" in it || couple.sending.checksum in it })
         }
-
-    @Test
-    fun keysAreWipedAfterEachUse() =
-        runTest {
-            val crypto = KeysSeen()
-            val couple = Couple(crypto = crypto)
-            couple.pair()
-            couple.sheAdds()
-            couple.herSharing.sync()
-            couple.hisSharing.sync()
-            assertTrue(crypto.seen.isNotEmpty())
-            assertTrue(crypto.seen.all { key -> key.all { it == 0.toByte() } })
-        }
-
-    /** Keeps the very arrays that were used as keys, to see what becomes of them. */
-    private class KeysSeen : PhoneCrypto by JcaPhoneCrypto {
-        val seen = mutableListOf<ByteArray>()
-
-        override fun seal(
-            key: ByteArray,
-            nonce: ByteArray,
-            plaintext: ByteArray,
-            associatedData: ByteArray,
-        ) = JcaPhoneCrypto.seal(key.also(seen::add), nonce, plaintext, associatedData)
-
-        override fun open(
-            key: ByteArray,
-            nonce: ByteArray,
-            ciphertext: ByteArray,
-            associatedData: ByteArray,
-        ) = JcaPhoneCrypto.open(key.also(seen::add), nonce, ciphertext, associatedData)
-
-        override fun agree(
-            privateKey: ByteArray,
-            theirPublicKey: ByteArray,
-        ) = JcaPhoneCrypto.agree(privateKey.also(seen::add), theirPublicKey)?.also(seen::add)
-    }
 }

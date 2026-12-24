@@ -12,27 +12,33 @@ actual fun httpRelay(address: String): Relay =
     HttpRelay(address) { method, url, headers, body ->
         withContext(Dispatchers.IO) {
             suspendCancellableCoroutine { waiting ->
-                val connection = URI(url).toURL().openConnection() as HttpURLConnection
+                val connection = relayConnection(url, method, headers)
                 // A blocked call does not see that it is cancelled, but fails once its connection is closed.
                 waiting.invokeOnCancellation { connection.disconnect() }
-                waiting.resumeWith(runCatching { connection.exchange(method, headers, body) { waiting.isActive } })
+                waiting.resumeWith(runCatching { connection.exchange(body) { waiting.isActive } })
             }
         }
     }
 
 /** Java keeps no cookies and no cache unless an app sets one up; asking for no cache would add headers. */
-private fun HttpURLConnection.exchange(
+internal fun relayConnection(
+    url: String,
     method: String,
     headers: Map<String, String>,
-    body: ByteArray?,
-    wanted: () -> Boolean,
-): HttpAnswer? =
-    try {
+): HttpURLConnection =
+    (URI(url).toURL().openConnection() as HttpURLConnection).apply {
         requestMethod = method
         connectTimeout = PATIENCE.inWholeMilliseconds.toInt()
         readTimeout = PATIENCE.inWholeMilliseconds.toInt()
         instanceFollowRedirects = false
         headers.forEach(::setRequestProperty)
+    }
+
+private fun HttpURLConnection.exchange(
+    body: ByteArray?,
+    wanted: () -> Boolean,
+): HttpAnswer? =
+    try {
         if (body != null) {
             doOutput = true
             setFixedLengthStreamingMode(body.size)

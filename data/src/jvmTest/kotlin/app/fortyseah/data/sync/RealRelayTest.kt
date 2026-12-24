@@ -9,6 +9,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** Two phones over the app's own HTTP and the relay itself, in its container: docker/README.md says how. */
@@ -17,8 +18,11 @@ class RealRelayTest {
     private val relay by lazy { httpRelay(checkNotNull(address)) }
     private val couple by lazy { Couple(server = { relay }) }
 
+    /** Skipped without a relay, but never by GitHub, which starts one for it. */
     @BeforeTest
-    fun onlyWithARelay() = assumeNotNull(address)
+    fun onlyWithARelay() {
+        if (System.getenv("CI") == null) assumeNotNull(address) else assertNotNull(address, "no fortyseah.relay")
+    }
 
     private fun paired(test: suspend () -> Unit) =
         runBlocking {

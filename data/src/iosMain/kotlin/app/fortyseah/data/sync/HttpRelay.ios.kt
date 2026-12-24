@@ -35,7 +35,6 @@ actual fun httpRelay(address: String): Relay = HttpRelay(address, ::exchange)
 /** Keeps nothing: no cookies, passwords or cache, where a cached answer would also hide a 304. */
 internal fun relayConfiguration(): NSURLSessionConfiguration =
     NSURLSessionConfiguration.ephemeralSessionConfiguration.apply {
-        HTTPAdditionalHeaders = FIXED_HEADERS.toMap<Any?, Any?>()
         HTTPShouldSetCookies = false
         HTTPCookieStorage = null
         URLCredentialStorage = null

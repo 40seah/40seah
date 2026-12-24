@@ -36,7 +36,10 @@ kotlin {
 tasks.named<Test>("jvmTest") {
     providers.gradleProperty("fortyseah.relay").orNull?.let {
         systemProperty("fortyseah.relay", it)
-        inputs.dir(rootDir.resolve("relay/src")).withPropertyName("relay").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs
+            .files(rootDir.resolve("relay/src"), rootDir.resolve("relay/Dockerfile"))
+            .withPropertyName("relay")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     }
 }
 

@@ -7,50 +7,52 @@ import app.fortyseah.engine.Engine
 
 // Sending, on the phone that shares.
 
+/** Her sharing, unless he stopped, or she did, which a request that was running then finds out by this. */
+private val SharingWork.hers get() = (state.pairing as? Sending)?.takeUnless { it.stoppedThere }
+
 internal suspend fun SharingWork.syncHers(look: Boolean) {
-    val sharing = state.pairing as Sending
-    if (sharing.stoppedThere) return
-    withKeys(sharing.link) { keys ->
+    val link = hers?.link ?: return
+    withKeys(link) { keys ->
         attempt {
             if (!answerTaken()) return@attempt
-            if (look || fileDue()) lookForReceipt(keys.receipt)
-            val now = state.pairing as Sending
-            val send =
-                when {
-                    now.stoppedThere -> false
-                    fileDue() -> true
-                    now.tooBig -> false
-                    else -> !ask(now.link.relay) { has(now.link.calendarBox) }
-                }
-            if (send) sendFile(keys.calendar)
+            if (look) lookForReceipt(keys.receipt)
+            if (!fileDue() && !fileForgotten()) return@attempt
+            // Always before a file is sent, as he may have stopped.
+            if (!look) lookForReceipt(keys.receipt)
+            sendFile(keys.calendar)
         }
     }
 }
 
-private fun SharingWork.fileDue() = (state.pairing as Sending).fileDue(store.changeLog.size(), now())
+private fun SharingWork.fileDue() = hers?.fileDue(store.changeLog.size(), now()) == true
+
+private suspend fun SharingWork.fileForgotten() =
+    hers?.run { !tooBig && !ask(link.relay) { has(link.calendarBox) } } == true
 
 private suspend fun SharingWork.sendFile(box: Box) {
-    val last = state.pairing as Sending
-    val file = sealCalendar(last.number + 1, box)
+    val number = (hers ?: return).number + 1
+    val file = sealCalendar(number, box)
+    val link = hers?.link ?: return
     if (file.tooBig) return change<Sending> { copy(tooBig = true, sentLog = file.log) }
     // Before it is sent, so that no number is ever used for two files, whatever becomes of this one.
     change<Sending> {
         copy(
-            number = last.number + 1,
+            number = number,
             checksum = file.checksum,
             sentAt = file.sentAt,
             sentLog = NOT_TAKEN,
             rules = Engine.RULES_NUMBER,
+            silentSince = minOf(silentSince ?: file.sentAt, file.sentAt),
             sentAgain = sentAgain || otherChecksum,
             tooBig = false,
         )
     }
-    ask(last.link.relay) { put(box.name, file.bytes) }
+    ask(link.relay) { put(box.name, file.bytes) }
     change<Sending> { copy(sentLog = file.log) }
 }
 
 private suspend fun SharingWork.lookForReceipt(box: Box) {
-    val link = (state.pairing as Sending).link
+    val link = hers?.link ?: return
     val file = ask(link.relay) { get(box.name, tag = null) } as? Fetched.File ?: return
     when (val opened = open(file.bytes, box)) {
         is Opened.Over -> {
@@ -60,18 +62,15 @@ private suspend fun SharingWork.lookForReceipt(box: Box) {
         }
 
         else -> {
-            val receipt = opened.receipt()
-            change<Sending> {
-                val read = copy(receipt = receipt ?: this.receipt, receiptUnreadable = receipt == null)
-                read.copy(sentAgain = sentAgain && !read.matched)
-            }
+            val found = opened.receipt()
+            change<Sending> { if (found == null) copy(receiptUnreadable = true) else withReceipt(found, now()) }
         }
     }
 }
 
 /** Leaves her key for his phone, if that is still to be done. When someone else's is there, this sharing is over. */
 internal suspend fun SharingWork.answerTaken(): Boolean {
-    val (link, answer) = state.pairing as Sending
+    val (link, answer) = hers ?: return false
     if (answer == null) return true
     val key = base64Url.decode(answer.publicKey)
     val taken =
@@ -80,17 +79,24 @@ internal suspend fun SharingWork.answerTaken(): Boolean {
             putPairing(answer.box, key) ||
                 (pairing(answer.box) ?: throw RelayUnreachable(refused = false)).contentEquals(key)
         }
-    if (taken) {
-        update {
-            val sharing = pairing as Sending
-            val ended = endedNotes(sharing.earlier)
-            copy(pairing = sharing.copy(answer = null, earlier = null), waitingNotes = waitingNotes + ended)
+    if (!taken) ask(link.relay) { delete(link.calendarBox) }
+    update {
+        when (pairing) {
+            is Sending if taken -> {
+                val ended = endedNotes(pairing.earlier)
+                copy(pairing = pairing.copy(answer = null, earlier = null), waitingNotes = waitingNotes + ended)
+            }
+
+            is Sending -> {
+                copy(pairing = pairing.earlier)
+            }
+
+            else -> {
+                this
+            }
         }
-    } else {
-        ask(link.relay) { delete(link.calendarBox) }
-        update { copy(pairing = (pairing as Sending).earlier) }
-        if (!on) forgetKey()
     }
+    if (!on) forgetKey()
     return taken
 }
 

@@ -23,19 +23,26 @@ class SharingPhone(
 /** This phone's, or null on the desktop, where sharing is not offered. */
 expect fun sharingPhone(): SharingPhone?
 
-/** The code on his screen, to be hidden at [until]. Its private key is only here, and gone once the code was used. */
+/** The code on his screen, to be hidden at [until]. Its private key is only here. */
 class ShownCode internal constructor(
     val text: String,
     val until: Instant,
     internal val relay: String,
     internal val keys: KeyPair,
 ) {
-    internal var used = false
+    /** What came of it; null while it can still be used. */
+    internal var outcome: ShowResult? = null
         private set
 
-    internal fun useUp() {
-        used = true
+    /** Wipes its private key. For when he leaves the page, or a new code takes its place. */
+    fun forget() {
+        if (outcome == null) settled(ShowResult.NOTHING_YET)
+    }
+
+    internal fun settled(result: ShowResult): ShowResult {
+        outcome = result
         keys.privateKey.fill(0)
+        return result
     }
 }
 
@@ -52,7 +59,7 @@ enum class ShareResult {
     SERVER_BUSY,
     TOO_BIG,
 
-    /** The phone's key store failed. */
+    /** The phone itself failed: it is full, or its key store cannot answer. */
     PHONE_FAILED,
 }
 
@@ -62,7 +69,7 @@ enum class ShowResult {
     SOMEONE_ANSWERED,
     UPDATE_THIS,
 
-    /** The phone's key store failed. The code can still be used. */
+    /** The phone itself failed: it is full, or its key store cannot answer. The code can still be used. */
     PHONE_FAILED,
 }
 
@@ -77,12 +84,19 @@ class Sharing(
     arrived: () -> Unit = {},
     removed: () -> Unit = {},
 ) {
-    /** One at a time: whoever holds it finds the pairing after a request as it was before. */
+    /** One at a time. Only [stop] saves something out of turn, so after a request the pairing may have ended. */
     private val turn = Mutex()
     private val work = SharingWork(store, phone, clock, arrived, removed)
     private val state get() = work.state
 
-    private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T = turn.withLock { work.step() }
+    /** Which calendar of hers is shown here. */
+    private val shown get() = (state.pairing as? Showing)?.run { link.calendarBox to number }
+
+    /** The one that a caller was last told of. Not when it was cancelled, so [sync] still says that it changed. */
+    private var told = shown
+
+    private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T =
+        turn.withLock { work.step().also { told = shown } }
 
     val on: Boolean get() = work.on
 
@@ -101,7 +115,7 @@ class Sharing(
             work.change<Showing> { copy(receiptSeen = null) }
         }
 
-    fun status(): SharingStatus = state.status(work.store.changeLog.size(), work.now())
+    fun status(): SharingStatus = work.shownState.status(work.store.changeLog.size(), work.now())
 
     fun plan(): SyncPlan = state.plan(work.store.changeLog.size(), work.now())
 
@@ -117,7 +131,7 @@ class Sharing(
             (pairing as? Showing)?.let { "File ${it.number} shown, sent ${it.sentAt.asTime()}" },
             (pairing as? Showing)?.receiptSeen?.let { "Receipt on the server ${it.asTime()}" },
             "Notes waiting: ${state.waitingNotes.size}",
-            state.lastFailure?.let { "Last failure: $it" },
+            work.shownState.lastFailure?.let { "Last failure: $it" },
         )
     }
 
@@ -131,50 +145,58 @@ class Sharing(
     suspend fun lookForCalendar(code: ShownCode): ShowResult = inTurn { lookForCalendar(code) }
 
     /**
-     * Sends what waits, or on his phone asks for a new calendar; true when the calendar here changed. With [look], her
-     * phone looks for his receipt even when it has nothing to send.
+     * Sends what waits, or on his phone asks for a new calendar; true when the calendar here changed since a caller was
+     * last told. With [look], her phone looks for his receipt even when it has nothing to send. [status] says if it failed.
      */
     suspend fun sync(look: Boolean = true): Boolean =
         inTurn {
-            store.cleanUpIfDue()
-            if (!on && state.waitingNotes.isEmpty()) return@inTurn false
-            beginTry()
-            sendNotes()
-            val before = shownNumber
-            when (state.pairing) {
-                is Sending -> syncHers(look)
-                is Showing -> syncHis()
-                null -> Unit
-            }
-            shownNumber != before
+            orFailed { syncNow(look) }
+            shown != told
         }
 
-    private val shownNumber get() = (state.pairing as? Showing)?.number
+    private suspend fun SharingWork.syncNow(look: Boolean) {
+        store.cleanUpIfDue()
+        if (!on) {
+            if (state.waitingNotes.isEmpty()) return
+            forgetKey()
+        }
+        beginTry()
+        sendNotes()
+        when (state.pairing) {
+            is Sending -> syncHers(look)
+            is Showing -> syncHis()
+            null -> Unit
+        }
+    }
 
-    /** Ends it from either phone. Hers forgets the key at once; his keeps the calendar until his note got through. */
-    suspend fun stop() =
+    /**
+     * Ends it from either phone. Saved at once, so the next [sync] does what is left if this is cancelled. If the phone
+     * cannot save it, nothing ended: [on] is still true, and [status] says that a try failed.
+     */
+    suspend fun stop() {
+        if (!work.attempt { work.end() }) return
         inTurn {
-            beginTry()
-            when (val pairing = state.pairing) {
-                is Sending -> {
-                    update { copy(pairing = null, waitingNotes = waitingNotes + endedNotes(pairing)) }
-                    forgetKey()
-                    sendNotes()
-                }
+            orFailed {
+                // Once more, for a sharing that began meanwhile.
+                end()
+                syncNow(look = false)
+            }
+        }
+    }
 
-                is Showing -> {
-                    change<Showing> { copy(stopping = true) }
-                    leave()
-                }
-
-                null -> {}
+    private fun SharingWork.end() =
+        update {
+            when (pairing) {
+                is Sending -> copy(pairing = null, waitingNotes = waitingNotes + endedNotes(pairing))
+                is Showing -> copy(pairing = pairing.copy(stopping = true))
+                null -> this
             }
         }
 
     /** His phone: ends the wait for a relay that may be gone for good. Her phone is not told. */
     suspend fun removeNow() =
         inTurn {
-            if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false)
+            orFailed { if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false) }
         }
 
     /** Tries [address] first, unless it is the standard server's; "" is that one too. */
@@ -183,22 +205,19 @@ class Sharing(
             check(!on) { "The server cannot change while sharing" }
             val chosen = if (address.isEmpty()) address else serverAddress(address) ?: return@inTurn false
             val own = chosen.takeUnless { it == STANDARD_RELAY }.orEmpty()
-            if (own.isNotEmpty()) {
-                beginTry()
-                val failure =
-                    failureOf {
-                        ask(own) {
-                            val name = randomName()
-                            val written = crypto.random(PhoneCrypto.KEY)
-                            put(name, written)
-                            val read = get(name, tag = null) as? Fetched.File
-                            if (!written.contentEquals(read?.bytes)) throw RelayUnreachable(refused = false)
-                            delete(name)
-                        }
-                    }
-                if (failure != null) return@inTurn false
-            }
-            update { copy(server = own) }
-            true
+            beginTry()
+            failureOf {
+                if (own.isNotEmpty()) ask(own) { tryOut() }
+                update { copy(server = own) }
+            } == null
         }
+
+    private suspend fun Relay.tryOut() {
+        val name = work.randomName()
+        val written = work.crypto.random(PhoneCrypto.KEY)
+        put(name, written)
+        val read = get(name, tag = null) as? Fetched.File
+        if (!written.contentEquals(read?.bytes)) throw RelayUnreachable(refused = false)
+        delete(name)
+    }
 }

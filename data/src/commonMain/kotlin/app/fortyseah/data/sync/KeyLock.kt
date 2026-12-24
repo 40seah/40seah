@@ -15,7 +15,11 @@ interface KeyLock {
     fun forget()
 }
 
-/** The key store cannot answer now, such as after a restart until the phone is unlocked once. Ask again later. */
+/**
+ * The key store cannot answer now, such as after a restart until the phone is unlocked once. Ask again later. [code] is
+ * its own number for the failure, where it gives one.
+ */
 class KeyLockBusy(
-    cause: Throwable?,
+    cause: Throwable? = null,
+    val code: Int? = null,
 ) : Exception(cause)

@@ -8,22 +8,18 @@ import app.fortyseah.engine.time.validOrNull
 
 // Showing her calendar, on his phone.
 
+/** What his phone shows, unless he stopped, which a request that was running then finds out by this. */
+private val SharingWork.his get() = (state.pairing as? Showing)?.takeUnless { it.stopping }
+
 internal suspend fun SharingWork.syncHis() {
-    val shown = state.pairing as Showing
-    if (shown.stopping) return leave()
+    val link = his?.link ?: return leave()
     val opened =
-        withKeys(shown.link) { keys ->
-            attempt {
-                askForCalendar(keys.calendar)
-                if (on) sendReceipt(keys.receipt)
-            }
+        withKeys(link) { keys ->
+            // A receipt that does not get through stays due, but what he sees is up to date.
+            if (attempt { askForCalendar(keys.calendar) }) failureOf { sendReceipt(keys.receipt) }
         }
     // Without its key it still sees whether there is a file, so her stopping gets through in the end.
-    if (!opened) {
-        val failure =
-            failureOf { if (ask(shown.link.relay) { has(shown.link.calendarBox) }) sawFile() else sawNoFile() }
-        if (failure != null) change<Pairing> { tried(failed = failure) }
-    }
+    if (!opened) orFailed { if (ask(link.relay) { has(link.calendarBox) }) sawFile() else sawNoFile() }
 }
 
 private suspend fun SharingWork.askForCalendar(box: Box) {
@@ -39,7 +35,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
 
         is Fetched.File -> {
             when (take(file, box, shown)) {
-                Taken.SHOWN -> {}
+                Taken.SHOWN, Taken.UNWANTED -> {}
 
                 Taken.SAME -> {
                     sawFile { copy(tag = file.tag) }
@@ -63,7 +59,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
     }
 }
 
-internal enum class Taken { SHOWN, SAME, OLDER, OVER, NEWER, NOT_HERS }
+internal enum class Taken { SHOWN, SAME, OLDER, OVER, NEWER, NOT_HERS, UNWANTED }
 
 /** Shows the calendar in [file] in place of this phone's, when it is newer than what is [shown]. */
 internal suspend fun SharingWork.take(
@@ -83,8 +79,14 @@ internal suspend fun SharingWork.take(
     val new = calendar.file.run { Showing(shown.link, number, file.tag, sentAt, rules) }
     return when {
         new.number < shown.number -> Taken.OLDER
+
         new.number == shown.number -> Taken.SAME
+
+        // He stopped while it came.
+        on && his == null -> Taken.UNWANTED
+
         replaced(calendar, new) -> Taken.SHOWN
+
         else -> Taken.NEWER
     }
 }
@@ -102,43 +104,35 @@ private fun SharingWork.replaced(
     shown: Showing,
 ): Boolean {
     val first = !on
+    var read = false
     try {
         store.replaceCalendar(calendar.records, calendar.syncFormatVersion) {
+            read = true
             update { copy(pairing = shown, endedThere = false) }
             if (first) arrived()
         }
-        return true
-    } catch (e: IllegalStateException) {
-        return false
-    } catch (e: IllegalArgumentException) {
-        return false
+    } catch (e: RuntimeException) {
+        // Only what the records themselves say is an app too old for them.
+        if (read || !(e is IllegalStateException || e is IllegalArgumentException)) throw e
     }
+    return read
 }
 
 private fun SharingWork.sawFile(also: Showing.() -> Showing = { this }) =
-    change<Showing> { copy(noFileDays = null, noFileCounted = null, unreadable = false).also() }
+    change<Showing> { copy(noFile = null, unreadable = false).also() }
 
-/** Counts at most one day a day, by checks that the relay answered, so a wrong clock or no connection adds none. */
+/** Only for a check that the relay answered: no connection counts no day. */
 private suspend fun SharingWork.sawNoFile() {
-    val now = now()
-    change<Showing> {
-        val since = noFileCounted
-        when {
-            noFileDays == null || since == null -> copy(noFileDays = 0, noFileCounted = now)
-            since > now -> copy(noFileCounted = now)
-            now - since >= DAY -> copy(noFileDays = noFileDays + 1, noFileCounted = now)
-            else -> this
-        }.copy(unreadable = false)
-    }
+    change<Showing> { copy(noFile = noFile.withTry(now()), unreadable = false) }
     val shown = state.pairing as Showing
-    if ((shown.noFileDays ?: 0) < DAYS_WITHOUT_FILE) return
+    if (checkNotNull(shown.noFile).days < DAYS_WITHOUT_FILE) return
     remove(endedThere = true, shown.link.waitingNote(shown.link.receiptBox, Note.STOPPED))
     sendNotes()
 }
 
 /** Tells her phone what is shown here: at once, and again when the relay has lost it, which is asked once a day. */
 internal suspend fun SharingWork.sendReceipt(box: Box) {
-    val shown = state.pairing as Showing
+    val shown = his ?: return
     val before = shown.receipt?.let { open(base64Url.decode(it), box).receipt() }
     val receipt =
         Receipt(
@@ -153,13 +147,14 @@ internal suspend fun SharingWork.sendReceipt(box: Box) {
         val sealed = inBackground { SealedFile.seal(recordJson.encodeToString(receipt), box, crypto) }
         change<Showing> { copy(receipt = base64Url.encode(sealed), receiptSeen = null) }
     }
-    val kept = state.pairing as Showing
+    val kept = his ?: return
     val seen = kept.receiptSeen
     val now = now()
     if (seen != null && now - seen in 0..<DAY) return
     val sealed = base64Url.decode(checkNotNull(kept.receipt))
     ask(kept.link.relay) { if (seen == null || !has(box.name)) put(box.name, sealed) }
-    change<Showing> { copy(receiptSeen = now) }
+    // Unless he chose another time to check by while it was sent.
+    if (state.everyMinutes == receipt.everyMinutes) change<Showing> { copy(receiptSeen = now) }
 }
 
 internal suspend fun SharingWork.leave() {

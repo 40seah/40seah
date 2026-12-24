@@ -12,11 +12,29 @@ class Box(
 class ShareKeys(
     val calendar: Box,
     val receipt: Box,
-) {
-    /** For whoever is done with them. */
-    internal fun wipe() {
-        calendar.key.fill(0)
-        receipt.key.fill(0)
+)
+
+/** Secrets to be overwritten in memory; [wiping] does it. */
+internal class Secrets {
+    private val all = mutableListOf<ByteArray>()
+
+    fun keep(secret: ByteArray): ByteArray = secret.also { all += it }
+
+    fun keep(keys: ShareKeys): ShareKeys = keys.also { all += listOf(it.calendar.key, it.receipt.key) }
+
+    fun wipe() = all.forEach { it.fill(0) }
+}
+
+/**
+ * Runs [use], and wipes what it kept, also when it fails or is cancelled. Keep a secret where it is made: one that is on
+ * its way back from the background when the call is cancelled never arrives.
+ */
+internal suspend fun <T> wiping(use: suspend (Secrets) -> T): T {
+    val secrets = Secrets()
+    try {
+        return use(secrets)
+    } finally {
+        secrets.wipe()
     }
 }
 

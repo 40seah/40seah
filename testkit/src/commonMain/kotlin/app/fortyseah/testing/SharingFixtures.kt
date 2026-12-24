@@ -1,5 +1,8 @@
 package app.fortyseah.testing
 
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlPreparedStatement
 import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
@@ -22,7 +25,7 @@ import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
-import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.Dispatchers
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -42,6 +45,9 @@ class TestKeyLock : KeyLock {
     /** Set while the key store cannot answer. */
     var busy: Boolean = false
 
+    /** How many roots its key still opens; none once the key was forgotten. */
+    val opens: Int get() = roots.size
+
     override fun lock(root: ByteArray): ByteArray {
         if (lost) forget() else answer()
         lost = false
@@ -59,7 +65,7 @@ class TestKeyLock : KeyLock {
     }
 
     private fun answer() {
-        if (busy) throw KeyLockBusy(null)
+        if (busy) throw KeyLockBusy(IllegalStateException("Synthetic words of the key store"), code = 7)
     }
 
     private companion object {
@@ -143,6 +149,9 @@ class MemoryRelay : Relay {
     /** Runs before each request, and may hold it. */
     var before: suspend (Call) -> Unit = {}
 
+    /** Runs after each request that was done, before the phone hears of it. */
+    var after: suspend (Call) -> Unit = {}
+
     private var losesAnswerTo: Call? = null
     private var stopAt: Int? = null
     private var stopsOnceDone = false
@@ -178,6 +187,7 @@ class MemoryRelay : Relay {
         if (down) throw RelayUnreachable(refused = false)
         if (refuses) throw RelayUnreachable(refused = true, IllegalStateException("status 503"))
         val answer = work()
+        after(call)
         if (stops) throw AppStopped()
         if (losesAnswerTo == call) {
             losesAnswerTo = null
@@ -219,18 +229,49 @@ class MemoryRelay : Relay {
     override suspend fun delete(name: String) = answer(Call.DELETE) { files -= name }
 }
 
-/** A synthetic phone that can share, over [relay], and that can be closed and opened again. */
+/** The database's own error, on a phone with no room left. */
+class PhoneFull : Exception("Synthetic words of the database")
+
+/** The [driver] of a phone that is full after so many more writes as [room] says; null for never. */
+private class FillingDriver(
+    private val driver: SqlDriver,
+) : SqlDriver by driver {
+    var room: Int? = null
+
+    override fun execute(
+        identifier: Int?,
+        sql: String,
+        parameters: Int,
+        binders: (SqlPreparedStatement.() -> Unit)?,
+    ): QueryResult<Long> {
+        room?.let { room = if (it > 0) it - 1 else throw PhoneFull() }
+        return driver.execute(identifier, sql, parameters, binders)
+    }
+}
+
+/**
+ * A synthetic phone that can share, over [relay], and that can be closed and opened again. Its background is another
+ * dispatcher, as on a phone, so that a call that is cancelled there never hears the result.
+ */
 class SharingTestPhone(
     private val clock: TestClock,
     private val crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
     private val relay: (String) -> Relay,
 ) {
-    private val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+    private val driver = FillingDriver(emptyDriver()).also { FortyseahDatabase.Schema.create(it) }
     val lock = TestKeyLock()
 
     /** How often another phone's calendar came for the first time, and went. */
     var arrived = 0
+        private set
     var removed = 0
+        private set
+
+    /** What else its app does when another phone's calendar first comes. */
+    var onArrival: () -> Unit = {}
+
+    /** How many more writes the phone has room for; null for no limit. */
+    var room: Int? by driver::room
 
     lateinit var store: LocalStore
         private set
@@ -244,8 +285,8 @@ class SharingTestPhone(
     /** Opens the app, again if it was open: only what the database holds is still there. */
     fun open() {
         store = LocalStore(driver, clock)
-        val phone = SharingPhone(crypto, lock, relay, background = EmptyCoroutineContext)
-        sharing = Sharing(store, phone, clock, { arrived++ }, { removed++ })
+        val phone = SharingPhone(crypto, lock, relay, background = Dispatchers.Unconfined)
+        sharing = Sharing(store, phone, clock, { onArrival().also { arrived++ } }, { removed++ })
     }
 }
 
@@ -254,10 +295,11 @@ class Couple(
     val clock: TestClock = TestClock(Instant.parse("2026-12-14T12:00:00Z")),
     val relay: MemoryRelay = MemoryRelay(),
     crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
+    val hisClock: TestClock = clock,
     server: (String) -> Relay = { relay },
 ) {
     val herPhone = SharingTestPhone(clock, crypto, server)
-    val hisPhone = SharingTestPhone(clock, crypto, server)
+    val hisPhone = SharingTestPhone(hisClock, crypto, server)
     val hers get() = herPhone.store
     val his get() = hisPhone.store
     val herSharing get() = herPhone.sharing

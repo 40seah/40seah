@@ -6,6 +6,8 @@ import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -16,6 +18,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 
 class StoppingTest {
     private val couple = Couple()
@@ -210,8 +213,12 @@ class StoppingTest {
     fun hisStoppingTellsHerPhone() =
         paired {
             val keys = couple.keys()
+            couple.hisSharing.every = 15.minutes
+            relay.before = { assertTrue(couple.his.viewing, "it goes only once his note got through") }
             couple.hisSharing.stop()
+            relay.before = {}
             assertGoneFromHisPhone(endedThere = false)
+            assertEquals(ShareState(), couple.his.shareState, "and what he chose for it")
             assertNote(Note.STOPPED, keys.receipt)
             couple.herSharing.sync()
             assertEquals(SharingLine.STOPPED_THERE, couple.herSharing.status().line)
@@ -313,20 +320,155 @@ class StoppingTest {
         }
 
     @Test
+    fun aClockChangeDoesNotDropANote() =
+        runTest {
+            for (jump in listOf(-40, 31, 400)) {
+                val couple = Couple()
+                couple.pair()
+                couple.relay.down = true
+                couple.herSharing.stop()
+                for (by in listOf(jump, -jump)) {
+                    couple.clock.advance(by.days)
+                    couple.herSharing.sync()
+                }
+                assertEquals(SharingLine.ENDING, couple.herSharing.status().line, "$jump days")
+                couple.relay.down = false
+                couple.herSharing.sync()
+                couple.hisSharing.sync()
+                assertFalse(couple.his.viewing, "$jump days")
+            }
+        }
+
+    /** Taps Stop on [phone] while its sync waits at the request [at], and leaves both waiting there. */
+    private suspend fun TestScope.stopDuringASync(
+        phone: SharingTestPhone,
+        at: Call,
+        then: suspend (sync: Job, stop: Job) -> Unit,
+    ) {
+        val held = CompletableDeferred<Unit>()
+        relay.before = { if (it == at) held.await() }
+        val sync = launch { phone.sharing.sync() }
+        testScheduler.runCurrent()
+        val stop = launch { phone.sharing.stop() }
+        testScheduler.runCurrent()
+        assertEquals(at, relay.calls.last(), "both wait")
+        relay.before = {}
+        then(sync, stop)
+        held.complete(Unit)
+        joinAll(sync, stop)
+    }
+
+    @Test
+    fun herStopHoldsThoughTheAppClosesDuringASend() =
+        paired {
+            val keys = couple.keys()
+            couple.sheAdds()
+            stopDuringASync(couple.herPhone, Call.PUT) { sync, stop ->
+                assertFalse(couple.herSharing.on)
+                assertEquals(SharingLine.ENDING to true, couple.herSharing.status().run { line to dot })
+                assertTrue(couple.herSharing.plan().soon)
+                sync.cancel()
+                stop.cancel()
+            }
+            couple.herPhone.open()
+            assertEquals(SharingLine.ENDING, couple.herSharing.status().line)
+            couple.herSharing.sync()
+            assertNote(Note.ENDED, keys.calendar)
+            assertEquals(0, couple.herPhone.lock.opens, "her key is forgotten")
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = true)
+        }
+
+    @Test
+    fun herStopHoldsThoughItIsCancelledWhileItWaits() =
+        paired {
+            couple.sheAdds()
+            stopDuringASync(couple.herPhone, Call.PUT) { _, stop -> stop.cancel() }
+            assertEquals(SharingLine.ENDING, couple.herSharing.status().line, "the send ended after it")
+            couple.herSharing.sync()
+            assertEquals(ShareState(), couple.hers.shareState)
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = true)
+        }
+
+    @Test
+    fun hisStopHoldsThoughTheAppClosesDuringACheck() =
+        paired {
+            couple.sheAdds()
+            couple.herSharing.sync()
+            stopDuringASync(couple.hisPhone, Call.GET) { sync, stop ->
+                assertEquals(SharingLine.REMOVING to true, couple.hisSharing.status().run { line to dot })
+                assertTrue(couple.hisSharing.plan().soon)
+                sync.cancel()
+                stop.cancel()
+            }
+            couple.hisPhone.open()
+            assertEquals(SharingLine.REMOVING, couple.hisSharing.status().line)
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = false)
+        }
+
+    @Test
+    fun noFileIsBegunOrTakenOnceSomeoneStopped() =
+        paired {
+            couple.sheAdds()
+            couple.herSharing.sync()
+            val before = couple.his.currentCalendar()
+            relay.calls.clear()
+            stopDuringASync(couple.hisPhone, Call.GET) { _, stop -> stop.cancel() }
+            assertEquals(before, couple.his.currentCalendar(), "he does not take it")
+            assertEquals(SharingLine.REMOVING, couple.hisSharing.status().line)
+
+            couple.sheAdds()
+            relay.calls.clear()
+            stopDuringASync(couple.herPhone, Call.GET) { _, _ -> }
+            assertEquals(listOf(Call.GET, Call.DELETE, Call.PUT), relay.calls, "only her note is sent")
+        }
+
+    @Test
+    fun aStopHoldsThoughTheShareAfterItFails() =
+        paired {
+            val code = SharingTestPhone(clock) { relay }.sharing.newCode()
+            couple.sheAdds()
+            stopDuringASync(couple.herPhone, Call.PUT) { _, stop -> stop.cancel() }
+            relay.refuses = true
+            assertEquals(ShareResult.SERVER_BUSY, couple.herSharing.share(code.text))
+            assertEquals(SharingLine.ENDING, couple.herSharing.status().line)
+            relay.refuses = false
+            couple.herSharing.sync()
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = true)
+        }
+
+    @Test
+    fun aStopThatCannotBeSavedDoesNotLookDone() =
+        paired {
+            for (phone in listOf(couple.herPhone, couple.hisPhone)) {
+                val before = phone.store.shareState
+                phone.room = 0
+                phone.sharing.stop()
+                assertTrue(phone.sharing.on)
+                assertFalse(phone.sharing.status().line in listOf(SharingLine.ENDING, SharingLine.REMOVING))
+                assertEquals(before, phone.store.shareState)
+                assertEquals(emptyList(), relay.calls, "the other phone is not told")
+                phone.room = null
+            }
+            couple.herSharing.stop()
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = true)
+        }
+
+    @Test
     fun aNoteIsDroppedAfterThirtyDays() =
         paired {
             relay.down = true
             couple.herSharing.stop()
-            clock.advance(29.days)
-            couple.herSharing.sync()
+            repeat(29) {
+                clock.advance(1.days)
+                couple.herSharing.sync()
+            }
             assertEquals(SharingLine.ENDING, couple.herSharing.status().line)
-            // A clock put right counts from there on.
-            clock.advance((-200).days)
-            couple.herSharing.sync()
-            clock.advance(29.days)
-            couple.herSharing.sync()
-            assertEquals(SharingLine.ENDING, couple.herSharing.status().line)
-            clock.advance(2.days)
+            clock.advance(1.days)
             couple.herSharing.sync()
             assertEquals(ShareState(lastFailure = "no connection"), couple.hers.shareState)
         }

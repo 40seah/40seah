@@ -17,8 +17,10 @@ class SharingStatusTest {
 
     private val receipt =
         Receipt(number = 3, checksum = "sum", taken.toEpochMilliseconds(), Engine.RULES_NUMBER, everyMinutes = 240)
-    private val matched = Sending(link, number = 3, checksum = "sum", sentAt = sentAt, sentLog = LOG, receipt = receipt)
-    private val waitingForHim = matched.copy(receipt = receipt.copy(number = 2, checksum = "earlier"))
+    private val matched =
+        Sending(link, number = 3, checksum = "sum", sentAt = sentAt, sentLog = LOG, receipt = receipt)
+    private val waitingForHim =
+        matched.copy(receipt = receipt.copy(number = 2, checksum = "earlier"), silentSince = sentAt)
     private val shown =
         Showing(link, number = 3, tag = "tag", sentAt = sentAt, theirRules = Engine.RULES_NUMBER, receiptSeen = 0)
 
@@ -27,14 +29,14 @@ class SharingStatusTest {
         line: SharingLine,
         dot: Boolean,
         at: Instant? = null,
-        refused: Boolean = false,
+        why: Failure? = null,
         later: Duration = 2.hours,
         log: Long = LOG,
         waiting: List<Note> = emptyList(),
     ) {
-        val notes = waiting.map { WaitingNote("", "box", "note", it, since = sentAt) }
+        val notes = waiting.map { WaitingNote("", "box", "note", it, CountedDays(counted = sentAt)) }
         val status = ShareState(pairing, notes).status(log, (sent + later).toEpochMilliseconds())
-        assertEquals(listOf(line, dot, at, refused), status.run { listOf(this.line, this.dot, this.at, this.refused) })
+        assertEquals(listOf(line, dot, at, why), status.run { listOf(this.line, this.dot, this.at, this.why) })
     }
 
     @Test
@@ -69,9 +71,9 @@ class SharingStatusTest {
         check(other.copy(sentAgain = true), SharingLine.SET_UP_AGAIN, dot = true)
         check(other, SharingLine.SENDING, dot = false)
         check(matched.copy(keyLost = true), SharingLine.SET_UP_AGAIN, dot = true)
-        val busy = matched.copy(failed = Failure.NO_ANSWER, busySince = sentAt)
-        check(busy, SharingLine.NOT_CHECKED, dot = false, later = 23.hours)
-        check(busy, SharingLine.SET_UP_AGAIN, dot = true, later = 24.hours)
+        val busy = matched.copy(failed = Failure.PHONE, keyBusy = CountedDays(0, sentAt))
+        check(busy, SharingLine.NOT_CHECKED, dot = false, why = Failure.PHONE, later = 2.days)
+        check(busy.copy(keyBusy = CountedDays(1, sentAt)), SharingLine.SET_UP_AGAIN, dot = true)
     }
 
     @Test
@@ -82,10 +84,11 @@ class SharingStatusTest {
 
     @Test
     fun somethingWaitsAndTheLastTryFailed() {
-        check(matched.copy(failed = Failure.NO_ANSWER), SharingLine.WAITING, dot = true, log = LOG + 1)
-        check(matched.copy(failed = Failure.REFUSED), SharingLine.WAITING, dot = true, refused = true, log = LOG + 1)
+        for (why in Failure.entries) {
+            check(matched.copy(failed = why), SharingLine.WAITING, dot = true, why = why, log = LOG + 1)
+        }
         val answering = matched.copy(answer = Answer("box", "key"), failed = Failure.NO_ANSWER)
-        check(answering, SharingLine.WAITING, dot = true)
+        check(answering, SharingLine.WAITING, dot = true, why = Failure.NO_ANSWER)
     }
 
     @Test
@@ -99,20 +102,22 @@ class SharingStatusTest {
 
     @Test
     fun nothingWaitsAndTheLastTryFailed() {
-        val failed = matched.copy(failed = Failure.NO_ANSWER)
-        check(failed, SharingLine.NOT_CHECKED, dot = false, later = 2.days)
-        check(failed.copy(failed = Failure.REFUSED), SharingLine.NOT_CHECKED, dot = false, refused = true)
-        val unmatched = waitingForHim.copy(failed = Failure.NO_ANSWER)
-        check(unmatched, SharingLine.NOT_CHECKED, dot = false, later = 23.hours)
-        check(unmatched, SharingLine.NOT_CHECKED, dot = true, later = 24.hours)
+        for (why in Failure.entries) {
+            check(matched.copy(failed = why), SharingLine.NOT_CHECKED, dot = false, why = why, later = 2.days)
+            val unmatched = waitingForHim.copy(failed = why)
+            check(unmatched, SharingLine.NOT_CHECKED, dot = false, why = why, later = 23.hours)
+            check(unmatched, SharingLine.NOT_CHECKED, dot = true, why = why, later = 24.hours)
+        }
     }
 
     @Test
     fun sentWithNoReceiptYet() {
-        for (waiting in listOf(waitingForHim, matched.copy(receipt = null))) {
+        for (waiting in listOf(waitingForHim, waitingForHim.copy(receipt = null))) {
             check(waiting, SharingLine.SENT, dot = false, at = sent, later = 23.hours)
             check(waiting, SharingLine.SENT, dot = true, at = sent, later = 24.hours)
         }
+        val lately = waitingForHim.copy(sentAt = sentAt + DAY)
+        check(lately, SharingLine.SENT, dot = true, at = sent + 1.days, later = 25.hours)
     }
 
     @Test
@@ -124,9 +129,9 @@ class SharingStatusTest {
     @Test
     fun hisPhoneLostItsKey() {
         check(shown.copy(keyLost = true), SharingLine.SHOW_AGAIN, dot = true)
-        val busy = shown.copy(failed = Failure.NO_ANSWER, busySince = sentAt)
-        check(busy, SharingLine.CHECK_FAILED, dot = true, at = sent, later = 23.hours)
-        check(busy, SharingLine.SHOW_AGAIN, dot = true, later = 24.hours)
+        val busy = shown.copy(failed = Failure.PHONE, keyBusy = CountedDays(0, sentAt))
+        check(busy, SharingLine.CHECK_FAILED, dot = true, at = sent, why = Failure.PHONE, later = 2.days)
+        check(busy.copy(keyBusy = CountedDays(1, sentAt)), SharingLine.SHOW_AGAIN, dot = true)
     }
 
     @Test
@@ -134,8 +139,10 @@ class SharingStatusTest {
 
     @Test
     fun thereIsNoFile() {
-        check(shown.copy(noFileDays = 0, noFileCounted = 0), SharingLine.MAY_BE_OLD, dot = false, at = sent)
-        check(shown.copy(noFileDays = 1, noFileCounted = 0), SharingLine.MAY_BE_OLD, dot = true, at = sent)
+        val none = shown.copy(noFile = CountedDays(0, sentAt))
+        check(none, SharingLine.MAY_BE_OLD, dot = false, at = sent, later = 2.days)
+        check(none.copy(noFile = CountedDays(1, sentAt)), SharingLine.MAY_BE_OLD, dot = true, at = sent)
+        check(none.copy(failed = Failure.NO_ANSWER), SharingLine.MAY_BE_OLD, dot = true, at = sent)
     }
 
     @Test
@@ -144,8 +151,9 @@ class SharingStatusTest {
 
     @Test
     fun hisLastCheckFailed() {
-        check(shown.copy(failed = Failure.NO_ANSWER), SharingLine.CHECK_FAILED, dot = true, at = sent)
-        check(shown.copy(failed = Failure.REFUSED), SharingLine.CHECK_FAILED, dot = true, at = sent, refused = true)
+        for (why in Failure.entries) {
+            check(shown.copy(failed = why), SharingLine.CHECK_FAILED, dot = true, at = sent, why = why)
+        }
     }
 
     @Test
@@ -168,18 +176,19 @@ class SharingStatusTest {
 
         fun hers(
             line: SharingLine,
+            why: Failure? = null,
             without: Sending.() -> Sending,
         ) {
-            check(hers, line, dot = true, waiting = listOf(Note.ENDED), later = 2.days)
+            check(hers, line, dot = true, why = why, waiting = listOf(Note.ENDED), later = 2.days)
             hers = hers.without()
         }
         hers(SharingLine.STOPPED_THERE) { copy(stoppedThere = false) }
-        hers(SharingLine.UPDATE_BOTH) { copy(receipt = waitingForHim.receipt) }
+        hers(SharingLine.UPDATE_BOTH) { copy(receipt = waitingForHim.receipt, silentSince = sentAt) }
         hers(SharingLine.UPDATE_THIS) { copy(receiptUnreadable = false) }
         hers(SharingLine.SET_UP_AGAIN) { copy(keyLost = false) }
         hers(SharingLine.TOO_BIG) { copy(tooBig = false) }
-        hers(SharingLine.WAITING) { copy(sentLog = LOG) }
-        hers(SharingLine.NOT_CHECKED) { copy(failed = null) }
+        hers(SharingLine.WAITING, Failure.NO_ANSWER) { copy(sentLog = LOG) }
+        hers(SharingLine.NOT_CHECKED, Failure.NO_ANSWER) { copy(failed = null) }
         check(hers, SharingLine.SENT, dot = true, at = sent, later = 2.days)
 
         var his =
@@ -187,7 +196,7 @@ class SharingStatusTest {
                 stopping = true,
                 keyLost = true,
                 unreadable = true,
-                noFileDays = 1,
+                noFile = CountedDays(1, sentAt),
                 theirRules = Engine.RULES_NUMBER + 1,
                 failed = Failure.NO_ANSWER,
             )
@@ -195,17 +204,18 @@ class SharingStatusTest {
         fun his(
             line: SharingLine,
             at: Instant? = null,
+            why: Failure? = null,
             without: Showing.() -> Showing,
         ) {
-            check(his, line, dot = true, at = at)
+            check(his, line, dot = true, at = at, why = why)
             his = his.without()
         }
         his(SharingLine.REMOVING) { copy(stopping = false) }
         his(SharingLine.SHOW_AGAIN) { copy(keyLost = false) }
         his(SharingLine.UPDATE_THIS) { copy(unreadable = false) }
-        his(SharingLine.MAY_BE_OLD, sent) { copy(noFileDays = null) }
+        his(SharingLine.MAY_BE_OLD, sent) { copy(noFile = null) }
         his(SharingLine.UPDATE_BOTH, sent) { copy(theirRules = Engine.RULES_NUMBER) }
-        his(SharingLine.CHECK_FAILED, sent) { copy(failed = null) }
+        his(SharingLine.CHECK_FAILED, sent, Failure.NO_ANSWER) { copy(failed = null) }
         check(his, SharingLine.UPDATED, dot = false, at = sent)
     }
 

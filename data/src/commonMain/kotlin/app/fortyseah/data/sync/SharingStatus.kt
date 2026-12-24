@@ -11,8 +11,8 @@ class SharingStatus(
     val line: SharingLine,
     val dot: Boolean,
     val at: Instant? = null,
-    /** For a line that says a try failed: the server refused, so it is not the connection. */
-    val refused: Boolean = false,
+    /** For a line that says a try failed. */
+    val why: Failure? = null,
 )
 
 enum class SharingLine {
@@ -61,7 +61,7 @@ internal fun ShareState.status(
         }
 
         is Showing -> {
-            pairing.status(now)
+            pairing.status()
         }
 
         null -> {
@@ -74,31 +74,30 @@ private fun Sending.status(
     log: Long,
     now: Long,
 ): SharingStatus {
-    val old = now - sentAt >= DAY
-    val refused = failed == Failure.REFUSED
+    val silent = silentSince != null && now - silentSince >= DAY
     return when {
         stoppedThere -> SharingStatus(SharingLine.STOPPED_THERE, dot = true)
         receipt != null && receipt.rules != Engine.RULES_NUMBER -> SharingStatus(SharingLine.UPDATE_BOTH, dot = true)
         receiptUnreadable -> SharingStatus(SharingLine.UPDATE_THIS, dot = true)
-        withoutKey(now) || (otherChecksum && sentAgain) -> SharingStatus(SharingLine.SET_UP_AGAIN, dot = true)
+        withoutKey || (otherChecksum && sentAgain) -> SharingStatus(SharingLine.SET_UP_AGAIN, dot = true)
         tooBig -> SharingStatus(SharingLine.TOO_BIG, dot = true)
-        waits(log, now) && failed != null -> SharingStatus(SharingLine.WAITING, dot = true, refused = refused)
+        waits(log, now) && failed != null -> SharingStatus(SharingLine.WAITING, dot = true, why = failed)
         waits(log, now) -> SharingStatus(SharingLine.SENDING, dot = false)
-        failed != null -> SharingStatus(SharingLine.NOT_CHECKED, dot = !matched && old, refused = refused)
+        failed != null -> SharingStatus(SharingLine.NOT_CHECKED, dot = silent, why = failed)
         receipt != null && matched -> SharingStatus(SharingLine.MATCHED, dot = false, at = receipt.takenAt.asTime())
-        else -> SharingStatus(SharingLine.SENT, dot = old, at = sentAt.asTime())
+        else -> SharingStatus(SharingLine.SENT, dot = silent, at = sentAt.asTime())
     }
 }
 
-private fun Showing.status(now: Long): SharingStatus {
+private fun Showing.status(): SharingStatus {
     val updated = sentAt.asTime()
     return when {
         stopping -> SharingStatus(SharingLine.REMOVING, dot = true)
-        withoutKey(now) -> SharingStatus(SharingLine.SHOW_AGAIN, dot = true)
+        withoutKey -> SharingStatus(SharingLine.SHOW_AGAIN, dot = true)
         unreadable -> SharingStatus(SharingLine.UPDATE_THIS, dot = true)
-        noFileDays != null -> SharingStatus(SharingLine.MAY_BE_OLD, dot = noFileDays > 0, at = updated)
+        noFile != null -> SharingStatus(SharingLine.MAY_BE_OLD, dot = noFile.days > 0 || failed != null, at = updated)
         theirRules != Engine.RULES_NUMBER -> SharingStatus(SharingLine.UPDATE_BOTH, dot = true, at = updated)
-        failed != null -> SharingStatus(SharingLine.CHECK_FAILED, dot = true, updated, failed == Failure.REFUSED)
+        failed != null -> SharingStatus(SharingLine.CHECK_FAILED, dot = true, updated, failed)
         else -> SharingStatus(SharingLine.UPDATED, dot = false, at = updated)
     }
 }
@@ -153,7 +152,7 @@ internal fun Sending.fileDue(
         else -> now - sentAt !in 0..<WEEK
     }
 
-/** A key store that fails for a day counts as a lost key. */
-private fun Pairing.withoutKey(now: Long): Boolean = keyLost || busySince?.let { now - it >= DAY } == true
+/** A key store that failed again after a day counts as a lost key. */
+private val Pairing.withoutKey: Boolean get() = keyLost || (keyBusy?.days ?: 0) > 0
 
 internal fun Long.asTime(): Instant = Instant.fromEpochMilliseconds(this)

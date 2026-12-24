@@ -4,9 +4,9 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.time.validOrNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 
 /**
  * What pairing, syncing and stopping on either phone are made of: the [state], the relay, the keys, and what became of a
@@ -23,26 +23,23 @@ internal class SharingWork(
     val state get() = store.shareState
     val on: Boolean get() = state.pairing != null
 
+    /** What went wrong on a phone too full to save even that; until a try ends otherwise, or the app closes. */
+    private var unsaved: String? = null
+
+    /** The [state] for the pages: with what could not be saved. */
+    val shownState: ShareState
+        get() {
+            val kind = unsaved ?: return state
+            return state.copy(pairing = state.pairing?.tried(failed = Failure.PHONE), lastFailure = kind)
+        }
+
     /** One note that fails keeps back neither the next nor the sync. */
     suspend fun sendNotes() =
         state.waitingNotes.forEach { waiting ->
             val failure = failureOf { ask(waiting.relay) { leaveNote(waiting.box, waiting.note) } }
-            val now = now()
-            update {
-                copy(
-                    waitingNotes =
-                        waitingNotes.mapNotNull {
-                            when {
-                                it != waiting -> it
-
-                                failure == null || now - it.since >= NOTE_WAITS -> null
-
-                                // A clock set back does not make it wait longer.
-                                else -> it.copy(since = minOf(it.since, now))
-                            }
-                        },
-                )
-            }
+            val waited = waiting.waited.withTry(now())
+            val left = waiting.copy(waited = waited).takeUnless { failure == null || waited.days >= NOTE_WAITS }
+            update { copy(waitingNotes = waitingNotes.mapNotNull { if (it == waiting) left else it }) }
         }
 
     /** In a new box, the last that a full relay forgets. */
@@ -57,35 +54,30 @@ internal class SharingWork(
     fun Link.waitingNote(
         box: String,
         kind: Note,
-    ) = WaitingNote(relay, box, note, kind, since = now())
+    ) = WaitingNote(relay, box, note, kind, CountedDays(counted = now()))
 
     /** Runs [use] with the pairing's keys, wiped after it; false when the key store does not give the root now. */
     suspend fun withKeys(
         link: Link,
         use: suspend (ShareKeys) -> Unit,
-    ): Boolean {
-        // Set inside, so that they are wiped also when this is cancelled on the way back.
-        var opened: ShareKeys? = null
-        try {
-            inBackground {
-                phone.lock.unlock(base64Url.decode(link.lockedRoot))?.let { root ->
-                    opened = shareKeys(crypto, root)
-                    root.fill(0)
+    ): Boolean =
+        wiping { secrets ->
+            val keys =
+                try {
+                    inBackground {
+                        phone.lock
+                            .unlock(base64Url.decode(link.lockedRoot))
+                            ?.let { secrets.keep(shareKeys(crypto, secrets.keep(it))) }
+                    }
+                } catch (e: KeyLockBusy) {
+                    val failure = keep(e)
+                    change<Pairing> { tried(failure, keyBusy = keyBusy.withTry(now())) }
+                    return@wiping false
                 }
-            }
-            val keys = opened
-            change<Pairing> { tried(keyLost = keys == null, busySince = null) }
+            change<Pairing> { tried(keyLost = keys == null, keyBusy = null) }
             if (keys == null) update { copy(lastFailure = "key lost") } else use(keys)
-            return keys != null
-        } catch (e: KeyLockBusy) {
-            keep(e)
-            val now = now()
-            change<Pairing> { tried(Failure.NO_ANSWER, busySince = busySince?.takeIf { it <= now } ?: now) }
-            return false
-        } finally {
-            opened?.wipe()
+            keys != null
         }
-    }
 
     /** A key that stays behind opens nothing, and the next pairing deletes it. */
     suspend fun forgetKey() =
@@ -105,35 +97,60 @@ internal class SharingWork(
     fun Opened.receipt(): Receipt? =
         (this as? Opened.Content)?.let { validOrNull { recordJson.decodeFromString<Receipt>(it.text) } }
 
-    /** Whether [work] got through to the relay. The status says so if not. */
-    suspend fun attempt(work: suspend () -> Unit): Boolean {
-        val failure = failureOf(work)
-        change<Pairing> { tried(failed = failure) }
-        return failure == null
+    /** Whether [work] went well. The status says so if not. */
+    suspend fun attempt(work: suspend () -> Unit): Boolean = failureOf(work).also(::ended) == null
+
+    /** For a try that has an [attempt] in it: whatever goes wrong around that is a failed try too. */
+    suspend fun orFailed(work: suspend () -> Unit) {
+        failureOf(work)?.let(::ended)
     }
 
+    /** What went wrong in [work], if anything did; only that it was cancelled is thrown. */
     suspend fun failureOf(work: suspend () -> Unit): Failure? =
         try {
             work()
             null
-        } catch (e: RelayUnreachable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             keep(e)
-            if (e.refused) Failure.REFUSED else Failure.NO_ANSWER
         }
 
-    fun beginTry() = update { copy(lastFailure = null) }
+    fun beginTry() = record { copy(lastFailure = null) }
 
-    /** Keeps why a try failed, for a problem report: only its kind. */
-    fun keep(e: Exception) {
-        val kind =
-            if (e is RelayUnreachable) {
-                e.cause?.message ?: "no connection"
-            } else {
-                // The key store's own error.
-                generateSequence<Throwable>(e) { it.cause }.last().toString()
-            }
-        update { copy(lastFailure = kind) }
+    /** For the status: this pairing's last try ended with [failure], or went well. */
+    fun ended(failure: Failure?) {
+        val kind = unsaved
+        unsaved = null
+        record { copy(pairing = pairing?.tried(failed = failure), lastFailure = kind ?: lastFailure) }
     }
+
+    /** Keeps the kind of [e] for a problem report. */
+    fun keep(e: Exception): Failure {
+        record { copy(lastFailure = kindOf(e)) }
+        return when {
+            e !is RelayUnreachable -> Failure.PHONE
+            e.refused -> Failure.REFUSED
+            else -> Failure.NO_ANSWER
+        }
+    }
+
+    /** Never the message of an error that is not our own: a key store or a database writes what it likes there. */
+    private fun kindOf(e: Exception): String =
+        if (e is RelayUnreachable) {
+            e.cause?.message ?: "no connection"
+        } else {
+            val root = generateSequence<Throwable>(e) { it.cause }.last()
+            listOfNotNull(root::class.simpleName, (e as? KeyLockBusy)?.code).joinToString(" ")
+        }
+
+    /** [update] for what became of a try, which a full phone may not be able to save. */
+    private fun record(change: ShareState.() -> ShareState) =
+        try {
+            update(change)
+        } catch (e: Exception) {
+            unsaved = kindOf(e)
+        }
 
     suspend fun <T> ask(
         relay: String,
@@ -154,6 +171,6 @@ internal class SharingWork(
     fun now(): Long = clock.now().toEpochMilliseconds()
 
     private companion object {
-        val NOTE_WAITS = 30.days.inWholeMilliseconds
+        const val NOTE_WAITS = 30
     }
 }

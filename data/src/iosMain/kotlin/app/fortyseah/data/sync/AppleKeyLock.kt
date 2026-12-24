@@ -76,6 +76,6 @@ class AppleKeyLock(
         )
 
     private fun busyUnlessDone(status: Int) {
-        if (status != errSecSuccess) throw KeyLockBusy(IllegalStateException("Keychain status $status"))
+        if (status != errSecSuccess) throw KeyLockBusy(code = status)
     }
 }

@@ -2,6 +2,7 @@ package app.fortyseah.data.sync
 
 import app.fortyseah.data.KeyPair
 import app.fortyseah.data.NewerDataException
+import kotlinx.coroutines.CancellationException
 import kotlin.time.Duration.Companion.minutes
 
 // Pairing, on her phone and then on his.
@@ -16,25 +17,25 @@ internal suspend fun SharingWork.share(scanned: String): ShareResult {
             return ShareResult.UPDATE_BOTH
         }
     if (state.server.isNotEmpty() && state.server != code.relay) return ShareResult.OTHER_SERVER
-    val mine = inBackground { crypto.newKeyPair() }
-    val agreed =
-        try {
-            agree(mine, code.publicKey) ?: return ShareResult.NOT_A_CODE
-        } finally {
-            mine.privateKey.fill(0)
-        }
     beginTry()
-    return try {
-        withNewLink(code.relay, agreed, code.publicKey, mine.publicKey, Note.ENDED) { link, keys ->
-            val box = inBackground { pairingBox(crypto, code.publicKey) }
-            begin(link, keys, Answer(box, base64Url.encode(mine.publicKey)))
-        }
-    } catch (e: KeyLockBusy) {
-        keep(e)
-        ShareResult.PHONE_FAILED
-    } catch (e: RelayUnreachable) {
-        keep(e)
-        if (e.refused) ShareResult.SERVER_BUSY else ShareResult.NO_CONNECTION
+    var result = ShareResult.WAITING
+    return when (failureOf { result = shareWith(code) }) {
+        null -> result
+        Failure.NO_ANSWER -> ShareResult.NO_CONNECTION
+        Failure.REFUSED -> ShareResult.SERVER_BUSY
+        Failure.PHONE -> ShareResult.PHONE_FAILED
+    }
+}
+
+private suspend fun SharingWork.shareWith(code: ShareCode): ShareResult {
+    val box = inBackground { pairingBox(crypto, code.publicKey) }
+    // The same code once more: her answer to it may have got through, and only a new one would be refused.
+    if ((state.pairing as? Sending)?.answer?.box == box) return answered()
+    return wiping { secrets ->
+        val mine = inBackground { crypto.newKeyPair().also { secrets.keep(it.privateKey) } }
+        val agreed = agree(mine, code.publicKey, secrets) ?: return@wiping ShareResult.NOT_A_CODE
+        val (link, keys) = newLink(code.relay, agreed, code.publicKey, mine.publicKey, Note.ENDED, secrets)
+        begin(link, keys, Answer(box, base64Url.encode(mine.publicKey)))
     }
 }
 
@@ -51,9 +52,23 @@ private suspend fun SharingWork.begin(
     // Before the answer, so that his phone never shows her calendar while hers says that nothing is shared.
     update {
         val earlier = (pairing as? Sending)?.takeUnless { it.stoppedThere }
-        val sending = Sending(link, answer, earlier, number = 1, file.checksum, file.sentAt, sentLog = file.log)
+        val sending =
+            Sending(
+                link,
+                answer,
+                earlier,
+                number = 1,
+                file.checksum,
+                file.sentAt,
+                sentLog = file.log,
+                silentSince = file.sentAt,
+            )
         copy(pairing = sending, endedThere = false)
     }
+    return answered()
+}
+
+private suspend fun SharingWork.answered(): ShareResult {
     var taken = false
     val sent = attempt { taken = answerTaken() }
     return when {
@@ -74,40 +89,42 @@ internal suspend fun SharingWork.newCode(): ShownCode {
         keep(e)
         throw e
     }
-    val keys = inBackground { crypto.newKeyPair() }
-    return ShownCode(ShareCode(keys.publicKey, relay).encode(), clock.now() + CODE_SHOWN, relay, keys)
+    var code: ShownCode? = null
+    try {
+        inBackground {
+            val keys = crypto.newKeyPair()
+            code = ShownCode(ShareCode(keys.publicKey, relay).encode(), clock.now() + CODE_SHOWN, relay, keys)
+        }
+        return checkNotNull(code)
+    } catch (e: CancellationException) {
+        code?.forget()
+        throw e
+    }
 }
 
 /** One look for the answer to [code], and then for the calendar, which takes the place of this phone's own. */
 internal suspend fun SharingWork.lookForCalendar(code: ShownCode): ShowResult {
-    if (code.used) return ShowResult.NOTHING_YET
+    code.outcome?.let { return it }
     check(!on) { "This phone shares already" }
     beginTry()
-    val result =
-        try {
-            look(code)
-        } catch (e: KeyLockBusy) {
-            keep(e)
-            ShowResult.PHONE_FAILED
-        } catch (e: RelayUnreachable) {
-            keep(e)
-            ShowResult.NOTHING_YET
-        }
-    if (result != ShowResult.NOTHING_YET && result != ShowResult.PHONE_FAILED) code.useUp()
-    if (result == ShowResult.UPDATE_THIS) sendNotes()
-    return result
+    var result = ShowResult.NOTHING_YET
+    return if (failureOf { result = look(code) } == Failure.PHONE) ShowResult.PHONE_FAILED else result
 }
 
-private suspend fun SharingWork.look(code: ShownCode): ShowResult {
-    val mine = code.keys.publicKey
-    val hers = ask(code.relay) { pairing(pairingBox(crypto, mine)) } ?: return ShowResult.NOTHING_YET
-    val agreed = agree(code.keys, hers) ?: return ShowResult.SOMEONE_ANSWERED
-    return withNewLink(code.relay, agreed, mine, hers, Note.STOPPED) { link, keys ->
+private suspend fun SharingWork.look(code: ShownCode): ShowResult =
+    wiping { secrets ->
+        val mine = code.keys.publicKey
+        val hers = ask(code.relay) { pairing(pairingBox(crypto, mine)) } ?: return@wiping ShowResult.NOTHING_YET
+        val agreed = agree(code.keys, hers, secrets) ?: return@wiping code.settled(ShowResult.SOMEONE_ANSWERED)
+        val (link, keys) = newLink(code.relay, agreed, mine, hers, Note.STOPPED, secrets)
         val file = ask(link.relay) { get(link.calendarBox, tag = null) }
         val nothingYet = Showing(link, number = 0, tag = "", sentAt = 0, theirRules = 0)
         when (if (file is Fetched.File) take(file, keys.calendar, nothingYet) else Taken.NOT_HERS) {
             Taken.SHOWN -> {
-                attempt { sendReceipt(keys.receipt) }
+                // Before anything that can be cancelled: the next look says that it came.
+                code.settled(ShowResult.SHOWN)
+                ended(failure = null)
+                failureOf { sendReceipt(keys.receipt) }
                 ShowResult.SHOWN
             }
 
@@ -118,60 +135,43 @@ private suspend fun SharingWork.look(code: ShownCode): ShowResult {
 
             Taken.NEWER -> {
                 update { copy(waitingNotes = waitingNotes + link.waitingNote(link.receiptBox, Note.STOPPED)) }
-                ShowResult.UPDATE_THIS
+                code.settled(ShowResult.UPDATE_THIS).also { sendNotes() }
             }
 
-            Taken.NOT_HERS, Taken.SAME, Taken.OLDER -> {
-                ShowResult.SOMEONE_ANSWERED
+            Taken.NOT_HERS, Taken.SAME, Taken.OLDER, Taken.UNWANTED -> {
+                code.settled(ShowResult.SOMEONE_ANSWERED)
             }
         }
     }
-}
 
 /**
- * Runs [use] with what the two public keys give, wiped after it, and the link to keep. Throws [KeyLockBusy] when the
- * key store cannot lock the root, before [use] runs.
+ * The link to keep and the keys, from what the two public keys give. Throws [KeyLockBusy] when the key store cannot lock
+ * the root.
  */
-private suspend fun <T> SharingWork.withNewLink(
+private suspend fun SharingWork.newLink(
     relay: String,
     agreed: ByteArray,
     hisPublicKey: ByteArray,
     herPublicKey: ByteArray,
     mine: Note,
-    use: suspend (Link, ShareKeys) -> T,
-): T {
+    secrets: Secrets,
+): Pair<Link, ShareKeys> {
     // The iPhone keeps the key of an app that was deleted.
     val leftOver = (state.pairing as? Sending)?.stoppedThere ?: true
-    var made: ShareKeys? = null
-    try {
-        val link =
-            inBackground {
-                val root = shareRoot(crypto, agreed, hisPublicKey, herPublicKey)
-                try {
-                    val keys = shareKeys(crypto, root).also { made = it }
-                    if (leftOver) phone.lock.forget()
-                    val noteBox = if (mine == Note.ENDED) keys.calendar else keys.receipt
-                    Link(
-                        relay,
-                        base64Url.encode(phone.lock.lock(root)),
-                        keys.calendar.name,
-                        keys.receipt.name,
-                        base64Url.encode(SealedFile.seal(mine, noteBox, crypto)),
-                    )
-                } finally {
-                    root.fill(0)
-                    agreed.fill(0)
-                }
-            }
-        return use(link, checkNotNull(made))
-    } finally {
-        made?.wipe()
+    return inBackground {
+        val root = secrets.keep(shareRoot(crypto, agreed, hisPublicKey, herPublicKey))
+        val keys = secrets.keep(shareKeys(crypto, root))
+        if (leftOver) phone.lock.forget()
+        val note = SealedFile.seal(mine, if (mine == Note.ENDED) keys.calendar else keys.receipt, crypto)
+        val locked = base64Url.encode(phone.lock.lock(root))
+        Link(relay, locked, keys.calendar.name, keys.receipt.name, base64Url.encode(note)) to keys
     }
 }
 
 private suspend fun SharingWork.agree(
     mine: KeyPair,
     theirs: ByteArray,
-): ByteArray? = inBackground { crypto.agree(mine.privateKey, theirs) }
+    secrets: Secrets,
+): ByteArray? = inBackground { crypto.agree(mine.privateKey, theirs)?.let(secrets::keep) }
 
 private val CODE_SHOWN = 5.minutes

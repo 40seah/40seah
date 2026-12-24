@@ -33,28 +33,54 @@ internal sealed interface Pairing {
     /** The phone's key no longer opens the root. Not final: the root is kept and tried again. */
     val keyLost: Boolean
 
-    /** When the key store began to fail; null while it answers. */
-    val busySince: Long?
+    /** The days that the key store failed; null once it answers. */
+    val keyBusy: CountedDays?
 }
+
+/**
+ * Days counted by tries, at most one a day: a phone that is off counts none, and a wrong clock one at most. [counted] is
+ * when the last was, or the first try.
+ */
+@Serializable
+internal data class CountedDays(
+    val days: Int = 0,
+    val counted: Long,
+)
+
+/** With one more try at [now], or the first. */
+internal fun CountedDays?.withTry(now: Long): CountedDays =
+    when {
+        this == null -> CountedDays(counted = now)
+        counted > now -> copy(counted = now)
+        now - counted >= DAY -> CountedDays(days + 1, now)
+        else -> this
+    }
 
 /** This pairing with what its last try found, the same on both phones. */
 internal fun Pairing.tried(
     failed: Failure? = this.failed,
     keyLost: Boolean = this.keyLost,
-    busySince: Long? = this.busySince,
+    keyBusy: CountedDays? = this.keyBusy,
 ): Pairing =
     when (this) {
-        is Sending -> copy(failed = failed, keyLost = keyLost, busySince = busySince)
-        is Showing -> copy(failed = failed, keyLost = keyLost, busySince = busySince)
+        is Sending -> copy(failed = failed, keyLost = keyLost, keyBusy = keyBusy)
+        is Showing -> copy(failed = failed, keyLost = keyLost, keyBusy = keyBusy)
     }
 
+/** Why a try failed. */
 @Serializable
-internal enum class Failure {
+enum class Failure {
+    /** No answer of the relay came. */
     @SerialName("no-answer")
     NO_ANSWER,
 
+    /** The relay refused, so it is not the connection. */
     @SerialName("refused")
     REFUSED,
+
+    /** The phone itself: it is full, or its key store failed. */
+    @SerialName("phone")
+    PHONE,
 }
 
 /** What reaches the other phone, the same on both but for the [note]. */
@@ -87,16 +113,30 @@ internal data class Sending(
     val rules: Int = Engine.RULES_NUMBER,
     /** The last one she has from his phone. */
     val receipt: Receipt? = null,
+    /** When the first file went out since a new receipt came; null while the receipt is of the last file. */
+    val silentSince: Long? = null,
     /** The last file went a second time, since his checksum was another. */
     val sentAgain: Boolean = false,
     override val failed: Failure? = null,
     val tooBig: Boolean = false,
     val receiptUnreadable: Boolean = false,
     override val keyLost: Boolean = false,
-    override val busySince: Long? = null,
+    override val keyBusy: CountedDays? = null,
     /** His phone stopped showing it. */
     val stoppedThere: Boolean = false,
 ) : Pairing
+
+/** A [receipt] that was not seen before is a sign of life, though it be of an earlier file. */
+internal fun Sending.withReceipt(
+    receipt: Receipt,
+    now: Long,
+): Sending {
+    val read = copy(receipt = receipt, receiptUnreadable = false)
+    return read.copy(
+        silentSince = if (read.matched) null else silentSince.takeIf { receipt == this.receipt } ?: now,
+        sentAgain = sentAgain && !read.matched,
+    )
+}
 
 /** For [Sending.sentLog] while a file is on its way, so that one whose sending was cut short is still due. */
 internal const val NOT_TAKEN = -1L
@@ -126,17 +166,15 @@ internal data class Showing(
     /** He stopped, and his note has not got through. */
     val stopping: Boolean = false,
     /** The days without a file; null while there is one. */
-    val noFileDays: Int? = null,
-    /** When a day was last counted. */
-    val noFileCounted: Long? = null,
+    val noFile: CountedDays? = null,
     /** The relay holds a file this version cannot read. */
     val unreadable: Boolean = false,
     override val failed: Failure? = null,
     override val keyLost: Boolean = false,
-    override val busySince: Long? = null,
+    override val keyBusy: CountedDays? = null,
 ) : Pairing
 
-/** A note that has yet to get through to its [box], and when that began ([since]). */
+/** A note that has yet to get through to its [box], and for how long it was tried. */
 @Serializable
 internal data class WaitingNote(
     val relay: String,
@@ -144,5 +182,5 @@ internal data class WaitingNote(
     /** Sealed. */
     val note: String,
     val kind: Note,
-    val since: Long,
+    val waited: CountedDays,
 )

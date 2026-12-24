@@ -1,5 +1,7 @@
 package app.fortyseah.data.sync
 
+import android.os.Build
+import android.security.KeyStoreException
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
@@ -67,7 +69,16 @@ class AndroidKeyLock : KeyLock {
         try {
             ask()
         } catch (e: Exception) {
-            throw KeyLockBusy(e)
+            throw KeyLockBusy(e, codeOf(e))
+        }
+
+    /** Only Android 13 and later have one. */
+    private fun codeOf(e: Exception): Int? =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            null
+        } else {
+            generateSequence<Throwable>(e) { it.cause }
+                .firstNotNullOfOrNull { (it as? KeyStoreException)?.numericErrorCode }
         }
 
     private companion object {

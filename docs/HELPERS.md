@@ -1044,7 +1044,8 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareKeys.kt`
 
 - `shareRoot`, `shareKeys`, `pairingBox`, `ShareKeys`, `Box`: every key and box name of sharing, from the two public
-  keys. Never derive one elsewhere. `ShareKeys.wipe` overwrites the keys once they were used.
+  keys. Never derive one elsewhere.
+- `wiping`, `Secrets`: runs a step and overwrites every key it kept, also when it fails or is cancelled.
 - `hkdfExtract`, `hkdfExpand`: HKDF over the phone's HMAC, which these are built on.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SealedFile.kt`
@@ -1063,8 +1064,11 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
 
 - `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `Answer`, `WaitingNote`, `Failure`: what sharing keeps between
-  runs, read and written as `LocalStore.shareState`.
+  runs, read and written as `LocalStore.shareState`. `Failure` is also what the status page says of a failed try.
+- `CountedDays`, `withTry`: days counted by tries, at most one a day whatever the clock does: for the days without a
+  file, a waiting note and a key store that fails.
 - `tried`: a pairing with what its last try found, the same on both phones.
+- `withReceipt`: her sharing with a receipt just read, and what a new one says of his phone.
 - `NOT_TAKEN`: the mark of a file on its way, which the relay may not have.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Sharing.kt`
@@ -1168,10 +1172,14 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
 
-- `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`).
+- `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`);
+  `opens` is how many roots its key still opens.
 - `Couple`: two phones and the relay between them, `pair`ed as they would in person; `sheAdds` changes her calendar.
-- `SharingTestPhone`: one such phone, which a test can close and `open` again.
-- `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request; its `calls`.
+- `SharingTestPhone`: one such phone, which a test can close and `open` again, or fill up (`room`);
+  `onArrival` runs as her calendar first comes.
+- `PhoneFull`: what every write throws on a phone that is full.
+- `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
+  `after`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
 - `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`: an entry's record of a type this version does not know.
