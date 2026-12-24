@@ -64,7 +64,7 @@ class AndroidPlatform(
         scope.launch(Dispatchers.IO) { File(activity.noBackupFilesDir, "places").deleteRecursively() }
     }
 
-    /** A [permission] the phone's prompt asks for; after two refusals Android shows none, and [settings] opens instead. */
+    /** A [permission] the phone's prompt asks for; after two refusals Android shows none, so [settings] opens. */
     private inner class Prompt(
         private val permission: String,
         private val asked: Flag,

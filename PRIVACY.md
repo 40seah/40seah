@@ -17,7 +17,8 @@ in this repository.
 ## What the app keeps, and where
 
 The app keeps what you enter (your entries, their dates, times, places and notes, and your settings) in a database
-on your phone, in storage that other apps cannot read. Nothing is sent to the 40seah project or to anyone else,
+on your phone, in storage that other apps cannot read. It also keeps the day you last opened it, so that it can remind
+you to open it before the phone stops your reminders. Nothing is sent to the 40seah project or to anyone else,
 except as described under "What can leave the phone".
 
 ## Location

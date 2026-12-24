@@ -186,7 +186,7 @@ class SetupQuestionsTest {
         drawingApp(model) {
             model.foundPlace(jerusalem)
             render()
-            val told = string(Res.string.moved_title).withPlace(jerusalem)
+            val told = string(Res.string.moved_title, jerusalem.label!!)
             assertFalse(told in texts(), "one question at a time")
             model.nextStep()
             render()

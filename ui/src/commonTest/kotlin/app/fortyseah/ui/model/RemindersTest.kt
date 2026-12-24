@@ -241,11 +241,8 @@ class RemindersTest {
                 Instant.parse("2026-12-11T12:00:00Z"),
                 clock,
             )
-        val rest =
-            snapshot.occasions(ReminderSpan.ANDROID.days).filterIsInstance<Occasion.Rest>().single {
-                it.at ==
-                    window.start
-            }
+        val occasions = snapshot.occasions(ReminderSpan.ANDROID.days)
+        val rest = occasions.filterIsInstance<Occasion.Rest>().single { it.at == window.start }
         val spans = listOf(window.start..<fridayMikvah.at, again.at..<window.end)
         assertEquals(RestState.SeparatedPart(spans), rest.state)
     }

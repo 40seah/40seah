@@ -125,7 +125,7 @@ enum class BackupReminders(
 ) {
     /**
      * Samsung puts an app to sleep after 16 days, unless she put it on the list of those that never sleep. Twice, as a
-     * phone that is off misses one, and a day apart, so that a Shabbos does not make them one.
+     * phone that is off misses one, with a day between, so that a Shabbos does not make them one.
      */
     SAMSUNG(listOf(13, 15)),
 
@@ -288,7 +288,7 @@ object Reminders {
 
     /**
      * When to ask her to open the app: 11:00 on each day of [which] since she last [opened] it, or on the weekday
-     * before a Shabbos or Yom Tov, without the ones past by [now]. None with every kind off. Both times are the phone's.
+     * before a Shabbos or Yom Tov, without those past by [now]. None with every kind off. Both times are the phone's.
      */
     fun backups(
         snapshot: Snapshot,

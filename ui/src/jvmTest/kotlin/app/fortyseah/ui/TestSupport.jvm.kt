@@ -157,9 +157,6 @@ fun AppModel.withPastPeriod(date: LocalDate) =
         confirmed()
     }
 
-/** This string of the app's with [place]'s name in it. */
-fun String.withPlace(place: Place) = replace("%1$" + "s", checkNotNull(place.label))
-
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
 fun sampleModel(
     at: Instant,

@@ -889,7 +889,7 @@ class AppModel(
     /** Every question was asked or passed over; after a first run Today also offers past periods. */
     private fun askedAll() {
         val firstRun = asked() == 0
-        // Setup before the numbers always asked for notifications and kept no word of it: the prompt may never show again.
+        // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
         if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
         put(SETUP_DONE_KEY, JsonPrimitive(true))
         put(ASKED_KEY, JsonPrimitive(SetupStep.LATEST))
@@ -1263,7 +1263,7 @@ class AppModel(
         )
     }
 
-    /** Why this Android phone may stop the reminders: what `Platform` calls by the same names, asked behind the app too. */
+    /** Why this Android phone may stop the reminders, by what `Platform` names the same; asked behind the app too. */
     fun backupsNeeded(
         pausesWhenUnused: Boolean?,
         hasNeverSleepingList: Boolean,
@@ -1273,10 +1273,10 @@ class AppModel(
             BackupReminders.PAUSED.takeIf { pausesWhenUnused == true },
         )
 
-    /** Whether a reminder about something over at [ends] may still show now: not once it is, nor on Shabbos or Yom Tov. */
+    /** Whether a reminder about something over at [ends] may show now: not once it is, nor on Shabbos or Yom Tov. */
     fun mayRemind(ends: Instant): Boolean = clock.now() < ends && snapshot()?.resting != true
 
-    /** When to ask her to open the app, on the phone's clock, where [which] may stop the reminders; none with no place. */
+    /** When to ask her to open the app, by the phone's clock, where [which] may stop reminders; none with no place. */
     fun backups(which: Set<BackupReminders>): List<LocalDateTime> {
         val snapshot = snapshot() ?: return emptyList()
         val phones = TimeZone.currentSystemDefault()

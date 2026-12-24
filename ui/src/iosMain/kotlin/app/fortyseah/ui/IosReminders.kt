@@ -151,7 +151,7 @@ internal object IosReminders {
                 backupReminders(model, setOf(BackupReminders.IPHONE)).map { backup ->
                     val time =
                         backup.at.date.toNSDateComponents().apply {
-                            // The time by hand: LocalDateTime's own conversion adds nanoseconds, which a trigger would match.
+                            // By hand: LocalDateTime's own conversion adds nanoseconds, which a trigger would match.
                             hour = backup.at.hour.toLong()
                             minute = backup.at.minute.toLong()
                             // Or iOS would read the year by the calendar the phone uses.
@@ -201,7 +201,7 @@ internal object IosReminders {
     private val ScheduledNotification.category: String
         get() = (if (done == null) "reminder:" else "bedikah:") + text.public
 
-    /** The notification center's calls: a reminder comes while the app is open, Done or the link in Settings is tapped. */
+    /** The notification center's calls: a reminder comes with the app open, Done or the link in Settings is tapped. */
     private class NotificationEvents :
         NSObject(),
         UNUserNotificationCenterDelegateProtocol {

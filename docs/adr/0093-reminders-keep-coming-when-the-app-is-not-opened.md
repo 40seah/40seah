@@ -16,29 +16,32 @@ and decided what follows, except where it says it was settled while building.
 ## Decision
 
 - **Sixty days on an iPhone.** `ReminderSpan` says how far ahead each phone is given its reminders. An iPhone sets 60
-  days ahead, at most 58, since it keeps 64 and the other six ask her to open the app. Android keeps its 8
-  days, rolled daily.
+  days ahead, at most 58, since it keeps 64 and the other six ask her to open the app. Android keeps its 8 days,
+  rolled daily.
 - **A hefsek is reminded every day until one is recorded,** on both phones, but never on Shabbat or Yom Tov. The owner
   accepted this for the beta and may look at it again after.
-- **A reminder to open the app.** `BackupReminders` says why a phone may stop the others, and how many days after the app
-  was last open to say "Open the app to keep reminders coming": 13 and 15 on a Samsung, 60 and 75 where Android may pause the
-  app, and 56 and then every 30 on an iPhone. It comes at 11:00 by the phone's clock, or on the weekday before a Shabbat
-  or Yom Tov (`Snapshot.weekdayBy`), and says only "Reminder" on a locked phone. A phone that will not stop them gets
-  none, nor does one with every kind off. `last-opened` keeps when the app was last on screen, on this phone only.
+- **A reminder to open the app.** `BackupReminders` says why a phone may stop the others, and how many days after the
+  app was last open to say "Open the app to keep reminders coming": 13 and 15 on a Samsung, 60 and 75 where Android
+  may pause the app, and 56 and then every 30 on an iPhone. It comes at 11:00 by the phone's clock, or on the weekday
+  before a Shabbat or Yom Tov (`Snapshot.weekdayBy`), and says only "Reminder" on a locked phone. A phone that will
+  not stop them gets none, nor does one with every kind off. `last-opened` keeps when the app was last on screen, on
+  this phone only.
 - **A Reminders page ends the first run.** It asks to allow reminders, then for what else the phone needs: on Android,
-  not to pause the app; on a Samsung, to add it to the phone's "Never sleeping apps". The app cannot read Samsung's list,
-  so she says when it is done. The page can be left for later, and the same lines head the Notifications card.
+  not to pause the app; on a Samsung, to add it to the phone's "Never sleeping apps". The app cannot read Samsung's
+  list, so she says when it is done. The page can be left for later, and the same lines head the Notifications card.
 - **Questions are numbered.** Each `SetupStep` has a number, and `asked` keeps the highest one this phone was asked.
-  After an update, once What's new is closed and nothing else waits for her, `AppModel.askNew` asks the higher ones that
-  apply. A new question, or an old one needing a new answer, takes the next number. A phone set up before is asked the
-  Reminders page only if reminders come to it now and Android may pause the app; a phone restored from a backup always.
-- **Today says when reminders are off.** Where the phone let them come and no longer does, Today's offer card says so and
-  opens where to allow them. After Not now it says nothing until they have come again. `Offer` holds what the card says.
+  After an update, once What's new is closed and nothing else waits for her, `AppModel.askNew` asks the higher ones
+  that apply. A new question, or an old one needing a new answer, takes the next number. A phone set up before is
+  asked the Reminders page only if reminders come to it now and Android may pause the app; a phone restored from a
+  backup always.
+- **Today says when reminders are off.** Where the phone let them come and no longer does, Today's offer card says so
+  and opens where to allow them. After Not now it says nothing until they have come again. `Offer` holds what the card
+  says.
 - **The phone's notification settings link to the app's.** Android's "Additional settings in the app" and the iPhone's
   link both open the Notifications card.
 - **A reminder with a time names its city,** after the time: "Mikvah night · after 5:17 PM - Brooklyn, NY". The locked
-  text, hidden details and Today's notifications card name none. Today itself names a city only on "Change location", with
-  location off: open, the app knows where she is. The owner decided this on 22 December 2026.
+  text, hidden details and Today's notifications card name none. Today itself names a city only on "Change location",
+  with location off: open, the app knows where she is. The owner decided this on 22 December 2026.
 - **The status before Shabbat stays as it is,** though without new entries it can say "Permitted" when she is not.
 
 Settled while building, not by the owner:
@@ -53,17 +56,18 @@ Settled while building, not by the owner:
 
 ## Consequences
 
-No permission is added, and nothing leaves the phone. To add a question, add a `SetupStep` with the next number, say whom
-it is for in `applies`, and give it a page in `FirstRun`.
+No permission is added, and nothing leaves the phone. To add a question, add a `SetupStep` with the next number, say
+whom it is for in `applies`, and give it a page in `FirstRun`.
 
-`SetupQuestionsTest` holds the questions and the offer; `RemindersTest` the days, the limit and the reminders to open the
-app; `ScheduledRemindersTest` their words and cities; `TabsScreenshotTest` the page.
+`SetupQuestionsTest` holds the questions and the offer; `RemindersTest` the days, the limit and the reminders to open
+the app; `ScheduledRemindersTest` their words and cities; `TabsScreenshotTest` the page.
 
 ### Known limits
 
-- After a trip, reminders still go by the old city until the app is opened, on both phones (ADR 0091). They now name it.
+- After a trip, reminders still go by the old city until the app is opened, on both phones (ADR 0091). They now name
+  it.
 - Reminders set far ahead say what was true when the app was last open.
 - Samsung's times and the action that opens its list are not documented by Samsung for apps. Where the list does not
   open, the app's page in the phone's Settings does.
-- An iPhone that allowed notifications before this is asked again for the link, without a prompt. No source says that iOS
-  then shows it.
+- An iPhone that allowed notifications before this is asked again for the link, without a prompt. No source says that
+  iOS then shows it.

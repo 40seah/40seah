@@ -224,6 +224,16 @@ class HalachicClock(
         place: Place,
     ): CalendarDay? = calendarDay(evening, place).takeIf { it.endsBefore(calendarDayOfNightAfter(evening, place)) }
 
+    /** [date], or the last weekday before it when its daytime is Shabbos or Yom Tov at [place]. */
+    fun weekdayBy(
+        date: LocalDate,
+        place: Place,
+    ): LocalDate {
+        var day = date
+        while (calendarDay(day, place).isRestDay) day = day.plusDays(-1)
+        return day
+    }
+
     /** The Hebrew date whose daytime falls on the civil [date]. */
     fun hebrewDate(date: LocalDate): HebrewLocalDate = zmanim.hebrewDate(date)
 

@@ -75,6 +75,14 @@ install_build() {
   adb shell rm -f "$db-wal" "$db-shm"
   adb push "$BENCH_DIR/history.db" "$db" >/dev/null
   adb shell "chown $owner $db && chcon $label $db"
+  # This phone was never set up: it asks where she is, shows What's new, which Back closes, and asks about reminders.
+  restart
+  tap "Brooklyn, NY"
+  remember "Drag handle" # the sheet is up: before that, Back would leave the app
+  "$INSIDE" ui back
+  sleep 1.2
+  tap @setup_done
+  adb shell am force-stop "$APP_ID"
 }
 
 # Each scenario: <name>_setup leaves the app ready, <name> is the stretch that is counted and timed.

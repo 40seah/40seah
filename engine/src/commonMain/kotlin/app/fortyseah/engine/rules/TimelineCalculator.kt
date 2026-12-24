@@ -725,9 +725,7 @@ internal class TimelineCalculator(
         if (holy == null || (after && sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)) {
             return null
         }
-        var eve = evening
-        while (clock.calendarDay(eve, place).isRestDay) eve = eve.plusDays(-1)
-        return MikvahPreparation(eve, yomTov = holy.yomTov != null, after = after)
+        return MikvahPreparation(clock.weekdayBy(evening, place), yomTov = holy.yomTov != null, after = after)
     }
 
     /** The times of day 7 of [sevenDays] at [at], whose nightfall ends them. */
