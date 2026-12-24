@@ -1,5 +1,5 @@
-// Bug reports for testers: debug mode, its log on the phone, and a report the tester saves and sends. Shared by every
-// app built on this base, which adds its own sections to the report (ADR 0049).
+// Report a problem by email (ADR 0095), and for testers debug mode, its log on the phone and a full report they save
+// and send, to which each app built on this base adds its own sections (ADR 0049).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

@@ -4,7 +4,6 @@
     <string name="settings_about">About</string>
     <string name="about_version">Version</string>
     <string name="about_source">Source code on GitHub</string>
-    <string name="about_issues">Report a problem or suggest an idea</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_license">Free and open source under the GPL-3.0 license. Place names from GeoNames (geonames.org), under CC BY 4.0.</string>
     <string name="whats_new">What’s new</string>
@@ -14,4 +13,6 @@
     <string name="pool_count">%1$s of 40 seah</string>
     <string name="pool_full">40 seah, the water a mikvah holds: roughly 330 to 575 liters of rain, by the common shiurim.</string>
     <string name="celebration">Kiyum mitzvas onah! 🎉</string>
+    <!-- What she copies from Report a problem into an AI app of hers, under her own words. -->
+    <string name="report_prompt">Help me write a problem report for the people who make 40seah, a free, open source mikvah calendar app.\n\nRead the app’s code before you answer. It is public: %1$s. My version is at the end, and every release has a tag, such as v0.1.3. The docs folder explains the rules the app follows. If you cannot open the code, tell me, and do not guess what it says.\n\n1. Read my problem above, then the code for that part of the app.\n2. Ask me what is missing, one question at a time: what I did, what I expected and what the app showed.\n3. If the app is meant to work this way, explain it to me simply and ask if I still want to report it.\n4. Write the report in English, under 200 words: what I did, what I expected, what the app showed, and which of my settings matter. If you think you found the cause in the code, add it at the end, marked as a guess.\n\nTalk to me in the language I write in. Do not ask for names or real dates; if dates matter, count days instead, such as “day 12”. Do not tell me what the halacha is or whether I am permitted. I ask my rav about that.</string>
 </resources>

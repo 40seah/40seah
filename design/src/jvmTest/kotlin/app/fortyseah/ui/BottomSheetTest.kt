@@ -32,7 +32,7 @@ class BottomSheetTest : ScreenshotTests() {
             var time = scene.settle(scene.touch(from, Offset(0f, -60f), 10, scene.settle(0)))
             val sheet = scene.placedNodes().single { SemanticsProperties.PaneTitle in it.config }
             assertEquals(with(density) { bar.toPx() }, sheet.boundsInRoot.top)
-            val close = scene.placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.cancel)) }
+            val close = scene.nodeNamed(string(Res.string.cancel))
             time = scene.tapOn(close, time)
             scene.settle(time)
         }

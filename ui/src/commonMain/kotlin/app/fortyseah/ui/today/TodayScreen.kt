@@ -23,9 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
@@ -54,6 +52,7 @@ import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.holdOrTap
 import app.fortyseah.ui.parts.press
+import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
 import app.fortyseah.ui.res.change_location
@@ -269,12 +268,8 @@ internal fun StatusWord(
             Modifier
                 .padding(bottom = Space.Page, start = Space.Section, end = Space.Section)
                 .press(onWhy, label = stringResource(Res.string.why))
-                .semantics(
-                    mergeDescendants = true,
-                ) {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                },
+                .semantics(mergeDescendants = true) { heading() }
+                .sayChanges(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

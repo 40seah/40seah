@@ -484,8 +484,8 @@ class LocationTest : ScreenshotTests() {
     fun travelThatEndsTheSevenDaysSoonerAsksARavAndDropsTheGreeting() {
         val model = inSevenDays()
         val caution = plainTerms(string(Res.string.status_caution_seven_days_end_sooner_here))
-        val greeting = string(Res.string.moved_title).withPlace(jerusalem)
-        val follows = string(Res.string.moved_plain).withPlace(jerusalem)
+        val greeting = string(Res.string.moved_title, jerusalem.label!!)
+        val follows = string(Res.string.moved_plain, jerusalem.label!!)
         model.foundPlace(jerusalem)
         assertEquals(Travel.Moved(jerusalem, askRav = true), model.travel)
         drawingApp(model) {
@@ -499,12 +499,10 @@ class LocationTest : ScreenshotTests() {
         model.foundPlace(london)
         assertEquals(Travel.Moved(london, askRav = false), model.travel)
         drawingApp(model) {
-            assertTrue(string(Res.string.moved_title).withPlace(london) in texts(), "${texts()}")
-            assertTrue(string(Res.string.moved_plain).withPlace(london) in texts())
+            assertTrue(string(Res.string.moved_title, london.label!!) in texts(), "${texts()}")
+            assertTrue(string(Res.string.moved_plain, london.label!!) in texts())
         }
     }
-
-    private fun String.withPlace(place: Place) = replace("%1$" + "s", checkNotNull(place.label))
 
     @Test
     fun aCityChosenFromTheQuestionSpeaksOnlyOfARav() {
@@ -522,7 +520,7 @@ class LocationTest : ScreenshotTests() {
     fun updatingTheLocationFromTheQuestionShowsOneWindow() {
         val model = inLondon()
         val title = string(Res.string.travel_title)
-        val greeting = string(Res.string.moved_title).withPlace(london)
+        val greeting = string(Res.string.moved_title, london.label!!)
         drawingApp(model) {
             render()
             tap(string(Res.string.travel_update))
@@ -654,7 +652,7 @@ class LocationTest : ScreenshotTests() {
             waits.advance(10.seconds)
             render()
             assertEquals(Travel.Ask(jerusalem.timeZone, london), model.travel)
-            tap(string(Res.string.travel_still).withPlace(london))
+            tap(string(Res.string.travel_still, london.label!!))
             assertEquals(Travel.Moved(london, askRav = true), model.travel, "sooner than in Brooklyn")
         }
     }
@@ -791,7 +789,7 @@ class LocationTest : ScreenshotTests() {
             waits.advance(1.seconds)
             render()
             assertTrue(title in texts())
-            tap(string(Res.string.travel_still).withPlace(brooklyn))
+            tap(string(Res.string.travel_still, brooklyn.label!!))
             assertFalse(title in texts())
         }
     }
@@ -880,7 +878,7 @@ class LocationTest : ScreenshotTests() {
         drawingApp(model) {
             assertTrue(travel in texts() && saved !in texts(), "${texts()}")
             render()
-            tap(string(Res.string.travel_still).withPlace(brooklyn))
+            tap(string(Res.string.travel_still, brooklyn.label!!))
             assertTrue(saved in texts() && travel !in texts(), "${texts()}")
         }
     }
@@ -979,8 +977,8 @@ class LocationTest : ScreenshotTests() {
             val scrolls = scene.placedNodes().first { it.scrollsUpAndDown() }
             scrolls.config[SemanticsActions.ScrollBy].action?.invoke(0f, Float.MAX_VALUE)
             val scrolled = scene.settle(time)
-            val still = string(Res.string.travel_still).withPlace(brooklyn)
-            scene.settle(scene.tapOn(scene.nodeShowing(still), scrolled))
+            val still = string(Res.string.travel_still, brooklyn.label!!)
+            scene.tapText(still, scrolled)
         }
         assertTrue(stayed)
     }

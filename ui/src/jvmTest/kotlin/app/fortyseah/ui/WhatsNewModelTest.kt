@@ -9,9 +9,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.res.whats_new_beta
 import app.fortyseah.ui.res.whats_new_in
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
-import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -94,7 +92,7 @@ class WhatsNewModelTest {
         drawingApp(model) {
             render()
             tap(string(Res.string.whats_new))
-            assertTrue(runBlocking { getString(Res.string.whats_new_in, "0.1.2") } in texts())
+            assertTrue(string(Res.string.whats_new_in, "0.1.2") in texts())
         }
     }
 

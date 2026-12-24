@@ -20,6 +20,7 @@ import app.fortyseah.data.slot
 import app.fortyseah.data.time
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
+import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
@@ -363,8 +364,8 @@ enum class CardKind(
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
-    /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
-    REPORT(DiagnosticsRes.string.report_problem, LineIcon.EXPORT),
+    /** Report a problem, opened from About (ADR 0095). */
+    REPORT(DiagnosticsRes.string.report_problem),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
@@ -1657,9 +1658,13 @@ class AppModel(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
 
-    /** A problem report as of now (ADR 0049), with exact places and times. */
+    /** The app as a problem report names it, and where reports go (ADR 0095). */
+    val reportedApp: ReportedApp
+        get() = ReportedApp(APP_NAME, platform.appVersion, "help@40seah.org", "$REPOSITORY/issues")
+
+    /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =
-        clock.now().let { Report(APP_NAME, platform.appVersion, problemSections(store, place(), it), made = it) }
+        clock.now().let { Report(reportedApp, problemSections(store, place(), it), made = it) }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"

@@ -91,7 +91,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val why = string(Res.string.why)
         val open =
             whileComposed(rtl = rtl, content = dayCard) {
-                it.settle(it.tapOn(it.nodeShowing(why), 0))
+                it.tapText(why, 0)
                 it.texts()
             }
         // Found in the window the images are drawn in, with its insets.
