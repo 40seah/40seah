@@ -48,8 +48,8 @@ A value or piece that is missing is added here, once.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
-  - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
-    Today's check.
+  - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
+    buttons, the one in a picture under Help, their ring, and Today's check.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -119,7 +119,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
-  and under the title otherwise, so no word of the title breaks.
+  and under the title otherwise, so no word of the title breaks. `start` stands where the icon would.
+- `NumberTile`: a step's number in the tile an icon has, as a row's `start`, for a list to follow in order.
 - `PageTitle`: the title at the top of a tab's page.
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
@@ -157,7 +158,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
   chip or row (a day square, a calendar icon, the round button), with an optional name said aloud. A piece can
   follow the press through its interaction source, as the round button does to squeeze. Never call `clickable` in a
-  screen.
+  screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
@@ -166,7 +167,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
   twelve lobes that morphs on a spring), with an optional ring whose tone can quiet the fill (ADR 0071). At any size
-  from the small to the full one it is the full one scaled, and its label fits its face.
+  from the small to the full one it is the full one scaled, and its label fits its face. With no tap it is a picture
+  of one, such as How to's.
 - `StatusRing`: the ring around it, in segments for the status.
 - `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
 
@@ -438,7 +440,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
-- `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
+- `CardKind`, `title`, `icon`: every setting card, with its title and its icon. `offers` says whether this phone has
+  a card, so a row to it is shown.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
   per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
 - `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries the window shows to the city she was in, and
@@ -484,6 +487,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
   Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
 - `SourceCard`: a source's card, ending with its rule's row, in full.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/HowTo.kt`
+
+- `HowToGroup`, `HowTo`: the pages under Help, How to, and their headings, each with the tab and the cards it leads
+  to. A new page is one entry and its strings, found by name (ADR 0096).
+- `HowToList`, `HowToPage`: the list of the pages, and one page.
+- `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
@@ -602,6 +612,23 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `languageName`: the language row's value.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
   full.
+- `CardRow`: the row to a setting's card, with the card's own title and icon.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarScreen.kt` _(selected)_
+
+- `Weekdays`: the names of the days over the calendar's weeks.
+- `Swatch`, `TintSwatch`: a small sample of what the squares show, for a key, and one filled with a tint.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
+
+- `StatusWord`: Today's word, apart or permitted, with its mark for a question for the rav.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DaySquare.kt` _(selected)_
+
+- `WeekRow`: a week of the calendar's day squares, tinted and tapped as the calendar does, or a picture of one with
+  no tap.
+- `dayCircle`: the circle around a day's number, which grows with the phone's font size.
+- `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 

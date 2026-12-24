@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +29,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
@@ -157,13 +157,13 @@ private fun MonthSheet(
     val p = LocalPalette.current
     val type = MaterialTheme.typography
     val shape = RoundedCornerShape(Corner.Sheet)
-    val (circle, weekFloor) =
+    val circle = dayCircle()
+    val weekFloor =
         with(LocalDensity.current) {
-            val circle = (type.titleMedium.lineHeight.toDp() + Space.Small).coerceIn(Sizes.DayMark, Sizes.Touch)
             // The taller of a day's two second-line styles, so every month's weeks have the same floor; on the
             // Hebrew grid, a line more for the week's parsha.
             val day = maxOf(Sizes.Touch, circle + type.labelMedium.lineHeight.toDp())
-            circle to if (grid.hebrew) day + type.labelSmall.lineHeight.toDp() else day
+            if (grid.hebrew) day + type.labelSmall.lineHeight.toDp() else day
         }
     val inView = remember { BringIntoViewRequester() }
     val shownWeek = { find: (DayCell) -> Boolean -> grid.weeks.indexOfFirst { week -> week.any(find) } }
@@ -223,21 +223,7 @@ private fun MonthSheet(
                             if (ruled) drawLine(line, Offset(0f, size.height), Offset(size.width, size.height))
                         },
                 ) {
-                    Row(Modifier.fillMaxWidth().weight(1f)) {
-                        week.forEachIndexed { i, cell ->
-                            DaySquare(
-                                cell = cell,
-                                hebrew = grid.hebrew,
-                                otherDates = otherDates,
-                                isSelected = cell.date == selected,
-                                weekStart = i == 0,
-                                weekEnd = i == week.lastIndex,
-                                circle = circle,
-                                onClick = { onSelect(cell.date) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
-                    }
+                    WeekRow(week, Modifier.weight(1f), grid.hebrew, otherDates, selected, onSelect)
                     if (grid.hebrew) Parsha(week)
                 }
             }
@@ -262,7 +248,7 @@ private fun Parsha(week: List<DayCell>) {
 
 /** The days' names over the weeks, Sunday first. */
 @Composable
-private fun Weekdays() {
+internal fun Weekdays() {
     val p = LocalPalette.current
     Row(
         Modifier
@@ -302,7 +288,7 @@ private fun Key() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.Tight),
             ) {
-                Box(Modifier.size(Sizes.Swatch).softTint(color(tint.rgb(p)), RoundedCornerShape(Corner.Tiny)))
+                TintSwatch(tint)
                 Text(
                     stringResource(tint.keyName),
                     style = MaterialTheme.typography.labelMedium,
@@ -312,6 +298,14 @@ private fun Key() {
         }
     }
 }
+
+/** A small sample of what the squares show, for a key: [fill] draws it in the swatch's shape. */
+@Composable
+internal fun Swatch(fill: @Composable Modifier.(Shape) -> Modifier) =
+    Box(Modifier.size(Sizes.Swatch).fill(RoundedCornerShape(Corner.Tiny)))
+
+@Composable
+internal fun TintSwatch(tint: Tint) = Swatch { softTint(color(tint.rgb(LocalPalette.current)), it) }
 
 /** Main filled, overlay outlined, off plain: the state reads by shape, not colour. */
 @Composable
@@ -368,4 +362,4 @@ private fun CalendarIcons(
 }
 
 /** The most the phone's font-size setting enlarges the month: beyond it two digits no longer fit a square. */
-private const val GRID_FONT_SCALE = 1.5f
+internal const val GRID_FONT_SCALE = 1.5f

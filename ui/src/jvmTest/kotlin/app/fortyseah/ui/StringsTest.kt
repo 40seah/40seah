@@ -120,6 +120,18 @@ class StringsTest {
         }
     }
 
+    /** Hebrew and Yiddish quote a button's or a page's name; English writes it with a capital, which none can check. */
+    @Test
+    fun howToNamesEachButtonAsTheScreenDoes() =
+        TRANSLATIONS.forEach { language ->
+            val (howTo, others) = texts(language).entries.partition { it.key.startsWith("how_to_") }
+            // The calendar's icon for Hebrew dates is a letter, not a text.
+            val shown = others.map { it.value }.toSet() + "א"
+            val quoted = howTo.flatMap { text -> Regex("\"([^\"]+)\"").findAll(text.value).map { it.groupValues[1] } }
+            assertTrue(quoted.size > 20, "the names How to quotes are found")
+            assertEquals(emptyList(), quoted.filterNot { it in shown }, "$language names what no screen shows")
+        }
+
     @Test
     fun noNotificationTextMarksATerm() {
         val used =
