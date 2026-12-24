@@ -272,9 +272,6 @@ enum class Flag(
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
 
-    /** Today's line that points to Help, How to, until How to is first opened. */
-    HOW_TO_OPENED("how-to-opened"),
-
     /** Today offers to add past periods, until the first entry or "Not now". */
     PAST_PERIODS_OFFER("past-periods-offer"),
 
@@ -786,7 +783,6 @@ class AppModel(
     /** Opens [card] on top, or goes back to it when it is already open ([push]). */
     fun open(card: Card) {
         DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
-        if (card.kind == CardKind.HOW_TO && !flag(Flag.HOW_TO_OPENED)) setFlag(Flag.HOW_TO_OPENED, true)
         push(Page.Setting(card))
     }
 
