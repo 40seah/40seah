@@ -79,7 +79,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val parts = day.onahs.map { onah -> composed { keep -> keep(onahTimes(onah, day.place) to onahReasons(onah)) } }
         day.onahs.zip(parts).forEach { (onah, part) ->
             assertEquals(onah.why.size, part.second.lines().count { it.isNotEmpty() }, "one line for each reason")
-            val why = composed { keep -> keep(onahText(onah, day.place)) }
+            val why = composed { keep -> keep(onahText(onah, day.place.timeZone)) }
             assertEquals(1 + onah.why.size, why.lines().size, "Today's Why: the times, then one line for each reason")
         }
         val folded = textsDrawn(dayCard)

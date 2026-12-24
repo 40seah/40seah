@@ -202,7 +202,9 @@
     <string name="offer_past_title">Add your last periods?</string>
     <string name="offer_past_body">With a few past start dates, the calendar can show the onah days from the start.</string>
     <string name="offer_past_add">Add past periods</string>
-    <string name="offer_past_dismiss">Not now</string>
+    <string name="offer_reminders_title">Reminders are off</string>
+    <string name="offer_reminders_body">This phone no longer lets reminders from the app come.</string>
+    <string name="offer_dismiss">Not now</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>
@@ -226,6 +228,9 @@
     <string name="welcome_private">Private: what you enter stays on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
+    <string name="setup_later">Later</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_later_in_settings">You can change this later in Settings.</string>
 
     <!-- Where are you? -->
     <string name="where_title">Where are you?</string>
@@ -531,6 +536,8 @@
     <!-- Notifications -->
     <string name="notify_channel">Reminders</string>
     <string name="notify_public">Reminder</string>
+    <string name="notify_time_in_city">%1$s - %2$s</string>
+    <string name="notify_backup">Open the app to keep reminders coming</string>
     <string name="notify_hefsek">Hefsek by %1$s</string>
     <string name="notify_onah_night">Onah tonight from %1$s</string>
     <string name="notify_onah_day">Onah today from %1$s</string>
@@ -559,8 +566,13 @@
     <string name="notif_mikvah">Mikvah night</string>
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
-    <string name="notif_allow">Allow notifications</string>
+    <string name="notif_allow">Allow reminders</string>
     <string name="notif_locked">Locked, every notification says only "Reminder".</string>
+    <string name="notif_about">Get a reminder for a hefsek, an onah, bedikos and mikvah night.</string>
+    <string name="notif_keep">Keep them on if I don’t open the app for a while</string>
+    <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
+    <string name="notif_never_sleeping">Samsung: add to “Never sleeping apps”</string>
+    <string name="notif_never_sleeping_added">I added it</string>
     <string name="lead_15m">15 minutes</string>
     <string name="lead_30m">30 minutes</string>
     <string name="lead_1h">1 hour</string>
@@ -936,7 +948,7 @@
 
     <string name="how_to_reminders">Choose your reminders</string>
     <string name="how_to_reminders_1">In Settings, open Notifications and turn on the ones you want</string>
-    <string name="how_to_reminders_1_detail">If you see Allow notifications there, tap it first.</string>
+    <string name="how_to_reminders_1_detail">If Allow reminders is not ticked there, tap it first.</string>
     <string name="how_to_reminders_2">Under each, pick how long before it comes</string>
     <string name="how_to_reminders_3">Open Shabbat mode for the one before Shabbat and Yom Tov</string>
     <string name="how_to_reminders_note">Reminders for the bedikos of the seven clean days come only for the ones ticked under Bedikos.</string>

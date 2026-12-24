@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.KeyguardManager
 import android.app.LocaleManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -63,26 +64,71 @@ class AndroidPlatform(
         scope.launch(Dispatchers.IO) { File(activity.noBackupFilesDir, "places").deleteRecursively() }
     }
 
-    private val permission: ActivityResultLauncher<String> =
-        activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                refreshLocation()
-            } else if (promptMayBeOver && !offersRationale()) {
-                openAppPage()
+    /** A [permission] the phone's prompt asks for; after two refusals Android shows none, so [settings] opens. */
+    private inner class Prompt(
+        private val permission: String,
+        private val asked: Flag,
+        private val onAllowed: () -> Unit,
+        private val settings: () -> Unit,
+    ) {
+        val allowed: Boolean
+            get() = activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+        /** Asked for before, with no rationale to offer now: a refusal may mean the prompt never showed. */
+        private var mayBeOver = false
+
+        private val launcher =
+            activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (granted) {
+                    onAllowed()
+                } else if (mayBeOver && !offersRationale()) {
+                    settings()
+                }
             }
+
+        fun ask() {
+            mayBeOver = model.flag(asked) && !offersRationale()
+            model.setFlag(asked, true)
+            launcher.launch(permission)
         }
 
-    /** Location was asked for before, with no rationale to offer now: a refusal may mean the prompt never showed. */
-    private var promptMayBeOver = false
+        /** True after one refusal; false before any, and once Android stops showing the prompt. */
+        private fun offersRationale(): Boolean = activity.shouldShowRequestPermissionRationale(permission)
+    }
 
-    /** True after one refusal; false before any, and once Android stops showing the prompt. */
-    private fun offersRationale(): Boolean =
-        activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)
+    private val location =
+        Prompt(Manifest.permission.ACCESS_COARSE_LOCATION, Flag.LOCATION_ASKED, ::refreshLocation, ::openAppPage)
 
-    /** The app's page in the phone's Settings, where location can still be allowed. */
-    private fun openAppPage() =
+    /** Null where notifications need no permission. */
+    private val notifications =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Prompt(
+                Manifest.permission.POST_NOTIFICATIONS,
+                Flag.NOTIFICATIONS_ASKED,
+                app::rebuildReminders,
+                ::openNotificationPage,
+            )
+        } else {
+            null
+        }
+
+    /** The app's page in the phone's Settings: its permissions, and whether Android may pause it. */
+    private val appPage =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null))
+
+    private fun openAppPage() = activity.startActivity(appPage)
+
+    /** Opens the first of [pages] this phone has. */
+    private fun openFirst(vararg pages: Intent) {
+        for (page in pages) if (runCatching { activity.startActivity(page) }.isSuccess) return
+    }
+
+    private fun openNotificationPage() =
         activity.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)),
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
+                Settings.EXTRA_APP_PACKAGE,
+                activity.packageName,
+            ),
         )
 
     override fun accessibilityTimeout(millis: Long): Long =
@@ -96,25 +142,30 @@ class AndroidPlatform(
             millis
         }
 
-    private val notifications: ActivityResultLauncher<String> =
-        activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) app.rebuildReminders()
-        }
-
+    /** The app's notifications and its one channel are both on. */
     override val notificationsAllowed: Boolean
-        get() =
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                granted(Manifest.permission.POST_NOTIFICATIONS)
-
-    override fun requestNotifications() {
-        if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        get() {
+            val manager = activity.getSystemService(NotificationManager::class.java)
+            val channel = manager.getNotificationChannel(ReminderScheduler.CHANNEL)
+            return manager.areNotificationsEnabled() && channel?.importance != NotificationManager.IMPORTANCE_NONE
         }
+
+    /** The phone's page for them too where the permission is not what is missing. */
+    override fun requestNotifications() {
+        if (notifications?.allowed == false) notifications.ask() else openNotificationPage()
     }
+
+    override val pausesWhenUnused: Boolean? get() = activity.pausesWhenUnused()
+
+    override fun openPauseSetting() = openAppPage()
+
+    override val hasNeverSleepingList: Boolean get() = isSamsung
+
+    override fun openNeverSleepingList() = openFirst(neverSleepingList, appPage)
 
     override val canRequestLocation: Boolean get() = true
 
-    override val locationAllowed: Boolean get() = hasPermission()
+    override val locationAllowed: Boolean get() = location.allowed
 
     override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
 
@@ -130,13 +181,7 @@ class AndroidPlatform(
 
     override val uses24HourClock: Boolean get() = activity.phoneUses24HourClock()
 
-    /** The phone's prompt; after two refusals Android shows none, and the app's page in Settings opens instead. */
-    override fun requestLocation() {
-        if (hasPermission()) return refreshLocation()
-        promptMayBeOver = model.flag(Flag.LOCATION_ASKED) && !offersRationale()
-        model.setFlag(Flag.LOCATION_ASKED, true)
-        permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-    }
+    override fun requestLocation() = if (location.allowed) refreshLocation() else location.ask()
 
     override fun phoneLookup(offline: LocationService): LocationService? =
         phoneLookupName?.let { GoogleLocationService(activity, offline) }
@@ -234,11 +279,8 @@ class AndroidPlatform(
 
     // BackupManager.requestBackup is a SystemApi, so only the phone's backup screen can back up now. The first action
     // is AOSP Settings' own for that screen, which hands on to Google's; it is not in the SDK.
-    override fun openBackupSettings() {
-        listOf("com.android.settings.BACKUP_SETTINGS", Settings.ACTION_SETTINGS).any {
-            runCatching { activity.startActivity(Intent(it)) }.isSuccess
-        }
-    }
+    override fun openBackupSettings() =
+        openFirst(Intent("com.android.settings.BACKUP_SETTINGS"), Intent(Settings.ACTION_SETTINGS))
 
     private val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
 
@@ -303,14 +345,9 @@ class AndroidPlatform(
 
     fun close() = scope.cancel()
 
-    private fun hasPermission(): Boolean = granted(Manifest.permission.ACCESS_COARSE_LOCATION)
-
-    private fun granted(permission: String): Boolean =
-        activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
-
-    @SuppressLint("MissingPermission") // Checked by hasPermission() before every call.
+    @SuppressLint("MissingPermission") // Checked before every call.
     private fun refreshLocation() {
-        if (!hasPermission()) return
+        if (!location.allowed) return
         val provider = bestProvider() ?: return
         locations.getLastKnownLocation(provider)?.let(::publish)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

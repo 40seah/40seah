@@ -50,6 +50,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The phone's notification settings for the app link here. It has no window, and a task of its own, so
+             however the phone starts it the app keeps its one window and a file picker open over it. -->
+        <activity
+            android:name=".NotificationSettingsLink"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.NOTIFICATION_PREFERENCES" />
+            </intent-filter>
+        </activity>
         <!-- Not exported: only the app's own alarms and the system broadcasts below reach it. -->
         <receiver
             android:name=".ReminderReceiver"

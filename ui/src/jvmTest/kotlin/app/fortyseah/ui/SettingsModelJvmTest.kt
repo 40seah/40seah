@@ -16,6 +16,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Zman
 import app.fortyseah.ui.model.title
@@ -46,12 +47,14 @@ class SettingsModelJvmTest {
     private fun modelInBrooklyn() = model().also { it.chooseDefaultPlace(brooklyn) }
 
     @Test
-    fun firstRunIsWelcomeAndWhereSheIsWhereTheLanguageCannotBeChosen() {
+    fun firstRunSkipsTheLanguageWhereItCannotBeChosen() {
         val model = model()
         assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
         assertEquals(SetupStep.WHERE, model.setup)
         model.chooseDefaultPlace(brooklyn)
+        model.nextStep()
+        assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
@@ -63,6 +66,8 @@ class SettingsModelJvmTest {
         repeat(5) { model.nextStep() }
         assertEquals(SetupStep.WHERE, model.setup)
         model.chooseDefaultPlace(brooklyn)
+        model.nextStep()
+        assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
         assertNull(model.setup)
     }
@@ -98,18 +103,18 @@ class SettingsModelJvmTest {
     @Test
     fun finishingTheFirstRunOffersPastPeriodsOnToday() {
         val model = model()
-        assertFalse(model.pastPeriodsOffer())
+        assertNull(model.offer())
         model.pastFirstRun()
-        assertTrue(model.pastPeriodsOffer())
-        assertTrue(model().pastPeriodsOffer())
+        assertEquals(Offer.PAST_PERIODS, model.offer())
+        assertEquals(Offer.PAST_PERIODS, model().offer())
     }
 
     @Test
     fun notNowHidesTheOfferForGood() {
         val model = model().pastFirstRun()
-        model.dismissPastPeriodsOffer()
-        assertFalse(model.pastPeriodsOffer())
-        assertFalse(model().pastPeriodsOffer())
+        model.dismiss(Offer.PAST_PERIODS)
+        assertNull(model.offer())
+        assertNull(model().offer())
     }
 
     @Test
@@ -120,15 +125,15 @@ class SettingsModelJvmTest {
         model.editConfirming()
         model.deleteEditing()
         assertTrue(store.entries.active().isEmpty())
-        assertFalse(model.pastPeriodsOffer())
-        assertFalse(model().pastPeriodsOffer())
+        assertNull(model.offer())
+        assertNull(model().offer())
     }
 
     @Test
     fun aPhoneSetUpBeforeThisChangeNeverSeesTheOffer() {
         store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
         assertNull(model().setup)
-        assertFalse(model().pastPeriodsOffer())
+        assertNull(model().offer())
     }
 
     @Test

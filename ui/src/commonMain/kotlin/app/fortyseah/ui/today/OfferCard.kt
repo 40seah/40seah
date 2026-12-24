@@ -7,36 +7,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.TitledNote
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.offer_past_add
-import app.fortyseah.ui.res.offer_past_body
-import app.fortyseah.ui.res.offer_past_dismiss
-import app.fortyseah.ui.res.offer_past_title
+import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
-/** The card at the top of Today asking for past start dates, once, after the first run. */
+/** The card at the top of Today with an [offer] to take or leave. */
 @Composable
-fun PastPeriodsOffer(
-    onAdd: () -> Unit,
+fun OfferCard(
+    offer: Offer,
+    onTake: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Box(Modifier.padding(horizontal = Space.Page)) {
         RowsCard {
-            TitledNote(stringResource(Res.string.offer_past_title), stringResource(Res.string.offer_past_body)) {
-                // Where both do not fit across, Not now goes under Add rather than squeeze to a letter a line.
+            TitledNote(stringResource(offer.title), stringResource(offer.body)) {
+                // Where both do not fit across, Not now goes under the other rather than squeeze to a letter a line.
                 FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = Space.Small),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    val add = stringResource(Res.string.offer_past_add)
-                    QuietButton(add, onAdd, tint = color(LocalPalette.current.accentText))
-                    QuietButton(stringResource(Res.string.offer_past_dismiss), onDismiss)
+                    QuietButton(stringResource(offer.take), onTake, tint = color(LocalPalette.current.accentText))
+                    QuietButton(stringResource(Res.string.offer_dismiss), onDismiss)
                 }
             }
         }

@@ -39,6 +39,7 @@ import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
 import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.ExplainPage
@@ -98,9 +99,9 @@ fun TodayScreen(
     onLine: (StatusLine) -> Pair<StringResource, () -> Unit>? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
-    pastPeriodsOffer: Boolean = false,
-    onAddPastPeriods: () -> Unit = {},
-    onDismissOffer: () -> Unit = {},
+    offer: Offer? = null,
+    onTakeOffer: (Offer) -> Unit = {},
+    onDismissOffer: (Offer) -> Unit = {},
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
@@ -133,7 +134,7 @@ fun TodayScreen(
             floor = Sizes.SmallRoundButton,
             top = {
                 DateLine(state, openShailahs, onOpenShailahs, notifications)
-                if (pastPeriodsOffer) PastPeriodsOffer(onAddPastPeriods, onDismissOffer)
+                if (offer != null) OfferCard(offer, { onTakeOffer(offer) }, { onDismissOffer(offer) })
             },
             above = {
                 StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)
@@ -219,7 +220,7 @@ private fun StatusLines(
     state.view.lines.forEachIndexed { i, line ->
         val tap = line.day?.let { day -> Res.string.show_day to { onShowDay(day) } } ?: onLine(line)
         LinkLine(
-            statusText(line, state.place),
+            statusText(line, state.place.timeZone),
             tap?.second,
             strong = i == 0,
             label = tap?.let { stringResource(it.first) },
@@ -298,10 +299,10 @@ private fun whyPage(
     val term = state.view.tone.word
     return ExplainPage(term.key) {
         val onahs = remember { today()?.onahs.orEmpty() }
-        val lines = state.view.lines.map { statusText(it, state.place) }
+        val lines = state.view.lines.map { statusText(it, state.place.timeZone) }
         val parts =
             listOf(lines.joinToString("\n")) +
-                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place) } +
+                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place.timeZone) } +
                 stringResource(term.about)
         Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }

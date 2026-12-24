@@ -1,14 +1,15 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.NotificationPrefs
@@ -16,10 +17,15 @@ import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.parts.Chip
 import app.fortyseah.ui.parts.ChipsBlock
 import app.fortyseah.ui.parts.LineField
+import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.OutlineButton
+import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.TimeDialog
+import app.fortyseah.ui.parts.ToggleRow
+import app.fortyseah.ui.rememberFlag
+import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
@@ -32,12 +38,21 @@ import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_bedikos_none
+import app.fortyseah.ui.res.notif_keep
+import app.fortyseah.ui.res.notif_keep_how
 import app.fortyseah.ui.res.notif_locked
+import app.fortyseah.ui.res.notif_never_sleeping
+import app.fortyseah.ui.res.notif_never_sleeping_added
 import app.fortyseah.ui.res.shabbos_explain
+import app.fortyseah.ui.text.onOff
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.timeText
-import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -49,13 +64,7 @@ fun NotificationChoices(
     platform: Platform,
 ) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
-    if (!platform.notificationsAllowed) {
-        OutlineButton(
-            stringResource(Res.string.notif_allow),
-            platform::requestNotifications,
-            Modifier.fillMaxWidth().padding(vertical = Space.Small),
-        )
-    }
+    ReminderPermissions(model, platform)
     Note(stringResource(Res.string.notif_locked))
     // The status before Shabbos and Yom Tov has a card of its own.
     (ReminderKind.entries - ReminderKind.REST_STATUS).forEach { kind ->
@@ -64,6 +73,52 @@ fun NotificationChoices(
         } else {
             ReminderSwitch(kind, prefs, model::setNotificationPrefs)
         }
+    }
+}
+
+/**
+ * What the phone has to allow for reminders to come, and to keep coming while the app is not opened: each line opens
+ * the phone's own page until it is done. The last is on a list the app cannot read, so she says when it is.
+ */
+@Composable
+fun ReminderPermissions(
+    model: AppModel,
+    platform: Platform,
+) = Section(null) {
+    val allowed = model.rememberNotificationsAllowed(platform)
+    PermissionRow(Res.string.notif_allow, allowed, platform::requestNotifications)
+    if (allowed) {
+        model.rememberFromPhone { platform.pausesWhenUnused }?.let { pauses ->
+            PermissionRow(Res.string.notif_keep, !pauses, platform::openPauseSetting, Res.string.notif_keep_how)
+        }
+        if (platform.hasNeverSleepingList) {
+            ListRow(stringResource(Res.string.notif_never_sleeping), onClick = platform::openNeverSleepingList)
+            ToggleRow(
+                stringResource(Res.string.notif_never_sleeping_added),
+                model.rememberFlag(Flag.NEVER_SLEEPING),
+                { model.setFlag(Flag.NEVER_SLEEPING, it) },
+            )
+        }
+    }
+}
+
+/** Whether the phone lets reminders come. */
+@Composable
+internal fun AppModel.rememberNotificationsAllowed(platform: Platform): Boolean =
+    rememberFromPhone { platform.notificationsAllowed == true }
+
+/** Something for the phone to allow: a tap opens where, told [how]; once [done], a check and no tap. */
+@Composable
+private fun PermissionRow(
+    title: StringResource,
+    done: Boolean,
+    onOpen: () -> Unit,
+    how: StringResource? = null,
+) {
+    if (!done) return ListRow(stringResource(title), detail = how?.let { stringResource(it) }, onClick = onOpen)
+    val on = onOff(true)
+    RowFrame(stringResource(title), Modifier.semantics(mergeDescendants = true) { stateDescription = on }) {
+        LineIconView(LineIcon.CHECK, color(LocalPalette.current.text))
     }
 }
 

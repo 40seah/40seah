@@ -34,6 +34,7 @@ first_run() {
   # City names are in English letters in every language.
   step "Brooklyn, NY"
   step @setup_continue
+  step @setup_done
   step @offer_past_add
   add_past_date 2026 11 18
   add_past_date 2026 10 20

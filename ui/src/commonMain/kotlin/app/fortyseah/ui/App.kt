@@ -105,7 +105,7 @@ private fun Screens(
 
     // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may
     // be old. One reported later is checked as it comes.
-    LaunchedEffect(model.returnedAt, model.inFront, model.locked) {
+    LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.setup == null) {
         if (platform.locationAllowed) delay(FIND_TIME)
         snapshotFlow { model.location }.collect { model.checkTravel() }
     }
@@ -120,7 +120,7 @@ private fun Screens(
         }
 
         model.setup != null -> {
-            // The first run's steps are a back stack of their own; on Welcome alone, Back is the phone's.
+            // The questions asked are a back stack of their own; on the first, Back is the phone's.
             NavDisplay(model.setupSteps, onBack = { model.stepBack?.invoke() }) { step ->
                 NavEntry(step) { FirstRun(step, model, platform) }
             }
@@ -155,6 +155,10 @@ private fun Screens(
     }
 }
 
+/** The entries whose save she has still to confirm, read again whenever anything is saved. */
+@Composable
+private fun AppModel.rememberConfirming() = remember(revision) { confirming }
+
 /** The one window she has to answer now, if any: where she is after travel, then the first save to be confirmed. */
 @Composable
 private fun WaitingWindow(
@@ -170,7 +174,7 @@ private fun WaitingWindow(
             onSeen = model::sawTravel,
         )
     }
-    val saved = remember(model.revision) { model.confirming }
+    val saved = model.rememberConfirming()
     if (saved.isEmpty()) return
     // Each save has a window of its own, so an answer meant for the one before does not reach it.
     key(saved.map { it.id }) {
@@ -283,15 +287,18 @@ private fun TabPage(
                 onWeek = model::openBedikahWeek,
                 onChangeLocation =
                     { model.open(Card(CardKind.WHERE)) }.takeIf { model.rememberLocationOff(platform) },
-                // Read again whenever an entry is saved or restored, which all bump the revision.
-                pastPeriodsOffer = remember(model.revision) { model.pastPeriodsOffer() },
-                onAddPastPeriods = { model.open(Card(CardKind.PAST_PERIODS)) },
-                onDismissOffer = model::dismissPastPeriodsOffer,
+                offer = model.rememberFromPhone { model.offer() },
+                onTakeOffer = model::take,
+                onDismissOffer = model::dismiss,
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
             )
-            remember(model.revision) { model.whatsNew() }?.let { WhatsNewSheet(it, model::sawWhatsNew) }
+            val whatsNew = remember(model.revision) { model.whatsNew() }
+            if (whatsNew != null) WhatsNewSheet(whatsNew, model::sawWhatsNew)
+            // Whatever waits for her answer comes before a question about settings.
+            val waits = whatsNew != null || model.travel != null || model.rememberConfirming().any()
+            LaunchedEffect(waits) { if (!waits) model.askNew() }
             missing?.let { m ->
                 MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->
                     missing = null

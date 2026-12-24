@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalWindowInfo
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
@@ -68,6 +69,7 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AppTime
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupRecord
+import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
@@ -75,8 +77,10 @@ import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.ReminderSchedule
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TimeChoice
@@ -129,6 +133,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -141,6 +146,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -197,14 +203,26 @@ interface Platform {
     /** Switches the app's language; null follows the phone again. The screens are recreated. */
     fun chooseLanguage(tag: String?) {}
 
-    /** Whether the phone lets this app post notifications. */
-    val notificationsAllowed: Boolean get() = true
+    /** Whether the phone lets this app post notifications; null until the phone has answered. */
+    val notificationsAllowed: Boolean? get() = true
 
     /** The time zone the phone's own clock is on now; null where it is not asked about. */
     val timeZone: TimeZone? get() = null
 
-    /** Asks for permission to post notifications, with the phone's prompt if needed. */
+    /** Asks for permission to post notifications: the phone's prompt, or its settings once it no longer prompts. */
     fun requestNotifications() {}
+
+    /** Whether the phone may stop this app, reminders and all, when it is left unopened; null where phones never do. */
+    val pausesWhenUnused: Boolean? get() = null
+
+    /** Opens the phone's page with the switch behind [pausesWhenUnused]. */
+    fun openPauseSetting() {}
+
+    /** Whether the phone has a list of its own of apps it never puts to sleep, which the app cannot read (Samsung). */
+    val hasNeverSleepingList: Boolean get() = false
+
+    /** Opens that list. */
+    fun openNeverSleepingList() {}
 
     /** The phone's own backup service, "Google" or "Apple", or null where backup is not offered. */
     val backupName: String? get() = null
@@ -277,6 +295,15 @@ enum class Flag(
 
     /** The phone has been asked for location once: Android stops showing its prompt after two refusals. */
     LOCATION_ASKED("location-asked"),
+
+    /** The same for notifications. */
+    NOTIFICATIONS_ASKED("notifications-asked"),
+
+    /** The phone let reminders come when the app was last open, and she has not said Not now since it stopped. */
+    REMINDERS_CAME("reminders-came"),
+
+    /** She says the app is on the phone's own list of apps that never sleep, which the app cannot read. */
+    NEVER_SLEEPING("never-sleeping"),
 }
 
 /** A switch, read again whenever a setting changes. */
@@ -294,6 +321,13 @@ fun AppModel.rememberShitos(): Map<LuachZman, List<Shita>> = remember(revision) 
 /** Where times are worked out for ([AppModel.place]), read again when a setting or the location changes. */
 @Composable
 fun AppModel.rememberPlace(): Place? = remember(revision, location) { place() }
+
+/** What [read] asks the phone, asked again on the way back from its prompt or its settings, or once it finds her. */
+@Composable
+fun <T> AppModel.rememberFromPhone(read: () -> T): T {
+    val focused = LocalWindowInfo.current.isWindowFocused
+    return remember(revision, location, inFront, focused) { read() }
+}
 
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable
@@ -401,10 +435,23 @@ data class KavuaState(
     val now: Instant = Instant.DISTANT_PAST,
 )
 
-enum class SetupStep {
-    WELCOME,
-    LANGUAGE,
-    WHERE,
+/**
+ * The questions the first run asks, in order. After an update a phone is asked once each whose [number] is above the
+ * last it was asked ([AppModel.askNew]): a new question, or an old one needing a new answer, takes the next number.
+ */
+enum class SetupStep(
+    val number: Int,
+) {
+    WELCOME(1),
+    LANGUAGE(1),
+    WHERE(1),
+    REMINDERS(2),
+    ;
+
+    companion object {
+        /** The highest number: where a phone asked everything stands. */
+        val LATEST: Int = entries.maxOf { it.number }
+    }
 }
 
 /** The Today screen's content for one moment. */
@@ -622,7 +669,8 @@ class AppModel(
         val picked = location?.takeIf { it.source == LocationSource.CHOSEN }?.place
         if (offClock && picked != null && !offPhonesClock(picked)) return
         val from = place()
-        if (setup == null) movedFrom = movedFrom ?: from
+        // In the first run she is only now saying where she is.
+        if (asked() > 0) movedFrom = movedFrom ?: from
         keep(found)
         if (place != from) cityArrivedLate(place)
         if (!offClock) {
@@ -758,20 +806,16 @@ class AppModel(
         }
     }
 
-    /** The first-run step on screen, or null once setup is done. */
+    /** The question on screen, of the first run or new since an update; null when none is asked. */
     var setup: SetupStep? by mutableStateOf(null)
         private set
 
     init {
         location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
-        if (store.settings[SETUP_DONE_KEY] == null) {
-            if (store.entries.active().isEmpty()) {
-                setup = firstStep()
-            } else {
-                store.settings.put(SETUP_DONE_KEY, JsonPrimitive(true))
-            }
-        }
+        if (asked() == 0) setup = steps().first()
+        // From before this was kept, or restored: counted from now.
+        if (lastOpened() == null) keepOpened()
     }
 
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
@@ -790,37 +834,71 @@ class AppModel(
         if (stack.last() is Page.Setting) stack.removeAt(stack.lastIndex)
     }
 
-    private fun steps(): List<SetupStep> =
-        SetupStep.entries.filter {
-            it != SetupStep.LANGUAGE || offers(CardKind.LANGUAGE)
+    /**
+     * The highest [SetupStep.number] this phone was asked: 0 before its first run. One set up before the numbers, or
+     * with entries restored from a backup, was asked the first ones.
+     */
+    private fun asked(): Int =
+        store.settings[ASKED_KEY]?.jsonPrimitive?.intOrNull
+            ?: if (neverSetUp && store.entries.active().isEmpty()) 0 else 1
+
+    /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
+    private val neverSetUp: Boolean get() = store.settings[SETUP_DONE_KEY] == null
+
+    /** The questions this phone has still to be asked. */
+    private fun steps(): List<SetupStep> {
+        val asked = asked()
+        return SetupStep.entries.filter { it.number > asked && applies(it) }
+    }
+
+    private fun applies(step: SetupStep): Boolean =
+        when (step) {
+            SetupStep.WELCOME, SetupStep.WHERE -> true
+            SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
+            SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
         }
 
-    private fun firstStep(): SetupStep = steps().first()
+    /** Reminders come here now, but not once Android pauses the app. */
+    private fun remindersMayStop(): Boolean =
+        platform.notificationsAllowed == true && platform.pausesWhenUnused == true && !notificationPrefs().allOff
 
-    /** The first-run step [offset] places from the one on screen, if there is one. */
+    /** The step [offset] places from the one on screen, if there is one. */
     private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
 
-    /** The first-run steps up to and including the one on screen, the first run's back stack; empty once done. */
+    /** The steps up to and including the one on screen, a back stack of their own; empty when none is asked. */
     val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
 
-    /** Back on a first-run step goes to the one before; null on the first. */
+    /** Back on a step goes to the one before; null on the first. */
     val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
 
-    /** The next first-run step; after "Where are you?", once a place is known, Today opens, offering past periods. */
+    /** The next step, or Today after the last; "Where are you?" waits until a place is known. */
     fun nextStep() {
         if (setup == null || (setup == SetupStep.WHERE && place() == null)) return
         val next = stepAway(1)
-        if (next == null) {
-            put(SETUP_DONE_KEY, JsonPrimitive(true))
-            // Reminders are on by default; finishing is when the phone asks to allow them.
-            platform.requestNotifications()
-            setFlag(Flag.PAST_PERIODS_OFFER, true)
-            // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
-            store.settings.startsWithNone(true)
-            // A new phone has nothing new to see: What's new waits for the next update.
-            sawWhatsNew()
-        }
+        if (next == null) askedAll()
         setup = next
+    }
+
+    /** Asks the questions new since this phone was last asked, if any, once What's new is closed. */
+    fun askNew() {
+        if (setup != null || locked || asked() >= SetupStep.LATEST || whatsNew() != null) return
+        setup = steps().firstOrNull()
+        if (setup == null) askedAll()
+    }
+
+    /** Every question was asked or passed over; after a first run Today also offers past periods. */
+    private fun askedAll() {
+        val firstRun = asked() == 0
+        // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
+        if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
+        put(SETUP_DONE_KEY, JsonPrimitive(true))
+        put(ASKED_KEY, JsonPrimitive(SetupStep.LATEST))
+        if (!firstRun) return
+        setFlag(Flag.PAST_PERIODS_OFFER, true)
+        // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
+        store.settings.startsWithNone(true)
+        // A new phone has nothing new to see: What's new waits for the next update.
+        sawWhatsNew()
     }
 
     /** What Today shows once after an update, past the first run and the lock; null until the next update. */
@@ -833,10 +911,29 @@ class AppModel(
     /** What's new was closed, or had nothing to show for this version. */
     fun sawWhatsNew() = put(WHATS_NEW_KEY, JsonPrimitive(platform.release))
 
-    /** Whether Today offers past periods; [entriesChanged] ends the offer for good once any entry is recorded. */
-    fun pastPeriodsOffer(): Boolean = flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
+    /** What the card at the top of Today offers, if anything. */
+    fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
 
-    fun dismissPastPeriodsOffer() = setFlag(Flag.PAST_PERIODS_OFFER, false)
+    private fun applies(offer: Offer): Boolean =
+        flag(offer.flag) &&
+            when (offer) {
+                Offer.REMINDERS_OFF -> platform.notificationsAllowed == false && !notificationPrefs().allOff
+                Offer.PAST_PERIODS -> store.entries.active().isEmpty()
+            }
+
+    fun take(offer: Offer) =
+        when (offer) {
+            Offer.REMINDERS_OFF -> platform.requestNotifications()
+            Offer.PAST_PERIODS -> open(Card(CardKind.PAST_PERIODS))
+        }
+
+    /** Not now: past periods are not offered again, nor are reminders until they have come again. */
+    fun dismiss(offer: Offer) = setFlag(offer.flag, false)
+
+    /** Remembers that the phone lets reminders come, to say so if it stops. */
+    private fun noteReminders() {
+        if (platform.notificationsAllowed == true && !flag(Flag.REMINDERS_CAME)) setFlag(Flag.REMINDERS_CAME, true)
+    }
 
     /** The time [chosen] gives at the [snapshot]'s place, for a bedikah in its [slot]. */
     private fun timeOf(
@@ -950,7 +1047,7 @@ class AppModel(
 
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
     private fun entriesChanged() {
-        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismissPastPeriodsOffer()
+        if (flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isNotEmpty()) dismiss(Offer.PAST_PERIODS)
         revision++
     }
 
@@ -1155,19 +1252,58 @@ class AppModel(
 
     fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
-    /** The rolling reminder schedule from [now], and those already due that still matter; none with no place. */
-    fun reminders(now: Instant = clock.now()): ReminderSchedule {
-        val snapshot = snapshot(now) ?: return ReminderSchedule(emptyList(), emptyList())
+    /** The reminders over [span], and those already due that still matter; none with no place. */
+    fun reminders(span: ReminderSpan): ReminderSchedule {
+        val snapshot = snapshot() ?: return ReminderSchedule(emptyList(), emptyList())
         return Reminders.schedule(
             snapshot,
             notificationPrefs(),
+            span,
             checkedOff = handledBedikos(store.entries.active(), snapshot),
         )
     }
 
+    /** Why this Android phone may stop the reminders, by what `Platform` names the same; asked behind the app too. */
+    fun backupsNeeded(
+        pausesWhenUnused: Boolean?,
+        hasNeverSleepingList: Boolean,
+    ): Set<BackupReminders> =
+        setOfNotNull(
+            BackupReminders.SAMSUNG.takeIf { hasNeverSleepingList && !flag(Flag.NEVER_SLEEPING) },
+            BackupReminders.PAUSED.takeIf { pausesWhenUnused == true },
+        )
+
+    /** Whether a reminder about something over at [ends] may show now: not once it is, nor on Shabbos or Yom Tov. */
+    fun mayRemind(ends: Instant): Boolean = clock.now() < ends && snapshot()?.resting != true
+
+    /** When to ask her to open the app, by the phone's clock, where [which] may stop reminders; none with no place. */
+    fun backups(which: Set<BackupReminders>): List<LocalDateTime> {
+        val snapshot = snapshot() ?: return emptyList()
+        val phones = TimeZone.currentSystemDefault()
+        val opened = lastOpened()?.toLocalDateTime(phones) ?: return emptyList()
+        return Reminders.backups(
+            snapshot,
+            notificationPrefs(),
+            opened.date,
+            clock.now().toLocalDateTime(phones),
+            which,
+        )
+    }
+
+    /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
+    private fun lastOpened(): Instant? =
+        store.settings[LAST_OPENED_KEY]
+            ?.jsonPrimitive
+            ?.longOrNull
+            ?.let(Instant::fromEpochMilliseconds)
+
+    /** Kept without a new [revision]: no screen shows it. */
+    private fun keepOpened() = store.settings.put(LAST_OPENED_KEY, JsonPrimitive(clock.now().toEpochMilliseconds()))
+
     /** A platform setting outside the store changed: screens read it again. */
     fun platformChanged() {
         revision++
+        noteReminders()
     }
 
     /** Searches through the chosen lookup, with the city list in the app behind it. */
@@ -1697,9 +1833,11 @@ class AppModel(
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
+        keepOpened()
         settleLocation()
         returnedAt = clock.now()
         platform.onReturn()
+        noteReminders()
         inFront = true
         // Back on the clock of the place it asks about: no wait for the phone to find her.
         (travel as? Travel.Ask)?.let { if (!offPhonesClock(it.place)) travel = null }
@@ -1715,6 +1853,9 @@ class AppModel(
     fun leaveApp() {
         inFront = false
         leftAt = clock.now()
+        keepOpened()
+        // Allowed since she opened the app, as in setup.
+        noteReminders()
         entry.leaveApp()
         platform.onLeave()
     }
@@ -1870,6 +2011,12 @@ class AppModel(
 
     internal companion object {
         const val SETUP_DONE_KEY = "setup-done"
+
+        /** The highest number of a [SetupStep] this phone was asked; kept on the phone only. */
+        const val ASKED_KEY = "asked"
+
+        /** When the app was last on screen, in epoch milliseconds; kept on the phone only. */
+        const val LAST_OPENED_KEY = "last-opened"
         const val NOTIFICATIONS_KEY = "notifications"
 
         /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */

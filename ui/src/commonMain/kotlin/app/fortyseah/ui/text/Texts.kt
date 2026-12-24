@@ -213,12 +213,13 @@ fun statusText(
     line: StatusLine,
     place: Place,
 ): String {
-    val text = statusWords(line, place.timeZone)
+    val text = statusText(line, place.timeZone)
     return if (line.namesCity) textInPlace(text, place, current = place) else text
 }
 
+/** A status line on Today, which names no city: with location on she is there, with it off a line under it says. */
 @Composable
-private fun statusWords(
+fun statusText(
     line: StatusLine,
     tz: TimeZone,
 ): String =
@@ -388,24 +389,25 @@ fun onahName(onah: Onah): String =
 @Composable
 fun parshaName(parsha: JewishCalendar.Parsha): String = stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1]
 
-/** What Today's Why says of an onah under its name: [onahTimes], then [onahReasons]. */
+/** An onah's times and reasons for Today's Why, which names no city either. */
 @Composable
 fun onahText(
     onah: OnahDetail,
-    place: Place,
-): String = listOf(onahTimes(onah, place), onahReasons(onah)).filter { it.isNotEmpty() }.joinToString("\n")
+    tz: TimeZone,
+): String = listOf(onahTimes(onah, tz), onahReasons(onah)).filter { it.isNotEmpty() }.joinToString("\n")
 
-/** When an onah begins and ends at [place], each end with its weekday when it crosses midnight ([onahTime]). */
+/** An onah's start and end on the day card, with its city. */
 @Composable
 fun onahTimes(
     onah: OnahDetail,
     place: Place,
-): String {
-    val tz = place.timeZone
-    val start = onahTime(onah.start, onah, tz)
-    val end = onahTime(onah.end, onah, tz)
-    return textInPlace(stringResource(Res.string.status_onah_times, start, end), place, current = place)
-}
+): String = textInPlace(onahTimes(onah, place.timeZone), place, current = place)
+
+@Composable
+private fun onahTimes(
+    onah: OnahDetail,
+    tz: TimeZone,
+): String = stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz))
 
 /** Every reason for an onah, one to a line. */
 @Composable

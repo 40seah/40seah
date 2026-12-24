@@ -25,6 +25,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
@@ -37,10 +38,11 @@ import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
-/** [this] model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs. */
+/** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
     apply {
         if (place() == null) chooseDefaultPlace(brooklyn)
+        askNew()
         while (setup != null) nextStep()
     }
 
@@ -163,9 +165,7 @@ fun sampleModel(
     val clock = TestClock(at)
     val store = freshStore(clock).also { it.add(sampleCycle()) }
     bedikos?.let(store.settings::saveBedikahPlan)
-    return AppModel(store, NoPlatform, clock).also {
-        it.chooseDefaultPlace(brooklyn)
-    }
+    return AppModel(store, NoPlatform, clock).pastFirstRun()
 }
 
 fun LocalStore.add(history: History) =
@@ -179,13 +179,13 @@ fun LocalStore.add(history: History) =
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-    pastPeriodsOffer: Boolean = false,
+    offer: Offer? = null,
     onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
     {},
     openShailahs = openShailahs,
-    pastPeriodsOffer = pastPeriodsOffer,
+    offer = offer,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
     onChangeLocation = onChangeLocation,
 )

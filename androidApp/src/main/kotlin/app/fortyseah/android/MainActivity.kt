@@ -1,5 +1,8 @@
 package app.fortyseah.android
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -65,3 +68,7 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 }
+
+/** Brings the app to the front as its icon does, with whatever was open over it, such as a file picker. */
+internal fun Context.toFront(): Intent =
+    Intent.makeMainActivity(ComponentName(this, MainActivity::class.java)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

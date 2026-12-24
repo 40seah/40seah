@@ -7,11 +7,13 @@ import app.fortyseah.design.res.weekdays
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
-import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.notify_backup
 import app.fortyseah.ui.res.notify_bedikah
 import app.fortyseah.ui.res.notify_bedikah_after_onah
 import app.fortyseah.ui.res.notify_bedikah_sunset
@@ -29,10 +31,12 @@ import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.res.notify_separated_part
 import app.fortyseah.ui.res.notify_separated_shabbos
 import app.fortyseah.ui.res.notify_separated_yomtov
+import app.fortyseah.ui.res.notify_time_in_city
 import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.yomtov
 import app.fortyseah.zmanim.ui.res.shabbos
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
@@ -55,36 +59,40 @@ data class NotificationText(
 }
 
 /**
- * Locked, a notification says only "Reminder", "Shabbat" or "Yom Tov"; with Hide notification details on, the
- * unlocked text is the user's own words too, or "Reminder" when they wrote none.
+ * Locked, a notification says only "Reminder", "Shabbat" or "Yom Tov"; with Hide notification details on, see
+ * [notification]. Each time in the full words names the [city] it is for, if given.
  */
 suspend fun reminderText(
     reminder: Reminder,
     prefs: NotificationPrefs,
     tz: TimeZone,
     uses24HourClock: Boolean,
+    city: String? = null,
 ): NotificationText {
     val text = reminder.text
-    val neutral = getString(Res.string.notify_public)
     val public =
         if (text is ReminderText.RestStatus) {
             getString(
                 if (text.yomTov) Res.string.yomtov else ZmanimRes.string.shabbos,
             )
         } else {
-            neutral
+            getString(Res.string.notify_public)
         }
-    if (prefs.discreet) return NotificationText(prefs.discreetText.ifBlank { neutral }, public)
+
+    /** A [time] in words, with the city it is for. */
+    suspend fun there(time: String): String = city?.let { getString(Res.string.notify_time_in_city, time, it) } ?: time
+
+    suspend fun time(at: Instant): String = there(clockTime(at, tz, uses24HourClock))
     val words =
         when (text) {
             is ReminderText.Hefsek -> {
-                getString(Res.string.notify_hefsek, clockTime(text.deadline, tz, uses24HourClock))
+                getString(Res.string.notify_hefsek, time(text.deadline))
             }
 
             is ReminderText.OnahStart -> {
                 getString(
                     if (text.onah == Onah.NIGHT) Res.string.notify_onah_night else Res.string.notify_onah_day,
-                    clockTime(text.start, tz, uses24HourClock),
+                    time(text.start),
                 )
             }
 
@@ -99,7 +107,7 @@ suspend fun reminderText(
                         getString(
                             Res.string.notify_bedikah_sunset,
                             day,
-                            clockTime(text.sunset, tz, uses24HourClock),
+                            time(text.sunset),
                         )
                     }
 
@@ -110,7 +118,7 @@ suspend fun reminderText(
             }
 
             is ReminderText.Mikvah -> {
-                getString(Res.string.notify_mikvah, clockTime(text.night, tz, uses24HourClock))
+                getString(Res.string.notify_mikvah, time(text.night))
             }
 
             is ReminderText.RestStatus -> {
@@ -132,7 +140,7 @@ suspend fun reminderText(
                                     getString(
                                         Res.string.notify_separated_part,
                                         dayAndTime(it.start, tz, uses24HourClock),
-                                        dayAndTime(it.endExclusive, tz, uses24HourClock),
+                                        there(dayAndTime(it.endExclusive, tz, uses24HourClock)),
                                     )
                                 }.joinToString("\n")
                         }
@@ -143,37 +151,79 @@ suspend fun reminderText(
                     text.mikvahNight?.let {
                         getString(
                             Res.string.notify_prepare_mikvah,
-                            dayAndTime(it, tz, uses24HourClock),
+                            there(dayAndTime(it, tz, uses24HourClock)),
                         )
                     },
                 ).joinToString("\n")
             }
         }
-    return NotificationText(words, public)
+    return prefs.notification(words, public)
 }
 
-/** A reminder in words for the phone's scheduler; [done] is what its Done button hands to [checkOffReminder]. */
+/** [words] and [public], or with Hide notification details on her own words, "Reminder" when she wrote none. */
+private suspend fun NotificationPrefs.notification(
+    words: String,
+    public: String,
+): NotificationText =
+    NotificationText(if (discreet) discreetText.ifBlank { getString(Res.string.notify_public) } else words, public)
+
+/** A notification for the phone's scheduler. */
+sealed interface ScheduledNotification {
+    /** Stable for the same notification from one rebuild to the next. */
+    val key: String
+    val text: NotificationText
+
+    /** What its Done button hands to [checkOffReminder]; null for one without. */
+    val done: Map<String, String>?
+}
+
+/** A reminder in words. */
 data class ScheduledReminder(
     val reminder: Reminder,
-    val text: NotificationText,
-    val done: Map<String, String>?,
-)
+    override val text: NotificationText,
+    override val done: Map<String, String>?,
+) : ScheduledNotification {
+    override val key: String get() = reminder.key
+}
 
-/** The rolling schedule in the user's language. Main thread only: the model's zmanim cache is not thread-safe. */
+/**
+ * The reminders over [span] in the user's language. Main thread only: the model's zmanim cache is not thread-safe.
+ */
 suspend fun scheduledReminders(
     model: AppModel,
     uses24HourClock: Boolean,
+    span: ReminderSpan,
 ): List<ScheduledReminder> {
     val prefs = model.notificationPrefs()
     val tz = model.reminderZone()
-    return model.reminders().ahead.map { reminder ->
+    val city = model.place()?.label
+    return model.reminders(span).ahead.map { reminder ->
         // The day's bedikah names its day; the one after an onah needs none.
         val done =
             reminder.bedikahSlot?.let { slot ->
                 listOfNotNull(DONE_SLOT to slot.key, reminder.bedikahDay?.let { DONE_DAY to it.toString() }).toMap()
             }
-        ScheduledReminder(reminder, reminderText(reminder, prefs, tz, uses24HourClock), done)
+        ScheduledReminder(reminder, reminderText(reminder, prefs, tz, uses24HourClock, city), done)
     }
+}
+
+/** A notification that asks her to open the app, [at] a time on the phone's own clock. */
+data class ScheduledBackup(
+    val at: LocalDateTime,
+    override val text: NotificationText,
+) : ScheduledNotification {
+    override val key: String get() = "BACKUP-$at"
+    override val done: Map<String, String>? get() = null
+}
+
+/** The reminders to open the app that a phone needs for [which]. Main thread only, as [scheduledReminders]. */
+suspend fun backupReminders(
+    model: AppModel,
+    which: Set<BackupReminders>,
+): List<ScheduledBackup> {
+    val words = getString(Res.string.notify_backup)
+    val text = model.notificationPrefs().notification(words, getString(Res.string.notify_public))
+    return model.backups(which).map { ScheduledBackup(it, text) }
 }
 
 /** A notification on Today's card, and the weekday and time it goes or went, such as "Friday 3:11 PM". */
@@ -200,7 +250,8 @@ suspend fun recentNotifications(
     model: AppModel,
     uses24HourClock: Boolean,
 ): RecentNotifications {
-    val schedule = model.reminders()
+    // As far ahead on an iPhone too: the card is about the coming days.
+    val schedule = model.reminders(ReminderSpan.ANDROID)
     val settings = model.notificationPrefs()
     val prefs = settings.copy(discreet = false)
     val tz = model.reminderZone()
@@ -213,7 +264,7 @@ suspend fun recentNotifications(
     return RecentNotifications(
         schedule.ahead.firstOrNull()?.let { onCard(it) },
         schedule.earlier.map { onCard(it) },
-        allOff = ReminderKind.entries.none(settings::on),
+        allOff = settings.allOff,
     )
 }
 

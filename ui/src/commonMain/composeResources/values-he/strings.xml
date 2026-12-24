@@ -195,7 +195,9 @@
     <string name="offer_past_title">להוסיף את הווסתות האחרונות?</string>
     <string name="offer_past_body">אם תוסיפו כמה תאריכי התחלה קודמים, הלוח יוכל להציג את ימי העונה כבר מההתחלה.</string>
     <string name="offer_past_add">הוספת וסתות קודמות</string>
-    <string name="offer_past_dismiss">לא עכשיו</string>
+    <string name="offer_reminders_title">התזכורות כבויות</string>
+    <string name="offer_reminders_body">הטלפון כבר לא מאפשר לתזכורות של האפליקציה להגיע.</string>
+    <string name="offer_dismiss">לא עכשיו</string>
     <string name="settings_past_periods">וסתות קודמות</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>
@@ -219,6 +221,9 @@
     <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה.</string>
     <string name="welcome_start">התחלה</string>
     <string name="setup_continue">המשך</string>
+    <string name="setup_later">אחר כך</string>
+    <string name="setup_done">סיום</string>
+    <string name="setup_later_in_settings">אפשר לשנות זאת אחר כך בהגדרות.</string>
 
     <!-- Where are you? -->
     <string name="where_title">איפה אתם נמצאים?</string>
@@ -524,6 +529,8 @@
     <!-- Notifications -->
     <string name="notify_channel">תזכורות</string>
     <string name="notify_public">תזכורת</string>
+    <string name="notify_time_in_city">%1$s - %2$s</string>
+    <string name="notify_backup">פתחו את האפליקציה כדי שהתזכורות ימשיכו להגיע</string>
     <string name="notify_hefsek">הפסק טהרה עד %1$s</string>
     <string name="notify_onah_night">עונה הלילה מ־%1$s</string>
     <string name="notify_onah_day">עונה היום מ־%1$s</string>
@@ -552,8 +559,13 @@
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
-    <string name="notif_allow">אישור התראות</string>
+    <string name="notif_allow">אישור תזכורות</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת".</string>
+    <string name="notif_about">תזכורות להפסק טהרה, לעונה, לבדיקות ולליל טבילה.</string>
+    <string name="notif_keep">להמשיך לקבל אותן גם אם לא אפתח את האפליקציה זמן מה</string>
+    <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
+    <string name="notif_never_sleeping">סמסונג: הוספה לאפליקציות שלא נכנסות למצב שינה</string>
+    <string name="notif_never_sleeping_added">הוספתי</string>
     <string name="lead_15m">15 דקות</string>
     <string name="lead_30m">30 דקות</string>
     <string name="lead_1h">שעה</string>
@@ -928,7 +940,7 @@
 
     <string name="how_to_reminders">בחירת תזכורות</string>
     <string name="how_to_reminders_1">בהגדרות, פתחו את "התראות" והפעילו את אלה שתרצו</string>
-    <string name="how_to_reminders_1_detail">אם מופיע שם "אישור התראות", הקישו עליו קודם.</string>
+    <string name="how_to_reminders_1_detail">אם "אישור תזכורות" לא מסומן שם, הקישו עליו קודם.</string>
     <string name="how_to_reminders_2">תחת כל אחת, בחרו כמה זמן לפני היא מגיעה</string>
     <string name="how_to_reminders_3">פתחו את "מצב שבת" לתזכורת שלפני שבת ויום טוב</string>
     <string name="how_to_reminders_note">תזכורות לבדיקות של שבעה נקיים מגיעות רק לאלה שסומנו תחת "בדיקות".</string>

@@ -60,7 +60,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | מער פונקטליך, פונקטליכע | גענוי |
 | געוויזן (an option offered) | אנגעבאטן |
 | אוועקגעסוויפט (a notification) | אוועקגעווישט |
-| דערלויבן | ערלויבן |
+| ערלויבן, ערלויבט | דערלויבן, דערלויבט |
 | וואס איר האט זיך געריכט | ערווארט |
 | יעצט, יעצטיגער | איצט |
 | נאכאמאל (one word) | ווידער |

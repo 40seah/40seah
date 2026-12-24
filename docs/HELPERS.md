@@ -392,13 +392,14 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
-  never for a notification. A place with no name shows its coordinates, unless it is passed as `current` too.
-- `statusText`: one status line on screen, with its city when it says a time, a day or a night; never for a
-  notification.
+  never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
+  unless it is passed as `current` too.
+- `statusText`: one status line on screen: given a place, with its city when it says a time, a day or a night; given a
+  time zone, without, as Today shows it. Never for a notification.
 - `dayNameText`: what people call the day, for Today's date line.
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
-- `onahText`, `onahTimes`, `onahReasons`: what Today's Why says of an onah under its name, its times then every
-  reason, one to a line; and the two apart, for the day card's folding rows.
+- `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line.
+- `onahTimes`, `onahReasons`: the two apart, the times with their city, for the day card's folding rows.
 - `parshaName`: a parsha's name.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
@@ -414,11 +415,14 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
   into a title and a body for phones that show them apart.
-- `reminderText`: a reminder's words.
+- `reminderText`: a reminder's words, each time with its city where one is given ("5:17 PM - Brooklyn").
 - `reminderChannelName`: the channel's name.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
+- `ScheduledNotification`: what both kinds below give a phone's scheduler: a key, the text and what Done checks off.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
-  scheduler, with what a bedikah's Done checks off.
+  scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead.
+- `ScheduledBackup`, `backupReminders`: the reminders to open the app, for a phone that may stop the others while it
+  goes unopened.
 - `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
   notification and those already due that still matter, each with when it goes or went, in full words even with
   Hide notification details on.
@@ -452,6 +456,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   whether an entry is of today, so its city is where she is.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
+- `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
+  or to ask again, takes the next number, and says in `applies` whom it is for.
+- `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
@@ -507,15 +514,23 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
+
+- `Offer`: what the card at the top of Today can say, with its texts and its `Flag`. `AppModel.offer` picks one,
+  `take` and `dismiss` answer it, and `OfferCard` draws it.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 
 - `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
   and its switch and lead titles.
-- `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
+- `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
+- `ReminderSpan`: how many days ahead each phone is given its reminders, and at most how many.
+- `BackupReminders`, `Reminders.backups`: why a phone may stop the reminders while the app goes unopened, and when each
+  asks her to open it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ToConfirm.kt`
 
@@ -625,14 +640,18 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `dayCircle`: the circle around a day's number, which grows with the phone's font size.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
+
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming; the Notifications card and
+  the first run's Reminders step show the same.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 
 - `WhereChoices`: what "Where are you?" shows, in Settings, on the first run and whenever no location is known: the
   advice to allow location, the last known location, the city search and recent places.
 - `EntryPlacePage`: `WhereChoices` for one entry, from the entry screen or the confirmation window: "Where are you?",
   or "Where were you?" for an earlier day.
-- `rememberLocationOff`: whether the phone offers location and it is not allowed, read again on the way back from the
-  phone's prompt.
+- `rememberLocationOff`: whether the phone offers location and it is not allowed.
 - `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
@@ -719,7 +738,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov; `calendarDayOfNightAfter`, the facts of
   the Hebrew day whose night begins on a civil evening; `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`, whether
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
-  whether a date is Yom Tov in Israel or abroad but not both.
+  whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date.
 - `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and
   `isRabbeinuTamBeinHashmashos`.
 
@@ -813,6 +832,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
     the caution after travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
+    moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
@@ -952,6 +973,15 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `readAtMost`: reads a stream with a size limit.
 
+### `androidApp/src/main/kotlin/app/fortyseah/android/PhonePauses.kt`
+
+- `pausesWhenUnused`, `isSamsung`, `neverSleepingList`: whether Android may pause the app when it goes unused, and
+  Samsung's own list of apps that never sleep.
+
+### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
+
+- `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
+
 ### `androidApp/src/main/kotlin/app/fortyseah/android/AndroidPlatform.kt` _(selected)_
 
 - `phoneUses24HourClock`: whether the phone itself shows the 24 hour clock, whatever language the app is in. For a
@@ -1049,6 +1079,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
 
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
+
+- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, and keep a list as Samsung does.
+- `everyReminderOff`: her notification settings with every kind turned off.
+
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
 
 - `luminance`, `assertContrast`: a color's WCAG relative luminance, and a check that two colors reach a contrast
@@ -1128,7 +1163,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
-- `pastFirstRun`: a model with the first run finished, in Brooklyn unless it has a place, so the app shows its tabs.
+- `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.

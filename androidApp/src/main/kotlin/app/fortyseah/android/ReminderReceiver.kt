@@ -26,7 +26,7 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 when (intent.action) {
                     ReminderScheduler.ACTION_SHOW -> {
-                        ReminderScheduler.show(context, intent)
+                        ReminderScheduler.show(context, app.model, intent)
                     }
 
                     ReminderScheduler.ACTION_DONE -> {

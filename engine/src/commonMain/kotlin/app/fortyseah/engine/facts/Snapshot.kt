@@ -269,9 +269,16 @@ class Snapshot internal constructor(
         return dayTints(date, range.timeline, tz, now, range.projection)
     }
 
-    /** Reminder occasions from yesterday through [days] days ahead. */
-    fun occasions(days: Int): List<Occasion> =
-        occasions(
+    /** It is Shabbos or Yom Tov at [place] now, from candle lighting to nightfall. */
+    val resting: Boolean get() = dayName(now, place, clock).let { it == DayName.Shabbos || it == DayName.YomTov }
+
+    /** [date], or the last weekday before it when it is Shabbos or Yom Tov at [place]. */
+    fun weekdayBy(date: LocalDate): LocalDate = clock.weekdayBy(date, place)
+
+    /** Reminder occasions from yesterday through [days] days ahead, at most as far as the onahs are worked out. */
+    fun occasions(days: Int): List<Occasion> {
+        require(days <= Engine.LOOK_AHEAD_DAYS) { "onahs are worked out ${Engine.LOOK_AHEAD_DAYS} days ahead" }
+        return occasions(
             timeline,
             status,
             place,
@@ -281,6 +288,7 @@ class Snapshot internal constructor(
             date.plusDays(days),
             settings,
         )
+    }
 
     /** What Today would show if the shailah [shailahId] were answered [outcome]. */
     fun preview(

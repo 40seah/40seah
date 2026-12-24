@@ -1,0 +1,272 @@
+package app.fortyseah.ui
+
+import app.fortyseah.data.SettingScope
+import app.fortyseah.data.SettingsRepository
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.model.Offer
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.moved_title
+import app.fortyseah.ui.res.offer_reminders_title
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Instant
+
+/** The one list of questions, asked in setup and once after an update. The entries are synthetic. */
+class SetupQuestionsTest {
+    private val now = Instant.parse("2026-12-24T17:00:00Z")
+    private val clock = TestClock(now)
+    private val store = freshStore(clock)
+    private val phone = ReminderPhone()
+
+    /** The app opened on this phone: again, when the store already has a run. */
+    private fun opened() = AppModel(store, phone, clock)
+
+    /** The phone as 0.1.3 left it: set up in Brooklyn, its What's new seen, and never asked about reminders. */
+    private fun fromBefore() =
+        store.settings.run {
+            put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
+            put(AppModel.WHATS_NEW_KEY, JsonPrimitive("0.1.3"))
+            putPlace(LocationSource.CHOSEN.key, brooklyn)
+        }
+
+    @Test
+    fun aNewPhoneIsAskedAboutRemindersLastAndNeverAgain() {
+        phone.notificationsAllowed = false
+        val model = opened()
+        model.nextStep()
+        model.chooseDefaultPlace(brooklyn)
+        model.nextStep()
+        assertEquals(listOf(SetupStep.WELCOME, SetupStep.WHERE, SetupStep.REMINDERS), model.setupSteps)
+        model.nextStep()
+        assertNull(model.setup)
+        val again = opened()
+        again.askNew()
+        assertNull(again.setup)
+    }
+
+    @Test
+    fun aPhoneAlreadySetUpIsAskedOnceAfterWhatsNew() {
+        fromBefore()
+        val model = opened()
+        assertNull(model.setup)
+        model.askNew()
+        assertNull(model.setup, "What's new comes first")
+        model.sawWhatsNew()
+        model.askNew()
+        assertEquals(listOf(SetupStep.REMINDERS), model.setupSteps)
+        assertNull(model.stepBack, "nothing before it")
+        model.nextStep()
+        assertNull(model.setup)
+        assertNull(model.offer(), "only a first run offers past periods")
+        val again = opened()
+        again.askNew()
+        assertNull(again.setup)
+    }
+
+    @Test
+    fun aQuestionThatDoesNotApplyIsPassedOverForGood() {
+        val reasons =
+            mapOf<String, (AppModel) -> Unit>(
+                "notifications are not allowed" to { phone.notificationsAllowed = false },
+                "the phone never pauses apps" to { phone.pausesWhenUnused = null },
+                "the phone was told not to pause it" to { phone.pausesWhenUnused = false },
+                "every reminder is off" to { model ->
+                    model.setNotificationPrefs(everyReminderOff)
+                },
+            )
+        for ((why, set) in reasons) {
+            fromBefore()
+            store.settings.remove(AppModel.ASKED_KEY)
+            store.settings.remove(AppModel.NOTIFICATIONS_KEY)
+            phone.notificationsAllowed = true
+            phone.pausesWhenUnused = true
+            val model = opened().also(set)
+            model.sawWhatsNew()
+            model.askNew()
+            assertNull(model.setup, why)
+            assertEquals(JsonPrimitive(SetupStep.LATEST), store.settings[AppModel.ASKED_KEY], why)
+        }
+    }
+
+    @Test
+    fun aRestoredPhoneIsAskedThoughNotificationsAreNotAllowed() {
+        // Android's backup brings back the entries, and none of this phone's settings.
+        store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        phone.notificationsAllowed = false
+        phone.pausesWhenUnused = null
+        opened().chooseDefaultPlace(brooklyn)
+        val model = opened()
+        assertNull(model.setup)
+        model.sawWhatsNew()
+        model.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup)
+        model.nextStep()
+        assertNull(model.setup)
+        assertFalse(model.flag(Flag.PAST_PERIODS_OFFER), "she has a history")
+        val again = opened()
+        again.askNew()
+        assertNull(again.setup)
+    }
+
+    @Test
+    fun aQuestionCutShortComesAgain() {
+        fromBefore()
+        repeat(2) {
+            val model = opened()
+            model.sawWhatsNew()
+            model.askNew()
+            assertEquals(SetupStep.REMINDERS, model.setup)
+        }
+    }
+
+    @Test
+    fun aStepOnScreenStaysWhenItStopsApplying() {
+        fromBefore()
+        val model = opened()
+        model.sawWhatsNew()
+        model.askNew()
+        phone.pausesWhenUnused = false
+        assertEquals(listOf(SetupStep.REMINDERS), model.setupSteps)
+        model.nextStep()
+        assertNull(model.setup)
+    }
+
+    @Test
+    fun theLockComesFirst() {
+        fromBefore()
+        opened().setFlag(Flag.APP_LOCK, true)
+        val model = opened()
+        model.sawWhatsNew()
+        model.askNew()
+        assertNull(model.setup)
+        model.unlock()
+        model.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup)
+    }
+
+    @Test
+    fun todayAsksOnceWhatsNewIsClosedAndNothingWaits() {
+        fromBefore()
+        opened().apply {
+            press(Action.SIGHTING)
+            entry.submit()
+        }
+        val model = opened()
+        drawingApp(model) {
+            render()
+            assertNull(model.setup, "What's new is open")
+            model.sawWhatsNew()
+            render()
+            assertTrue(model.confirming.isNotEmpty())
+            assertNull(model.setup, "an entry waits to be confirmed")
+            model.confirmed()
+            render()
+            assertEquals(SetupStep.REMINDERS, model.setup)
+        }
+    }
+
+    @Test
+    fun aMoveFoundDuringAQuestionIsToldAfterIt() {
+        fromBefore()
+        phone.timeZone = jerusalem.timeZone
+        val model = opened()
+        model.sawWhatsNew()
+        model.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup)
+        drawingApp(model) {
+            model.foundPlace(jerusalem)
+            render()
+            val told = string(Res.string.moved_title, jerusalem.label!!)
+            assertFalse(told in texts(), "one question at a time")
+            model.nextStep()
+            render()
+            assertTrue(told in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun whatWasAskedAndWhenItWasOpenedStayOnThisPhone() =
+        assertEquals(
+            setOf(SettingScope.DEVICE),
+            listOf(AppModel.ASKED_KEY, AppModel.LAST_OPENED_KEY).map(SettingsRepository::scopeOf).toSet(),
+        )
+
+    @Test
+    fun remindersTheAppNoLongerSendsAreSaidOnTodayUntilNotNow() {
+        fromBefore()
+        phone.pausesWhenUnused = false
+        val model = opened()
+        model.sawWhatsNew()
+        model.returnToApp()
+        assertNull(model.offer())
+        phone.notificationsAllowed = null
+        assertNull(model.offer(), "the phone has not said yet")
+        phone.notificationsAllowed = false
+        drawingApp(model) { assertTrue(string(Res.string.offer_reminders_title) in texts(), "${texts()}") }
+        assertEquals(Offer.REMINDERS_OFF, opened().offer(), "until she answers")
+        model.dismiss(Offer.REMINDERS_OFF)
+        model.returnToApp()
+        assertNull(model.offer())
+        // On again, as an iPhone tells it, then off: said again.
+        phone.notificationsAllowed = true
+        model.platformChanged()
+        phone.notificationsAllowed = false
+        assertEquals(Offer.REMINDERS_OFF, model.offer())
+        model.setNotificationPrefs(everyReminderOff)
+        assertNull(model.offer(), "she turned every kind off in the app")
+    }
+
+    @Test
+    fun remindersAllowedInSetupAndTurnedOffBeforeSheIsBackAreSaidToBeOff() {
+        phone.notificationsAllowed = false
+        val model = opened().pastFirstRun()
+        model.returnToApp()
+        // The prompt over the app: Android does not say that she is back from it.
+        phone.notificationsAllowed = true
+        model.leaveApp()
+        phone.notificationsAllowed = false
+        model.returnToApp()
+        assertEquals(Offer.REMINDERS_OFF, model.offer())
+    }
+
+    @Test
+    fun onlySetupBeforeTheNumbersCountsAsHavingAskedForNotifications() {
+        phone.notificationsAllowed = false
+
+        fun askedAfterItsQuestions(): Boolean {
+            val model = opened().pastFirstRun()
+            model.sawWhatsNew()
+            model.askNew()
+            return model.flag(Flag.NOTIFICATIONS_ASKED)
+        }
+        assertFalse(askedAfterItsQuestions(), "a new phone, whose prompt has still to show")
+        store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(1))
+        assertFalse(askedAfterItsQuestions(), "set up since the numbers, and asked a newer question")
+        store.settings.remove(AppModel.ASKED_KEY)
+        store.settings.remove(AppModel.SETUP_DONE_KEY)
+        store.add(sampleSighting())
+        assertFalse(askedAfterItsQuestions(), "restored from a backup")
+        store.settings.remove(AppModel.ASKED_KEY)
+        fromBefore()
+        assertTrue(askedAfterItsQuestions(), "0.1.3 asked it at the end of setup")
+    }
+
+    @Test
+    fun remindersNeverAllowedAreNotSaidToBeOff() {
+        fromBefore()
+        phone.notificationsAllowed = false
+        val model = opened()
+        model.returnToApp()
+        assertNull(model.offer())
+    }
+}

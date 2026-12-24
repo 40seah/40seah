@@ -33,9 +33,15 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
 import app.fortyseah.ui.res.location_recommended
+import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_bedikos_none
+import app.fortyseah.ui.res.notif_keep
+import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_done
+import app.fortyseah.ui.res.setup_later
+import app.fortyseah.ui.res.setup_later_in_settings
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.res.welcome_line
@@ -226,6 +232,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
         model.chooseDefaultPlace(brooklyn)
         themed("setup-where-picked-$suffix", rtl, content = where)
+        lightAndDark("setup-reminders-$suffix", rtl) {
+            FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true))
+        }
         // Location turned off after a trip: the last known location, then the places of her entries.
         val traveled =
             sampleModel(now).apply {
@@ -247,6 +256,59 @@ class TabsScreenshotTest : ScreenshotTests() {
             override val canRequestLocation = true
             override val locationAllowed = true
         }
+
+    /** What the last question of the first run says on [platform]. */
+    private fun remindersPage(platform: Platform): List<String> =
+        textsDrawn { FirstRun(SetupStep.REMINDERS, model(), platform) }
+
+    @Test
+    fun thePhonesOwnLinesComeOnceRemindersAreAllowed() {
+        val allow = string(Res.string.notif_allow)
+        val keep = string(Res.string.notif_keep)
+        val never = string(Res.string.notif_never_sleeping)
+        val before = remindersPage(ReminderPhone(false, hasNeverSleepingList = true))
+        assertTrue(allow in before && keep !in before && never !in before, "$before")
+        val samsung = remindersPage(ReminderPhone(hasNeverSleepingList = true))
+        assertTrue(allow in samsung && keep in samsung && never in samsung, "$samsung")
+        val other = remindersPage(ReminderPhone())
+        assertTrue(keep in other && never !in other, "$other")
+        // An iPhone, which never pauses the app, has nothing more to allow.
+        val iPhone = remindersPage(allowsLocation)
+        assertTrue(allow in iPhone && keep !in iPhone && never !in iPhone, "$iPhone")
+    }
+
+    @Test
+    fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
+        val later = string(Res.string.setup_later)
+        val done = string(Res.string.setup_done)
+        val before = remindersPage(ReminderPhone(false))
+        assertTrue(later in before && done !in before, "$before")
+        val after = remindersPage(ReminderPhone())
+        assertTrue(done in after && later !in after, "$after")
+        assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
+    }
+
+    @Test
+    fun aLineIsTappedUntilItIsDone() {
+        val keep = string(Res.string.notif_keep)
+        var opened = 0
+
+        fun lineOpens(pauses: Boolean): Int {
+            val phone =
+                object : ReminderPhone(pausesWhenUnused = pauses) {
+                    override fun openPauseSetting() {
+                        opened++
+                    }
+                }
+            opened = 0
+            whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone) }) {
+                it.settle(it.tapOn(it.placedNodes().last { node -> keep in textsOf(node) }, it.settle(0)))
+            }
+            return opened
+        }
+        assertEquals(1, lineOpens(pauses = true))
+        assertEquals(0, lineOpens(pauses = false), "done already")
+    }
 
     /** The app's own four tabs, in every window, at the normal and the largest text, in every language: whole. */
     @Test

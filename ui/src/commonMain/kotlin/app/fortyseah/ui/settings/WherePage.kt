@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalWindowInfo
 import app.fortyseah.engine.place.Place
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
@@ -25,6 +24,7 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.place.pickOnceFound
 import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_default
@@ -113,12 +113,10 @@ internal fun EntryPlacePage(
 internal fun AppModel.rememberLocationOff(platform: Platform): Boolean =
     platform.canRequestLocation && !rememberLocationAllowed(platform)
 
-/** Whether location is allowed, read again when a fix arrives and on the way back from the prompt or the Settings. */
+/** Whether location is allowed. */
 @Composable
-private fun AppModel.rememberLocationAllowed(platform: Platform): Boolean {
-    val focused = LocalWindowInfo.current.isWindowFocused
-    return remember(location, inFront, focused) { platform.locationAllowed }
-}
+private fun AppModel.rememberLocationAllowed(platform: Platform): Boolean =
+    rememberFromPhone { platform.locationAllowed }
 
 /** [places] to pick from, under [title]. */
 @Composable
