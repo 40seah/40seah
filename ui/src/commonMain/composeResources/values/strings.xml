@@ -226,6 +226,9 @@
     <string name="welcome_private">Private: what you enter stays on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="setup_continue">Continue</string>
+    <string name="setup_later">Later</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_later_in_settings">You can change this later in Settings.</string>
 
     <!-- Where are you? -->
     <string name="where_title">Where are you?</string>
@@ -559,8 +562,13 @@
     <string name="notif_mikvah">Mikvah night</string>
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
-    <string name="notif_allow">Allow notifications</string>
+    <string name="notif_allow">Allow reminders</string>
     <string name="notif_locked">Locked, every notification says only "Reminder".</string>
+    <string name="notif_about">Get a reminder for a hefsek, an onah, bedikos and mikvah night.</string>
+    <string name="notif_keep">Keep them on if I don’t open the app for a while</string>
+    <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
+    <string name="notif_never_sleeping">Samsung: add to “Never sleeping apps”</string>
+    <string name="notif_never_sleeping_added">I added it</string>
     <string name="lead_15m">15 minutes</string>
     <string name="lead_30m">30 minutes</string>
     <string name="lead_1h">1 hour</string>

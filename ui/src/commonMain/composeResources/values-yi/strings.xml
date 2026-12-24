@@ -216,6 +216,9 @@
     <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם פאון.</string>
     <string name="welcome_start">אנהייבן</string>
     <string name="setup_continue">ווייטער</string>
+    <string name="setup_later">שפעטער</string>
+    <string name="setup_done">פארטיג</string>
+    <string name="setup_later_in_settings">איר קענט דאס טוישן שפעטער אין סעטינגס.</string>
 
     <!-- Where are you? -->
     <string name="where_title">וואו זענט איר?</string>
@@ -549,8 +552,13 @@
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">וויפיל פריער</string>
     <string name="notif_mikvah_lead">וויפיל פאר צאת הכוכבים</string>
-    <string name="notif_allow">דערלויבן מעלדונגען</string>
+    <string name="notif_allow">דערלויבן דערמאנונגען</string>
     <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
+    <string name="notif_about">באקומט א דערמאנונג פאר א הפסק טהרה, אן עונה, בדיקות און ליל טבילה.</string>
+    <string name="notif_keep">זיי זאלן ווייטער קומען אויב איך עפן נישט די עפ פאר א ווייל</string>
+    <string name="notif_keep_how">אויפן קומענדיגן בלאט, לעשט אויס דעם סוויטש פאר עפס וואס מען נוצט נישט.</string>
+    <string name="notif_never_sleeping">סאמסונג: לייגט עס צו צו “Never sleeping apps”</string>
+    <string name="notif_never_sleeping_added">איך האב עס צוגעלייגט</string>
     <string name="lead_15m">15 מינוט</string>
     <string name="lead_30m">30 מינוט</string>
     <string name="lead_1h">1 שעה</string>

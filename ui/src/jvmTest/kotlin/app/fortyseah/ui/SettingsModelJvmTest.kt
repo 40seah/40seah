@@ -46,12 +46,14 @@ class SettingsModelJvmTest {
     private fun modelInBrooklyn() = model().also { it.chooseDefaultPlace(brooklyn) }
 
     @Test
-    fun firstRunIsWelcomeAndWhereSheIsWhereTheLanguageCannotBeChosen() {
+    fun firstRunSkipsTheLanguageWhereItCannotBeChosen() {
         val model = model()
         assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
         assertEquals(SetupStep.WHERE, model.setup)
         model.chooseDefaultPlace(brooklyn)
+        model.nextStep()
+        assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
         assertNull(model.setup)
         assertNull(model().setup)
@@ -63,6 +65,8 @@ class SettingsModelJvmTest {
         repeat(5) { model.nextStep() }
         assertEquals(SetupStep.WHERE, model.setup)
         model.chooseDefaultPlace(brooklyn)
+        model.nextStep()
+        assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
         assertNull(model.setup)
     }

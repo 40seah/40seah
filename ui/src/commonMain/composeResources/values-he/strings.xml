@@ -219,6 +219,9 @@
     <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה.</string>
     <string name="welcome_start">התחלה</string>
     <string name="setup_continue">המשך</string>
+    <string name="setup_later">אחר כך</string>
+    <string name="setup_done">סיום</string>
+    <string name="setup_later_in_settings">אפשר לשנות זאת אחר כך בהגדרות.</string>
 
     <!-- Where are you? -->
     <string name="where_title">איפה אתם נמצאים?</string>
@@ -552,8 +555,13 @@
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
-    <string name="notif_allow">אישור התראות</string>
+    <string name="notif_allow">אישור תזכורות</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת".</string>
+    <string name="notif_about">תזכורות להפסק טהרה, לעונה, לבדיקות ולליל טבילה.</string>
+    <string name="notif_keep">להמשיך לקבל אותן גם אם לא אפתח את האפליקציה זמן מה</string>
+    <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
+    <string name="notif_never_sleeping">סמסונג: הוספה לאפליקציות שלא נכנסות למצב שינה</string>
+    <string name="notif_never_sleeping_added">הוספתי</string>
     <string name="lead_15m">15 דקות</string>
     <string name="lead_30m">30 דקות</string>
     <string name="lead_1h">שעה</string>

@@ -107,7 +107,7 @@ class AndroidPlatform(
                 granted(Manifest.permission.POST_NOTIFICATIONS)
 
     override fun requestNotifications() {
-        if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (notificationsAllowed == false && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
