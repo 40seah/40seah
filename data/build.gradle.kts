@@ -32,10 +32,13 @@ kotlin {
     }
 }
 
-// A relay that is running, for RealRelayTest, which is skipped without one: -Pfortyseah.relay=http://127.0.0.1:8787.
+// -Pfortyseah.relay=http://127.0.0.1:8787 is a relay that is running, for RealRelayTest, which is skipped without one;
+// -Pfortyseah.histories=20000 is how many SharingHistoriesTest plays.
 tasks.named<Test>("jvmTest") {
-    providers.gradleProperty("fortyseah.relay").orNull?.let {
-        systemProperty("fortyseah.relay", it)
+    for (name in listOf("fortyseah.relay", "fortyseah.histories")) {
+        providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
+    }
+    if (providers.gradleProperty("fortyseah.relay").isPresent) {
         inputs
             .files(rootDir.resolve("relay/src"), rootDir.resolve("relay/Dockerfile"))
             .withPropertyName("relay")

@@ -282,6 +282,9 @@ class SharingTestPhone(
         open()
     }
 
+    /** For a test that makes thousands: its database stays in memory otherwise. */
+    fun discard() = driver.close()
+
     /** Opens the app, again if it was open: only what the database holds is still there. */
     fun open() {
         store = LocalStore(driver, clock)

@@ -1177,7 +1177,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `Couple`: two phones and the relay between them, `pair`ed as they would in person; `sheAdds` changes her calendar.
 - `SharingTestPhone`: one such phone, which a test can close and `open` again, or fill up (`room`);
   `onArrival` runs as her calendar first comes.
-- `PhoneFull`: what every write throws on a phone that is full.
+- `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
   `after`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.

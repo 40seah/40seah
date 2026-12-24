@@ -154,6 +154,13 @@ docker/dev.sh gradle :data:jvmTest --tests '*RealRelayTest' -Pfortyseah.relay=ht
 
 It joins `fortyseah-net`, so there is one relay for every worktree: the one from the worktree that ran `up` last.
 
+`SharingHistoriesTest` needs no relay. It plays a few hundred random histories of two phones; after a change to sharing,
+play many more with this:
+
+```sh
+docker/dev.sh gradle :data:jvmTest --tests '*SharingHistoriesTest' -Pfortyseah.histories=40000
+```
+
 ## Where things live
 
 - `build/docker/` in the worktree: `shots/`, `recordings/`, `tour/<label>/<lang>/`, `compare/`, `logs/`.
