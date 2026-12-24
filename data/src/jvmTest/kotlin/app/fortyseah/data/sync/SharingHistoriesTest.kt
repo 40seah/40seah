@@ -12,7 +12,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,23 +26,26 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * Synthetic histories in which anything goes wrong at any request. Whatever happened, once the relay and the phones work
+ * Synthetic histories in which anything goes wrong at any request, and between them. Whatever happened, once the relay and the phones work
  * again the phones agree, or say why not. A failure names its seed and what happened, and each seed is always the same.
  */
 class SharingHistoriesTest {
     @Test
     fun whateverHappenedThePhonesAgreeOrSayWhyNot() =
         runTest(timeout = Duration.INFINITE) {
+            // Another dispatcher of the test's own thread: it hands over at every step, without real time.
+            val background = StandardTestDispatcher(testScheduler)
             var matched = 0
-            for (seed in 0..<(System.getProperty("fortyseah.histories") ?: "300").toInt()) {
+            val histories = (System.getProperty("fortyseah.histories") ?: "300").toInt()
+            for (seed in 0..<histories) {
                 val told = mutableListOf<String>()
                 try {
-                    if (coroutineScope { History(Random(seed), told, this).play() }) matched++
+                    if (coroutineScope { History(Random(seed), told, this, background).play() }) matched++
                 } catch (e: Throwable) {
                     throw AssertionError("History $seed: ${told.joinToString()}", e)
                 }
             }
-            assertTrue(matched > 0, "none ended with two phones that match")
+            assertTrue(matched >= histories / 3, "only $matched of $histories matched without pairing anew")
         }
 }
 
@@ -48,9 +54,10 @@ private class History(
     /** What happened, for a failure. */
     private val told: MutableList<String>,
     private val scope: CoroutineScope,
+    background: CoroutineContext,
 ) {
     private val hisClock = TestClock()
-    private val couple = Couple(hisClock = hisClock)
+    private val couple = Couple(hisClock = hisClock, background = background)
     private val relay = couple.relay
     private val her = couple.herPhone
     private val start = couple.clock.time.also { hisClock.time = it }
@@ -68,20 +75,36 @@ private class History(
         val newest = mutableMapOf<String, Long>()
         val stopped = mutableSetOf<String>()
 
+        /** He left the page of his code, so nothing may come until he asks for another. */
+        var left = false
+
         val showing get() = phone.store.shareState.pairing as? Showing
         val shown get() = showing?.run { link.calendarBox to number }
     }
 
     /** His phone, and another that she may share with in its place. */
-    private val viewers = listOf(couple.hisPhone, SharingTestPhone(hisClock) { relay }).map { Viewer(it) }
+    private val viewers =
+        listOf(
+            couple.hisPhone,
+            SharingTestPhone(hisClock, background = background) {
+                relay
+            },
+        ).map { Viewer(it) }
     private val phones = listOf(her) + viewers.map { it.phone }
     private val calls = phones.associateWith { mutableListOf<Job>() }
 
     /** Every file that each box had, and when it was written. */
     private val written = mutableMapOf<String, MutableList<Pair<ByteArray, Duration>>>()
 
-    /** The relay lost what it had last, so a phone may have to say that its calendar did not get through. */
+    /** Nobody stops in half of them, so that more is left to go wrong with what is shared. */
+    private val stops = oneIn(2)
+
+    /** The relay lost what it had last, or his note, which only her weekly file puts right. */
     private var restored = false
+    private var noteForgotten = false
+
+    /** She stopped, so nothing may be shared until she scans another code. */
+    private var stopped = false
 
     /** Her sharings that she ended. */
     private val ended = mutableSetOf<String>()
@@ -98,7 +121,7 @@ private class History(
 
     private fun name(phone: SharingTestPhone) = listOf("her", "his", "third")[phones.indexOf(phone)]
 
-    /** Plays it, and says whether it ended with two phones that match. */
+    /** Plays it, and says whether it ended with two phones that match, before they were paired anew. */
     suspend fun play(): Boolean {
         if (!oneIn(4)) {
             couple.pair()
@@ -110,7 +133,20 @@ private class History(
             check()
         }
         settle()
-        return agree().also { phones.forEach { it.discard() } }
+        val matched = agree()
+        startOver()
+        phones.forEach { it.discard() }
+        return matched
+    }
+
+    /** Whatever was left, a lost key too: once everyone stopped, a new code works at once. */
+    private suspend fun startOver() {
+        tell("they start over")
+        phones.forEach { stop(it).join() }
+        val viewer = viewers.random(random)
+        for (step in listOf(::showCode, { scan(it) }, ::look)) step(viewer).join()
+        settle()
+        assertTrue(agree(), "a new code does not work")
     }
 
     private suspend fun step() {
@@ -122,7 +158,7 @@ private class History(
             7 -> disturbed(her) { scan(viewer) }
             8 -> disturbed(viewer.phone) { look(viewer) }
             9, 10 -> pairAnew(viewer)
-            11, 12 -> disturbed(phone) { stop(phone) }
+            11, 12 -> if (stops) disturbed(phone) { stop(phone) } else sheAdds()
             13 -> sheAdds()
             14, 15 -> pass(if (oneIn(8)) 35.days else random.nextInt(1, 72).hours)
             else -> trouble(phone)
@@ -185,8 +221,14 @@ private class History(
 
     private fun forgetABox() {
         val box = relay.files.keys.randomOrNull(random) ?: return
-        relay.forget(box)
+        forget(box)
         tell("a box forgotten")
+    }
+
+    private fun forget(box: String) {
+        val shared = sending?.link
+        if (box == shared?.receiptBox && viewers.none { it.shown?.first == shared.calendarBox }) noteForgotten = true
+        relay.forget(box)
     }
 
     /** As a server that was restored from a copy. */
@@ -226,46 +268,73 @@ private class History(
         hisClock.advance(time)
         relay.files.keys
             .filter { passed - written.getValue(it).last().second >= 30.days }
-            .forEach(relay::forget)
+            .forEach(::forget)
         tell("$time later")
     }
 
-    /** Runs [step] of [phone], and may break in at one of its requests, before it or once it was done. */
+    /** Runs [step] of [phone], and may break in at one of its requests, before it or once it was done, or in between. */
     private suspend fun disturbed(
         phone: SharingTestPhone,
         step: () -> Job,
     ) {
-        var wait = if (oneIn(3)) -1 else random.nextInt(8)
-        val onceDone = oneIn(2)
-        val breakIn: suspend (Any) -> Unit = {
+        val how = random.nextInt(4)
+        var wait = random.nextInt(8)
+        val atRequest: suspend (Any) -> Unit = {
             check()
-            if (wait-- == 0) {
-                tell("[at $it${if (onceDone) ", once done" else ""}:")
-                breakIn(phone) { calls.getValue(phone).last() }
+            if (how < 2 && wait-- == 0) {
+                tell("[at $it${if (how == 1) ", once done" else ""}:")
+                if (oneIn(5)) throw RelayUnreachable(refused = oneIn(2)).also { tell("failed") }
+                if (oneIn(8)) throw AppStopped().also { tell("closed") }
+                breakIn(phone, calls.getValue(phone).last())
                 tell("]")
             }
         }
-        if (onceDone) relay.after = breakIn else relay.before = breakIn
-        step().join()
+        if (how == 1) relay.after = atRequest else relay.before = atRequest
+        val job = step()
+        if (how == 2) {
+            repeat(random.nextInt(40)) { yield() }
+            if (job.isActive) {
+                tell("[between:")
+                if (oneIn(5)) close(phone).also { tell("closed") } else breakIn(phone, job)
+                tell("]")
+            }
+        }
+        job.join()
         relay.before = {}
         relay.after = {}
     }
 
-    private suspend fun breakIn(
+    private fun breakIn(
         phone: SharingTestPhone,
-        running: () -> Job,
+        running: Job,
     ) {
         val viewer = viewers[if (oneIn(4)) 1 else 0]
         when (random.nextInt(10)) {
-            0 -> throw AppStopped().also { tell("closed") }
-            1 -> running().cancel().also { tell("cancelled") }
-            2 -> throw RelayUnreachable(refused = oneIn(2)).also { tell("failed") }
-            3, 4 -> stop(if (oneIn(2)) her else viewer.phone)
-            5 -> sheAdds()
-            6 -> sync(phones.random(random))
-            7 -> scan(viewer)
+            0, 1 -> running.cancel().also { tell("cancelled") }
+            2, 3 -> if (stops) stopAndMaybeMore(if (oneIn(2)) her else viewer.phone)
+            4 -> sheAdds()
+            5 -> sync(phones.random(random))
+            6 -> scan(viewer)
+            7 -> leavePage(viewers.find { it.phone == phone } ?: viewer)
             else -> trouble(phone)
         }
+    }
+
+    /** A stop, after which the app is closed or the stop cancelled at once, or neither. */
+    private fun stopAndMaybeMore(phone: SharingTestPhone) {
+        val job = stop(phone)
+        when (random.nextInt(4)) {
+            0 -> job.cancel().also { tell("cancelled") }
+            1 -> close(phone).also { tell("closed") }
+        }
+    }
+
+    private fun leavePage(viewer: Viewer) {
+        val code = viewer.code ?: return
+        tell("${name(viewer.phone)} leaves the page")
+        code.forget()
+        viewer.code = null
+        viewer.left = !viewer.phone.sharing.on
     }
 
     /** Runs [work] as the app does, at once as far as it goes; it may have to wait for the one before. */
@@ -312,6 +381,7 @@ private class History(
     private fun showCode(viewer: Viewer): Job =
         call(viewer.phone, "shows a code") {
             if (on) return@call
+            viewer.left = false
             try {
                 viewer.code = newCode()
             } catch (e: RelayUnreachable) {
@@ -320,7 +390,10 @@ private class History(
         }
 
     private fun scan(viewer: Viewer): Job =
-        call(her, "scans ${name(viewer.phone)} code") { viewer.code?.let { tell("= ${share(it.text)}") } }
+        call(her, "scans ${name(viewer.phone)} code") {
+            stopped = false
+            viewer.code?.let { tell("= ${share(it.text)}") }
+        }
 
     private fun look(viewer: Viewer): Job =
         call(viewer.phone, "looks") {
@@ -341,17 +414,20 @@ private class History(
                 viewer?.run { reminded = shown }
             }
         // It holds at once, unless the phone had no room to save it.
-        val stopped = if (viewer == null) !phone.sharing.on else viewer.showing?.stopping != false
-        assertTrue(stopped || phone.room != null, "a stop that does not hold")
-        if (stopped) viewer?.stopped?.addAll(listOfNotNull(his)) ?: ended.addAll(hers)
+        val holds = if (viewer == null) !phone.sharing.on else viewer.showing?.stopping != false
+        assertTrue(holds || phone.room != null, "a stop that does not hold")
+        if (holds) viewer?.stopped?.addAll(listOfNotNull(his)) ?: ended.addAll(hers)
+        if (holds && viewer == null) stopped = true
         return job
     }
 
     /** What holds after every step. */
     private fun check() {
         assertTrue(sending.boxes().none { it in ended }, "she sends again what she ended")
+        assertTrue(!stopped || !her.sharing.on, "shared after a stop, by a code scanned before it")
         for (viewer in viewers) {
             val showing = viewer.showing ?: continue
+            assertTrue(!viewer.left, "shown after he left the page")
             val box = showing.link.calendarBox
             assertTrue(showing.stopping || box !in viewer.stopped, "shown again after a stop")
             assertTrue(showing.number >= (viewer.newest[box] ?: 0), "an older file")
@@ -381,32 +457,44 @@ private class History(
                 val waits = it.showing?.run { noFile != null || keyLost || failed != null } == true
                 assertTrue(waits || day == 1, "${name(it.phone)} shows what she does not share, and counts no days")
             }
-            // When the relay forgot his note, she learns of it from her weekly file, which gets no receipt in a day.
-            val box = sending?.link?.calendarBox
-            val unaware = box != null && viewers.none { it.shown?.first == box } && !her.sharing.status().dot
-            assertTrue(!unaware || day < 10, "she still does not know that nobody has it")
-            // Whatever she sent last gets its receipt.
-            if (day >= 3 && left.isEmpty() && !unaware) return (phones + her).forEach { sync(it, look = true).join() }
+            if (day >= 3 && left.isEmpty()) {
+                // Whatever she sent last gets its receipt.
+                (phones + her).forEach { sync(it, look = true).join() }
+                val wrong = wrong() ?: return
+                // Her weekly file puts these right, and what became of that one is known a day later.
+                assertTrue((restored || noteForgotten) && day < 10, wrong)
+            }
             pass(1.days)
         }
         throw AssertionError("still shown after 70 days")
     }
 
+    /** Whether the two phones match; false if nothing is shared, or a phone says rightly that something is wrong. */
     private fun agree(): Boolean {
         for (phone in phones) assertEquals(emptyList(), phone.store.shareState.waitingNotes, name(phone))
         for (viewer in viewers) assertEquals(viewer.shown, viewer.reminded, "the reminders of ${name(viewer.phone)}")
+        return her.sharing.status().line == SharingLine.MATCHED
+    }
+
+    /** What the two phones should not leave so, or null. One without its key, or that nobody shows, must say so. */
+    private fun wrong(): String? {
         val hers = her.sharing.status()
-        val sent = sending ?: return false.also { assertEquals(SharingLine.OFF, hers.line) }
+        val sent = sending ?: return "nothing shared, but ${hers.line}".takeIf { hers.line != SharingLine.OFF }
         val viewer = viewers.find { it.shown?.first == sent.link.calendarBox }
         val his = viewer?.phone?.sharing?.status()
-        val excused = his == null || sent.keyLost || viewer.showing?.keyLost == true
-        if (excused || (restored && (hers.dot || his.dot))) {
-            assertTrue(hers.dot || his?.dot == true, "${hers.line} and ${his?.line}, with no dot")
-            return false
+        val lines = "${hers.line} and ${his?.line}"
+        return when {
+            his == null || sent.keyLost || viewer.showing?.keyLost == true -> {
+                "$lines, with no dot".takeUnless { hers.dot || his?.dot == true }
+            }
+
+            hers.line != SharingLine.MATCHED || his.line != SharingLine.UPDATED || hers.dot || his.dot -> {
+                lines
+            }
+
+            else -> {
+                "the calendars differ".takeIf { her.store.currentCalendar() != viewer.phone.store.currentCalendar() }
+            }
         }
-        assertTrue(her.store.currentCalendar() == viewer.phone.store.currentCalendar(), "the calendars differ")
-        assertEquals(SharingLine.MATCHED to SharingLine.UPDATED, hers.line to his.line)
-        assertTrue(!hers.dot && !his.dot)
-        return true
     }
 }
