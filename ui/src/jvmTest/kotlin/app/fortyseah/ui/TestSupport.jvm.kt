@@ -29,12 +29,12 @@ import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
-import kotlin.coroutines.CoroutineContext
-import kotlin.time.Duration
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
+import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 

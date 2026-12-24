@@ -65,6 +65,11 @@ import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.today.BedikahWeekScreen
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -74,11 +79,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.Image
 
 /** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)

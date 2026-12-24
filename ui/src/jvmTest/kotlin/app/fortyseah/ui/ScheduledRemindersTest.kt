@@ -27,6 +27,7 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -34,7 +35,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
-import kotlinx.coroutines.runBlocking
 
 /** What each phone's scheduler is handed, and what a reminder's Done hands back. */
 class ScheduledRemindersTest {
@@ -156,7 +156,8 @@ class ScheduledRemindersTest {
             assertTrue(texts.none { " - " in it }, "$texts")
         }
 
-    private suspend fun backupsNow() = backupReminders(AppModel(store, NoPlatform, clock), setOf(BackupReminders.SAMSUNG))
+    private suspend fun backupsNow() =
+        backupReminders(AppModel(store, NoPlatform, clock), setOf(BackupReminders.SAMSUNG))
 
     @Test
     fun theLastOpenedDayIsKeptThroughRebuildsBehindTheApp() =
@@ -167,10 +168,22 @@ class ScheduledRemindersTest {
             assertEquals(first, backupsNow())
             model.leaveApp()
             val left = backupsNow()
-            assertEquals(first.single().at.date.plusDays(3), left.single().at.date)
+            assertEquals(
+                first
+                    .single()
+                    .at.date
+                    .plusDays(3),
+                left.single().at.date,
+            )
             clock.time += 1.days
             model.returnToApp()
-            assertEquals(left.single().at.date.plusDays(1), backupsNow().single().at.date)
+            assertEquals(
+                left
+                    .single()
+                    .at.date
+                    .plusDays(1),
+                backupsNow().single().at.date,
+            )
         }
 
     @Test

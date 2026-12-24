@@ -1,6 +1,6 @@
 # 0091. One location, and every entry confirmed with its time and city
 
-- Status: Accepted
+- Status: Accepted, amended by [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md)
 - Date: 2026-12-21
 - Amends: [0014](0014-screens-theme-and-languages.md), [0015](0015-calendar-settings-first-run-and-reminders.md),
   [0022](0022-shailah-screens.md), [0025](0025-built-ins-first.md),

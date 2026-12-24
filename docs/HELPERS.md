@@ -383,7 +383,8 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
-  never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates, unless it is passed as `current` too.
+  never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
+  unless it is passed as `current` too.
 - `statusText`: one status line on screen: given a place, with its city when it says a time, a day or a night; given a
   time zone, without, as Today shows it. Never for a notification.
 - `dayNameText`: what people call the day, for Today's date line.
@@ -493,6 +494,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
+
+- `Offer`: what the card at the top of Today can say, with its texts. `AppModel.offer` picks one, `take` and `dismiss`
+  answer it, and `OfferCard` draws it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 

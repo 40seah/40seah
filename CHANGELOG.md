@@ -10,7 +10,8 @@ each item on one line, since GitHub shows every line break in release notes and 
 
 - Every entry you save is confirmed with its time and city, and a wrong city is corrected right there.
 - The app asks to use your approximate location; if you decline, pick a city and everything works.
-- Times on Today, the day cards and your entries say which city they are for.
+- Times on the day cards, your entries and reminders say which city they are for.
+- Reminders keep coming even when you don’t open the app for weeks.
 - When the phone's time zone changes, the app asks where you are, and says when to ask your rav.
 - Undo is gone: Edit is on the confirmation, and Delete asks first.
 - A mikvah recorded before nightfall now counts. One saved in an earlier version stays as it was.

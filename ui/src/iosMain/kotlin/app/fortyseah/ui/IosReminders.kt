@@ -1,6 +1,9 @@
 package app.fortyseah.ui
 
-import app.fortyseah.ui.text.ScheduledReminder
+import app.fortyseah.ui.model.BackupReminders
+import app.fortyseah.ui.model.Reminders
+import app.fortyseah.ui.text.NotificationText
+import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.reminderDoneLabel
 import app.fortyseah.ui.text.scheduledReminders
@@ -9,16 +12,19 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.toNSDateComponents
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
 import platform.UIKit.UIBackgroundTaskInvalid
 import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionProvidesAppNotificationSettings
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusDenied
 import platform.UserNotifications.UNAuthorizationStatusEphemeral
 import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNAuthorizationStatusProvisional
+import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationAction
@@ -31,6 +37,7 @@ import platform.UserNotifications.UNNotificationPresentationOptions
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationResponse
 import platform.UserNotifications.UNNotificationSound
+import platform.UserNotifications.UNNotificationTrigger
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
@@ -45,9 +52,6 @@ import kotlin.time.DurationUnit
 internal object IosReminders {
     private const val DONE = "done"
 
-    /** iOS keeps only the 64 soonest; the rest are set again on a later rebuild. */
-    private const val LIMIT = 64
-
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
     private val scope = MainScope()
     private val lock = Mutex()
@@ -56,8 +60,8 @@ internal object IosReminders {
     // Kotlin/Native cannot make a singleton of an Objective-C class; iOS holds its delegate weakly.
     private val events = NotificationEvents()
 
-    /** Whether iOS lets the app notify; read again whenever the app comes to the front. */
-    var allowed: Boolean = false
+    /** Whether iOS lets the app notify, null until it answers; read again whenever the app comes to the front. */
+    var allowed: Boolean? = null
         private set
 
     /** Before launch ends, so a Done tapped while the app was closed reaches [NotificationEvents]. */
@@ -70,23 +74,32 @@ internal object IosReminders {
     fun refreshAllowed() {
         center.getNotificationSettingsWithCompletionHandler { settings ->
             val status = settings?.authorizationStatus
-            scope.launch {
-                allowed = status == UNAuthorizationStatusAuthorized ||
+            val lets =
+                status == UNAuthorizationStatusAuthorized ||
                     status == UNAuthorizationStatusProvisional ||
                     status == UNAuthorizationStatusEphemeral
+            // Allowed before the link to the app's settings was asked for: asking again shows no prompt.
+            if (lets && settings.providesAppNotificationSettings == false) authorize {}
+            scope.launch {
+                allowed = lets
                 model.platformChanged()
             }
         }
     }
+
+    /** Asks for notifications, and for the link to the app's own settings on its notification page in Settings. */
+    private fun authorize(onAnswer: () -> Unit) =
+        center.requestAuthorizationWithOptions(
+            UNAuthorizationOptionAlert or UNAuthorizationOptionSound or
+                UNAuthorizationOptionProvidesAppNotificationSettings,
+        ) { _, _ -> onAnswer() }
 
     /** The phone's prompt the first time; after a refusal, only the app's page in Settings can allow them. */
     fun request() {
         center.getNotificationSettingsWithCompletionHandler { settings ->
             when (settings?.authorizationStatus) {
                 UNAuthorizationStatusNotDetermined -> {
-                    center.requestAuthorizationWithOptions(
-                        UNAuthorizationOptionAlert or UNAuthorizationOptionSound,
-                    ) { _, _ ->
+                    authorize {
                         scope.launch {
                             refreshAllowed()
                             rebuild()
@@ -119,11 +132,30 @@ internal object IosReminders {
         lock.withLock {
             val now = model.now()
             // A trigger must be at least a moment away.
-            val upcoming =
-                scheduledReminders(model, phoneUses24HourClock())
+            val reminders =
+                scheduledReminders(model, phoneUses24HourClock(), Reminders.IPHONE_DAYS, Reminders.IPHONE_REMINDERS)
                     .filter { it.reminder.at - now >= 1.seconds }
-                    .sortedBy { it.reminder.at }
-                    .take(LIMIT)
+                    .map { (reminder, text, done) ->
+                        val seconds = (reminder.at - now).toDouble(DurationUnit.SECONDS)
+                        val trigger =
+                            UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
+                                seconds,
+                                repeats = false,
+                            )
+                        Planned(reminder.key, text, trigger, done)
+                    }
+            // By the phone's own clock, so in another time zone too none comes on Shabbos.
+            val backups =
+                backupReminders(model, setOf(BackupReminders.IPHONE)).map { (at, text) ->
+                    val time =
+                        at.date.toNSDateComponents().apply {
+                            hour = at.hour.toLong()
+                            minute = at.minute.toLong()
+                        }
+                    val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(time, repeats = false)
+                    Planned("BACKUP-$at", text, trigger)
+                }
+            val upcoming = reminders + backups
             val done =
                 UNNotificationAction.actionWithIdentifier(
                     DONE,
@@ -132,10 +164,10 @@ internal object IosReminders {
                 )
             // Locked, iOS shows only the app's name and the category's placeholder, unless previews are set to Always.
             val categories =
-                upcoming.distinctBy(::categoryOf).map {
+                upcoming.distinctBy { it.category }.map {
                     val actions = if (it.done == null) emptyList() else listOf(done)
                     UNNotificationCategory.categoryWithIdentifier(
-                        categoryOf(it),
+                        it.category,
                         actions,
                         emptyList<Any>(),
                         it.text.public,
@@ -144,29 +176,34 @@ internal object IosReminders {
                 }
             center.setNotificationCategories(categories.toSet())
             center.removeAllPendingNotificationRequests()
-            upcoming.forEach { scheduled ->
+            upcoming.forEach { planned ->
                 val content =
                     UNMutableNotificationContent().apply {
-                        setTitle(scheduled.text.title)
-                        setBody(scheduled.text.body)
+                        setTitle(planned.text.title)
+                        setBody(planned.text.body)
                         setSound(UNNotificationSound.defaultSound)
-                        setCategoryIdentifier(categoryOf(scheduled))
-                        scheduled.done?.let { setUserInfo(it.toMap<Any?, Any?>()) }
+                        setCategoryIdentifier(planned.category)
+                        planned.done?.let { setUserInfo(it.toMap<Any?, Any?>()) }
                     }
-                val seconds = (scheduled.reminder.at - now).toDouble(DurationUnit.SECONDS)
-                val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(seconds, repeats = false)
                 center.addNotificationRequest(
-                    UNNotificationRequest.requestWithIdentifier(scheduled.reminder.key, content, trigger),
+                    UNNotificationRequest.requestWithIdentifier(planned.key, content, planned.trigger),
                     withCompletionHandler = null,
                 )
             }
         }
 
-    /** One category for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
-    private fun categoryOf(scheduled: ScheduledReminder): String =
-        (if (scheduled.done == null) "reminder:" else "bedikah:") + scheduled.text.public
+    /** One notification to set ahead; [done] as in `ScheduledReminder`. */
+    private class Planned(
+        val key: String,
+        val text: NotificationText,
+        val trigger: UNNotificationTrigger,
+        val done: Map<String, String>? = null,
+    ) {
+        /** One for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
+        val category: String get() = (if (done == null) "reminder:" else "bedikah:") + text.public
+    }
 
-    /** The notification center's answers: a reminder shown while the app is open, or Done tapped. */
+    /** The notification center's calls: a reminder comes while the app is open, Done or the link in Settings is tapped. */
     private class NotificationEvents :
         NSObject(),
         UNUserNotificationCenterDelegateProtocol {
@@ -182,6 +219,13 @@ internal object IosReminders {
                     UNNotificationPresentationOptionSound,
             )
         }
+
+        /** The link on the app's notification page in Settings, or under one of its notifications. */
+        @ObjCSignatureOverride
+        override fun userNotificationCenter(
+            center: UNUserNotificationCenter,
+            openSettingsForNotification: UNNotification?,
+        ) = model.open(Card(CardKind.NOTIFICATIONS))
 
         /** Done on a bedikah reminder checks it off without opening the app. */
         @ObjCSignatureOverride

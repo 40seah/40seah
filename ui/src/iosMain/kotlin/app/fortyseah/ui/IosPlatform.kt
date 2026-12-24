@@ -143,7 +143,7 @@ internal class IosPlatform(
         recreate()
     }
 
-    override val notificationsAllowed: Boolean get() = IosReminders.allowed
+    override val notificationsAllowed: Boolean? get() = IosReminders.allowed
 
     override fun requestNotifications() = IosReminders.request()
 

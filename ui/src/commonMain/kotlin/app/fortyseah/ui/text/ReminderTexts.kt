@@ -36,7 +36,6 @@ import app.fortyseah.ui.res.notify_time_in_city
 import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.yomtov
 import app.fortyseah.zmanim.ui.res.shabbos
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -44,6 +43,7 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.getStringArray
+import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 

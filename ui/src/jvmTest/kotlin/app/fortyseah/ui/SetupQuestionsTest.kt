@@ -13,13 +13,13 @@ import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.offer_reminders_title
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
-import kotlinx.serialization.json.JsonPrimitive
 
 /** The one list of questions, asked in setup and once after an update. The entries are synthetic. */
 class SetupQuestionsTest {
@@ -196,7 +196,8 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun whatWasAskedAndWhenItWasOpenedStayOnThisPhone() = assertEquals(
+    fun whatWasAskedAndWhenItWasOpenedStayOnThisPhone() =
+        assertEquals(
             setOf(SettingScope.DEVICE),
             listOf(AppModel.ASKED_KEY, AppModel.LAST_OPENED_KEY).map(SettingsRepository::scopeOf).toSet(),
         )

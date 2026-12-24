@@ -26,6 +26,8 @@ import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.text.shortDateText
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,8 +35,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
-import kotlinx.datetime.LocalDate
-import kotlinx.serialization.json.JsonPrimitive
 
 class SettingsModelJvmTest {
     private val now = Instant.parse("2026-12-09T17:00:00Z")

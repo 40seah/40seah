@@ -125,11 +125,6 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
@@ -149,6 +144,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -904,8 +904,14 @@ class AppModel(
 
     private fun applies(offer: Offer): Boolean =
         when (offer) {
-            Offer.REMINDERS_OFF -> flag(Flag.REMINDERS_CAME) && platform.notificationsAllowed == false && anyReminderOn()
-            Offer.PAST_PERIODS -> flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
+            Offer.REMINDERS_OFF -> {
+                flag(Flag.REMINDERS_CAME) && platform.notificationsAllowed == false &&
+                    anyReminderOn()
+            }
+
+            Offer.PAST_PERIODS -> {
+                flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
+            }
         }
 
     fun take(offer: Offer) =
@@ -1274,7 +1280,10 @@ class AppModel(
 
     /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
     private fun lastOpened(): Instant? =
-        store.settings[LAST_OPENED_KEY]?.jsonPrimitive?.longOrNull?.let(Instant::fromEpochMilliseconds)
+        store.settings[LAST_OPENED_KEY]
+            ?.jsonPrimitive
+            ?.longOrNull
+            ?.let(Instant::fromEpochMilliseconds)
 
     /** Kept without a new [revision]: no screen shows it. */
     private fun keepOpened() = store.settings.put(LAST_OPENED_KEY, JsonPrimitive(clock.now().toEpochMilliseconds()))
