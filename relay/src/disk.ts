@@ -56,7 +56,9 @@ export async function diskStore(root: string) {
             for (const box in KEPT) {
                 for await (const { name } of Deno.readDir(`${root}/${box}`)) {
                     if (name.includes(".")) continue;
-                    boxes.push({ key: `${box}/${name}`, born: await written(`${root}/${box}/${name}`) });
+                    const key = `${box}/${name}`;
+                    const born = await written(`${root}/${key}`).catch(missing);
+                    if (born !== null) boxes.push({ key, born }); // or deleted since the folder was read
                 }
             }
             return boxes;

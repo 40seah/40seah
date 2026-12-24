@@ -18,8 +18,9 @@ oldest when the relay is full. Installed apps ask exactly what it answers now.
   new couples; a forgotten file is put back by its phone (ADR 0093).
 - **No `await` between looking at the list and counting a new box,** or between choosing what to push out and taking it
   off: requests interleave there, in the Durable Object too.
-- **Nothing waits for a call that may never end,** except work on the same box. A write has no time limit, since one that
-  ends late could undo a deletion. The list has one, and follows each write and deletion when it ends.
+- **Nothing waits for a call that may never end,** except work on the same box, and the container's sweep, which takes
+  the boxes one after another. A write has no time limit, since one that ends late could undo a deletion. The list has
+  one, and follows each write and deletion when it ends.
 
 Whatever hosts it keeps these:
 

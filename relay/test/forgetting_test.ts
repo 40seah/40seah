@@ -157,6 +157,20 @@ Deno.test("theOrderIsReadBackAtTheStart", async () => {
     assert.deepEqual(await left(), ["h/a", "m/c", "m/d"]);
 });
 
+Deno.test("aFileDeletedWhileTheListIsReadIsLeftOut", async () => {
+    const { files, left } = await agedDisk({ "m/a": 1, "m/b": 1 });
+    const { stat } = Deno;
+    Deno.stat = async (path) => {
+        if (`${path}`.endsWith("/m/a")) await files.delete("m/a");
+        return stat(path);
+    };
+    try {
+        assert.deepEqual(await left(), ["m/b"]);
+    } finally {
+        Deno.stat = stat;
+    }
+});
+
 /** Files in memory, those of [held] from the start, where each call waits until the test lets it go on. */
 function slowFiles(...held: string[]) {
     const files = new Map(held.map((key, born) => [key, born]));
@@ -181,7 +195,7 @@ function slowFiles(...held: string[]) {
             await idle();
         },
         get: () => Promise.resolve(null),
-        async put(key, _body, _once, born) {
+        async put(key, _body, _once, born): Promise<boolean> {
             await wait(`put ${key}`);
             files.set(key, born);
             return true;
@@ -199,11 +213,17 @@ function slowFiles(...held: string[]) {
     } satisfies Files & Record<string, unknown>;
 }
 
-/** [slowFiles] with a relay on them that is full at [most], and [put], which writes a box there. */
+/** [slowFiles] with a relay on them that is full at [most]. [put] writes a box there. */
 function slowRelay(most: number, ...held: string[]) {
     const files = slowFiles(...held);
     const store = new Forgetting(files, most);
-    return { files, store, put: (key: string) => store.put(key, BYTES, false) };
+    /** Asks for [times] new boxes at once from one address group, and gives how many were past its share. */
+    async function refused(times: number, label = "") {
+        const asked = Array.from({ length: times }, (_, i) => store.put(`m/${label}${i}`, BYTES, false, "group"));
+        const puts = await Promise.allSettled(asked);
+        return puts.filter((put) => put.status === "rejected" && put.reason.status === 429).length;
+    }
+    return { files, store, put: (key: string) => store.put(key, BYTES, false), refused };
 }
 
 Deno.test("requestsWhileTheListIsReadShareTheReading", async () => {
@@ -237,6 +257,23 @@ Deno.test("aReadingThatTakesTooLongFailsAndIsTriedAgain", async () => {
     assert.deepEqual(await files.calls(), ["list", "list"]);
     await files.letGo();
     assert.equal(await second, true);
+});
+
+Deno.test("aReadingThatFailsLateLeavesTheNewerOne", async () => {
+    using _clock = stoppedClock();
+    const { files, store, put } = slowRelay(2, "m/a");
+    const { list } = files;
+    files.list = () => new Promise(() => {});
+    const first = put("m/a");
+    await idle();
+    files.list = list;
+    store.startDay();
+    const second = put("m/b");
+    await files.letGo();
+    await second;
+    mock.timers.tick(30 * 1000);
+    await assert.rejects(first);
+    assert.equal(await store.isFull(), true);
 });
 
 Deno.test("whatIsAskedOfOneBoxIsDoneInTurn", async () => {
@@ -336,4 +373,68 @@ Deno.test("anAnswerDoesNotWaitForAReadingOrARemoval", async () => {
     await files.letGo();
     await waits;
     assert.deepEqual(files.left(), ["m/c", "m/d", "m/e"]);
+});
+
+Deno.test("aBoxWrittenAnewWhileTheListIsReadIsTheYoungest", async () => {
+    const { files, store, put } = slowRelay(2, "m/a", "m/b");
+    // c pushes a out during a's first write, so a's second write makes a new box, over a's old file.
+    const asked = ["m/c", "m/a", "m/a"].map(put);
+    await files.letGo("list", "put m/c", "put m/a");
+    store.startDay();
+    asked.push(put("m/b"));
+    await files.letGo("list");
+    await files.letGo();
+    await Promise.all(asked);
+    assert.deepEqual(files.left(), ["m/a", "m/c"]);
+    const next = put("m/d");
+    await files.letGo();
+    await next;
+    assert.deepEqual(files.left(), ["m/a", "m/d"]);
+});
+
+Deno.test("aBoxWrittenWhileTheListIsReadHoldsItsPlace", async () => {
+    const { files, store, put, refused } = slowRelay(1);
+    const late = put("m/late");
+    await files.letGo("list");
+    store.startDay();
+    const past = refused(301);
+    await files.letGo("put m/late");
+    await files.letGo();
+    await late;
+    assert.equal(await past, 1);
+});
+
+Deno.test("aBoxWrittenDuringAReadingThatFailsTakesOnePlace", async () => {
+    using _clock = stoppedClock();
+    const { files, store, put, refused } = slowRelay(2);
+    const late = put("m/late");
+    await files.letGo("list");
+    store.startDay();
+    const failed = put("m/failed");
+    await files.letGo("put m/late");
+    await late;
+    mock.timers.tick(30 * 1000);
+    await assert.rejects(failed);
+    const past = refused(302);
+    await files.letGo();
+    assert.equal(await past, 1);
+});
+
+Deno.test("aBoxNotWrittenIsTakenOffTheCountOfItsOwnDay", async () => {
+    const { files, store, refused } = slowRelay(1, "m/a");
+    const { put } = files;
+    const { promise, resolve } = Promise.withResolvers<boolean>();
+    files.put = () => promise;
+    const yesterday = refused(1);
+    await files.letGo("list");
+    files.put = put;
+    store.startDay();
+    const today = refused(300, "today-");
+    await files.letGo();
+    assert.equal(await today, 0);
+    resolve(false);
+    assert.equal(await yesterday, 0);
+    const next = refused(1, "next-");
+    await files.letGo();
+    assert.equal(await next, 1);
 });

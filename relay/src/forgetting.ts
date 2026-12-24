@@ -14,7 +14,7 @@ export interface Files {
     list(): Promise<{ key: string; born: number }[]>;
 }
 
-/** When each box was first written, by its key. */
+/** When each box was first written, by its key, the oldest first. */
 type Births = Map<string, number>;
 
 /** A host's files. A new box past [most] takes the place of the one that was first written longest ago. */
@@ -52,8 +52,11 @@ export class Forgetting implements Store {
                 this.follow((listed) => {
                     if (isNew) this.coming--;
                     if (!written || !listed) return;
-                    if (!listed.has(key)) listed.set(key, born);
-                    this.pushOut(listed, isNew ? key : undefined);
+                    if (isNew) {
+                        listed.delete(key); // a reading may have found the file that this one replaced
+                        listed.set(key, born);
+                    }
+                    this.pushOut(listed);
                 });
             }
         });
@@ -95,12 +98,13 @@ export class Forgetting implements Store {
 
     // One reading for all who wait. One that fails, or takes too long, is tried again by the next who asks.
     private list() {
-        if (!this.listed) {
-            this.listed = inTime(this.files.list())
-                .then((boxes) => new Map(boxes.map(({ key, born }) => [key, born])));
-            this.listed.catch(() => this.listed = undefined);
-        }
-        return this.listed;
+        if (this.listed) return this.listed;
+        const listed: Promise<Births> = inTime(this.files.list())
+            .then((boxes) => new Map(boxes.sort((a, b) => a.born - b.born).map(({ key, born }) => [key, born])));
+        listed.catch(() => {
+            if (this.listed === listed) this.listed = undefined; // a new day may have begun another
+        });
+        return this.listed = listed;
     }
 
     // Has the list follow what was just done to a file, after a reading under way, which may have missed it. The answer
@@ -110,12 +114,9 @@ export class Forgetting implements Store {
         else change();
     }
 
-    // Takes the oldest past the cap off the list, but never [fresh], just written, even if the clock was set back.
-    private pushOut(boxes: Births, fresh?: string) {
-        const over = boxes.size - this.most;
-        if (over <= 0) return;
-        const others = [...boxes].filter(([key]) => key !== fresh).sort(([, a], [, b]) => a - b);
-        for (const [key] of others.slice(0, over)) {
+    // Takes the oldest past the cap off the list.
+    private pushOut(boxes: Births) {
+        for (const key of boxes.keys().take(Math.max(0, boxes.size - this.most))) {
             boxes.delete(key);
             // Stays if it was written anew meanwhile. One that cannot be deleted is found by the next reading.
             this.deleteIf(key, async () => !(await this.list()).has(key));
