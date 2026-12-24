@@ -1074,6 +1074,11 @@ multiplatform module has (root `build.gradle.kts`).
 - `SharingPhone`, `sharingPhone`: what it takes from the phone (crypto, key store, relay, background), null on the desktop.
 - `ShownCode`, `ShareResult`, `ShowResult`: the code on his screen, and what came of pairing on each phone.
 
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingWork.kt`
+
+- `SharingWork`: what the steps of pairing (`PairPhones.kt`), her sync (`HerSync.kt`) and his (`HisSync.kt`) are made of:
+  the saved state, requests to the relay, the keys, the waiting notes, and what became of a try. Only `Sharing` runs them.
+
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingStatus.kt`
 
 - `SharingStatus`, `SharingLine`, `status`: the Sharing page's one line and its red dot, decided only here.
