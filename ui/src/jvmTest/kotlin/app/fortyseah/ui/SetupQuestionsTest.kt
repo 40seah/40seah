@@ -23,6 +23,7 @@ import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
