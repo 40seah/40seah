@@ -21,6 +21,7 @@ import app.fortyseah.data.slot
 import app.fortyseah.data.time
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
+import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
@@ -288,9 +289,6 @@ enum class Flag(
     /** The Zmanim page shows every luach time that is on, not only the key times. */
     ZMANIM_ALL("zmanim-all-times"),
 
-    /** Today's line that points to Help, How to, until How to is first opened. */
-    HOW_TO_OPENED("how-to-opened"),
-
     /** Today offers to add past periods, until the first entry or "Not now". */
     PAST_PERIODS_OFFER("past-periods-offer"),
 
@@ -396,8 +394,8 @@ enum class CardKind(
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
-    /** Report a problem, under Advanced while debug mode is on (ADR 0049). */
-    REPORT(DiagnosticsRes.string.report_problem, LineIcon.EXPORT),
+    /** Report a problem, opened from About (ADR 0095). */
+    REPORT(DiagnosticsRes.string.report_problem),
 
     /** Another city for the Zmanim tab: a search, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
@@ -828,7 +826,6 @@ class AppModel(
     /** Opens [card] on top, or goes back to it when it is already open ([push]). */
     fun open(card: Card) {
         DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
-        if (card.kind == CardKind.HOW_TO && !flag(Flag.HOW_TO_OPENED)) setFlag(Flag.HOW_TO_OPENED, true)
         push(Page.Setting(card))
     }
 
@@ -1807,9 +1804,13 @@ class AppModel(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
 
-    /** A problem report as of now (ADR 0049), with exact places and times. */
+    /** The app as a problem report names it, and where reports go (ADR 0095). */
+    val reportedApp: ReportedApp
+        get() = ReportedApp(APP_NAME, platform.appVersion, "help@40seah.org", "$REPOSITORY/issues")
+
+    /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =
-        clock.now().let { Report(APP_NAME, platform.appVersion, problemSections(store, place(), it), made = it) }
+        clock.now().let { Report(reportedApp, problemSections(store, place(), it), made = it) }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"

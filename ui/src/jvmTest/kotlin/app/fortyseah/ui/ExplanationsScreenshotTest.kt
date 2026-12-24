@@ -16,6 +16,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_separated
+import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.text.Term
@@ -91,7 +92,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val why = string(Res.string.why)
         val open =
             whileComposed(rtl = rtl, content = dayCard) {
-                it.settle(it.tapOn(it.nodeShowing(why), 0))
+                it.tapText(why, 0)
                 it.texts()
             }
         // Found in the window the images are drawn in, with its insets.
@@ -120,6 +121,18 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
             assertTrue(scene.nodesThatCan(SemanticsActions.Collapse).isEmpty(), "the next day's are folded")
         }
     }
+
+    @Test
+    fun todayHintsAtUnderlinedWordsUntilAnExplanationOpens() =
+        drawingApp(sampleModel(now).pastFirstRun()) {
+            render()
+            val hint = string(Res.string.terms_hint)
+            assertTrue(hint in texts(), "the hint shows: ${texts()}")
+            val words = listOf(Res.string.status_permitted, Res.string.status_separated).map(::string)
+            tap(texts().first { it in words })
+            render()
+            assertTrue(hint !in texts(), "the hint is gone once an explanation opened: ${texts()}")
+        }
 
     @Test
     fun englishScreens() = inLanguage("en", ::shots)

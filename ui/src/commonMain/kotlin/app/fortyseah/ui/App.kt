@@ -290,8 +290,6 @@ private fun TabPage(
                 offer = model.rememberFromPhone { model.offer() },
                 onTakeOffer = model::take,
                 onDismissOffer = model::dismiss,
-                onHowTo =
-                    { model.open(Card(CardKind.HOW_TO)) }.takeUnless { model.rememberFlag(Flag.HOW_TO_OPENED) },
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },

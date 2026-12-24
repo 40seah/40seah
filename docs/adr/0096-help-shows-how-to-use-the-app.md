@@ -1,6 +1,6 @@
 # 0096. Help shows how to use the app
 
-- Status: Accepted
+- Status: Accepted, amended by [0097](0097-today-does-not-point-to-how-to.md)
 - Date: 2026-12-24
 - Amends: [0068](0068-tap-a-term-to-see-what-it-means.md)
 

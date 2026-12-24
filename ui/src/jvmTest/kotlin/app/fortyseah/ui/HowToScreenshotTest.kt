@@ -9,11 +9,9 @@ import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
-import app.fortyseah.ui.res.how_to_hint
 import app.fortyseah.ui.res.how_to_open_calendar
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_how_to
-import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.tour_coming_soon
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.HowToGroup
@@ -26,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** Help, How to: its list, its pages, and the line on Today that points to it (ADR 0096). */
+/** Help, How to: its list, its pages, and where they lead (ADR 0096). */
 class HowToScreenshotTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 
@@ -143,13 +141,10 @@ class HowToScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun todayPointsToHowToUntilItIsOpened() =
+    fun aPageOpensTheCardsAndTheTabItSpeaksOf() =
         drawingApp(model) {
+            model.open(Card(CardKind.HOW_TO))
             render()
-            val line = string(Res.string.how_to_hint)
-            val terms = string(Res.string.terms_hint)
-            assertTrue(line in texts() && terms !in texts(), "one hint at a time: ${texts()}")
-            tap(line)
             tap(string(HowTo.FIX_ENTRY.title))
             tap(string(Res.string.settings_deleted))
             assertEquals(Page.Setting(Card(CardKind.DELETED)), model.pages.last())
@@ -157,9 +152,6 @@ class HowToScreenshotTest : ScreenshotTests() {
             render()
             tap(string(Res.string.how_to_open_calendar))
             assertEquals(Page.Home(Tab.Calendar), model.pages.last())
-            model.selectTab(Tab.Today)
-            render()
-            assertTrue(line !in texts() && terms in texts(), "the line is gone once How to was opened: ${texts()}")
         }
 
     @Test

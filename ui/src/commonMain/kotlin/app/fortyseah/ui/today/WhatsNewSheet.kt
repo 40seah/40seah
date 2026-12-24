@@ -56,7 +56,7 @@ internal fun ColumnScope.WhatsNewList(
     val open = linkOpener()
     LinkLine(
         stringResource(Res.string.whats_new_all),
-        { open(repositoryFile(changelog(language))) },
+        { val _ = open(repositoryFile(changelog(language))) },
         Modifier.align(Alignment.CenterHorizontally),
     )
 }

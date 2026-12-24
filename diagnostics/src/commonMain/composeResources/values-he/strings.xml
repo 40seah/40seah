@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_advanced">מתקדם</string>
     <string name="debug_mode">מצב ניפוי באגים</string>
-    <string name="debug_mode_note">לבודקים: שומר בטלפון יומן של מה שקורה באפליקציה. כיבוי המצב מוחק את היומן.</string>
+    <string name="debug_mode_note">לבודקים: שומר בטלפון יומן של מה שקורה באפליקציה. כשהוא פועל, אפשר גם לשמור דיווח מלא בדף הדיווח על בעיה. כיבוי המצב מוחק את היומן.</string>
     <string name="report_problem">דיווח על בעיה</string>
     <string name="report_contains">הדיווח הזה מכיל את נתוני הלוח שלך בדיוק כפי שהם בטלפון הזה: הרישומים עם השעות והמקומות המדויקים שלהם, ההערות שבהם (גם רישומים שנמחקו וגרסאות קודמות שלהם), ההגדרות, מה שהאפליקציה חישבה מהם, ויומן ניפוי הבאגים. האפליקציה לא מוסיפה שם, אבל ההערות נכללות כפי שנכתבו. האפליקציה לא שולחת דבר: הקובץ נשמר אצלך, וההחלטה אם לשלוח אותו ולמי היא שלך.</string>
     <string name="report_what">מה השתבש?</string>
@@ -10,4 +10,16 @@
     <string name="report_preparing">מכין את הדיווח…</string>
     <string name="report_save">שמירת הדיווח</string>
     <string name="report_failed">לא ניתן היה להכין את הדיווח.</string>
+    <string name="report_mail">שליחה אלינו באימייל</string>
+    <string name="report_mail_note">נפתחת אפליקציית האימייל עם מה שכתבת, הגרסה והשפה של האפליקציה, ודגם הטלפון ומערכת ההפעלה שלו, אל %1$s. שום דבר מהלוח לא נוסף, ושום דבר לא נשלח עד השליחה שלך.</string>
+    <string name="report_mail_failed">לא נפתחה אפליקציית אימייל. אפשר לכתוב אל %1$s.</string>
+    <string name="report_ai">צריך עזרה בכתיבה?</string>
+    <string name="report_ai_note">אם יש לך אפליקציית AI: מוסיפים את הבעיה בראש ההנחיה הזו, מעתיקים ומדביקים שם. ההנחיה מבקשת מה־AI לקרוא את הקוד הפתוח של האפליקציה, לשאול מה חסר ולכתוב את הדיווח, ואותו מדביקים כאן למעלה. בסוף ההנחיה רשומות הגרסה והשפה של האפליקציה, ודגם הטלפון ומערכת ההפעלה שלו. הכול מגיע לחברה של אותו AI, ולכן כדאי להשמיט שמות ותאריכים אמיתיים.</string>
+    <string name="report_prompt_field">הנחיה ל־AI</string>
+    <string name="report_prompt_problem">הבעיה שלי:</string>
+    <string name="report_copy">העתקת ההנחיה</string>
+    <string name="report_copied">הועתק. עכשיו מדביקים באפליקציית ה־AI.</string>
+    <string name="report_public">דיווח או הצעת רעיון ב־GitHub</string>
+    <string name="report_public_note">כל אחד יכול לקרוא מה שמפורסם שם.</string>
+    <string name="report_full">דיווח מלא</string>
 </resources>
