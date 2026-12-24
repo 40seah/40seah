@@ -153,9 +153,6 @@ const val APP_NAME = "40seah"
 /** The project's code on GitHub, which every link to it starts from. */
 const val REPOSITORY = "https://github.com/40seah/40seah"
 
-/** The app as a problem report names it, on a phone with [version], and where reports go (ADR 0095). */
-fun reportedApp(version: String) = ReportedApp(APP_NAME, version, "help@40seah.org", "$REPOSITORY/issues")
-
 /** [path] in the repository, as `main` has it. */
 fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 
@@ -1638,9 +1635,13 @@ class AppModel(
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, cipher) }
     }
 
-    /** A problem report as of now (ADR 0049), with exact places and times. */
+    /** The app as a problem report names it, and where reports go (ADR 0095). */
+    val reportedApp: ReportedApp
+        get() = ReportedApp(APP_NAME, platform.appVersion, "help@40seah.org", "$REPOSITORY/issues")
+
+    /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =
-        clock.now().let { Report(reportedApp(platform.appVersion), problemSections(store, place(), it), made = it) }
+        clock.now().let { Report(reportedApp, problemSections(store, place(), it), made = it) }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"

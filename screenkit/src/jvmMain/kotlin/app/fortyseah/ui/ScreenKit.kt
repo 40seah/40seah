@@ -446,12 +446,16 @@ fun ImageComposeScene.tapAt(
 
 /** Presses the one Back on this scene at [time] and lets it settle; hands back the time after. */
 fun ImageComposeScene.pressBack(time: Long): Long {
-    placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.back)) }.perform(SemanticsActions.OnClick)
+    nodeNamed(string(Res.string.back)).perform(SemanticsActions.OnClick)
     return settle(time)
 }
 
 /** The first node of this scene that shows exactly [text], such as a row's word. */
 fun ImageComposeScene.nodeShowing(text: String): SemanticsNode = placedNodes().first { textsOf(it) == listOf(text) }
+
+/** The one node of this scene a screen reader calls exactly [description], such as an icon alone. */
+fun ImageComposeScene.nodeNamed(description: String): SemanticsNode =
+    placedNodes().single { descriptionsOf(it) == listOf(description) }
 
 /** The nodes of this scene a screen reader can act on with [action], such as `SemanticsActions.Expand`. */
 fun ImageComposeScene.nodesThatCan(action: SemanticsAction): List<SemanticsNode> =

@@ -11,7 +11,7 @@ data class ReportedApp(
     val address: String,
     val issues: String,
 ) {
-    /** The app, the phone and the [language] shown, in English as all of a report is. */
+    /** The app, the phone and the [language] shown, in English whatever the app's language. */
     fun facts(language: String): String = "App: $name $version\nPhone: ${phoneLine()}\nLanguage: $language"
 
     /** A link that opens an email to [address] holding [words] and the [facts], and nothing else. */
@@ -26,7 +26,7 @@ data class ReportedApp(
 /** Every byte of [text] as %XX, which a link takes for any character; Kotlin has no URL encoder in common code. */
 private fun percent(text: String): String = text.encodeToByteArray().toHexString(PERCENT)
 
-private val PERCENT =
+internal val PERCENT =
     HexFormat {
         upperCase = true
         bytes { bytePrefix = "%" }

@@ -104,5 +104,5 @@ is public in this repository.
 
 ## Contact
 
-For a privacy question, write to the developer email shown on the app's Google Play or App Store page, or open an
-issue at <https://github.com/40seah/40seah/issues>. Please do not put personal details in a public issue.
+For a privacy question, write to help@40seah.org, or open an issue at <https://github.com/40seah/40seah/issues>.
+Please do not put personal details in a public issue.

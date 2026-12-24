@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.REPOSITORY
@@ -51,7 +50,7 @@ import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.res.whats_new
-import app.fortyseah.ui.settings.cardTitle
+import app.fortyseah.ui.settings.CardRow
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Space
@@ -89,8 +88,8 @@ fun AboutChoices(
             opens = false,
         )
         if (platform.release.isNotEmpty()) ListRow(stringResource(Res.string.whats_new), onClick = { whatsNew = true })
-        ListRow(cardTitle(Card(CardKind.REPORT)), onClick = onReport)
-        LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { open(url) }) }
+        CardRow(CardKind.REPORT, onClick = onReport)
+        LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { val _ = open(url) }) }
     }
     Note(stringResource(Res.string.about_license))
     if (seah > 0) MikvahPool(seah)

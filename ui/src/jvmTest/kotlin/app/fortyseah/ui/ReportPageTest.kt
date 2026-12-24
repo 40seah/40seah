@@ -12,22 +12,22 @@ import androidx.compose.ui.platform.asAwtTransferable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.AnnotatedString
-import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.res.report_copied
 import app.fortyseah.diagnostics.res.report_copy
-import app.fortyseah.diagnostics.res.report_full
 import app.fortyseah.diagnostics.res.report_mail
+import app.fortyseah.diagnostics.res.report_mail_failed
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.diagnostics.res.report_prompt_problem
+import app.fortyseah.diagnostics.res.report_public
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.report_prompt
 import app.fortyseah.ui.settings.SettingCard
+import org.jetbrains.compose.resources.StringResource
 import java.awt.datatransfer.DataFlavor
 import java.util.Locale
-import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -35,21 +35,19 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 
-/** Report a problem (ADR 0095): what an email and the copied prompt hold, and where the full report shows. */
+/** Report a problem (ADR 0095): where it opens from, and what an email and the copied prompt hold. */
 @OptIn(ExperimentalComposeUiApi::class)
 class ReportPageTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-24T17:00:00Z"))
-    private val phone =
-        object : Platform {
-            override val appVersion = "0.1.2"
-            override val canPickFiles = true
-        }
+    private val phone = VersionedPhone("0.1.2")
     private val model = AppModel(freshStore(clock), phone, clock).also { it.chooseDefaultPlace(brooklyn) }
 
     private val opened = mutableListOf<String>()
+    private var canOpen = true
     private val uris =
         object : UriHandler {
             override fun openUri(uri: String) {
+                require(canOpen)
                 opened += uri
             }
         }
@@ -69,6 +67,8 @@ class ReportPageTest : ScreenshotTests() {
         read: (ImageComposeScene) -> T,
     ): T =
         whileComposed(
+            // Tall enough for the whole page, so a tap reaches its last row.
+            height = 2 * TestWindow.PHONE.height,
             content = {
                 CompositionLocalProvider(LocalUriHandler provides uris, LocalClipboard provides clipboard) {
                     SettingCard(Card(kind), model, phone)
@@ -84,23 +84,18 @@ class ReportPageTest : ScreenshotTests() {
         after: String = "",
     ) {
         val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
-        val before = config[SemanticsProperties.EditableText].text
-        val _ =
-            assertNotNull(config[SemanticsActions.SetText].action).invoke(
-                AnnotatedString(
-                    before.replaceFirst(
-                        after,
-                        after + text,
-                    ),
-                ),
-            )
+        val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
+        val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
+    }
+
+    /** Taps the row or button showing [text], and lets what it does settle. */
+    private fun ImageComposeScene.tap(text: StringResource) {
+        val _ = settle(tapOn(nodeShowing(string(text)), settle(0L)))
     }
 
     @Test
     fun aboutOpensReportAProblem() {
-        onCard(
-            CardKind.ABOUT,
-        ) { val _ = it.tapOn(it.nodeShowing(string(DiagnosticsRes.string.report_problem)), it.settle(0L)) }
+        onCard(CardKind.ABOUT) { it.tap(DiagnosticsRes.string.report_problem) }
         assertEquals(Page.Setting(Card(CardKind.REPORT)), model.pages.last())
     }
 
@@ -108,12 +103,28 @@ class ReportPageTest : ScreenshotTests() {
     fun anEmailToUsHoldsHerWords() {
         onCard(CardKind.REPORT) {
             it.type(0, "The day was wrong")
-            val time = it.settle(0L)
-            val _ = it.tapOn(it.nodeShowing(string(DiagnosticsRes.string.report_mail)), time)
+            it.tap(DiagnosticsRes.string.report_mail)
         }
         val language = Locale.getDefault().toLanguageTag()
-        assertEquals(listOf(reportedApp("0.1.2").mail("The day was wrong", language)), opened)
+        assertEquals(listOf(model.reportedApp.mail("The day was wrong", language)), opened)
         assertTrue(opened.single().startsWith("mailto:help@40seah.org?"))
+    }
+
+    @Test
+    fun aPhoneWithNoEmailAppSaysSoWithTheAddress() {
+        canOpen = false
+        val failed = string(DiagnosticsRes.string.report_mail_failed).replace("%1\$s", model.reportedApp.address)
+        onCard(CardKind.REPORT) {
+            assertTrue(failed !in it.texts())
+            it.tap(DiagnosticsRes.string.report_mail)
+            assertTrue(failed in it.texts())
+        }
+    }
+
+    @Test
+    fun theGitHubRowOpensThePublicIssues() {
+        onCard(CardKind.REPORT) { it.tap(DiagnosticsRes.string.report_public) }
+        assertEquals(listOf("$REPOSITORY/issues"), opened)
     }
 
     @Test
@@ -121,36 +132,12 @@ class ReportPageTest : ScreenshotTests() {
         val problem = string(DiagnosticsRes.string.report_prompt_problem) + "\n"
         onCard(CardKind.REPORT) {
             it.type(1, "The day was wrong", after = problem)
-            val time = it.settle(0L)
-            it
-                .placedNodes()
-                .single { n -> descriptionsOf(n) == listOf(string(DiagnosticsRes.string.report_copy)) }
-                .perform(SemanticsActions.OnClick)
-            val _ = it.settle(time)
+            it.tap(DiagnosticsRes.string.report_copy)
             assertTrue(string(DiagnosticsRes.string.report_copied) in it.texts())
         }
         val text = assertNotNull(copied).asAwtTransferable!!.getTransferData(DataFlavor.stringFlavor) as String
         assertTrue(text.startsWith(problem + "The day was wrong\n"))
         assertTrue(string(Res.string.report_prompt).replace("%1\$s", REPOSITORY) in text)
-        assertTrue(text.endsWith(reportedApp("0.1.2").facts(Locale.getDefault().toLanguageTag())))
-    }
-
-    @Test
-    fun theFullReportShowsOnlyInDebugMode() {
-        val title = string(DiagnosticsRes.string.report_full)
-
-        fun offered() =
-            onCard(CardKind.REPORT) {
-                val _ = it.settle(0L)
-                title in it.texts()
-            }
-        assertEquals(false, offered())
-        DebugLog.start(createTempDirectory().toString())
-        try {
-            DebugLog.turn(true)
-            assertEquals(true, offered())
-        } finally {
-            DebugLog.turn(false)
-        }
+        assertTrue(text.endsWith(model.reportedApp.facts(Locale.getDefault().toLanguageTag())))
     }
 }

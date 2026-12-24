@@ -34,12 +34,15 @@ fun Hint(
 
 /** Muted explanatory text on a card. */
 @Composable
-fun Note(text: String) {
+fun Note(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     TermText(
         text,
         MaterialTheme.typography.bodyMedium,
         color(LocalPalette.current.textMuted),
-        Modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+        modifier.padding(horizontal = Space.Large, vertical = Space.Small),
     )
 }
 

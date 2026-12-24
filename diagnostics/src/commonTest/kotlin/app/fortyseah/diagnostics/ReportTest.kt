@@ -32,17 +32,8 @@ class ReportTest {
         val mail = app.mail("  50% & שבת?\n", "he")
         val (to, query) = mail.split("?")
         assertEquals("mailto:help@example.org", to)
-        val (subject, body) = query.split("&").map { decoded(it.substringAfter("=")) }
+        val (subject, body) = query.split("&").map { it.substringAfter("=").hexToByteArray(PERCENT).decodeToString() }
         assertEquals("Problem report, app 1.2.3", subject)
         assertEquals("50% & שבת?\r\n\r\n" + app.facts("he").replace("\n", "\r\n"), body)
     }
-
-    /** What a mail app reads from a link's [text], whose every byte is written %XX. */
-    private fun decoded(text: String): String =
-        text
-            .split("%")
-            .drop(1)
-            .map { it.toInt(16).toByte() }
-            .toByteArray()
-            .decodeToString()
 }

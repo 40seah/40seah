@@ -7,7 +7,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.ReportedApp
@@ -22,6 +26,7 @@ import app.fortyseah.diagnostics.res.report_copy
 import app.fortyseah.diagnostics.res.report_failed
 import app.fortyseah.diagnostics.res.report_full
 import app.fortyseah.diagnostics.res.report_mail
+import app.fortyseah.diagnostics.res.report_mail_failed
 import app.fortyseah.diagnostics.res.report_mail_note
 import app.fortyseah.diagnostics.res.report_preparing
 import app.fortyseah.diagnostics.res.report_prompt_field
@@ -32,12 +37,11 @@ import app.fortyseah.diagnostics.res.report_save
 import app.fortyseah.diagnostics.res.report_what
 import app.fortyseah.diagnostics.res.report_what_hint
 import app.fortyseah.diagnostics.res.settings_advanced
-import app.fortyseah.ui.parts.IconAction
 import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.RowsCard
 import app.fortyseah.ui.parts.SaveFile
 import app.fortyseah.ui.parts.SaveFileButton
 import app.fortyseah.ui.parts.Section
@@ -48,6 +52,9 @@ import app.fortyseah.ui.parts.textCopier
 import app.fortyseah.ui.theme.LineIcon
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
+
+/** A text a tap changes in place, which a screen reader then says. */
+private val SaidWhenChanged = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
 
 /** Settings' last section, the Debug mode switch. Shown only once the app has started [DebugLog]. */
 @Composable
@@ -76,6 +83,7 @@ fun ReportPage(
     saveFile: SaveFile,
 ) {
     var words by rememberSaveable { mutableStateOf("") }
+    var mailOpened by remember { mutableStateOf(true) }
     val language = LocalLocale.current.toLanguageTag()
     val open = linkOpener()
 
@@ -85,21 +93,28 @@ fun ReportPage(
         stringResource(Res.string.report_what_hint),
         oneLine = false,
     ) { words = it }
-    MainButton(stringResource(Res.string.report_mail), { open(app.mail(words, language)) }, afterFields = true)
-    Note(stringResource(Res.string.report_mail_note, app.address))
-    // Room for the problem comes first, in sight beside the copy icon.
+    MainButton(
+        stringResource(Res.string.report_mail),
+        { mailOpened = open(app.mail(words, language)) },
+        afterFields = true,
+    )
+    Note(
+        stringResource(if (mailOpened) Res.string.report_mail_note else Res.string.report_mail_failed, app.address),
+        SaidWhenChanged,
+    )
+    // Room for the problem comes first, in sight under the copy icon.
     PromptPart("${stringResource(Res.string.report_prompt_problem)}\n\n\n$prompt\n\n${app.facts(language)}")
     Section(null) {
         ListRow(
             stringResource(Res.string.report_public),
             detail = stringResource(Res.string.report_public_note),
-            onClick = { open(app.issues) },
+            onClick = { val _ = open(app.issues) },
         )
     }
     if (DebugLog.on && canSave) FullReport(words, language, report, saveFile)
 }
 
-/** The [prompt] in a field the person adds the problem to, with an icon that copies it as it then reads. */
+/** The [prompt] in a field the person adds the problem to, under a row that copies it as it then reads. */
 @Composable
 private fun PromptPart(prompt: String) {
     // Null until typed in, so an untouched prompt follows the app's language.
@@ -110,11 +125,16 @@ private fun PromptPart(prompt: String) {
 
     SectionTitle(stringResource(Res.string.report_ai))
     Note(stringResource(Res.string.report_ai_note))
-    RowFrame(stringResource(Res.string.report_prompt_field)) {
-        IconAction(LineIcon.COPY, stringResource(Res.string.report_copy), { copy(text) { copied = true } })
+    RowsCard {
+        ListRow(
+            stringResource(if (copied) Res.string.report_copied else Res.string.report_copy),
+            SaidWhenChanged,
+            LineIcon.COPY,
+            onClick = { copy(text) { copied = true } },
+            opens = false,
+        )
     }
-    if (copied) Note(stringResource(Res.string.report_copied))
-    LineField(text, label = null, oneLine = false) {
+    LineField(text, stringResource(Res.string.report_prompt_field), oneLine = false) {
         edited = it
         copied = false
     }

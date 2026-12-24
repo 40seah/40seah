@@ -52,7 +52,6 @@ import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberPlace
 import app.fortyseah.ui.rememberShitos
-import app.fortyseah.ui.reportedApp
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
@@ -194,7 +193,7 @@ fun SettingsScreen(
 
 /** A row that opens a card, with the card's title and icon; without [onClick] it only shows, as on the first run. */
 @Composable
-private fun CardRow(
+internal fun CardRow(
     kind: CardKind,
     value: String? = null,
     detail: String? = null,
@@ -378,7 +377,7 @@ fun SettingCard(
 
             CardKind.REPORT -> {
                 ReportPage(
-                    reportedApp(platform.appVersion),
+                    model.reportedApp,
                     stringResource(Res.string.report_prompt, REPOSITORY),
                     platform.canPickFiles,
                     model::report,

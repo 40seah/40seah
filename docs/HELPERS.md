@@ -149,8 +149,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Links.kt`
 
-- `linkOpener`: opens a link outside the app, in the browser or the GitHub app, doing nothing where no app can open
-  it, such as About's links and What's new's link to the changelogs. Never call `openUri` in a screen.
+- `linkOpener`: opens a link outside the app, in the browser, the GitHub app or an email app, and says whether one did,
+  such as About's links and What's new's link to the changelogs. Never call `openUri` in a screen.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Clip.kt`
 
@@ -931,8 +931,8 @@ multiplatform module has (root `build.gradle.kts`).
 ## Bug reports
 
 The `diagnostics` module: the page that reports a problem by email (ADR 0095), debug mode, its log and the full report a
-tester saves and sends (ADR 0049), shared by every app on this base. It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the
-report.
+tester saves and sends (ADR 0049), shared by every app on this base. It holds no niddah rule or text
+(`SharedModulesTest`). An app adds its own sections to the report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
 
@@ -942,8 +942,9 @@ report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
-- `ReportedApp`, `facts`, `mail`: the app a report is about, its facts (version, phone, language) as every report and the
-  AI prompt state them, and the link that opens an email with the person's words and those facts.
+- `ReportedApp`, `facts`, `mail`: the app a report is about, its facts (version, phone, language) as every report and
+  the AI prompt state them, and the link that opens an email with the person's words and those facts.
+- `PERCENT`: a link's percent encoding, for the stdlib's `toHexString` and, in a test, `hexToByteArray`.
 - `Report`, `text`, `fileName`: a full report as one text file, and the name it is saved under.
 - `ReportSection`: a part of a report from the app.
 
@@ -1064,6 +1065,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
 - `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
+- `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
   text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
