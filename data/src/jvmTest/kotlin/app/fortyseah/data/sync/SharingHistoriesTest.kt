@@ -153,7 +153,8 @@ private class History(
         val viewer = viewers[if (oneIn(4)) 1 else 0]
         val phone = if (oneIn(2)) her else viewer.phone
         when (random.nextInt(20)) {
-            in 0..5 -> disturbed(phone) { sync(phone) }
+            in 0..3 -> disturbed(phone) { sync(phone) }
+            4, 5 -> offlineSpell(phone)
             6 -> disturbed(viewer.phone) { showCode(viewer) }
             7 -> disturbed(her) { scan(viewer) }
             8 -> disturbed(viewer.phone) { look(viewer) }
@@ -164,6 +165,21 @@ private class History(
             else -> trouble(phone)
         }
     }
+
+    /** A phone that stopped, or has a change to send, tries for a while without a connection and with a wrong clock. */
+    private suspend fun offlineSpell(phone: SharingTestPhone) {
+        relay.down = true
+        tell("down true")
+        if (stops) stop(phone).join() else sheAdds()
+        repeat(random.nextInt(1, 5)) {
+            if (oneIn(2)) turnClock(clockOf(phone)) else pass(random.nextInt(1, 48).hours)
+            sync(phone).join()
+        }
+        relay.down = false
+        tell("down false")
+    }
+
+    private fun clockOf(phone: SharingTestPhone) = if (phone == her) couple.clock else hisClock
 
     private suspend fun pairAnew(viewer: Viewer) {
         disturbed(viewer.phone) { showCode(viewer) }
@@ -200,7 +216,7 @@ private class History(
             }
 
             6, 7 -> {
-                turnClock(if (phone == her) couple.clock else hisClock)
+                turnClock(clockOf(phone))
             }
 
             8 -> {
