@@ -22,6 +22,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -176,6 +177,22 @@ class SnapshotTest {
         val snapshot = snapshot(history, "2026-12-10T20:00")
         assertNull(snapshot.today.sevenDay)
         assertEquals(7, snapshot.day(LocalDate(2026, 12, 10)).sevenDay?.day)
+    }
+
+    @Test
+    fun theWeekdayByADateIsTheDayItselfOrTheLastBeforeShabbosAndYomTov() {
+        val snapshot = snapshot(History(), "2027-01-07T12:00")
+        assertEquals(LocalDate(2027, 1, 7), snapshot.weekdayBy(LocalDate(2027, 1, 7)))
+        assertEquals(LocalDate(2027, 1, 8), snapshot.weekdayBy(LocalDate(2027, 1, 9)))
+        // Pesach is on Thursday and Friday, then Shabbos: all three go back to Wednesday.
+        for (day in 22..24) assertEquals(LocalDate(2027, 4, 21), snapshot.weekdayBy(LocalDate(2027, 4, day)))
+    }
+
+    @Test
+    fun occasionsNeverLookPastWhatTheEngineWorksOut() {
+        val snapshot = snapshot(sampleSighting(), "2026-12-01T12:00")
+        assertTrue(snapshot.occasions(Engine.LOOK_AHEAD_DAYS).isNotEmpty())
+        assertFailsWith<IllegalArgumentException> { snapshot.occasions(Engine.LOOK_AHEAD_DAYS + 1) }
     }
 
     @Test
