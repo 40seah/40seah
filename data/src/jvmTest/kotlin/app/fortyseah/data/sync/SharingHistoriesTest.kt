@@ -381,9 +381,10 @@ private class History(
     private fun showCode(viewer: Viewer): Job =
         call(viewer.phone, "shows a code") {
             if (on) return@call
-            viewer.left = false
+            leavePage(viewer)
             try {
                 viewer.code = newCode()
+                viewer.left = false
             } catch (e: RelayUnreachable) {
                 tell("no code")
             }
