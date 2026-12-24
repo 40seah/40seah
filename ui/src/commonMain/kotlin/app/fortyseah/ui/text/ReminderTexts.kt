@@ -10,8 +10,8 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.ReminderText
-import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_backup
 import app.fortyseah.ui.res.notify_bedikah
@@ -167,27 +167,37 @@ private suspend fun NotificationPrefs.notification(
 ): NotificationText =
     NotificationText(if (discreet) discreetText.ifBlank { getString(Res.string.notify_public) } else words, public)
 
-/** A reminder in words for the phone's scheduler; [done] is what its Done button hands to [checkOffReminder]. */
+/** A notification for the phone's scheduler. */
+sealed interface ScheduledNotification {
+    /** Stable for the same notification from one rebuild to the next. */
+    val key: String
+    val text: NotificationText
+
+    /** What its Done button hands to [checkOffReminder]; null for one without. */
+    val done: Map<String, String>?
+}
+
+/** A reminder in words. */
 data class ScheduledReminder(
     val reminder: Reminder,
-    val text: NotificationText,
-    val done: Map<String, String>?,
-)
+    override val text: NotificationText,
+    override val done: Map<String, String>?,
+) : ScheduledNotification {
+    override val key: String get() = reminder.key
+}
 
 /**
- * The first [max] reminders of the next [days] days in the user's language. Main thread only: the model's zmanim cache
- * is not thread-safe.
+ * The reminders over [span] in the user's language. Main thread only: the model's zmanim cache is not thread-safe.
  */
 suspend fun scheduledReminders(
     model: AppModel,
     uses24HourClock: Boolean,
-    days: Int = Reminders.DAYS,
-    max: Int = Reminders.MAX_REMINDERS,
+    span: ReminderSpan,
 ): List<ScheduledReminder> {
     val prefs = model.notificationPrefs()
     val tz = model.reminderZone()
     val city = model.place()?.label
-    return model.reminders(days, max).ahead.map { reminder ->
+    return model.reminders(span).ahead.map { reminder ->
         // The day's bedikah names its day; the one after an onah needs none.
         val done =
             reminder.bedikahSlot?.let { slot ->
@@ -200,10 +210,10 @@ suspend fun scheduledReminders(
 /** A notification that asks her to open the app, [at] a time on the phone's own clock. */
 data class ScheduledBackup(
     val at: LocalDateTime,
-    val text: NotificationText,
-) {
-    /** As [Reminder.key]. */
-    val key: String get() = "BACKUP-$at"
+    override val text: NotificationText,
+) : ScheduledNotification {
+    override val key: String get() = "BACKUP-$at"
+    override val done: Map<String, String>? get() = null
 }
 
 /** The reminders to open the app that a phone needs for [which]. Main thread only, as [scheduledReminders]. */
@@ -240,7 +250,8 @@ suspend fun recentNotifications(
     model: AppModel,
     uses24HourClock: Boolean,
 ): RecentNotifications {
-    val schedule = model.reminders()
+    // As far ahead on an iPhone too: the card is about the coming days.
+    val schedule = model.reminders(ReminderSpan.ANDROID)
     val settings = model.notificationPrefs()
     val prefs = settings.copy(discreet = false)
     val tz = model.reminderZone()

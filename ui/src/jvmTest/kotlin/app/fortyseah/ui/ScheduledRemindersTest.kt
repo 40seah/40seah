@@ -14,8 +14,8 @@ import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.ReminderText
-import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_backup
 import app.fortyseah.ui.res.notify_public
@@ -45,7 +45,7 @@ class ScheduledRemindersTest {
     private val store = freshStore(clock)
     private val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
 
-    private suspend fun schedule() = scheduledReminders(model, uses24HourClock = false)
+    private suspend fun schedule() = scheduledReminders(model, uses24HourClock = false, ReminderSpan.ANDROID)
 
     /** A separation on record, with notification details hidden behind [words]. */
     private fun hideDetails(words: String) {
@@ -98,7 +98,7 @@ class ScheduledRemindersTest {
         val model = AppModel(store, NoPlatform, clock)
         model.chooseDefaultPlace(place)
         model.setNotificationPrefs(prefs)
-        return scheduledReminders(model, false, days = Reminders.IPHONE_DAYS) to recentNotifications(model, false)
+        return scheduledReminders(model, false, ReminderSpan.IPHONE) to recentNotifications(model, false)
     }
 
     /** Between them they have every kind: before a hefsek, after one, and after a mikvah. */
@@ -165,28 +165,25 @@ class ScheduledRemindersTest {
     @Test
     fun theLastOpenedDayIsKeptThroughRebuildsBehindTheApp() =
         runBlocking {
-            val first = backupsNow()
-            assertEquals(2, first.size)
+            val set = backupsNow()
+            assertEquals(2, set.size)
             clock.time += 3.days
-            assertEquals(first, backupsNow())
+            assertEquals(set, backupsNow())
             model.leaveApp()
-            val left = backupsNow()
+
+            // The last of the two, which falls on no Shabbos here.
+            suspend fun last() = backupsNow().last().at.date
+            val left = last()
             assertEquals(
-                first
-                    .first()
+                set
+                    .last()
                     .at.date
                     .plusDays(3),
-                left.first().at.date,
+                left,
             )
             clock.time += 1.days
             model.returnToApp()
-            assertEquals(
-                left
-                    .first()
-                    .at.date
-                    .plusDays(1),
-                backupsNow().first().at.date,
-            )
+            assertEquals(left.plusDays(1), last())
         }
 
     @Test

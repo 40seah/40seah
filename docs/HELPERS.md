@@ -418,6 +418,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `reminderText`: a reminder's words, each time with its city where one is given ("5:17 PM - Brooklyn").
 - `reminderChannelName`: the channel's name.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
+- `ScheduledNotification`: what both kinds below give a phone's scheduler: a key, the text and what Done checks off.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
   scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead.
 - `ScheduledBackup`, `backupReminders`: the reminders to open the app, for a phone that may stop the others while it goes
@@ -515,7 +516,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
-- `Offer`: what the card at the top of Today can say, with its texts. `AppModel.offer` picks one, `take` and `dismiss`
+- `Offer`: what the card at the top of Today can say, with its texts and its `Flag`. `AppModel.offer` picks one, `take` and `dismiss`
   answer it, and `OfferCard` draws it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
@@ -527,6 +528,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
+- `ReminderSpan`: how many days ahead each phone is given its reminders, and at most how many.
 - `BackupReminders`, `Reminders.backups`: why a phone may stop the reminders while the app goes unopened, and when each
   asks her to open it.
 
@@ -637,6 +639,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   no tap.
 - `dayCircle`: the circle around a day's number, which grows with the phone's font size.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
+
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming; the Notifications card and
+  the first run's Reminders step show the same.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 
@@ -825,6 +832,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
     the caution after travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
+    moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,

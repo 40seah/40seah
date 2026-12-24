@@ -15,13 +15,13 @@ and decided what follows, except where it says it was settled while building.
 
 ## Decision
 
-- **Sixty days on an iPhone.** `Reminders.schedule` takes the days and the number of reminders. An iPhone sets 60 days
-  ahead (`IPHONE_DAYS`), at most 58, since it keeps 64 and the other six ask her to open the app. Android keeps its 8
+- **Sixty days on an iPhone.** `ReminderSpan` says how far ahead each phone is given its reminders. An iPhone sets 60
+  days ahead, at most 58, since it keeps 64 and the other six ask her to open the app. Android keeps its 8
   days, rolled daily.
 - **A hefsek is reminded every day until one is recorded,** on both phones, but never on Shabbat or Yom Tov. The owner
   accepted this for the beta and may look at it again after.
 - **A reminder to open the app.** `BackupReminders` says why a phone may stop the others, and how many days after the app
-  was last open to say "Open the app to keep reminders coming": 14 and 15 on a Samsung, 60 and 75 where Android may pause the
+  was last open to say "Open the app to keep reminders coming": 13 and 15 on a Samsung, 60 and 75 where Android may pause the
   app, and 56 and then every 30 on an iPhone. It comes at 11:00 by the phone's clock, or on the weekday before a Shabbat
   or Yom Tov (`Snapshot.weekdayBy`), and says only "Reminder" on a locked phone. A phone that will not stop them gets
   none, nor does one with every kind off. `last-opened` keeps when the app was last on screen, on this phone only.
@@ -44,7 +44,10 @@ and decided what follows, except where it says it was settled while building.
 Settled while building, not by the owner:
 
 - **A move found while a question is on screen** is told once it is answered, rather than lost.
-- **There is one app window on Android,** `singleTask`, so the link does not open a second one.
+- **There is one app window on Android.** The link in the phone's settings opens an activity with no window,
+  `NotificationSettingsLink`, which brings the app to the front as its icon does, and so does a tapped reminder.
+  `singleTask` would keep one window too, but coming back by the icon then closes an open file picker, and an export
+  is lost.
 - **A reminder that comes too late shows nothing.** A sleeping Android phone can hold one that is not exact for hours,
   even into Shabbat. `AppModel.mayRemind` drops one when what it is about is over, and any on Shabbat or Yom Tov.
 

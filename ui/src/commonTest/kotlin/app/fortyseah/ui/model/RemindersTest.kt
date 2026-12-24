@@ -27,6 +27,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -44,9 +45,8 @@ class RemindersTest {
         prefs: NotificationPrefs = NotificationPrefs(),
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
         settings: HalachicSettings = this.settings,
-        days: Int = Reminders.DAYS,
-        max: Int = Reminders.MAX_REMINDERS,
-    ) = Reminders.schedule(Engine.snapshot(entries, settings, brooklyn, now, clock), prefs, days, max, checkedOff)
+        span: ReminderSpan = ReminderSpan.ANDROID,
+    ) = Reminders.schedule(Engine.snapshot(entries, settings, brooklyn, now, clock), prefs, span, checkedOff)
 
     /** The reminders to open the app after it was last open on [opened] at noon, seen at [now] on the phone's clock. */
     private fun backups(
@@ -63,30 +63,41 @@ class RemindersTest {
     fun sixtyDaysHoldTheOnahEightDoNot() {
         val now = Instant.parse("2026-12-11T15:00:00Z")
         assertTrue(schedule(cycle, now).ahead.none { it.kind == ReminderKind.ONAH })
-        assertTrue(schedule(cycle, now, days = Reminders.IPHONE_DAYS).ahead.any { it.kind == ReminderKind.ONAH })
+        assertTrue(schedule(cycle, now, span = ReminderSpan.IPHONE).ahead.any { it.kind == ReminderKind.ONAH })
     }
 
     @Test
     fun theSoonestAreKeptWhenThereAreTooMany() {
+        // A hefsek to remind of every day for sixty days, and a note before each Shabbos and Yom Tov.
         val now = Instant.parse("2026-12-06T02:00:00Z")
-        val all = schedule(separation, now).ahead
-        assertTrue(all.size > 3)
-        assertEquals(all.take(3), schedule(separation, now, max = 3).ahead)
+        val kept = schedule(sighting, now, span = ReminderSpan.IPHONE).ahead
+        assertEquals(ReminderSpan.IPHONE.max, kept.size)
+        assertEquals(schedule(sighting, now).ahead, kept.take(schedule(sighting, now).ahead.size))
+        assertTrue(kept.last().at < now + 59.days, "the last ones are left out: ${kept.last()}")
     }
 
     @Test
     fun theBackupComesAtElevenAfterItsDays() {
         val opened = LocalDate(2026, 12, 8)
-        val due = listOf(LocalDateTime(2026, 12, 22, 11, 0), LocalDateTime(2026, 12, 23, 11, 0))
+        val due = listOf(LocalDateTime(2026, 12, 21, 11, 0), LocalDateTime(2026, 12, 23, 11, 0))
         assertEquals(due, backups(opened, BackupReminders.SAMSUNG))
     }
 
     @Test
     fun aBackupOnShabbosOrYomTovComesOnTheWeekdayBefore() {
-        // Fourteen days on is Shabbos, April 24, 2027, the end of a Yom Tov that began on Wednesday night.
+        // Thirteen days on is Friday, April 23, 2027, in a Yom Tov that began on Wednesday night and ends after Shabbos.
         val opened = LocalDate(2027, 4, 10)
         val due = listOf(LocalDateTime(2027, 4, 21, 11, 0), LocalDateTime(2027, 4, 25, 11, 0))
         assertEquals(due, backups(opened, BackupReminders.SAMSUNG))
+    }
+
+    @Test
+    fun aShabbosNeverMakesASamsungsTwoBackupsOne() {
+        // Opened on each day of a week with no Yom Tov near, Friday, December 11 among them.
+        for (day in 6..12) {
+            val opened = LocalDate(2026, 12, day)
+            assertEquals(2, backups(opened, BackupReminders.SAMSUNG).size, "opened on ${opened.dayOfWeek}")
+        }
     }
 
     @Test
@@ -110,7 +121,7 @@ class RemindersTest {
         assertEquals(6, dates.size)
         assertTrue(opened.daysUntil(dates.first()) <= 56, "$dates")
         assertTrue(dates.zipWithNext { a, b -> a.daysUntil(b) }.all { it in 27..33 }, "a month apart: $dates")
-        assertEquals(64, Reminders.IPHONE_REMINDERS + dates.size)
+        assertEquals(64, ReminderSpan.IPHONE.max + dates.size)
     }
 
     private fun date(at: Instant): LocalDate = at.toLocalDateTime(brooklyn.timeZone).date
@@ -230,7 +241,11 @@ class RemindersTest {
                 Instant.parse("2026-12-11T12:00:00Z"),
                 clock,
             )
-        val rest = snapshot.occasions(Reminders.DAYS).filterIsInstance<Occasion.Rest>().single { it.at == window.start }
+        val rest =
+            snapshot.occasions(ReminderSpan.ANDROID.days).filterIsInstance<Occasion.Rest>().single {
+                it.at ==
+                    window.start
+            }
         val spans = listOf(window.start..<fridayMikvah.at, again.at..<window.end)
         assertEquals(RestState.SeparatedPart(spans), rest.state)
     }

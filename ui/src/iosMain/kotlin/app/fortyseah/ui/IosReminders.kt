@@ -1,8 +1,8 @@
 package app.fortyseah.ui
 
 import app.fortyseah.ui.model.BackupReminders
-import app.fortyseah.ui.model.Reminders
-import app.fortyseah.ui.text.NotificationText
+import app.fortyseah.ui.model.ReminderSpan
+import app.fortyseah.ui.text.ScheduledNotification
 import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.reminderDoneLabel
@@ -135,16 +135,16 @@ internal object IosReminders {
             val now = model.now()
             // A trigger must be at least a moment away.
             val reminders =
-                scheduledReminders(model, phoneUses24HourClock(), Reminders.IPHONE_DAYS, Reminders.IPHONE_REMINDERS)
+                scheduledReminders(model, phoneUses24HourClock(), ReminderSpan.IPHONE)
                     .filter { it.reminder.at - now >= 1.seconds }
-                    .map { (reminder, text, done) ->
-                        val seconds = (reminder.at - now).toDouble(DurationUnit.SECONDS)
+                    .map {
+                        val seconds = (it.reminder.at - now).toDouble(DurationUnit.SECONDS)
                         val trigger =
                             UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
                                 seconds,
                                 repeats = false,
                             )
-                        Planned(reminder.key, text, trigger, done)
+                        it to trigger
                     }
             // By the phone's own clock, so in another time zone too none comes on Shabbos.
             val backups =
@@ -158,9 +158,9 @@ internal object IosReminders {
                             calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
                         }
                     val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(time, repeats = false)
-                    Planned(backup.key, backup.text, trigger)
+                    backup to trigger
                 }
-            val upcoming = reminders + backups
+            val upcoming: List<Pair<ScheduledNotification, UNNotificationTrigger>> = reminders + backups
             val done =
                 UNNotificationAction.actionWithIdentifier(
                     DONE,
@@ -169,7 +169,7 @@ internal object IosReminders {
                 )
             // Locked, iOS shows only the app's name and the category's placeholder, unless previews are set to Always.
             val categories =
-                upcoming.distinctBy { it.category }.map {
+                upcoming.map { it.first }.distinctBy { it.category }.map {
                     val actions = if (it.done == null) emptyList() else listOf(done)
                     UNNotificationCategory.categoryWithIdentifier(
                         it.category,
@@ -181,32 +181,25 @@ internal object IosReminders {
                 }
             center.setNotificationCategories(categories.toSet())
             center.removeAllPendingNotificationRequests()
-            upcoming.forEach { planned ->
+            upcoming.forEach { (notification, trigger) ->
                 val content =
                     UNMutableNotificationContent().apply {
-                        setTitle(planned.text.title)
-                        setBody(planned.text.body)
+                        setTitle(notification.text.title)
+                        setBody(notification.text.body)
                         setSound(UNNotificationSound.defaultSound)
-                        setCategoryIdentifier(planned.category)
-                        planned.done?.let { setUserInfo(it.toMap<Any?, Any?>()) }
+                        setCategoryIdentifier(notification.category)
+                        notification.done?.let { setUserInfo(it.toMap<Any?, Any?>()) }
                     }
                 center.addNotificationRequest(
-                    UNNotificationRequest.requestWithIdentifier(planned.key, content, planned.trigger),
+                    UNNotificationRequest.requestWithIdentifier(notification.key, content, trigger),
                     withCompletionHandler = null,
                 )
             }
         }
 
-    /** One notification to set ahead; [done] as in `ScheduledReminder`. */
-    private class Planned(
-        val key: String,
-        val text: NotificationText,
-        val trigger: UNNotificationTrigger,
-        val done: Map<String, String>? = null,
-    ) {
-        /** One for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
-        val category: String get() = (if (done == null) "reminder:" else "bedikah:") + text.public
-    }
+    /** One for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
+    private val ScheduledNotification.category: String
+        get() = (if (done == null) "reminder:" else "bedikah:") + text.public
 
     /** The notification center's calls: a reminder comes while the app is open, Done or the link in Settings is tapped. */
     private class NotificationEvents :
@@ -230,7 +223,9 @@ internal object IosReminders {
         override fun userNotificationCenter(
             center: UNUserNotificationCenter,
             openSettingsForNotification: UNNotification?,
-        ) = model.open(Card(CardKind.NOTIFICATIONS))
+        ) {
+            scope.launch { model.open(Card(CardKind.NOTIFICATIONS)) }
+        }
 
         /** Done on a bedikah reminder checks it off without opening the app. */
         @ObjCSignatureOverride

@@ -80,6 +80,7 @@ import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.ReminderSchedule
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TimeChoice
@@ -888,13 +889,11 @@ class AppModel(
     /** Every question was asked or passed over; after a first run Today also offers past periods. */
     private fun askedAll() {
         val firstRun = asked() == 0
+        // Setup before the numbers always asked for notifications and kept no word of it: the prompt may never show again.
+        if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
         put(SETUP_DONE_KEY, JsonPrimitive(true))
         put(ASKED_KEY, JsonPrimitive(SetupStep.LATEST))
-        if (!firstRun) {
-            // Setup always asked for notifications before this was kept, so another prompt may never show.
-            setFlag(Flag.NOTIFICATIONS_ASKED, true)
-            return
-        }
+        if (!firstRun) return
         setFlag(Flag.PAST_PERIODS_OFFER, true)
         // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
         store.settings.startsWithNone(true)
@@ -916,16 +915,11 @@ class AppModel(
     fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
 
     private fun applies(offer: Offer): Boolean =
-        when (offer) {
-            Offer.REMINDERS_OFF -> {
-                flag(Flag.REMINDERS_CAME) && platform.notificationsAllowed == false &&
-                    !notificationPrefs().allOff
+        flag(offer.flag) &&
+            when (offer) {
+                Offer.REMINDERS_OFF -> platform.notificationsAllowed == false && !notificationPrefs().allOff
+                Offer.PAST_PERIODS -> store.entries.active().isEmpty()
             }
-
-            Offer.PAST_PERIODS -> {
-                flag(Flag.PAST_PERIODS_OFFER) && store.entries.active().isEmpty()
-            }
-        }
 
     fun take(offer: Offer) =
         when (offer) {
@@ -934,11 +928,7 @@ class AppModel(
         }
 
     /** Not now: past periods are not offered again, nor are reminders until they have come again. */
-    fun dismiss(offer: Offer) =
-        when (offer) {
-            Offer.REMINDERS_OFF -> setFlag(Flag.REMINDERS_CAME, false)
-            Offer.PAST_PERIODS -> setFlag(Flag.PAST_PERIODS_OFFER, false)
-        }
+    fun dismiss(offer: Offer) = setFlag(offer.flag, false)
 
     /** Remembers that the phone lets reminders come, to say so if it stops. */
     private fun noteReminders() {
@@ -1262,17 +1252,13 @@ class AppModel(
 
     fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
 
-    /** The first [max] reminders of the next [days] days, and those already due that still matter; none with no place. */
-    fun reminders(
-        days: Int = Reminders.DAYS,
-        max: Int = Reminders.MAX_REMINDERS,
-    ): ReminderSchedule {
+    /** The reminders over [span], and those already due that still matter; none with no place. */
+    fun reminders(span: ReminderSpan): ReminderSchedule {
         val snapshot = snapshot() ?: return ReminderSchedule(emptyList(), emptyList())
         return Reminders.schedule(
             snapshot,
             notificationPrefs(),
-            days,
-            max,
+            span,
             checkedOff = handledBedikos(store.entries.active(), snapshot),
         )
     }

@@ -32,6 +32,7 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ok
@@ -153,7 +154,8 @@ class ConfirmationTest : ScreenshotTests() {
     @Test
     fun aRemindersDoneInAFreshProcessWaitsForTheAppToOpen() =
         runBlocking {
-            val done = scheduledReminders(model, uses24HourClock = false).firstNotNullOf { it.done }
+            val reminders = scheduledReminders(model, uses24HourClock = false, ReminderSpan.ANDROID)
+            val done = reminders.firstNotNullOf { it.done }
             reopened().checkOffReminder(done)
             assertEquals(EntryType.BEDIKAH, reopened().confirming.single().type)
         }

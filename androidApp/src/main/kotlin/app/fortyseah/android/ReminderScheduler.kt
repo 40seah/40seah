@@ -14,7 +14,9 @@ import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.NotificationText
+import app.fortyseah.ui.text.ScheduledNotification
 import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
@@ -63,7 +65,7 @@ object ReminderScheduler {
         // The model is main-thread only (its zmanim cache is not thread-safe); with the cache warm this is quick.
         val (scheduled, backups) =
             withContext(Dispatchers.Main) {
-                scheduledReminders(model, context.phoneUses24HourClock()) to
+                scheduledReminders(model, context.phoneUses24HourClock(), ReminderSpan.ANDROID) to
                     backupReminders(model, model.backupsNeeded(context.pausesWhenUnused(), isSamsung))
             }
         withContext(Dispatchers.IO) {
@@ -77,21 +79,19 @@ object ReminderScheduler {
             val codes = mutableSetOf<String>()
 
             fun set(
-                key: String,
+                notification: ScheduledNotification,
                 at: Instant,
-                text: NotificationText,
                 ends: Instant? = null,
                 exact: Boolean = false,
-                done: Map<String, String>? = null,
             ) {
-                val code = key.hashCode()
+                val code = notification.key.hashCode()
                 val intent =
                     receiver(context, ACTION_SHOW)
-                        .putExtra(EXTRA_TEXT, text.text)
-                        .putExtra(EXTRA_PUBLIC, text.public)
+                        .putExtra(EXTRA_TEXT, notification.text.text)
+                        .putExtra(EXTRA_PUBLIC, notification.text.public)
                         .putExtra(EXTRA_ID, code)
                 ends?.let { intent.putExtra(EXTRA_ENDS, it.toEpochMilliseconds()) }
-                done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
+                notification.done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
                 val operation = broadcast(context, code, intent)
                 val millis = at.toEpochMilliseconds()
                 if (exact && exactAllowed) {
@@ -101,10 +101,8 @@ object ReminderScheduler {
                 }
                 codes += code.toString()
             }
-            scheduled.forEach { (reminder, text, done) ->
-                set(reminder.key, reminder.at, text, reminder.ends, reminder.exact, done)
-            }
-            backups.forEach { set(it.key, it.at.toInstant(TimeZone.currentSystemDefault()), it.text) }
+            scheduled.forEach { set(it, it.reminder.at, it.reminder.ends, it.reminder.exact) }
+            backups.forEach { set(it, it.at.toInstant(TimeZone.currentSystemDefault())) }
             prefs.edit { putStringSet(CODES, codes) }
 
             // Roll the schedule forward once a day.
@@ -147,10 +145,7 @@ object ReminderScheduler {
             PendingIntent.getActivity(
                 context,
                 0,
-                Intent(
-                    context,
-                    MainActivity::class.java,
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                context.toFront(),
                 PendingIntent.FLAG_IMMUTABLE,
             )
         val publicVersion =

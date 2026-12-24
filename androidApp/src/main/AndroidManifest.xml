@@ -40,18 +40,24 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FortySeah">
         <!-- A turn, a fold, a window resize or a keyboard keeps the activity and redraws it, so nothing open or
-             typed is lost and nothing goes into saved state (ADR 0059). singleTask: there is one of it, which a
-             reminder and the link in the phone's settings both open. -->
+             typed is lost and nothing goes into saved state (ADR 0059). -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
-            android:exported="true"
-            android:launchMode="singleTask">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The phone's notification settings for the app link to the app's own. -->
+        </activity>
+        <!-- The phone's notification settings for the app link here. It has no window, and a task of its own, so
+             however the phone starts it the app keeps its one window and a file picker open over it. -->
+        <activity
+            android:name=".NotificationSettingsLink"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.NOTIFICATION_PREFERENCES" />

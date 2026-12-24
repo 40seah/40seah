@@ -1,6 +1,7 @@
 package app.fortyseah.android
 
-import android.app.Notification
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -11,8 +12,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Card
-import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.NoPlatform
 import app.fortyseah.ui.rememberFlag
@@ -28,7 +27,6 @@ class MainActivity : ComponentActivity() {
         model = app.model
         platform = AndroidPlatform(this, model)
         model.platform = platform
-        if (savedInstanceState == null) follow(intent)
 
         secure(model.flag(Flag.APP_LOCK))
         // No password manager is offered the export passphrase, nor anything else typed here (ADR 0058).
@@ -38,18 +36,6 @@ class MainActivity : ComponentActivity() {
             val lockOn = model.rememberFlag(Flag.APP_LOCK)
             LaunchedEffect(lockOn) { secure(lockOn) }
             App(model)
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        follow(intent)
-    }
-
-    /** The phone's own notification settings for the app link to the app's. */
-    private fun follow(intent: Intent) {
-        if (intent.hasCategory(Notification.INTENT_CATEGORY_NOTIFICATION_PREFERENCES)) {
-            model.open(Card(CardKind.NOTIFICATIONS))
         }
     }
 
@@ -82,3 +68,7 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 }
+
+/** Brings the app to the front as its icon does, with whatever was open over it, such as a file picker. */
+internal fun Context.toFront(): Intent =
+    Intent.makeMainActivity(ComponentName(this, MainActivity::class.java)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

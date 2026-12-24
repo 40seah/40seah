@@ -8,6 +8,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_title
@@ -239,15 +240,25 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun onlyAPhoneSetUpBeforeCountsAsAskedForNotifications() {
-        val new = opened().pastFirstRun()
-        assertFalse(new.flag(Flag.NOTIFICATIONS_ASKED), "its prompt has still to show")
-        store.settings.remove(AppModel.ASKED_KEY)
+    fun onlySetupBeforeTheNumbersCountsAsHavingAskedForNotifications() {
         phone.notificationsAllowed = false
-        val before = opened()
-        before.sawWhatsNew()
-        before.askNew()
-        assertTrue(before.flag(Flag.NOTIFICATIONS_ASKED), "setup asked it")
+
+        fun askedAfterItsQuestions(): Boolean {
+            val model = opened().pastFirstRun()
+            model.sawWhatsNew()
+            model.askNew()
+            return model.flag(Flag.NOTIFICATIONS_ASKED)
+        }
+        assertFalse(askedAfterItsQuestions(), "a new phone, whose prompt has still to show")
+        store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(1))
+        assertFalse(askedAfterItsQuestions(), "set up since the numbers, and asked a newer question")
+        store.settings.remove(AppModel.ASKED_KEY)
+        store.settings.remove(AppModel.SETUP_DONE_KEY)
+        store.add(sampleSighting())
+        assertFalse(askedAfterItsQuestions(), "restored from a backup")
+        store.settings.remove(AppModel.ASKED_KEY)
+        fromBefore()
+        assertTrue(askedAfterItsQuestions(), "0.1.3 asked it at the end of setup")
     }
 
     @Test

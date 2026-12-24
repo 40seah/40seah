@@ -125,15 +125,27 @@ enum class BackupReminders(
 ) {
     /**
      * Samsung puts an app to sleep after 16 days, unless she put it on the list of those that never sleep. Twice, as a
-     * phone that is off misses one.
+     * phone that is off misses one, and a day apart, so that a Shabbos does not make them one.
      */
-    SAMSUNG(listOf(14, 15)),
+    SAMSUNG(listOf(13, 15)),
 
     /** Android pauses an unused app after about 90 days, unless she turned that off for it. */
     PAUSED(listOf(60, 75)),
 
-    /** An iPhone has only the reminders set when the app was last open ([Reminders.IPHONE_DAYS]). */
+    /** An iPhone has only the reminders set when the app was last open ([ReminderSpan.IPHONE]). */
     IPHONE(List(6) { 56 + 30 * it }),
+}
+
+/** How many [days] ahead a phone is given its reminders, and at most how many of them, the soonest first. */
+enum class ReminderSpan(
+    val days: Int,
+    val max: Int,
+) {
+    /** Android wakes the app each day to roll them forward, and holds them all. */
+    ANDROID(8, Int.MAX_VALUE),
+
+    /** An iPhone wakes the app for nothing. It keeps 64 set ahead, its [BackupReminders] among them. */
+    IPHONE(60, 64 - BackupReminders.IPHONE.after.size),
 }
 
 /** The per-phone notification settings: never backed up or synced. */
@@ -193,32 +205,20 @@ data class NotificationPrefs(
  * not checked; one status notification goes before each instead.
  */
 object Reminders {
-    /** Days ahead on a phone that wakes the app each day to roll the schedule forward. */
-    const val DAYS: Int = 8
-
-    const val MAX_REMINDERS: Int = 48
-
-    /** Days ahead on an iPhone, which wakes the app for nothing: what it was given last is all that comes. */
-    const val IPHONE_DAYS: Int = 60
-
-    /** An iPhone keeps 64 notifications set ahead; the rest of them are its [BackupReminders]. */
-    val IPHONE_REMINDERS: Int = 64 - BackupReminders.IPHONE.after.size
-
     /**
-     * The first [max] reminders of [snapshot] by [prefs] over [days] days. [checkedOff] holds the day's bedikos
-     * already checked off or asked about, which need no reminder.
+     * The reminders of [snapshot] over [span], by [prefs]. [checkedOff] holds the day's bedikos already checked off or
+     * asked about, which need no reminder.
      */
     fun schedule(
         snapshot: Snapshot,
         prefs: NotificationPrefs,
-        days: Int = DAYS,
-        max: Int = MAX_REMINDERS,
+        span: ReminderSpan,
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
     ): ReminderSchedule {
         val now = snapshot.now
         val tz = snapshot.place.timeZone
-        val until = snapshot.date.plusDays(days).atStartOfDayIn(tz)
-        val occasions = snapshot.occasions(days)
+        val until = snapshot.date.plusDays(span.days).atStartOfDayIn(tz)
+        val occasions = snapshot.occasions(span.days)
         val windows = occasions.filterIsInstance<Occasion.Rest>()
 
         /** A reminder of [kind], its lead time before [at], about something over at [ends]. */
@@ -281,7 +281,7 @@ object Reminders {
         // None goes inside a window, so none is listed as earlier from one.
         val listed = out.filter { r -> windows.none { r.at in it } }.distinctBy { it.key }.sortedBy { it.at }
         return ReminderSchedule(
-            ahead = listed.filter { it.at > now && it.at < until }.take(max),
+            ahead = listed.filter { it.at > now && it.at < until }.take(span.max),
             earlier = listed.filter { it.at <= now && it.ends > now }.asReversed(),
         )
     }
