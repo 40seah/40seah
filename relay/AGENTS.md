@@ -15,7 +15,7 @@ oldest when the relay is full. Installed apps ask exactly what it answers now.
 - **Nothing kept besides the files** but their order, and in the Worker how many new boxes each address group made while
   the relay is full. Both are only in memory.
 - **Never refuse because the relay is full,** except past an address group's share. A refusal lets a stranger lock out
-  new couples; a forgotten file is put back by its phone (ADR 0093).
+  new couples; a forgotten file is put back by its phone (ADR 0098).
 - **No `await` between looking at the list and counting a new box,** or between choosing what to push out and taking it
   off: requests interleave there, in the Durable Object too.
 - **Nothing waits for a call that may never end,** except work on the same box, and the container's sweep, which takes

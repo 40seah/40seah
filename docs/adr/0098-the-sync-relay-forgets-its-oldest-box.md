@@ -1,4 +1,4 @@
-# 0093. The sync relay forgets its oldest box
+# 0098. The sync relay forgets its oldest box
 
 - Status: Accepted
 - Date: 2026-12-24
