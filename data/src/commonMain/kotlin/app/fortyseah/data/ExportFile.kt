@@ -48,7 +48,8 @@ object ExportFile {
         require(iterations in 1..MAX_ITERATIONS)
         val salt = crypto.random(SALT)
         val nonce = crypto.random(PhoneCrypto.NONCE)
-        val header = MAGIC + byteArrayOf(FORMAT_VERSION.toByte(), KDF_PBKDF2_SHA256) + int(iterations) + salt + nonce
+        val header =
+            MAGIC + byteArrayOf(FORMAT_VERSION.toByte(), KDF_PBKDF2_SHA256) + iterations.bigEndian() + salt + nonce
         val key = crypto.deriveKey(passphrase, salt, iterations, PhoneCrypto.KEY)
         try {
             return header + crypto.seal(key, nonce, text.encodeToByteArray(), header)
@@ -91,7 +92,4 @@ object ExportFile {
             } ?: throw ExportFileException(ExportFileException.Reason.WRONG_PASSPHRASE)
         return plain.decodeToString()
     }
-
-    private fun int(value: Int): ByteArray =
-        byteArrayOf((value ushr 24).toByte(), (value ushr 16).toByte(), (value ushr 8).toByte(), value.toByte())
 }

@@ -1,5 +1,6 @@
 package app.fortyseah.testing
 
+import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
@@ -166,6 +167,13 @@ class History(
                 settings.kavuaDecisions + kavuaDecisions,
         )
 }
+
+/** Saves [history] in this store as she would enter it: the type, time, place and outcome of each entry. */
+fun LocalStore.add(history: History) =
+    history.entries.forEach {
+        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
+        entries.add(it.type, it.at, it.place, outcome = it.outcome)
+    }
 
 /** The synthetic sample, in Brooklyn by default: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
 fun sampleSighting(place: Place = TestPlaces.brooklyn) = History(place).apply { sighting("2026-11-29T10:00") }

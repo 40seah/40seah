@@ -11,14 +11,13 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
@@ -191,12 +190,6 @@ fun sampleModel(
     bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, NoPlatform, clock).pastFirstRun()
 }
-
-fun LocalStore.add(history: History) =
-    history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
-        entries.add(it.type, it.at, it.place, outcome = it.outcome)
-    }
 
 /** Today as drawn in a test: nothing happens on a tap. */
 @Composable

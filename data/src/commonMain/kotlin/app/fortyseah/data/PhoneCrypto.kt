@@ -93,3 +93,7 @@ internal fun PhoneCrypto.openWithNonce(
     val ciphertext = sealed.copyOfRange(PhoneCrypto.NONCE, sealed.size)
     return open(key, sealed.copyOf(PhoneCrypto.NONCE), ciphertext, associatedData)
 }
+
+/** Four bytes, the highest first, as every number is written in what is sealed or hashed. */
+internal fun Int.bigEndian(): ByteArray =
+    byteArrayOf((this ushr 24).toByte(), (this ushr 16).toByte(), (this ushr 8).toByte(), toByte())

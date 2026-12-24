@@ -62,9 +62,9 @@ class SettingsRepository internal constructor(
     fun put(
         key: String,
         value: JsonElement,
-        scope: SettingScope = scopeOf(key),
     ) {
-        store.write { version, _ ->
+        val scope = scopeOf(key)
+        store.write(shared = scope == SettingScope.SHARED) { version, _ ->
             val old = queries.byKey(key).executeAsOneOrNull()
             if (old != null && !old.deleted && old.scope == scope.key &&
                 recordJson.parseToJsonElement(old.value_) == value
@@ -77,7 +77,7 @@ class SettingsRepository internal constructor(
 
     /** Removes [key], so its default applies again. The row stays, flagged, so the removal can sync. */
     fun remove(key: String) {
-        store.write { version, _ ->
+        store.write(shared = scopeOf(key) == SettingScope.SHARED) { version, _ ->
             val old = queries.byKey(key).executeAsOneOrNull() ?: return@write
             if (old.deleted) return@write
             save(
@@ -212,7 +212,7 @@ class SettingsRepository internal constructor(
     ) {
         if (decision == null) return remove(KAVUA_PREFIX + key)
         val stored = StoredKavuaDecision(decision.choice.name.lowercase(), decision.cancelsOnahBeinonis)
-        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored), SettingScope.SHARED)
+        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored))
     }
 
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */

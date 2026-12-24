@@ -969,6 +969,15 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.
 
+### `data/src/commonMain/kotlin/app/fortyseah/data/LocalStore.kt` _(selected)_
+
+- `canEdit`, `viewing`: whether this phone may change its calendar, decided only here, and whether it shows another
+  phone's. The store refuses every change to the calendar while it may not.
+- `onLogged`: called for each change to the calendar made on this phone, once it is saved; not for the records of a file.
+- `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
+- `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
+  rows it removed.
+
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
 - `active`, `forEngine`: the entries, read once until the next write.
@@ -1024,6 +1033,7 @@ multiplatform module has (root `build.gradle.kts`).
   crypto. Null on an iPhone until `useAesGcm`, and in a Kotlin test on the simulator.
 - `KeyPair`, `isPublicKeyForm`: a P-256 key pair as bytes, and whether bytes have a public key's form.
 - `sealWithNonce`, `openWithNonce`: AES-GCM with a new random nonce in front, so no caller picks one.
+- `bigEndian`: a number as the four bytes that are sealed or hashed.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareCode.kt`
 
@@ -1041,6 +1051,18 @@ multiplatform module has (root `build.gradle.kts`).
 - `SealedFile`, `MAX_BYTES`, `seal`, `open`, `Opened`, `Note`: the file the relay holds, a text or a note that sharing is
   over. `open` never throws.
 - `CalendarFile`, `Receipt`: what is written in it.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharedCalendar.kt`
+
+- `currentCalendar`: the calendar as it is now, what is sent when sharing; `RecordsFile.write` has the whole log.
+- `checksum`: tells whether two phones hold the same calendar.
+- `replaceCalendar`, `removeCalendar`: puts another phone's calendar in place of the whole one here, or removes it, in one
+  transaction with what else has to be saved, and leaves nothing of the old one in the file.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
+
+- `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `Answer`, `WaitingNote`, `Failure`: what sharing keeps between
+  runs, read and written as `LocalStore.shareState`.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Deflate.kt`
 
@@ -1124,6 +1146,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
   `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
   engine's snapshot at an instant, where she is then.
+- `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
 - `days147`: the bedikos of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088).
@@ -1271,7 +1294,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its
   state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
-- `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
 - `shows`: whether any pixel of a drawing is exactly a palette color.
 

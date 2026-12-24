@@ -21,3 +21,6 @@ SELECT * FROM settings WHERE deleted = 0 ORDER BY key;
 
 everything:
 SELECT * FROM settings ORDER BY key;
+
+removeShared:
+DELETE FROM settings WHERE scope = 'shared';

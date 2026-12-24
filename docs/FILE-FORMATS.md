@@ -73,6 +73,10 @@ its first byte says what follows:
 with an old version still learns that sharing is over. `SealedFileTest` holds two for good, and checks that new ones are
 written the same way.
 
+A receipt's `checksum` is the SHA-256, as base64url, of the calendar's records in order of table and then row id: each
+record's table, row id and stored text in UTF-8, each of the three after its length as a big-endian u32. It is over the
+text as it was sent, so a field that one of the phones does not know changes nothing. `ChecksumTest` holds one for good.
+
 A version, a kind or a note that the app does not know is from a newer one. A file that does not authenticate, or opens
 to over 64 MiB, is unreadable.
 

@@ -1,7 +1,10 @@
 package app.fortyseah.data
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
+import app.fortyseah.data.sync.ShareState
+import app.fortyseah.data.sync.Showing
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.plusAssign
@@ -14,7 +17,7 @@ import kotlin.uuid.Uuid
  * migrates. Writes are not thread-safe.
  */
 class LocalStore(
-    driver: SqlDriver,
+    private val driver: SqlDriver,
     private val wallClock: Clock = Clock.System,
 ) {
     internal val db = FortyseahDatabase(driver)
@@ -27,6 +30,11 @@ class LocalStore(
     val entries = EntryRepository(this)
     val settings = SettingsRepository(this)
     val changeLog = ChangeLog(this)
+
+    private var state: ShareState
+
+    /** Called for each change to the calendar made on this phone, once it is saved. Not for the records of a file. */
+    var onLogged: () -> Unit = {}
 
     init {
         var id: String? = null
@@ -41,6 +49,8 @@ class LocalStore(
             id = meta(DEVICE_ID_KEY) ?: Uuid.random().toString().also { db.metaQueries.put(DEVICE_ID_KEY, it) }
             last = meta(HLC_KEY)?.let { Hlc.parse(it) } ?: Hlc.ZERO
         }
+        state = storedState()
+        if (meta(CLEAN_UP_KEY) != null) cleanUp()
         deviceId = checkNotNull(id)
         clock = HybridLogicalClock({ wallClock.now().toEpochMilliseconds() }, last)
     }
@@ -51,13 +61,40 @@ class LocalStore(
 
     internal fun newId(): String = Uuid.random().toString()
 
+    /** What sharing keeps between runs, one row of `meta` kept in memory. It never goes among the settings. */
+    internal var shareState: ShareState
+        get() = state
+        set(value) =
+            transaction {
+                db.metaQueries.put(SHARING_KEY, recordJson.encodeToString(value))
+                state = value
+            }
+
+    private fun storedState(): ShareState =
+        meta(SHARING_KEY)?.let { recordJson.decodeFromString<ShareState>(it) } ?: ShareState()
+
+    /** Whether this phone shows another phone's calendar. */
+    val viewing: Boolean get() = state.pairing is Showing
+
+    /** Whether this phone may change the calendar it holds: the one place that decides it. */
+    val canEdit: Boolean get() = !viewing
+
+    internal fun checkCanEdit() = check(canEdit) { "Another phone's calendar is shown here, and only it changes it" }
+
     @OptIn(ExperimentalAtomicApi::class)
-    internal fun <T> transaction(body: () -> T): T =
+    internal fun <T> transaction(body: () -> T): T {
+        var committed = false
         try {
-            db.transactionWithResult { body() }
+            return db.transactionWithResult {
+                afterCommit { committed = true }
+                body()
+            }
         } finally {
             version += 1
+            // Undone, however it failed, or still inside another transaction: the row says what holds.
+            if (!committed) state = storedState()
         }
+    }
 
     @OptIn(ExperimentalAtomicApi::class)
     private val version = AtomicLong(0)
@@ -69,16 +106,59 @@ class LocalStore(
     @OptIn(ExperimentalAtomicApi::class)
     internal val dataVersion: Long get() = version.load()
 
-    /** Runs [body] in a transaction with a new clock value for this change, and saves the clock with it. */
-    internal fun <T> write(body: (Version, Instant) -> T): T =
-        transaction {
+    /**
+     * Runs [body] in a transaction with a new clock value for this change, and saves the clock with it. A [shared]
+     * change, one to the calendar, is refused while this phone may not make it.
+     */
+    internal fun <T> write(
+        shared: Boolean,
+        body: (Version, Instant) -> T,
+    ): T {
+        if (shared) checkCanEdit()
+        return transaction {
             val result = body(Version(clock.next(), deviceId), wallClock.now())
             saveClock()
             result
         }
+    }
 
-    internal fun log(record: ChangeRecord) {
-        db.changeLogQueries.append(record.table, record.rowId, record.hlc.encode(), record.deviceId, record.contents)
+    /** Logs a change made on this phone, in the transaction that makes it. */
+    @OptIn(ExperimentalAtomicApi::class)
+    internal fun log(record: ChangeRecord) =
+        db.transaction {
+            changeLog.append(record)
+            afterCommit {
+                // Before [transaction] does it, so that what is called reads this change.
+                version += 1
+                onLogged()
+            }
+        }
+
+    /** For a transaction that removes rows: until the clean-up, what they held is still in the file's freed pages. */
+    internal fun cleanUpOnceCommitted() =
+        db.transaction {
+            db.metaQueries.put(CLEAN_UP_KEY, "due")
+            afterCommit { cleanUp() }
+        }
+
+    private fun cleanUp() {
+        try {
+            driver.execute(null, "VACUUM", 0)
+            // As a query, since it answers with a row. The first column is 1 when the log is in use and was not emptied.
+            val inUse =
+                driver.executeQuery(
+                    null,
+                    "PRAGMA wal_checkpoint(TRUNCATE)",
+                    { cursor ->
+                        cursor.next()
+                        QueryResult.Value(cursor.getLong(0))
+                    },
+                    0,
+                )
+            if (inUse.value == 0L) db.metaQueries.remove(CLEAN_UP_KEY)
+        } catch (e: Exception) {
+            // Each platform throws its own, as when the phone is full. The mark stays, so the next open tries again.
+        }
     }
 
     internal fun saveClock() {
@@ -98,5 +178,9 @@ class LocalStore(
         const val SYNC_FORMAT_VERSION_KEY = "sync_format_version"
         const val DEVICE_ID_KEY = "device_id"
         const val HLC_KEY = "hlc"
+        internal const val SHARING_KEY = "sharing"
+
+        /** Set from a removal until its clean-up is done. */
+        internal const val CLEAN_UP_KEY = "clean_up"
     }
 }

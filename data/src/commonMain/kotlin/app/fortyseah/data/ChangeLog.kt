@@ -14,13 +14,19 @@ class ChangeLog internal constructor(
     /** Every record, oldest first. */
     fun all(): List<ChangeRecord> = queries.all().executeAsList().map { it.toRecord() }
 
+    /** The record behind each row as it is now: entries, then shared settings, each by row id. */
+    internal fun current(): List<ChangeRecord> = queries.current().executeAsList().map { it.toRecord() }
+
     internal fun size(): Long = queries.count().executeAsOne()
+
+    internal fun append(record: ChangeRecord) =
+        queries.append(record.table, record.rowId, record.hlc.encode(), record.deviceId, record.contents)
 
     /**
      * A row is written only if newer (higher hlc, ties by device id), so any order gives the same result. A different
      * [syncFormatVersion], or a row this version cannot read, is refused with [NewerDataException] and nothing changes.
      */
-    fun apply(
+    internal fun apply(
         records: List<ChangeRecord>,
         syncFormatVersion: Int = LocalStore.SYNC_FORMAT_VERSION,
     ) {
@@ -30,7 +36,7 @@ class ChangeLog internal constructor(
         store.transaction {
             for (record in records) {
                 store.clock.observe(record.hlc)
-                store.log(record)
+                append(record)
                 when (record.table) {
                     ChangeRecord.ENTRIES -> {
                         val row = recordJson.decodeFromString(EntryRecord.serializer(), record.contents)
