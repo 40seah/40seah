@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -22,6 +23,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 /** The app's own HTTP against a server on this machine that answers as each test says. */
 class HttpRelayTest {
@@ -255,12 +258,14 @@ class HttpRelayTest {
         }
 
     /** The test's own time jumps ahead while nothing else is to be done, so the whole request's limit passes at once. */
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun aServerThatNeverAnswersIsGivenUp() =
         runTest {
             ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { silent ->
                 val relay = httpRelay("http://127.0.0.1:${silent.localPort}")
                 assertFails(refused = false) { relay.get(name, null) }
+                assertEquals(1.minutes, testScheduler.currentTime.milliseconds)
             }
         }
 
