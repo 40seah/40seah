@@ -125,9 +125,10 @@ private suspend fun SharingWork.look(code: ShownCode): ShowResult =
     wiping { secrets ->
         val mine = code.keys.publicKey
         val hers = ask(code.relay) { pairing(pairingBox(crypto, mine)) } ?: return@wiping ShowResult.NOTHING_YET
-        // Its key is gone.
+        // Its key is gone. After this he may still leave, so what goes on uses a copy.
         if (code.outcome != null) return@wiping ShowResult.NOTHING_YET
-        val agreed = agree(code.keys, hers, secrets) ?: return@wiping code.settled(ShowResult.SOMEONE_ANSWERED)
+        val keyPair = KeyPair(mine, secrets.keep(code.keys.privateKey.copyOf()))
+        val agreed = agree(keyPair, hers, secrets) ?: return@wiping code.settled(ShowResult.SOMEONE_ANSWERED)
         val (link, keys) = newLink(code.relay, agreed, mine, hers, Note.STOPPED, secrets)
         val file = ask(link.relay) { get(link.calendarBox, tag = null) }
         val nothingYet = Showing(link, number = 0, tag = "", sentAt = 0, theirRules = 0)

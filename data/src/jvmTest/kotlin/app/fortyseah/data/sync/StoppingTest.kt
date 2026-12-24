@@ -10,9 +10,11 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -459,6 +461,62 @@ class StoppingTest {
                         async(start = CoroutineStart.LAZY) { share(code.text) }.await()
                     }
                 }
+            }
+        }
+
+    @Test
+    fun aShareWhoseRequestFailedAsSheStoppedIsStopped() =
+        runTest {
+            for (at in listOf(Call.PUT, Call.PUT_PAIRING)) {
+                val couple = Couple(clock, relay, background = StandardTestDispatcher(testScheduler))
+                val code = couple.hisSharing.newCode()
+                lateinit var stop: Job
+                relay.before = {
+                    if (it == at) {
+                        relay.before = {}
+                        stop = launch(start = CoroutineStart.UNDISPATCHED) { couple.herSharing.stop() }
+                        throw RelayUnreachable(refused = false)
+                    }
+                }
+                assertEquals(ShareResult.STOPPED, couple.herSharing.share(code.text), "$at")
+                stop.join()
+                assertEquals(ShareState(), couple.hers.shareState, "$at")
+            }
+        }
+
+    @Test
+    fun aSecondTapOnStopLeavesNoSecondNote() =
+        runTest {
+            val code = couple.hisSharing.newCode()
+            relay.before = { if (it == Call.PUT) awaitCancellation() }
+            launch { couple.herSharing.share(code.text) }
+            testScheduler.runCurrent()
+            relay.before = {}
+            repeat(2) { launch(start = CoroutineStart.UNDISPATCHED) { couple.herSharing.stop() } }
+            assertEquals(1, couple.hers.shareState.waitingNotes.size)
+        }
+
+    @Test
+    fun aStopThatCannotBeSavedEndsNoShare() =
+        runTest {
+            for (earlier in listOf(true, false)) {
+                val couple = Couple(clock, relay)
+                if (earlier) couple.pair()
+                val other = SharingTestPhone(clock) { relay }
+                val code = other.sharing.newCode()
+                val held = CompletableDeferred<Unit>()
+                relay.before = { if (it == Call.PUT) held.await() }
+                val share = async { couple.herSharing.share(code.text) }
+                testScheduler.runCurrent()
+                couple.herPhone.room = 0
+                couple.herSharing.stop()
+                assertEquals(earlier, couple.herSharing.on)
+                couple.herPhone.room = null
+                relay.before = {}
+                held.complete(Unit)
+                assertEquals(ShareResult.SHARED, share.await())
+                assertTrue(couple.herSharing.on)
+                assertEquals(ShowResult.SHOWN, other.sharing.lookForCalendar(code))
             }
         }
 

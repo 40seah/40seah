@@ -26,8 +26,8 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * Synthetic histories in which anything goes wrong at any request, and between them. Whatever happened, once the relay and the phones work
- * again the phones agree, or say why not. A failure names its seed and what happened, and each seed is always the same.
+ * Synthetic histories in which anything goes wrong, at a request or between two. Once the relay and the phones work,
+ * the phones agree, or say why not. A failure names its seed and what happened, and each seed is always the same.
  */
 class SharingHistoriesTest {
     @Test
@@ -408,8 +408,10 @@ private class History(
 
     private fun scan(viewer: Viewer): Job =
         call(her, "scans ${name(viewer.phone)} code") {
-            stopped = false
-            viewer.code?.let { tell("= ${share(it.text)}") }
+            viewer.code?.let {
+                stopped = false
+                tell("= ${share(it.text)}")
+            }
         }
 
     private fun look(viewer: Viewer): Job =

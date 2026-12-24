@@ -88,7 +88,10 @@ class WipedKeysTest {
         override fun agree(
             privateKey: ByteArray,
             theirPublicKey: ByteArray,
-        ) = JcaPhoneCrypto.agree(privateKey, theirPublicKey)?.made()
+        ): ByteArray? {
+            seen += privateKey
+            return JcaPhoneCrypto.agree(privateKey, theirPublicKey)?.made()
+        }
 
         // The root, from the salt of two public keys, and the two keys made from it: a box's name is no secret.
         override fun hmacSha256(

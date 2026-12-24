@@ -147,12 +147,15 @@ class Sharing(
     /** Sends her calendar to the phone whose code was [scanned]. */
     suspend fun share(scanned: String): ShareResult {
         var result = ShareResult.STOPPED
-        coroutineScope {
-            val share = launch(start = CoroutineStart.UNDISPATCHED) { result = inTurn { share(scanned) } }
-            shares += share
-            share.invokeOnCompletion { shares -= share }
-        }
-        return result
+        val share =
+            coroutineScope {
+                launch(start = CoroutineStart.UNDISPATCHED) { result = inTurn { share(scanned) } }.also { share ->
+                    shares += share
+                    share.invokeOnCompletion { shares -= share }
+                }
+            }
+        // A request that failed just as she stopped still gives a result of its own.
+        return if (share.isCancelled) ShareResult.STOPPED else result
     }
 
     /** A code for her phone to scan. Throws [RelayUnreachable] with no connection, as his phone could not go on. */
@@ -188,13 +191,14 @@ class Sharing(
     }
 
     /**
-     * Ends it from either phone. Saved at once, so the next [sync] does what is left if this is cancelled. If the phone
-     * cannot save it, nothing ended: [on] is still true, and [status] says that a try failed.
+     * Ends it from either phone, at once: the next [sync] does what is left if this is cancelled. If the phone cannot
+     * save that, nothing ended: [on] stays as it was, and a [share] under way goes on and gives its own result, not STOPPED.
      */
     suspend fun stop() {
         if (!work.attempt { work.end() }) return
         // Whatever a share was waiting for, it never goes on to save anything.
         shares.toList().forEach { it.cancel() }
+        work.beginning = null
         inTurn {
             orFailed { syncNow(look = false) }
             told = shown

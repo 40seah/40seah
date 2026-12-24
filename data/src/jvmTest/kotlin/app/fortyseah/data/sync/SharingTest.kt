@@ -711,4 +711,15 @@ class SharingTest {
             }
             assertTrue(lines.none { "42seah" in it || couple.sending.checksum in it })
         }
+
+    @Test
+    fun aServerTakenWithRoomAgainClearsTheFailure() =
+        runTest {
+            couple.herPhone.room = 0
+            assertFalse(couple.herSharing.useServer("https://sync.example"))
+            assertTrue("Last failure: PhoneFull" in couple.herSharing.reportLines())
+            couple.herPhone.room = null
+            assertTrue(couple.herSharing.useServer("https://sync.example"))
+            assertTrue(couple.herSharing.reportLines().none { "failure" in it })
+        }
 }

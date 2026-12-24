@@ -300,6 +300,29 @@ class PairingTest {
         }
 
     @Test
+    fun leavingThePageWhileItsKeyIsUsedIsNoFailure() =
+        runTest {
+            for (busy in listOf(false, true)) {
+                var leave = {}
+                val crypto =
+                    object : PhoneCrypto by JcaPhoneCrypto {
+                        override fun agree(
+                            privateKey: ByteArray,
+                            theirPublicKey: ByteArray,
+                        ): ByteArray? = leave().let { JcaPhoneCrypto.agree(privateKey, theirPublicKey) }
+                    }
+                val couple = Couple(crypto = crypto)
+                val code = couple.hisSharing.newCode()
+                couple.herSharing.share(code.text)
+                leave = code::forget
+                couple.hisPhone.lock.busy = busy
+                assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(code), "busy: $busy")
+                assertFalse(couple.hisSharing.on)
+                if (!busy) assertTrue(couple.hisSharing.reportLines().none { "failure" in it })
+            }
+        }
+
+    @Test
     fun aLookCancelledAfterTheCalendarCameIsToldNext() =
         runTest {
             val code = couple.hisSharing.newCode()
