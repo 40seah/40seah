@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { dirname } from "node:path";
+import type { Files } from "./forgetting.ts";
 import type { Store } from "./handler.ts";
 
 export const DAY = 24 * 60 * 60 * 1000;
@@ -17,11 +18,9 @@ async function sync(path: string) {
     await file.sync();
 }
 
-async function expire(path: string, before: number) {
-    if ((await Deno.stat(path)).mtime!.getTime() < before) await Deno.remove(path);
-}
+const written = async (path: string) => (await Deno.stat(path)).mtime!.getTime();
 
-/** A store on disk: a file under [root] for each box, its tag a hash of what it holds. */
+/** Files on disk: one under [root] for each box, its tag a hash of what it holds. */
 export async function diskStore(root: string) {
     for (const box in KEPT) await Deno.mkdir(`${root}/${box}`, { recursive: true });
     return {
@@ -31,7 +30,7 @@ export async function diskStore(root: string) {
         },
         async put(key, body, once) {
             const path = `${root}/${key}`;
-            // No box's name has a ".", so a file left here by a crash is never served, and the sweep takes it.
+            // No box's key has a ".", so a file left here by a crash is never served, and the sweep takes it.
             const temp = await Deno.makeTempFile({ dir: dirname(path), suffix: ".tmp" });
             try {
                 await Deno.writeFile(temp, body);
@@ -52,14 +51,29 @@ export async function diskStore(root: string) {
             await Deno.remove(path).catch(missing);
             await sync(dirname(path));
         },
-        /** Removes each file that is past its time at [now], by the file's own time. */
-        async sweep(now: number) {
+        // A file's own time stands for its birth, so after a restart the order is by last write.
+        async list() {
+            const boxes = [];
+            for (const box in KEPT) {
+                for await (const { name } of Deno.readDir(`${root}/${box}`)) {
+                    if (name.includes(".")) continue;
+                    boxes.push({ key: `${box}/${name}`, born: await written(`${root}/${box}/${name}`) });
+                }
+            }
+            return boxes;
+        },
+        /** Deletes from [store], which is over these files, each one that is past its time at [now]. */
+        async sweep(now: number, store: Pick<Store, "delete">) {
             for (const [box, kept] of Object.entries(KEPT)) {
                 for await (const { name } of Deno.readDir(`${root}/${box}`)) {
-                    // Unlogged, as the error would name the box; a file that stays is tried again.
-                    await expire(`${root}/${box}/${name}`, now - kept).catch(() => {});
+                    const key = `${box}/${name}`;
+                    try {
+                        if (await written(`${root}/${key}`) < now - kept) await store.delete(key);
+                    } catch {
+                        // Unlogged, as the error would name the box; a file that stays is tried again.
+                    }
                 }
             }
         },
-    } satisfies Store & { sweep(now: number): Promise<void> };
+    } satisfies Files & Record<"sweep", unknown>;
 }

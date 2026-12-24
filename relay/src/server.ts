@@ -1,10 +1,12 @@
 import { DAY, diskStore } from "./disk.ts";
+import { Forgetting } from "./forgetting.ts";
 import { handle } from "./handler.ts";
 
 /** A relay of one's own, its files under [root]. Old files go at the start and then daily. */
 export async function serve(root: string, port: number) {
-    const store = await diskStore(root);
-    const sweep = () => store.sweep(Date.now());
+    const files = await diskStore(root);
+    const store = new Forgetting(files);
+    const sweep = () => files.sweep(Date.now(), store);
     await sweep();
     // A sweep that fails must not stop the server. Unlogged, as the error holds a path; the next day tries again.
     setInterval(() => sweep().catch(() => {}), DAY);

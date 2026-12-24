@@ -35,7 +35,7 @@ sealed interface Opened {
 /** The file the relay holds; its form is in docs/FILE-FORMATS.md. */
 object SealedFile {
     /** The relay takes no bigger file. Whoever sends or fetches one checks this: [seal] and [open] do not. */
-    const val MAX_BYTES: Int = 1024 * 1024
+    const val MAX_BYTES: Int = 256 * 1024
 
     /** A file that opens to more is refused, so a crafted one cannot fill the phone's memory. */
     private const val MAX_TEXT_BYTES = 64L * 1024 * 1024

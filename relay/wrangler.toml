@@ -17,6 +17,15 @@ enabled = false
 binding = "BUCKET"
 bucket_name = "40seah-sync"
 
+# The one object that every write and deletion goes through. It stores nothing, but the free plan has only this kind.
+[[durable_objects.bindings]]
+name = "WRITER"
+class_name = "Writer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Writer"]
+
 # Workers in one account that give the same namespace_id share its counts, so these two are picked at random.
 [[ratelimits]]
 name = "ADDRESS_LIMIT"

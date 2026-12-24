@@ -1,61 +1,41 @@
 import assert from "node:assert/strict";
 import { DAY, diskStore } from "../src/disk.ts";
-import { handle, type Store } from "../src/handler.ts";
+import { Forgetting } from "../src/forgetting.ts";
+import { handle } from "../src/handler.ts";
 import { serve } from "../src/server.ts";
-import { assertMarked, broken, CALENDAR, NAME, PAIRING, request } from "./fixtures.ts";
+import {
+    age,
+    assertMarked,
+    broken,
+    CALENDAR,
+    HASH,
+    keptTimers,
+    NAME,
+    onBothHosts,
+    PAIRING,
+    read,
+    request,
+    status,
+} from "./fixtures.ts";
 
 const KIB = 1024;
-const MIB = 1024 * KIB;
 
-type Ask = (method: string, path: string, init?: RequestInit) => Promise<Response>;
-
-function memoryStore(): Store {
-    const files = new Map<string, { body: Uint8Array<ArrayBuffer>; etag: string }>();
-    let writes = 0;
-    return {
-        get: (key) => Promise.resolve(files.get(key) ?? null),
-        put: (key, body, once) => {
-            if (once && files.has(key)) return Promise.resolve(false);
-            files.set(key, { body, etag: `"${++writes}"` });
-            return Promise.resolve(true);
-        },
-        delete: (key) => Promise.resolve(void files.delete(key)),
-    };
-}
-
-const STORES = {
-    memory: () => Promise.resolve(memoryStore()),
-    disk: async () => await diskStore(await Deno.makeTempDir()),
-};
-
-function onBothStores(name: string, test: (ask: Ask) => Promise<void>) {
-    for (const [kind, open] of Object.entries(STORES)) {
-        Deno.test(`${name} (${kind})`, async () => {
-            const store = await open();
-            await test((method, path, init) => handle(request(method, path, init), store));
-        });
-    }
-}
-
-const status = async (response: Promise<Response>) => (await response).status;
-const read = async (response: Promise<Response>) => await (await response).text();
-
-onBothStores("aPairingBoxIsWrittenOnce", async (ask) => {
+onBothHosts("aPairingBoxIsWrittenOnce", async ({ ask }) => {
     assert.equal(await status(ask("PUT", PAIRING, { body: "her key" })), 201);
     assert.equal(await status(ask("PUT", PAIRING, { body: "another key" })), 412);
     assert.equal(await read(ask("GET", PAIRING)), "her key");
 });
 
-onBothStores("twoAnswersAtOnceLeaveOne", async (ask) => {
+onBothHosts("twoAnswersAtOnceLeaveOne", async ({ ask }) => {
     const keys = Array.from({ length: 20 }, (_, i) => `key ${i}`);
     const answers = await Promise.all(keys.map((body) => status(ask("PUT", PAIRING, { body }))));
     assert.deepEqual(answers.toSorted(), [201, ...Array(19).fill(412)]);
     assert.equal(await read(ask("GET", PAIRING)), keys[answers.indexOf(201)]);
 });
 
-onBothStores("aFileReplacesTheLastWhole", async (ask) => {
-    const first = "a".repeat(MIB);
-    const second = "b".repeat(MIB / 2);
+onBothHosts("aFileReplacesTheLastWhole", async ({ ask }) => {
+    const first = "a".repeat(256 * KIB);
+    const second = "b".repeat(128 * KIB);
     assert.equal(await status(ask("PUT", CALENDAR, { body: first })), 200);
     const old = await ask("GET", CALENDAR);
     assert.equal(old.headers.get("Content-Type"), "application/octet-stream");
@@ -75,7 +55,7 @@ Deno.test("aFileBeingReadStaysWholeWhileItIsReplaced", async () => {
     assert.equal(await new Response(reader.readable).text(), "the old calendar");
 });
 
-onBothStores("anUnchangedFileIsNotSentAgain", async (ask) => {
+onBothHosts("anUnchangedFileIsNotSentAgain", async ({ ask }) => {
     await ask("PUT", CALENDAR, { body: "calendar" });
     const etag = (await ask("GET", CALENDAR)).headers.get("ETag")!;
     for (const held of [etag, `W/${etag}`, `"older", W/${etag}`]) {
@@ -87,35 +67,35 @@ onBothStores("anUnchangedFileIsNotSentAgain", async (ask) => {
     assert.equal(await read(ask("GET", CALENDAR, { headers: { "If-None-Match": '"older"' } })), "calendar");
 });
 
-onBothStores("aDeletedFileIsGone", async (ask) => {
+onBothHosts("aStarAsksOnlyWhetherItIsThere", async ({ ask }) => {
+    const there = () => ask("GET", CALENDAR, { headers: { "If-None-Match": "*" } });
+    assert.equal(await status(there()), 404);
+    await ask("PUT", CALENDAR, { body: "calendar" });
+    const answer = await there();
+    assert.equal(answer.status, 304);
+    assert.equal(answer.body, null);
+    await ask("DELETE", CALENDAR);
+    assert.equal(await status(there()), 404);
+    await ask("PUT", PAIRING, { body: "her key" });
+    assert.equal(await read(ask("GET", PAIRING, { headers: { "If-None-Match": "*" } })), "her key");
+});
+
+onBothHosts("aDeletedFileIsGone", async ({ ask }) => {
     await ask("PUT", CALENDAR, { body: "calendar" });
     assert.equal(await status(ask("DELETE", CALENDAR)), 204);
     assert.equal(await status(ask("GET", CALENDAR)), 404);
     assert.equal(await status(ask("DELETE", CALENDAR)), 204);
 });
 
-onBothStores("aPairingBoxCannotBeDeleted", async (ask) => {
+onBothHosts("aPairingBoxCannotBeDeleted", async ({ ask }) => {
     await ask("PUT", PAIRING, { body: "her key" });
     assert.equal(await status(ask("DELETE", PAIRING)), 404);
     assert.equal(await read(ask("GET", PAIRING)), "her key");
 });
 
-onBothStores("anythingElseIsNotFound", async (ask) => {
+onBothHosts("anythingElseIsNotFound", async ({ ask }) => {
     await ask("PUT", CALENDAR, { body: "calendar" });
-    const paths = [
-        "/",
-        "/m/",
-        `/m/${NAME.slice(1)}`,
-        `/m/${NAME}x`,
-        "/m/../h/x",
-        "/m/%2e%2e",
-        `/m/%2D${NAME.slice(1)}`,
-        `/x/${NAME}`,
-        `${CALENDAR}/`,
-        `/m/?${NAME}`,
-        `${CALENDAR}?`,
-        `${CALENDAR}?at=1`,
-    ];
+    const paths = ["/", "/x", "/M", "/m/", "/m/x", `/m/${NAME}`, `/h/${NAME}`, "/m?", "/m?x", "/%6D", "//m"];
     for (const path of paths) {
         for (const method of ["GET", "PUT", "DELETE"]) {
             assert.equal(await status(ask(method, path)), 404, `${method} ${path}`);
@@ -125,6 +105,17 @@ onBothStores("anythingElseIsNotFound", async (ask) => {
         assert.equal(await status(ask(method, CALENDAR)), 404, method);
     }
     assert.equal(await read(ask("GET", CALENDAR)), "calendar");
+});
+
+onBothHosts("aBoxIsNamedOnlyInItsHeader", async ({ ask }) => {
+    const names = [null, "", NAME.slice(1), `${NAME}x`, `${NAME.slice(1)}/`, `${NAME.slice(1)}.`, `${NAME}, ${NAME}`];
+    for (const name of names) {
+        for (const path of [CALENDAR, PAIRING]) {
+            for (const method of ["GET", "PUT", "DELETE"]) {
+                assert.equal(await status(ask(method, path, { name })), 404, `${method} ${path} ${name}`);
+            }
+        }
+    }
 });
 
 /** [size] bytes with no length given, a KiB at a time. */
@@ -140,8 +131,8 @@ function unsized(size: number, cancel: () => void) {
     });
 }
 
-onBothStores("aBodyOverTheLimitIsRefused", async (ask) => {
-    for (const [path, limit, taken] of [[CALENDAR, MIB, 200], [PAIRING, KIB, 201]] as const) {
+onBothHosts("aBodyOverTheLimitIsRefused", async ({ ask }) => {
+    for (const [path, limit, taken] of [[CALENDAR, 256 * KIB, 200], [PAIRING, KIB, 201]] as const) {
         const tooBig = new Uint8Array(limit + 1).fill(1);
         assert.equal(await status(ask("PUT", path, { body: tooBig })), 413);
         let dropped = false;
@@ -155,7 +146,7 @@ onBothStores("aBodyOverTheLimitIsRefused", async (ask) => {
     }
 });
 
-onBothStores("everyAnswerIsMarkedAndNeverCached", async (ask) => {
+onBothHosts("everyAnswerIsMarkedAndNeverCached", async ({ ask }) => {
     const answers = [
         await ask("PUT", PAIRING, { body: "her key" }),
         await ask("PUT", PAIRING, { body: "her key" }),
@@ -177,7 +168,7 @@ Deno.test("aFailureAnswers500WithoutABody", async () => {
         await handle(request("GET", CALENDAR), broken),
         await handle(request("PUT", CALENDAR, { body: "calendar" }), broken),
         await handle(request("DELETE", CALENDAR), broken),
-        await handle(request("PUT", CALENDAR, { body: lost }), memoryStore()),
+        await handle(request("PUT", CALENDAR, { body: lost }), await diskStore(await Deno.makeTempDir())),
     ];
     for (const answer of answers) {
         assert.equal(answer.status, 500);
@@ -185,10 +176,6 @@ Deno.test("aFailureAnswers500WithoutABody", async () => {
         assertMarked(answer);
     }
 });
-
-/** Sets when [path] was last written to [hours] before [now]. */
-const age = (path: string, hours: number, now: number) =>
-    Deno.utime(path, new Date(now), new Date(now - hours * DAY / 24));
 
 Deno.test("theSweepRemovesOnlyWhatIsPastItsTime", async () => {
     const root = await Deno.makeTempDir();
@@ -199,7 +186,7 @@ Deno.test("theSweepRemovesOnlyWhatIsPastItsTime", async () => {
         await store.put(key, new Uint8Array(1), false);
         await age(`${root}/${key}`, old, now);
     }
-    await store.sweep(now);
+    await store.sweep(now, store);
     for (const key of Object.keys(hours)) {
         assert.equal(await store.get(key) !== null, key.endsWith("kept"), key);
     }
@@ -223,10 +210,9 @@ Deno.test("aCrashBeforeTheRenameLeavesNothingServedOrKept", async () => {
         Deno.rename = rename;
     }
     assert.equal(left().length, 1);
-    for (const path of [CALENDAR, `/m/${left()[0]}`]) {
-        assert.equal(await status(handle(request("GET", path), store)), 404, path);
-    }
-    await store.sweep(Date.now() + 31 * DAY);
+    assert.deepEqual(await store.list(), []);
+    assert.equal(await store.get(`m/${NAME}`), null);
+    await store.sweep(Date.now() + 31 * DAY, new Forgetting(store));
     assert.deepEqual(left(), []);
 });
 
@@ -245,12 +231,12 @@ function runServer(root: string) {
 
 Deno.test("theServerSweepsAsItStartsAndPrintsNothing", async () => {
     const root = await Deno.makeTempDir();
-    await (await diskStore(root)).put(`h/${NAME}`, new Uint8Array(1), true);
-    await age(`${root}/h/${NAME}`, 25, Date.now());
+    await (await diskStore(root)).put(`h/${HASH}`, new Uint8Array(1), true);
+    await age(`${root}/h/${HASH}`, 25, Date.now());
     const { code, printed } = await runServer(root);
     assert.equal(printed, "");
     assert.equal(code, 0);
-    assert.equal(await (await diskStore(root)).get(`h/${NAME}`), null);
+    assert.equal(await (await diskStore(root)).get(`h/${HASH}`), null);
 });
 
 Deno.test("aServerThatCannotReadItsFolderDoesNotStartOrNameIt", async () => {
@@ -263,11 +249,9 @@ Deno.test("aServerThatCannotReadItsFolderDoesNotStartOrNameIt", async () => {
 
 Deno.test("aDailySweepThatFailsIsCaughtAndTheNextTriesAgain", async () => {
     const root = await Deno.makeTempDir();
-    // The daily timer is kept here, to be run at once.
-    let daily!: () => Promise<void>;
-    const real = globalThis.setInterval;
-    globalThis.setInterval = ((timed: typeof daily) => (daily = timed, 0)) as unknown as typeof real;
-    await using _server = await serve(root, 0).finally(() => globalThis.setInterval = real);
+    using timers = keptTimers("setInterval");
+    await using _server = await serve(root, 0);
+    const daily = timers.kept[0].run;
     const old = `${root}/m/${NAME}`;
     await Deno.writeTextFile(old, "an old calendar");
     await age(old, 31 * 24, Date.now());
@@ -278,16 +262,17 @@ Deno.test("aDailySweepThatFailsIsCaughtAndTheNextTriesAgain", async () => {
     await assert.rejects(Deno.stat(old), Deno.errors.NotFound);
 });
 
-// A URL parser would tidy these into a box's address, so only a real server can show that it does not.
+// A URL parser would tidy the first two into a box's path, so only a real server can show that it does not.
 Deno.test("aPathIsLookedUpAsItWasSent", async () => {
     await using server = await serve(await Deno.makeTempDir(), 0);
     const { port } = server.addr;
-    const put = await fetch(`http://127.0.0.1:${port}${PAIRING}`, { method: "PUT", body: "her key" });
+    const headers = { "Sync-Box-Key": NAME };
+    const put = await fetch(`http://127.0.0.1:${port}${PAIRING}`, { method: "PUT", headers, body: "her key" });
     assert.equal(put.status, 201);
     const get = async (path: string) => {
         const connection = await Deno.connect({ port });
-        const sent = `GET ${path} HTTP/1.1\r\nHost: relay\r\nConnection: close\r\n\r\n`;
-        await connection.write(new TextEncoder().encode(sent));
+        const lines = [`GET ${path} HTTP/1.1`, "Host: relay", `Sync-Box-Key: ${NAME}`, "Connection: close", "", ""];
+        await connection.write(new TextEncoder().encode(lines.join("\r\n")));
         return (await new Response(connection.readable).text()).split(" ")[1];
     };
     assert.equal(await get(PAIRING), "200");
