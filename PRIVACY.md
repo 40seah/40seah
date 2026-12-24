@@ -39,7 +39,7 @@ times are for, to ask where you are after you travel.
 
 ## What can leave the phone
 
-Each of these is off unless you turn it on.
+None of these happens unless you turn it on or do it yourself.
 
 - **Place lookup by Google (Android only).** If you choose Google instead of the built-in city list, the city or ZIP
   code you type is sent to Google through Android's place lookup so it can find the place. Google handles that request
@@ -52,9 +52,11 @@ Each of these is off unless you turn it on.
   iPhone, the app keeps its database, with your entries and settings, out of the iCloud backup.
 - **Problem reports.** Report a problem, under Settings, About, opens your own email app with an email to
   help@40seah.org. It holds what you wrote, the app's version and language, and the phone's model and system, and
-  nothing from your calendar. You see all of it, and nothing is sent until you send it. The page also has a prompt you
-  can copy into an AI app of your choice, to help you write the report. The app sends nothing to any AI; what you paste
-  or type there goes to the company behind it, under that company's own privacy policy.
+  nothing from your calendar. You see all of it, and nothing is sent until you send it. Like any email, it shows us
+  your address, which is used only to answer you and is deleted with the report. The page also has a prompt you can copy
+  into an AI app of your choice, to help you write the report. It ends with the same version, language, model and
+  system. The app sends nothing to any AI; what you paste or type there goes to the company behind it, under that
+  company's own privacy policy.
 - **Full reports for testers.** Under Settings, Advanced, debug mode (meant for testers) keeps a log on the phone of what
   happens in the app, including crashes. While it is on, Report a problem also offers to save a full report. It holds
   your entries with their exact times and places and their notes (deleted entries and earlier versions too), your

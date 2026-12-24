@@ -25,7 +25,6 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.report_prompt
 import app.fortyseah.ui.settings.SettingCard
-import org.jetbrains.compose.resources.StringResource
 import java.awt.datatransfer.DataFlavor
 import java.util.Locale
 import kotlin.test.Test
@@ -88,14 +87,9 @@ class ReportPageTest : ScreenshotTests() {
         val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
     }
 
-    /** Taps the row or button showing [text], and lets what it does settle. */
-    private fun ImageComposeScene.tap(text: StringResource) {
-        val _ = settle(tapOn(nodeShowing(string(text)), settle(0L)))
-    }
-
     @Test
     fun aboutOpensReportAProblem() {
-        onCard(CardKind.ABOUT) { it.tap(DiagnosticsRes.string.report_problem) }
+        onCard(CardKind.ABOUT) { val _ = it.tapText(string(DiagnosticsRes.string.report_problem), it.settle(0L)) }
         assertEquals(Page.Setting(Card(CardKind.REPORT)), model.pages.last())
     }
 
@@ -103,7 +97,7 @@ class ReportPageTest : ScreenshotTests() {
     fun anEmailToUsHoldsHerWords() {
         onCard(CardKind.REPORT) {
             it.type(0, "The day was wrong")
-            it.tap(DiagnosticsRes.string.report_mail)
+            val _ = it.tapText(string(DiagnosticsRes.string.report_mail), it.settle(0L))
         }
         val language = Locale.getDefault().toLanguageTag()
         assertEquals(listOf(model.reportedApp.mail("The day was wrong", language)), opened)
@@ -113,17 +107,17 @@ class ReportPageTest : ScreenshotTests() {
     @Test
     fun aPhoneWithNoEmailAppSaysSoWithTheAddress() {
         canOpen = false
-        val failed = string(DiagnosticsRes.string.report_mail_failed).replace("%1\$s", model.reportedApp.address)
+        val failed = string(DiagnosticsRes.string.report_mail_failed, model.reportedApp.address)
         onCard(CardKind.REPORT) {
             assertTrue(failed !in it.texts())
-            it.tap(DiagnosticsRes.string.report_mail)
+            val _ = it.tapText(string(DiagnosticsRes.string.report_mail), it.settle(0L))
             assertTrue(failed in it.texts())
         }
     }
 
     @Test
     fun theGitHubRowOpensThePublicIssues() {
-        onCard(CardKind.REPORT) { it.tap(DiagnosticsRes.string.report_public) }
+        onCard(CardKind.REPORT) { val _ = it.tapText(string(DiagnosticsRes.string.report_public), it.settle(0L)) }
         assertEquals(listOf("$REPOSITORY/issues"), opened)
     }
 
@@ -132,12 +126,12 @@ class ReportPageTest : ScreenshotTests() {
         val problem = string(DiagnosticsRes.string.report_prompt_problem) + "\n"
         onCard(CardKind.REPORT) {
             it.type(1, "The day was wrong", after = problem)
-            it.tap(DiagnosticsRes.string.report_copy)
+            val _ = it.tapText(string(DiagnosticsRes.string.report_copy), it.settle(0L))
             assertTrue(string(DiagnosticsRes.string.report_copied) in it.texts())
         }
         val text = assertNotNull(copied).asAwtTransferable!!.getTransferData(DataFlavor.stringFlavor) as String
         assertTrue(text.startsWith(problem + "The day was wrong\n"))
-        assertTrue(string(Res.string.report_prompt).replace("%1\$s", REPOSITORY) in text)
+        assertTrue(string(Res.string.report_prompt, REPOSITORY) in text)
         assertTrue(text.endsWith(model.reportedApp.facts(Locale.getDefault().toLanguageTag())))
     }
 }

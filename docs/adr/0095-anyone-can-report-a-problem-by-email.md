@@ -31,5 +31,6 @@ open the page to everyone, to offer a prompt for such an AI, and to take reports
 ## Consequences
 
 The privacy policy describes the email and the prompt. Someone reads help@40seah.org, and a report there is kept and
-deleted as ADR 0049 says. On a phone with no email app the page says so and gives the address. A report written with an
-AI may guess wrongly at a cause; the prompt has it marked as a guess.
+deleted as ADR 0049 says. On an Android phone with no email app the page says so and gives the address; iOS does not
+tell the app, but the address is on the page either way. A report written with an AI may guess wrongly at a cause; the
+prompt has it marked as a guess.

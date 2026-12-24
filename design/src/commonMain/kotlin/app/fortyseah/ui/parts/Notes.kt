@@ -66,6 +66,9 @@ fun TitledNote(
     }
 }
 
+/** Has a screen reader say this text when it appears or changes in place, such as "Copied". */
+fun Modifier.sayChanges(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
+
 /** A short message on a card floating over the page, such as the celebration's line; screen readers say it at once. */
 @Composable
 fun FloatingNote(
@@ -84,6 +87,6 @@ fun FloatingNote(
                 // Taken here, so a tap on the note never reaches the button under it.
                 .pointerInput(Unit) {}
                 .padding(horizontal = Space.Section, vertical = Space.Large)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .sayChanges(),
     )
 }

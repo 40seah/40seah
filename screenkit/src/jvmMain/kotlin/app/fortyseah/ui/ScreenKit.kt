@@ -362,8 +362,11 @@ fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { it.readPixels(read) }
 /** What [read] makes of this image's pixels, the image left open. */
 private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(this).use(read)
 
-/** The text of [key] in the language the test is in. */
-fun string(key: StringResource): String = runBlocking { getString(key) }
+/** The text of [key] in the language the test is in, its placeholders filled with [args] or, with none, left in it. */
+fun string(
+    key: StringResource,
+    vararg args: Any,
+): String = runBlocking { if (args.isEmpty()) getString(key) else getString(key, *args) }
 
 /** Two seconds of frames at 60 a second, enough for all the app's motion but the celebration; [runOn] stops sooner. */
 const val SETTLING_FRAMES = 120
@@ -443,6 +446,12 @@ fun ImageComposeScene.tapAt(
     time: Long,
     density: Density = Density(1f),
 ): Long = touch(with(density) { Offset(at.x.toPx(), at.y.toPx()) }, Offset.Zero, 0, time)
+
+/** A finger's tap on the first text reading exactly [text] at [time], let settle; hands back the time after. */
+fun ImageComposeScene.tapText(
+    text: String,
+    time: Long,
+): Long = settle(tapOn(nodeShowing(text), time))
 
 /** Presses the one Back on this scene at [time] and lets it settle; hands back the time after. */
 fun ImageComposeScene.pressBack(time: Long): Long {

@@ -149,8 +149,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Links.kt`
 
-- `linkOpener`: opens a link outside the app, in the browser, the GitHub app or an email app, and says whether one did,
-  such as About's links and What's new's link to the changelogs. Never call `openUri` in a screen.
+- `linkOpener`: opens a link outside the app, in the browser, the GitHub app or an email app, and hands back false when
+  Android has no app for it (an iPhone never tells), such as About's links and What's new's link to the changelogs.
+  Never call `openUri` in a screen.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Clip.kt`
 
@@ -240,6 +241,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card.
 - `Hint`: a small muted line beside what it explains, such as "Saving automatically".
 - `FloatingNote`: a short message on a card floating over the page, such as the celebration's line.
+- `Modifier.sayChanges`: has a screen reader say a text when it appears or changes in place, such as "Copied".
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Fields.kt`
 
@@ -593,6 +595,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
 - `languageName`: the language row's value.
+- `CardRow`: the row to a setting's card, with the card's own title and icon.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
   full.
 
@@ -1064,6 +1067,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
 - `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
+- `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
@@ -1081,7 +1085,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Never wait in real time.
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
-- `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
+- `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
+  `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's

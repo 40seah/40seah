@@ -3,21 +3,11 @@ package app.fortyseah.diagnostics
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 
 class ReportTest {
-    private val app = ReportedApp("app", "1.2.3", "help@example.org", "https://example.org/issues")
-
-    private val report =
-        Report(
-            app,
-            listOf(ReportSection("Records", "{\"records\": []}")),
-            log = listOf("first", "second"),
-            made = Instant.parse("2026-12-16T13:00:00Z"),
-        )
-
     @Test
     fun theFileHoldsTheWordsTheSectionsAndTheLogInOrder() {
+        val report = sampleReport(listOf(ReportSection("Records", "{\"records\": []}")), listOf("first", "second"))
         val text = report.text("  The day was wrong \n", "he")
         val headings = text.lines().filter { it.startsWith("== ") }
         assertEquals(listOf("== Report", "== What happened", "== Records", "== Debug log"), headings)
@@ -29,11 +19,11 @@ class ReportTest {
 
     @Test
     fun anEmailHoldsTheWordsAndTheFactsAndNothingFromTheCalendar() {
-        val mail = app.mail("  50% & שבת?\n", "he")
+        val mail = sampleApp.mail("  50% & שבת?\n", "he")
         val (to, query) = mail.split("?")
         assertEquals("mailto:help@example.org", to)
         val (subject, body) = query.split("&").map { it.substringAfter("=").hexToByteArray(PERCENT).decodeToString() }
         assertEquals("Problem report, app 1.2.3", subject)
-        assertEquals("50% & שבת?\r\n\r\n" + app.facts("he").replace("\n", "\r\n"), body)
+        assertEquals("50% & שבת?\r\n\r\n" + sampleApp.facts("he").replace("\n", "\r\n"), body)
     }
 }

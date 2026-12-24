@@ -4,7 +4,7 @@ import app.fortyseah.engine.time.utcDate
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The app a problem report is about, by [name] and [version]; reports are emailed to [address], or posted at [issues]. */
+/** The app a problem report is about, by [name] and [version]; reports go to [address], or publicly to [issues]. */
 data class ReportedApp(
     val name: String,
     val version: String,

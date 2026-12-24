@@ -196,7 +196,7 @@ class ConfirmationTest : ScreenshotTests() {
             val tapped = scene.settle(scene.tapAt(DpOffset.Zero, time))
             assertEquals(0, answers)
             assertTrue(title in scene.texts())
-            scene.settle(scene.tapOn(scene.nodeShowing(confirm), tapped))
+            scene.tapText(confirm, tapped)
             assertEquals(1, answers, "a button does answer")
         }
     }

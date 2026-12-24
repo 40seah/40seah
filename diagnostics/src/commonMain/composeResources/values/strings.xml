@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The text of Report a problem and of debug mode, in English. Hebrew is in values-he and Yiddish in values-yi, both right to
-  left. No text here may name what an app is for: every app built on this base shows it.
+  The text of Report a problem and of debug mode, in English. Hebrew is in values-he and Yiddish in values-yi, both
+  right to left. No text here may name what an app is for: every app built on this base shows it.
 -->
 <resources>
     <string name="settings_advanced">Advanced</string>
@@ -18,7 +18,7 @@
     <string name="report_mail_note">Opens your email app with your words, the app’s version and language, and your phone’s model and system, to %1$s. Nothing from your calendar is added, and nothing is sent until you send it.</string>
     <string name="report_mail_failed">No email app opened. Write to %1$s.</string>
     <string name="report_ai">Want help writing it?</string>
-    <string name="report_ai_note">If you use an AI app, add your problem at the top of this prompt, copy it and paste it there. It asks the AI to read the app’s public code, ask you what is missing and write the report, which you then paste above. What you type there goes to that AI’s company, so leave out names and real dates.</string>
+    <string name="report_ai_note">If you use an AI app, add your problem at the top of this prompt, copy it and paste it there. It asks the AI to read the app’s public code, ask you what is missing and write the report, which you then paste above. The prompt ends with the app’s version and language and your phone’s model and system. All of it goes to that AI’s company, so leave out names and real dates.</string>
     <string name="report_prompt_field">Prompt for your AI</string>
     <string name="report_prompt_problem">My problem:</string>
     <string name="report_copy">Copy the prompt</string>

@@ -1,6 +1,6 @@
 # Privacy, platform and dependencies
 
-Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 0015, 0019, 0040, 0049, 0050, 0091.
+Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 0015, 0019, 0040, 0049, 0050, 0091, 0095.
 
 - No analytics, crash reporting, advertising or any SDK that sends data off the phone. No network call except
   those an ADR names.
@@ -8,7 +8,9 @@ Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 001
   the first run and from the city search, never required (ADR 0091).
 - Notifications are private, with a public version that says only "Reminder" or "Shabbos". None fires on Shabbos
   or Yom Tov.
-- A bug report holds nothing the tester did not see and choose to save (ADR 0049).
+- A problem report leaves the phone only by her own hand. The email holds her words, the app's version and language
+  and the phone's model and system, nothing from the calendar (ADR 0095). A full report holds nothing the tester did
+  not see and choose to save (ADR 0049).
 - A new dependency needs a GPL-3.0-compatible license on the license check's allow-list, and the built-ins-first
   check: the standard library, kotlinx, Compose, Material, the platform or a library already in
   `libs.versions.toml` cannot do the job. Versions go in `libs.versions.toml`, never inline.

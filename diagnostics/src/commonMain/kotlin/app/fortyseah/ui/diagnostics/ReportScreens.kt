@@ -9,9 +9,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.ReportedApp
@@ -48,13 +45,11 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SectionTitle
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.linkOpener
+import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.parts.textCopier
 import app.fortyseah.ui.theme.LineIcon
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
-
-/** A text a tap changes in place, which a screen reader then says. */
-private val SaidWhenChanged = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
 
 /** Settings' last section, the Debug mode switch. Shown only once the app has started [DebugLog]. */
 @Composable
@@ -71,8 +66,8 @@ fun AdvancedSection() {
 }
 
 /**
- * Report a problem with [app]: the person's own words, emailed; a [prompt] to copy into an AI app that helps write them;
- * the public issues; and in debug mode, where the phone [canSave] a file, the full [report].
+ * Report a problem with [app]: the person's own words, emailed; a [prompt] to copy into an AI app that helps write
+ * them; the public issues; and in debug mode, where the phone [canSave] a file, the full [report].
  */
 @Composable
 fun ReportPage(
@@ -100,7 +95,7 @@ fun ReportPage(
     )
     Note(
         stringResource(if (mailOpened) Res.string.report_mail_note else Res.string.report_mail_failed, app.address),
-        SaidWhenChanged,
+        Modifier.sayChanges(),
     )
     // Room for the problem comes first, in sight under the copy icon.
     PromptPart("${stringResource(Res.string.report_prompt_problem)}\n\n\n$prompt\n\n${app.facts(language)}")
@@ -128,7 +123,7 @@ private fun PromptPart(prompt: String) {
     RowsCard {
         ListRow(
             stringResource(if (copied) Res.string.report_copied else Res.string.report_copy),
-            SaidWhenChanged,
+            Modifier.sayChanges(),
             LineIcon.COPY,
             onClick = { copy(text) { copied = true } },
             opens = false,

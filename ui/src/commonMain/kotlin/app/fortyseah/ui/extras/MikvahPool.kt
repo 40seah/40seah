@@ -26,9 +26,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.CardKind
@@ -41,6 +38,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.linkOpener
+import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_license
@@ -155,7 +153,7 @@ fun MikvahPool(seah: Int) {
             style = MaterialTheme.typography.bodyMedium,
             color = color(if (full) p.text else p.textMuted),
             textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { if (full) liveRegion = LiveRegionMode.Polite },
+            modifier = if (full) Modifier.sayChanges() else Modifier,
         )
     }
 }
