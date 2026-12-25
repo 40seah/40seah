@@ -1,0 +1,41 @@
+# 0100. Setup asks the minhag and shows how far along it is
+
+- Status: Accepted
+- Date: 2026-12-25
+- Amends: [0057](0057-first-run-welcome-and-shorter-setup.md)
+
+## Context
+
+ADR 0057 made setup two questions, left the minhag to Settings and had no progress indicator. ADR 0093 added a third
+question. Each question was a plain setting card, and the owner found setup bland. A phone kept Chassidish unless its
+user found the Minhag card, though every count depends on it.
+
+The owner decided on 25 December 2026 that setup looks like a current phone's, asks the minhag with a way to skip it,
+and draws everything from the pieces Settings has, with nothing written a second time.
+
+## Decision
+
+- **One page for steps.** `StepPage`, in `design`, holds each question: a picture in one of Material's soft shapes, a
+  large heading, the content, and the button always at the foot. It stands on the same `PageFrame` and `HeaderRow` as
+  `CardPage`. The keyboard and a short window take the picture's room.
+- **A bar with a part for each question.** `AppModel.progress` gives a step's place among the questions this phone is
+  asked. Welcome has no bar, nor has a question asked alone after an update. Material has no bar in parts, so
+  `StepBar` is a row of its `LinearProgressIndicator`.
+- **The minhag is asked.** `SetupStep.MINHAG` comes after the language and before the city. It shows `MinhagChoices`,
+  the notice and the presets the Minhag card shows. Skip and Continue both keep what is marked, Chassidish until she
+  picks another. Custom can be picked, and its rules are set in Settings. Its number is 1, so a phone already set up is
+  not asked.
+- **The city answers with its times.** Once the city is known the page greets it and shows today's sunrise, sunset and
+  nightfall there, in `DayTimes`, which the day card shows too. They come from the engine through `AppModel.day`.
+- **A locked reminder is shown.** The reminders question shows what a locked phone shows, `LockedReminder`, so she sees
+  before she allows them that they say nothing.
+- **A double tap answers one question.** `rememberPastDoubleTap`, which `NoticeDialog` had, keeps a second tap on
+  Continue from passing the next question unseen.
+
+## Consequences
+
+- A new phone answers one more question, and may skip it.
+- Text at the largest size on the smallest phone leaves no room for pictures, only for the question.
+- The page for the calendar from another phone (ADR 0051) and the tour under Help (ADR 0096) can use `StepPage`.
+- `CardPage` always has a title now; its body in the middle was only for Welcome.
+- Tests: `StepPageTest`, `SetupQuestionsTest` and `TabsScreenshotTest.setupIsWholeInEveryWindow`.

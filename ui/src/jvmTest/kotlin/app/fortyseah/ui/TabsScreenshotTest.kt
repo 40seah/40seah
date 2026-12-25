@@ -325,6 +325,18 @@ class TabsScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun setupIsWholeInEveryWindow() {
+        val nowhere = AppModel(freshStore(clock), platform, clock)
+        val inBrooklyn = AppModel(freshStore(clock), platform, clock).apply { chooseDefaultPlace(brooklyn) }
+        // Past Welcome, so each page after it has its Back.
+        listOf(nowhere, inBrooklyn).forEach { it.nextStep() }
+        val phone = ReminderPhone(hasNeverSleepingList = true)
+        val pages: Map<String, @Composable () -> Unit> =
+            SetupStep.entries.associate { step -> step.name.lowercase() to { FirstRun(step, inBrooklyn, phone) } }
+        wholeInEveryWindow("setup", pages + ("nowhere" to { FirstRun(SetupStep.WHERE, nowhere, asksForLocation) }))
+    }
+
+    @Test
     fun theTestingNoticeDrawsNothingOnceARavHasReviewedThePresets() {
         assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
     }
