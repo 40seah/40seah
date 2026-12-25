@@ -1,9 +1,5 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package app.fortyseah.ui
 
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsProperties
 import app.fortyseah.design.res.Res
@@ -15,6 +11,7 @@ import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PictureIcon
 import app.fortyseah.ui.parts.Progress
+import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.StepPage
 import app.fortyseah.ui.theme.LineIcon
 import kotlin.test.Test
@@ -31,7 +28,7 @@ class StepPageTest : ScreenshotTests() {
         onBack: (() -> Unit)? = null,
         onSkip: (() -> Unit)? = null,
         rows: Int = 1,
-        picture: @Composable () -> Unit = { PictureIcon(MaterialShapes.Cookie9Sided, LineIcon.GLOBE) },
+        picture: @Composable () -> Unit = { PictureIcon(SoftOutline.NINE, LineIcon.GLOBE) },
     ) = StepPage(
         "Title",
         "Line",

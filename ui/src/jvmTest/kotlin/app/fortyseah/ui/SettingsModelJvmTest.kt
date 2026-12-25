@@ -73,13 +73,7 @@ class SettingsModelJvmTest {
     }
 
     /** A first run on a phone that offers the language step. */
-    private fun modelWithLanguageStep() =
-        AppModel(store, clock = clock).also {
-            it.platform =
-                object : Platform {
-                    override val canChooseLanguage: Boolean get() = true
-                }
-        }
+    private fun modelWithLanguageStep() = AppModel(store, ReminderPhone(canChooseLanguage = true), clock)
 
     @Test
     fun firstRunStepsAreTheStepsUpToTheOneShowing() {

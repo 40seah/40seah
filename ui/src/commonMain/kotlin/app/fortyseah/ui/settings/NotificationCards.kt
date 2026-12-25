@@ -65,7 +65,6 @@ fun NotificationChoices(
 ) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
     ReminderPermissions(model, platform)
-    Note(stringResource(Res.string.notif_locked))
     // The status before Shabbos and Yom Tov has a card of its own.
     (ReminderKind.entries - ReminderKind.REST_STATUS).forEach { kind ->
         if (kind == ReminderKind.BEDIKAH) {
@@ -77,29 +76,32 @@ fun NotificationChoices(
 }
 
 /**
- * What the phone has to allow for reminders to come, and to keep coming while the app is not opened: each line opens
- * the phone's own page until it is done. The last is on a list the app cannot read, so she says when it is.
+ * What the phone has to allow for reminders to come and keep coming, each line opening the phone's own page until it
+ * is done, or until she says so where the app cannot read it; then what a locked phone shows.
  */
 @Composable
 fun ReminderPermissions(
     model: AppModel,
     platform: Platform,
-) = Section(null) {
-    val allowed = model.rememberNotificationsAllowed(platform)
-    PermissionRow(Res.string.notif_allow, allowed, platform::requestNotifications)
-    if (allowed) {
-        model.rememberFromPhone { platform.pausesWhenUnused }?.let { pauses ->
-            PermissionRow(Res.string.notif_keep, !pauses, platform::openPauseSetting, Res.string.notif_keep_how)
-        }
-        if (platform.hasNeverSleepingList) {
-            ListRow(stringResource(Res.string.notif_never_sleeping), onClick = platform::openNeverSleepingList)
-            ToggleRow(
-                stringResource(Res.string.notif_never_sleeping_added),
-                model.rememberFlag(Flag.NEVER_SLEEPING),
-                { model.setFlag(Flag.NEVER_SLEEPING, it) },
-            )
+) {
+    Section(null) {
+        val allowed = model.rememberNotificationsAllowed(platform)
+        PermissionRow(Res.string.notif_allow, allowed, platform::requestNotifications)
+        if (allowed) {
+            model.rememberFromPhone { platform.pausesWhenUnused }?.let { pauses ->
+                PermissionRow(Res.string.notif_keep, !pauses, platform::openPauseSetting, Res.string.notif_keep_how)
+            }
+            if (platform.hasNeverSleepingList) {
+                ListRow(stringResource(Res.string.notif_never_sleeping), onClick = platform::openNeverSleepingList)
+                ToggleRow(
+                    stringResource(Res.string.notif_never_sleeping_added),
+                    model.rememberFlag(Flag.NEVER_SLEEPING),
+                    { model.setFlag(Flag.NEVER_SLEEPING, it) },
+                )
+            }
         }
     }
+    Note(stringResource(Res.string.notif_locked))
 }
 
 /** Whether the phone lets reminders come. */

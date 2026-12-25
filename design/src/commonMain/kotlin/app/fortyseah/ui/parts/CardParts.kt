@@ -52,21 +52,17 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A place gone into, such as a setting card, a list or a first-run step: a title with Back, a scrolling body, and a
- * [bottom] row that scrolls after the body while the keyboard is open. With no [title], the body sits in the middle.
+ * A place gone into, such as a setting card or a list: a title with Back, a scrolling body, and a [bottom] row that
+ * scrolls after the body while the keyboard is open.
  */
 @Composable
 fun CardPage(
-    title: String?,
+    title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageFrame(
-        top = { if (title != null) PageHeader(title, onBack) },
-        bottom,
-        if (title == null) Arrangement.Center else Arrangement.Top,
-    ) { content() }
+    PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
 }
 
 /**
@@ -77,7 +73,6 @@ fun CardPage(
 internal fun PageFrame(
     top: @Composable () -> Unit,
     bottom: (@Composable () -> Unit)?,
-    arrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.(roomy: Boolean) -> Unit,
 ) {
     val ime = WindowInsets.ime
@@ -91,7 +86,7 @@ internal fun PageFrame(
     Column(Modifier.wholePage()) {
         top()
         BoxWithConstraints(Modifier.weight(1f)) {
-            Column(Modifier.scrollingPage(minHeight = maxHeight), arrangement) {
+            Column(Modifier.scrollingPage(minHeight = maxHeight)) {
                 content(!typing && this@BoxWithConstraints.maxHeight >= Sizes.Picture * 2)
                 if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
             }

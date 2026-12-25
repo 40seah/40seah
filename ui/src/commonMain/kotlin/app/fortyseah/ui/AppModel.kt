@@ -97,6 +97,7 @@ import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.zmanimDay
+import app.fortyseah.ui.parts.Progress
 import app.fortyseah.ui.place.BundledPlaces
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
@@ -867,6 +868,12 @@ class AppModel(
 
     /** The steps up to and including the one on screen, a back stack of their own; empty when none is asked. */
     val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
+
+    /** Where [step] is among the questions asked here, for its bar; null on Welcome and for a question asked alone. */
+    fun progress(step: SetupStep): Progress? {
+        val questions = steps() - SetupStep.WELCOME
+        return Progress(questions.indexOf(step) + 1, questions.size).takeIf { step in questions && questions.size > 1 }
+    }
 
     /** Back on a step goes to the one before; null on the first. */
     val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }

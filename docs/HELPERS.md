@@ -209,7 +209,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions, as on Welcome.
+- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions at any size, as on
+  Welcome and the picture of a locked phone.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
@@ -258,7 +259,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
-  keyboard is open. With no title, the body sits in the middle, as on Welcome.
+  keyboard is open.
 - `PageFrame`, `HeaderRow`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row at the foot,
   and the top row itself, Back or Close with what each page puts after it.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
@@ -279,8 +280,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `StepPage`, `Progress`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
   its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
   keyboard and a short window take the picture's room.
-- `SoftShape`, `PictureIcon`: a step's picture: one of Material's shapes with something in its middle, such as a large
-  `LineIcon`.
+- `SoftShape`, `SoftOutline`, `PictureIcon`: a step's picture: one of Material's soft shapes, by its lobes, with something
+  in its middle, such as a large `LineIcon`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
@@ -1093,7 +1094,8 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
 
-- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, and keep a list as Samsung does.
+- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
+  an app choose its language.
 - `everyReminderOff`: her notification settings with every kind turned off.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`

@@ -37,12 +37,14 @@ fun Hint(
 fun Note(
     text: String,
     modifier: Modifier = Modifier,
+    align: TextAlign? = null,
 ) {
     TermText(
         text,
         MaterialTheme.typography.bodyMedium,
         color(LocalPalette.current.textMuted),
         modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+        align,
     )
 }
 

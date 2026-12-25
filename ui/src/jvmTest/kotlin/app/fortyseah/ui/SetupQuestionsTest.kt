@@ -10,6 +10,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
+import app.fortyseah.ui.parts.Progress
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.offer_reminders_title
@@ -52,6 +53,28 @@ class SetupQuestionsTest {
         val again = opened()
         again.askNew()
         assertNull(again.setup)
+    }
+
+    @Test
+    fun theBarHasAPartForEachQuestionButWelcome() {
+        fun bars(language: Boolean): List<Progress?> {
+            phone.canChooseLanguage = language
+            return SetupStep.entries.map(opened()::progress)
+        }
+        assertEquals(listOf(null, Progress(1, 3), Progress(2, 3), Progress(3, 3)), bars(language = true))
+        assertEquals(listOf(null, null, Progress(1, 2), Progress(2, 2)), bars(language = false))
+    }
+
+    @Test
+    fun aQuestionAskedAloneHasNoBar() {
+        fromBefore()
+        val model = opened()
+        model.sawWhatsNew()
+        model.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup)
+        assertNull(model.progress(SetupStep.REMINDERS))
+        phone.pausesWhenUnused = false
+        assertNull(model.progress(SetupStep.REMINDERS), "answered, and still on screen")
     }
 
     @Test

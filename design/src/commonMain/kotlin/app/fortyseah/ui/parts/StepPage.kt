@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -114,19 +115,28 @@ private fun StepBar(progress: Progress) {
     }
 }
 
+/** The shapes a step's picture has, Material's own, by how many lobes they have. */
+enum class SoftOutline(
+    internal val polygon: RoundedPolygon,
+) {
+    FOUR(MaterialShapes.Cookie4Sided),
+    NINE(MaterialShapes.Cookie9Sided),
+    TWELVE(MaterialShapes.Cookie12Sided),
+}
+
 /** A soft shape at the top of a step's page, with [content] in its middle. */
 @Composable
 fun SoftShape(
-    outline: RoundedPolygon,
+    outline: SoftOutline,
     content: @Composable () -> Unit,
 ) = Box(
-    Modifier.size(Sizes.Picture).sunken(outline.toShape(), LocalPalette.current.picture),
+    Modifier.size(Sizes.Picture).sunken(outline.polygon.toShape(), LocalPalette.current.picture),
     contentAlignment = Alignment.Center,
 ) { content() }
 
 /** [SoftShape] around a large [icon]. */
 @Composable
 fun PictureIcon(
-    outline: RoundedPolygon,
+    outline: SoftOutline,
     icon: LineIcon,
 ) = SoftShape(outline) { LineIconView(icon, color(LocalPalette.current.onPicture), size = Sizes.PictureIcon) }
