@@ -86,8 +86,10 @@ internal fun PageFrame(
     Column(Modifier.wholePage()) {
         top()
         BoxWithConstraints(Modifier.weight(1f)) {
+            // The picture, and as much again for the text, which larger letters fill both across and down.
+            val roomy = !typing && maxHeight >= Sizes.Picture * (1 + density.fontScale * density.fontScale)
             Column(Modifier.scrollingPage(minHeight = maxHeight)) {
-                content(!typing && this@BoxWithConstraints.maxHeight >= Sizes.Picture * 2)
+                content(roomy)
                 if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
             }
         }

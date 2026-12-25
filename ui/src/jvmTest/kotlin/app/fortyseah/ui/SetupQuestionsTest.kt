@@ -12,6 +12,7 @@ import app.fortyseah.data.SettingsRepository
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
@@ -25,7 +26,7 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
-import app.fortyseah.ui.parts.Progress
+import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title
@@ -77,9 +78,7 @@ class SetupQuestionsTest {
     @Test
     fun aNewPhoneIsAskedAboutRemindersLastAndNeverAgain() {
         phone.notificationsAllowed = false
-        val model = opened()
-        repeat(2) { model.nextStep() }
-        model.chooseDefaultPlace(brooklyn)
+        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
         model.nextStep()
         assertEquals(SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY), model.setupSteps)
         model.nextStep()
@@ -286,16 +285,19 @@ class SetupQuestionsTest {
             assertEquals(Location(boston, LocationSource.PHONE), model.location)
         }
 
-    /** A new phone's app on "Where are you?", past Welcome and the minhag. */
-    private fun onWhere(): AppModel {
-        // An entry alone, whose city is offered with no search, would be a phone already set up.
+    /** Has setup offer [place] with no search, from an entry made there, on a phone still new. */
+    private fun offer(place: Place) {
+        store.entries.add(EntryType.SIGHTING, now, place)
+        // An entry alone would be a phone already set up.
         store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(0))
-        return opened().apply { repeat(2) { nextStep() } }
     }
+
+    /** A new phone's app on "Where are you?", past Welcome and the minhag. */
+    private fun onWhere() = opened().apply { repeat(2) { nextStep() } }
 
     @Test
     fun aDoubleTapOnACityDoesNotOpenTheSearchAgain() {
-        store.entries.add(EntryType.SIGHTING, now, boston)
+        offer(boston)
         val model = onWhere()
         whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }) { scene ->
             var time = scene.tapOn(scene.nodeShowing(boston.label!!), scene.settle(0L))
@@ -309,7 +311,7 @@ class SetupQuestionsTest {
 
     @Test
     fun aSearchOnItsWayOutKeepsTheCityShown() {
-        store.entries.add(EntryType.SIGHTING, now, boston)
+        offer(boston)
         val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
         model.changeCity()
         whileComposed(content = { FirstRun(SetupStep.ANOTHER_CITY, model, LocationPhone(), now) }) { scene ->
@@ -331,7 +333,7 @@ class SetupQuestionsTest {
 
     @Test
     fun theAnswerStartsAtItsTop() {
-        store.entries.add(EntryType.SIGHTING, now, boston)
+        offer(boston)
         val model = onWhere()
         val where = @Composable { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }
         whileInWindow(TestWindow.TINY, fontScale = 2f, content = where) { scene ->
@@ -360,9 +362,7 @@ class SetupQuestionsTest {
 
     @Test
     fun theSearchKeepsItsBackAndBarOnItsWayOut() {
-        val model = opened()
-        repeat(2) { model.nextStep() }
-        model.chooseDefaultPlace(brooklyn)
+        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
         model.changeCity()
         val bar = model.progress(SetupStep.ANOTHER_CITY)
         model.stepBack()!!()
@@ -375,9 +375,7 @@ class SetupQuestionsTest {
     @Test
     fun aCityPickedInTheSearchClosesIt() {
         for (place in listOf(boston, brooklyn)) {
-            // Her entries' cities are offered with no search; an entry alone would be a phone already set up.
-            store.entries.add(EntryType.SIGHTING, now, place)
-            store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(0))
+            offer(place)
             changingCity { model ->
                 tap(place.label!!)
                 assertEquals(Location(place, LocationSource.CHOSEN), model.location)

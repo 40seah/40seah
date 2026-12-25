@@ -33,6 +33,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.step_of
+import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -44,15 +45,9 @@ import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
-/** Which step of how many a page is. */
-data class Progress(
-    val at: Int,
-    val of: Int,
-)
-
 /**
  * One of a few pages gone through in order, such as setup's: a [picture], a large [title] and a [line] under it, then
- * [content], with its button always at the foot. The keyboard and a short window take the picture's room.
+ * [content], with its button always at the foot. The keyboard, a short window and large text take the picture's room.
  */
 @Composable
 fun StepPage(

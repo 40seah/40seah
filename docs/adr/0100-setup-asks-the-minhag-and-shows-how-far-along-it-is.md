@@ -19,7 +19,7 @@ and draws everything from the pieces Settings has, with nothing written a second
 
 - **One page for steps.** `StepPage`, in `design`, holds each question: a picture in one of Material's soft shapes, a
   large heading, the content, and the button always at the foot. It stands on the same `PageFrame` and `HeaderRow` as
-  `CardPage`. The keyboard and a short window take the picture's room.
+  `CardPage`. The keyboard, a short window and large text take its room.
 - **A bar with a part for each question.** `AppModel.progress` gives a step's place among the questions this phone is
   asked. Welcome has no bar, nor has a question asked alone after an update. Material has no bar in parts, so
   `StepBar` is a row of its `LinearProgressIndicator`, each outlined so the empty parts show on the page.
@@ -39,7 +39,7 @@ and draws everything from the pieces Settings has, with nothing written a second
 ## Consequences
 
 - A new phone answers one more question, and may skip it.
-- Text at the largest size on the smallest phone leaves no room for pictures, only for the question.
+- At the largest text a phone shows the question without its picture, so she sees what is asked before she passes it.
 - The page for the calendar from another phone (ADR 0051) and the tour under Help (ADR 0096) can use `StepPage`.
 - `CardPage` always has a title now; its body in the middle was only for Welcome.
 - Tests: `StepPageTest`, `SetupQuestionsTest` and `TabsScreenshotTest.setupIsWholeInEveryWindow`.

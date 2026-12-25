@@ -79,6 +79,7 @@ import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.Reminders
@@ -97,7 +98,6 @@ import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.zmanimDay
-import app.fortyseah.ui.parts.Progress
 import app.fortyseah.ui.place.BundledPlaces
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about

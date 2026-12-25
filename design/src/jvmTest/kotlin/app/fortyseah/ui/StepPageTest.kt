@@ -7,11 +7,11 @@ import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.step_of
+import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PictureIcon
-import app.fortyseah.ui.parts.Progress
 import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.StepPage
 import app.fortyseah.ui.theme.LineIcon
@@ -65,13 +65,18 @@ class StepPageTest : ScreenshotTests() {
     }
 
     @Test
-    fun thePictureGivesItsRoomToTheKeyboardAndOnAPhoneOnItsSide() {
+    fun thePictureGivesItsRoomToTheKeyboardAShortWindowAndLargeText() {
         val step = @Composable { Step(picture = { Note("Picture") }) }
 
-        fun shown(window: TestWindow) = nodesDrawn(content = step, window = window, read = ::textsOf)
+        fun shown(
+            window: TestWindow,
+            fontScale: Float = 1f,
+        ) = nodesDrawn(content = step, window = window, fontScale = fontScale, read = ::textsOf)
         assertTrue("Picture" in shown(TestWindow.PHONE))
         assertFalse("Picture" in shown(TestWindow.TYPING))
         assertFalse("Picture" in shown(TestWindow.SIDE))
+        assertTrue("Picture" in shown(TestWindow.PHONE, fontScale = 1.3f))
+        assertFalse("Picture" in shown(TestWindow.PHONE, fontScale = 2f))
         assertFalse(textScrolls("Go", TestWindow.PHONE, step))
         assertTrue(textScrolls("Go", TestWindow.TYPING, step))
     }

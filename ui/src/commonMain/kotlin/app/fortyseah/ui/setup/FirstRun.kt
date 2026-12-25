@@ -84,7 +84,7 @@ fun FirstRun(
                 model,
                 cardTitle(Card(CardKind.LANGUAGE)),
                 stringResource(Res.string.setup_later_in_settings),
-                picture = { PictureIcon(SoftOutline.NINE, LineIcon.GLOBE) },
+                picture = { CardPicture(SoftOutline.NINE, CardKind.LANGUAGE) },
             ) { LanguageChoices(platform) }
         }
 
@@ -95,7 +95,7 @@ fun FirstRun(
                 model,
                 cardTitle(Card(CardKind.MINHAG)),
                 stringResource(Res.string.setup_later_in_settings),
-                picture = { PictureIcon(SoftOutline.TWELVE, LineIcon.BOOK) },
+                picture = { CardPicture(SoftOutline.TWELVE, CardKind.MINHAG) },
                 skippable = true,
             ) { MinhagChoices(model) }
         }
@@ -142,6 +142,13 @@ fun FirstRun(
     }
 }
 
+/** The icon [kind] has in Settings, as a step's picture. */
+@Composable
+private fun CardPicture(
+    outline: SoftOutline,
+    kind: CardKind,
+) = PictureIcon(outline, kind.icon!!)
+
 /** The page that asks where she is. A city picked while it is on screen is kept, and closes a search over one. */
 @Composable
 private fun CitySearch(
@@ -153,7 +160,7 @@ private fun CitySearch(
     model,
     cardTitle(Card(CardKind.WHERE)),
     line = null,
-    picture = { PictureIcon(SoftOutline.FOUR, LineIcon.PIN) },
+    picture = { CardPicture(SoftOutline.FOUR, CardKind.WHERE) },
     enabled = false,
 ) {
     WhereChoices(model, platform) {

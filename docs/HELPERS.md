@@ -280,9 +280,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPage.kt`
 
-- `StepPage`, `Progress`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
+- `StepPage`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
   its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
-  keyboard and a short window take the picture's room. A screen reader says the heading as the page comes.
+  keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page comes.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
@@ -601,6 +601,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Progress.kt`
+
+- `Progress`: which step of how many a page is, for the bar of a `StepPage`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Palette.kt` _(selected)_
 
