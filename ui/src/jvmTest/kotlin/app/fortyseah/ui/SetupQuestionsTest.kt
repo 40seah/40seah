@@ -67,8 +67,8 @@ class SetupQuestionsTest {
     private val store = freshStore(clock)
     private val phone = ReminderPhone()
 
-    /** The app opened on this phone: again, when the store already has a run. */
-    private fun opened() = AppModel(store, phone, clock)
+    /** The app opened on this phone, which comes after the model as on real ones: again, when the store has a run. */
+    private fun opened() = AppModel(store, clock = clock).also { it.platform = phone }
 
     /** The phone as 0.1.3 left it: set up in Brooklyn, its What's new seen, and never asked about reminders. */
     private fun fromBefore() =

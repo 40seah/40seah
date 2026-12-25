@@ -827,8 +827,9 @@ class AppModel(
     var setup: SetupStep? by mutableStateOf(null)
         private set
 
-    /** What this run of [setup] shows, fixed as it begins, so a page on its way out keeps its bar and its Back. */
-    private var steps: List<SetupStep> = emptyList()
+    /** [asked] and [neverSetUp] as [setup] began, so a page on its way out keeps its bar and its Back. */
+    private var askedBefore = 0
+    private var newBefore = false
 
     init {
         location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
@@ -867,10 +868,13 @@ class AppModel(
 
     /** Shows what this phone was not yet asked, if anything. */
     private fun startSetup() {
-        val asked = asked()
-        steps = SetupStep.entries.filter { it.number > asked && applies(it) }
+        askedBefore = asked()
+        newBefore = neverSetUp
         setup = steps.firstOrNull()
     }
+
+    /** What this run of [setup] shows. Not kept: the phone's [platform] is set only after a first run begins. */
+    private val steps: List<SetupStep> get() = SetupStep.entries.filter { it.number > askedBefore && applies(it) }
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
@@ -881,9 +885,9 @@ class AppModel(
             // Never a step of its own: [changeCity] opens it.
             SetupStep.ANOTHER_CITY -> false
 
-            SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
+            SetupStep.REMINDERS -> newBefore || remindersMayStop()
 
-            SetupStep.FINISH -> asked() == 0 && offers(CardKind.TOUR)
+            SetupStep.FINISH -> askedBefore == 0 && offers(CardKind.TOUR)
 
             SetupStep.TOUR -> offers(CardKind.TOUR)
         }
@@ -893,8 +897,7 @@ class AppModel(
         platform.notificationsAllowed == true && platform.pausesWhenUnused == true && !notificationPrefs().allOff
 
     /** The step Back on [step] leads to, if any. */
-    private fun before(step: SetupStep): SetupStep? =
-        step.over ?: steps.getOrNull(steps.indexOf(step) - 1)?.takeIf { step.asks }
+    private fun before(step: SetupStep): SetupStep? = step.over ?: steps.lastOrNull { it < step }?.takeIf { step.asks }
 
     /** The steps up to and including the one on screen, a back stack of their own; empty when none is shown. */
     val setupSteps: List<SetupStep> get() = generateSequence(setup, ::before).toList().asReversed()
@@ -920,7 +923,7 @@ class AppModel(
     /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
     fun nextStep(step: SetupStep) {
         if (step != setup || (step == SetupStep.WHERE && place() == null)) return
-        val next = steps.getOrNull(steps.indexOf(step) + 1)
+        val next = steps.firstOrNull { it > step }
         // Past the last question nothing before it is asked again, though what follows is cut short.
         if (next?.asks != true) keepAsked(next?.let { it.number - 1 } ?: SetupStep.LATEST)
         setup = next

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tour.sh <lang>...: screenshots two pages of the first run and six screens per language into $TOUR_DIR/<lang>/.
+# tour.sh <lang>...: screenshots three pages of the first run and six screens per language into $TOUR_DIR/<lang>/.
 # All data is synthetic: three made-up start dates and a place search, never a real history.
 set -euo pipefail
 
@@ -37,7 +37,9 @@ first_run() {
   step "Brooklyn, NY"
   snap city-setup
   step @setup_continue
-  step @setup_done
+  step @setup_continue
+  snap tour-offer
+  step @offer_dismiss
   step @offer_past_add
   add_past_date 2026 11 18
   add_past_date 2026 10 20
