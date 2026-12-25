@@ -1,0 +1,110 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package app.fortyseah.ui
+
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.back
+import app.fortyseah.design.res.skip
+import app.fortyseah.design.res.step_of
+import app.fortyseah.ui.parts.ListRow
+import app.fortyseah.ui.parts.MainButton
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.PictureIcon
+import app.fortyseah.ui.parts.Progress
+import app.fortyseah.ui.parts.StepPage
+import app.fortyseah.ui.theme.LineIcon
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** A step's page: its bar, Back and Skip at the top, a picture and heading, and its button always at the foot. */
+class StepPageTest : ScreenshotTests() {
+    /** A step with one row and a button, "Go". */
+    @Composable
+    private fun Step(
+        progress: Progress? = null,
+        onBack: (() -> Unit)? = null,
+        onSkip: (() -> Unit)? = null,
+        rows: Int = 1,
+        picture: @Composable () -> Unit = { PictureIcon(MaterialShapes.Cookie9Sided, LineIcon.GLOBE) },
+    ) = StepPage(
+        "Title",
+        "Line",
+        onBack,
+        bottom = { MainButton("Go", {}) },
+        picture = picture,
+        progress = progress,
+        onSkip = onSkip,
+    ) { repeat(rows) { ListRow("Row") } }
+
+    @Test
+    fun theBarSaysWhichStepThisIs() {
+        val said = nodesDrawn(content = { Step(Progress(2, 4)) }, read = ::descriptionsOf)
+        assertEquals(1, said.count { it == string(Res.string.step_of, "2", "4") }, "$said")
+        assertEquals(emptyList(), nodesDrawn(content = { Step() }, read = ::descriptionsOf))
+    }
+
+    @Test
+    fun skipIsThereOnlyWhereTheStepCanBeSkipped() {
+        val skip = string(Res.string.skip)
+        var skipped = 0
+        whileComposed(content = { Step(onSkip = { skipped++ }) }) { it.tapText(skip, 0L) }
+        assertEquals(1, skipped)
+        assertFalse(skip in textsDrawn { Step() })
+    }
+
+    @Test
+    fun theButtonKeepsItsPlaceWhateverIsAbove() {
+        fun button(content: @Composable () -> Unit) = boundsOf(content = content) { "Go" in textsOf(it) }
+        val alone = button { Step() }
+        assertEquals(alone, button { Step(Progress(1, 2), {}, {}, rows = 2) })
+        assertEquals(alone, button { Step(rows = 30) }, "with more rows than fit")
+    }
+
+    @Test
+    fun thePictureGivesItsRoomToTheKeyboardAndOnAPhoneOnItsSide() {
+        val step = @Composable { Step(picture = { Note("Picture") }) }
+
+        fun shown(window: TestWindow) = nodesDrawn(content = step, window = window, read = ::textsOf)
+
+        fun buttonScrolls(window: TestWindow) =
+            nodesDrawn(content = step, window = window) { node ->
+                if ("Go" in textsOf(node)) {
+                    listOf(node.scrollers(SemanticsProperties.VerticalScrollAxisRange).any())
+                } else {
+                    emptyList()
+                }
+            }
+        assertTrue("Picture" in shown(TestWindow.PHONE))
+        assertFalse("Picture" in shown(TestWindow.TYPING))
+        assertFalse("Picture" in shown(TestWindow.SIDE))
+        assertEquals(listOf(false), buttonScrolls(TestWindow.PHONE))
+        assertEquals(listOf(true), buttonScrolls(TestWindow.TYPING))
+    }
+
+    @Test
+    fun theTitleIsAHeading() {
+        val headings =
+            nodesDrawn(content = { Step() }) { node ->
+                if (SemanticsProperties.Heading in node.config) textsOf(node) else emptyList()
+            }
+        assertEquals(listOf("Title"), headings)
+    }
+
+    @Test
+    fun theStepPageIsWholeInEveryWindow() =
+        wholeInEveryWindow("step", mapOf("full" to { Step(Progress(4, 4), {}, {}) })) { name, _, _, scene ->
+            // Back, the bar and Skip share one line at every size.
+            val top = scene.nodeNamed(string(Res.string.back)).boundsInRoot
+            val skip = scene.nodeShowing(string(Res.string.skip)).boundsInRoot
+            assertTrue(skip.center.y in top.top..top.bottom, name)
+        }
+
+    @Test
+    fun theStepPageInBothThemes() = lightAndDark("step") { Step(Progress(2, 4), {}, {}) }
+}

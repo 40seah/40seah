@@ -87,6 +87,13 @@ object Sizes {
     /** The height of a page's main button: a card's, and the entry screen's Submit. */
     val Button = 56.dp
 
+    /** The soft shape at the top of a step's page, and the icon in it. */
+    val Picture = 172.dp
+    val PictureIcon = 76.dp
+
+    /** How thick the bar is that shows which step this is. */
+    val ProgressBar = 6.dp
+
     /** A small colored dot, such as the one on an entry type's chip. */
     val Dot = 10.dp
 

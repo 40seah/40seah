@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -373,6 +375,11 @@ fun PageTitle(
         modifier = modifier.padding(horizontal = Space.Tight, vertical = Space.Large).semantics { heading() },
     )
 }
+
+/** A page over the whole window: on the page's background, clear of the system bars, the camera and the keyboard. */
+@Composable
+fun Modifier.wholePage(): Modifier =
+    fillMaxSize().background(color(LocalPalette.current.background)).safeDrawingPadding()
 
 /** A page's margins: [pageSides], and room at the foot. */
 fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)

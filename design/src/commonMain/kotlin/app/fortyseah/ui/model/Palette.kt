@@ -18,6 +18,9 @@ data class Palette(
     val accentText: Int,
     /** The triangle beside the title of a window she has to act on. */
     val warning: Int,
+    /** A step's picture and the parts of its bar still to come, and what is drawn on it and the parts done. */
+    val picture: Int,
+    val onPicture: Int,
     /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
     val tintedShadows: Boolean,
     /** How much lighter a calendar tint is at its top. None on the dark page, where it would dim the muted dates. */
@@ -49,6 +52,8 @@ data class Palette(
                 onAccent = 0xFFFFFF,
                 accentText = 0x2F6FB3,
                 warning = 0x9A5B00,
+                picture = 0xE5E2EC,
+                onPicture = MARK,
                 tintedShadows = true,
                 sheen = 0.16f,
             )
@@ -66,6 +71,8 @@ data class Palette(
                 onAccent = 0xFFFFFF,
                 accentText = 0x6AA3E4,
                 warning = 0xF2B84B,
+                picture = 0x2F2C3A,
+                onPicture = 0xA9A4C2,
                 tintedShadows = false,
                 sheen = 0f,
             )

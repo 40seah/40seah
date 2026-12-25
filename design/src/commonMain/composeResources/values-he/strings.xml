@@ -5,6 +5,8 @@
     <string name="cancel">ביטול</string>
     <string name="ok">אישור</string>
     <string name="back">חזרה</string>
+    <string name="skip">דילוג</string>
+    <string name="step_of">%1$s מתוך %2$s</string>
     <string name="increase">הגדלה</string>
     <string name="decrease">הקטנה</string>
     <string name="tab_today">היום</string>

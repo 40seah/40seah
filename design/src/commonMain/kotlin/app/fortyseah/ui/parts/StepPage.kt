@@ -1,0 +1,132 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package app.fortyseah.ui.parts
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.graphics.shapes.RoundedPolygon
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.skip
+import app.fortyseah.design.res.step_of
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LineIconView
+import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.WholeWords
+import app.fortyseah.ui.theme.color
+import org.jetbrains.compose.resources.stringResource
+
+/** Which step of how many a page is. */
+data class Progress(
+    val at: Int,
+    val of: Int,
+)
+
+/**
+ * One of a few pages gone through in order, such as setup's: a [picture], a large [title] and a [line] under it, then
+ * [content], with its button always at the foot. The keyboard and a short window take the picture's room.
+ */
+@Composable
+fun StepPage(
+    title: String,
+    line: String?,
+    onBack: (() -> Unit)?,
+    bottom: @Composable () -> Unit,
+    picture: @Composable () -> Unit,
+    progress: Progress? = null,
+    onSkip: (() -> Unit)? = null,
+    centered: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val p = LocalPalette.current
+    val type = MaterialTheme.typography
+    val align = if (centered) TextAlign.Center else TextAlign.Start
+    PageFrame(top = {
+        HeaderRow(onBack) {
+            Box(Modifier.weight(1f)) { if (progress != null) StepBar(progress) }
+            if (onSkip == null) {
+                Spacer(Modifier.width(Sizes.Touch))
+            } else {
+                QuietButton(stringResource(Res.string.skip), onSkip)
+            }
+        }
+    }, bottom) { roomy ->
+        if (roomy) {
+            Box(Modifier.fillMaxWidth().padding(vertical = Space.Section), Alignment.Center) { picture() }
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = Space.Tight).padding(bottom = Space.Large),
+            Arrangement.spacedBy(Space.Small),
+        ) {
+            WholeWords(
+                title,
+                type.headlineMedium,
+                color(p.text),
+                Modifier.fillMaxWidth().semantics { heading() },
+                align,
+            )
+            if (line != null) TermText(line, type.bodyLarge, color(p.textMuted), Modifier.fillMaxWidth(), align)
+        }
+        content()
+    }
+}
+
+/** The bar at the top of a step's page. Material's own bar is one piece, so each part is one of them, full or empty. */
+@Composable
+private fun StepBar(progress: Progress) {
+    val p = LocalPalette.current
+    val place = stringResource(Res.string.step_of, progress.at.toString(), progress.of.toString())
+    Row(
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = place },
+        Arrangement.spacedBy(Space.Small),
+    ) {
+        repeat(progress.of) { part ->
+            LinearProgressIndicator(
+                { if (part < progress.at) 1f else 0f },
+                Modifier.weight(1f).height(Sizes.ProgressBar),
+                color(p.onPicture),
+                color(p.picture),
+                drawStopIndicator = {},
+            )
+        }
+    }
+}
+
+/** A soft shape at the top of a step's page, with [content] in its middle. */
+@Composable
+fun SoftShape(
+    outline: RoundedPolygon,
+    content: @Composable () -> Unit,
+) = Box(
+    Modifier.size(Sizes.Picture).sunken(outline.toShape(), LocalPalette.current.picture),
+    contentAlignment = Alignment.Center,
+) { content() }
+
+/** [SoftShape] around a large [icon]. */
+@Composable
+fun PictureIcon(
+    outline: RoundedPolygon,
+    icon: LineIcon,
+) = SoftShape(outline) { LineIconView(icon, color(LocalPalette.current.onPicture), size = Sizes.PictureIcon) }

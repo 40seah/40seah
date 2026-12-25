@@ -1,20 +1,18 @@
 package app.fortyseah.ui.parts
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -64,7 +62,24 @@ fun CardPage(
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val p = LocalPalette.current
+    PageFrame(
+        top = { if (title != null) PageHeader(title, onBack) },
+        bottom,
+        if (title == null) Arrangement.Center else Arrangement.Top,
+    ) { content() }
+}
+
+/**
+ * What a [CardPage] and a [StepPage] stand on: a [top] row, a scrolling body told whether it is roomy enough for a
+ * picture, and a [bottom] row at the foot, which scrolls after the body while the keyboard is open.
+ */
+@Composable
+internal fun PageFrame(
+    top: @Composable () -> Unit,
+    bottom: (@Composable () -> Unit)?,
+    arrangement: Arrangement.Vertical = Arrangement.Top,
+    content: @Composable ColumnScope.(roomy: Boolean) -> Unit,
+) {
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
@@ -73,14 +88,11 @@ fun CardPage(
     // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
     val latestBottom by rememberUpdatedState(bottom)
     val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
-    Column(Modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
-        if (title != null) PageHeader(title, onBack)
+    Column(Modifier.wholePage()) {
+        top()
         BoxWithConstraints(Modifier.weight(1f)) {
-            Column(
-                Modifier.scrollingPage(minHeight = maxHeight),
-                verticalArrangement = if (title == null) Arrangement.Center else Arrangement.Top,
-            ) {
-                content()
+            Column(Modifier.scrollingPage(minHeight = maxHeight), arrangement) {
+                content(!typing && this@BoxWithConstraints.maxHeight >= Sizes.Picture * 2)
                 if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
             }
         }
@@ -102,6 +114,26 @@ fun PageHeader(
     closes: Boolean = sheet,
 ) {
     val type = MaterialTheme.typography
+    HeaderRow(onClose, sheet, closes) {
+        Text(
+            title,
+            style = if (sheet) type.titleSmall else type.titleLarge,
+            color = color(LocalPalette.current.text),
+            textAlign = if (sheet) TextAlign.Center else null,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+    }
+}
+
+/** The top row of a page: Back, or Close on a disc where it [closes], if there is an [onClose], then [content]. */
+@Composable
+internal fun HeaderRow(
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+    closes: Boolean = sheet,
+    content: @Composable RowScope.() -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -114,14 +146,7 @@ fun PageHeader(
             closes -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
             else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
         }
-        Text(
-            title,
-            style = if (sheet) type.titleSmall else type.titleLarge,
-            color = color(LocalPalette.current.text),
-            textAlign = if (sheet) TextAlign.Center else null,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+        content()
     }
 }
 

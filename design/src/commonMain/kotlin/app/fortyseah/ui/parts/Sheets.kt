@@ -1,6 +1,5 @@
 package app.fortyseah.ui.parts
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -9,12 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,14 +39,11 @@ fun SheetPage(
     footer: @Composable () -> Unit,
     body: @Composable () -> Unit,
 ) {
-    val p = LocalPalette.current
     val quiet = remember { MutableInteractionSource() }
     Column(
         Modifier
-            .fillMaxSize()
-            .background(color(p.background))
             .clickable(interactionSource = quiet, indication = null, onClick = onTap)
-            .safeDrawingPadding()
+            .wholePage()
             .padding(start = Space.Large, end = Space.Large, top = Space.Page, bottom = Space.Section),
     ) {
         PageHeader(title, onClose, sheet = true)

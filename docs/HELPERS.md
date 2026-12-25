@@ -50,6 +50,7 @@ A value or piece that is missing is added here, once.
     and the tile behind a row's icon.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
+  - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -122,6 +123,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   and under the title otherwise, so no word of the title breaks. `start` stands where the icon would.
 - `NumberTile`: a step's number in the tile an icon has, as a row's `start`, for a list to follow in order.
 - `PageTitle`: the title at the top of a tab's page.
+- `wholePage`: a page over the whole window: its background, clear of the system bars, the camera and the keyboard.
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
@@ -184,7 +186,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   floating note: the app's soft shadow under a surface-colored shape with a hairline. Never build a card of your
   own.
 - `Modifier.sunken`: a quiet muted surface set into the page rather than raised from it, such as the calendar's
-  switch or the testing notice.
+  switch or the testing notice; in another `fill`, a step's picture.
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
@@ -257,6 +259,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
   keyboard is open. With no title, the body sits in the middle, as on Welcome.
+- `PageFrame`, `HeaderRow`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row at the foot,
+  and the top row itself, Back or Close with what each page puts after it.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -269,6 +273,14 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ToggleRow`: a row with a switch.
 - `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
 - `Stepper`: a number with − and + beside it.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPage.kt`
+
+- `StepPage`, `Progress`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
+  its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
+  keyboard and a short window take the picture's room.
+- `SoftShape`, `PictureIcon`: a step's picture: one of Material's shapes with something in its middle, such as a large
+  `LineIcon`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
