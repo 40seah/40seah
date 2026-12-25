@@ -10,6 +10,7 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -111,7 +112,11 @@ internal class IosPlatform(
 
     // Entries or settings may have changed: the reminders follow.
     override fun onLeave() {
-        IosReminders.rebuild()
+        planAhead()
+    }
+
+    override fun finishAfterLeaving(job: Job) {
+        job.finishedInBackground()
     }
 
     /** The manager reports the permission when it is made too; only a change asks for a fix. */

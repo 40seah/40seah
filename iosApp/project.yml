@@ -38,6 +38,9 @@ targets:
           Times need your location. Only an approximate location is used, and only while the app is open.
         # City accuracy is enough for zmanim, so iOS offers approximate location first.
         NSLocationDefaultAccuracyReduced: true
+        # Syncing a shared calendar while the app is closed; IosSync has the same name.
+        BGTaskSchedulerPermittedIdentifiers: [app.fortyseah.sync]
+        UIBackgroundModes: [fetch]
         UILaunchScreen: {}
         # Required by Compose Multiplatform so it can draw at the screen's full refresh rate.
         CADisableMinimumFrameDurationOnPhone: true

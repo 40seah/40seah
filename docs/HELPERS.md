@@ -1129,6 +1129,14 @@ multiplatform module has (root `build.gradle.kts`).
 - `planAhead`: what Android does while the app is closed, set again: the reminders, and the jobs of `SyncJob` when the
   phone shares. Call it after any change that no screen saw.
 
+### `ui/src/iosMain/kotlin/app/fortyseah/ui/MainViewController.kt` _(selected)_
+
+- `planAhead`: the same on the iPhone: the reminders, and the next sync of `IosSync` when the phone shares.
+
+### `ui/src/iosMain/kotlin/app/fortyseah/ui/IosSync.kt` _(selected)_
+
+- `finishedInBackground`: has iOS let the app run until a job is done, should it leave the screen meanwhile.
+
 ### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
 
 - `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.

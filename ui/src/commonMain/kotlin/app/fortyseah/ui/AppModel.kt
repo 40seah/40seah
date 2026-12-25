@@ -194,6 +194,9 @@ interface Platform {
     /** The app left the screen, after an entry counting down was saved: the phone sets its reminders again. */
     fun onLeave() {}
 
+    /** The app left the screen while [job] sends what changed: the phone lets the app run until it is done, if it can. */
+    fun finishAfterLeaving(job: Job) {}
+
     /** Asks for the current location, with the phone's permission prompt if needed. The answer comes later. */
     fun requestLocation() {}
 
@@ -2087,7 +2090,7 @@ class AppModel(
         noteReminders()
         entry.leaveApp()
         platform.onLeave()
-        if (sharing?.plan()?.soon == true) syncInBackground()
+        if (sharing?.plan()?.soon == true) platform.finishAfterLeaving(syncInBackground())
     }
 
     private fun save() {

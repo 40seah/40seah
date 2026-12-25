@@ -13,6 +13,7 @@ import app.fortyseah.testing.add
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -43,8 +44,15 @@ class SyncTimingTest {
 
         /** How long the phone takes to set its reminders. */
         var takes = Duration.ZERO
+        val left = mutableListOf<Job>()
+        private val platform =
+            object : Platform {
+                override fun finishAfterLeaving(job: Job) {
+                    left += job
+                }
+            }
         val model: AppModel =
-            appOn(phone, couple.clock, waits = waits) {
+            appOn(phone, couple.clock, platform, waits) {
                 told++
                 soon = shares.plan().soon
                 CoroutineScope(waits).launch { delay(takes) }
@@ -142,7 +150,7 @@ class SyncTimingTest {
             val held = holdRequests()
             his.model.returnToApp()
             his.model.leaveApp()
-            assertEquals(NoPlatform, his.model.platform, "as on Android once he swipes the app away")
+            his.model.platform = NoPlatform // As on Android once he swipes the app away.
             held.complete(Unit)
             assertTrue(his.told > 0)
         }
@@ -168,6 +176,19 @@ class SyncTimingTest {
             sync.cancel()
             assertEquals(1, her.told)
             assertTrue(her.soon)
+        }
+
+    @Test
+    fun leavingAsksThePhoneForTimeUntilItIsSent() =
+        paired {
+            her.model.leaveApp()
+            assertEquals(emptyList(), her.left, "nothing to send")
+            couple.sheAdds()
+            val held = holdRequests()
+            her.model.leaveApp()
+            assertFalse(her.left.single().isCompleted)
+            held.complete(Unit)
+            assertTrue(her.left.single().isCompleted)
         }
 
     @Test
