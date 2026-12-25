@@ -472,7 +472,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
 - `syncs`, `sync`, `syncNow`, `syncing`, `stopSharing`, `removeNow`: every sync and stop of `sharing` goes through these,
   so the open screens and the phone's reminders (`onSynced`, given when the model is made) follow it. Where `syncs` is
-  false a sync has nothing to do, and asks nothing.
+  false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no screen waits for, as a job.
 - `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
   it shows another phone's calendar, which is worked out for the city of its latest entry.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
@@ -1123,6 +1123,11 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `pausesWhenUnused`, `isSamsung`, `neverSleepingList`: whether Android may pause the app when it goes unused, and
   Samsung's own list of apps that never sleep.
+
+### `androidApp/src/main/kotlin/app/fortyseah/android/FortySeahApplication.kt` _(selected)_
+
+- `planAhead`: what Android does while the app is closed, set again: the reminders, and the jobs of `SyncJob` when the
+  phone shares. Call it after any change that no screen saw.
 
 ### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
 

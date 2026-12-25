@@ -13,6 +13,7 @@ import app.fortyseah.testing.add
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -20,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -38,10 +40,14 @@ class SyncTimingTest {
     ) {
         var told = 0
         var soon = false
+
+        /** How long the phone takes to set its reminders. */
+        var takes = Duration.ZERO
         val model: AppModel =
             appOn(phone, couple.clock, waits = waits) {
                 told++
                 soon = shares.plan().soon
+                CoroutineScope(waits).launch { delay(takes) }
             }
         val shares: Sharing get() = checkNotNull(model.sharing)
     }
@@ -163,6 +169,41 @@ class SyncTimingTest {
             assertEquals(1, her.told)
             assertTrue(her.soon)
         }
+
+    @Test
+    fun aSyncInTheBackgroundEndsOnceTheRemindersAreSet() =
+        paired {
+            his.takes = 1.seconds
+            val sync = his.model.syncInBackground()
+            assertEquals(1, his.told)
+            assertFalse(sync.isCompleted, "the phone may stop the app once it ends")
+            waits.advance(1.seconds)
+            assertTrue(sync.isCompleted)
+        }
+
+    @Test
+    fun removeNowEndsASyncInTheBackgroundToo() =
+        paired {
+            val held = holdRequests()
+            val sync = his.model.syncInBackground()
+            his.model.stopSharing()
+            his.model.removeNow()
+            assertTrue(sync.isCancelled)
+            assertFalse(held.isCompleted)
+            assertFalse(his.model.viewing)
+        }
+
+    @Test
+    fun aSyncInTheBackgroundTakesThePlaceOfTheWait() =
+        paired {
+            couple.sheAdds()
+            assertEquals(1, asked { her.model.syncInBackground() }.count { it == Call.PUT })
+            assertEquals(emptyList(), asked { waits.advance(1.days) })
+        }
+
+    @Test
+    fun withNothingDueHerSyncInTheBackgroundOnlyAsksWhetherTheFileIsThere() =
+        paired { assertEquals(listOf(Call.HAS), asked { her.model.syncInBackground() }) }
 
     @Test
     fun comingBackChecksOnce() =

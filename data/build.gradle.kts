@@ -8,6 +8,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.fortyseah.data"
+        withDeviceTest { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
 
     sourceSets {
@@ -25,6 +26,10 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.androidx.test.runner)
         }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)

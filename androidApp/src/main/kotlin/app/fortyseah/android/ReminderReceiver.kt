@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Shows a reminder when its alarm goes off, checks a bedikah off from its Done button, and rebuilds the schedule
+ * Shows a reminder when its alarm goes off, checks a bedikah off from its Done button, and has the app plan ahead
  * after either and whenever the phone restarts, the app is updated, or the time, time zone or language changes.
  */
 class ReminderReceiver : BroadcastReceiver() {
@@ -41,7 +41,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         context.getSystemService(NotificationManager::class.java).cancel(id)
                     }
                 }
-                ReminderScheduler.rebuild(context, app.model)
+                app.planAhead().join()
             } finally {
                 done.finish()
             }

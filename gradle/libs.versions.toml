@@ -6,6 +6,7 @@ compose-multiplatform = "1.13.0"
 agp = "9.5.3" # keep in step with com.android.settings in settings.gradle.kts
 androidx-activity = "1.13.0"
 androidx-profileinstaller = "1.4.1"
+androidx-test-runner = "1.7.0"
 ktlint-gradle = "15.0.1"
 ktlint-cli = "1.8.0"
 licensee = "1.14.1"
@@ -55,6 +56,8 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+# Runs data's device test on the emulator (Apache-2.0); never shipped.
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 # kotlin.test on JUnit 4, as Kotlin gives test code, for :screenkit's shared test base class.
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }

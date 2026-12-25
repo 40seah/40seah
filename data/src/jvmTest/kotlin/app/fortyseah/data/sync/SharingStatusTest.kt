@@ -3,6 +3,8 @@ package app.fortyseah.data.sync
 import app.fortyseah.engine.Engine
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -217,6 +219,25 @@ class SharingStatusTest {
         his(SharingLine.UPDATE_BOTH, sent) { copy(theirRules = Engine.RULES_NUMBER) }
         his(SharingLine.CHECK_FAILED, sent, Failure.NO_ANSWER) { copy(failed = null) }
         check(his, SharingLine.UPDATED, dot = false, at = sent)
+    }
+
+    @Test
+    fun aLostKeyWakesThePhoneOnlyAsOftenAsEver() {
+        val note = WaitingNote("", "box", "note", Note.ENDED, CountedDays(counted = sentAt))
+
+        fun plan(
+            pairing: Pairing,
+            vararg notes: WaitingNote,
+        ) = ShareState(pairing, notes.toList()).plan(LOG, sentAt)
+        val hers = listOf(matched.copy(sentLog = NOT_TAKEN), matched.copy(answer = "key"))
+        for (due in hers + shown.copy(receiptSeen = null)) {
+            assertTrue(plan(due).soon, "$due")
+            val lost = due.tried(keyLost = true)
+            assertFalse(plan(lost).soon, "$due")
+            assertEquals(plan(due).every, plan(lost).every, "it still tries the key")
+            assertTrue(plan(lost, note).soon, "a note needs no key")
+        }
+        assertTrue(plan(shown.copy(stopping = true, keyLost = true)).soon, "nor does his own")
     }
 
     private companion object {

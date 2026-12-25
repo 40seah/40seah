@@ -112,7 +112,7 @@ internal fun ShareState.plan(
     val waits =
         when (pairing) {
             is Sending -> pairing.waits(log, now)
-            is Showing -> pairing.stopping || pairing.receiptSeen == null
+            is Showing -> pairing.stopping || (!pairing.keyLost && pairing.receiptSeen == null)
             null -> false
         }
     val every =
@@ -132,10 +132,11 @@ internal val Sending.matched: Boolean
 internal val Sending.otherChecksum: Boolean
     get() = receipt != null && receipt.number == number && receipt.checksum != checksum
 
+/** Without the key nothing can go out, so only the regular sync tries it again. */
 private fun Sending.waits(
     log: Long,
     now: Long,
-) = !stoppedThere && (answer != null || fileDue(log, now))
+) = !stoppedThere && !keyLost && (answer != null || fileDue(log, now))
 
 /** Whether to send the calendar again; the relay having lost it is the one other reason. */
 internal fun Sending.fileDue(

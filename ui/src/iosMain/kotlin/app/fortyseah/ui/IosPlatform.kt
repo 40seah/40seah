@@ -110,7 +110,9 @@ internal class IosPlatform(
     }
 
     // Entries or settings may have changed: the reminders follow.
-    override fun onLeave() = IosReminders.rebuild()
+    override fun onLeave() {
+        IosReminders.rebuild()
+    }
 
     /** The manager reports the permission when it is made too; only a change asks for a fix. */
     private var permission = locations.authorizationStatus

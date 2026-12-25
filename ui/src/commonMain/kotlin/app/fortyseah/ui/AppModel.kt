@@ -583,10 +583,10 @@ class AppModel(
     /** Where what no screen waits for runs, on the main thread. */
     private val scope: CoroutineScope = MainScope(),
     /**
-     * The calendar here or how sharing stands may have changed with no tap: the phone sets its reminders again. Not the
-     * [Platform]'s, which goes with the screens while a sync goes on.
+     * The calendar here or how sharing stands may have changed with no tap: the phone sets its reminders and its next
+     * syncs again, and gives the job that does. Not the [Platform]'s, which goes with the screens while a sync goes on.
      */
-    private val onSynced: () -> Unit = {},
+    private val onSynced: () -> Job? = { null },
 ) : EntryActions {
     /** Shares this phone's calendar or shows another's; null where sharing is not offered. */
     val sharing: Sharing? = phone?.let { Sharing(store, it, clock, ::arrived, ::removed) }
@@ -615,7 +615,7 @@ class AppModel(
     private fun arrived() {
         store.onceCommitted {
             startOver()
-            onSynced()
+            val _ = onSynced()
         }
         forgetCalendar()
         // As after a first run: What's new waits for the next update.
@@ -660,7 +660,7 @@ class AppModel(
             sharing?.step()
         } finally {
             revision++
-            onSynced()
+            onSynced()?.join()
         }
     }
 
@@ -693,7 +693,13 @@ class AppModel(
         sending?.cancel()
         if (!syncs) return
         // The sync is a job of its own, so that a change made during it does not cancel it.
-        sending = scope.launch { delay(SEND_AFTER).also { scope.launch { sync(look = false) } } }
+        sending = scope.launch { delay(SEND_AFTER).also { syncInBackground() } }
+    }
+
+    /** One sync that no screen waits for. It is done once [onSynced]'s job is; [removeNow] ends it like any other. */
+    fun syncInBackground(): Job {
+        sending?.cancel()
+        return scope.launch { sync(look = false) }
     }
 
     /** Stops sharing, from either phone. */
@@ -2081,8 +2087,7 @@ class AppModel(
         noteReminders()
         entry.leaveApp()
         platform.onLeave()
-        sending?.cancel()
-        if (sharing?.plan()?.soon == true) scope.launch { sync(look = false) }
+        if (sharing?.plan()?.soon == true) syncInBackground()
     }
 
     private fun save() {

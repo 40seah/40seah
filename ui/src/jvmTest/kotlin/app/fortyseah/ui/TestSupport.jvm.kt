@@ -33,6 +33,7 @@ import app.fortyseah.ui.today.TodayScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
@@ -65,7 +66,7 @@ fun appOn(
     clock: TestClock,
     platform: Platform = NoPlatform,
     waits: TestDispatcher = UnconfinedTestDispatcher(),
-    onSynced: () -> Unit = {},
+    onSynced: () -> Job? = { null },
 ) = AppModel(phone.store, platform, clock, phone.phone, CoroutineScope(waits), onSynced).pastFirstRun()
 
 /**

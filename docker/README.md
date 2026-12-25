@@ -32,6 +32,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | `:androidApp:installDebug`, then starts the app |
+| `devicetest` | the test of Android's key store and crypto (`data/src/androidDeviceTest`), which needs a phone, so CI does not run it |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants the notification permission |
 | `app restart` / `pid` | stops the app and starts it again; prints its process id |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
@@ -55,8 +56,8 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 
 Notes:
 
-- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and `bench`) only
-  reach this worktree's emulator, and stop with a message when it is not running.
+- The phone commands (`install`, `devicetest`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and
+  `bench`) only reach this worktree's emulator, and stop with a message when it is not running.
 - `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
   in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
 - `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops

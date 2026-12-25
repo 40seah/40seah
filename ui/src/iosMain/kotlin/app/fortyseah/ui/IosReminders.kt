@@ -8,6 +8,7 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.reminderDoneLabel
 import app.fortyseah.ui.text.scheduledReminders
 import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -117,11 +118,11 @@ internal object IosReminders {
     }
 
     /** Replaces every scheduled notification with the current schedule; iOS lets it finish in the background. */
-    fun rebuild() {
+    fun rebuild(): Job {
         val app = UIApplication.sharedApplication
         var task = UIBackgroundTaskInvalid
         task = app.beginBackgroundTaskWithExpirationHandler { app.endBackgroundTask(task) }
-        scope.launch {
+        return scope.launch {
             try {
                 rebuildNow()
             } finally {

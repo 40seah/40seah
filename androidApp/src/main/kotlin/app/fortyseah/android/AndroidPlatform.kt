@@ -106,7 +106,7 @@ class AndroidPlatform(
             Prompt(
                 Manifest.permission.POST_NOTIFICATIONS,
                 Flag.NOTIFICATIONS_ASKED,
-                app::rebuildReminders,
+                { app.planAhead() },
                 ::openNotificationPage,
             )
         } else {
@@ -342,7 +342,9 @@ class AndroidPlatform(
     override fun onReturn() = refreshLocation()
 
     // Entries or settings may have changed: the reminders follow.
-    override fun onLeave() = app.rebuildReminders()
+    override fun onLeave() {
+        app.planAhead()
+    }
 
     fun close() = scope.cancel()
 

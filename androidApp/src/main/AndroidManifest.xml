@@ -7,13 +7,18 @@
          user taps "Allow location", and never required. No background location and no precise location. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- The app's only network use: Google place lookup, if the user picks it. The city list ships in the app
-         (ADR 0033). Nothing about the user is sent. -->
+    <!-- The app's only network use: Google place lookup, if the user picks it, which is sent nothing about the user
+         (the city list ships in the app, ADR 0033); and the sync server, if they share the calendar, which is sent
+         it sealed. -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Syncing a shared calendar while the app is closed: from Android 14 a job that waits for a connection needs it
+         (SyncJob). It is granted without a prompt, and shows the app only whether there is a connection. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Reminders (M8): posting them, an exact alarm for the hefsek deadline (USE_EXACT_ALARM, which Android
          names for calendar apps; SCHEDULE_EXACT_ALARM before Android 13), and rebuilding the schedule after a
-         restart. The other reminders use inexact alarms. -->
+         restart, which also keeps the jobs of SyncJob. The other reminders use inexact alarms. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
@@ -63,6 +68,11 @@
                 <category android:name="android.intent.category.NOTIFICATION_PREFERENCES" />
             </intent-filter>
         </activity>
+        <!-- Started by Android alone, and only on a phone that shares. -->
+        <service
+            android:name=".SyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Not exported: only the app's own alarms and the system broadcasts below reach it. -->
         <receiver
             android:name=".ReminderReceiver"
