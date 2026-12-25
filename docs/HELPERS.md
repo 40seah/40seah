@@ -99,6 +99,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LocalReduceMotion`: whether animations are off on the phone.
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
+- `underFinger`: the spec for what a held gesture moves, step for step with the finger, such as a page swiped away.
 - `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Lists.kt`
@@ -201,8 +202,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 The app's frame, as Material's navigation suite places it for the window (ADR 0062).
 
 - `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
-  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, clear of the system bars
-  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`). Material hides
+  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, in the page's color,
+  its content clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`). Material hides
   the bar or rail while a page covers the whole window.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
@@ -508,7 +509,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Page`, `Home`, `Setting`, `Entry`, `ShailahList`, `BedikahWeek`: each page the app's back stack
   (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
-  gets Back, saved state and its motion from Navigation 3 (ADR 0065).
+  gets Back, saved state and its motion from Navigation 3 (ADRs 0065 and 0099).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/PageMotion.kt`
+
+- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
+  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use it.
+- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -1167,8 +1174,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
-- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back, taps a
-  text once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and
+- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, reads its pixels,
+  presses Back, holds it part way or lets it go, taps a text once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and
   saves its state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.

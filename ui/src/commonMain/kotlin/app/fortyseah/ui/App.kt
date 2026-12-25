@@ -1,8 +1,5 @@
 package app.fortyseah.ui
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -17,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import app.fortyseah.engine.facts.StatusLine
@@ -112,6 +110,7 @@ private fun Screens(
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
+    val motion = pageMotion(platform)
     // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead (ADR 0065).
     val pages = rememberSaveableStateHolder()
     when {
@@ -122,7 +121,7 @@ private fun Screens(
         model.setup != null -> {
             // The questions asked are a back stack of their own; on the first, Back is the phone's.
             NavDisplay(model.setupSteps, onBack = { model.stepBack?.invoke() }) { step ->
-                NavEntry(step) { FirstRun(step, model, platform) }
+                NavEntry(step, metadata = motion) { FirstRun(step, model, platform) }
             }
         }
 
@@ -141,9 +140,9 @@ private fun Screens(
                     model::selectTab,
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
-                    val lessMotion = LocalReduceMotion.current
-                    NavDisplay(model.pages, Modifier.fillMaxSize(), onBack = model::back) { page ->
-                        NavEntry(page, metadata = motionOf(page, lessMotion)) {
+                    // Clipped, so on a wide window a page sliding away does not cross the rail.
+                    NavDisplay(model.pages, Modifier.fillMaxSize().clipToBounds(), onBack = model::back) { page ->
+                        NavEntry(page, metadata = if (page is Page.Home) motion + TAPPED_AT_ONCE else motion) {
                             TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
                             // Drawn after its page, so it opens over the page's own sheets, such as a day's card.
                             if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
@@ -394,20 +393,3 @@ private val FIND_TIME = 10.seconds
 
 /** The key the pages' saved state is kept under while another screen is drawn instead of them. */
 private const val PAGES = "pages"
-
-private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None
-
-/** Navigation 3's motion turned off for a page, which then comes and goes at once. */
-internal val AT_ONCE =
-    NavDisplay.transitionSpec { NO_MOTION } +
-        NavDisplay.popTransitionSpec { NO_MOTION } +
-        NavDisplay.predictivePopTransitionSpec { NO_MOTION }
-
-/**
- * How [page] comes and goes: a tab's at once, as tabs switch on both phones, and every page at once with [lessMotion];
- * otherwise it slides as Navigation 3 has it (ADR 0065).
- */
-internal fun motionOf(
-    page: Page,
-    lessMotion: Boolean,
-): Map<String, Any> = if (page is Page.Home || lessMotion) AT_ONCE else emptyMap()

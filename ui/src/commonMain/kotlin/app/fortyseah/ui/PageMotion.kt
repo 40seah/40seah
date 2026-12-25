@@ -1,0 +1,66 @@
+package app.fortyseah.ui
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.IntOffset
+import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
+import app.fortyseah.ui.theme.LocalReduceMotion
+import app.fortyseah.ui.theme.underFinger
+
+private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None
+
+/** Added to a tab page's [pageMotion]: a tapped tab shows at once, as on both phones, and only a held Back slides it. */
+internal val TAPPED_AT_ONCE =
+    NavDisplay.transitionSpec { NO_MOTION } + NavDisplay.popTransitionSpec { NO_MOTION }
+
+private val AT_ONCE = TAPPED_AT_ONCE + NavDisplay.predictivePopTransitionSpec { NO_MOTION }
+
+/**
+ * How a page of a back stack comes and goes (ADR 0099): at once when the phone asks for less motion, by Navigation 3's
+ * own slide where [platform] has one, else sliding over the page beneath, which fades a little and stays in place.
+ */
+@Composable
+internal fun pageMotion(platform: Platform): Map<String, Any> {
+    val slide = MaterialTheme.motionScheme.slowEffectsSpec<IntOffset>()
+    val fade = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+    return when {
+        LocalReduceMotion.current -> AT_ONCE
+        platform.pagesSlide -> emptyMap()
+        else -> remember(slide, fade) { slidingOver(slide, fade) }
+    }
+}
+
+private fun slidingOver(
+    slide: FiniteAnimationSpec<IntOffset>,
+    fade: FiniteAnimationSpec<Float>,
+) = NavDisplay.transitionSpec {
+    slideIntoContainer(SlideDirection.Start, slide) togetherWith fadeOut(fade, BENEATH)
+} + NavDisplay.popTransitionSpec { slidingAway(SlideDirection.End, slide, fade) } +
+    NavDisplay.predictivePopTransitionSpec { edge ->
+        val away =
+            when (edge) {
+                NavigationEvent.EDGE_LEFT -> SlideDirection.Right
+                NavigationEvent.EDGE_RIGHT -> SlideDirection.Left
+                else -> SlideDirection.End
+            }
+        slidingAway(away, underFinger(), underFinger())
+    }
+
+private fun AnimatedContentTransitionScope<*>.slidingAway(
+    towards: SlideDirection,
+    slide: FiniteAnimationSpec<IntOffset>,
+    fade: FiniteAnimationSpec<Float>,
+) = fadeIn(fade, BENEATH) togetherWith slideOutOfContainer(towards, slide)
+
+/** How strongly the page beneath is drawn while another covers it. The page on top never fades, or both would show. */
+private const val BENEATH = 0.5f

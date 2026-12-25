@@ -74,6 +74,8 @@ internal class IosPlatform(
 
     override val reduceMotion: Boolean get() = UIAccessibilityIsReduceMotionEnabled()
 
+    override val pagesSlide: Boolean get() = true
+
     override val uses24HourClock: Boolean get() = phoneUses24HourClock()
 
     override val canRequestLocation: Boolean get() = true

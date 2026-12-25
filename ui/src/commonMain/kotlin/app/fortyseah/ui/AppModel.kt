@@ -259,6 +259,9 @@ interface Platform {
     /** Whether the user turned animations off on the phone. */
     val reduceMotion: Boolean get() = false
 
+    /** Whether Navigation 3's own pages slide here, as on the iPhone; elsewhere they fade, and the app slides them. */
+    val pagesSlide: Boolean get() = false
+
     /** Whether the phone itself shows the time on the 24 hour clock ("16:29"), as its own clock does. */
     val uses24HourClock: Boolean get() = false
 

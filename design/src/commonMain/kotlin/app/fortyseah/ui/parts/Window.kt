@@ -40,7 +40,8 @@ interface FrameTab {
 
 /**
  * [tabs], unless [showTabs] is off, around [content]: Material's bar along a phone's foot or its side, a rail on a
- * tablet. [content] gets a modifier filling the room left, clear of bars and camera.
+ * tablet. [content] gets a modifier filling the room left with the page's color, its own content clear of bars and
+ * camera, so no page shows through another.
  */
 @Composable
 fun <T : FrameTab> TabFrame(
@@ -91,7 +92,7 @@ fun <T : FrameTab> TabFrame(
             ),
         state = state,
     ) {
-        content(Modifier.fillMaxSize().safeDrawingPadding())
+        content(Modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding())
     }
 }
 
