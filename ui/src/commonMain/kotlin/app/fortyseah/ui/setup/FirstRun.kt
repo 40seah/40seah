@@ -70,7 +70,7 @@ fun FirstRun(
             StepPage(
                 stringResource(Res.string.app_name),
                 stringResource(Res.string.welcome_line),
-                back,
+                onBack = null,
                 bottom = { MainButton(stringResource(Res.string.welcome_start), next) },
                 picture = { SoftShape(SoftOutline.TWELVE) { AppMark() } },
                 centered = true,
