@@ -18,7 +18,7 @@ class FortySeahApplication : Application() {
     val store: LocalStore by lazy { LocalStore(openDriver(this)) }
 
     /** The screens' model. With no screen open it has no platform, which is enough to rebuild reminders. */
-    val model: AppModel by lazy { AppModel(store) }
+    val model: AppModel by lazy { AppModel(store, onSynced = ::rebuildReminders) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

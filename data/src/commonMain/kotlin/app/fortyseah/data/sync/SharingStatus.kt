@@ -41,7 +41,10 @@ enum class SharingLine {
     UPDATED,
 }
 
-/** What the phone should wake the app for: [soon], once it is online, and [every] so often; null for never. */
+/**
+ * What the phone should wake the app for: [soon], once it is online, and [every] so often until either phone stops; null
+ * for never.
+ */
 class SyncPlan(
     val soon: Boolean,
     val every: Duration?,
@@ -115,7 +118,7 @@ internal fun ShareState.plan(
     val every =
         when (pairing) {
             is Sending -> 1.days.takeUnless { pairing.stoppedThere }
-            is Showing -> everyMinutes.minutes
+            is Showing -> everyMinutes.minutes.takeUnless { pairing.stopping }
             null -> null
         }
     return SyncPlan(soon = waits || waitingNotes.isNotEmpty(), every)

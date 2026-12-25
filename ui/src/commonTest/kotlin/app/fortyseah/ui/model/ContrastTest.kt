@@ -50,6 +50,8 @@ class ContrastTest {
         assertContrast("$theme time on a picture", p.text, p.picture, 4.5)
         // The bar's outline, all that shows its empty parts on the page.
         assertContrast("$theme bar on the page", p.onPicture, p.background, 3.0)
+        // The dot on Today's sync icon, a graphic too.
+        assertContrast("$theme problem dot", p.problem, p.background, 3.0)
         // A control that is off still has to be found (WCAG 1.4.11 asks 3:1 of what is needed to see a control).
         assertContrast("$theme disabled text", p.textDisabled, p.background, 3.0)
         assertContrast("$theme disabled text on surface", p.textDisabled, p.surface, 3.0)

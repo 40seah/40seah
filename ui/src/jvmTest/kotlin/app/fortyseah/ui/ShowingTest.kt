@@ -100,8 +100,8 @@ class ShowingTest {
                 asked++
             }
         }
-    private val herModel by lazy { appOn(couple.herPhone, NoPlatform) }
-    private val hisModel = appOn(couple.hisPhone, hisPhone)
+    private val herModel by lazy { appOn(couple.herPhone, clock) }
+    private val hisModel = appOn(couple.hisPhone, clock, hisPhone)
 
     private fun separation() =
         History().apply {
@@ -110,11 +110,6 @@ class ShowingTest {
             bedikah("2027-01-02T09:00")
             shailah("2027-01-04T09:00")
         }
-
-    private fun appOn(
-        phone: SharingTestPhone,
-        platform: Platform,
-    ) = AppModel(phone.store, platform, clock, phone.phone).pastFirstRun()
 
     private val AppModel.shares: Sharing get() = checkNotNull(sharing)
 
@@ -265,7 +260,8 @@ class ShowingTest {
                 "rule" to { open(Card(CardKind.RULE, "vestos.kavua-activation")) },
             )
         val notHis = listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED)
-        val cards = CardKind.entries.filter { it.title != null } - notHis
+        // Sharing is told from each side (SharingScreenshotTest).
+        val cards = CardKind.entries.filter { it.title != null } - notHis - CardKind.SHARING
         val (backup, export, deleted) = notHis.map { string(checkNotNull(it.title)) }
         // What only hers reads, by page. The backup's row says when it last ran.
         val onlyHers =

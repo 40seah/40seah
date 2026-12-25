@@ -70,8 +70,6 @@ private class History(
     ) {
         var code: ShownCode? = null
 
-        /** The calendar that its reminders were last set by. */
-        var reminded: Pair<String, Long>? = null
         val newest = mutableMapOf<String, Long>()
         val stopped = mutableSetOf<String>()
 
@@ -123,10 +121,7 @@ private class History(
 
     /** Plays it, and says whether it ended with two phones that match, before they were paired anew. */
     suspend fun play(): Boolean {
-        if (!oneIn(4)) {
-            couple.pair()
-            viewers[0].run { reminded = shown }
-        }
+        if (!oneIn(4)) couple.pair()
         repeat(random.nextInt(5, 60)) {
             step()
             calls.values.flatten().joinAll()
@@ -379,20 +374,13 @@ private class History(
         phone.room = null
         phone.open()
         phone.room = room
-        viewers.find { it.phone == phone }?.run {
-            code = null
-            // An app that opens sets them anew.
-            reminded = shown
-        }
+        viewers.find { it.phone == phone }?.run { code = null }
     }
 
     private fun sync(
         phone: SharingTestPhone,
         look: Boolean = oneIn(2),
-    ): Job {
-        val viewer = viewers.find { it.phone == phone }
-        return call(phone, "syncs") { if (sync(look)) viewer?.run { reminded = shown } }
-    }
+    ): Job = call(phone, "syncs") { sync(look) }
 
     private fun showCode(viewer: Viewer): Job =
         call(viewer.phone, "shows a code") {
@@ -419,7 +407,6 @@ private class History(
             val code = viewer.code ?: return@call
             val result = lookForCalendar(code)
             tell("= $result")
-            if (result == ShowResult.SHOWN) viewer.reminded = viewer.shown
             if (code.outcome != null) viewer.code = null
         }
 
@@ -427,11 +414,7 @@ private class History(
         val hers = sending.boxes().toList()
         val viewer = viewers.find { it.phone == phone }
         val his = viewer?.showing?.link?.calendarBox
-        val job =
-            call(phone, "stops") {
-                stop()
-                viewer?.run { reminded = shown }
-            }
+        val job = call(phone, "stops") { stop() }
         // It holds at once, unless the phone had no room to save it.
         val holds = if (viewer == null) !phone.sharing.on else viewer.showing?.stopping != false
         assertTrue(holds || phone.room != null, "a stop that does not hold")
@@ -491,7 +474,6 @@ private class History(
     /** Whether the two phones match; false if nothing is shared, or a phone says rightly that something is wrong. */
     private fun agree(): Boolean {
         for (phone in phones) assertEquals(emptyList(), phone.store.shareState.waitingNotes, name(phone))
-        for (viewer in viewers) assertEquals(viewer.shown, viewer.reminded, "the reminders of ${name(viewer.phone)}")
         return her.sharing.status().line == SharingLine.MATCHED
     }
 

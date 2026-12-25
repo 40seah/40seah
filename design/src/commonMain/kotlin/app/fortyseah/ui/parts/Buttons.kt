@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
@@ -153,6 +155,7 @@ fun StepButton(
 
 /**
  * An action shown as an icon alone, such as Back or Close, named aloud by [description]; [filled] sets it on a disc.
+ * The [dot] says that something is wrong, which [description] has to say too.
  */
 @Composable
 fun IconAction(
@@ -160,6 +163,7 @@ fun IconAction(
     description: String,
     onClick: () -> Unit,
     filled: Boolean = false,
+    dot: Boolean = false,
 ) {
     val p = LocalPalette.current
     IconButton(
@@ -170,7 +174,7 @@ fun IconAction(
                 containerColor = if (filled) color(p.surfaceMuted) else Color.Transparent,
                 contentColor = color(p.text),
             ),
-    ) { ButtonIcon(icon) }
+    ) { BadgedBox({ if (dot) Badge(containerColor = color(p.problem)) }) { ButtonIcon(icon) } }
 }
 
 /**

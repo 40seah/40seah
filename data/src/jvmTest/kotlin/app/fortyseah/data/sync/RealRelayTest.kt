@@ -40,10 +40,10 @@ class RealRelayTest {
     @Test
     fun aChangeReachesHisPhone() =
         paired {
-            assertFalse(couple.hisSharing.sync(), "no change is no file")
+            couple.hisSharing.sync()
             couple.sheAdds()
             couple.herSharing.sync()
-            assertTrue(couple.hisSharing.sync())
+            couple.hisSharing.sync()
             couple.herSharing.sync()
             assertBothMatch()
         }
@@ -53,7 +53,7 @@ class RealRelayTest {
         paired {
             couple.herSharing.stop()
             assertEquals(ShareState(), couple.hers.shareState)
-            assertTrue(couple.hisSharing.sync())
+            couple.hisSharing.sync()
             assertFalse(couple.his.viewing)
             assertTrue(couple.hisSharing.endedThere)
         }
@@ -86,7 +86,7 @@ class RealRelayTest {
             couple.hisSharing.sync()
             assertEquals(SharingLine.MAY_BE_OLD, couple.hisSharing.status().line)
             couple.herSharing.sync(look = false)
-            assertTrue(couple.hisSharing.sync())
+            couple.hisSharing.sync()
             couple.herSharing.sync()
             assertBothMatch()
         }

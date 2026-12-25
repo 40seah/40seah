@@ -126,6 +126,8 @@ import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
 import app.fortyseah.ui.res.settings_tour
+import app.fortyseah.ui.res.sharing_every
+import app.fortyseah.ui.res.sharing_server
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.HowTo
@@ -134,7 +136,14 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -156,6 +165,7 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
@@ -383,8 +393,11 @@ enum class CardKind(
     APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
     BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
 
-    /** Not built yet (ADR 0051). */
     SHARING(Res.string.sharing_title, LineIcon.PEOPLE),
+
+    /** Opened from [SHARING], as is [SYNC_EVERY], which only a phone that shows another's calendar has. */
+    SYNC_SERVER(Res.string.sharing_server),
+    SYNC_EVERY(Res.string.sharing_every),
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
 
@@ -567,6 +580,13 @@ class AppModel(
     platform: Platform = NoPlatform,
     private val clock: Clock = Clock.System,
     phone: SharingPhone? = sharingPhone(),
+    /** Where what no screen waits for runs, on the main thread. */
+    private val scope: CoroutineScope = MainScope(),
+    /**
+     * The calendar here or how sharing stands may have changed with no tap: the phone sets its reminders again. Not the
+     * [Platform]'s, which goes with the screens while a sync goes on.
+     */
+    private val onSynced: () -> Unit = {},
 ) : EntryActions {
     /** Shares this phone's calendar or shows another's; null where sharing is not offered. */
     val sharing: Sharing? = phone?.let { Sharing(store, it, clock, ::arrived, ::removed) }
@@ -593,7 +613,10 @@ class AppModel(
 
     /** Another phone's calendar came, in the transaction that saves it: this phone is asked nothing more of setup. */
     private fun arrived() {
-        store.onceCommitted(::startOver)
+        store.onceCommitted {
+            startOver()
+            onSynced()
+        }
         forgetCalendar()
         // As after a first run: What's new waits for the next update.
         if (neverSetUp) sawWhatsNew()
@@ -626,6 +649,65 @@ class AppModel(
         sawRefused()
         setup = firstQuestion()
         revision++
+    }
+
+    /** Whether a sync has anything to do: the two phones share, or word that this one stopped has still to go out. */
+    val syncs: Boolean get() = sharing?.plan()?.run { soon || every != null } == true
+
+    /** Runs [step]; however it ended, the open screens and the phone's reminders follow what it changed. */
+    private suspend fun follow(step: suspend Sharing.() -> Unit) {
+        try {
+            sharing?.step()
+        } finally {
+            revision++
+            onSynced()
+        }
+    }
+
+    /** One sync, if this phone [syncs]; [look] as in [Sharing.sync]. */
+    suspend fun sync(look: Boolean = true) {
+        if (syncs) follow { sync(look) }
+    }
+
+    /** A sync that [syncNow] started is still running. */
+    var syncing: Boolean by mutableStateOf(false)
+        private set
+
+    fun syncNow() {
+        if (syncing || !syncs) return
+        syncing = true
+        scope.launch {
+            try {
+                sync()
+            } finally {
+                syncing = false
+            }
+        }
+    }
+
+    /** The wait of [sendSoon]. */
+    private var sending: Job? = null
+
+    /** Sends what changed here [SEND_AFTER] its last change. */
+    private fun sendSoon() {
+        sending?.cancel()
+        if (!syncs) return
+        // The sync is a job of its own, so that a change made during it does not cancel it.
+        sending = scope.launch { delay(SEND_AFTER).also { scope.launch { sync(look = false) } } }
+    }
+
+    /** Stops sharing, from either phone. */
+    fun stopSharing() {
+        // What it saves before it asks the server anything shows at once.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
+        revision++
+    }
+
+    /** Removes another phone's calendar without telling that phone, once stopping has begun. */
+    fun removeNow() {
+        // A request with no answer would keep it waiting.
+        scope.coroutineContext.cancelChildren()
+        scope.launch { follow { removeNow() } }
     }
 
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
@@ -893,6 +975,7 @@ class AppModel(
         setup = firstQuestion()
         // From before this was kept, or restored: counted from now.
         if (lastOpened() == null) keepOpened()
+        store.onLogged = ::sendSoon
     }
 
     /** The day card was closed: back to Today if it was opened from there, otherwise the calendar stays. */
@@ -1917,6 +2000,7 @@ class AppModel(
             CardKind.BACKUP -> canEdit && platform.backupName != null
             CardKind.EXPORT -> canExport()
             CardKind.DELETED -> canEdit
+            CardKind.SHARING -> sharing != null
             else -> true
         }
 
@@ -1965,6 +2049,7 @@ class AppModel(
             return ImportResult.NOT_A_FILE
         }
         entriesChanged()
+        sendSoon()
         return ImportResult.DONE
     }
 
@@ -1980,6 +2065,7 @@ class AppModel(
         (travel as? Travel.Ask)?.let { if (!offPhonesClock(it.place)) travel = null }
         val left = leftAt
         if (flag(Flag.APP_LOCK) && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
+        syncNow()
     }
 
     fun unlock() {
@@ -1995,6 +2081,8 @@ class AppModel(
         noteReminders()
         entry.leaveApp()
         platform.onLeave()
+        sending?.cancel()
+        if (sharing?.plan()?.soon == true) scope.launch { sync(look = false) }
     }
 
     private fun save() {
@@ -2175,5 +2263,8 @@ class AppModel(
 
         /** How long the app may be away before it locks again: a short grace period. */
         val LOCK_GRACE: Duration = 60.seconds
+
+        /** How long after the last change her calendar is sent, so that a few made together go out once. */
+        private val SEND_AFTER = 1.minutes
     }
 }

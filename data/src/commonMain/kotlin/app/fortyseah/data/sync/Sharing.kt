@@ -96,12 +96,6 @@ class Sharing(
     private val work = SharingWork(store, phone, clock, arrived, removed)
     private val state get() = work.state
 
-    /** Which calendar of hers is shown here. */
-    private val shown get() = (state.pairing as? Showing)?.run { link.calendarBox to number }
-
-    /** The one that a caller was last told of. Set only as a call that tells it returns, so [sync] tells the rest. */
-    private var told = shown
-
     /** Her shares that are not done, which a [stop] ends wherever they are. */
     private val shares = mutableSetOf<Job>()
 
@@ -162,18 +156,13 @@ class Sharing(
     suspend fun newCode(): ShownCode = work.newCode()
 
     /** One look for the answer to [code], and then for the calendar, which takes the place of this phone's own. */
-    suspend fun lookForCalendar(code: ShownCode): ShowResult =
-        inTurn { lookForCalendar(code).also { if (it == ShowResult.SHOWN) told = shown } }
+    suspend fun lookForCalendar(code: ShownCode): ShowResult = inTurn { lookForCalendar(code) }
 
     /**
-     * Sends what waits, or on his phone asks for a new calendar; true when the calendar here changed since a caller was
-     * last told. With [look], her phone looks for his receipt even when it has nothing to send. [status] says if it failed.
+     * Sends what waits, or on his phone asks for a new calendar. With [look], her phone looks for his receipt even when it
+     * has nothing to send. [status] says if it failed.
      */
-    suspend fun sync(look: Boolean = true): Boolean =
-        inTurn {
-            orFailed { syncNow(look) }
-            (shown != told).also { told = shown }
-        }
+    suspend fun sync(look: Boolean = true) = inTurn { orFailed { syncNow(look) } }
 
     private suspend fun SharingWork.syncNow(look: Boolean) {
         store.cleanUpIfDue()
@@ -199,10 +188,7 @@ class Sharing(
         // Whatever a share was waiting for, it never goes on to save anything.
         shares.toList().forEach { it.cancel() }
         work.beginning = null
-        inTurn {
-            orFailed { syncNow(look = false) }
-            told = shown
-        }
+        inTurn { orFailed { syncNow(look = false) } }
     }
 
     private fun SharingWork.end() =
@@ -215,10 +201,7 @@ class Sharing(
 
     /** His phone: ends the wait for a relay that may be gone for good. Her phone is not told. */
     suspend fun removeNow() =
-        inTurn {
-            orFailed { if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false) }
-            told = shown
-        }
+        inTurn { orFailed { if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false) } }
 
     /** Tries [address] first, unless it is the standard server's; "" is that one too. */
     suspend fun useServer(address: String): Boolean =

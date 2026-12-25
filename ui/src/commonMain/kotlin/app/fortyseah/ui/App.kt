@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
@@ -287,6 +288,7 @@ private fun TabPage(
             val state = remember(model.revision, now, model.location) { model.today(now) } ?: return
             val clock24 = LocalUses24HourClock.current
             var missing by remember { mutableStateOf<MissingBedikah?>(null) }
+            val sharing = remember(model.revision, now) { model.sharing?.status() }
             // Another phone's calendar goes by the city of her entries, not by this phone's.
             val cityMayBeOld = !model.viewing && model.rememberLocationOff(platform)
             TodayScreen(
@@ -307,6 +309,8 @@ private fun TabPage(
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
+                syncDot = sharing?.takeIf { it.line != SharingLine.OFF }?.dot,
+                onOpenSharing = { model.open(Card(CardKind.SHARING)) },
             )
             val whatsNew = remember(model.revision) { model.whatsNew() }
             if (whatsNew != null) WhatsNewSheet(whatsNew, model::sawWhatsNew)

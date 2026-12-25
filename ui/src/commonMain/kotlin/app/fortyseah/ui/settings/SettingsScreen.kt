@@ -102,7 +102,6 @@ import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
-import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.tour_coming_soon
 import app.fortyseah.ui.res.zman_custom_confirm
@@ -180,7 +179,7 @@ fun SettingsScreen(
                 val record = remember(revision) { platform.backupRecord() }
                 Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
-            Opens(CardKind.SHARING)
+            if (model.offers(CardKind.SHARING)) Opens(CardKind.SHARING)
             if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
             if (model.offers(CardKind.DELETED)) Opens(CardKind.DELETED)
         }
@@ -201,7 +200,7 @@ internal fun CardRow(
     kind: CardKind,
     value: String? = null,
     detail: String? = null,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The rules row, naming the preset; [onClick] opens it. */
@@ -347,7 +346,15 @@ fun SettingCard(
             }
 
             CardKind.SHARING -> {
-                Note(stringResource(Res.string.sharing_coming_soon))
+                SharingPage(model)
+            }
+
+            CardKind.SYNC_SERVER -> {
+                SyncServerChoices(model, onDone = back)
+            }
+
+            CardKind.SYNC_EVERY -> {
+                SyncEveryChoices(model, onDone = back)
             }
 
             CardKind.DELETED -> {

@@ -21,6 +21,8 @@ data class Palette(
     /** A step's picture and the parts of its bar still to come, and what is drawn on it and the parts done. */
     val picture: Int,
     val onPicture: Int,
+    /** The dot on an icon when something is wrong, such as a phone that does not sync. */
+    val problem: Int,
     /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
     val tintedShadows: Boolean,
     /** How much lighter a calendar tint is at its top. None on the dark page, where it would dim the muted dates. */
@@ -54,6 +56,7 @@ data class Palette(
                 warning = 0x9A5B00,
                 picture = 0xE5E2EC,
                 onPicture = MARK,
+                problem = 0xC62828,
                 tintedShadows = true,
                 sheen = 0.16f,
             )
@@ -73,6 +76,7 @@ data class Palette(
                 warning = 0xF2B84B,
                 picture = 0x2F2C3A,
                 onPicture = 0xA9A4C2,
+                problem = 0xFF6B60,
                 tintedShadows = false,
                 sheen = 0f,
             )

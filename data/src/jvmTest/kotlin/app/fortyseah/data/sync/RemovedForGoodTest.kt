@@ -122,7 +122,7 @@ class RemovedForGoodTest {
             Phone("WAL").use { phone ->
                 val store = phone.removedWhileRead()
                 val sharing = SharingPhone(JcaPhoneCrypto, TestKeyLock(), { error("This phone does not share") })
-                assertFalse(Sharing(store, sharing, now).sync())
+                Sharing(store, sharing, now).sync()
                 assertFalse(phone.holds(NOTE) || cleanUpIsDue(store))
             }
         }

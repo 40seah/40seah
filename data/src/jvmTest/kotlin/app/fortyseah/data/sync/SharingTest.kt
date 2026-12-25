@@ -13,11 +13,8 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.withUnknownType
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.yield
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -102,7 +99,7 @@ class SharingTest {
             }
             val shown = couple.his.currentCalendar()
             relay.files.putAll(first)
-            assertFalse(couple.hisSharing.sync())
+            couple.hisSharing.sync()
             assertEquals(shown, couple.his.currentCalendar())
             assertEquals(SharingLine.CHECK_FAILED to true, his.line to his.dot)
             assertEquals(3, couple.showing.number)
@@ -127,7 +124,7 @@ class SharingTest {
                 )
             for ((name, put) in bad) {
                 put()
-                assertFalse(couple.hisSharing.sync(), name)
+                couple.hisSharing.sync()
                 assertEquals(records, couple.his.currentCalendar(), name)
                 assertEquals(SharingLine.UPDATE_THIS to true, his.line to his.dot, name)
                 assertEquals(Call.GET, asked { couple.hisSharing.sync() }.first(), "$name is asked for again")
@@ -159,7 +156,7 @@ class SharingTest {
             val before = couple.his.currentCalendar()
             relay.forget(couple.sending.link.calendarBox)
             couple.herSharing.sync(look = false)
-            assertTrue(couple.hisSharing.sync())
+            couple.hisSharing.sync()
             assertEquals(SharingLine.UPDATED, his.line)
             couple.herSharing.sync()
             assertBothMatch()
@@ -317,7 +314,7 @@ class SharingTest {
             // Up to where the calendar fits, and only the receipt after it does not.
             for (room in 0..5) {
                 couple.hisPhone.room = room
-                assertFalse(couple.hisSharing.sync())
+                couple.hisSharing.sync()
                 assertEquals(before, couple.his.currentCalendar())
                 assertEquals(SharingLine.CHECK_FAILED to true, his.line to his.dot, "room for $room")
                 assertTrue(couple.hisSharing.reportLines().any { "PhoneFull" in it }, "room for $room")
@@ -336,35 +333,6 @@ class SharingTest {
             relay.down = true
             couple.hisSharing.sync()
             assertEquals(SharingLine.MAY_BE_OLD to true, his.line to his.dot)
-        }
-
-    @Test
-    fun aNewCalendarIsToldThoughTheSyncThatBroughtItWasCancelled() =
-        paired {
-            couple.sheAdds()
-            couple.herSharing.sync()
-            val sync = launch { couple.hisSharing.sync() }
-            relay.before = { if (it == Call.PUT) sync.cancel() }
-            sync.join()
-            relay.before = {}
-            assertEquals(2, couple.showing.number)
-            assertTrue(couple.hisSharing.sync(), "his reminders are still to be set")
-            assertFalse(couple.hisSharing.sync())
-        }
-
-    @Test
-    fun aRemovedCalendarIsToldThoughTheSyncThatRemovedItWasCancelled() =
-        runTest {
-            val couple = Couple(background = StandardTestDispatcher(testScheduler))
-            couple.pair()
-            couple.herSharing.stop()
-            val sync = launch { couple.hisSharing.sync() }
-            while (couple.his.viewing) yield()
-            sync.cancel()
-            sync.join()
-            assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(couple.hisSharing.newCode()))
-            assertTrue(couple.hisSharing.sync(), "his reminders are still those of her calendar")
-            assertFalse(couple.hisSharing.sync())
         }
 
     @Test
@@ -510,7 +478,7 @@ class SharingTest {
             assertEquals(SharingLine.UPDATE_BOTH to true, hers.line to hers.dot)
             couple.sheAdds()
             couple.herSharing.sync()
-            assertTrue(couple.hisSharing.sync(), "syncing goes on")
+            couple.hisSharing.sync()
             couple.sendByHand(number = 3, rules = Engine.RULES_NUMBER + 1)
             couple.hisSharing.sync()
             assertEquals(SharingLine.UPDATE_BOTH to true, his.line to his.dot)
@@ -610,7 +578,7 @@ class SharingTest {
                     EmptyCoroutineContext,
                 )
             val sharing = Sharing(store, phone, TestClock())
-            assertFalse(sharing.sync())
+            sharing.sync()
             sharing.stop()
             sharing.removeNow()
             assertFalse(sharing.on || sharing.plan().soon)

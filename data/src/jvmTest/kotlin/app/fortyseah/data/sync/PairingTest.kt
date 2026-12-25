@@ -67,8 +67,7 @@ class PairingTest {
 
             couple.sheAdds()
             couple.herSharing.sync()
-            assertTrue(couple.hisSharing.sync(), "his calendar changed")
-            assertFalse(couple.hisSharing.sync(), "nothing new")
+            couple.hisSharing.sync()
             couple.herSharing.sync()
             assertBothMatch()
             assertEquals(1, couple.hisPhone.arrived, "only the first is an arrival")

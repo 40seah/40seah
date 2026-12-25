@@ -6,12 +6,17 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
+import java.net.Socket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -22,6 +27,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -276,6 +282,24 @@ class HttpRelayTest {
                 val relay = httpRelay("http://127.0.0.1:${silent.localPort}")
                 assertFails(refused = false) { relay.get(name, null) }
                 assertEquals(1.minutes, testScheduler.currentTime.milliseconds)
+            }
+        }
+
+    @Test
+    fun aRequestGivenUpWhileItConnectsEndsAtOnce() =
+        runBlocking {
+            ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { full ->
+                // Nobody accepts, so once these have filled its queue, the next waits to connect.
+                val queue = List(2) { Socket(full.inetAddress, full.localPort) }
+                val asked =
+                    async(Dispatchers.Default) { httpRelay("http://127.0.0.1:${full.localPort}").get(name, null) }
+                val connects = { calls: Array<StackTraceElement> ->
+                    calls.any { it.methodName == "timedFinishConnect" }
+                }
+                // Both limits are only for a failure: the connection itself is given up after all of its patience.
+                withTimeout(PATIENCE / 2) { while (Thread.getAllStackTraces().values.none(connects)) yield() }
+                assertNotNull(withTimeoutOrNull(PATIENCE / 2) { asked.cancelAndJoin() })
+                queue.forEach { it.close() }
             }
         }
 

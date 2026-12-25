@@ -2,19 +2,20 @@ package app.fortyseah.data.sync
 
 import app.fortyseah.data.readAtMost
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 
 actual fun httpRelay(address: String): Relay =
     HttpRelay(address) { method, url, headers, body ->
-        withContext(Dispatchers.IO) {
-            suspendCancellableCoroutine { waiting ->
-                val connection = relayConnection(url, method, headers)
-                // A blocked call does not see that it is cancelled, but fails once its connection is closed.
-                waiting.invokeOnCancellation { connection.disconnect() }
+        suspendCancellableCoroutine { waiting ->
+            val connection = relayConnection(url, method, headers)
+            // A blocked call does not see that it is cancelled, but fails once its connection is closed.
+            waiting.invokeOnCancellation { connection.disconnect() }
+            // Not waited for once cancelled, as nothing ends a call that is still connecting.
+            Dispatchers.IO.asExecutor().execute {
                 waiting.resumeWith(runCatching { connection.exchange(body) { waiting.isActive } })
             }
         }

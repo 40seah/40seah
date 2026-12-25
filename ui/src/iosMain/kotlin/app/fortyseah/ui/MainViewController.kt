@@ -27,7 +27,7 @@ import platform.UIKit.systemBackgroundColor
 import platform.UIKit.willMoveToParentViewController
 
 /** The app's one model. A Done on a reminder can open it with no screen, while the app runs in the background. */
-private val model by lazy { AppModel(LocalStore(openDriver())) }
+private val model by lazy { AppModel(LocalStore(openDriver()), onSynced = IosReminders::rebuild) }
 
 /**
  * Called by the Swift app as it starts, before any screen: it hands in CryptoKit's AES-GCM for export, and takes

@@ -62,7 +62,7 @@ class StoppingTest {
             assertNull(couple.herPhone.lock.unlock(locked), "her key is forgotten")
             assertEquals(SharingLine.OFF, couple.herSharing.status().line)
             assertNote(Note.ENDED, keys.calendar)
-            assertTrue(couple.hisSharing.sync())
+            couple.hisSharing.sync()
             assertGoneFromHisPhone(endedThere = true)
             couple.hisSharing.sawEnded()
             assertFalse(couple.hisSharing.endedThere)
@@ -90,9 +90,10 @@ class StoppingTest {
             other.hisSharing.stop()
             assertEquals(SharingLine.REMOVING, other.hisSharing.status().line)
             assertTrue(other.his.viewing && other.hisSharing.plan().soon)
+            assertNull(other.hisSharing.plan().every, "it is no longer checked")
             other.hisPhone.open()
             other.relay.down = false
-            assertTrue(other.hisSharing.sync())
+            other.hisSharing.sync()
             assertFalse(other.his.viewing || other.hisSharing.endedThere)
         }
 
@@ -223,7 +224,7 @@ class StoppingTest {
             relay.before = { assertTrue(couple.his.viewing, "it goes only once his note got through") }
             couple.hisSharing.stop()
             relay.before = {}
-            assertFalse(couple.hisSharing.sync(), "whoever stopped it knows")
+            couple.hisSharing.sync()
             assertGoneFromHisPhone(endedThere = false)
             assertEquals(ShareState(), couple.his.shareState, "and what he chose for it")
             assertNote(Note.STOPPED, keys.receipt)
@@ -250,7 +251,7 @@ class StoppingTest {
             relay.down = true
             couple.hisSharing.stop()
             couple.hisSharing.removeNow()
-            assertFalse(couple.hisSharing.sync(), "whoever removed it knows")
+            couple.hisSharing.sync()
             assertGoneFromHisPhone(endedThere = false)
             val plan = couple.hisSharing.plan()
             assertEquals(false to null, plan.soon to plan.every)
@@ -289,7 +290,7 @@ class StoppingTest {
         }
         assertTrue(couple.his.viewing, "29 days")
         couple.clock.advance(1.days)
-        assertTrue(couple.hisSharing.sync())
+        couple.hisSharing.sync()
         assertFalse(couple.his.viewing)
         assertTrue(couple.hisSharing.endedThere)
         assertEquals(emptyList(), couple.his.currentCalendar())
@@ -323,7 +324,7 @@ class StoppingTest {
             couple.herSharing.sync()
             couple.hisSharing.sync()
             assertGoneFromHisPhone(endedThere = true)
-            assertFalse(second.sharing.sync())
+            second.sharing.sync()
             assertTrue(second.store.viewing)
         }
 

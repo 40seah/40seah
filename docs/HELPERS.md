@@ -146,7 +146,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times".
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `StepButton`: − or + beside a number.
-- `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
+- `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc, and `dot`
+  marks it when something is wrong, such as Today's sync icon.
 - `IconToggle`: an on/off setting as a `LineIcon` alone, in full ink while on and outlined while off, read aloud
   with its state, such as the zmanim strip's Another city and All times.
 - `LinkLine`: a short line of text with a chevron that opens something, such as "2 Shailos" or a day ahead on
@@ -469,6 +470,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   a card, so a row to it is shown.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
+- `syncs`, `sync`, `syncNow`, `syncing`, `stopSharing`, `removeNow`: every sync and stop of `sharing` goes through these,
+  so the open screens and the phone's reminders (`onSynced`, given when the model is made) follow it. Where `syncs` is
+  false a sync has nothing to do, and asks nothing.
 - `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
   it shows another phone's calendar, which is worked out for the city of its latest entry.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
@@ -626,6 +630,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `accent`, `onAccent`: the theme's main color and the text on it.
   - `picture`, `onPicture`: a step's picture and what is drawn on it, and its bar's parts to come and done.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
+  - `problem`: the dot on an icon when something is wrong.
   - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
@@ -1340,13 +1345,16 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
+- `appOn`: the app on a `SharingTestPhone`, past its first run, whose syncs and waits run in virtual time.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
 - `drawingApp`, `AppScene`: the app kept on screen, a phone's unless given a window, while a test works it: draws
-  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text
-  once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its
-  state to draw it again as after a recreation.
+  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or
+  twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
+  icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
+  recreation.
+- `type`: types into a text field of a scene, after a text already in it.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
 - `shows`: whether any pixel of a drawing is exactly a palette color.

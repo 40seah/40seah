@@ -1,0 +1,452 @@
+package app.fortyseah.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import app.fortyseah.data.sync.Failure
+import app.fortyseah.data.sync.STANDARD_RELAY
+import app.fortyseah.data.sync.Sharing
+import app.fortyseah.data.sync.SharingLine
+import app.fortyseah.data.sync.SharingStatus
+import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.two_parts
+import app.fortyseah.testing.Couple
+import app.fortyseah.testing.MemoryRelay.Call
+import app.fortyseah.ui.parts.scrollingPage
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.entry_save
+import app.fortyseah.ui.res.sharing_every
+import app.fortyseah.ui.res.sharing_explain
+import app.fortyseah.ui.res.sharing_how_often
+import app.fortyseah.ui.res.sharing_not_synced
+import app.fortyseah.ui.res.sharing_now
+import app.fortyseah.ui.res.sharing_offline
+import app.fortyseah.ui.res.sharing_remove_now
+import app.fortyseah.ui.res.sharing_server
+import app.fortyseah.ui.res.sharing_stop
+import app.fortyseah.ui.res.sharing_stop_hers
+import app.fortyseah.ui.res.sharing_stop_his
+import app.fortyseah.ui.res.sharing_stop_sharing
+import app.fortyseah.ui.res.sharing_title
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.StatusCard
+import app.fortyseah.ui.text.dateTimeText
+import app.fortyseah.ui.today.SyncIcon
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import app.fortyseah.design.res.Res as DesignRes
+
+/** The Sharing page and Today's sync icon, on each phone of a synthetic couple. */
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalCoroutinesApi::class)
+class SharingScreenshotTest : ScreenshotTests() {
+    private val couple = Couple()
+    private val relay = couple.relay
+    private val herModel = appOn(couple.herPhone, couple.clock)
+    private val hisModel = appOn(couple.hisPhone, couple.clock)
+    private val both = listOf(herModel, hisModel)
+
+    private val AppModel.shares: Sharing get() = checkNotNull(sharing)
+
+    private fun pair() = runBlocking { couple.pair(hisModel.shares) }
+
+    /** Paired over a server of their own. */
+    private fun pairOnOwnServer() {
+        runBlocking { both.forEach { assertTrue(it.shares.useServer(OWN_SERVER)) } }
+        pair()
+    }
+
+    private fun <T> drawn(
+        model: AppModel,
+        act: AppScene.() -> T,
+    ): T = drawingApp(model, waits = UnconfinedTestDispatcher()) { render().let { act() } }
+
+    /** The Sharing page of [model], opened as from Settings. */
+    private fun <T> onPage(
+        model: AppModel,
+        act: AppScene.() -> T,
+    ): T = drawn(model.apply { selectTab(Tab.Settings).also { open(Card(CardKind.SHARING)) } }, act)
+
+    private val icon by lazy { string(Res.string.sharing_title) }
+    private val iconWithDot by lazy {
+        string(DesignRes.string.two_parts, icon, string(Res.string.sharing_not_synced))
+    }
+
+    private fun assertIcon(
+        shown: String?,
+        model: AppModel,
+    ) = assertEquals(listOfNotNull(shown), drawn(model) { syncIcons() })
+
+    /** What a screen reader calls the sync icon, where there is one. */
+    private fun AppScene.syncIcons() = icons().filter { icon in it }
+
+    @Test
+    fun theIconShowsOnlyWhileSharing() {
+        both.forEach { assertIcon(null, it) }
+        pair()
+        both.forEach { assertIcon(icon, it) }
+        relay.down = true
+        herModel.stopSharing()
+        assertIcon(iconWithDot, herModel)
+        relay.down = false
+        herModel.syncNow()
+        assertIcon(null, herModel)
+    }
+
+    @Test
+    fun theIconOpensTheSharingPage() {
+        pair()
+        both.forEach { model ->
+            drawn(model) { tapIcon(icon) }
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), model.pages.last())
+        }
+    }
+
+    @Test
+    fun theDotComesWithAProblemAndGoesAfterASync() {
+        pair()
+        couple.sheAdds()
+        both.forEach { model ->
+            drawn(model) {
+                assertEquals(listOf(icon), syncIcons())
+                relay.down = true
+                model.syncNow()
+                render()
+                assertEquals(listOf(iconWithDot), syncIcons())
+                relay.down = false
+                model.syncNow()
+                render()
+                assertEquals(listOf(icon), syncIcons())
+            }
+        }
+    }
+
+    @Test
+    fun theDotIsDrawnInItsColor() =
+        listOf(true, false).forEach { dot ->
+            lightAndDark("sync-icon-${if (dot) "dot" else "plain"}", width = 48, height = 48, read = { p, pixels ->
+                val red =
+                    (0 until pixels.width * pixels.height).count {
+                        pixels.getColor(it % pixels.width, it / pixels.width) and 0xFFFFFF == p.problem
+                    }
+                assertEquals(dot, red > 0, "$red pixels of the dot")
+            }) { SyncIcon(dot) {} }
+        }
+
+    private val at = couple.clock.now()
+
+    private fun time() = composed { keep -> keep(dateTimeText(at, TimeZone.currentSystemDefault())) }
+
+    /** Every line with what it says in English, and under it. */
+    private fun lines(): List<Pair<SharingStatus, List<String>>> {
+        val updated = "Last updated ${time()}"
+        val check = "Check the connection."
+        val busy = "The sync server is busy. It will try again by itself."
+        val failed = { line: SharingLine, says: String, more: String? ->
+            listOf(Failure.NO_ANSWER to check, Failure.REFUSED to busy, Failure.PHONE to null).map { (why, reason) ->
+                val detail = listOfNotNull(reason, more).joinToString("\n").ifEmpty { null }
+                SharingStatus(line, dot = true, at.takeIf { more != null }, why) to listOfNotNull(says, detail)
+            }
+        }
+        val plain = { line: SharingLine, says: String -> SharingStatus(line, dot = true) to listOf(says) }
+        val timed = { line: SharingLine, says: List<String> -> SharingStatus(line, dot = false, at) to says }
+        val both = "Update the app on both phones"
+        return listOf(
+            plain(SharingLine.STOPPED_THERE, "The other phone stopped showing your calendar."),
+            plain(SharingLine.ENDING, "Sharing will end when this phone is online."),
+            plain(SharingLine.UPDATE_BOTH, both),
+            timed(SharingLine.UPDATE_BOTH, listOf(both, updated)),
+            plain(SharingLine.UPDATE_THIS, "Update the app on this phone"),
+            plain(SharingLine.SET_UP_AGAIN, "Sharing has to be set up again. Stop sharing, then share again."),
+            plain(SharingLine.TOO_BIG, "This calendar is too big to share."),
+            plain(SharingLine.SENDING, "Sending your latest changes"),
+            timed(SharingLine.SENT, listOf("Sent, waiting for the other phone", time())),
+            timed(SharingLine.MATCHED, listOf("Both phones match", time())),
+            plain(SharingLine.REMOVING, "This calendar will be removed when this phone is online."),
+            plain(SharingLine.SHOW_AGAIN, "Sharing has to be set up again. Stop, then show a new code."),
+            timed(
+                SharingLine.MAY_BE_OLD,
+                listOf("This calendar may be old.", "$updated\nOpen the app on her phone to update it."),
+            ),
+            timed(SharingLine.UPDATED, listOf(updated)),
+        ) + failed(SharingLine.WAITING, "Changes are waiting to be sent.", null) +
+            failed(SharingLine.NOT_CHECKED, "Could not check that both phones match.", null) +
+            failed(SharingLine.CHECK_FAILED, "Could not check for changes.", updated)
+    }
+
+    @Test
+    fun everyLineHasItsText() {
+        val lines = lines()
+        assertEquals(SharingLine.entries.toSet() - SharingLine.OFF, lines.map { it.first.line }.toSet())
+        lines.forEach { (status, says) -> assertEquals(says, textsDrawn { StatusCard(status) }, "${status.line}") }
+        val all = @Composable { Column(Modifier.scrollingPage()) { lines.forEach { StatusCard(it.first) } } }
+        inEveryLanguage { suffix, rtl ->
+            drawnWhole("sharing-lines-tiny-$suffix", TestWindow.TINY, rtl, LARGEST_FONT, content = all)
+            lightAndDark("sharing-lines-$suffix", rtl, height = 2 * TestWindow.PHONE.height, content = all)
+        }
+    }
+
+    /** Each page in each of its states, drawn whole at a large font size; at the largest, only the address breaks. */
+    @Test
+    fun thePagesFitInEveryLanguage() {
+        val page = { model: AppModel, kind: CardKind -> @Composable { SettingCard(Card(kind), model, NoPlatform) } }
+        val draw = { name: String, content: @Composable () -> Unit ->
+            inEveryLanguage { suffix, rtl ->
+                drawnWhole("sharing-$name-large-$suffix", TestWindow.PHONE, rtl, fontScale = 1.5f, content = content)
+                lightAndDark("sharing-$name-$suffix", rtl, content = content)
+            }
+        }
+        draw("off", page(herModel, CardKind.SHARING))
+        draw("server", page(herModel, CardKind.SYNC_SERVER))
+        pairOnOwnServer()
+        draw("hers", page(herModel, CardKind.SHARING))
+        draw("his", page(hisModel, CardKind.SHARING))
+        draw("every", page(hisModel, CardKind.SYNC_EVERY))
+        relay.down = true
+        both.forEach { it.stopSharing() }
+        draw("ending", page(herModel, CardKind.SHARING))
+        draw("removing", page(hisModel, CardKind.SHARING))
+    }
+
+    private fun assertShows(
+        shown: List<StringResource>,
+        texts: List<String>,
+    ) = assertEquals(shown.map { string(it) }, BUTTONS.map { string(it) }.filter { it in texts })
+
+    @Test
+    fun eachPhoneHasItsOwnButtons() {
+        onPage(herModel) {
+            assertTrue(string(Res.string.sharing_explain) in texts())
+            assertShows(listOf(Res.string.sharing_server), texts())
+        }
+        pair()
+        onPage(herModel) {
+            assertShows(
+                listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_stop_sharing),
+                texts(),
+            )
+        }
+        onPage(hisModel) {
+            assertShows(listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_stop), texts())
+        }
+    }
+
+    @Test
+    fun syncNowIsOffWhileItsSyncRuns() {
+        pair()
+        val held = holdRequests()
+        relay.calls.clear()
+        onPage(hisModel) {
+            assertEquals(listOf(Call.GET), relay.calls, "opening the page checks once")
+            assertTrue(isOff(string(Res.string.sharing_now)))
+            held.complete(Unit)
+            render()
+            assertFalse(isOff(string(Res.string.sharing_now)))
+        }
+    }
+
+    /** Every request waits until what this gives is completed. */
+    private fun holdRequests() = CompletableDeferred<Unit>().also { held -> relay.before = { held.await() } }
+
+    @Test
+    fun oneAddressIsTriedAtATimeAndOnePageCloses() =
+        onPage(herModel) {
+            tap(string(Res.string.sharing_server))
+            type(OWN_SERVER)
+            render()
+            val held = holdRequests()
+            tap(string(Res.string.entry_save))
+            assertTrue(isOff(string(Res.string.entry_save)))
+            repeat(2) { tap(STANDARD_RELAY) }
+            held.complete(Unit)
+            render()
+            assertEquals(OWN_SERVER, herModel.shares.server)
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            tap(string(Res.string.sharing_server))
+            doubleTap(STANDARD_RELAY)
+            assertEquals("", herModel.shares.server)
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+        }
+
+    @Test
+    fun stoppingIsAskedFirst() {
+        pair()
+        val stops =
+            listOf(
+                Triple(herModel, Res.string.sharing_stop_sharing, Res.string.sharing_stop_hers),
+                Triple(hisModel, Res.string.sharing_stop, Res.string.sharing_stop_his),
+            )
+        relay.down = true
+        stops.forEach { (model, stop, says) ->
+            onPage(model) {
+                tap(string(stop))
+                assertTrue(string(says) in texts())
+                tap(string(DesignRes.string.cancel))
+                assertFalse(string(says) in texts())
+                tap(string(stop))
+                // The question's own button is on the layer on top.
+                tap(string(stop))
+                assertFalse(string(stop) in texts(), "${texts()}")
+            }
+        }
+        assertEquals(SharingLine.ENDING to SharingLine.REMOVING, herModel.line to hisModel.line)
+        onPage(herModel) { assertShows(listOf(Res.string.sharing_now, Res.string.sharing_server), texts()) }
+        onPage(hisModel) {
+            assertShows(
+                listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_remove_now),
+                texts(),
+            )
+            tap(string(Res.string.sharing_remove_now))
+        }
+        assertEquals(SetupStep.WELCOME, hisModel.setup)
+    }
+
+    private val AppModel.line get() = shares.status().line
+
+    private val checksOften by lazy { string(Res.string.sharing_how_often, "4 hours") }
+
+    @Test
+    fun aCalendarOnItsWayOutIsNoLongerChecked() {
+        pairOnOwnServer()
+        relay.down = true
+        hisModel.stopSharing()
+        onPage(hisModel) {
+            assertShows(
+                listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_remove_now),
+                texts(),
+            )
+            assertFalse(checksOften in texts() || string(Res.string.sharing_every) in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun afterHeStoppedHerPageSaysSoUntilSheStopsToo() {
+        pair()
+        hisModel.stopSharing()
+        onPage(herModel) {
+            assertEquals(SharingLine.STOPPED_THERE, herModel.line)
+            assertShows(listOf(Res.string.sharing_server, Res.string.sharing_stop_sharing), texts())
+            assertFalse(checksOften in texts())
+            // With no question: what it says is done already.
+            tap(string(Res.string.sharing_stop_sharing))
+            assertTrue(string(Res.string.sharing_explain) in texts())
+        }
+        assertFalse(herModel.shares.on)
+    }
+
+    @Test
+    fun theServerCannotChangeWhileSharing() {
+        val open = { model: AppModel ->
+            onPage(model) { tap(string(Res.string.sharing_server)).let { texts() } }
+            model.pages.last()
+        }
+        val page = Page.Setting(Card(CardKind.SHARING))
+        assertEquals(Page.Setting(Card(CardKind.SYNC_SERVER)), open(herModel))
+        pair()
+        both.forEach { model ->
+            assertEquals(page, open(model))
+            assertTrue(STANDARD_RELAY in onPage(model) { texts() })
+        }
+    }
+
+    @Test
+    fun anAddressThatDoesNotAnswerIsNotSaved() =
+        onPage(herModel) {
+            tap(string(Res.string.sharing_server))
+            type(OWN_SERVER)
+            render()
+            relay.down = true
+            tap(string(Res.string.entry_save))
+            assertTrue(string(Res.string.sharing_offline) in texts())
+            assertEquals("", herModel.shares.server)
+            relay.down = false
+            tap(string(Res.string.entry_save))
+            assertEquals(OWN_SERVER, herModel.shares.server)
+            assertTrue(OWN_SERVER in texts() && string(Res.string.sharing_explain) in texts(), "back on the page")
+            tap(string(Res.string.sharing_server))
+            tap(STANDARD_RELAY)
+            assertEquals("", herModel.shares.server)
+        }
+
+    @Test
+    fun howOftenIsOfferedOnlyOnOnesOwnRelay() {
+        val row = string(Res.string.sharing_every)
+        pair()
+        both.forEach { assertFalse(row in onPage(it) { texts() }) }
+        SharingScreenshotTest().run {
+            pairOnOwnServer()
+            assertFalse(row in onPage(herModel) { texts() })
+            onPage(hisModel) {
+                assertTrue("4 hours" in texts())
+                tap(row)
+                assertTrue(texts().containsAll(listOf("15 minutes", "1 hour", "4 hours", "12 hours")), "${texts()}")
+                doubleTap("15 minutes")
+                assertTrue(row in texts() && "15 minutes" in texts(), "${texts()}")
+            }
+            assertEquals(15.minutes, hisModel.shares.every)
+        }
+    }
+
+    @Test
+    fun herPageSaysHowOftenHisPhoneChecks() {
+        val says = { every: String -> string(Res.string.sharing_how_often, every) }
+        pairOnOwnServer()
+        both.forEach { model -> assertTrue(says("4 hours") in onPage(model) { texts() }) }
+        hisModel.shares.every = 15.minutes
+        hisModel.syncNow()
+        both.reversed().forEach { model -> assertTrue(says("15 minutes") in onPage(model) { texts() }) }
+    }
+
+    @Test
+    fun settingsHasSharingOnlyWhereThePhoneCanShare() {
+        val cannot = sampleModel(couple.clock.now())
+        listOf(herModel to true, cannot to false).forEach { (model, can) ->
+            assertEquals(
+                can,
+                string(Res.string.sharing_title) in drawn(model.apply { selectTab(Tab.Settings) }) { texts() },
+            )
+        }
+    }
+
+    @Test
+    fun todayHasRoomForTheIconBesideTheBell() {
+        pair()
+        // On both, so that each has its dot.
+        couple.sheAdds()
+        relay.down = true
+        both.forEach { it.syncNow() }
+        inEveryLanguage { suffix, rtl ->
+            both.zip(listOf("hers", "his")).forEach { (model, whose) ->
+                val name = "today-synced-$whose"
+                drawnWhole("$name-large-$suffix", TestWindow.TINY, rtl, LARGEST_FONT) { App(model) }
+                listOf(false, true).forEach { dark ->
+                    val theme = if (dark) "dark" else "light"
+                    themed("$name-$suffix-$theme", rtl, dark, frames = SETTLING_FRAMES) { App(model, dark) }
+                }
+            }
+        }
+    }
+
+    private companion object {
+        const val OWN_SERVER = "https://sync.example"
+
+        /** What can be tapped on the page, in its order. */
+        val BUTTONS =
+            listOf(
+                Res.string.sharing_now,
+                Res.string.sharing_server,
+                Res.string.sharing_remove_now,
+                Res.string.sharing_stop_sharing,
+                Res.string.sharing_stop,
+            )
+    }
+}
