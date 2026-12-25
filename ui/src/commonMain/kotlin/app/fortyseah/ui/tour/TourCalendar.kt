@@ -99,18 +99,18 @@ internal class TourCalendar(
         now = at(date, time)
     }
 
-    private companion object {
+    companion object {
         val CITY = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
 
         /** A Sunday from which, by every minhag, no Shabbat or Yom Tov falls on the hefsek or on mikvah night. */
-        val SIGHTING = LocalDate(2027, 5, 2)
+        private val SIGHTING = LocalDate(2027, 5, 2)
 
-        val MORNING = LocalTime(10, 0)
+        private val MORNING = LocalTime(10, 0)
         val AFTERNOON = LocalTime(15, 0)
         val NIGHT = LocalTime(22, 0)
 
         /** A short countdown, whatever hers is. */
-        const val COUNTDOWN_SECONDS = 3
+        private const val COUNTDOWN_SECONDS = 3
 
         fun at(
             date: LocalDate,

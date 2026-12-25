@@ -6,6 +6,7 @@ import app.fortyseah.design.res.skip
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Tint
+import app.fortyseah.ui.model.tint
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
@@ -21,6 +22,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.TodayPicture
 import app.fortyseah.ui.settings.WeeksPicture
+import app.fortyseah.ui.settings.madeUpWeeks
 import app.fortyseah.ui.setup.LockedReminder
 import app.fortyseah.ui.text.Term
 import kotlin.test.Test
@@ -113,6 +115,14 @@ class HowToScreenshotTest : ScreenshotTests() {
                 Regex("how_to_.*(_\\d|_\\d_detail|_note|_parts)|how_to_tint_.*").matches(it)
             }
         assertEquals(emptyList(), written - used.toSet() - "how_to_colors_note", "texts no page shows")
+    }
+
+    @Test
+    fun thePictureOfTheCalendarShowsEveryColorTheKeyNames() {
+        val cells = madeUpWeeks().flatten()
+        assertEquals(21, cells.size)
+        assertEquals(Tint.entries.toSet(), cells.flatMap { it.shades }.map { it.tint }.toSet())
+        assertTrue(cells.any { it.pending.isNotEmpty() }, "and the hatch")
     }
 
     @Test
