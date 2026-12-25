@@ -10,7 +10,6 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -77,10 +76,6 @@ class SyncTimingTest {
         test()
     }
 
-    /** Every request, or every [call], waits until what this gives is completed. */
-    private fun holdRequests(call: Call? = null) =
-        CompletableDeferred<Unit>().also { held -> relay.before = { if (call == null || it == call) held.await() } }
-
     @Test
     fun aBurstOfChangesIsSentOnce() =
         paired {
@@ -101,7 +96,7 @@ class SyncTimingTest {
     fun aChangeWhileOneIsSentDoesNotStopIt() =
         paired {
             couple.sheAdds()
-            val held = holdRequests(Call.PUT)
+            val held = relay.holdRequests(Call.PUT)
             waits.advance(60.seconds)
             val before = relay.files.toMap()
             couple.sheAdds()
@@ -147,7 +142,7 @@ class SyncTimingTest {
         paired {
             couple.sheAdds()
             runBlocking { couple.herSharing.sync() }
-            val held = holdRequests()
+            val held = relay.holdRequests()
             his.model.returnToApp()
             his.model.leaveApp()
             his.model.platform = NoPlatform // As on Android once he swipes the app away.
@@ -170,7 +165,7 @@ class SyncTimingTest {
     fun aSyncThatIsStoppedIsLeftToThePhoneToo() =
         paired {
             couple.sheAdds()
-            val _ = holdRequests()
+            val _ = relay.holdRequests()
             val sync = CoroutineScope(waits).launch { her.model.sync() }
             assertEquals(0, her.told)
             sync.cancel()
@@ -184,7 +179,7 @@ class SyncTimingTest {
             her.model.leaveApp()
             assertEquals(emptyList(), her.left, "nothing to send")
             couple.sheAdds()
-            val held = holdRequests()
+            val held = relay.holdRequests()
             her.model.leaveApp()
             assertFalse(her.left.single().isCompleted)
             held.complete(Unit)
@@ -205,7 +200,7 @@ class SyncTimingTest {
     @Test
     fun removeNowEndsASyncInTheBackgroundToo() =
         paired {
-            val held = holdRequests()
+            val held = relay.holdRequests()
             val sync = his.model.syncInBackground()
             his.model.stopSharing()
             his.model.removeNow()
@@ -237,7 +232,7 @@ class SyncTimingTest {
     @Test
     fun extraTapsStartNoSecondSync() =
         paired {
-            val held = holdRequests()
+            val held = relay.holdRequests()
             val asked =
                 asked {
                     repeat(5) { his.model.syncNow() }
@@ -277,7 +272,7 @@ class SyncTimingTest {
     @Test
     fun stoppingWithNoConnectionIsSeenAtOnceAndCanBeCutShort() =
         paired {
-            val held = holdRequests()
+            val held = relay.holdRequests()
             val before = his.model.revision
             his.model.stopSharing()
             assertEquals(SharingLine.REMOVING, his.shares.status().line)

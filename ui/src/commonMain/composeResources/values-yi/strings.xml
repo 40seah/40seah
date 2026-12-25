@@ -217,8 +217,10 @@
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
     <string name="welcome_line">אייער קאלענדאר פאר טהרת המשפחה.</string>
-    <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם פאון.</string>
+    <string name="welcome_private">פריוואט: וואס איר פארשרייבט בלייבט אויף דעם פאון, חוץ אויב איר שעירט עס.</string>
     <string name="welcome_start">אנהייבן</string>
+    <string name="welcome_other_phone">באקומען דעם קאלענדאר פון אן אנדערן פאון</string>
+    <string name="sharing_ended">אויפן צווייטן פאון האט מען אויפגעהערט צו שעירן.</string>
     <string name="setup_continue">ווייטער</string>
     <string name="setup_later">שפעטער</string>
     <string name="setup_done">פארטיג</string>
@@ -616,6 +618,32 @@
     <string name="delete_note">מען קען עס צוריקשטעלן פון "לעצטנס אויסגעמעקט" אין סעטינגס.</string>
     <string name="sharing_title">שעירן מיטן מאן</string>
     <string name="sharing_explain">אייער קאלענדאר קען געוויזן ווערן אויפן פאון פון אייער מאן. ער קען זעהן אלעס וואס שטייט דארט, און גארנישט טוישן.</string>
+    <string name="sharing_share">שעירן מיין קאלענדאר</string>
+    <string name="sharing_show">ווייזן דא א קאלענדאר פון אן אנדערן פאון</string>
+    <string name="sharing_agreement">אייער מאן וועט זעהן אלעס וואס שטייט אין אייער קאלענדאר: יעדע רעקארד מיטן דאטום, די צייט, די שטאט און די הערות, אייערע כללים, דעם רב׳ס תשובות, אייער וסת קבוע און די בדיקות וואס איר האלט, און אלעס וואס איר וועט צולייגן אדער טוישן פון יעצט און ווייטער. ער קען גארנישט טוישן. אויסגעמעקטע רעקארדס ווערן נישט געשיקט. דער קאלענדאר איז פארשלאסן אויפן וועג, און נאר זיין פאון קען אים עפענען. איר קענט אויפהערן ווען איר ווילט, און ער וועט אראפגענומען ווערן פון זיין פאון דאס קומענדיגע מאל וואס דער פאון האט אינטערנעט.</string>
+    <string name="sharing_agree">איך בין מסכים, סקענט זיין קאד</string>
+    <string name="sharing_scan_hint">אויף זיין פאון, עפנט סעטינגס, "שעירן מיטן מאן", און דריקט "ווייזן דא א קאלענדאר פון אן אנדערן פאון". סקענט נאר א קאד וואס איר זעהט אויף זיין פאון, פאר אייך.</string>
+    <string name="sharing_no_camera">צו שעירן דארף מען האבן א קאמערע אויף דעם פאון.</string>
+    <string name="sharing_camera_refused">ערלויבט די קאמערע אין די סעטינגס פון פאון צו סקענען דעם קאד.</string>
+    <string name="sharing_not_a_code">דאס איז נישט קיין קאד פאר שעירן.</string>
+    <string name="sharing_update_both_first">מאכט ערשט אן אפדעיט פון דער עפ אויף ביידע פאונס.</string>
+    <string name="sharing_other_server">דער צווייטער פאון ניצט אן אנדערן סינק סערווער. שטעלט ערשט דעם זעלבן אויף ביידע פאונס.</string>
+    <string name="sharing_answered_hers">איינער אן אנדערער האט שוין גענוצט דעם קאד. ווייזט א נייעם קאד אויפן צווייטן פאון.</string>
+    <string name="sharing_answered_his">איינער אן אנדערער האט שוין גענוצט דעם קאד. ווייזט א נייעם קאד.</string>
+    <string name="sharing_unreachable">מען קען נישט אנקומען צום סינק סערווער. קוקט נאך צי איר האט אינטערנעט און פרובירט נאכאמאל.</string>
+    <string name="sharing_busy_later">דער סינק סערווער איז ביזי. פרובירט נאכאמאל שפעטער.</string>
+    <string name="sharing_phone_failed">דער פאון האט נישט געקענט אויפשטעלן דאס שעירן. לעשט אים אויס, צינדט אים צוריק אן און פרובירט נאכאמאל.</string>
+    <string name="sharing_different">שעירן מיט אן אנדערן פאון</string>
+    <string name="sharing_ends_other">דאס ענדיגט דאס שעירן מיטן צווייטן פאון.</string>
+    <string name="sharing_replace">דער קאלענדאר וואס איז יעצט אויף דעם פאון וועט פארטוישט ווערן מיטן קאלענדאר פון צווייטן פאון.</string>
+    <string name="sharing_save_copy">היט אפ ערשט א קאפיע</string>
+    <string name="sharing_show_code">ווייזט דעם קאד</string>
+    <string name="sharing_code">קאד צו סקענען</string>
+    <string name="sharing_code_hint">אויף איר פאון, עפנט סעטינגס, "שעירן מיטן מאן", דריקט "שעירן מיין קאלענדאר", און סקענט דעם קאד.</string>
+    <string name="sharing_code_offline">מען דארף האבן אינטערנעט צו ווייזן דעם קאד.</string>
+    <string name="sharing_new_code">ווייזט א נייעם קאד</string>
+    <string name="sharing_update_new_code">מאכט אן אפדעיט פון דער עפ אויף דעם פאון, און ווייזט נאכדעם א נייעם קאד.</string>
+    <string name="sharing_stop_failed">דער פאון האט נישט געקענט אויפהערן צו שעירן. לעשט אים אויס, צינדט אים צוריק אן און פרובירט נאכאמאל.</string>
     <string name="sharing_status_stopped_there">דער צווייטער פאון האט אויפגעהערט צו ווייזן אייער קאלענדאר.</string>
     <string name="sharing_status_ending">דאס שעירן וועט זיך ענדיגן ווען דער פאון האט אינטערנעט.</string>
     <string name="sharing_status_update_both">מאכט אן אפדעיט פון דער עפ אויף ביידע פאונס</string>
@@ -982,7 +1010,15 @@
     <string name="how_to_privacy_1_detail">דערנאך עפנט זיך די עפ נאר מיט אייער פינגער, פנים אדער סקרין שלאס.</string>
     <string name="how_to_privacy_2">שטעלט אן "באהאלטן פרטים אין מעלדונגען"</string>
     <string name="how_to_privacy_2_detail">אויף א פארשלאסענעם פאון זאגן די מעלדונגען נאר "דערמאנונג". ווען דאס איז אן, זאגן זיי נאר דאס אויך ווען ער איז אפן.</string>
-    <string name="how_to_privacy_note">וואס איר פארשרייבט בלייבט אויף דעם פאון, חוץ אין א באקאפ אדער א פייל וואס איר קלייבט צו מאכן.</string>
+    <string name="how_to_privacy_note">וואס איר פארשרייבט בלייבט אויף דעם פאון, חוץ אויב איר שעירט עס אדער מאכט דערפון א באקאפ אדער א פייל.</string>
+
+    <string name="how_to_sharing">שעירן אייער קאלענדאר מיט אייער מאן</string>
+    <string name="how_to_sharing_1">אויף זיין פאון, עפנט סעטינגס, "שעירן מיטן מאן", און דריקט "ווייזן דא א קאלענדאר פון אן אנדערן פאון"</string>
+    <string name="how_to_sharing_1_detail">ווען די עפ איז ניי אויף זיין פאון, דריקט אויפן ערשטן סקרין "באקומען דעם קאלענדאר פון אן אנדערן פאון".</string>
+    <string name="how_to_sharing_2">אויף אייער פאון, עפנט אויך "שעירן מיטן מאן", און דריקט "שעירן מיין קאלענדאר"</string>
+    <string name="how_to_sharing_2_detail">דארט שטייט וואס ער וועט זעהן.</string>
+    <string name="how_to_sharing_3">דריקט "איך בין מסכים, סקענט זיין קאד", און האלט אייער פאון איבערן קאד אויף זיין פאון</string>
+    <string name="how_to_sharing_note">ער קען זעהן אלעס און גארנישט טוישן. יעדער פון אייך קען עס אפשטעלן, אין "שעירן מיטן מאן".</string>
 
     <string name="how_to_new_phone">גיין צו א נייעם פאון</string>
     <string name="how_to_new_phone_1">אין סעטינגס, עפנט "עקספארט" און קלייבט א פאסווארט</string>

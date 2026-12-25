@@ -51,6 +51,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
+  - `QrCode`: the widest a QR code is drawn, with its margin.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -143,7 +144,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
-- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times".
+- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times". It can
+  be off, as Cancel is while what it would stop cannot be.
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc, and `dot`
@@ -163,6 +165,12 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `textCopier`, `plainClip`: copies a text to the phone's clipboard, then calls back, such as Report a problem's prompt;
   and the clipboard's entry for a text, on each phone.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/QrCode.kt`
+
+- `QrCode`: a text as a QR code for another phone's camera, black on white in either theme, with a name for a screen
+  reader.
+- `qrModules`, `QrModules`: its squares, worked out on each phone by what that phone has.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 
@@ -267,6 +275,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   keyboard is open.
 - `PageFrame`, `HeaderRow`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row at the foot,
   and the top row itself, Back or Close with what each page puts after it.
+- `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole, such as `QrCode`.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -283,8 +292,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPage.kt`
 
 - `StepPage`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
-  its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
-  keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page comes.
+  its content, with its button, if any, always at the foot, a bar with a part for each step, Back and, given one, Skip.
+  The keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page
+  comes.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
@@ -470,9 +480,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   a card, so a row to it is shown.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
-- `syncs`, `sync`, `syncNow`, `syncing`, `stopSharing`, `removeNow`: every sync and stop of `sharing` goes through these,
-  so the open screens and the phone's reminders (`onSynced`, given when the model is made) follow it. Where `syncs` is
-  false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no screen waits for, as a job.
+- `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `stopSharing`, `removeNow`: every pairing, sync and
+  stop of `sharing` goes through these, so the open screens and the phone's reminders (`onSynced`, given when the model
+  is made) follow it. Where `syncs` is false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no
+  screen waits for, as a job.
 - `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
   it shows another phone's calendar, which is worked out for the city of its latest entry.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
@@ -484,7 +495,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
   or to ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
 - `nextStep`, `stepBack`, `progress`: on to the next question and back, only from the one on screen, and a question's
-  place in the bar. `changeCity` opens the search over the city found.
+  place in the bar. `changeCity` opens the search over the city found. From Welcome, `nextStep` may go on to a calendar
+  from another phone, which asks less.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -1205,7 +1217,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `onArrival` runs as her calendar first comes. `phone` is what an app opened on it is given (`AppModel`'s `phone`).
 - `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
-  `after`); its `calls`.
+  `after`, `holdRequests`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
 - `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`: an entry's record of a type this version does not know.

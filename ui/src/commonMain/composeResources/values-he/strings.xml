@@ -220,8 +220,10 @@
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
     <string name="welcome_line">הלוח שלך לטהרת המשפחה.</string>
-    <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה.</string>
+    <string name="welcome_private">פרטי: מה שרושמים נשאר בטלפון הזה, אלא אם בוחרים לשתף אותו.</string>
     <string name="welcome_start">התחלה</string>
+    <string name="welcome_other_phone">קבלת הלוח מטלפון אחר</string>
+    <string name="sharing_ended">השיתוף הופסק בטלפון השני.</string>
     <string name="setup_continue">המשך</string>
     <string name="setup_later">אחר כך</string>
     <string name="setup_done">סיום</string>
@@ -619,6 +621,32 @@
     <string name="delete_note">אפשר לשחזר אותו מתוך "נמחקו לאחרונה" בהגדרות.</string>
     <string name="sharing_title">שיתוף עם בן הזוג</string>
     <string name="sharing_explain">אפשר להציג את הלוח שלך בטלפון של בעלך. הוא יכול לראות בו הכול, אבל לא לשנות דבר.</string>
+    <string name="sharing_share">שיתוף הלוח שלי</string>
+    <string name="sharing_show">הצגת לוח מטלפון אחר כאן</string>
+    <string name="sharing_agreement">בעלך יראה את כל מה שבלוח שלך: כל רישום עם התאריך, השעה, העיר וההערות שלו, הכללים שלך, תשובות הרב, הווסת הקבוע והבדיקות שלך, וגם כל מה שיתווסף או ישתנה מעכשיו. הוא לא יכול לשנות דבר. רישומים שנמחקו לא נשלחים. הלוח נעול בדרך, ורק הטלפון שלו יכול לפתוח אותו. אפשר להפסיק בכל עת, והלוח יוסר מהטלפון שלו בפעם הבאה שהוא יתחבר לאינטרנט.</string>
+    <string name="sharing_agree">הסכמה וסריקת הקוד שלו</string>
+    <string name="sharing_scan_hint">בטלפון שלו, פתחו את ההגדרות, "שיתוף עם בן הזוג", והקישו על "הצגת לוח מטלפון אחר כאן". סרקו רק קוד שמופיע בטלפון שלו, מולכם.</string>
+    <string name="sharing_no_camera">כדי לשתף צריך מצלמה בטלפון הזה.</string>
+    <string name="sharing_camera_refused">כדי לסרוק את הקוד, יש לאשר את המצלמה בהגדרות הטלפון.</string>
+    <string name="sharing_not_a_code">זה לא קוד שיתוף.</string>
+    <string name="sharing_update_both_first">יש לעדכן קודם את האפליקציה בשני הטלפונים.</string>
+    <string name="sharing_other_server">בטלפון השני מוגדר שרת סנכרון אחר. יש להגדיר קודם אותו שרת בשני הטלפונים.</string>
+    <string name="sharing_answered_hers">מישהו אחר כבר השתמש בקוד הזה. יש להציג קוד חדש בטלפון השני.</string>
+    <string name="sharing_answered_his">מישהו אחר כבר השתמש בקוד הזה. יש להציג קוד חדש.</string>
+    <string name="sharing_unreachable">אין קשר עם שרת הסנכרון. יש לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
+    <string name="sharing_busy_later">שרת הסנכרון עמוס. יש לנסות שוב מאוחר יותר.</string>
+    <string name="sharing_phone_failed">הטלפון הזה לא הצליח להגדיר את השיתוף. יש להפעיל אותו מחדש ולנסות שוב.</string>
+    <string name="sharing_different">שיתוף עם טלפון אחר</string>
+    <string name="sharing_ends_other">פעולה זו מסיימת את השיתוף עם הטלפון השני.</string>
+    <string name="sharing_replace">הלוח שבטלפון הזה יוחלף בלוח מהטלפון השני.</string>
+    <string name="sharing_save_copy">קודם לשמור עותק</string>
+    <string name="sharing_show_code">הצגת הקוד</string>
+    <string name="sharing_code">קוד לסריקה</string>
+    <string name="sharing_code_hint">בטלפון שלה, פתחו את ההגדרות, "שיתוף עם בן הזוג", הקישו על "שיתוף הלוח שלי", וסרקו את הקוד הזה.</string>
+    <string name="sharing_code_offline">כדי להציג את הקוד צריך חיבור לאינטרנט.</string>
+    <string name="sharing_new_code">הצגת קוד חדש</string>
+    <string name="sharing_update_new_code">יש לעדכן את האפליקציה בטלפון הזה, ואז להציג קוד חדש.</string>
+    <string name="sharing_stop_failed">הטלפון הזה לא הצליח להפסיק את השיתוף. יש להפעיל אותו מחדש ולנסות שוב.</string>
     <string name="sharing_status_stopped_there">הטלפון השני הפסיק להציג את הלוח שלך.</string>
     <string name="sharing_status_ending">השיתוף יסתיים כשהטלפון הזה יהיה מחובר לאינטרנט.</string>
     <string name="sharing_status_update_both">יש לעדכן את האפליקציה בשני הטלפונים</string>
@@ -985,7 +1013,15 @@
     <string name="how_to_privacy_1_detail">מאז האפליקציה נפתחת רק בטביעת אצבע, בזיהוי פנים או בנעילת המסך.</string>
     <string name="how_to_privacy_2">הפעילו את "הסתרת פרטים בהתראות"</string>
     <string name="how_to_privacy_2_detail">בטלפון נעול ההתראות מציגות רק "תזכורת". כשאפשרות זו מופעלת, כך גם כשהוא פתוח.</string>
-    <string name="how_to_privacy_note">מה שרושמים נשאר בטלפון הזה, חוץ מגיבוי או קובץ שבחרתם ליצור.</string>
+    <string name="how_to_privacy_note">מה שרושמים נשאר בטלפון הזה, אלא אם בחרתם לשתף אותו או ליצור ממנו גיבוי או קובץ.</string>
+
+    <string name="how_to_sharing">שיתוף הלוח עם בעלך</string>
+    <string name="how_to_sharing_1">בטלפון שלו, פתחו את ההגדרות, "שיתוף עם בן הזוג", והקישו על "הצגת לוח מטלפון אחר כאן"</string>
+    <string name="how_to_sharing_1_detail">כשהאפליקציה חדשה בטלפון שלו, הקישו במסך הראשון על "קבלת הלוח מטלפון אחר".</string>
+    <string name="how_to_sharing_2">בטלפון שלך, פתחו את אותו דף והקישו על "שיתוף הלוח שלי"</string>
+    <string name="how_to_sharing_2_detail">כתוב שם מה הוא יראה.</string>
+    <string name="how_to_sharing_3">הקישו על "הסכמה וסריקת הקוד שלו", והחזיקו את הטלפון שלך מול הקוד שבטלפון שלו</string>
+    <string name="how_to_sharing_note">הוא יכול לראות הכול ולא לשנות דבר. כל אחד מכם יכול להפסיק את השיתוף באותו דף.</string>
 
     <string name="how_to_new_phone">מעבר לטלפון חדש</string>
     <string name="how_to_new_phone_1">בהגדרות, פתחו את "ייצוא" ובחרו סיסמה</string>

@@ -18,8 +18,11 @@ import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.phoneCrypto
 import app.fortyseah.data.slot
+import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
+import app.fortyseah.data.sync.ShowResult
+import app.fortyseah.data.sync.ShownCode
 import app.fortyseah.data.sync.sharingPhone
 import app.fortyseah.data.time
 import app.fortyseah.diagnostics.DebugLog
@@ -128,6 +131,8 @@ import app.fortyseah.ui.res.settings_terms
 import app.fortyseah.ui.res.settings_tour
 import app.fortyseah.ui.res.sharing_every
 import app.fortyseah.ui.res.sharing_server
+import app.fortyseah.ui.res.sharing_share
+import app.fortyseah.ui.res.sharing_show
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.HowTo
@@ -141,6 +146,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -271,6 +277,17 @@ interface Platform {
         onOpened(null)
     }
 
+    /** Whether [scan] can do anything on this phone. */
+    val canScan: Boolean get() = false
+
+    /** Opens the camera over the app with [hint] on it, until it reads a code or is closed: [onRead] says which. */
+    fun scan(
+        hint: String,
+        onRead: (Scan) -> Unit,
+    ) {
+        onRead(Scan.Closed)
+    }
+
     /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
     val appVersion: String get() = ""
 
@@ -290,6 +307,20 @@ interface Platform {
     fun authenticate(onResult: (Boolean) -> Unit) {
         onResult(false)
     }
+}
+
+/** What came of [Platform.scan]. */
+sealed interface Scan {
+    /** The camera read a QR code that says [text]. */
+    class Read(
+        val text: String,
+    ) : Scan
+
+    /** The phone does not let the app use its camera. */
+    data object Refused : Scan
+
+    /** It was closed before it read one. */
+    data object Closed : Scan
 }
 
 /** Stands in where the phone supplies nothing: every member keeps its default. */
@@ -398,6 +429,12 @@ enum class CardKind(
 
     SHARING(Res.string.sharing_title, LineIcon.PEOPLE),
 
+    /** Opened from [SHARING]: what the other phone will see, to agree to before its code is scanned. */
+    SHARE_AGREE(Res.string.sharing_share),
+
+    /** Opened from [SHARING]: the code that brings another phone's calendar here. */
+    SHARE_CODE(Res.string.sharing_show),
+
     /** Opened from [SHARING], as is [SYNC_EVERY], which only a phone that shows another's calendar has. */
     SYNC_SERVER(Res.string.sharing_server),
     SYNC_EVERY(Res.string.sharing_every),
@@ -473,6 +510,9 @@ enum class SetupStep(
     MINHAG(1),
     WHERE(1),
     ANOTHER_CITY(1, over = WHERE),
+
+    /** The code that brings another phone's calendar, for a phone whose user asked for one on [WELCOME]. */
+    CODE(1),
     REMINDERS(2),
     ;
 
@@ -657,19 +697,41 @@ class AppModel(
     /** Whether a sync has anything to do: the two phones share, or word that this one stopped has still to go out. */
     val syncs: Boolean get() = sharing?.plan()?.run { soon || every != null } == true
 
-    /** Runs [step]; however it ended, the open screens and the phone's reminders follow what it changed. */
-    private suspend fun follow(step: suspend Sharing.() -> Unit) {
+    /**
+     * Runs [step]; however it ended, the open screens and the phone's reminders follow what it changed. The reminders are
+     * left as they are when it went to its end and [changed] nothing, by what it gave.
+     */
+    private suspend fun <T> follow(
+        changed: (T) -> Boolean = { true },
+        step: suspend Sharing.() -> T,
+    ): T {
+        var plans = true
         try {
-            sharing?.step()
+            return checkNotNull(sharing).step().also { plans = changed(it) }
         } finally {
-            revision++
-            onSynced()?.join()
+            synced(plans)
         }
     }
 
+    private suspend fun synced(plans: Boolean = true) {
+        revision++
+        if (plans) onSynced()?.join()
+    }
+
+    /** Shares this phone's calendar with the one whose code was [scanned]. */
+    suspend fun share(scanned: String): ShareResult = follow { share(scanned) }
+
+    /** One look for the calendar that [code] asks for. It goes on without its page, which closes as the calendar comes. */
+    suspend fun lookForCalendar(code: ShownCode): ShowResult =
+        scope
+            .async {
+                checkNotNull(sharing).lookForCalendar(code).also { if (it != ShowResult.NOTHING_YET) synced() }
+            }.await()
+
     /** One sync, if this phone [syncs]; [look] as in [Sharing.sync]. */
     suspend fun sync(look: Boolean = true) {
-        if (syncs) follow { sync(look) }
+        // One in the background always plans, so that what it could not send is left to the phone.
+        if (syncs) follow(changed = { it || !look }) { sync(look) }
     }
 
     /** A sync that [syncNow] started is still running. */
@@ -705,11 +767,13 @@ class AppModel(
         return scope.launch { sync(look = false) }
     }
 
-    /** Stops sharing, from either phone. */
-    fun stopSharing() {
+    /** Stops sharing, from either phone; false when the phone could not save that, and nothing changed. */
+    fun stopSharing(): Boolean {
         // What it saves before it asks the server anything shows at once.
         scope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
         revision++
+        val sharing = checkNotNull(sharing)
+        return if (viewing) sharing.plan().every == null else !sharing.on
     }
 
     /** Removes another phone's calendar without telling that phone, once stopping has begun. */
@@ -969,7 +1033,7 @@ class AppModel(
             Page.Entry -> cancel()
             Page.ShailahList -> closeShailahList()
             Page.BedikahWeek -> closeBedikahWeek()
-            is Page.Setting -> closeCard()
+            is Page.Setting -> closeCard(top.card)
             is Page.Home -> if (top.tab != Tab.Today) selectTab(Tab.Today)
         }
     }
@@ -977,6 +1041,9 @@ class AppModel(
     /** The question on screen, of the first run or new since an update; null when none is asked. */
     var setup: SetupStep? by mutableStateOf(null)
         private set
+
+    /** Asked for on Welcome: the calendar comes from another phone, with her minhag, and reminders start off. */
+    private var fromAnotherPhone = false
 
     init {
         location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
@@ -999,8 +1066,9 @@ class AppModel(
         push(Page.Setting(card))
     }
 
-    fun closeCard() {
-        if (stack.last() is Page.Setting) stack.removeAt(stack.lastIndex)
+    /** Closes [card] if it is on top: what ends once its page is left, or while it slides away, closes no other. */
+    fun closeCard(card: Card) {
+        if (stack.last() == Page.Setting(card)) stack.removeAt(stack.lastIndex)
     }
 
     /**
@@ -1010,10 +1078,12 @@ class AppModel(
     private fun asked(): Int =
         SetupStep.LATEST.takeIf { viewing }
             ?: store.settings[ASKED_KEY]?.jsonPrimitive?.intOrNull
-            ?: if (neverSetUp && store.entries.active().isEmpty()) 0 else 1
+            ?: if (neverSetUp && !hasEntries) 0 else 1
 
     /** Where the first run starts; null once it was gone through. */
     private fun firstQuestion(): SetupStep? = if (asked() == 0) steps().first() else null
+
+    val hasEntries: Boolean get() = store.entries.active().isNotEmpty()
 
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
     private val neverSetUp: Boolean get() = store.settings[SETUP_DONE_KEY] == null
@@ -1026,10 +1096,12 @@ class AppModel(
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
-            SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE -> true
+            SetupStep.WELCOME, SetupStep.WHERE -> true
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
+            SetupStep.MINHAG -> !fromAnotherPhone
             SetupStep.ANOTHER_CITY -> setup == step
-            SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
+            SetupStep.CODE -> fromAnotherPhone
+            SetupStep.REMINDERS -> !fromAnotherPhone && (neverSetUp || remindersMayStop())
         }
 
     /** Reminders come here now, but not once Android pauses the app. */
@@ -1042,8 +1114,12 @@ class AppModel(
         offset: Int,
     ): SetupStep? = steps().run { getOrNull(indexOf(step) + offset) }
 
-    /** The steps up to and including the one on screen, a back stack of their own; empty when none is asked. */
-    val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
+    /** Where Back on [step] goes: from the code to Welcome, for a calendar of his own after all. */
+    private fun before(step: SetupStep): SetupStep? =
+        step.over ?: if (step == SetupStep.CODE) SetupStep.WELCOME else stepAway(step, -1)
+
+    /** The step on screen and those that Back goes to from it, a back stack of their own; empty when none is asked. */
+    val setupSteps: List<SetupStep> get() = generateSequence(setup, ::before).toList().asReversed()
 
     /** Where [step] is among the questions asked here, for its bar; null on Welcome and for a question asked alone. */
     fun progress(step: SetupStep): Progress? {
@@ -1052,9 +1128,9 @@ class AppModel(
         return Progress(at, questions.size).takeIf { at > 0 && questions.size > 1 }
     }
 
-    /** Back on [step] goes to the one before; null on the first. Does nothing once another step is on screen. */
+    /** Back on [step], to the one [before]; null on the first. Does nothing once another step is on screen. */
     fun stepBack(step: SetupStep? = setup): (() -> Unit)? {
-        val before = step?.let { it.over ?: stepAway(it, -1) } ?: return null
+        val before = step?.let(::before) ?: return null
         return { if (setup == step) setup = before }
     }
 
@@ -1063,9 +1139,19 @@ class AppModel(
         if (setup == SetupStep.WHERE) setup = SetupStep.ANOTHER_CITY
     }
 
-    /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
-    fun nextStep(step: SetupStep) {
+    /**
+     * The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known.
+     * Welcome goes on to a calendar of this phone's own, or to one [fromAnotherPhone].
+     */
+    fun nextStep(
+        step: SetupStep,
+        fromAnotherPhone: Boolean = false,
+    ) {
         if (step != setup || (step == SetupStep.WHERE && place() == null)) return
+        if (step == SetupStep.WELCOME) {
+            this.fromAnotherPhone = fromAnotherPhone
+            sharing?.sawEnded()
+        }
         val next = stepAway(step, 1)
         if (next == null) askedAll()
         setup = next
@@ -1110,7 +1196,7 @@ class AppModel(
         flag(offer.flag) &&
             when (offer) {
                 Offer.REMINDERS_OFF -> platform.notificationsAllowed == false && !notificationPrefs().allOff
-                Offer.PAST_PERIODS -> store.entries.active().isEmpty()
+                Offer.PAST_PERIODS -> !hasEntries
             }
 
     fun take(offer: Offer) =

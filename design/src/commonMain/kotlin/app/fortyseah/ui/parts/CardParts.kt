@@ -26,6 +26,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -39,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
@@ -65,6 +68,9 @@ fun CardPage(
     PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
 }
 
+/** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
+internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
+
 /**
  * What a [CardPage] and a [StepPage] stand on: a [top] row, a scrolling body told whether it is roomy enough for a
  * picture, and a [bottom] row at the foot, which scrolls after the body while the keyboard is open.
@@ -88,9 +94,11 @@ internal fun PageFrame(
         BoxWithConstraints(Modifier.weight(1f)) {
             // The picture, and as much again for the text, which larger letters fill both across and down.
             val roomy = !typing && maxHeight >= Sizes.Picture * (1 + density.fontScale * density.fontScale)
-            Column(Modifier.scrollingPage(minHeight = maxHeight)) {
-                content(roomy)
-                if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+            CompositionLocalProvider(LocalPageHeight provides maxHeight) {
+                Column(Modifier.scrollingPage(minHeight = maxHeight)) {
+                    content(roomy)
+                    if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+                }
             }
         }
         if (!typing && bottom != null) {

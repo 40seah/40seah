@@ -2,8 +2,9 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
+import app.fortyseah.testing.MemoryRelay
+import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
-import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.plainTerms
@@ -36,7 +37,7 @@ class HowToScreenshotTest : ScreenshotTests() {
             override val backupName = "Google"
         }
 
-    private fun modelOn(platform: Platform) = AppModel(freshStore(clock), platform, clock).pastFirstRun()
+    private fun modelOn(platform: Platform) = appOn(SharingTestPhone(clock) { MemoryRelay() }, clock, platform)
 
     private val model = modelOn(phone)
 

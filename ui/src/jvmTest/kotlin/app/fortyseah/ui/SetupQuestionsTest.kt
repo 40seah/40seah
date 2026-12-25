@@ -80,7 +80,8 @@ class SetupQuestionsTest {
         phone.notificationsAllowed = false
         val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
         model.nextStep()
-        assertEquals(SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY), model.setupSteps)
+        val notHere = setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY, SetupStep.CODE)
+        assertEquals(SetupStep.entries - notHere, model.setupSteps)
         model.nextStep()
         assertNull(model.setup)
         val again = opened()
@@ -92,7 +93,7 @@ class SetupQuestionsTest {
     fun theBarHasAPartForEachQuestionButWelcome() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return (SetupStep.entries - SetupStep.ANOTHER_CITY).map(opened()::progress)
+            return (SetupStep.entries - setOf(SetupStep.ANOTHER_CITY, SetupStep.CODE)).map(opened()::progress)
         }
         assertEquals(listOf(null) + (1..4).map { Progress(it, 4) }, bars(language = true))
         assertEquals(listOf(null, null) + (1..3).map { Progress(it, 3) }, bars(language = false))

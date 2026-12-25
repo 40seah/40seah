@@ -227,8 +227,10 @@
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
     <string name="welcome_line">Your calendar for family purity.</string>
-    <string name="welcome_private">Private: what you enter stays on this phone.</string>
+    <string name="welcome_private">Private: what you enter stays on this phone unless you share it.</string>
     <string name="welcome_start">Get started</string>
+    <string name="welcome_other_phone">Get the calendar from another phone</string>
+    <string name="sharing_ended">Sharing was stopped on the other phone.</string>
     <string name="setup_continue">Continue</string>
     <string name="setup_later">Later</string>
     <string name="setup_done">Done</string>
@@ -626,6 +628,32 @@
     <string name="delete_note">You can restore it from Recently deleted in Settings.</string>
     <string name="sharing_title">Share with partner</string>
     <string name="sharing_explain">Your calendar can be shown on your husband’s phone. He can see everything in it, and change nothing.</string>
+    <string name="sharing_share">Share my calendar</string>
+    <string name="sharing_show">Show another phone’s calendar here</string>
+    <string name="sharing_agreement">Your husband will see everything in your calendar: every entry with its date, time, city and notes, your rules, your rav’s answers, your vest kavua and the bedikos you keep, and whatever you add or change from now on. He cannot change anything. Deleted entries are not sent. It is locked on the way, so only his phone can open it. You can stop at any time, and it is removed from his phone the next time that phone connects.</string>
+    <string name="sharing_agree">Agree and scan his code</string>
+    <string name="sharing_scan_hint">On his phone, open Settings, Share with partner, and tap Show another phone’s calendar here. Scan only a code on his phone, in front of you.</string>
+    <string name="sharing_no_camera">Sharing needs a camera on this phone.</string>
+    <string name="sharing_camera_refused">Allow the camera in the phone’s settings to scan the code.</string>
+    <string name="sharing_not_a_code">This isn’t a sharing code.</string>
+    <string name="sharing_update_both_first">Update the app on both phones first.</string>
+    <string name="sharing_other_server">The other phone uses a different sync server. Set the same one on both phones first.</string>
+    <string name="sharing_answered_hers">Someone else answered this code. On the other phone, show a new code.</string>
+    <string name="sharing_answered_his">Someone else answered this code. Show a new code.</string>
+    <string name="sharing_unreachable">Can’t reach the sync server. Check the connection and try again.</string>
+    <string name="sharing_busy_later">The sync server is busy. Try again later.</string>
+    <string name="sharing_phone_failed">This phone could not set up sharing. Restart it and try again.</string>
+    <string name="sharing_different">Share with a different phone</string>
+    <string name="sharing_ends_other">This ends sharing with the other phone.</string>
+    <string name="sharing_replace">This phone’s own calendar will be replaced by the one from the other phone.</string>
+    <string name="sharing_save_copy">Save a copy first</string>
+    <string name="sharing_show_code">Show the code</string>
+    <string name="sharing_code">Code to scan</string>
+    <string name="sharing_code_hint">On her phone, open Settings, Share with partner, tap Share my calendar, and scan this code.</string>
+    <string name="sharing_code_offline">Connect to the internet to show the code.</string>
+    <string name="sharing_new_code">Show a new code</string>
+    <string name="sharing_update_new_code">Update the app on this phone, then show a new code.</string>
+    <string name="sharing_stop_failed">This phone could not stop sharing. Restart it and try again.</string>
     <string name="sharing_status_stopped_there">The other phone stopped showing your calendar.</string>
     <string name="sharing_status_ending">Sharing will end when this phone is online.</string>
     <string name="sharing_status_update_both">Update the app on both phones</string>
@@ -993,7 +1021,15 @@
     <string name="how_to_privacy_1_detail">The app then opens only with your fingerprint, face or screen lock.</string>
     <string name="how_to_privacy_2">Turn on Hide notification details</string>
     <string name="how_to_privacy_2_detail">On a locked phone notifications say only Reminder. With this on, they say only that when it is unlocked too.</string>
-    <string name="how_to_privacy_note">What you enter stays on this phone, except in a backup or a file you choose to make.</string>
+    <string name="how_to_privacy_note">What you enter stays on this phone, unless you share it or make a backup or a file of it.</string>
+
+    <string name="how_to_sharing">Share your calendar with your husband</string>
+    <string name="how_to_sharing_1">On his phone, open Settings, Share with partner, and tap Show another phone’s calendar here</string>
+    <string name="how_to_sharing_1_detail">When the app is new on his phone, tap Get the calendar from another phone on its first page.</string>
+    <string name="how_to_sharing_2">On your phone, open the same page and tap Share my calendar</string>
+    <string name="how_to_sharing_2_detail">It says what he will see.</string>
+    <string name="how_to_sharing_3">Tap Agree and scan his code, and hold your phone over the code on his</string>
+    <string name="how_to_sharing_note">He can see everything and change nothing. Either of you can stop it on the same page.</string>
 
     <string name="how_to_new_phone">Move to a new phone</string>
     <string name="how_to_new_phone_1">In Settings, open Export and choose a passphrase</string>

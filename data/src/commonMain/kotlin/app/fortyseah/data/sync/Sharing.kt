@@ -160,9 +160,14 @@ class Sharing(
 
     /**
      * Sends what waits, or on his phone asks for a new calendar. With [look], her phone looks for his receipt even when it
-     * has nothing to send. [status] says if it failed.
+     * has nothing to send. [status] says if it failed. True when anything is other than before, the calendar here too.
      */
-    suspend fun sync(look: Boolean = true) = inTurn { orFailed { syncNow(look) } }
+    suspend fun sync(look: Boolean = true): Boolean =
+        inTurn {
+            val before = shownState
+            orFailed { syncNow(look) }
+            shownState != before
+        }
 
     private suspend fun SharingWork.syncNow(look: Boolean) {
         store.cleanUpIfDue()

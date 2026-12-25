@@ -18,6 +18,7 @@ import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PictureIcon
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.SoftShape
 import app.fortyseah.ui.parts.StepPage
@@ -35,9 +36,12 @@ import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
+import app.fortyseah.ui.res.sharing_ended
 import app.fortyseah.ui.res.welcome_line
+import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
+import app.fortyseah.ui.settings.CodeToScan
 import app.fortyseah.ui.settings.LanguageChoices
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
@@ -63,6 +67,8 @@ fun FirstRun(
 ) {
     when (step) {
         SetupStep.WELCOME -> {
+            // Kept while the page slides away, once it has been said.
+            val ended = remember { model.sharing?.endedThere == true }
             Question(
                 step,
                 model,
@@ -72,8 +78,17 @@ fun FirstRun(
                 button = Res.string.welcome_start,
                 centered = true,
             ) {
+                if (ended) Note(stringResource(Res.string.sharing_ended), Modifier.fillMaxWidth(), TextAlign.Center)
                 Note(stringResource(Res.string.welcome_private), Modifier.fillMaxWidth(), TextAlign.Center)
                 TestingNotice(Modifier.padding(top = Space.Large))
+                if (model.offers(CardKind.SHARING)) {
+                    // Not at the foot: a short window at the largest text has no room there for a second button.
+                    QuietButton(
+                        stringResource(Res.string.welcome_other_phone),
+                        rememberPastDoubleTap()({ model.nextStep(step, fromAnotherPhone = true) }),
+                        Modifier.fillMaxWidth().padding(top = Space.Large),
+                    )
+                }
             }
         }
 
@@ -123,6 +138,18 @@ fun FirstRun(
 
         SetupStep.ANOTHER_CITY -> {
             CitySearch(step, model, platform)
+        }
+
+        SetupStep.CODE -> {
+            // No button: the calendar ends setup as it comes.
+            Question(
+                step,
+                model,
+                stringResource(Res.string.welcome_other_phone),
+                line = null,
+                picture = null,
+                button = null,
+            ) { CodeToScan(model) }
         }
 
         SetupStep.REMINDERS -> {
@@ -178,8 +205,8 @@ private fun Question(
     model: AppModel,
     title: String,
     line: String?,
-    picture: @Composable () -> Unit,
-    button: StringResource = Res.string.setup_continue,
+    picture: (@Composable () -> Unit)?,
+    button: StringResource? = Res.string.setup_continue,
     enabled: Boolean = true,
     skippable: Boolean = false,
     centered: Boolean = false,
@@ -191,7 +218,7 @@ private fun Question(
         title,
         line,
         model.stepBack(step)?.let(pastDoubleTap),
-        bottom = { MainButton(stringResource(button), next, enabled = enabled) },
+        bottom = button?.let { { MainButton(stringResource(it), next, enabled = enabled) } },
         picture = picture,
         progress = model.progress(step),
         onSkip = next.takeIf { skippable },

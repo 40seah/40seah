@@ -258,7 +258,7 @@ fun SettingCard(
     model: AppModel,
     platform: Platform,
 ) {
-    val back = model::closeCard
+    val back = { model.closeCard(card) }
     // Past periods has its own Save button, and an entry's place its own title, so each draws its own page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
@@ -347,6 +347,14 @@ fun SettingCard(
 
             CardKind.SHARING -> {
                 SharingPage(model)
+            }
+
+            CardKind.SHARE_AGREE -> {
+                ShareAgreement(model, platform, onDone = back)
+            }
+
+            CardKind.SHARE_CODE -> {
+                ShareCodePage(model, onCancel = back)
             }
 
             CardKind.SYNC_SERVER -> {

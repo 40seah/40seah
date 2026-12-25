@@ -115,8 +115,11 @@ fun QuietButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = color(LocalPalette.current.text),
+    enabled: Boolean = true,
 ) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = Sizes.Touch)) { Text(label, color = tint) }
+    TextButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = Sizes.Touch)) {
+        Text(label, color = if (enabled) tint else color(LocalPalette.current.textDisabled))
+    }
 }
 
 /** An outlined button for an action that stands on its own line, such as Unlock. */

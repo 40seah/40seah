@@ -30,6 +30,8 @@ kotlinx-io = "0.9.3"
 navigationevent = "1.1.0"
 # The app's back stack, drawn with each page's saved state kept under the one on top (ADR 0065).
 navigation3 = "1.2.0"
+# Works out a QR code's squares on Android, which has nothing for it of its own (Apache-2.0).
+zxing = "3.5.4"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
@@ -56,6 +58,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 # Runs data's device test on the emulator (Apache-2.0); never shipped.
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

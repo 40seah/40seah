@@ -16,6 +16,7 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_save
+import app.fortyseah.ui.res.sharing_different
 import app.fortyseah.ui.res.sharing_every
 import app.fortyseah.ui.res.sharing_explain
 import app.fortyseah.ui.res.sharing_how_often
@@ -24,7 +25,10 @@ import app.fortyseah.ui.res.sharing_now
 import app.fortyseah.ui.res.sharing_offline
 import app.fortyseah.ui.res.sharing_remove_now
 import app.fortyseah.ui.res.sharing_server
+import app.fortyseah.ui.res.sharing_share
+import app.fortyseah.ui.res.sharing_show
 import app.fortyseah.ui.res.sharing_stop
+import app.fortyseah.ui.res.sharing_stop_failed
 import app.fortyseah.ui.res.sharing_stop_hers
 import app.fortyseah.ui.res.sharing_stop_his
 import app.fortyseah.ui.res.sharing_stop_sharing
@@ -33,7 +37,6 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.StatusCard
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.today.SyncIcon
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -42,6 +45,8 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import app.fortyseah.design.res.Res as DesignRes
@@ -226,12 +231,17 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun eachPhoneHasItsOwnButtons() {
         onPage(herModel) {
             assertTrue(string(Res.string.sharing_explain) in texts())
-            assertShows(listOf(Res.string.sharing_server), texts())
+            assertShows(listOf(Res.string.sharing_share, Res.string.sharing_show, Res.string.sharing_server), texts())
         }
         pair()
         onPage(herModel) {
             assertShows(
-                listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_stop_sharing),
+                listOf(
+                    Res.string.sharing_now,
+                    Res.string.sharing_server,
+                    Res.string.sharing_different,
+                    Res.string.sharing_stop_sharing,
+                ),
                 texts(),
             )
         }
@@ -243,7 +253,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     @Test
     fun syncNowIsOffWhileItsSyncRuns() {
         pair()
-        val held = holdRequests()
+        val held = relay.holdRequests()
         relay.calls.clear()
         onPage(hisModel) {
             assertEquals(listOf(Call.GET), relay.calls, "opening the page checks once")
@@ -254,16 +264,13 @@ class SharingScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** Every request waits until what this gives is completed. */
-    private fun holdRequests() = CompletableDeferred<Unit>().also { held -> relay.before = { held.await() } }
-
     @Test
     fun oneAddressIsTriedAtATimeAndOnePageCloses() =
         onPage(herModel) {
             tap(string(Res.string.sharing_server))
             type(OWN_SERVER)
             render()
-            val held = holdRequests()
+            val held = relay.holdRequests()
             tap(string(Res.string.entry_save))
             assertTrue(isOff(string(Res.string.entry_save)))
             repeat(2) { tap(STANDARD_RELAY) }
@@ -274,6 +281,21 @@ class SharingScreenshotTest : ScreenshotTests() {
             tap(string(Res.string.sharing_server))
             doubleTap(STANDARD_RELAY)
             assertEquals("", herModel.shares.server)
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+        }
+
+    @Test
+    fun anAddressSavedAsItsPageSlidesAwayClosesNoOther() =
+        onPage(herModel) {
+            tap(string(Res.string.sharing_server))
+            type(OWN_SERVER)
+            render()
+            val held = relay.holdRequests()
+            tap(string(Res.string.entry_save))
+            pressBack()
+            held.complete(Unit)
+            render()
+            assertEquals(OWN_SERVER, herModel.shares.server)
             assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
         }
 
@@ -299,7 +321,17 @@ class SharingScreenshotTest : ScreenshotTests() {
             }
         }
         assertEquals(SharingLine.ENDING to SharingLine.REMOVING, herModel.line to hisModel.line)
-        onPage(herModel) { assertShows(listOf(Res.string.sharing_now, Res.string.sharing_server), texts()) }
+        onPage(herModel) {
+            assertShows(
+                listOf(
+                    Res.string.sharing_now,
+                    Res.string.sharing_share,
+                    Res.string.sharing_show,
+                    Res.string.sharing_server,
+                ),
+                texts(),
+            )
+        }
         onPage(hisModel) {
             assertShows(
                 listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_remove_now),
@@ -334,13 +366,40 @@ class SharingScreenshotTest : ScreenshotTests() {
         hisModel.stopSharing()
         onPage(herModel) {
             assertEquals(SharingLine.STOPPED_THERE, herModel.line)
-            assertShows(listOf(Res.string.sharing_server, Res.string.sharing_stop_sharing), texts())
+            assertShows(
+                listOf(Res.string.sharing_share, Res.string.sharing_server, Res.string.sharing_stop_sharing),
+                texts(),
+            )
             assertFalse(checksOften in texts())
             // With no question: what it says is done already.
             tap(string(Res.string.sharing_stop_sharing))
             assertTrue(string(Res.string.sharing_explain) in texts())
         }
         assertFalse(herModel.shares.on)
+    }
+
+    @Test
+    fun aStopThePhoneCannotSaveIsSaid() {
+        pair()
+        // So that the first to stop does not end it for the other.
+        relay.down = true
+        val phones =
+            listOf(
+                Triple(herModel, couple.herPhone, Res.string.sharing_stop_sharing),
+                Triple(hisModel, couple.hisPhone, Res.string.sharing_stop),
+            )
+        phones.forEach { (model, phone, stop) ->
+            onPage(model) {
+                phone.room = 0
+                repeat(2) { tap(string(stop)) }
+                assertTrue(string(Res.string.sharing_stop_failed) in texts(), "${texts()}")
+                assertNotNull(model.shares.plan().every, "sharing goes on")
+                phone.room = null
+                repeat(2) { tap(string(stop)) }
+                assertFalse(string(Res.string.sharing_stop_failed) in texts())
+            }
+            assertNull(model.shares.plan().every)
+        }
     }
 
     @Test
@@ -443,8 +502,11 @@ class SharingScreenshotTest : ScreenshotTests() {
         val BUTTONS =
             listOf(
                 Res.string.sharing_now,
+                Res.string.sharing_share,
+                Res.string.sharing_show,
                 Res.string.sharing_server,
                 Res.string.sharing_remove_now,
+                Res.string.sharing_different,
                 Res.string.sharing_stop_sharing,
                 Res.string.sharing_stop,
             )

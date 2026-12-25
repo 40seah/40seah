@@ -31,6 +31,8 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.lead_1h
 import app.fortyseah.ui.res.sharing_check_connection
+import app.fortyseah.ui.res.sharing_different
+import app.fortyseah.ui.res.sharing_ends_other
 import app.fortyseah.ui.res.sharing_every_hours
 import app.fortyseah.ui.res.sharing_explain
 import app.fortyseah.ui.res.sharing_how_often
@@ -43,13 +45,16 @@ import app.fortyseah.ui.res.sharing_server_busy
 import app.fortyseah.ui.res.sharing_server_own
 import app.fortyseah.ui.res.sharing_server_standard
 import app.fortyseah.ui.res.sharing_stop
+import app.fortyseah.ui.res.sharing_stop_failed
 import app.fortyseah.ui.res.sharing_stop_hers
 import app.fortyseah.ui.res.sharing_stop_his
 import app.fortyseah.ui.res.sharing_stop_sharing
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.minutesText
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -70,24 +75,43 @@ fun SharingPage(model: AppModel) {
             MainButton(stringResource(Res.string.sharing_now), model::syncNow, !model.syncing, afterFields = true)
         }
     }
+    // A look at his phone's receipt every few seconds for two minutes, while the two may still be together.
+    if (status.line == SharingLine.SENT || status.line == SharingLine.NOT_CHECKED) {
+        LaunchedEffect(Unit) {
+            repeat((2.minutes / LOOK_EVERY).toInt()) {
+                delay(LOOK_EVERY)
+                model.sync()
+            }
+        }
+    }
     val server = sharing.server
     // Until either of them stops, his phone checks for changes.
     val checked = sharing.plan().every != null
+    val open = { kind: CardKind -> { model.open(Card(kind)) } }
     Section(null) {
+        if (!checked && !model.viewing) CardRow(CardKind.SHARE_AGREE, onClick = open(CardKind.SHARE_AGREE))
+        if (!sharing.on) CardRow(CardKind.SHARE_CODE, onClick = open(CardKind.SHARE_CODE))
         if (checked && model.viewing && server.isNotEmpty()) {
-            CardRow(CardKind.SYNC_EVERY, everyText(sharing.every)) { model.open(Card(CardKind.SYNC_EVERY)) }
+            CardRow(CardKind.SYNC_EVERY, everyText(sharing.every), onClick = open(CardKind.SYNC_EVERY))
         }
         CardRow(
             CardKind.SYNC_SERVER,
             detail = server.ifEmpty { STANDARD_RELAY },
-            onClick = { model.open(Card(CardKind.SYNC_SERVER)) }.takeUnless { sharing.on },
+            onClick = open(CardKind.SYNC_SERVER).takeUnless { sharing.on },
         )
     }
     if (!sharing.on) return
+    var stopFailed by remember { mutableStateOf(false) }
+    val stop = { stopFailed = !model.stopSharing() }
     when {
         checked -> {
             Note(stringResource(Res.string.sharing_how_often, everyText(sharing.every)))
-            StopRow(model)
+            if (model.viewing) {
+                AskedRow(Res.string.sharing_stop, Res.string.sharing_stop_his, stop)
+            } else {
+                AskedRow(Res.string.sharing_different, Res.string.sharing_ends_other, open(CardKind.SHARE_AGREE))
+                AskedRow(Res.string.sharing_stop_sharing, Res.string.sharing_stop_hers, stop)
+            }
         }
 
         model.viewing -> {
@@ -96,23 +120,22 @@ fun SharingPage(model: AppModel) {
 
         // He stopped, so there is nothing to ask her.
         else -> {
-            ActionRow(stringResource(Res.string.sharing_stop_sharing), model::stopSharing)
+            ActionRow(stringResource(Res.string.sharing_stop_sharing), stop)
         }
     }
+    if (stopFailed) Note(stringResource(Res.string.sharing_stop_failed), Modifier.sayChanges())
 }
 
-/** Stops from this phone, once she or he has read what comes of it. */
+/** A row that does what its [title] says, once she or he has read in [says] what comes of it. */
 @Composable
-private fun StopRow(model: AppModel) {
-    val (stop, says) =
-        if (model.viewing) {
-            Res.string.sharing_stop to Res.string.sharing_stop_his
-        } else {
-            Res.string.sharing_stop_sharing to Res.string.sharing_stop_hers
-        }
-    val title = stringResource(stop)
-    val ask = askFirst<Unit>(title, title, { listOf(stringResource(says)) }) { model.stopSharing() }
-    ActionRow(title) { ask(Unit) }
+private fun AskedRow(
+    title: StringResource,
+    says: StringResource,
+    onConfirm: () -> Unit,
+) {
+    val name = stringResource(title)
+    val ask = askFirst<Unit>(name, name, { listOf(stringResource(says)) }) { onConfirm() }
+    ActionRow(name) { ask(Unit) }
 }
 
 /** The one line of [status], and under it why a try failed and the time it gives. */

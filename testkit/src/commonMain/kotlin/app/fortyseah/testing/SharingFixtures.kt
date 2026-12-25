@@ -25,6 +25,7 @@ import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
@@ -152,6 +153,10 @@ class MemoryRelay : Relay {
 
     /** Runs after each request that was done, before the phone hears of it. */
     var after: suspend (Call) -> Unit = {}
+
+    /** Every request, or every [call], waits until what this gives is completed. */
+    fun holdRequests(call: Call? = null): CompletableDeferred<Unit> =
+        CompletableDeferred<Unit>().also { held -> before = { if (call == null || it == call) held.await() } }
 
     private var losesAnswerTo: Call? = null
     private var stopAt: Int? = null

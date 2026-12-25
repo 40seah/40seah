@@ -1,0 +1,732 @@
+package app.fortyseah.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
+import app.fortyseah.data.sync.ShareResult
+import app.fortyseah.data.sync.SharingLine
+import app.fortyseah.data.sync.currentCalendar
+import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.file_working
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.testing.Couple
+import app.fortyseah.testing.MemoryRelay.Call
+import app.fortyseah.testing.SharingTestPhone
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.ui.model.Progress
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.sharing_agree
+import app.fortyseah.ui.res.sharing_agreement
+import app.fortyseah.ui.res.sharing_code
+import app.fortyseah.ui.res.sharing_code_hint
+import app.fortyseah.ui.res.sharing_code_offline
+import app.fortyseah.ui.res.sharing_different
+import app.fortyseah.ui.res.sharing_ended
+import app.fortyseah.ui.res.sharing_ends_other
+import app.fortyseah.ui.res.sharing_new_code
+import app.fortyseah.ui.res.sharing_replace
+import app.fortyseah.ui.res.sharing_save_copy
+import app.fortyseah.ui.res.sharing_scan_hint
+import app.fortyseah.ui.res.sharing_share
+import app.fortyseah.ui.res.sharing_show
+import app.fortyseah.ui.res.sharing_show_code
+import app.fortyseah.ui.res.sharing_stop_sharing
+import app.fortyseah.ui.res.welcome_other_phone
+import app.fortyseah.ui.res.welcome_start
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.setup.FirstRun
+import com.google.zxing.common.BitMatrix
+import com.google.zxing.qrcode.decoder.Decoder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Color
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.design.res.Res as DesignRes
+
+/** Pairing two synthetic phones on screen, from Settings and on the first run. Time moves only by [pass]. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class PairingScreenshotTest : ScreenshotTests() {
+    /** A phone whose camera reads what [reads] gives, at once; null leaves it open. */
+    private class CameraPhone(
+        override val canScan: Boolean = true,
+        override val canPickFiles: Boolean = true,
+    ) : ReminderPhone(notificationsAllowed = false, canChooseLanguage = true) {
+        val hints = mutableListOf<String>()
+        var reads: () -> Scan? = { null }
+        var askedForReminders = 0
+
+        override fun scan(
+            hint: String,
+            onRead: (Scan) -> Unit,
+        ) {
+            hints += hint
+            reads()?.let(onRead)
+        }
+
+        override fun requestNotifications() {
+            askedForReminders++
+        }
+    }
+
+    private val waits = UnconfinedTestDispatcher()
+    private val couple = Couple()
+    private val relay = couple.relay
+    private val camera = CameraPhone()
+    private val hisPlatform = CameraPhone()
+    private val herModel by lazy {
+        appOn(couple.herPhone, couple.clock, camera, waits) {
+            planned++
+            null
+        }
+    }
+    private val hisModel by lazy { appOn(couple.hisPhone, couple.clock, hisPlatform, waits) }
+
+    /** How often her reminders were planned after what sharing did. */
+    private var planned = 0
+
+    private fun <T> onPage(
+        model: AppModel,
+        kind: CardKind = CardKind.SHARING,
+        act: AppScene.() -> T,
+    ): T {
+        model.selectTab(Tab.Settings)
+        listOf(CardKind.SHARING, kind).forEach { model.open(Card(it)) }
+        return drawingApp(model, waits = waits) { render().let { act() } }
+    }
+
+    private fun page(kind: CardKind) = Page.Setting(Card(kind))
+
+    /** Time passes on both phones, long enough at a step for one look at the server. */
+    private fun AppScene.pass(time: Duration) =
+        repeat((time / LOOK_EVERY).toInt()) {
+            couple.clock.advance(LOOK_EVERY)
+            waits.advance(LOOK_EVERY)
+            render()
+        }
+
+    /** The code drawn in [pixels], square by square: black on white, whole, with its margin, and not mirrored. */
+    private fun codeIn(pixels: Bitmap): String {
+        // Nothing else on a page is quite black.
+        val black = { x: Int, y: Int -> pixels.getColor(x, y) == Color.BLACK }
+        val (rows, columns) = (0 until pixels.height).toList() to (0 until pixels.width).toList()
+        val drawn = rows.filter { y -> columns.any { x -> black(x, y) } }
+        val (top, bottom) = drawn.first() to drawn.last()
+        val left = columns.first { black(it, top) }
+        // The top row starts with a finder, seven squares wide.
+        val square = columns.drop(left).takeWhile { black(it, top) }.size / FINDER
+        val size = (bottom - top + 1) / square
+        val margin = 4 * square
+        val right = left + size * square - 1
+        listOf(left - margin to top - margin, right + margin to bottom + margin).forEach { (x, y) ->
+            assertEquals(Color.WHITE, pixels.getColor(x, y), "the margin")
+        }
+        val bits = BitMatrix(size)
+        for (y in 0 until size) {
+            for (x in 0 until size) {
+                if (black(left + x * square + square / 2, top + y * square + square / 2)) bits.set(x, y)
+            }
+        }
+        val read = Decoder().decode(bits)
+        assertNull(read.other, "mirrored")
+        assertEquals("M", read.ecLevel)
+        return read.text
+    }
+
+    private fun AppScene.code() = pixels(::codeIn)
+
+    private fun AppScene.showsCode() = string(Res.string.sharing_code) in icons()
+
+    private fun AppScene.tapOn(vararg texts: StringResource) = texts.forEach { tap(string(it)) }
+
+    /** She shares with the phone whose [code] this is, wherever her app is. */
+    private fun sheScans(code: String) = runBlocking { herModel.share(code) }
+
+    private fun heHasHisOwn() =
+        couple.his.entries
+            .add(EntryType.SIGHTING, couple.clock.now(), brooklyn)
+            .id
+
+    private fun hisEntries() =
+        couple.his.entries
+            .active()
+            .map { it.id }
+
+    @Test
+    fun theCodeOnScreenReadsBack() =
+        inEveryLanguage { language, rtl ->
+            lightAndDark("pairing-code-$language", rtl, frames = SETTLING_FRAMES, read = { _, pixels ->
+                assertEquals(ShareResult.SHARED, sheScans(codeIn(pixels)))
+            }) { SettingCard(Card(CardKind.SHARE_CODE), hisModel, hisPlatform) }
+        }
+
+    @Test
+    fun theScreenStaysOnWhileTheCodeShows() {
+        val stays =
+            nodesDrawn(content = {
+                SettingCard(Card(CardKind.SHARE_CODE), hisModel, hisPlatform)
+            }, frames = SETTLING_FRAMES) { node ->
+                val named = string(Res.string.sharing_code) in descriptionsOf(node)
+                node.layoutInfo.getModifierInfo().filter { named && it.modifier == Modifier.keepScreenOn() }
+            }
+        assertEquals(1, stays.size)
+    }
+
+    @Test
+    fun nothingIsSentBeforeSheAgrees() =
+        onPage(herModel) {
+            tapOn(Res.string.sharing_share)
+            assertTrue(string(Res.string.sharing_agreement) in texts())
+            tapOn(DesignRes.string.cancel)
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            tapOn(Res.string.sharing_share)
+            assertEquals(emptyList(), relay.calls)
+            assertEquals(emptyList(), camera.hints)
+            tapOn(Res.string.sharing_agree)
+            assertEquals(listOf(string(Res.string.sharing_scan_hint)), camera.hints)
+            assertTrue(isOff(string(Res.string.sharing_agree)), "one camera at a time")
+            assertEquals(emptyList(), relay.calls)
+        }
+
+    @Test
+    fun oneScanSharesHerCalendar() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        camera.reads = { Scan.Read(code) }
+        onPage(herModel) {
+            tapOn(Res.string.sharing_share, Res.string.sharing_agree)
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertTrue("Sent, waiting for the other phone" in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun cancelIsOffOnceHerAnswerIsOnItsWay() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        camera.reads = { Scan.Read(code) }
+        val held = relay.holdRequests(Call.PUT_PAIRING)
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            val (cancel, working) = string(DesignRes.string.cancel) to string(DesignRes.string.file_working)
+            assertFalse(isOff(cancel) || working in texts())
+            tapOn(Res.string.sharing_agree)
+            assertTrue(isOff(cancel) && working in texts(), "${texts()}")
+            pressBack()
+            render()
+            assertEquals(page(CardKind.SHARING), herModel.pages.last(), "Back still leaves")
+            held.complete(Unit)
+        }
+    }
+
+    @Test
+    fun aShareThatEndsAsItsPageSlidesAwayClosesNoOther() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        camera.reads = { Scan.Read(code) }
+        val held = relay.holdRequests(Call.PUT)
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            tapOn(Res.string.sharing_agree)
+            pressBack()
+            held.complete(Unit)
+            render()
+            assertTrue(checkNotNull(herModel.sharing).on)
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+        }
+    }
+
+    /** What the agreement says once [cause] made a scan of his code go wrong, on phones of their own. */
+    private fun refusal(cause: PairingScreenshotTest.(code: String) -> Scan): List<String> =
+        PairingScreenshotTest().run {
+            val scan = cause(runBlocking { couple.hisSharing.newCode() }.text)
+            camera.reads = { scan }
+            onPage(herModel, CardKind.SHARE_AGREE) {
+                val before = texts()
+                tapOn(Res.string.sharing_agree)
+                assertEquals(page(CardKind.SHARE_AGREE), herModel.pages.last())
+                assertFalse(couple.herSharing.on)
+                assertFalse(isOff(string(Res.string.sharing_agree)), "she can try again")
+                texts() - before.toSet()
+            }
+        }
+
+    @Test
+    fun eachWayPairingFailsHasItsText() {
+        val fails =
+            mapOf<ShareResult, Pair<String, PairingScreenshotTest.(String) -> Scan>>(
+                ShareResult.NOT_A_CODE to ("This isn’t a sharing code." to { _ -> Scan.Read("https://example.org") }),
+                // The code's first letters hold its format.
+                ShareResult.UPDATE_BOTH to
+                    ("Update the app on both phones first." to { code -> Scan.Read("Ag" + code.drop(2)) }),
+                ShareResult.OTHER_SERVER to
+                    (
+                        "The other phone uses a different sync server. Set the same one on both phones first." to
+                            { code ->
+                                runBlocking { checkNotNull(herModel.sharing).useServer("https://sync.example") }
+                                Scan.Read(code)
+                            }
+                    ),
+                ShareResult.SOMEONE_ANSWERED to
+                    (
+                        "Someone else answered this code. On the other phone, show a new code." to
+                            { code ->
+                                runBlocking { SharingTestPhone(couple.clock) { relay }.sharing.share(code) }
+                                Scan.Read(code)
+                            }
+                    ),
+                ShareResult.NO_CONNECTION to
+                    (
+                        "Can’t reach the sync server. Check the connection and try again." to
+                            { code -> Scan.Read(code).also { relay.down = true } }
+                    ),
+                ShareResult.SERVER_BUSY to
+                    (
+                        "The sync server is busy. Try again later." to
+                            { code -> Scan.Read(code).also { relay.refuses = true } }
+                    ),
+                ShareResult.TOO_BIG to
+                    (
+                        "This calendar is too big to share." to
+                            { code ->
+                                couple.sheAdds(note = Random.nextBytes(400_000).toHexString())
+                                Scan.Read(code)
+                            }
+                    ),
+                ShareResult.PHONE_FAILED to
+                    (
+                        "This phone could not set up sharing. Restart it and try again." to
+                            { code -> Scan.Read(code).also { couple.herPhone.lock.busy = true } }
+                    ),
+            )
+        val saysNothing = setOf(ShareResult.SHARED, ShareResult.WAITING, ShareResult.STOPPED)
+        assertEquals(ShareResult.entries.toSet() - saysNothing, fails.keys)
+        fails.forEach { (result, fail) -> assertEquals(listOf(fail.first), refusal(fail.second), "$result") }
+        assertEquals(
+            listOf("Allow the camera in the phone’s settings to scan the code."),
+            refusal { Scan.Refused },
+        )
+        val without = appOn(couple.herPhone, couple.clock, CameraPhone(canScan = false), waits)
+        onPage(without, CardKind.SHARE_AGREE) {
+            assertTrue("Sharing needs a camera on this phone." in texts())
+            assertFalse(string(Res.string.sharing_agree) in texts())
+        }
+    }
+
+    @Test
+    fun aLostAnswerIsForTheSharingPageToSay() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        camera.reads = { Scan.Read(code) }
+        relay.after = { relay.down = it == Call.PUT }
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            tapOn(Res.string.sharing_agree)
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertTrue(
+                texts().containsAll(
+                    listOf(
+                        "Changes are waiting to be sent.",
+                        "Check the connection.",
+                        string(Res.string.sharing_stop_sharing),
+                    ),
+                ),
+                "${texts()}",
+            )
+        }
+    }
+
+    @Test
+    fun leavingTheAgreementStopsTheSharing() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        camera.reads = { Scan.Read(code) }
+        val held = relay.holdRequests(Call.PUT)
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            tapOn(Res.string.sharing_agree)
+            assertTrue(isOff(string(Res.string.sharing_agree)))
+            pressBack()
+            render()
+            held.complete(Unit)
+            render()
+            assertFalse(checkNotNull(herModel.sharing).on)
+        }
+    }
+
+    @Test
+    fun closingTheCameraChangesNothing() =
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            camera.reads = { Scan.Closed }
+            tapOn(Res.string.sharing_agree)
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(emptyList(), relay.calls)
+        }
+
+    private val AppModel.line get() = checkNotNull(sharing).status().line
+
+    @Test
+    fun sheSeesTheMatchWhileStillTogether() {
+        val code = runBlocking { checkNotNull(hisModel.sharing).newCode() }
+        sheScans(code.text)
+        onPage(herModel) {
+            pass(6.seconds)
+            relay.down = true
+            pass(3.seconds)
+            assertEquals(SharingLine.NOT_CHECKED, herModel.line)
+            relay.down = false
+            runBlocking { checkNotNull(hisModel.sharing).lookForCalendar(code) }
+            pass(3.seconds)
+            assertTrue("Both phones match" in texts(), "${texts()}")
+            relay.calls.clear()
+            pass(1.minutes)
+            assertEquals(emptyList(), relay.calls)
+        }
+    }
+
+    @Test
+    fun sheStopsLookingAfterTwoMinutes() {
+        sheScans(runBlocking { couple.hisSharing.newCode() }.text)
+        onPage(herModel) {
+            relay.calls.clear()
+            planned = 0
+            pass(2.minutes)
+            assertEquals(0, planned, "nothing changed")
+            assertEquals(40, relay.calls.count { it == Call.GET })
+            assertEquals(SharingLine.SENT, herModel.line)
+            relay.calls.clear()
+            pass(1.minutes)
+            assertEquals(emptyList(), relay.calls)
+        }
+    }
+
+    @Test
+    fun aDifferentPhoneIsAskedAboutFirst() {
+        runBlocking { couple.pair() }
+        onPage(herModel) {
+            tapOn(Res.string.sharing_different)
+            assertTrue("This ends sharing with the other phone." in texts())
+            tapOn(DesignRes.string.cancel)
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            // The question's own button is on the layer on top.
+            tapOn(Res.string.sharing_different, Res.string.sharing_different)
+            assertFalse(string(Res.string.sharing_ends_other) in texts())
+            assertEquals(page(CardKind.SHARE_AGREE), herModel.pages.last())
+        }
+        assertEquals(SharingLine.MATCHED, herModel.line, "until its code is scanned")
+    }
+
+    @Test
+    fun theCodeGoesAfterFiveMinutes() =
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            val first = code()
+            pass(5.minutes - 3.seconds)
+            assertTrue(showsCode())
+            assertFalse(string(Res.string.sharing_new_code) in texts())
+            pass(3.seconds)
+            assertFalse(showsCode())
+            assertFalse(string(Res.string.sharing_code_hint) in texts())
+            relay.calls.clear()
+            pass(1.minutes)
+            assertEquals(emptyList(), relay.calls)
+            tapOn(Res.string.sharing_new_code)
+            assertNotEquals(first, code())
+            assertFalse(string(Res.string.sharing_new_code) in texts())
+        }
+
+    @Test
+    fun theCodeGoesInTimeThoughALookHangs() =
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            val _ = relay.holdRequests(Call.PAIRING)
+            pass(5.minutes - 3.seconds)
+            assertTrue(showsCode())
+            pass(3.seconds)
+            assertFalse(showsCode())
+            assertTrue(string(Res.string.sharing_new_code) in texts())
+        }
+
+    @Test
+    fun leavingTheCodePageForgetsItsKey() =
+        onPage(hisModel) {
+            tapOn(Res.string.sharing_show)
+            val first = code()
+            sheScans(first)
+            // He leaves while his phone reads her answer.
+            val held = relay.holdRequests(Call.PAIRING)
+            pass(3.seconds)
+            pressBack()
+            render()
+            relay.before = {}
+            held.complete(Unit)
+            pass(9.seconds)
+            assertFalse(hisModel.viewing)
+            tapOn(Res.string.sharing_show)
+            assertNotEquals(first, code())
+            pass(9.seconds)
+            assertFalse(hisModel.viewing)
+        }
+
+    @Test
+    fun aPhoneWithEntriesAsksBeforeReplacingThem() {
+        val own = heHasHisOwn()
+        onPage(hisModel) {
+            tapOn(Res.string.sharing_show)
+            assertTrue("This phone’s own calendar will be replaced by the one from the other phone." in texts())
+            tapOn(DesignRes.string.cancel)
+            assertEquals(page(CardKind.SHARING), hisModel.pages.last())
+            tapOn(Res.string.sharing_show, Res.string.sharing_save_copy)
+            assertEquals(page(CardKind.EXPORT), hisModel.pages.last())
+            pressBack()
+            render()
+            assertFalse(showsCode())
+            assertEquals(emptyList(), relay.calls)
+            tapOn(Res.string.sharing_show_code)
+            sheScans(code())
+            assertEquals(listOf(own), hisEntries(), "until hers comes")
+            pass(3.seconds)
+            assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
+            assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
+        }
+    }
+
+    @Test
+    fun aPhoneThatCannotSaveAFileIsNotToldTo() {
+        heHasHisOwn()
+        val model = appOn(couple.hisPhone, couple.clock, CameraPhone(canPickFiles = false), waits)
+        onPage(model, CardKind.SHARE_CODE) {
+            assertTrue(string(Res.string.sharing_replace) in texts())
+            assertFalse(string(Res.string.sharing_save_copy) in texts())
+        }
+    }
+
+    @Test
+    fun aFailedPairingKeepsHisOwnCalendar() {
+        val spoils =
+            mapOf<String, (ByteArray) -> ByteArray>(
+                "Someone else answered this code. Show a new code." to { it.copyOf().apply { this[size - 1]++ } },
+                // What a newer app would send: a format this one does not know.
+                "Update the app on this phone, then show a new code." to { byteArrayOf(2) + it.drop(1) },
+            )
+        val own = heHasHisOwn()
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            tapOn(Res.string.sharing_show_code)
+            spoils.forEach { (says, spoil) ->
+                sheScans(code())
+                relay.files.entries
+                    .last()
+                    .run { setValue(spoil(value)) }
+                pass(3.seconds)
+                assertTrue(says in texts(), "${texts()}")
+                assertFalse(showsCode())
+                assertEquals(listOf(own), hisEntries())
+                tapOn(Res.string.sharing_new_code)
+                assertFalse(says in texts())
+            }
+        }
+        assertFalse(hisModel.viewing)
+    }
+
+    @Test
+    fun aPhoneThatFailsForAMomentGoesOnWithItsCode() =
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            sheScans(code())
+            couple.hisPhone.lock.busy = true
+            pass(3.seconds)
+            assertTrue("This phone could not set up sharing. Restart it and try again." in texts(), "${texts()}")
+            assertTrue(showsCode())
+            couple.hisPhone.lock.busy = false
+            pass(3.seconds)
+            assertTrue(hisModel.viewing)
+        }
+
+    @Test
+    fun theCodeStaysAsItIsWhileItsPageSlidesAway() =
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            sheScans(code())
+            waits.advance(3.seconds)
+            render(frames = 3)
+            assertTrue(hisModel.viewing && showsCode())
+            assertFalse(string(Res.string.sharing_new_code) in texts())
+        }
+
+    @Test
+    fun herPhoneIsAnsweredThoughTheCodePageCloses() =
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            sheScans(code())
+            val held = relay.holdRequests(Call.PUT)
+            pass(3.seconds)
+            assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
+            held.complete(Unit)
+            runBlocking { herModel.sync() }
+            assertEquals(SharingLine.MATCHED, herModel.line)
+        }
+
+    @Test
+    fun withNoServerThereIsNoCode() =
+        onPage(hisModel) {
+            relay.down = true
+            tapOn(Res.string.sharing_show)
+            assertTrue("Connect to the internet to show the code." in texts(), "${texts()}")
+            relay.down = false
+            relay.refuses = true
+            tapOn(Res.string.sharing_new_code)
+            assertTrue("The sync server is busy. Try again later." in texts(), "${texts()}")
+            assertFalse(string(Res.string.sharing_code_offline) in texts() || showsCode())
+            assertFalse(string(Res.string.sharing_code_hint) in texts())
+            relay.refuses = false
+            tapOn(Res.string.sharing_new_code)
+            assertTrue(showsCode())
+        }
+
+    /** What the phone was told, as a calendar came or a sync ended: whether anything still waited to be sent. */
+    private val told = mutableListOf<Boolean>()
+
+    /** His app, new on his phone. */
+    private val newApp by lazy {
+        couple.hisPhone.run {
+            var app: AppModel? = null
+            AppModel(store, hisPlatform, couple.clock, phone, CoroutineScope(waits)) {
+                told += checkNotNull(app?.sharing).plan().soon
+                null
+            }.also { app = it }
+        }
+    }
+
+    /** From Welcome to the code, past his language and his city. */
+    private fun AppScene.toTheCode() {
+        render()
+        tapOn(Res.string.welcome_other_phone)
+        assertEquals(SetupStep.LANGUAGE to Progress(1, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
+        tapOn(Res.string.setup_continue)
+        newApp.chooseDefaultPlace(brooklyn)
+        render()
+        assertEquals(SetupStep.WHERE to Progress(2, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
+        tapOn(Res.string.setup_continue)
+        assertEquals(SetupStep.CODE to Progress(3, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
+    }
+
+    @Test
+    fun theFirstRunCanGetACalendar() {
+        drawingApp(newApp, waits = waits) {
+            toTheCode()
+            val code = code()
+            planned = 0
+            sheScans(code)
+            assertEquals(1, planned)
+            pass(3.seconds)
+        }
+        assertNull(newApp.setup)
+        assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), newApp.pages.toList())
+        assertEquals(herModel.today()?.view, newApp.today()?.view)
+        assertEquals(0, hisPlatform.askedForReminders)
+        assertNull(newApp.offer())
+        assertFalse(newApp.flag(Flag.PAST_PERIODS_OFFER))
+        assertEquals(false, told.last(), "planned ahead once her phone was answered: $told")
+    }
+
+    @Test
+    fun backFromTheCodeStartsACalendarOfHisOwn() {
+        drawingApp(newApp, waits = waits) {
+            toTheCode()
+            assertEquals(listOf(SetupStep.WELCOME, SetupStep.CODE), newApp.setupSteps)
+            val code = code()
+            assertFalse(pressBack())
+            render()
+            assertEquals(SetupStep.WELCOME, newApp.setup)
+            sheScans(code)
+            pass(9.seconds)
+            tapOn(Res.string.welcome_start, Res.string.setup_continue)
+            assertEquals(SetupStep.MINHAG to Progress(2, 4), newApp.setup!! to newApp.progress(newApp.setup!!))
+            tapOn(Res.string.setup_continue, Res.string.setup_continue)
+            assertEquals(SetupStep.REMINDERS, newApp.setup)
+        }
+        newApp.nextStep()
+        assertNull(newApp.setup)
+        assertFalse(newApp.viewing)
+        assertTrue(newApp.flag(Flag.PAST_PERIODS_OFFER))
+    }
+
+    @Test
+    fun welcomeSaysOnceThatSharingWasStopped() {
+        val ended = string(Res.string.sharing_ended)
+        runBlocking {
+            couple.pair(checkNotNull(hisModel.sharing))
+            couple.herSharing.stop()
+        }
+        hisModel.syncNow()
+        drawingApp(hisModel, waits = waits) {
+            render()
+            assertEquals(SetupStep.WELCOME, hisModel.setup)
+            assertTrue(ended in texts(), "${texts()}")
+            tapOn(Res.string.welcome_start)
+            pressBack()
+            render()
+            assertEquals(SetupStep.WELCOME, hisModel.setup)
+            assertFalse(ended in texts())
+        }
+    }
+
+    @Test
+    fun aPhoneThatCannotShareIsOfferedNoCalendar() {
+        val cannot = AppModel(couple.hisPhone.store, hisPlatform, couple.clock, phone = null)
+        val texts = textsDrawn { FirstRun(SetupStep.WELCOME, cannot, hisPlatform, couple.clock.now()) }
+        assertTrue(string(Res.string.welcome_start) in texts)
+        assertFalse(string(Res.string.welcome_other_phone) in texts)
+    }
+
+    /** Every page of pairing: whole in every window, and in both themes. */
+    @Test
+    fun thePagesOfPairingAreWhole() {
+        heHasHisOwn()
+        val newPhone = SharingTestPhone(couple.clock) { relay }
+        val fresh = AppModel(newPhone.store, hisPlatform, couple.clock, newPhone.phone)
+        val without = CameraPhone(canScan = false)
+        val card = { kind: CardKind, model: AppModel, on: Platform ->
+            @Composable { SettingCard(Card(kind), model, on) }
+        }
+        val pages: Map<String, @Composable () -> Unit> =
+            mapOf(
+                "agree" to card(CardKind.SHARE_AGREE, herModel, camera),
+                "no-camera" to card(CardKind.SHARE_AGREE, herModel, without),
+                "replace" to card(CardKind.SHARE_CODE, hisModel, hisPlatform),
+                "card-code" to card(CardKind.SHARE_CODE, setUpModel(), hisPlatform),
+                "welcome" to { FirstRun(SetupStep.WELCOME, fresh, hisPlatform, couple.clock.now()) },
+                "step-code" to { FirstRun(SetupStep.CODE, fresh, hisPlatform, couple.clock.now()) },
+            )
+        wholeInEveryWindow("pairing", pages) { name, _, _, scene ->
+            if ("code" in name) {
+                val _ = scene.settle(0)
+                val code = scene.nodeNamed(string(Res.string.sharing_code))
+                // But for two pixels of its white margin, as the scroll stops a little short.
+                assertTrue(code.boundsInRoot.height >= code.size.height - 2, "$name: the whole code is in the window")
+                val hint = scene.nodeShowing(string(Res.string.sharing_code_hint))
+                assertTrue(code.positionInRoot.y < hint.positionInRoot.y, name)
+            }
+        }
+        inEveryLanguage { language, rtl ->
+            pages.forEach { (name, page) ->
+                lightAndDark("pairing-$name-$language", rtl, frames = SETTLING_FRAMES, content = page)
+            }
+            // Its camera is open, and stays so.
+            val agree = pages.getValue("agree")
+            val button = middleOf(rtl, agree) { string(Res.string.sharing_agree) in textsOf(it) }
+            lightAndDark("pairing-busy-$language", rtl, tap = button, frames = SETTLING_FRAMES, content = agree)
+        }
+        relay.down = true
+        inEveryLanguage { language, rtl ->
+            lightAndDark("pairing-offline-$language", rtl, frames = SETTLING_FRAMES, content = pages["step-code"]!!)
+        }
+    }
+
+    /** A phone set up with no entry of its own. */
+    private fun setUpModel() = appOn(SharingTestPhone(couple.clock) { relay }, couple.clock, hisPlatform, waits)
+
+    private companion object {
+        val LOOK_EVERY = 3.seconds
+        const val FINDER = 7
+    }
+}

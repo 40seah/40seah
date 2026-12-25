@@ -260,8 +260,9 @@ class ShowingTest {
                 "rule" to { open(Card(CardKind.RULE, "vestos.kavua-activation")) },
             )
         val notHis = listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED)
-        // Sharing is told from each side (SharingScreenshotTest).
-        val cards = CardKind.entries.filter { it.title != null } - notHis - CardKind.SHARING
+        // Sharing is told from each side (SharingScreenshotTest), and no row leads from it to pairing on his phone.
+        val sharing = setOf(CardKind.SHARING, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
+        val cards = CardKind.entries.filter { it.title != null } - notHis - sharing
         val (backup, export, deleted) = notHis.map { string(checkNotNull(it.title)) }
         // What only hers reads, by page. The backup's row says when it last ran.
         val onlyHers =
