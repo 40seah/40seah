@@ -1077,7 +1077,8 @@ tester saves and sends (ADR 0049), shared by every app on this base. It holds no
 
 - `DebugLog`, `KEEP`, `on`, `available`, `start`, `turn`, `note`, `lines`: debug mode (`on`, read as state) and its
   log on the phone, the last lines kept and deleted when it is turned off, with crashes noted. Each app calls
-  `start` once at launch and `note` for what is worth knowing, never what the report's records already hold.
+  `start` once at launch (a test ends it with no folder) and `note` for what is worth knowing, never what the report's
+  records already hold.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 

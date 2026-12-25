@@ -33,7 +33,7 @@ object DebugLog {
     /** Whether [start] gave the log a folder, so debug mode can be offered. */
     val available: Boolean get() = file != null
 
-    /** Finds the log in [folder], kept between runs, and notes crashes from now on; none without one. Call at launch. */
+    /** Finds the log in [folder], kept between runs, and notes crashes from now on; null for none. Call at launch. */
     fun start(folder: String?) {
         file = null
         on = false

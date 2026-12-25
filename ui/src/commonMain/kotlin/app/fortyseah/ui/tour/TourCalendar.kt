@@ -22,7 +22,7 @@ import kotlin.time.Instant
 
 /**
  * The tour's made-up calendar: the app's own model over [driver], a database of its own, by [rules], at a moment the
- * tour moves. It begins with one sighting; every day that matters after it is one the engine names.
+ * tour moves; its pages move as [slides], her phone's [Platform.pagesSlide], says. The engine names all days but one.
  */
 @Stable
 internal class TourCalendar(

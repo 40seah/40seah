@@ -239,6 +239,40 @@ class ShowcaseTest : ScreenshotTests() {
     }
 
     @Test
+    fun pausedAtAnyFrameOnlyTheMovementUnderWayEnds() {
+        val steps = 6
+        var done = 0
+        val picture =
+            @Composable {
+                Picture({
+                    rest(100.milliseconds)
+                    done++
+                    tap("Open")
+                    done++
+                    closeOn("Open")
+                    done++
+                    rest(100.milliseconds)
+                    done++
+                    wide()
+                    done++
+                }) { TwoOfAName { done++ } }
+            }
+        generateSequence(1) { it + 1 }.takeWhile { done < steps }.forEach { frames ->
+            done = 0
+            whileComposed(height = TestWindow.SPLIT.height, content = picture) { scene ->
+                fun seen() = state.run { listOf(fingerSeen, finger, fingerDown, scale) }
+                val time = scene.settle(0L, frames)
+                state.playing = false
+                val (before, doneBefore) = seen() to done
+                scene.settle(time)
+                val changed = seen().zip(before).count { (now, then) -> now != then }
+                assertTrue(changed <= 1, "paused at frame $frames, $before became ${seen()}")
+                assertEquals(doneBefore, done, "paused at frame $frames, the next step began")
+            }
+        }
+    }
+
+    @Test
     fun pausedAsTheFingerTapsThePictureStaysClose() {
         var wide = false
         val picture =

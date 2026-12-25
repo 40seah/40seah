@@ -2,6 +2,7 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.AnimationVector
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -126,6 +127,16 @@ class ShowcaseState internal constructor(
             last?.let { left -= (frame - it).nanoseconds }
             last = frame
         }
+        untilPlaying()
+    }
+
+    /** Moves to [target], beginning only while it plays: a pause lets a movement under way end, and holds the next. */
+    private suspend fun <T, V : AnimationVector> Animatable<T, V>.moveTo(
+        target: T,
+        by: AnimationSpec<T>,
+    ) {
+        untilPlaying()
+        animateTo(target, by)
     }
 
     private suspend fun untilPlaying() {
@@ -148,21 +159,21 @@ class ShowcaseState internal constructor(
             untilPlaying()
         }
         piece.onTap()
-        if (!still) handSeen.animateTo(0f, fading)
+        if (!still) handSeen.moveTo(0f, fading)
         untilPlaying()
     }
 
     private suspend fun press(piece: ShowcasedNode) {
         val place = settled(piece)
         if (!fingerShows) hand.snapTo(Offset(frame.width / 2, frame.height))
-        handSeen.animateTo(1f, fading)
-        hand.animateTo(corner + place.center * scale, pointing)
+        handSeen.moveTo(1f, fading)
+        hand.moveTo(corner + place.center * scale, pointing)
         rest(BEFORE_TAP)
         val press = PressInteraction.Press(place.center - place.topLeft)
         piece.source?.emit(press)
-        handDown.animateTo(1f, fading)
+        handDown.moveTo(1f, fading)
         piece.source?.emit(PressInteraction.Release(press))
-        handDown.animateTo(0f, fading)
+        handDown.moveTo(0f, fading)
     }
 
     /** Looks at the piece called [name] from close, at the size it has in the app: the [nth] from the top. */
@@ -173,22 +184,22 @@ class ShowcaseState internal constructor(
         val piece = find(name, nth)
         piece.bringIntoView()
         val at = settled(piece).center.y
-        if (closeness.value > 0f) middle.animateTo(at, moving) else middle.snapTo(at)
-        closeness.animateTo(1f, moving)
+        if (closeness.value > 0f) middle.moveTo(at, moving) else middle.snapTo(at)
+        closeness.moveTo(1f, moving)
         untilPlaying()
     }
 
     /** Looks at the whole screen. */
     suspend fun wide() {
-        closeness.animateTo(0f, moving)
+        closeness.moveTo(0f, moving)
         untilPlaying()
     }
 
-    /** Waits for the piece without drawing a frame, so one that never comes costs nothing. */
+    /** Waits for the piece, and to play, without drawing a frame, so one that never comes costs nothing. */
     private suspend fun find(
         name: String,
         nth: Int,
-    ): ShowcasedNode = snapshotFlow { named(name).getOrNull(nth) }.filterNotNull().first()
+    ): ShowcasedNode = snapshotFlow { named(name).getOrNull(nth).takeIf { playing } }.filterNotNull().first()
 
     /** The place of [piece] on the screen, once it plays and no longer moves, such as on a sheet that rises. */
     private suspend fun settled(piece: ShowcasedNode): Rect {
