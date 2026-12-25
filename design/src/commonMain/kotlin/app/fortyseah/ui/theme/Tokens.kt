@@ -47,7 +47,7 @@ object Corner {
     /** The calendar's month sheet. */
     val Sheet = 20.dp
 
-    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon; a tile of another size scales it. */
     val AppMark = 22.dp
 }
 
@@ -84,8 +84,15 @@ object Sizes {
     /** A line icon on its own as a button, such as Back. */
     val ToolbarIcon = 24.dp
 
-    /** The height of a page's main button: a card's, and the entry screen's Submit. */
+    /** The least height of a page's main button, and the height of the entry screen's Submit. */
     val Button = 56.dp
+
+    /** The soft shape at the top of a step's page, and the icon in it. */
+    val Picture = 172.dp
+    val PictureIcon = 76.dp
+
+    /** How thick the bar is that shows which step this is. */
+    val ProgressBar = 6.dp
 
     /** A small colored dot, such as the one on an entry type's chip. */
     val Dot = 10.dp
@@ -140,8 +147,8 @@ object Sizes {
     val TintDrop = 2.dp
 
     /**
-     * The app icon's tile on Welcome, and its ring's stroke, a twelfth of the tile as in androidApp's
-     * ic_launcher_foreground.xml and the README's icon command.
+     * The app icon's tile on Welcome and its ring's stroke, a twelfth of the tile as in androidApp's
+     * ic_launcher_foreground.xml and the README's icon command. A tile of another size scales them.
      */
     val AppMark = 96.dp
     val AppMarkStroke = AppMark / 12

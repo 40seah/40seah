@@ -1,32 +1,35 @@
 package app.fortyseah.ui.setup
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
+import app.fortyseah.ui.calendar.DayTimes
 import app.fortyseah.ui.parts.AppMark
-import app.fortyseah.ui.parts.CardPage
+import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.Section
+import app.fortyseah.ui.parts.PictureIcon
+import app.fortyseah.ui.parts.SoftOutline
+import app.fortyseah.ui.parts.SoftShape
+import app.fortyseah.ui.parts.StepPage
 import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.parts.rememberPastDoubleTap
+import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
+import app.fortyseah.ui.res.change_location
+import app.fortyseah.ui.res.moved_plain
+import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.notif_about
-import app.fortyseah.ui.res.notif_locked
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
@@ -36,59 +39,102 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.LanguageChoices
-import app.fortyseah.ui.settings.LocationRow
+import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.settings.rememberNotificationsAllowed
-import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /**
- * One question of the first run, or one new since an update. Each after Welcome is the same card as in Settings, where
- * everything else is set later.
+ * One question of the first run at [now], or one new since an update. Each after Welcome is drawn from the card it has
+ * in Settings, where everything else is set later; a city once known is answered with its times.
  */
 @Composable
 fun FirstRun(
     step: SetupStep,
     model: AppModel,
     platform: Platform,
+    now: Instant,
 ) {
-    val back = model.stepBack
-    val next = model::nextStep
-    val proceed = stringResource(Res.string.setup_continue)
     when (step) {
         SetupStep.WELCOME -> {
-            Welcome(onStart = next)
+            Question(
+                step,
+                model,
+                stringResource(Res.string.app_name),
+                stringResource(Res.string.welcome_line),
+                picture = { SoftShape(SoftOutline.TWELVE) { AppMark() } },
+                button = Res.string.welcome_start,
+                centered = true,
+            ) {
+                Note(stringResource(Res.string.welcome_private), Modifier.fillMaxWidth(), TextAlign.Center)
+                TestingNotice(Modifier.padding(top = Space.Large))
+            }
         }
 
         SetupStep.LANGUAGE -> {
             // No Skip: one tap on Continue accepts the phone's language.
-            CardPage(cardTitle(Card(CardKind.LANGUAGE)), back, bottom = { MainButton(proceed, next) }) {
-                LanguageChoices(platform)
-            }
+            Question(
+                step,
+                model,
+                cardTitle(Card(CardKind.LANGUAGE)),
+                stringResource(Res.string.setup_later_in_settings),
+                picture = { CardPicture(SoftOutline.NINE, CardKind.LANGUAGE) },
+            ) { LanguageChoices(platform) }
+        }
+
+        SetupStep.MINHAG -> {
+            // Skip and Continue both keep what is marked, Chassidish until she picks another.
+            Question(
+                step,
+                model,
+                cardTitle(Card(CardKind.MINHAG)),
+                stringResource(Res.string.setup_later_in_settings),
+                picture = { CardPicture(SoftOutline.TWELVE, CardKind.MINHAG) },
+                skippable = true,
+            ) { MinhagChoices(model) }
         }
 
         SetupStep.WHERE -> {
-            CardPage(
-                cardTitle(Card(CardKind.WHERE)),
-                back,
-                bottom = { MainButton(proceed, next, enabled = model.place() != null) },
-            ) {
-                // The city found or picked so far: Continue takes it.
-                if (model.location != null) Section(null) { LocationRow(model) }
-                WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
+            val today =
+                remember(model.revision, model.location, now) { model.today(now)?.let { model.day(it.date, now) } }
+            if (today == null) {
+                CitySearch(step, model, platform)
+            } else {
+                // A place no city is near has no name to greet, and is called what its times call it.
+                val city = today.place.label
+                Question(
+                    step,
+                    model,
+                    city?.let { stringResource(Res.string.moved_title, it) } ?: placeName(today.place),
+                    city?.let { stringResource(Res.string.moved_plain, it) },
+                    picture = { PictureIcon(SoftOutline.FOUR, LineIcon.SUNSET) },
+                ) {
+                    DayTimes(today)
+                    LinkLine(stringResource(Res.string.change_location), rememberPastDoubleTap()(model::changeCity))
+                }
             }
+        }
+
+        SetupStep.ANOTHER_CITY -> {
+            CitySearch(step, model, platform)
         }
 
         SetupStep.REMINDERS -> {
             val allowed = model.rememberNotificationsAllowed(platform)
-            val finish = stringResource(if (allowed) Res.string.setup_done else Res.string.setup_later)
-            CardPage(stringResource(Res.string.section_reminders), back, bottom = { MainButton(finish, next) }) {
-                Note(stringResource(Res.string.notif_about))
-                Note(stringResource(Res.string.notif_locked))
+            Question(
+                step,
+                model,
+                stringResource(Res.string.section_reminders),
+                stringResource(Res.string.notif_about),
+                picture = { LockedReminder() },
+                button = if (allowed) Res.string.setup_done else Res.string.setup_later,
+            ) {
                 ReminderPermissions(model, platform)
                 Note(stringResource(Res.string.setup_later_in_settings))
             }
@@ -96,33 +142,60 @@ fun FirstRun(
     }
 }
 
-/** The first screen: the app's mark and name, what it is for, that it is private, and the testing notice. */
+/** The icon [kind] has in Settings, as a step's picture. */
 @Composable
-private fun Welcome(onStart: () -> Unit) {
-    val p = LocalPalette.current
-    val type = MaterialTheme.typography
-    CardPage(null, null, bottom = { MainButton(stringResource(Res.string.welcome_start), onStart) }) {
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Space.Small),
-        ) {
-            AppMark(Modifier.padding(bottom = Space.Small))
-            Text(
-                stringResource(Res.string.app_name),
-                style = type.headlineMedium,
-                color = color(p.text),
-                modifier = Modifier.semantics { heading() },
-            )
-            listOf(Res.string.welcome_line, Res.string.welcome_private).forEach {
-                Text(
-                    stringResource(it),
-                    style = type.bodyLarge,
-                    color = color(p.textMuted),
-                    textAlign = TextAlign.Center,
-                )
-            }
-            TestingNotice(Modifier.padding(top = Space.Section))
+private fun CardPicture(
+    outline: SoftOutline,
+    kind: CardKind,
+) = PictureIcon(outline, kind.icon!!)
+
+/** The page that asks where she is. A city picked while it is on screen is kept, and closes a search over one. */
+@Composable
+private fun CitySearch(
+    step: SetupStep,
+    model: AppModel,
+    platform: Platform,
+) = Question(
+    step,
+    model,
+    cardTitle(Card(CardKind.WHERE)),
+    line = null,
+    picture = { CardPicture(SoftOutline.FOUR, CardKind.WHERE) },
+    enabled = false,
+) {
+    WhereChoices(model, platform) {
+        if (model.setup == step) {
+            model.chooseDefaultPlace(it)
+            if (step.over != null) model.stepBack(step)?.invoke()
         }
     }
+}
+
+/** The page of [step]: its bar and Back, its [button] at the foot, on once [enabled], and Skip if [skippable]. */
+@Composable
+private fun Question(
+    step: SetupStep,
+    model: AppModel,
+    title: String,
+    line: String?,
+    picture: @Composable () -> Unit,
+    button: StringResource = Res.string.setup_continue,
+    enabled: Boolean = true,
+    skippable: Boolean = false,
+    centered: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val pastDoubleTap = rememberPastDoubleTap()
+    val next = pastDoubleTap { model.nextStep(step) }
+    StepPage(
+        title,
+        line,
+        model.stepBack(step)?.let(pastDoubleTap),
+        bottom = { MainButton(stringResource(button), next, enabled = enabled) },
+        picture = picture,
+        progress = model.progress(step),
+        onSkip = next.takeIf { skippable },
+        centered = centered,
+        content = content,
+    )
 }

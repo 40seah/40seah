@@ -8,6 +8,8 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="back">Back</string>
+    <string name="skip">Skip</string>
+    <string name="step_of">%1$s of %2$s</string>
     <string name="increase">Increase</string>
     <string name="decrease">Decrease</string>
     <string name="tab_today">Today</string>

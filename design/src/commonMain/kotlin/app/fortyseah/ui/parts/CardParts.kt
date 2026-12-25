@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,15 +52,28 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A place gone into, such as a setting card, a list or a first-run step: a title with Back, a scrolling body, and a
- * [bottom] row that scrolls after the body while the keyboard is open. With no [title], the body sits in the middle.
+ * A place gone into, such as a setting card or a list: a title with Back, a scrolling body, and a [bottom] row that
+ * scrolls after the body while the keyboard is open.
  */
 @Composable
 fun CardPage(
-    title: String?,
+    title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
+) {
+    PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
+}
+
+/**
+ * What a [CardPage] and a [StepPage] stand on: a [top] row, a scrolling body told whether it is roomy enough for a
+ * picture, and a [bottom] row at the foot, which scrolls after the body while the keyboard is open.
+ */
+@Composable
+internal fun PageFrame(
+    top: @Composable () -> Unit,
+    bottom: (@Composable () -> Unit)?,
+    content: @Composable ColumnScope.(roomy: Boolean) -> Unit,
 ) {
     val ime = WindowInsets.ime
     val density = LocalDensity.current
@@ -70,13 +84,12 @@ fun CardPage(
     val latestBottom by rememberUpdatedState(bottom)
     val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
     Column(Modifier.wholePage()) {
-        if (title != null) PageHeader(title, onBack)
+        top()
         BoxWithConstraints(Modifier.weight(1f)) {
-            Column(
-                Modifier.scrollingPage(minHeight = maxHeight),
-                verticalArrangement = if (title == null) Arrangement.Center else Arrangement.Top,
-            ) {
-                content()
+            // The picture, and as much again for the text, which larger letters fill both across and down.
+            val roomy = !typing && maxHeight >= Sizes.Picture * (1 + density.fontScale * density.fontScale)
+            Column(Modifier.scrollingPage(minHeight = maxHeight)) {
+                content(roomy)
                 if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
             }
         }
@@ -98,6 +111,26 @@ fun PageHeader(
     closes: Boolean = sheet,
 ) {
     val type = MaterialTheme.typography
+    HeaderRow(onClose, sheet, closes) {
+        Text(
+            title,
+            style = if (sheet) type.titleSmall else type.titleLarge,
+            color = color(LocalPalette.current.text),
+            textAlign = if (sheet) TextAlign.Center else null,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+    }
+}
+
+/** The top row of a page: Back, or Close on a disc where it [closes], if there is an [onClose], then [content]. */
+@Composable
+internal fun HeaderRow(
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+    closes: Boolean = sheet,
+    content: @Composable RowScope.() -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -110,14 +143,7 @@ fun PageHeader(
             closes -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
             else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
         }
-        Text(
-            title,
-            style = if (sheet) type.titleSmall else type.titleLarge,
-            color = color(LocalPalette.current.text),
-            textAlign = if (sheet) TextAlign.Center else null,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+        content()
     }
 }
 

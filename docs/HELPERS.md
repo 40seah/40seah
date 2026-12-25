@@ -43,13 +43,14 @@ A value or piece that is missing is added here, once.
   - `Tiny`, `Small`: a key's swatch; icon tiles.
   - `Chip`: a chip of one line or more.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
-  - `AppMark`: the app icon's tile on Welcome.
+  - `AppMark`: the app icon's tile, on Welcome and a locked phone.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
+  - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -57,7 +58,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
-  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke.
+  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke; other sizes follow from them.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -68,6 +69,7 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
   columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
+- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, or Skip beside the bar of steps.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
 
 Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
@@ -168,6 +170,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   follow the press through its interaction source, as the round button does to squeeze. Never call `clickable` in a
   screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
+- `rememberPastDoubleTap`: wraps a button's tap so a double tap on what was here before does not press it too, in
+  `NoticeDialog` and on the first run's steps.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
@@ -186,7 +190,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   floating note: the app's soft shadow under a surface-colored shape with a hairline. Never build a card of your
   own.
 - `Modifier.sunken`: a quiet muted surface set into the page rather than raised from it, such as the calendar's
-  switch or the testing notice.
+  switch or the testing notice; in another `fill`, a step's picture.
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
@@ -209,12 +213,13 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions, as on Welcome.
+- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions at any size, as on
+  Welcome and the picture of a locked phone.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
-- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome
-  and the Minhag card.
+- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome,
+  the Minhag card and setup's Minhag step.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
 
@@ -258,7 +263,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
-  keyboard is open. With no title, the body sits in the middle, as on Welcome.
+  keyboard is open.
+- `PageFrame`, `HeaderRow`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row at the foot,
+  and the top row itself, Back or Close with what each page puts after it.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -271,6 +278,14 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ToggleRow`: a row with a switch.
 - `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
 - `Stepper`: a number with − and + beside it.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPage.kt`
+
+- `StepPage`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
+  its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
+  keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page comes.
+- `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
+- `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
@@ -459,7 +474,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
-  or to ask again, takes the next number, and says in `applies` whom it is for.
+  or to ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
+- `nextStep`, `stepBack`, `progress`: on to the next question and back, only from the one on screen, and a question's
+  place in the bar. `changeCity` opens the search over the city found.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -593,11 +610,16 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Progress.kt`
+
+- `Progress`: which step of how many a page is, for the bar of a `StepPage`.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Palette.kt` _(selected)_
 
 - `Palette`: the colors every screen is built from, light and dark.
   - `of`: the dark palette or the light one.
   - `accent`, `onAccent`: the theme's main color and the text on it.
+  - `picture`, `onPicture`: a step's picture and what is drawn on it, and its bar's parts to come and done.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
   - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
@@ -628,10 +650,17 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
+- `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
+  card and the first run's Minhag step show the same.
 - `languageName`: the language row's value.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
   full.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DayCard.kt` _(selected)_
+
+- `DayTimes`: a day's sunrise, sunset and nightfall in its place, and whether they are only approximate there; the day
+  card and the first run's city page show the same.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarScreen.kt` _(selected)_
 
@@ -651,8 +680,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
 
-- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming; the Notifications card and
-  the first run's Reminders step show the same.
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, and what a locked phone
+  shows of them; the Notifications card and the first run's Reminders step show the same.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 
@@ -1088,9 +1117,14 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
 
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/LocationPhone.kt`
+
+- `LocationPhone`: a phone that can be asked for location, allowed or not, with a clock a test can set.
+
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
 
-- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, and keep a list as Samsung does.
+- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
+  an app choose its language.
 - `everyReminderOff`: her notification settings with every kind turned off.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
@@ -1165,6 +1199,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   drawn.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
+- `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
@@ -1172,6 +1207,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
+- `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
@@ -1183,6 +1219,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
+- `shows`: whether any pixel of a drawing is exactly a palette color.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

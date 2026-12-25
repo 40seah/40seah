@@ -196,13 +196,13 @@ fun SettingsScreen(
     }
 }
 
-/** A row that opens a card, with the card's title and icon; without [onClick] it only shows, as on the first run. */
+/** A row that opens a card, with the card's title and icon. */
 @Composable
 internal fun CardRow(
     kind: CardKind,
     value: String? = null,
     detail: String? = null,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
 ) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The rules row, naming the preset; [onClick] opens it. */
@@ -443,15 +443,27 @@ fun LanguageChoices(platform: Platform) {
     Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }
 
-/**
- * The Minhag card: the presets offered (ADR 0048) and, under Custom, a row to its page, the only one with the rules.
- * A named preset with other times first lists the times it replaces and asks (ADR 0042).
- */
+/** The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. */
 @Composable
 private fun MinhagCard(model: AppModel) {
+    val custom = { model.open(Card(CardKind.CUSTOM)) }
+    MinhagChoices(model, custom)
+    if (model.rememberHalachic().isEditable) {
+        Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
+    }
+}
+
+/**
+ * The testing notice and the presets offered (ADR 0048), [onCustom] called once she picks Custom. A named preset with
+ * other times first lists the times it replaces and asks (ADR 0042).
+ */
+@Composable
+fun MinhagChoices(
+    model: AppModel,
+    onCustom: () -> Unit = {},
+) {
     TestingNotice()
     val settings = model.rememberHalachic()
-    val custom = { model.open(Card(CardKind.CUSTOM)) }
     val replace =
         askFirst<PresetId>(
             stringResource(Res.string.minhag_times_title),
@@ -475,11 +487,8 @@ private fun MinhagCard(model: AppModel) {
             replace(preset)
         } else {
             model.choosePreset(preset)
-            if (preset == PresetId.CUSTOM) custom()
+            if (preset == PresetId.CUSTOM) onCustom()
         }
-    }
-    if (settings.isEditable) {
-        Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
     }
 }
 

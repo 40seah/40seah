@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tour.sh <lang>...: screenshots the first run and six screens per language into $TOUR_DIR/<lang>/.
+# tour.sh <lang>...: screenshots two pages of the first run and six screens per language into $TOUR_DIR/<lang>/.
 # All data is synthetic: three made-up start dates and a place search, never a real history.
 set -euo pipefail
 
@@ -28,11 +28,14 @@ add_past_date() {
 first_run() {
   step @welcome_start
   step @setup_continue
+  snap minhag-setup
+  step @setup_continue
   step @place_search_hint 1
   ui type Brooklyn
   sleep 3
   # City names are in English letters in every language.
   step "Brooklyn, NY"
+  snap city-setup
   step @setup_continue
   step @setup_done
   step @offer_past_add

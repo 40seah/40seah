@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.Density
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.SettingScope
@@ -51,7 +50,6 @@ import app.fortyseah.zmanim.ui.res.place_use_current
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
-import org.jetbrains.skia.Bitmap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -68,12 +66,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 class LocationTest : ScreenshotTests() {
     private val clock = TestClock()
     private val store = freshStore(clock)
-    private val platform =
-        object : Platform {
-            override val canRequestLocation = true
-            override var locationAllowed = false
-            override var timeZone: TimeZone? = null
-        }
+    private val platform = LocationPhone()
 
     private fun model() = AppModel(store, platform, clock)
 
@@ -977,8 +970,7 @@ class LocationTest : ScreenshotTests() {
         val dialog = @Composable { TravelDialog(ask, onUpdate = {}, onStayed = { stayed = true }, onSeen = {}) }
         whileComposed(small.width, small.height, Density(1f, LARGEST_FONT), content = dialog) { scene ->
             val time = scene.settle(0)
-            val scrolls = scene.placedNodes().first { it.scrollsUpAndDown() }
-            scrolls.config[SemanticsActions.ScrollBy].action?.invoke(0f, Float.MAX_VALUE)
+            scene.scrollPageBy(Float.MAX_VALUE)
             val scrolled = scene.settle(time)
             val still = string(Res.string.travel_still, brooklyn.label!!)
             scene.tapText(still, scrolled)
@@ -988,10 +980,6 @@ class LocationTest : ScreenshotTests() {
 
     @Composable
     private fun Shown(travel: Travel) = TravelDialog(travel, onUpdate = {}, onStayed = {}, onSeen = {})
-
-    /** Whether any pixel is exactly the palette's [rgb]. */
-    private fun Bitmap.shows(rgb: Int): Boolean =
-        (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }
 
     @Test
     fun theFirstRunIsNotInterruptedToAskWhereSheIs() {

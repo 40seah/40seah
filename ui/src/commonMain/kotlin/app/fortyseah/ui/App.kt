@@ -120,8 +120,8 @@ private fun Screens(
 
         model.setup != null -> {
             // The questions asked are a back stack of their own; on the first, Back is the phone's.
-            NavDisplay(model.setupSteps, onBack = { model.stepBack?.invoke() }) { step ->
-                NavEntry(step, metadata = motion) { FirstRun(step, model, platform) }
+            NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->
+                NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
             }
         }
 

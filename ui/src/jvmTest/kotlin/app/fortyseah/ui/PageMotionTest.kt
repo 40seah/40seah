@@ -7,6 +7,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.preset_chabad
+import app.fortyseah.ui.res.where_title
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -170,9 +171,11 @@ class PageMotionTest {
                 render()
                 repeat(2) { model.nextStep() }
                 render()
-                val step = drawn(left)
+                // Where its title stands, as its picture's round edge is smoothed otherwise at another place.
+                val title = string(Res.string.where_title)
+                val step = assertNotNull(across(title))
                 holdBack(progress = 0.5f)
-                assertEquals(step, drawn(if (moves) right else left), "moves: $moves")
+                assertEquals(if (moves) step + half else step, assertNotNull(across(title)), 0.5f, "moves: $moves")
             }
         }
     }

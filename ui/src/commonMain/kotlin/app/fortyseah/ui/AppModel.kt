@@ -79,6 +79,7 @@ import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.Reminders
@@ -440,14 +441,18 @@ data class KavuaState(
 
 /**
  * The questions the first run asks, in order. After an update a phone is asked once each whose [number] is above the
- * last it was asked ([AppModel.askNew]): a new question, or an old one needing a new answer, takes the next number.
+ * last it was asked ([AppModel.askNew]): one for every phone takes the next number, one for new phones only takes 1.
  */
 enum class SetupStep(
     val number: Int,
+    /** The question this page opens over, a step only while it is open; null for a question of its own. */
+    val over: SetupStep? = null,
 ) {
     WELCOME(1),
     LANGUAGE(1),
+    MINHAG(1),
     WHERE(1),
+    ANOTHER_CITY(1, over = WHERE),
     REMINDERS(2),
     ;
 
@@ -856,8 +861,9 @@ class AppModel(
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
-            SetupStep.WELCOME, SetupStep.WHERE -> true
+            SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE -> true
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
+            SetupStep.ANOTHER_CITY -> setup == step
             SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
         }
 
@@ -865,19 +871,37 @@ class AppModel(
     private fun remindersMayStop(): Boolean =
         platform.notificationsAllowed == true && platform.pausesWhenUnused == true && !notificationPrefs().allOff
 
-    /** The step [offset] places from the one on screen, if there is one. */
-    private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
+    /** The step [offset] places from [step], if there is one. */
+    private fun stepAway(
+        step: SetupStep,
+        offset: Int,
+    ): SetupStep? = steps().run { getOrNull(indexOf(step) + offset) }
 
     /** The steps up to and including the one on screen, a back stack of their own; empty when none is asked. */
     val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
 
-    /** Back on a step goes to the one before; null on the first. */
-    val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
+    /** Where [step] is among the questions asked here, for its bar; null on Welcome and for a question asked alone. */
+    fun progress(step: SetupStep): Progress? {
+        val questions = steps().filter { it != SetupStep.WELCOME && it.over == null }
+        val at = questions.indexOf(step.over ?: step) + 1
+        return Progress(at, questions.size).takeIf { at > 0 && questions.size > 1 }
+    }
 
-    /** The next step, or Today after the last; "Where are you?" waits until a place is known. */
-    fun nextStep() {
-        if (setup == null || (setup == SetupStep.WHERE && place() == null)) return
-        val next = stepAway(1)
+    /** Back on [step] goes to the one before; null on the first. Does nothing once another step is on screen. */
+    fun stepBack(step: SetupStep? = setup): (() -> Unit)? {
+        val before = step?.let { it.over ?: stepAway(it, -1) } ?: return null
+        return { if (setup == step) setup = before }
+    }
+
+    /** Opens the search for another city over "Where are you?"; Back closes it, and so does picking one. */
+    fun changeCity() {
+        if (setup == SetupStep.WHERE) setup = SetupStep.ANOTHER_CITY
+    }
+
+    /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
+    fun nextStep(step: SetupStep) {
+        if (step != setup || (step == SetupStep.WHERE && place() == null)) return
+        val next = stepAway(step, 1)
         if (next == null) askedAll()
         setup = next
     }

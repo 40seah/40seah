@@ -25,6 +25,7 @@ import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TestingNotice
@@ -38,7 +39,6 @@ import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
@@ -68,6 +68,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -198,19 +199,15 @@ class TabsScreenshotTest : ScreenshotTests() {
         onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
     }
 
-    /** Welcome, at a large font too, then Language and "Where are you?", on a phone that has not been set up. */
+    /** Every setup page, on a phone that has not been set up. */
     private fun firstRunShots(
         suffix: String,
         rtl: Boolean,
     ) {
         val model = AppModel(freshStore(clock), platform, clock)
-        val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform) }
+        val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform, now) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
-        var shown = emptyList<String>()
-        // At the large font no word on Welcome may break.
-        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, check = {
-            shown = it.texts()
-        }, content = welcome)
+        val shown = textsDrawn(welcome)
         listOf(
             Res.string.app_name,
             Res.string.welcome_line,
@@ -221,19 +218,23 @@ class TabsScreenshotTest : ScreenshotTests() {
         assertEquals(APP_NAME, string(Res.string.app_name), "the name on Welcome is the one in file names")
         // Past Welcome, so the steps after it show their Back as they do on a phone.
         model.nextStep()
-        themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
-        val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation) }
+        themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform, now) }
+        lightAndDark("setup-minhag-$suffix", rtl) { FirstRun(SetupStep.MINHAG, model, platform, now) }
+        val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation, now) }
         lightAndDark("setup-where-$suffix", rtl, content = where)
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
         val asks = textsDrawn(where)
         assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
         assertTrue(string(Res.string.location_recommended) in asks, "$asks")
-        val allowed = textsDrawn { FirstRun(SetupStep.WHERE, model, allowsLocation) }
+        val allowed = textsDrawn { FirstRun(SetupStep.WHERE, model, allowsLocation, now) }
         assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
         model.chooseDefaultPlace(brooklyn)
         themed("setup-where-picked-$suffix", rtl, content = where)
-        lightAndDark("setup-reminders-$suffix", rtl) {
-            FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true))
+        val lockedPhone = { palette: Palette, bitmap: Bitmap ->
+            assertTrue(bitmap.shows(palette.picture), "the locked phone in $suffix")
+        }
+        lightAndDark("setup-reminders-$suffix", rtl, read = lockedPhone) {
+            FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true), now)
         }
         // Location turned off after a trip: the last known location, then the places of her entries.
         val traveled =
@@ -244,22 +245,12 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
     }
 
-    /** A phone that can be asked for location, and has not allowed it. */
-    private val asksForLocation =
-        object : Platform {
-            override val canRequestLocation = true
-        }
-
-    /** A phone that has allowed location. */
-    private val allowsLocation =
-        object : Platform {
-            override val canRequestLocation = true
-            override val locationAllowed = true
-        }
+    private val asksForLocation = LocationPhone()
+    private val allowsLocation = LocationPhone(locationAllowed = true)
 
     /** What the last question of the first run says on [platform]. */
     private fun remindersPage(platform: Platform): List<String> =
-        textsDrawn { FirstRun(SetupStep.REMINDERS, model(), platform) }
+        textsDrawn { FirstRun(SetupStep.REMINDERS, model(), platform, now) }
 
     @Test
     fun thePhonesOwnLinesComeOnceRemindersAreAllowed() {
@@ -301,7 +292,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                     }
                 }
             opened = 0
-            whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone) }) {
+            whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone, now) }) {
                 it.settle(it.tapOn(it.placedNodes().last { node -> keep in textsOf(node) }, it.settle(0)))
             }
             return opened
@@ -320,17 +311,13 @@ class TabsScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent() {
-        val model = AppModel(freshStore(clock), platform, clock)
-        val proceed = string(Res.string.setup_continue)
-        val where = @Composable { FirstRun(SetupStep.WHERE, model, platform) }
-
-        fun scrolls(window: TestWindow) =
-            nodesDrawn(content = where, window = window) { node ->
-                if (proceed in textsOf(node)) listOf(node.scrollers(VerticalScrollAxisRange).any()) else emptyList()
-            }
-        assertEquals(listOf(false), scrolls(TestWindow.PHONE), "pinned at the foot")
-        assertEquals(listOf(true), scrolls(TestWindow.TYPING), "scrolling after the content")
+    fun setupIsWholeInEveryWindow() {
+        val phone = ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true)
+        val nowhere = AppModel(freshStore(clock), phone, clock)
+        val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { chooseDefaultPlace(brooklyn) }
+        val pages: Map<String, @Composable () -> Unit> =
+            SetupStep.entries.associate { step -> step.name.lowercase() to { FirstRun(step, inBrooklyn, phone, now) } }
+        wholeInEveryWindow("setup", pages + ("nowhere" to { FirstRun(SetupStep.WHERE, nowhere, asksForLocation, now) }))
     }
 
     @Test

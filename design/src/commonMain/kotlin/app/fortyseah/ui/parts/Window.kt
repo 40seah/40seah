@@ -25,6 +25,7 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
+import app.fortyseah.ui.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.StringResource
@@ -76,7 +77,7 @@ fun <T : FrameTab> TabFrame(
                     icon = { LineIconView(tab.icon, LocalContentColor.current, size = Sizes.ToolbarIcon) },
                     // A tab has a quarter of a phone's width, so its name grows only so far: past it, a word breaks.
                     label = {
-                        CapFontScale(TAB_FONT_SCALE) {
+                        CapFontScale(SHARED_ROW_FONT_SCALE) {
                             Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall)
                         }
                     },
@@ -92,6 +93,3 @@ fun <T : FrameTab> TabFrame(
         content(Modifier.wholePage())
     }
 }
-
-/** The largest a tab's name grows with the phone's font size, the most four names fit across a phone in each language. */
-private const val TAB_FONT_SCALE = 1.3f

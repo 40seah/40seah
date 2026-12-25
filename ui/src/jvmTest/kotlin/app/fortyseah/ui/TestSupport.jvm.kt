@@ -5,9 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -38,6 +36,11 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
+
+/** Goes on from the setup question on screen, if there is one, as its button does. */
+fun AppModel.nextStep() {
+    setup?.let(::nextStep)
+}
 
 /** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
@@ -157,25 +160,18 @@ class AppScene internal constructor(
 
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
-        page().config[SemanticsActions.ScrollBy].action?.invoke(0f, px)
+        scene.scrollPageBy(px)
         render()
     }
 
     /** How far the page on top is scrolled down, in px. */
-    fun pageScroll(): Float = page().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    fun pageScroll(): Float = scene.pageScroll()
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
 
     /** The node showing [text] on the topmost layer that does. */
     private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
-
-    /** The page on top: the largest node that scrolls up and down. */
-    private fun page(): SemanticsNode =
-        scene
-            .placedNodes()
-            .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
-            .maxBy { it.size.width * it.size.height }
 }
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
@@ -243,3 +239,7 @@ object NoEntryActions : EntryActions {
 
     override fun deleteEditing() {}
 }
+
+/** Whether any pixel is exactly the palette's [rgb]. */
+fun Bitmap.shows(rgb: Int): Boolean =
+    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }

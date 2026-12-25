@@ -18,6 +18,7 @@ import app.fortyseah.ui.settings.HowToGroup
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.TodayPicture
 import app.fortyseah.ui.settings.WeeksPicture
+import app.fortyseah.ui.setup.LockedReminder
 import app.fortyseah.ui.text.Term
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,8 +111,9 @@ class HowToScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun aPictureIsSilentAndTakesNoTaps() =
-        listOf<@Composable () -> Unit>({ TodayPicture() }, { WeeksPicture() }).forEach { picture ->
+    fun aPictureIsSilentAndTakesNoTaps() {
+        val pictures = listOf<@Composable () -> Unit>({ TodayPicture() }, { WeeksPicture() }, { LockedReminder() })
+        pictures.forEach { picture ->
             val heard =
                 nodesDrawn(content = picture) { node ->
                     // The tree tests read keeps what a screen reader is not told, under the node that hides it.
@@ -121,6 +123,7 @@ class HowToScreenshotTest : ScreenshotTests() {
                 }
             assertEquals(emptyList(), heard, "heard or tapped in a picture")
         }
+    }
 
     @Test
     fun aRowIsOneStopForAScreenReader() {
