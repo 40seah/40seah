@@ -979,7 +979,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
-- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times.
+- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times; `minhagRules` leaves out her
+  own answers, for a calendar that is not hers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
@@ -996,7 +997,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
-- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
+- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`). In memory with no name on
+  Android, by `openMemoryDriver` on iOS, and as `:memory:` on a computer.
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
 

@@ -99,16 +99,18 @@ class SettingsRepository internal constructor(
         value: JsonElement?,
     ) = if (value == null) remove(key) else put(key, value)
 
-    /**
-     * The halachic settings the engine uses: a named preset as it is, or Custom with the rules she edited and the
-     * times in the zmanim table; with the user's kavua decisions and her rav's answers.
-     */
-    fun halachic(): HalachicSettings {
+    /** Her minhag alone: a named preset as it is, or Custom with the rules she edited and the zmanim table's times. */
+    fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
-        val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
-        val hers = settings.copy(time = time, kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan())
-        return SettingsCodec.withRavAnswers(hers, ravAnswers())
+        return if (settings.isEditable) settings.copy(time = ZmanimTable.timeRules(settings.time, ::text)) else settings
     }
+
+    /** The halachic settings the engine uses: her minhag, with her kavua decisions, bedikos and rav's answers. */
+    fun halachic(): HalachicSettings =
+        SettingsCodec.withRavAnswers(
+            minhagRules().copy(kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan()),
+            ravAnswers(),
+        )
 
     /**
      * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
