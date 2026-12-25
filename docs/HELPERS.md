@@ -492,10 +492,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   whether an entry is of today, so its city is where she is.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
-- `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
-  or to ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
-- `nextStep`, `stepBack`, `progress`: on to the next question and back, only from the one on screen, and a question's
-  place in the bar. `changeCity` opens the search over the city found.
+- `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
+  ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
+- `nextStep`, `stepBack`, `endSetup`, `progress`: on to the next step, back, or out of the rest for good, only from the
+  one on screen, and a question's place in the bar. `changeCity` opens the search over the city found.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -541,6 +541,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
+
+- `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
+  finger does on it. A new page is one entry and its strings (ADR 0101).
+- `TourPicture`, `TourNames`: one page's picture with its Pause or Play again, and the names its finger looks for.
+- `TourCalendar`: the app's model over a made-up calendar in memory, at a clock the tour moves.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
