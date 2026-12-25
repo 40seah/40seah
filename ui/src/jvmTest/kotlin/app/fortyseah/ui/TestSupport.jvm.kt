@@ -57,17 +57,21 @@ fun pressBack(
 ): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
 /**
- * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
- * [AppScene.save], as the phone gives it back after the activity is recreated. Its delays run on [waits].
+ * The app for [model] kept on screen in [window], right to left if [rtl], while [act] works it, its saved state
+ * [restored] from an earlier [AppScene.save], as after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
     waits: CoroutineContext = Dispatchers.Unconfined,
+    window: TestWindow = TestWindow.PHONE,
+    rtl: Boolean = false,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(waits = waits, content = { app.Content(model) }) { app.on(it).act() }
+    return whileComposed(window.width, window.height, rtl = rtl, waits = waits, content = { app.Content(model) }) {
+        app.on(it).act()
+    }
 }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
@@ -152,6 +156,14 @@ class AppScene internal constructor(
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
+
+    /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
+    fun across(text: String): Float? =
+        scene
+            .placedNodes()
+            .lastOrNull { text in textsOf(it) }
+            ?.positionInRoot
+            ?.x
 
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {

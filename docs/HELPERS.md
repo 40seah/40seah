@@ -123,6 +123,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   and under the title otherwise, so no word of the title breaks. `start` stands where the icon would.
 - `NumberTile`: a step's number in the tile an icon has, as a row's `start`, for a list to follow in order.
 - `PageTitle`: the title at the top of a tab's page.
+- `wholePage`: a page over the whole window: its background, clear of the system bars, the camera and the keyboard.
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
@@ -202,9 +203,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 The app's frame, as Material's navigation suite places it for the window (ADR 0062).
 
 - `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
-  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, in the page's color,
-  its content clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`). Material hides
-  the bar or rail while a page covers the whole window.
+  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
+  room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
+  (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -514,7 +515,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/PageMotion.kt`
 
 - `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
-  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use it.
+  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
+  it.
 - `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
@@ -1174,9 +1176,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
-- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, reads its pixels,
-  presses Back, holds it part way or lets it go, taps a text once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and
-  saves its state to draw it again as after a recreation.
+- `drawingApp`, `AppScene`: the app kept on screen, a phone's unless given a window, while a test works it: draws
+  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text
+  once, or twice as a double tap, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its
+  state to draw it again as after a recreation.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.

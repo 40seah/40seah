@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -64,7 +62,6 @@ fun CardPage(
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val p = LocalPalette.current
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
@@ -73,7 +70,7 @@ fun CardPage(
     // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
     val latestBottom by rememberUpdatedState(bottom)
     val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
-    Column(Modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
+    Column(Modifier.wholePage()) {
         if (title != null) PageHeader(title, onBack)
         BoxWithConstraints(Modifier.weight(1f)) {
             Column(

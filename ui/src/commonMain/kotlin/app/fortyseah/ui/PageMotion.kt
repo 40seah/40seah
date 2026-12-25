@@ -19,7 +19,7 @@ import app.fortyseah.ui.theme.underFinger
 
 private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None
 
-/** Added to a tab page's [pageMotion]: a tapped tab shows at once, as on both phones, and only a held Back slides it. */
+/** Added to a tab page's [pageMotion]: a tapped tab shows at once, as on both phones; only a held Back slides it. */
 internal val TAPPED_AT_ONCE =
     NavDisplay.transitionSpec { NO_MOTION } + NavDisplay.popTransitionSpec { NO_MOTION }
 

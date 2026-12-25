@@ -1,8 +1,6 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -16,6 +14,7 @@ import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.SwitchCard
+import app.fortyseah.ui.parts.wholePage
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain
@@ -31,8 +30,6 @@ import app.fortyseah.ui.res.backup_phone_choices
 import app.fortyseah.ui.res.lock_unlock
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.shortDateText
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.color
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,10 +42,9 @@ fun LockScreen(
     platform: Platform,
     onUnlocked: () -> Unit,
 ) {
-    val p = LocalPalette.current
     val ask = { platform.authenticate { if (it) onUnlocked() } }
     LaunchedEffect(Unit) { ask() }
-    Box(Modifier.fillMaxSize().background(color(p.background)), contentAlignment = Alignment.Center) {
+    Box(Modifier.wholePage(), contentAlignment = Alignment.Center) {
         OutlineButton(stringResource(Res.string.lock_unlock), ask)
     }
 }
