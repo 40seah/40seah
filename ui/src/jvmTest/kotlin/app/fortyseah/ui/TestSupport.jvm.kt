@@ -12,6 +12,7 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
@@ -36,6 +37,9 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
+
+/** Opens the tour's database in memory, as a real phone does. */
+val tourDriver = { openDriver(":memory:") }
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {

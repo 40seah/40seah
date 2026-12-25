@@ -1,6 +1,5 @@
 package app.fortyseah.ui
 
-import app.fortyseah.data.openDriver
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
@@ -36,7 +35,7 @@ class TourCalendarTest {
     private fun tellsTheStory(
         name: String,
         rules: HalachicSettings,
-    ) = TourCalendar(openDriver(":memory:"), rules).run {
+    ) = TourCalendar(tourDriver(), rules).run {
         fun lines() = today().view.lines
         toHefsekDay()
         assertEquals(Action.HEFSEK, today().view.action, name)

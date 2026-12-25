@@ -842,7 +842,9 @@
     <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">Tour</string>
-    <string name="tour_coming_soon">A tour of the app is coming soon.</string>
+    <string name="tour_offer_title">You’re all set</string>
+    <string name="tour_offer_line">Would you like a quick look around? It’s four short pages.</string>
+    <string name="tour_show">Show me around</string>
     <string name="tour_pause">Pause</string>
     <string name="tour_play">Play</string>
     <string name="tour_again">Play again</string>

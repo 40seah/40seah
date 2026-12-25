@@ -834,7 +834,9 @@
     <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">סיור באפליקציה</string>
-    <string name="tour_coming_soon">סיור באפליקציה יגיע בקרוב.</string>
+    <string name="tour_offer_title">הכול מוכן</string>
+    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אלו ארבעה דפים קצרים.</string>
+    <string name="tour_show">לסיור</string>
     <string name="tour_pause">השהיה</string>
     <string name="tour_play">הפעלה</string>
     <string name="tour_again">הפעלה מחדש</string>

@@ -1,12 +1,17 @@
 package app.fortyseah.ui.setup
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -18,6 +23,7 @@ import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PictureIcon
+import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.SoftShape
 import app.fortyseah.ui.parts.StepPage
@@ -30,11 +36,14 @@ import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.moved_plain
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.notif_about
+import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.setup_continue
-import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
+import app.fortyseah.ui.res.tour_offer_line
+import app.fortyseah.ui.res.tour_offer_title
+import app.fortyseah.ui.res.tour_show
 import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
@@ -46,6 +55,7 @@ import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.settings.rememberNotificationsAllowed
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.tour.Tour
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -133,11 +143,31 @@ fun FirstRun(
                 stringResource(Res.string.section_reminders),
                 stringResource(Res.string.notif_about),
                 picture = { LockedReminder() },
-                button = if (allowed) Res.string.setup_done else Res.string.setup_later,
+                button = if (allowed) Res.string.setup_continue else Res.string.setup_later,
             ) {
                 ReminderPermissions(model, platform)
                 Note(stringResource(Res.string.setup_later_in_settings))
             }
+        }
+
+        SetupStep.FINISH -> {
+            Question(
+                step,
+                model,
+                stringResource(Res.string.tour_offer_title),
+                stringResource(Res.string.tour_offer_line),
+                picture = { PictureIcon(SoftOutline.NINE, LineIcon.CHECK) },
+                button = Res.string.tour_show,
+                centered = true,
+                instead = Res.string.offer_dismiss,
+            ) {}
+        }
+
+        SetupStep.TOUR -> {
+            val end = { model.endSetup(step) }
+            // Also the phone's Back, on the tour's first page.
+            NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = end)
+            Tour(model, onBack = end, onDone = end)
         }
     }
 }
@@ -171,7 +201,10 @@ private fun CitySearch(
     }
 }
 
-/** The page of [step]: its bar and Back, its [button] at the foot, on once [enabled], and Skip if [skippable]. */
+/**
+ * The page of [step]: its bar and Back, its [button] at the foot, on once [enabled], and Skip if [skippable]. [instead]
+ * is over the button, and leaves out what follows.
+ */
 @Composable
 private fun Question(
     step: SetupStep,
@@ -183,6 +216,7 @@ private fun Question(
     enabled: Boolean = true,
     skippable: Boolean = false,
     centered: Boolean = false,
+    instead: StringResource? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pastDoubleTap = rememberPastDoubleTap()
@@ -191,7 +225,12 @@ private fun Question(
         title,
         line,
         model.stepBack(step)?.let(pastDoubleTap),
-        bottom = { MainButton(stringResource(button), next, enabled = enabled) },
+        bottom = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                instead?.let { QuietButton(stringResource(it), pastDoubleTap { model.endSetup(step) }) }
+                MainButton(stringResource(button), next, enabled = enabled)
+            }
+        },
         picture = picture,
         progress = model.progress(step),
         onSkip = next.takeIf { skippable },

@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
+import app.fortyseah.design.res.skip
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Tint
@@ -12,18 +13,22 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.how_to_open_calendar
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_how_to
-import app.fortyseah.ui.res.tour_coming_soon
+import app.fortyseah.ui.res.settings_tour
+import app.fortyseah.ui.res.tour_today_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.HowToGroup
 import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.TodayPicture
 import app.fortyseah.ui.settings.WeeksPicture
 import app.fortyseah.ui.setup.LockedReminder
 import app.fortyseah.ui.text.Term
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** Help, How to: its list, its pages, and where they lead (ADR 0096). */
 class HowToScreenshotTest : ScreenshotTests() {
@@ -158,8 +163,29 @@ class HowToScreenshotTest : ScreenshotTests() {
         }
 
     @Test
-    fun theTourSaysItIsComing() {
-        assertTrue(string(Res.string.tour_coming_soon) in textsDrawn { Shown(Card(CardKind.TOUR)) })
+    fun helpOpensTheTourAndClosingItGoesBackToHelp() {
+        val model = modelOn(ReminderPhone(memoryDriver = tourDriver))
+        drawingApp(model) {
+            model.selectTab(Tab.Settings)
+            render()
+            for (closed in listOf<AppScene.() -> Unit>({ tap(string(DesignRes.string.skip)) }, { pressBack() })) {
+                model.open(Card(CardKind.TOUR))
+                render()
+                assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
+                closed()
+                assertEquals(Page.Home(Tab.Settings), model.pages.last())
+                render()
+            }
+        }
+    }
+
+    @Test
+    fun aPhoneWithoutTheTourHasNoRowForIt() {
+        val row = string(Res.string.settings_tour)
+
+        fun rows(phone: Platform) = textsDrawn { SettingsScreen(modelOn(phone), phone) }
+        assertTrue(row in rows(ReminderPhone(memoryDriver = tourDriver)))
+        assertFalse(row in rows(ReminderPhone()))
     }
 
     private companion object {

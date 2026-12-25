@@ -31,6 +31,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.AppPages
 import app.fortyseah.ui.NoPlatform
 import app.fortyseah.ui.Tab
@@ -187,17 +188,18 @@ private val LOOK = 1.seconds
 private val DAY = 700.milliseconds
 
 /**
- * Four short pages that play the app itself on a made-up calendar kept by her own [rules], in a database [driver] opens
- * in memory. [onBack] is Back on the first page, and [onDone] Done or Skip.
+ * Four short pages that play the app itself on a made-up calendar, kept by the minhag of [model] and in memory only.
+ * [onBack] is Back on the first page, and [onDone] Done or Skip.
  */
 @Composable
 internal fun Tour(
-    rules: HalachicSettings,
-    driver: () -> SqlDriver,
+    model: AppModel,
     onBack: () -> Unit,
     onDone: () -> Unit,
     pager: PagerState = rememberPagerState { TourPage.entries.size },
 ) {
+    val driver = model.platform.memoryDriver ?: return
+    val rules = remember { model.minhagRules() }
     val pages = TourPage.entries
     val scope = rememberCoroutineScope()
     val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())

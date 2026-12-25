@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import app.fortyseah.data.openDriver
+import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.StatusLine
@@ -17,6 +17,8 @@ import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.parts.SHOWCASE
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
@@ -48,13 +50,14 @@ import app.fortyseah.design.res.Res as DesignRes
 /** The tour's four pages: what each plays, that it ends, and what takes her through them. */
 class TourTest : ScreenshotTests() {
     private val rules = Presets.of(PresetId.CHASSIDISH)
+    private val model = ReminderPhone(memoryDriver = tourDriver).let { AppModel(freshStore(), it) }
 
     /** One page's picture on its own, over a calendar the test can read. */
     private inner class Played(
         private val page: TourPage,
         private val lessMotion: Boolean = false,
     ) {
-        val calendar = TourCalendar(openDriver(":memory:"), rules).also(page.start)
+        val calendar = TourCalendar(tourDriver(), rules).also(page.start)
         val model get() = calendar.model
         var resting by mutableStateOf(true)
         var again = 0
@@ -198,7 +201,7 @@ class TourTest : ScreenshotTests() {
     private fun <T> touring(act: ImageComposeScene.(left: () -> String?) -> T): T {
         var left: String? = null
         return whileComposed(content = {
-            Tour(rules, { openDriver(":memory:") }, onBack = { left = "back" }, onDone = { left = "done" })
+            Tour(model, onBack = { left = "back" }, onDone = { left = "done" })
         }) { it.act { left } }
     }
 
@@ -247,6 +250,27 @@ class TourTest : ScreenshotTests() {
     }
 
     @Test
+    fun theTourTouchesNothingOfHers() {
+        val store = freshStore().also { it.add(sampleCycle()) }
+        val hers = AppModel(store, ReminderPhone(memoryDriver = tourDriver)).pastFirstRun()
+
+        fun kept() = RecordsFile.write(store) to store.settings.all()
+        val before = kept()
+        val revision = hers.revision
+        whileComposed(content = {
+            CompositionLocalProvider(LocalReduceMotion provides true) { Tour(hers, {}, {}) }
+        }) { scene ->
+            var time = scene.settle(0L)
+            repeat(TourPage.entries.size - 1) {
+                time =
+                    scene.settle(scene.tapText(string(Res.string.setup_continue), time))
+            }
+        }
+        assertEquals(before, kept())
+        assertEquals(revision, hers.revision)
+    }
+
+    @Test
     fun aScreenReaderReadsTheHeadingAndTheSentenceAndNothingOfThePicture() =
         touring {
             val page = TourPage.entries.first()
@@ -263,8 +287,7 @@ class TourTest : ScreenshotTests() {
                 page.name.lowercase() to {
                     CompositionLocalProvider(LocalReduceMotion provides true) {
                         Tour(
-                            rules,
-                            { openDriver(":memory:") },
+                            model,
                             {},
                             {},
                             rememberPagerState(page.ordinal) { TourPage.entries.size },

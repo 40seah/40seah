@@ -39,7 +39,7 @@ import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
-import app.fortyseah.ui.res.setup_done
+import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
 import app.fortyseah.ui.res.testing_notice_body
@@ -275,11 +275,11 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
         val later = string(Res.string.setup_later)
-        val done = string(Res.string.setup_done)
+        val proceed = string(Res.string.setup_continue)
         val before = remindersPage(ReminderPhone(false))
-        assertTrue(later in before && done !in before, "$before")
+        assertTrue(later in before && proceed !in before, "$before")
         val after = remindersPage(ReminderPhone())
-        assertTrue(done in after && later !in after, "$after")
+        assertTrue(proceed in after && later !in after, "$after")
         assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
     }
 
@@ -316,11 +316,15 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun setupIsWholeInEveryWindow() {
-        val phone = ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true)
+        val phone =
+            ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true, memoryDriver = tourDriver)
         val nowhere = AppModel(freshStore(clock), phone, clock)
         val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { chooseDefaultPlace(brooklyn) }
         val pages: Map<String, @Composable () -> Unit> =
-            SetupStep.entries.associate { step -> step.name.lowercase() to { FirstRun(step, inBrooklyn, phone, now) } }
+            (SetupStep.entries - SetupStep.TOUR).associate { step ->
+                step.name.lowercase() to
+                    { FirstRun(step, inBrooklyn, phone, now) }
+            }
         wholeInEveryWindow("setup", pages + ("nowhere" to { FirstRun(SetupStep.WHERE, nowhere, asksForLocation, now) }))
     }
 
