@@ -172,7 +172,7 @@ internal fun CountdownArea(
                 .height(Sizes.Button)
                 .clip(CircleShape)
                 .background(color(colors.fill).copy(alpha = if (enabled) 1f else 0.4f))
-                .press(countdown::submit, enabled = enabled),
+                .press(countdown::submit, label = stringResource(Res.string.submit), enabled = enabled),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.

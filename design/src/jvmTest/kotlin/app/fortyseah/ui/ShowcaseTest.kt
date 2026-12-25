@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.Explained
+import app.fortyseah.ui.parts.FoldingRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.Showcase
 import app.fortyseah.ui.parts.ShowcaseState
@@ -47,7 +48,7 @@ class ShowcaseTest : ScreenshotTests() {
     ) {
         state = rememberShowcase()
         LaunchedEffect(Unit) { state.play() }
-        Box(Modifier.padding(MARGIN.dp)) { Showcase(state, Modifier.fillMaxSize(), content) }
+        Box(Modifier.padding(MARGIN.dp)) { Showcase(state, content) }
     }
 
     /** Two pieces of one name, far apart, each telling [onTap] which it is. */
@@ -164,6 +165,44 @@ class ShowcaseTest : ScreenshotTests() {
     fun aScreenReaderHearsNothingOfThePicture() {
         val picture = @Composable { Picture { Text("Unheard", Modifier.press({}, label = "Open")) } }
         whileComposed(content = picture) { assertEquals(emptyList(), it.heard()) }
+    }
+
+    @Test
+    fun theFingerTapsAFoldingRowOnItsLabel() {
+        val picture = @Composable {
+            Picture(
+                { tap("Why") },
+            ) { FoldingRow("Night", "6 PM to 6 AM", "Why", "Dusk comes first") }
+        }
+        whileComposed(content = picture) { scene ->
+            val time = scene.playUntil { "Dusk comes first" in scene.texts() }
+            assertTrue(
+                assertNotNull(state.placeOf("Why", 0)).left > TestWindow.PHONE.width / 2f,
+                "at the end of the row",
+            )
+            scene.settle(time)
+        }
+    }
+
+    @Test
+    fun pausedWhileItMovesCloserItGoesNoFurther() {
+        var further = false
+        val picture =
+            @Composable {
+                Picture({
+                    closeOn("Open")
+                    further = true
+                }) { TwoOfAName {} }
+            }
+        whileComposed(content = picture) { scene ->
+            var time = scene.settle(0L, frames = 6)
+            state.playing = false
+            time = scene.settle(time)
+            assertFalse(further)
+            state.playing = true
+            scene.settle(time)
+            assertTrue(further)
+        }
     }
 
     @Test

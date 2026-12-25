@@ -62,7 +62,9 @@ import app.fortyseah.ui.today.WhatsNewList
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.today.notesOf
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
@@ -73,6 +75,8 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -486,5 +490,21 @@ class TabsScreenshotTest : ScreenshotTests() {
         const val LONGEST_LABEL = 40
 
         const val NOON = 12
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun todayMovesOnWhileTheAppStaysOpen() {
+        val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
+        val model = AppModel(freshStore(clock), NoPlatform, clock).pastFirstRun()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            render()
+            assertTrue(texts().any { it.startsWith("Wednesday") }, "${texts()}")
+            clock.advance(1.days)
+            waits.advance(1.minutes)
+            render()
+            assertTrue(texts().any { it.startsWith("Thursday") }, "${texts()}")
+        }
     }
 }

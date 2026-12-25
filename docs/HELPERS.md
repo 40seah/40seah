@@ -51,7 +51,8 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
-  - `Showcase`, `Finger`: the widest a picture that plays the app's own screen is, and the finger in it.
+  - `Showcase`, `ShowcaseFloor`, `Finger`: the widest and the lowest a picture that plays the app's own screen is, and
+    the finger in it.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -302,6 +303,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
   `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
 - `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
+- `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
   `Modifier.press` and `TermText` have it already, so a piece drawn with them needs nothing more.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -47,6 +48,7 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
@@ -113,13 +115,17 @@ class ShowcaseState internal constructor(
         var last: Long? = null
         while (left > Duration.ZERO) {
             if (!playing) {
-                snapshotFlow { playing }.first { it }
+                untilPlaying()
                 last = null
             }
             val frame = withFrameNanos { it }
             last?.let { left -= (frame - it).nanoseconds }
             last = frame
         }
+    }
+
+    private suspend fun untilPlaying() {
+        snapshotFlow { playing }.first { it }
     }
 
     /**
@@ -134,6 +140,8 @@ class ShowcaseState internal constructor(
         if (!still) {
             piece.bringIntoView()
             press(piece)
+            // Paused while the finger moved: nothing new begins.
+            untilPlaying()
         }
         piece.onTap()
         if (!still) handSeen.animateTo(0f, fading)
@@ -162,11 +170,13 @@ class ShowcaseState internal constructor(
         val at = settled(piece).center.y
         if (closeness.value > 0f) middle.animateTo(at, moving) else middle.snapTo(at)
         closeness.animateTo(1f, moving)
+        untilPlaying()
     }
 
     /** Looks at the whole screen. */
     suspend fun wide() {
         closeness.animateTo(0f, moving)
+        untilPlaying()
     }
 
     private suspend fun find(
@@ -224,6 +234,9 @@ fun rememberShowcase(): ShowcaseState {
     return remember(still) { ShowcaseState(still, moving, pointing, fading) }
 }
 
+/** Marks a [Showcase]'s frame, so a test of the page round it can leave out what the frame cuts off on purpose. */
+const val SHOWCASE = "showcase"
+
 /**
  * The app's own screen, [content], in a frame [state] plays it in. It takes no touch, so a swipe over it reaches the
  * page it is on; a screen reader and the keyboard pass it by; and its sheets open inside it.
@@ -231,21 +244,21 @@ fun rememberShowcase(): ShowcaseState {
 @Composable
 fun Showcase(
     state: ShowcaseState,
-    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(Corner.Card)
     Box(
-        modifier
+        Modifier
             .widthIn(max = Sizes.Showcase)
             .fillMaxSize()
             .onPlaced { state.frame = it.size.toSize() }
             .sunken(shape, p.picture)
             .border(Sizes.Line, color(p.border), shape)
-            .clearAndSetSemantics {},
+            .clearAndSetSemantics { testTag = SHOWCASE },
     ) {
-        CompositionLocalProvider(LocalShowcase provides state) {
+        // Nothing is kept of what it did, so it begins afresh each time it is drawn.
+        CompositionLocalProvider(LocalShowcase provides state, LocalSaveableStateRegistry provides null) {
             Box(
                 Modifier
                     .screenOf(state, shape)

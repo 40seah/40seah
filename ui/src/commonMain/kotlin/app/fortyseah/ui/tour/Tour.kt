@@ -1,0 +1,321 @@
+package app.fortyseah.ui.tour
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventState
+import app.cash.sqldelight.db.SqlDriver
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.ui.AppPages
+import app.fortyseah.ui.NoPlatform
+import app.fortyseah.ui.Tab
+import app.fortyseah.ui.parts.Explained
+import app.fortyseah.ui.parts.FillOrScroll
+import app.fortyseah.ui.parts.IconAction
+import app.fortyseah.ui.parts.MainButton
+import app.fortyseah.ui.parts.Showcase
+import app.fortyseah.ui.parts.ShowcaseState
+import app.fortyseah.ui.parts.StepPager
+import app.fortyseah.ui.parts.StepTitle
+import app.fortyseah.ui.parts.pageSides
+import app.fortyseah.ui.parts.rememberShowcase
+import app.fortyseah.ui.parts.scrollingPage
+import app.fortyseah.ui.parts.wholePage
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_done
+import app.fortyseah.ui.res.submit
+import app.fortyseah.ui.res.tour_again
+import app.fortyseah.ui.res.tour_calendar_line
+import app.fortyseah.ui.res.tour_calendar_title
+import app.fortyseah.ui.res.tour_pause
+import app.fortyseah.ui.res.tour_play
+import app.fortyseah.ui.res.tour_record_line
+import app.fortyseah.ui.res.tour_record_title
+import app.fortyseah.ui.res.tour_today_line
+import app.fortyseah.ui.res.tour_today_title
+import app.fortyseah.ui.res.tour_words_line
+import app.fortyseah.ui.res.tour_words_title
+import app.fortyseah.ui.res.why
+import app.fortyseah.ui.text.Term
+import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.typeName
+import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.motion
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+/** What the finger looks for on a [TourPage], by the names a screen reader says. */
+internal class TourNames(
+    val hefsek: String,
+    val submit: String,
+    val why: String,
+    /** The day with the next onah beinonis, and which of that day's onahs it is. */
+    val day: String,
+    val onah: Int,
+)
+
+/**
+ * The tour's pages. Each opens on its own calendar as [start] leaves it, then [play]s the app's pages on it by real taps
+ * and rests on the last picture.
+ */
+internal enum class TourPage(
+    val title: StringResource,
+    val line: StringResource,
+    val start: TourCalendar.() -> Unit,
+    val play: suspend ShowcaseState.(TourCalendar, TourNames) -> Unit,
+) {
+    TODAY(
+        Res.string.tour_today_title,
+        Res.string.tour_today_line,
+        start = {
+            toHefsekDay()
+            record(Action.HEFSEK)
+            repeat(3) { nextDay() }
+        },
+        play = { calendar, names ->
+            rest(LOOK)
+            closeOn(names.why)
+            repeat(4) {
+                calendar.nextDay()
+                rest(DAY)
+            }
+            calendar.toMikvahNight()
+            rest(LOOK)
+            calendar.record(Action.MIKVAH)
+            calendar.nextDay()
+            rest(LOOK)
+            wide()
+        },
+    ),
+    RECORD(
+        Res.string.tour_record_title,
+        Res.string.tour_record_line,
+        start = { toHefsekDay() },
+        play = { calendar, names ->
+            rest(LOOK)
+            if (still) {
+                calendar.record(Action.HEFSEK)
+            } else {
+                tap(names.hefsek)
+                closeOn(names.submit)
+                snapshotFlow { calendar.model.entry.draft }.first { it == null }
+                rest(LOOK)
+                wide()
+            }
+        },
+    ),
+    CALENDAR(
+        Res.string.tour_calendar_title,
+        Res.string.tour_calendar_line,
+        start = {
+            throughTheMikvah()
+            model.selectTab(Tab.Calendar)
+        },
+        play = { _, names ->
+            rest(LOOK)
+            tap(names.day)
+            closeOn(names.why, names.onah)
+            rest(LOOK)
+            tap(names.why, names.onah)
+            rest(LOOK)
+        },
+    ),
+    WORDS(
+        Res.string.tour_words_title,
+        Res.string.tour_words_line,
+        start = {
+            throughTheMikvah()
+            model.showDay(nextOnahBeinonis().first)
+        },
+        play = { _, names ->
+            closeOn(names.why, names.onah)
+            rest(LOOK)
+            tap(names.why, names.onah)
+            rest(LOOK)
+            tap(Term.ONAH_BEINONIS.key)
+            wide()
+        },
+    ),
+}
+
+/** From the sighting to the day after the mikvah, with the next month's onahs ahead. */
+private fun TourCalendar.throughTheMikvah() {
+    toHefsekDay()
+    record(Action.HEFSEK)
+    toMikvahNight()
+    record(Action.MIKVAH)
+    nextDay()
+}
+
+/** Long enough to take in a picture before the next thing happens on it. */
+private val LOOK = 1.seconds
+
+/** How long each day of the seven stays before the next. */
+private val DAY = 700.milliseconds
+
+/**
+ * Four short pages that play the app itself on a made-up calendar kept by her own [rules], in a database [driver] opens
+ * in memory. [onBack] is Back on the first page, and [onDone] Done or Skip.
+ */
+@Composable
+internal fun Tour(
+    rules: HalachicSettings,
+    driver: () -> SqlDriver,
+    onBack: () -> Unit,
+    onDone: () -> Unit,
+    pager: PagerState = rememberPagerState { TourPage.entries.size },
+) {
+    val pages = TourPage.entries
+    val scope = rememberCoroutineScope()
+    val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+    val at = pager.currentPage
+    val go: (Int) -> Unit = { page -> scope.launch { pager.animateScrollToPage(page, animationSpec = moving) } }
+    val back = { go(at - 1) }
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), at > 0, onBackCompleted = back)
+    val last = at == pages.lastIndex
+    StepPager(
+        pager,
+        onBack = if (at > 0) back else onBack,
+        onSkip = onDone.takeUnless { last },
+        bottom = {
+            MainButton(
+                stringResource(if (last) Res.string.setup_done else Res.string.setup_continue),
+                { if (last) onDone() else go(at + 1) },
+            )
+        },
+    ) { shown ->
+        val page = pages[shown]
+        BoxWithConstraints(Modifier.fillMaxSize().pageSides()) {
+            val title = @Composable { StepTitle(stringResource(page.title), stringResource(page.line)) }
+            val picture = @Composable { PlayedAgain(page, rules, driver, resting = pager.settledPage == shown) }
+            // Beside each other on a low page, if larger text still leaves the title a column to read in.
+            val forTitle = Sizes.ShowcaseFloor * LocalDensity.current.fontScale
+            if (maxWidth > maxHeight && maxWidth >= Sizes.ShowcaseFloor + forTitle) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).scrollingPage()) { title() }
+                    FillOrScroll(Sizes.ShowcaseFloor, above = {}, below = {}, Modifier.weight(1f)) { picture() }
+                }
+            } else {
+                FillOrScroll(Sizes.ShowcaseFloor, above = title, below = {}, Modifier.fillMaxSize()) { picture() }
+            }
+        }
+    }
+}
+
+/** [page]'s picture, on a new calendar each time it is played. */
+@Composable
+private fun PlayedAgain(
+    page: TourPage,
+    rules: HalachicSettings,
+    driver: () -> SqlDriver,
+    resting: Boolean,
+) {
+    var round by remember { mutableIntStateOf(0) }
+    key(round) {
+        val calendar = remember { TourCalendar(driver(), rules).also(page.start) }
+        DisposableEffect(calendar) { onDispose(calendar::close) }
+        TourPicture(page, calendar, resting) { round++ }
+    }
+}
+
+/**
+ * The app on [calendar], played as [page] says once she is [resting] on it, with one button over it: Pause, Play, or
+ * Play again, which asks for a new one by [onAgain], as leaving the page does.
+ */
+@Composable
+internal fun TourPicture(
+    page: TourPage,
+    calendar: TourCalendar,
+    resting: Boolean,
+    onAgain: () -> Unit,
+) {
+    val state = rememberShowcase()
+    val model = calendar.model
+    val (day, onah) = remember(calendar) { calendar.nextOnahBeinonis() }
+    val names =
+        TourNames(
+            hefsek = stringResource(Res.string.record_action, typeName(Action.HEFSEK.type)),
+            submit = stringResource(Res.string.submit),
+            why = stringResource(Res.string.why),
+            day = shortDateText(day),
+            onah = onah,
+        )
+    var started by remember { mutableStateOf(false) }
+    var ended by remember { mutableStateOf(false) }
+    LaunchedEffect(resting) {
+        if (resting) {
+            started = true
+            page.play(state, calendar, names)
+            ended = true
+        } else if (started) {
+            onAgain()
+        }
+    }
+    Box(contentAlignment = Alignment.BottomEnd) {
+        Showcase(state) {
+            // The phone's Back is the tour's, never the picture's.
+            CompositionLocalProvider(
+                LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),
+            ) {
+                Explained(Term.glossary, {}) { AppPages(model, NoPlatform, calendar.now, Modifier.wholePage()) }
+            }
+        }
+        if (!state.still) {
+            Box(Modifier.padding(Space.Small)) {
+                when {
+                    ended -> {
+                        IconAction(LineIcon.REPEAT, stringResource(Res.string.tour_again), onAgain, filled = true)
+                    }
+
+                    state.playing -> {
+                        IconAction(LineIcon.PAUSE, stringResource(Res.string.tour_pause), {
+                            state.playing = false
+                            model.entry.pause()
+                        }, filled = true)
+                    }
+
+                    else -> {
+                        IconAction(LineIcon.PLAY, stringResource(Res.string.tour_play), {
+                            state.playing = true
+                            // A paused entry waits for its button, as in the app.
+                            model.entry.submit()
+                        }, filled = true)
+                    }
+                }
+            }
+        }
+    }
+}

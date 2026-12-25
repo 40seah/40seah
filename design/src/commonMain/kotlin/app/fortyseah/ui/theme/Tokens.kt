@@ -94,6 +94,9 @@ object Sizes {
     /** The widest a picture that plays the app's own screen is, as a large phone. */
     val Showcase = 400.dp
 
+    /** The least height it takes on a short page, which then scrolls. */
+    val ShowcaseFloor = 240.dp
+
     /** The finger in it. */
     val Finger = 32.dp
 

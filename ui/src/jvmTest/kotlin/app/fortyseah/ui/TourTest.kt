@@ -1,0 +1,288 @@
+package app.fortyseah.ui
+
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import app.fortyseah.data.openDriver
+import app.fortyseah.design.res.back
+import app.fortyseah.design.res.skip
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.Tone
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.ui.parts.SHOWCASE
+import app.fortyseah.ui.parts.plainTerms
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.reason_onah_beinonis
+import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_done
+import app.fortyseah.ui.res.status_permitted
+import app.fortyseah.ui.res.term_onah_beinonis
+import app.fortyseah.ui.res.tour_again
+import app.fortyseah.ui.res.tour_pause
+import app.fortyseah.ui.res.tour_play
+import app.fortyseah.ui.theme.LocalReduceMotion
+import app.fortyseah.ui.theme.Sizes
+import app.fortyseah.ui.tour.Tour
+import app.fortyseah.ui.tour.TourCalendar
+import app.fortyseah.ui.tour.TourPage
+import app.fortyseah.ui.tour.TourPicture
+import org.jetbrains.compose.resources.StringResource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.design.res.Res as DesignRes
+
+/** The tour's four pages: what each plays, that it ends, and what takes her through them. */
+class TourTest : ScreenshotTests() {
+    private val rules = Presets.of(PresetId.CHASSIDISH)
+
+    /** One page's picture on its own, over a calendar the test can read. */
+    private inner class Played(
+        private val page: TourPage,
+        private val lessMotion: Boolean = false,
+    ) {
+        val calendar = TourCalendar(openDriver(":memory:"), rules).also(page.start)
+        val model get() = calendar.model
+        var resting by mutableStateOf(true)
+        var again = 0
+
+        @Composable
+        fun Content() =
+            CompositionLocalProvider(LocalReduceMotion provides lessMotion) {
+                TourPicture(page, calendar, resting) { again++ }
+            }
+    }
+
+    /** Whether the button on the picture is [key]'s. */
+    private fun ImageComposeScene.offers(key: StringResource) = string(key) in heard()
+
+    /** Draws a frame, an entry that counts down moved on by as much; its own ticks take real time. */
+    private fun ImageComposeScene.frame(
+        played: Played,
+        time: Long,
+    ): Long {
+        render(time).close()
+        if (played.model.entry.draft
+                ?.autoSave
+                ?.running == true
+        ) {
+            played.model.entry.tick(FRAME_NANOS.nanoseconds)
+        }
+        return time + FRAME_NANOS
+    }
+
+    /** Plays until [done]; hands back the time after. */
+    private fun ImageComposeScene.playUntil(
+        played: Played,
+        from: Long = 0L,
+        done: () -> Boolean,
+    ): Long {
+        var time = from
+        repeat(LONGEST_PLAY) {
+            if (done()) return time
+            time = frame(played, time)
+        }
+        error("it played for $LONGEST_PLAY frames")
+    }
+
+    /** What the end of [page] shows: the made-up calendar's own facts, and the words on the picture. */
+    private fun assertAtItsEnd(
+        page: TourPage,
+        played: Played,
+        texts: List<String>,
+        name: String,
+    ) {
+        val model = played.model
+        val today = assertNotNull(model.today(played.calendar.now)).view
+        assertNull(model.entry.draft, name)
+        when (page) {
+            TourPage.TODAY -> {
+                assertEquals(Tone.PERMITTED, today.tone, name)
+                assertTrue(string(Res.string.status_permitted) in texts, "$name: $texts")
+                assertTrue(today.lines.any { it is StatusLine.NextOnah }, name)
+            }
+
+            TourPage.RECORD -> {
+                assertTrue(StatusLine.SevenDaysBegin in today.lines, name)
+            }
+
+            TourPage.CALENDAR -> {
+                assertEquals(played.calendar.nextOnahBeinonis().first, model.calendarDay, name)
+                val reason = plainTerms(string(Res.string.reason_onah_beinonis))
+                assertTrue(texts.any { reason.lowercase() in it.lowercase() }, "$name: $reason in $texts")
+            }
+
+            TourPage.WORDS -> {
+                assertTrue(plainTerms(string(Res.string.term_onah_beinonis)) in texts, "$name: $texts")
+            }
+        }
+    }
+
+    @Test
+    fun eachPagePlaysForSixToTenSecondsAndComesToRest() =
+        listOf("en", "he").forEach { tag ->
+            inLanguage(tag) { suffix, rtl ->
+                TourPage.entries.forEach { page ->
+                    val name = "$page $suffix"
+                    val played = Played(page)
+                    whileComposed(rtl = rtl, content = { played.Content() }) { scene ->
+                        val end = scene.playUntil(played) { scene.offers(Res.string.tour_again) }
+                        assertTrue(end.nanoseconds in 6.seconds..10.seconds, "$name plays for ${end.nanoseconds}")
+                        val rest = scene.settle(end)
+                        assertAtItsEnd(page, played, scene.texts(), name)
+                        assertFalse(scene.hasInvalidations(), "$name is still moving at $rest")
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun withLessMotionEachPageOpensOnItsLastPicture() =
+        TourPage.entries.forEach { page ->
+            val played = Played(page, lessMotion = true)
+            whileComposed(content = { played.Content() }) { scene ->
+                scene.settle(0L)
+                assertAtItsEnd(page, played, scene.texts(), "$page")
+                assertEquals(emptyList(), scene.heard(), "$page has no button to play it")
+            }
+        }
+
+    @Test
+    fun pausedWhileTheEntryCountsDownItWaitsAndPlayingAgainSavesIt() {
+        val played = Played(TourPage.RECORD)
+        whileComposed(content = { played.Content() }) { scene ->
+            var time = scene.playUntil(played) { played.model.entry.draft != null }
+            scene.nodeNamed(string(Res.string.tour_pause)).let { time = scene.settle(scene.tapOn(it, time)) }
+            assertEquals(
+                false,
+                played.model.entry.draft
+                    ?.autoSave
+                    ?.running,
+            )
+            time = scene.settle(scene.tapOn(scene.nodeNamed(string(Res.string.tour_play)), time))
+            assertNull(played.model.entry.draft)
+            scene.playUntil(played, time) { scene.offers(Res.string.tour_again) }
+            assertEquals(1, played.model.entriesOf(EntryType.HEFSEK))
+        }
+    }
+
+    private fun AppModel.entriesOf(type: EntryType) =
+        day(today(now())!!.date, now())!!.entries.count { it.type == type }
+
+    @Test
+    fun leavingAPageStopsItAndComingBackStartsItAgain() {
+        val played = Played(TourPage.TODAY)
+        whileComposed(content = { played.Content() }) { scene ->
+            val time = scene.settle(0L, frames = 60)
+            assertEquals(0, played.again)
+            played.resting = false
+            scene.settle(time)
+            assertEquals(1, played.again, "a page left asks to be made anew")
+        }
+    }
+
+    /** The whole tour, telling which way it was left. */
+    private fun <T> touring(act: ImageComposeScene.(left: () -> String?) -> T): T {
+        var left: String? = null
+        return whileComposed(content = {
+            Tour(rules, { openDriver(":memory:") }, onBack = { left = "back" }, onDone = { left = "done" })
+        }) { it.act { left } }
+    }
+
+    @Test
+    fun continueAndBackGoThroughThePagesAndOutOfThem() =
+        touring { left ->
+            var time = 0L
+            val titles = TourPage.entries.map { string(it.title) }
+
+            fun shown() = titles.single { it in heard() }
+
+            fun press(key: StringResource) {
+                time = tapText(string(key), time)
+            }
+            titles.dropLast(1).forEach {
+                assertEquals(it, shown())
+                assertTrue(offers(DesignRes.string.skip))
+                press(Res.string.setup_continue)
+            }
+            assertEquals(titles.last(), shown())
+            assertFalse(offers(DesignRes.string.skip), "the last page has nothing left to skip")
+            time = pressBack(time)
+            assertEquals(titles[2], shown())
+            press(Res.string.setup_continue)
+            assertNull(left())
+            press(Res.string.setup_done)
+            assertEquals("done", left())
+        }
+
+    @Test
+    fun skipLeavesFromAnyPageButTheLastAndBackFromTheFirst() {
+        assertEquals(
+            "done",
+            touring { left ->
+                tapText(string(DesignRes.string.skip), 0L)
+                left()
+            },
+        )
+        assertEquals(
+            "back",
+            touring { left ->
+                pressBack(0L)
+                left()
+            },
+        )
+    }
+
+    @Test
+    fun aScreenReaderReadsTheHeadingAndTheSentenceAndNothingOfThePicture() =
+        touring {
+            val page = TourPage.entries.first()
+            val said = heard()
+            assertTrue(string(page.title) in said && string(page.line) in said, "$said")
+            assertEquals(emptyList(), said.filter { "Brooklyn" in it || "2027" in it })
+        }
+
+    @Test
+    fun everyPageIsWholeInEveryWindow() =
+        wholeInEveryWindow(
+            "tour",
+            TourPage.entries.associate { page ->
+                page.name.lowercase() to {
+                    CompositionLocalProvider(LocalReduceMotion provides true) {
+                        Tour(
+                            rules,
+                            { openDriver(":memory:") },
+                            {},
+                            {},
+                            rememberPagerState(page.ordinal) { TourPage.entries.size },
+                        )
+                    }
+                }
+            },
+        ) { name, _, _, scene ->
+            val frame = scene.placedNodes().first { it.config.getOrNull(SemanticsProperties.TestTag) == SHOWCASE }
+            assertTrue(frame.size.height >= Sizes.ShowcaseFloor.value, "$name has a picture ${frame.size}")
+            assertTrue(
+                string(Res.string.setup_continue) in scene.heard() || string(Res.string.setup_done) in scene.heard(),
+                name,
+            )
+        }
+
+    private companion object {
+        /** Far more frames than any page plays. */
+        const val LONGEST_PLAY = 1200
+    }
+}

@@ -843,6 +843,17 @@
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">Tour</string>
     <string name="tour_coming_soon">A tour of the app is coming soon.</string>
+    <string name="tour_pause">Pause</string>
+    <string name="tour_play">Play</string>
+    <string name="tour_again">Play again</string>
+    <string name="tour_today_title">See where you stand</string>
+    <string name="tour_today_line">Today shows if you are apart or permitted, which day it is, and what comes next.</string>
+    <string name="tour_record_title">Record with one tap</string>
+    <string name="tour_record_line">Tap the round button. The app fills in the rest and works out the days.</string>
+    <string name="tour_calendar_title">See the next onah, and why</string>
+    <string name="tour_calendar_line">In Calendar, tap a day to open its card. Tap Why to see the reason.</string>
+    <string name="tour_words_title">Look up any word</string>
+    <string name="tour_words_line">Tap an underlined word anywhere in the app to read what it means.</string>
     <string name="settings_how_to">How to</string>
     <string name="how_to_every_day">Every day</string>
     <string name="how_to_setting_up">Setting up</string>

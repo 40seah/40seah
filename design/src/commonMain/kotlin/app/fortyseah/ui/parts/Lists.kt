@@ -1,6 +1,7 @@
 package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
@@ -222,6 +224,7 @@ fun FoldingRow(
 ) {
     if (more.isEmpty()) return RowFrame(title, detail = detail)
     var open by rememberSaveable { mutableStateOf(false) }
+    val turn = { open = !open }
     Column(
         Modifier
             .semantics {
@@ -236,10 +239,14 @@ fun FoldingRow(
                         true
                     }
                 }
-            }.press({ open = !open }, label = label),
+            }
+            // Not press, so a showcase's finger points at [label] and not at the middle of the row.
+            .clickable(onClickLabel = label, role = Role.Button, onClick = turn),
     ) {
         // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
-        RowFrame(title, detail = detail) { RowValue(label, strong = true) }
+        RowFrame(title, detail = detail) {
+            Box(Modifier.showcased(label, onTap = turn)) { RowValue(label, strong = true) }
+        }
         if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
     }
 }

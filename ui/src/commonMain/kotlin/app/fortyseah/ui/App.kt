@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.plusDays
@@ -110,7 +112,6 @@ private fun Screens(
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    val motion = pageMotion(platform)
     // The pages keep their saved state while the lock, the first run or "Where are you?" is drawn instead (ADR 0065).
     val pages = rememberSaveableStateHolder()
     when {
@@ -120,6 +121,7 @@ private fun Screens(
 
         model.setup != null -> {
             // The questions asked are a back stack of their own; on the first, Back is the phone's.
+            val motion = pageMotion(platform)
             NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->
                 NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
             }
@@ -137,20 +139,44 @@ private fun Screens(
                 TabFrame(
                     Tab.entries,
                     model.tab,
-                    model::selectTab,
+                    onSelect = {
+                        DebugLog.note("tab $it")
+                        model.selectTab(it)
+                    },
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
-                    // Clipped, so on a wide window a page sliding away does not cross the rail.
-                    NavDisplay(model.pages, Modifier.fillMaxSize().clipToBounds(), onBack = model::back) { page ->
-                        NavEntry(page, metadata = if (page is Page.Home) motion + TAPPED_AT_ONCE else motion) {
-                            TermPage { PageContent(page, model, platform, now, modifier, zmanimDay) { zmanimDay = it } }
-                            // Drawn after its page, so it opens over the page's own sheets, such as a day's card.
-                            if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
-                        }
+                    AppPages(model, platform, now, modifier, zmanimDay, { zmanimDay = it }) { page ->
+                        if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * [model]'s pages over one another, a tab's in the frame's room ([modifier]). [over] is drawn after a page, so it opens
+ * over the page's own sheets, such as a day's card. The tour shows its made-up calendar through this too.
+ */
+@Composable
+internal fun AppPages(
+    model: AppModel,
+    platform: Platform,
+    now: Instant,
+    modifier: Modifier,
+    zmanimDay: Long? = null,
+    onZmanimDay: (Long) -> Unit = {},
+    over: @Composable (Page) -> Unit = {},
+) {
+    val motion = pageMotion(platform)
+    // Read as state: NavDisplay keeps a page's entry while the page stays, and with it whatever the entry was given.
+    val content by rememberUpdatedState<@Composable (Page) -> Unit> { page ->
+        TermPage { PageContent(page, model, platform, now, modifier, zmanimDay, onZmanimDay) }
+        over(page)
+    }
+    // Clipped, so on a wide window a page sliding away does not cross the rail.
+    NavDisplay(model.pages, Modifier.fillMaxSize().clipToBounds(), onBack = model::back) { page ->
+        NavEntry(page, metadata = if (page is Page.Home) motion + TAPPED_AT_ONCE else motion) { content(page) }
     }
 }
 

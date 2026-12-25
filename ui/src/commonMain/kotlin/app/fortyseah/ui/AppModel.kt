@@ -782,7 +782,6 @@ class AppModel(
 
     /** The user picked [tab] in the app's frame. */
     fun selectTab(tab: Tab) {
-        DebugLog.note("tab $tab")
         show(tab)
         fromToday = false
     }

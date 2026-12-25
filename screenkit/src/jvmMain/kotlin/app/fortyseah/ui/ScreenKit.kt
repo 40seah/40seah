@@ -40,6 +40,7 @@ import app.fortyseah.design.res.go_to_date
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.parts.FrameTab
+import app.fortyseah.ui.parts.SHOWCASE
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.LocalUses24HourClock
@@ -658,8 +659,12 @@ private fun ImageComposeScene.cutOff(clearAcross: ClosedFloatingPointRange<Float
         val whole =
             !drawn.isEmpty && (inView.isEmpty || clear) &&
                 layoutsOf(node).none { it.cutShort() || breaksInsideAWord(it) }
-        if (whole || node.onAPageAside()) emptyList() else textsOf(node) + descriptionsOf(node)
+        if (whole || node.onAPageAside() || node.inAShowcase()) emptyList() else textsOf(node) + descriptionsOf(node)
     }
+
+/** Whether this node is in a `Showcase`'s screen, which its frame shows a part of at a time. */
+private fun SemanticsNode.inAShowcase(): Boolean =
+    generateSequence(parent) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == SHOWCASE }
 
 /** Whether this node is on a page a pager keeps aside, wholly to one side of it; one a scroll down is not. */
 private fun SemanticsNode.onAPageAside(): Boolean =

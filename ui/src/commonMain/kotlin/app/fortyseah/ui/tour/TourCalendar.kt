@@ -11,6 +11,7 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
@@ -65,19 +66,22 @@ internal class TourCalendar(
     }
 
     /** To the afternoon of the first day her minhag allows a hefsek. */
-    fun toHefsekDay() = moveTo(line<StatusLine.EarliestHefsek>().date, AFTERNOON)
+    fun toHefsekDay() = moveTo(line<StatusLine.EarliestHefsek>()!!.date, AFTERNOON)
 
     fun nextDay() = moveTo(today().date.plusDays(1), AFTERNOON)
 
-    /** To mikvah night, from any of the seven days. */
-    fun toMikvahNight() = moveTo(line<StatusLine.MikvahNight>().date, NIGHT)
+    /** To mikvah night, from any of the seven days, its own day too. */
+    fun toMikvahNight() = moveTo((line<StatusLine.MikvahNight>() ?: line<StatusLine.AfterNightfall>())!!.date, NIGHT)
 
-    /** The first day from now with an onah beinonis of its own, and which of its onahs that is, as its card lists them. */
+    /**
+     * The first day from now with an onah beinonis by day, the one the calendar shades across its square, and which of
+     * its onahs that is, as its card lists them.
+     */
     fun nextOnahBeinonis(): Pair<LocalDate, Int> =
         generateSequence(today().date) { it.plusDays(1) }.firstNotNullOf { date ->
             val which =
                 model.day(date, now)!!.onahs.indexOfFirst { onah ->
-                    onah.why.any { it is WhyLine.OnahBeinonis }
+                    onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis }
                 }
             (date to which).takeIf { which >= 0 }
         }
@@ -86,7 +90,7 @@ internal class TourCalendar(
 
     private fun today() = model.today(now)!!
 
-    private inline fun <reified T : StatusLine> line(): T = today().view.lines.firstNotNullOf { it as? T }
+    private inline fun <reified T : StatusLine> line(): T? = today().view.lines.firstNotNullOfOrNull { it as? T }
 
     private fun moveTo(
         date: LocalDate,

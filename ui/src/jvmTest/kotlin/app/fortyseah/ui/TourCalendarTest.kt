@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.tour.TourCalendar
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,6 +54,8 @@ class TourCalendarTest {
         assertTrue(StatusLine.DayOfSeven(3) in lines(), name)
         assertEquals(7, (today().view.ring as Ring.Segments).count, name)
         assertEquals(emptyList(), today().ticks, name)
+        repeat(4) { nextDay() }
+        assertTrue(StatusLine.MikvahTonight in lines(), "$name: ${lines()}")
         toMikvahNight()
         assertTrue(StatusLine.MikvahTonight in lines(), "$name: ${lines()}")
         record(Action.MIKVAH)
@@ -62,7 +65,7 @@ class TourCalendarTest {
         assertFalse(today().view.askRav, name)
         val (date, which) = nextOnahBeinonis()
         val onahs = assertNotNull(model.day(date, now), name).onahs
-        assertTrue(onahs[which].why.any { it is WhyLine.OnahBeinonis }, name)
+        assertTrue(onahs[which].onah == Onah.DAY && onahs[which].why.any { it is WhyLine.OnahBeinonis }, name)
         val month = assertNotNull(model.month(0, hebrew = false, now), name)
         assertTrue(month.weeks.flatten().any { it.date == date }, "$name: $date is on the month's page")
         close()
