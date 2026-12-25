@@ -641,6 +641,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
   full.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DayCard.kt` _(selected)_
+
+- `DayTimes`: a day's sunrise, sunset and nightfall in its place, and whether they are only approximate there; the day
+  card and the first run's city page show the same.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarScreen.kt` _(selected)_
 
 - `Weekdays`: the names of the days over the calendar's weeks.
@@ -1095,6 +1100,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
+
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/LocationPhone.kt`
+
+- `LocationPhone`: a phone that can be asked for location, allowed or not, with a clock a test can set.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
 

@@ -245,18 +245,8 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
     }
 
-    /** A phone that can be asked for location, and has not allowed it. */
-    private val asksForLocation =
-        object : Platform {
-            override val canRequestLocation = true
-        }
-
-    /** A phone that has allowed location. */
-    private val allowsLocation =
-        object : Platform {
-            override val canRequestLocation = true
-            override val locationAllowed = true
-        }
+    private val asksForLocation = LocationPhone()
+    private val allowsLocation = LocationPhone(locationAllowed = true)
 
     /** What the last question of the first run says on [platform]. */
     private fun remindersPage(platform: Platform): List<String> =

@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import androidx.compose.material3.Text
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.data.SettingScope
@@ -9,30 +11,42 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.parts.Progress
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
+import app.fortyseah.ui.setup.FirstRun
+import app.fortyseah.ui.text.timeText
+import app.fortyseah.zmanim.ui.res.place_search_hint
+import app.fortyseah.zmanim.ui.res.zman_none
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one list of questions, asked in setup and once after an update. The entries are synthetic. */
 class SetupQuestionsTest {
@@ -162,6 +176,101 @@ class SetupQuestionsTest {
             assertFalse(pressBack())
             assertEquals(SetupStep.MINHAG, model.setup)
         }
+
+    /** The sunrise, sunset and nightfall of today in [model]'s place, as the engine has them, by that place's clock. */
+    private fun timesIn(model: AppModel): List<String> {
+        val day = model.day(model.today()!!.date)!!
+        return textsDrawn {
+            day.zmanim.run { listOf(sunrise, sunset, nightfall) }.forEach {
+                Text(it?.let { at -> timeText(at, day.place.timeZone) } ?: string(ZmanimRes.string.zman_none))
+            }
+        }
+    }
+
+    /** What the city page says once [model] knows its place: a greeting and today's times there. */
+    private fun cityPage(model: AppModel) = textsDrawn { FirstRun(SetupStep.WHERE, model, LocationPhone()) }
+
+    private val searchHint by lazy { string(ZmanimRes.string.place_search_hint) }
+
+    @Test
+    fun theCityPageShowsTodaysTimesThere() {
+        for (place in listOf(brooklyn, jerusalem)) {
+            val model = opened().apply { chooseDefaultPlace(place) }
+            val page = cityPage(model)
+            assertTrue(string(Res.string.moved_title, place.label!!) in page, "$page")
+            assertTrue(page.containsAll(timesIn(model)), "${timesIn(model)} in $page")
+            assertFalse(searchHint in page)
+        }
+    }
+
+    @Test
+    fun theCityPagesNightfallFollowsTheRules() {
+        val model = opened().apply { chooseDefaultPlace(brooklyn) }
+        val before = timesIn(model).last()
+        model.setCalendarTimes(TimeRules(TwilightRule.DegreesBelowHorizon(8.5)))
+        val after = timesIn(model).last()
+        assertNotEquals(before, after)
+        val page = cityPage(model)
+        assertTrue(after in page && before !in page, "$page")
+    }
+
+    @Test
+    fun farNorthTheCityPageSaysTheTimesAreApproximate() {
+        val approximate = string(Res.string.times_approximate)
+        assertTrue(approximate in cityPage(opened().apply { chooseDefaultPlace(tromso) }))
+        assertFalse(approximate in cityPage(opened().apply { chooseDefaultPlace(brooklyn) }))
+    }
+
+    /** The city page of [model] in Brooklyn, once she asked for another city; [act] is given the time and hands it on. */
+    private fun changingCity(
+        model: AppModel,
+        act: (ImageComposeScene, Long) -> Long,
+    ) {
+        model.chooseDefaultPlace(brooklyn)
+        whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(locationAllowed = true)) }) { scene ->
+            val time = scene.tapText(string(Res.string.change_location), scene.settle(0L))
+            assertTrue(searchHint in scene.texts())
+            scene.settle(act(scene, time))
+            assertFalse(searchHint in scene.texts(), "${scene.texts()}")
+            assertTrue(string(Res.string.moved_title, model.place()!!.label!!) in scene.texts())
+            assertTrue(scene.texts().containsAll(timesIn(model)))
+        }
+    }
+
+    @Test
+    fun anotherCityIsPickedInTheSearch() {
+        store.entries.add(EntryType.SIGHTING, now, boston)
+        val model = opened()
+        changingCity(model) { scene, time -> scene.tapText(boston.label!!, time) }
+        assertEquals(Location(boston, LocationSource.CHOSEN), model.location)
+    }
+
+    @Test
+    fun theSameCityPickedAgainClosesTheSearch() {
+        store.entries.add(EntryType.SIGHTING, now, brooklyn)
+        changingCity(opened()) { scene, time -> scene.tapText(brooklyn.label!!, time) }
+    }
+
+    @Test
+    fun aPlaceThePhoneFindsWhileSheChoosesIsTaken() {
+        val model = opened()
+        changingCity(model) { _, time ->
+            model.foundPlace(boston)
+            time
+        }
+        assertEquals(Location(boston, LocationSource.PHONE), model.location)
+    }
+
+    @Test
+    fun theCityFieldIsInViewAboveTheKeyboard() {
+        val field =
+            whileInWindow(
+                TestWindow.TYPING,
+                content = { FirstRun(SetupStep.WHERE, opened(), LocationPhone()) },
+            ) { it.nodeShowing(searchHint).boundsInRoot }
+        val keyboard = TestWindow.TYPING.run { height - insets.keyboard.value }
+        assertTrue(!field.isEmpty && field.bottom <= keyboard, "$field above $keyboard")
+    }
 
     @Test
     fun aQuestionAskedAloneHasNoBar() {

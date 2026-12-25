@@ -68,12 +68,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 class LocationTest : ScreenshotTests() {
     private val clock = TestClock()
     private val store = freshStore(clock)
-    private val platform =
-        object : Platform {
-            override val canRequestLocation = true
-            override var locationAllowed = false
-            override var timeZone: TimeZone? = null
-        }
+    private val platform = LocationPhone()
 
     private fun model() = AppModel(store, platform, clock)
 

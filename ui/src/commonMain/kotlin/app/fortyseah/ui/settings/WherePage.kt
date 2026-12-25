@@ -128,11 +128,11 @@ private fun PlaceRows(
     places.forEach { ListRow(placeLabel(it), onClick = { onPick(it) }, opens = false) }
 }
 
-/** The location kept, titled by where it came from; [onClick] opens "Where are you?". Without it, it only shows. */
+/** The location kept, titled by where it came from; [onClick] opens "Where are you?". */
 @Composable
 internal fun LocationRow(
     model: AppModel,
-    onClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
 ) {
     val location = model.location ?: return
     val title =

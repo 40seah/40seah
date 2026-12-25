@@ -80,11 +80,7 @@ class ConfirmationTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-06T15:00:00Z")
     private val clock = TestClock(now)
     private val store = freshStore(clock).also { it.add(sampleSeparation()) }
-    private val platform =
-        object : Platform {
-            override val canRequestLocation = true
-            override var locationAllowed = true
-        }
+    private val platform = LocationPhone(locationAllowed = true)
 
     private fun reopened() = AppModel(store, platform, clock)
 

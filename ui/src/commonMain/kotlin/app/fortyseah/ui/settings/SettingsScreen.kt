@@ -196,13 +196,13 @@ fun SettingsScreen(
     }
 }
 
-/** A row that opens a card, with the card's title and icon; without [onClick] it only shows, as on the first run. */
+/** A row that opens a card, with the card's title and icon. */
 @Composable
 internal fun CardRow(
     kind: CardKind,
     value: String? = null,
     detail: String? = null,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
 ) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The rules row, naming the preset; [onClick] opens it. */

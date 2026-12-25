@@ -114,7 +114,6 @@ internal fun DayCardContent(
             }.pagePadding(),
         verticalArrangement = Arrangement.spacedBy(Space.Large),
     ) {
-        val tz = day.place.timeZone
         Row(Modifier.padding(horizontal = Space.Tight), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight)) {
                 Text(
@@ -181,14 +180,7 @@ internal fun DayCardContent(
                     }
                 }
             }
-            Section(textInPlace(stringResource(Res.string.day_times), day.place, current = day.place)) {
-                ZmanRows(day.zmanim.keyRows(), tz)
-            }
-            if (day.zmanim.isApproximate ||
-                day.onahs.any { it.approximate }
-            ) {
-                Note(stringResource(Res.string.times_approximate))
-            }
+            DayTimes(day)
             day.counts?.let { c ->
                 Section(null) {
                     ListRow(
@@ -207,4 +199,13 @@ internal fun DayCardContent(
             }
         }
     }
+}
+
+/** The day's sunrise, sunset and nightfall in its place, and whether they are only approximate there. */
+@Composable
+internal fun DayTimes(day: DayState) {
+    Section(textInPlace(stringResource(Res.string.day_times), day.place, current = day.place)) {
+        ZmanRows(day.zmanim.keyRows(), day.place.timeZone)
+    }
+    if (day.zmanim.isApproximate || day.onahs.any { it.approximate }) Note(stringResource(Res.string.times_approximate))
 }

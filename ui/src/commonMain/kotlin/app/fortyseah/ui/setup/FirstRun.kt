@@ -3,6 +3,11 @@ package app.fortyseah.ui.setup
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.AppModel
@@ -10,18 +15,23 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
+import app.fortyseah.ui.calendar.DayTimes
 import app.fortyseah.ui.parts.AppMark
+import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PictureIcon
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.SoftShape
 import app.fortyseah.ui.parts.StepPage
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.parts.rememberPastDoubleTap
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
+import app.fortyseah.ui.res.change_location
+import app.fortyseah.ui.res.moved_plain
+import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.notif_about
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.setup_continue
@@ -32,7 +42,6 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.LanguageChoices
-import app.fortyseah.ui.settings.LocationRow
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
 import app.fortyseah.ui.settings.WhereChoices
@@ -97,17 +106,28 @@ fun FirstRun(
         }
 
         SetupStep.WHERE -> {
+            // Another city, picked or found by the phone, ends the choosing.
+            var choosing by rememberSaveable(model.place()) { mutableStateOf(model.place() == null) }
+            val day = remember(model.revision, model.location) { model.today()?.let { model.day(it.date) } }
+            val today = day.takeUnless { choosing }
+            val place = today?.let { placeLabel(it.place) }
             StepPage(
-                cardTitle(Card(CardKind.WHERE)),
-                line = null,
+                place?.let { stringResource(Res.string.moved_title, it) } ?: cardTitle(Card(CardKind.WHERE)),
+                place?.let { stringResource(Res.string.moved_plain, it) },
                 back,
-                bottom = { MainButton(proceed, next, enabled = model.place() != null) },
-                picture = { PictureIcon(SoftOutline.FOUR, LineIcon.PIN) },
+                bottom = { MainButton(proceed, next, enabled = day != null) },
+                picture = { PictureIcon(SoftOutline.FOUR, if (today == null) LineIcon.PIN else LineIcon.SUNSET) },
                 progress = progress,
             ) {
-                // The city found or picked so far: Continue takes it.
-                if (model.location != null) Section(null) { LocationRow(model) }
-                WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
+                if (today == null) {
+                    WhereChoices(model, platform) {
+                        model.chooseDefaultPlace(it)
+                        choosing = false
+                    }
+                } else {
+                    DayTimes(today)
+                    LinkLine(stringResource(Res.string.change_location), { choosing = true })
+                }
             }
         }
 
