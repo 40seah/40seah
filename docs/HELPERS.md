@@ -51,7 +51,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
-  - `QrCode`: the widest a QR code is drawn, with its margin.
+  - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -170,7 +170,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `QrCode`: a text as a QR code for another phone's camera, black on white in either theme, with a name for a screen
   reader.
+- `codeSquare`: the square it is drawn in, whole on its page, or the camera's picture that one is read from.
 - `qrModules`, `QrModules`: its squares, worked out on each phone by what that phone has.
+- `readQrCode`: what a QR code in a camera's picture says, on Android; the iPhone's camera reads one by itself.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 

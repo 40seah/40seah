@@ -30,7 +30,9 @@ kotlinx-io = "0.9.3"
 navigationevent = "1.1.0"
 # The app's back stack, drawn with each page's saved state kept under the one on top (ADR 0065).
 navigation3 = "1.2.0"
-# Works out a QR code's squares on Android, which has nothing for it of its own (Apache-2.0).
+# Android's own library for the camera, which reads the code on the other phone (Apache-2.0).
+androidx-camera = "1.7.0"
+# Draws and reads a QR code on Android, which has nothing for it of its own (Apache-2.0).
 zxing = "3.5.4"
 
 [libraries]
@@ -44,6 +46,9 @@ compose-material3-navigation-suite = { module = "org.jetbrains.compose.material3
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
 kosherkotlin = { module = "io.github.kdroidfilter:kosherkotlin", version.ref = "kosherkotlin" }
 hebrewnumerals = { module = "io.github.kdroidfilter:hebrewnumerals", version.ref = "hebrewnumerals" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }

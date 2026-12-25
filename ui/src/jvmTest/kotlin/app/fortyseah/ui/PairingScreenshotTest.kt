@@ -1,8 +1,15 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.currentCalendar
@@ -14,6 +21,7 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.model.Progress
+import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.sharing_agree
@@ -32,9 +40,12 @@ import app.fortyseah.ui.res.sharing_share
 import app.fortyseah.ui.res.sharing_show
 import app.fortyseah.ui.res.sharing_show_code
 import app.fortyseah.ui.res.sharing_stop_sharing
+import app.fortyseah.ui.res.sharing_unreachable
 import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_start
+import app.fortyseah.ui.settings.CodeScanner
 import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.setup.FirstRun
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
@@ -60,21 +71,30 @@ import app.fortyseah.design.res.Res as DesignRes
 /** Pairing two synthetic phones on screen, from Settings and on the first run. Time moves only by [pass]. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PairingScreenshotTest : ScreenshotTests() {
-    /** A phone whose camera reads what [reads] gives, at once; null leaves it open. */
+    /** A phone whose camera sees the codes that [sees] gives, at once; with none it stays open. Null refuses it. */
     private class CameraPhone(
         override val canScan: Boolean = true,
         override val canPickFiles: Boolean = true,
     ) : ReminderPhone(notificationsAllowed = false, canChooseLanguage = true) {
-        val hints = mutableListOf<String>()
-        var reads: () -> Scan? = { null }
+        var opened = 0
+        var sees: () -> List<String>? = { emptyList() }
+        var seesNow: (String) -> Unit = {}
+        var failsNow: () -> Unit = {}
         var askedForReminders = 0
 
-        override fun scan(
-            hint: String,
-            onRead: (Scan) -> Unit,
+        @Composable
+        override fun CodeCamera(
+            onRead: (String) -> Unit,
+            onFailed: (refused: Boolean) -> Unit,
+            modifier: Modifier,
         ) {
-            hints += hint
-            reads()?.let(onRead)
+            Box(modifier.semantics { contentDescription = CAMERA })
+            LaunchedEffect(Unit) {
+                opened++
+                seesNow = onRead
+                failsNow = { onFailed(false) }
+                sees()?.forEach(onRead) ?: onFailed(true)
+            }
         }
 
         override fun requestNotifications() {
@@ -103,9 +123,13 @@ class PairingScreenshotTest : ScreenshotTests() {
         kind: CardKind = CardKind.SHARING,
         act: AppScene.() -> T,
     ): T {
-        model.selectTab(Tab.Settings)
-        listOf(CardKind.SHARING, kind).forEach { model.open(Card(it)) }
+        model.goTo(kind)
         return drawingApp(model, waits = waits) { render().let { act() } }
+    }
+
+    private fun AppModel.goTo(kind: CardKind) {
+        selectTab(Tab.Settings)
+        listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
     }
 
     private fun page(kind: CardKind) = Page.Setting(Card(kind))
@@ -194,17 +218,17 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(page(CardKind.SHARING), herModel.pages.last())
             tapOn(Res.string.sharing_share)
             assertEquals(emptyList(), relay.calls)
-            assertEquals(emptyList(), camera.hints)
+            assertEquals(0, camera.opened)
             tapOn(Res.string.sharing_agree)
-            assertEquals(listOf(string(Res.string.sharing_scan_hint)), camera.hints)
-            assertTrue(isOff(string(Res.string.sharing_agree)), "one camera at a time")
+            assertEquals(1, camera.opened)
+            assertTrue(string(Res.string.sharing_scan_hint) in texts())
             assertEquals(emptyList(), relay.calls)
         }
 
     @Test
     fun oneScanSharesHerCalendar() {
         val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
-        camera.reads = { Scan.Read(code) }
+        camera.sees = { listOf(code) }
         onPage(herModel) {
             tapOn(Res.string.sharing_share, Res.string.sharing_agree)
             assertEquals(page(CardKind.SHARING), herModel.pages.last())
@@ -215,7 +239,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     @Test
     fun cancelIsOffOnceHerAnswerIsOnItsWay() {
         val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
-        camera.reads = { Scan.Read(code) }
+        camera.sees = { listOf(code) }
         val held = relay.holdRequests(Call.PUT_PAIRING)
         onPage(herModel, CardKind.SHARE_AGREE) {
             val (cancel, working) = string(DesignRes.string.cancel) to string(DesignRes.string.file_working)
@@ -232,7 +256,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     @Test
     fun aShareThatEndsAsItsPageSlidesAwayClosesNoOther() {
         val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
-        camera.reads = { Scan.Read(code) }
+        camera.sees = { listOf(code) }
         val held = relay.holdRequests(Call.PUT)
         onPage(herModel, CardKind.SHARE_AGREE) {
             tapOn(Res.string.sharing_agree)
@@ -247,7 +271,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     @Test
     fun aShareTheAppLockCutOffIsForTheSharingPageToSay() {
         val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
-        camera.reads = { Scan.Read(code) }
+        camera.sees = { listOf(code) }
         val held = relay.holdRequests(Call.PUT_PAIRING)
         herModel.setFlag(Flag.APP_LOCK, true)
         onPage(herModel, CardKind.SHARE_AGREE) {
@@ -272,10 +296,10 @@ class PairingScreenshotTest : ScreenshotTests() {
     }
 
     /** What the agreement says once [cause] made a scan of his code go wrong, on phones of their own. */
-    private fun refusal(cause: PairingScreenshotTest.(code: String) -> Scan): List<String> =
+    private fun refusal(cause: PairingScreenshotTest.(code: String) -> List<String>?): List<String> =
         PairingScreenshotTest().run {
-            val scan = cause(runBlocking { couple.hisSharing.newCode() }.text)
-            camera.reads = { scan }
+            val seen = cause(runBlocking { couple.hisSharing.newCode() }.text)
+            camera.sees = { seen }
             onPage(herModel, CardKind.SHARE_AGREE) {
                 val before = texts()
                 tapOn(Res.string.sharing_agree)
@@ -289,17 +313,17 @@ class PairingScreenshotTest : ScreenshotTests() {
     @Test
     fun eachWayPairingFailsHasItsText() {
         val fails =
-            mapOf<ShareResult, Pair<String, PairingScreenshotTest.(String) -> Scan>>(
-                ShareResult.NOT_A_CODE to ("This isn’t a sharing code." to { _ -> Scan.Read("https://example.org") }),
+            mapOf<ShareResult, Pair<String, PairingScreenshotTest.(String) -> List<String>?>>(
+                ShareResult.NOT_A_CODE to ("This isn’t a sharing code." to { _ -> listOf("https://example.org") }),
                 // The code's first letters hold its format.
                 ShareResult.UPDATE_BOTH to
-                    ("Update the app on both phones first." to { code -> Scan.Read("Ag" + code.drop(2)) }),
+                    ("Update the app on both phones first." to { code -> listOf("Ag" + code.drop(2)) }),
                 ShareResult.OTHER_SERVER to
                     (
                         "The other phone uses a different sync server. Set the same one on both phones first." to
                             { code ->
                                 runBlocking { checkNotNull(herModel.sharing).useServer("https://sync.example") }
-                                Scan.Read(code)
+                                listOf(code)
                             }
                     ),
                 ShareResult.SOMEONE_ANSWERED to
@@ -307,31 +331,31 @@ class PairingScreenshotTest : ScreenshotTests() {
                         "Someone else answered this code. On the other phone, show a new code." to
                             { code ->
                                 runBlocking { SharingTestPhone(couple.clock) { relay }.sharing.share(code) }
-                                Scan.Read(code)
+                                listOf(code)
                             }
                     ),
                 ShareResult.NO_CONNECTION to
                     (
                         "Can’t reach the sync server. Check the connection and try again." to
-                            { code -> Scan.Read(code).also { relay.down = true } }
+                            { code -> listOf(code).also { relay.down = true } }
                     ),
                 ShareResult.SERVER_BUSY to
                     (
                         "The sync server is busy. Try again later." to
-                            { code -> Scan.Read(code).also { relay.refuses = true } }
+                            { code -> listOf(code).also { relay.refuses = true } }
                     ),
                 ShareResult.TOO_BIG to
                     (
                         "This calendar is too big to share." to
                             { code ->
                                 couple.sheAdds(note = Random.nextBytes(400_000).toHexString())
-                                Scan.Read(code)
+                                listOf(code)
                             }
                     ),
                 ShareResult.PHONE_FAILED to
                     (
                         "This phone could not set up sharing. Restart it and try again." to
-                            { code -> Scan.Read(code).also { couple.herPhone.lock.busy = true } }
+                            { code -> listOf(code).also { couple.herPhone.lock.busy = true } }
                     ),
             )
         val saysNothing = setOf(ShareResult.SHARED, ShareResult.WAITING, ShareResult.STOPPED)
@@ -339,7 +363,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         fails.forEach { (result, fail) -> assertEquals(listOf(fail.first), refusal(fail.second), "$result") }
         assertEquals(
             listOf("Allow the camera in the phone’s settings to scan the code."),
-            refusal { Scan.Refused },
+            refusal { null },
         )
         val without = appOn(couple.herPhone, couple.clock, CameraPhone(canScan = false), waits)
         onPage(without, CardKind.SHARE_AGREE) {
@@ -351,7 +375,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     @Test
     fun aLostAnswerIsForTheSharingPageToSay() {
         val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
-        camera.reads = { Scan.Read(code) }
+        camera.sees = { listOf(code) }
         relay.after = { relay.down = it == Call.PUT }
         onPage(herModel, CardKind.SHARE_AGREE) {
             tapOn(Res.string.sharing_agree)
@@ -372,7 +396,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     @Test
     fun leavingTheAgreementStopsTheSharing() {
         val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
-        camera.reads = { Scan.Read(code) }
+        camera.sees = { listOf(code) }
         val held = relay.holdRequests(Call.PUT)
         onPage(herModel, CardKind.SHARE_AGREE) {
             tapOn(Res.string.sharing_agree)
@@ -387,12 +411,102 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     @Test
     fun closingTheCameraChangesNothing() =
-        onPage(herModel, CardKind.SHARE_AGREE) {
-            camera.reads = { Scan.Closed }
-            tapOn(Res.string.sharing_agree)
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+        onPage(herModel) {
+            for (close in listOf({ tapOn(DesignRes.string.cancel) }, { pressBack() })) {
+                tapOn(Res.string.sharing_share, Res.string.sharing_agree)
+                close()
+                render()
+                assertEquals(page(CardKind.SHARING), herModel.pages.last())
+                assertFalse(CAMERA in icons())
+            }
             assertEquals(emptyList(), relay.calls)
         }
+
+    @Test
+    fun aCodeSeenAsItsPageSlidesAwaySharesNothing() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        val asked = relay.calls.size
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            tapOn(Res.string.sharing_agree)
+            pressBack()
+            camera.seesNow(code)
+            render()
+            assertEquals(asked, relay.calls.size)
+        }
+    }
+
+    /** Whether the window shows all of this, but for two pixels, as a scroll into view stops a little short. */
+    private val SemanticsNode.whole get() = boundsInRoot.height >= size.height - 2
+
+    /** On a small phone the agreement's button is a scroll away, and the page stays scrolled as it changes. */
+    @Test
+    fun theCameraAndWhatCameOfItComeIntoView() =
+        TestWindow.TINY.run {
+            val code = runBlocking { couple.hisSharing.newCode() }.text
+            herModel.goTo(CardKind.SHARE_AGREE)
+            // With text at its largest, a failure takes more lines than "working" in its place did.
+            val large = Density(1f, LARGEST_FONT)
+            whileComposed(width, height, large, content = {
+                SettingCard(Card(CardKind.SHARE_AGREE), herModel, camera)
+            }) {
+                var time = it.settle(0)
+
+                fun agree() {
+                    it.scrollPageBy(height * 10f)
+                    time = it.tapText(string(Res.string.sharing_agree), it.settle(time))
+                }
+                camera.sees = { null }
+                agree()
+                assertTrue(it.nodeShowing("Allow the camera in the phone’s settings to scan the code.").whole)
+                camera.sees = { emptyList() }
+                agree()
+                assertTrue(it.nodeNamed(CAMERA).whole)
+                val hint = it.nodeShowing(string(Res.string.sharing_scan_hint))
+                assertTrue(SemanticsProperties.LiveRegion in hint.config, "a screen reader says it")
+                val held = relay.holdRequests(Call.PUT)
+                camera.seesNow(code)
+                time = it.settle(time)
+                assertTrue(it.nodeShowing(string(DesignRes.string.file_working)).whole)
+                relay.down = true
+                held.complete(Unit)
+                time = it.settle(time)
+                assertTrue(it.nodeShowing(string(Res.string.sharing_unreachable)).whole)
+            }
+        }
+
+    @Test
+    fun aCameraThatFailsCanBeTriedAgain() =
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            repeat(2) {
+                tapOn(Res.string.sharing_agree)
+                assertTrue(CAMERA in icons())
+                camera.failsNow()
+                render()
+                assertFalse(CAMERA in icons())
+                assertTrue("The camera did not open. Try again." in texts(), "${texts()}")
+            }
+            assertEquals(2, camera.opened)
+            assertEquals(emptyList(), relay.calls)
+        }
+
+    @Test
+    fun theFirstCodeEndsTheScan() {
+        assertEquals(listOf("This isn’t a sharing code."), refusal { code -> listOf("https://example.org", code) })
+    }
+
+    @Test
+    fun aCameraTheAppLockClosedCanBeOpenedAgain() {
+        herModel.setFlag(Flag.APP_LOCK, true)
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            tapOn(Res.string.sharing_agree)
+            lockAndUnlock()
+            assertFalse(CAMERA in icons())
+            assertFalse(isOff(string(Res.string.sharing_agree)) || string(DesignRes.string.file_working) in texts())
+            tapOn(Res.string.sharing_agree)
+            assertEquals(2, camera.opened)
+            assertEquals(emptyList(), relay.calls)
+        }
+    }
 
     private val AppModel.line get() = checkNotNull(sharing).status().line
 
@@ -729,6 +843,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         val pages: Map<String, @Composable () -> Unit> =
             mapOf(
                 "agree" to card(CardKind.SHARE_AGREE, herModel, camera),
+                "scan" to { CardPage(cardTitle(Card(CardKind.SHARE_AGREE)), {}) { CodeScanner(camera, {}, {}, {}) } },
                 "no-camera" to card(CardKind.SHARE_AGREE, herModel, without),
                 "replace" to card(CardKind.SHARE_CODE, hisModel, hisPlatform),
                 "card-code" to card(CardKind.SHARE_CODE, setUpModel(), hisPlatform),
@@ -736,20 +851,25 @@ class PairingScreenshotTest : ScreenshotTests() {
                 "step-code" to { FirstRun(SetupStep.CODE, fresh, hisPlatform, couple.clock.now()) },
             )
         wholeInEveryWindow("pairing", pages) { name, _, _, scene ->
-            if ("code" in name) {
+            val scan = "-scan-" in name
+            if (scan || "code" in name) {
                 val _ = scene.settle(0)
-                val code = scene.nodeNamed(string(Res.string.sharing_code))
-                // But for two pixels of its white margin, as the scroll stops a little short.
-                assertTrue(code.boundsInRoot.height >= code.size.height - 2, "$name: the whole code is in the window")
-                val hint = scene.nodeShowing(string(Res.string.sharing_code_hint))
-                assertTrue(code.positionInRoot.y < hint.positionInRoot.y, name)
+                val square = scene.nodeNamed(if (scan) CAMERA else string(Res.string.sharing_code))
+                assertTrue(square.whole, "$name: the whole of it is in the window")
+                val hint =
+                    scene.nodeShowing(string(if (scan) Res.string.sharing_scan_hint else Res.string.sharing_code_hint))
+                assertTrue(square.positionInRoot.y < hint.positionInRoot.y, name)
             }
         }
+        // A share that waits for the server.
+        val code = runBlocking { couple.hisSharing.newCode() }.text
+        camera.sees = { listOf(code) }
+        herModel.goTo(CardKind.SHARE_AGREE)
+        val _ = relay.holdRequests(Call.PUT)
         inEveryLanguage { language, rtl ->
             pages.forEach { (name, page) ->
                 lightAndDark("pairing-$name-$language", rtl, frames = SETTLING_FRAMES, content = page)
             }
-            // Its camera is open, and stays so.
             val agree = pages.getValue("agree")
             val button = middleOf(rtl, agree) { string(Res.string.sharing_agree) in textsOf(it) }
             lightAndDark("pairing-busy-$language", rtl, tap = button, frames = SETTLING_FRAMES, content = agree)
@@ -766,5 +886,6 @@ class PairingScreenshotTest : ScreenshotTests() {
     private companion object {
         val LOOK_EVERY = 3.seconds
         const val FINDER = 7
+        const val CAMERA = "camera"
     }
 }

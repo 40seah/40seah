@@ -625,6 +625,7 @@
     <string name="sharing_scan_hint">אויף זיין פאון, עפנט סעטינגס, "שעירן מיטן מאן", און דריקט "ווייזן דא א קאלענדאר פון אן אנדערן פאון". סקענט נאר א קאד וואס איר זעהט אויף זיין פאון, פאר אייך.</string>
     <string name="sharing_no_camera">צו שעירן דארף מען האבן א קאמערע אויף דעם פאון.</string>
     <string name="sharing_camera_refused">ערלויבט די קאמערע אין די סעטינגס פון פאון צו סקענען דעם קאד.</string>
+    <string name="sharing_camera_failed">די קאמערע האט זיך נישט געעפנט. פרובירט נאכאמאל.</string>
     <string name="sharing_not_a_code">דאס איז נישט קיין קאד פאר שעירן.</string>
     <string name="sharing_update_both_first">מאכט ערשט אן אפדעיט פון דער עפ אויף ביידע פאונס.</string>
     <string name="sharing_other_server">דער צווייטער פאון ניצט אן אנדערן סינק סערווער. שטעלט ערשט דעם זעלבן אויף ביידע פאונס.</string>

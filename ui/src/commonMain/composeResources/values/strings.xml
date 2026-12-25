@@ -635,6 +635,7 @@
     <string name="sharing_scan_hint">On his phone, open Settings, Share with partner, and tap Show another phone’s calendar here. Scan only a code on his phone, in front of you.</string>
     <string name="sharing_no_camera">Sharing needs a camera on this phone.</string>
     <string name="sharing_camera_refused">Allow the camera in the phone’s settings to scan the code.</string>
+    <string name="sharing_camera_failed">The camera did not open. Try again.</string>
     <string name="sharing_not_a_code">This isn’t a sharing code.</string>
     <string name="sharing_update_both_first">Update the app on both phones first.</string>
     <string name="sharing_other_server">The other phone uses a different sync server. Set the same one on both phones first.</string>

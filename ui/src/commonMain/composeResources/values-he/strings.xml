@@ -628,6 +628,7 @@
     <string name="sharing_scan_hint">בטלפון שלו, פתחו את ההגדרות, "שיתוף עם בן הזוג", והקישו על "הצגת לוח מטלפון אחר כאן". סרקו רק קוד שמופיע בטלפון שלו, מולכם.</string>
     <string name="sharing_no_camera">כדי לשתף צריך מצלמה בטלפון הזה.</string>
     <string name="sharing_camera_refused">כדי לסרוק את הקוד, יש לאשר את המצלמה בהגדרות הטלפון.</string>
+    <string name="sharing_camera_failed">המצלמה לא נפתחה. יש לנסות שוב.</string>
     <string name="sharing_not_a_code">זה לא קוד שיתוף.</string>
     <string name="sharing_update_both_first">יש לעדכן קודם את האפליקציה בשני הטלפונים.</string>
     <string name="sharing_other_server">בטלפון השני מוגדר שרת סנכרון אחר. יש להגדיר קודם אותו שרת בשני הטלפונים.</string>

@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.toByteArray
 import app.fortyseah.data.toNSData
@@ -78,6 +80,15 @@ internal class IosPlatform(
     override val pagesSlide: Boolean get() = true
 
     override val uses24HourClock: Boolean get() = phoneUses24HourClock()
+
+    override val canScan: Boolean get() = camera() != null
+
+    @Composable
+    override fun CodeCamera(
+        onRead: (String) -> Unit,
+        onFailed: (refused: Boolean) -> Unit,
+        modifier: Modifier,
+    ) = PhoneCamera(onRead, onFailed, modifier)
 
     override val canRequestLocation: Boolean get() = true
 

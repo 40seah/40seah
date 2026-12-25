@@ -35,6 +35,11 @@ expect fun qrModules(text: String): QrModules
 /** How many squares wide the margin is that the standard asks for. */
 private const val MARGIN = 4
 
+/** The square a QR code is drawn in, or the camera's picture that one is read from, whole on its page. */
+@Composable
+fun Modifier.codeSquare(): Modifier =
+    widthIn(max = min(Sizes.QrCode, LocalPageHeight.current)).fillMaxWidth().aspectRatio(1f)
+
 /** A QR code that says [text], for another phone's camera, whole on its page; a screen reader calls it [description]. */
 @Composable
 fun QrCode(
@@ -44,7 +49,7 @@ fun QrCode(
 ) {
     val modules = remember(text) { qrModules(text) }
     Canvas(
-        modifier.widthIn(max = min(Sizes.QrCode, LocalPageHeight.current)).fillMaxWidth().aspectRatio(1f).semantics {
+        modifier.codeSquare().semantics {
             contentDescription = description
             role = Role.Image
         },

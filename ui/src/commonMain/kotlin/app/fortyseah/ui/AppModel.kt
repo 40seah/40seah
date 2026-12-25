@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
@@ -277,16 +278,19 @@ interface Platform {
         onOpened(null)
     }
 
-    /** Whether [scan] can do anything on this phone. */
+    /** Whether this phone has a camera for [CodeCamera], and lets apps use it at all. */
     val canScan: Boolean get() = false
 
-    /** Opens the camera over the app with [hint] on it, until it reads a code or is closed: [onRead] says which. */
-    fun scan(
-        hint: String,
-        onRead: (Scan) -> Unit,
-    ) {
-        onRead(Scan.Closed)
-    }
+    /**
+     * What the camera sees, on for as long as this is on the page: [onRead] gets what a QR code in it says, maybe more
+     * than once. The phone asks for the camera first where it has to. [onFailed] when she refused it, or it did not work.
+     */
+    @Composable
+    fun CodeCamera(
+        onRead: (String) -> Unit,
+        onFailed: (refused: Boolean) -> Unit,
+        modifier: Modifier,
+    ) = Unit
 
     /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
     val appVersion: String get() = ""
@@ -307,20 +311,6 @@ interface Platform {
     fun authenticate(onResult: (Boolean) -> Unit) {
         onResult(false)
     }
-}
-
-/** What came of [Platform.scan]. */
-sealed interface Scan {
-    /** The camera read a QR code that says [text]. */
-    class Read(
-        val text: String,
-    ) : Scan
-
-    /** The phone does not let the app use its camera. */
-    data object Refused : Scan
-
-    /** It was closed before it read one. */
-    data object Closed : Scan
 }
 
 /** Stands in where the phone supplies nothing: every member keeps its default. */
