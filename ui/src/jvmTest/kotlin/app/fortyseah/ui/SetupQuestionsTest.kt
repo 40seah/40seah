@@ -43,7 +43,6 @@ import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
-import app.fortyseah.zmanim.ui.res.zman_none
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -211,7 +210,7 @@ class SetupQuestionsTest {
         val day = model.day(model.today()!!.date)!!
         return textsDrawn {
             day.zmanim.run { listOf(sunrise, sunset, nightfall) }.forEach {
-                Text(it?.let { at -> timeText(at, day.place.timeZone) } ?: string(ZmanimRes.string.zman_none))
+                Text(timeText(it, day.place.timeZone))
             }
         }
     }
