@@ -14,6 +14,7 @@ import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.MadeUp
+import app.fortyseah.ui.Platform
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.time.Clock
@@ -27,6 +28,7 @@ import kotlin.time.Instant
 internal class TourCalendar(
     private val driver: SqlDriver,
     rules: HalachicSettings,
+    slides: Boolean,
 ) {
     /** The moment the pages are drawn at, and the model's clock. */
     var now: Instant by mutableStateOf(MadeUp.at(SIGHTING, MORNING))
@@ -50,7 +52,13 @@ internal class TourCalendar(
         }
 
     val model =
-        AppModel(store, clock = clock).apply {
+        AppModel(
+            store,
+            object : Platform {
+                override val pagesSlide = slides
+            },
+            clock,
+        ).apply {
             chooseDefaultPlace(MadeUp.CITY)
             setAutoSaveSeconds(COUNTDOWN_SECONDS)
             // Hints for a first look at the app, not at the tour.

@@ -12,7 +12,6 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Here, not beside the app's own page test, as a started [DebugLog] stays started for a module's other tests. */
 class FullReportTest : ScreenshotTests() {
     private fun offered(canSave: Boolean = true) =
         string(Res.string.report_full) in
@@ -28,7 +27,7 @@ class FullReportTest : ScreenshotTests() {
             assertEquals(true, offered())
             assertEquals(false, offered(canSave = false))
         } finally {
-            DebugLog.turn(false)
+            DebugLog.start(null)
             val _ = folder.toFile().deleteRecursively()
         }
     }

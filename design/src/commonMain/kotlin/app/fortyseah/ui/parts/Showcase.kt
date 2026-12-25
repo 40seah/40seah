@@ -149,6 +149,7 @@ class ShowcaseState internal constructor(
         }
         piece.onTap()
         if (!still) handSeen.animateTo(0f, fading)
+        untilPlaying()
     }
 
     private suspend fun press(piece: ShowcasedNode) {
@@ -189,12 +190,13 @@ class ShowcaseState internal constructor(
         nth: Int,
     ): ShowcasedNode = snapshotFlow { named(name).getOrNull(nth) }.filterNotNull().first()
 
-    /** The place of [piece] on the screen, once it no longer moves, such as on a sheet that rises. */
+    /** The place of [piece] on the screen, once it plays and no longer moves, such as on a sheet that rises. */
     private suspend fun settled(piece: ShowcasedNode): Rect {
         var last: Rect? = null
         while (true) {
             val now = screen?.let(piece::placeIn) ?: awaitCancellation()
-            if (now == last) return now
+            if (now == last && playing) return now
+            untilPlaying()
             last = now
             withFrameNanos {}
         }

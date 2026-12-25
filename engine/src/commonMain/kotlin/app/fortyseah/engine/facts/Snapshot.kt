@@ -265,10 +265,10 @@ class Snapshot internal constructor(
     /** The next day from today on whose day onah is onah beinonis; null when none is, as far ahead as is worked out. */
     fun nextOnahBeinonis(): LocalDate? =
         timeline.onahs
-            .map { it.slot to it.reasons }
-            .firstOrNull { (slot, why) ->
-                slot.onah == Onah.DAY && slot.dayDate >= date && why.any { it is Reason.OnahBeinonis }
-            }?.first
+            .firstOrNull { onah ->
+                onah.slot.onah == Onah.DAY && onah.slot.dayDate >= date &&
+                    onah.reasons.any { it is Reason.OnahBeinonis }
+            }?.slot
             ?.dayDate
 
     /** The calendar's tints of [date]; the days ahead show the next steps on time. */

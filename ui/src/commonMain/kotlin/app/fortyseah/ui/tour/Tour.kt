@@ -28,12 +28,9 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventState
-import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.AppPages
-import app.fortyseah.ui.NoPlatform
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.IconAction
@@ -209,7 +206,12 @@ internal fun Tour(
     ownsBack: Boolean = false,
 ) {
     val driver = model.platform.memoryDriver ?: return
-    val rules = remember { model.minhagRules() }
+    val open =
+        remember {
+            model.minhagRules().let { rules ->
+                { TourCalendar(driver(), rules, model.platform.pagesSlide) }
+            }
+        }
     val pages = TourPage.entries
     val pager = rememberPagerState(first.ordinal) { pages.size }
     val scope = rememberCoroutineScope()
@@ -239,7 +241,7 @@ internal fun Tour(
             val title = @Composable { StepTitle(stringResource(page.title), stringResource(page.line)) }
             // Moved, not made again, when the page changes its shape, as when the phone is turned.
             val picture =
-                remember { movableContentOf { PlayedAgain(page, rules, driver, resting = pager.settledPage == shown) } }
+                remember { movableContentOf { PlayedAgain(page, open, resting = pager.settledPage == shown) } }
             // Beside each other on a low page, if larger text still leaves the title a column to read in.
             val forTitle = Sizes.ShowcaseFloor * LocalDensity.current.fontScale
             if (maxWidth > maxHeight && maxWidth >= Sizes.ShowcaseFloor + forTitle) {
@@ -258,14 +260,13 @@ internal fun Tour(
 @Composable
 private fun PlayedAgain(
     page: TourPage,
-    rules: HalachicSettings,
-    driver: () -> SqlDriver,
+    open: () -> TourCalendar,
     resting: Boolean,
 ) {
     var round by remember { mutableIntStateOf(0) }
     // Anew too when the phone begins or stops asking for less motion: what plays was begun for the other.
     key(round, LocalReduceMotion.current) {
-        val calendar = remember { TourCalendar(driver(), rules).also(page.start) }
+        val calendar = remember { open().also(page.start) }
         DisposableEffect(calendar) { onDispose(calendar::close) }
         TourPicture(page, calendar, resting) { round++ }
     }
@@ -304,7 +305,7 @@ internal fun TourPicture(
             CompositionLocalProvider(
                 LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),
             ) {
-                Explained(Term.glossary, {}) { AppPages(model, NoPlatform, calendar.now, Modifier.wholePage()) }
+                Explained(Term.glossary, {}) { AppPages(model, model.platform, calendar.now, Modifier.wholePage()) }
             }
         }
         if (!state.still) {

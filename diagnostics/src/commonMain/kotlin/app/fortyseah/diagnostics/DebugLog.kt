@@ -24,6 +24,8 @@ object DebugLog {
     /** Lines written since the file was last cut back to [KEEP]. */
     private var written = 0
 
+    private var notesCrashes = false
+
     /** Debug mode is on: the log's file exists. Screens read it as state. */
     var on: Boolean by mutableStateOf(false)
         private set
@@ -31,9 +33,11 @@ object DebugLog {
     /** Whether [start] gave the log a folder, so debug mode can be offered. */
     val available: Boolean get() = file != null
 
-    /** Finds the log in [folder], kept between runs of the app, and notes crashes from now on. Call once at launch. */
-    fun start(folder: String) {
-        val first = file == null
+    /** Finds the log in [folder], kept between runs, and notes crashes from now on; none without one. Call at launch. */
+    fun start(folder: String?) {
+        file = null
+        on = false
+        if (folder == null) return
         safely(Unit) {
             SystemFileSystem.createDirectories(Path(folder))
             val path = Path(folder, FILE_NAME)
@@ -41,7 +45,9 @@ object DebugLog {
             on = SystemFileSystem.exists(path)
             written = if (on) read(path).size else 0
         }
-        if (first && file != null) onCrash { note("crash: " + it.stackTraceToString()) }
+        if (file == null || notesCrashes) return
+        onCrash { note("crash: " + it.stackTraceToString()) }
+        notesCrashes = true
     }
 
     /** Turns debug mode on with an empty log, or off, deleting the log. */

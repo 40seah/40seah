@@ -832,7 +832,7 @@
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">א טור</string>
     <string name="tour_offer_title">אלעס איז גרייט</string>
-    <string name="tour_offer_line">ווילט איר זעהן וויאזוי די עפ ארבעט? עס איז אויך שפעטער דא, אונטער "הילף".</string>
+    <string name="tour_offer_line">ווילט איר זעהן ווי אזוי די עפ ארבעט? עס איז אויך שפעטער דא, אונטער "הילף".</string>
     <string name="tour_show">ווייזט מיר</string>
     <string name="tour_pause">פאוז</string>
     <string name="tour_play">שפילן</string>

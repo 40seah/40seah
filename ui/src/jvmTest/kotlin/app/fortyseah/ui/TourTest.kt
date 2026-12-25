@@ -41,6 +41,7 @@ import app.fortyseah.ui.tour.Tour
 import app.fortyseah.ui.tour.TourCalendar
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.ui.tour.TourPicture
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -63,20 +64,32 @@ class TourTest : ScreenshotTests() {
         private val page: TourPage,
         private val lessMotion: Boolean = false,
     ) {
-        val calendar = TourCalendar(tourDriver(), rules).also(page.start)
+        val calendar = TourCalendar(tourDriver(), rules, slides = false).also(page.start)
         val model get() = calendar.model
 
         @Composable
-        fun Content() =
+        private fun Content() =
             CompositionLocalProvider(LocalReduceMotion provides lessMotion) {
                 TourPicture(page, calendar, resting = true) {}
             }
+
+        /** Draws it for [then]. Its entry counts down by [playUntil] alone, as its own ticks would take real time. */
+        fun <T> drawn(
+            width: Int = TestWindow.PHONE.width,
+            height: Int = TestWindow.PHONE.height,
+            density: Density = Density(1f),
+            rtl: Boolean = false,
+            then: (ImageComposeScene) -> T,
+        ): T =
+            whileComposed(width, height, density, rtl, waits = UnconfinedTestDispatcher(), content = {
+                Content()
+            }, then = then)
     }
 
     /** Whether the button on the picture is [key]'s. */
     private fun ImageComposeScene.offers(key: StringResource) = string(key) in heard()
 
-    /** Draws until [done], an entry of [played]'s that counts down moved on with it; its own ticks take real time. */
+    /** Draws until [done], an entry of [played]'s that counts down moved on with it. */
     private fun ImageComposeScene.playUntil(
         played: Played,
         from: Long = 0L,
@@ -128,7 +141,7 @@ class TourTest : ScreenshotTests() {
             TourPage.entries.forEach { page ->
                 val name = "$page $suffix"
                 val played = Played(page)
-                whileComposed(rtl = rtl, content = { played.Content() }) { scene ->
+                played.drawn(rtl = rtl) { scene ->
                     val end = scene.playUntil(played) { scene.offers(Res.string.tour_again) }
                     assertTrue(end.nanoseconds in 6.seconds..10.seconds, "$name plays for ${end.nanoseconds}")
                     val rest = scene.settle(end)
@@ -142,7 +155,7 @@ class TourTest : ScreenshotTests() {
     fun withLessMotionEachPageOpensOnItsLastPicture() =
         TourPage.entries.forEach { page ->
             val played = Played(page, lessMotion = true)
-            whileComposed(content = { played.Content() }) { scene ->
+            played.drawn { scene ->
                 scene.settle(0L)
                 assertAtItsEnd(page, played, scene.texts(), "$page")
                 assertEquals(emptyList(), scene.heard(), "$page has no button to play it")
@@ -154,7 +167,7 @@ class TourTest : ScreenshotTests() {
         listOf(false, true).forEach { lessMotion ->
             val played = Played(TourPage.CALENDAR, lessMotion)
             // About what the title leaves of a phone at that size.
-            whileComposed(height = 330, density = Density(1f, 2f), content = { played.Content() }) { scene ->
+            played.drawn(height = 330, density = Density(1f, 2f)) { scene ->
                 val end = scene.playUntil(played) { lessMotion || scene.offers(Res.string.tour_again) }
                 scene.settle(end)
                 val reason = plainTerms(string(Res.string.reason_onah_beinonis))
@@ -167,7 +180,7 @@ class TourTest : ScreenshotTests() {
     fun theFingerTapsAWordThatShowsInTheLowestPictureAtTheLargestText() {
         val played = Played(TourPage.WORDS)
         val floor = Sizes.ShowcaseFloor.value.toInt()
-        whileComposed(height = floor, density = Density(1f, 2f), content = { played.Content() }) { scene ->
+        played.drawn(height = floor, density = Density(1f, 2f)) { scene ->
             val reason = plainTerms(string(Res.string.reason_onah_beinonis))
             var at = Float.NaN
             scene.playUntil(played) {
@@ -182,7 +195,7 @@ class TourTest : ScreenshotTests() {
     @Test
     fun pausedWhileTheEntryCountsDownItWaitsAndPlayingAgainSavesIt() {
         val played = Played(TourPage.RECORD)
-        whileComposed(content = { played.Content() }) { scene ->
+        played.drawn { scene ->
             var time = scene.playUntil(played) { played.model.entry.draft != null }
             scene.nodeNamed(string(Res.string.tour_pause)).let { time = scene.settle(scene.tapOn(it, time)) }
             assertEquals(
@@ -201,7 +214,7 @@ class TourTest : ScreenshotTests() {
     @Test
     fun anEntrySavedWhileItsPageStillSlidesInDoesNotStopThePicture() {
         val played = Played(TourPage.RECORD)
-        whileComposed(content = { played.Content() }) { scene ->
+        played.drawn { scene ->
             val time = scene.playUntil(played) { played.model.entry.draft != null }
             played.model.entry.submit()
             scene.playUntil(played, time) { scene.offers(Res.string.tour_again) }
@@ -343,14 +356,15 @@ class TourTest : ScreenshotTests() {
         fun kept() = RecordsFile.write(store) to store.settings.all()
         val before = kept()
         val revision = hers.revision
-        DebugLog.start(createTempDirectory("40seah").toString())
+        val folder = createTempDirectory()
+        DebugLog.start(folder.toString())
         DebugLog.turn(true)
         try {
-            whileComposed(content = { Tour(hers, {}) }) { scene ->
+            whileComposed(waits = UnconfinedTestDispatcher(), content = { Tour(hers, {}) }) { scene ->
                 var time = 0L
                 TourPage.entries.forEach { page ->
                     if (page == TourPage.RECORD) {
-                        // Paused and played on, the entry is saved at once: its countdown would take real time.
+                        // Paused and played on, the entry is saved at once: no time passes for its countdown.
                         val submit = string(Res.string.submit)
                         time = scene.playUntil(time) { scene.texts().any { it.startsWith(submit) } }
                         listOf(Res.string.tour_pause, Res.string.tour_play).forEach {
@@ -363,9 +377,31 @@ class TourTest : ScreenshotTests() {
             }
             assertEquals(before, kept())
             assertEquals(revision, hers.revision)
+            assertTrue(DebugLog.on)
             assertEquals(emptyList(), DebugLog.lines(), "in debug mode's log")
         } finally {
-            DebugLog.turn(false)
+            DebugLog.start(null)
+            val _ = folder.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun thePicturesPagesMoveAsHerPhonesPagesDo() {
+        val submit = string(Res.string.submit)
+        listOf(true, false).forEach { slides ->
+            val phone =
+                object : Platform {
+                    override val memoryDriver = tourDriver
+                    override val pagesSlide = slides
+                }
+            val hers = AppModel(freshStore(), phone)
+            whileComposed(content = { Tour(hers, {}, TourPage.RECORD) }) { scene ->
+                fun button() = scene.placedNodes().firstOrNull { node -> textsOf(node).any { it.startsWith(submit) } }
+                scene.playUntil { button() != null }
+                // Navigation 3's own motion on the desktop, where this runs, is none.
+                val atOnce = button()!!.positionInRoot.x < TestWindow.PHONE.width / 2
+                assertEquals(slides, atOnce)
+            }
         }
     }
 

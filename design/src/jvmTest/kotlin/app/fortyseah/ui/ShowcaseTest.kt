@@ -1,9 +1,13 @@
 package app.fortyseah.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
@@ -12,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -34,6 +39,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /** A picture that plays the app's own pieces: its finger, its waits, and that nothing in it can be touched or read. */
@@ -198,6 +204,58 @@ class ShowcaseTest : ScreenshotTests() {
             state.playing = true
             scene.settle(time)
             assertTrue(further)
+        }
+    }
+
+    @Test
+    fun pausedWhileThePieceStillComesNothingNewBegins() {
+        val plays = listOf<suspend ShowcaseState.() -> Unit>({ closeOn("Open") }, { tap("Open") })
+        plays.forEach { play ->
+            var ended = false
+            val picture =
+                @Composable {
+                    val down = remember { Animatable(0f) }
+                    LaunchedEffect(
+                        Unit,
+                    ) { down.animateTo(TestWindow.SPLIT.height / 2f, tween(1000, easing = LinearEasing)) }
+                    Picture({
+                        rest(50.milliseconds)
+                        play()
+                        ended = true
+                    }) { Text("Piece", Modifier.offset(y = down.value.dp).press({}, label = "Open")) }
+                }
+            whileComposed(height = TestWindow.SPLIT.height, content = picture) { scene ->
+                var time = scene.settle(0L, frames = 10)
+                state.playing = false
+                val far = state.scale
+                assertTrue(far < 1f, "the whole screen is in the picture")
+                time = scene.settle(time)
+                assertEquals(far, state.scale)
+                assertFalse(state.fingerShows)
+                state.playing = true
+                scene.playUntil(time) { ended }
+            }
+        }
+    }
+
+    @Test
+    fun pausedAsTheFingerTapsThePictureStaysClose() {
+        var wide = false
+        val picture =
+            @Composable {
+                Picture({
+                    closeOn("Open")
+                    tap("Open")
+                    wide()
+                    wide = true
+                }) { TwoOfAName { state.playing = false } }
+            }
+        whileComposed(height = TestWindow.SPLIT.height, content = picture) { scene ->
+            val time = scene.settle(scene.playUntil { !state.playing })
+            assertEquals(1f, state.scale)
+            state.playing = true
+            scene.playUntil(time) { wide }
+            assertTrue(state.scale < 1f)
         }
     }
 

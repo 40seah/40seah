@@ -65,7 +65,7 @@ class TourCalendarTest {
     private fun tellsTheStory(
         name: String,
         rules: HalachicSettings,
-    ) = TourCalendar(tourDriver(), rules).run {
+    ) = TourCalendar(tourDriver(), rules, slides = false).run {
         fun lines() = today().view.lines
         toHefsekDay()
         assertEquals(Action.HEFSEK, today().view.action, name)

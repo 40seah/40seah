@@ -35,7 +35,7 @@ private val model by lazy { AppModel(LocalStore(openDriver())) }
  */
 fun startApp(aesGcm: AesGcm) {
     // Beside the database, out of the phone's backup, so debug mode stays on this phone.
-    folderOutOfBackup()?.let { DebugLog.start(it) }
+    DebugLog.start(folderOutOfBackup())
     useAesGcm(aesGcm)
     IosReminders.start(model)
 }
