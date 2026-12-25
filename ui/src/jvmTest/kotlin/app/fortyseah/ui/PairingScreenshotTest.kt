@@ -244,6 +244,33 @@ class PairingScreenshotTest : ScreenshotTests() {
         }
     }
 
+    @Test
+    fun aShareTheAppLockCutOffIsForTheSharingPageToSay() {
+        val code = onPage(hisModel, CardKind.SHARE_CODE) { code() }
+        camera.reads = { Scan.Read(code) }
+        val held = relay.holdRequests(Call.PUT_PAIRING)
+        herModel.setFlag(Flag.APP_LOCK, true)
+        onPage(herModel, CardKind.SHARE_AGREE) {
+            tapOn(Res.string.sharing_agree)
+            lockAndUnlock()
+            held.complete(Unit)
+            render()
+            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertTrue(string(Res.string.sharing_stop_sharing) in texts(), "${texts()}")
+        }
+    }
+
+    /** She leaves the app for long enough that its lock is up as she comes back, and unlocks it. */
+    private fun AppScene.lockAndUnlock() {
+        herModel.leaveApp()
+        couple.clock.advance(1.minutes)
+        herModel.returnToApp()
+        render()
+        assertTrue(herModel.locked)
+        herModel.unlock()
+        render()
+    }
+
     /** What the agreement says once [cause] made a scan of his code go wrong, on phones of their own. */
     private fun refusal(cause: PairingScreenshotTest.(code: String) -> Scan): List<String> =
         PairingScreenshotTest().run {
@@ -436,6 +463,17 @@ class PairingScreenshotTest : ScreenshotTests() {
             tapOn(Res.string.sharing_new_code)
             assertNotEquals(first, code())
             assertFalse(string(Res.string.sharing_new_code) in texts())
+        }
+
+    @Test
+    fun theCodeGoesByTheClockThoughThePhoneSlept() =
+        onPage(hisModel, CardKind.SHARE_CODE) {
+            couple.clock.advance(5.minutes)
+            assertTrue(showsCode())
+            waits.advance(LOOK_EVERY)
+            render()
+            assertFalse(showsCode())
+            assertTrue(string(Res.string.sharing_new_code) in texts())
         }
 
     @Test

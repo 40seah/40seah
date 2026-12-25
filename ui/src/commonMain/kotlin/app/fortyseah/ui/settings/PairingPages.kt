@@ -90,12 +90,22 @@ internal fun ShareAgreement(
         failed = says
         if (says == null) onDone()
     }
+
+    suspend fun share(code: String) {
+        // Stopped with this page, as by the app lock, it may have been sent: the Sharing page says so.
+        var says: StringResource? = null
+        try {
+            says = model.share(code).failure
+        } finally {
+            done(says)
+        }
+    }
     Agreement(Res.string.sharing_agreement, Res.string.sharing_agree, !busy, onAgree = {
         busy = true
         failed = null
         platform.scan(hint) { scan ->
             when (scan) {
-                is Scan.Read -> scope.launch { done(model.share(scan.text).failure) }
+                is Scan.Read -> scope.launch { share(scan.text) }
                 Scan.Refused -> done(Res.string.sharing_camera_refused)
                 Scan.Closed -> done(null)
             }
