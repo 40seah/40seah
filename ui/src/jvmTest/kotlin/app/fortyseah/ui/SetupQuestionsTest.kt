@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.data.SettingScope
@@ -41,6 +40,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.timeText
+import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
 import app.fortyseah.zmanim.ui.res.zman_none
 import kotlinx.serialization.json.JsonPrimitive
@@ -286,19 +286,62 @@ class SetupQuestionsTest {
             assertEquals(Location(boston, LocationSource.PHONE), model.location)
         }
 
+    /** A new phone's app on "Where are you?", past Welcome and the minhag. */
+    private fun onWhere(): AppModel {
+        // An entry alone, whose city is offered with no search, would be a phone already set up.
+        store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(0))
+        return opened().apply { repeat(2) { nextStep() } }
+    }
+
+    @Test
+    fun aDoubleTapOnACityDoesNotOpenTheSearchAgain() {
+        store.entries.add(EntryType.SIGHTING, now, boston)
+        val model = onWhere()
+        whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }) { scene ->
+            var time = scene.tapOn(scene.nodeShowing(boston.label!!), scene.settle(0L))
+            time = scene.settle(time, frames = 6)
+            time = scene.tapText(string(Res.string.change_location), time)
+            assertEquals(SetupStep.WHERE, model.setup)
+            scene.tapText(string(Res.string.change_location), scene.settle(time))
+            assertEquals(SetupStep.ANOTHER_CITY, model.setup, "a tap of its own opens it")
+        }
+    }
+
+    @Test
+    fun aSearchOnItsWayOutKeepsTheCityShown() {
+        store.entries.add(EntryType.SIGHTING, now, boston)
+        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
+        model.changeCity()
+        whileComposed(content = { FirstRun(SetupStep.ANOTHER_CITY, model, LocationPhone(), now) }) { scene ->
+            val time = scene.settle(0L)
+            model.stepBack()!!()
+            scene.settle(scene.tapText(boston.label!!, scene.settle(time)))
+            assertEquals(brooklyn, model.place())
+        }
+    }
+
+    @Test
+    fun aPlaceWithNoNameIsCalledOneThingOnItsPage() {
+        val nameless = brooklyn.copy(label = null)
+        val page = cityPage(opened().apply { chooseDefaultPlace(nameless) })
+        val name = string(ZmanimRes.string.place_current)
+        assertTrue(name in page, "$page")
+        assertFalse(page.any { "40." in it }, "$page")
+    }
+
     @Test
     fun theAnswerStartsAtItsTop() {
         store.entries.add(EntryType.SIGHTING, now, boston)
-        val model = opened()
+        val model = onWhere()
         val where = @Composable { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }
         whileInWindow(TestWindow.TINY, fontScale = 2f, content = where) { scene ->
-            val time = scene.settle(0L)
-            val search = scene.placedNodes().first { it.scrollsUpAndDown() }
-            search.config[SemanticsActions.ScrollBy].action!!(0f, 2000f)
-            scene.settle(scene.tapText(boston.label!!, scene.settle(time)))
+            var time = scene.settle(0L)
+            scene.scrollPageBy(2000f)
+            time = scene.settle(time)
+            assertTrue(scene.pageScroll() > 0f)
+            scene.settle(scene.tapText(boston.label!!, time))
             assertTrue(string(Res.string.moved_title, boston.label!!) in scene.texts())
-            val page = scene.placedNodes().first { it.scrollsUpAndDown() }
-            assertEquals(0f, page.config[SemanticsProperties.VerticalScrollAxisRange].value())
+            assertEquals(0f, scene.pageScroll())
         }
     }
 

@@ -25,6 +25,7 @@ import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TestingNotice
@@ -68,9 +69,11 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -198,7 +201,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
     }
 
-    /** Welcome, at a large font too, then Language and "Where are you?", on a phone that has not been set up. */
+    /** Every setup page, Welcome at a large font too, on a phone that has not been set up. */
     private fun firstRunShots(
         suffix: String,
         rtl: Boolean,
@@ -233,7 +236,10 @@ class TabsScreenshotTest : ScreenshotTests() {
         assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
         model.chooseDefaultPlace(brooklyn)
         themed("setup-where-picked-$suffix", rtl, content = where)
-        lightAndDark("setup-reminders-$suffix", rtl) {
+        val lockedPhone = { palette: Palette, bitmap: Bitmap ->
+            assertTrue(bitmap.shows(palette.picture), "the locked phone in $suffix")
+        }
+        lightAndDark("setup-reminders-$suffix", rtl, read = lockedPhone) {
             FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true), now)
         }
         // Location turned off after a trip: the last known location, then the places of her entries.
@@ -315,13 +321,8 @@ class TabsScreenshotTest : ScreenshotTests() {
         val model = AppModel(freshStore(clock), platform, clock)
         val proceed = string(Res.string.setup_continue)
         val where = @Composable { FirstRun(SetupStep.WHERE, model, platform, now) }
-
-        fun scrolls(window: TestWindow) =
-            nodesDrawn(content = where, window = window) { node ->
-                if (proceed in textsOf(node)) listOf(node.scrollers(VerticalScrollAxisRange).any()) else emptyList()
-            }
-        assertEquals(listOf(false), scrolls(TestWindow.PHONE), "pinned at the foot")
-        assertEquals(listOf(true), scrolls(TestWindow.TYPING), "scrolling after the content")
+        assertFalse(textScrolls(proceed, TestWindow.PHONE, where), "pinned at the foot")
+        assertTrue(textScrolls(proceed, TestWindow.TYPING, where), "scrolling after the content")
     }
 
     @Test

@@ -23,7 +23,7 @@ import app.fortyseah.ui.parts.SoftShape
 import app.fortyseah.ui.parts.StepPage
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.parts.rememberPastDoubleTap
-import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.ui.place.placeName
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.change_location
@@ -106,22 +106,23 @@ fun FirstRun(
             if (today == null) {
                 CitySearch(step, model, platform)
             } else {
-                val place = placeLabel(today.place)
+                // A place no city is near has no name to greet, and is called what its times call it.
+                val city = today.place.label
                 Question(
                     step,
                     model,
-                    stringResource(Res.string.moved_title, place),
-                    stringResource(Res.string.moved_plain, place),
+                    city?.let { stringResource(Res.string.moved_title, it) } ?: placeName(today.place),
+                    city?.let { stringResource(Res.string.moved_plain, it) },
                     picture = { PictureIcon(SoftOutline.FOUR, LineIcon.SUNSET) },
                 ) {
                     DayTimes(today)
-                    LinkLine(stringResource(Res.string.change_location), model::changeCity)
+                    LinkLine(stringResource(Res.string.change_location), rememberPastDoubleTap()(model::changeCity))
                 }
             }
         }
 
         SetupStep.ANOTHER_CITY -> {
-            CitySearch(step, model, platform) { model.stepBack(step)?.invoke() }
+            CitySearch(step, model, platform)
         }
 
         SetupStep.REMINDERS -> {
@@ -141,13 +142,12 @@ fun FirstRun(
     }
 }
 
-/** The page that asks where she is; the city picked is kept, and [onPicked] called. */
+/** The page that asks where she is. A city picked while it is on screen is kept, and closes a search over one. */
 @Composable
 private fun CitySearch(
     step: SetupStep,
     model: AppModel,
     platform: Platform,
-    onPicked: () -> Unit = {},
 ) = Question(
     step,
     model,
@@ -157,8 +157,10 @@ private fun CitySearch(
     enabled = false,
 ) {
     WhereChoices(model, platform) {
-        model.chooseDefaultPlace(it)
-        onPicked()
+        if (model.setup == step) {
+            model.chooseDefaultPlace(it)
+            if (step.over != null) model.stepBack(step)?.invoke()
+        }
     }
 }
 

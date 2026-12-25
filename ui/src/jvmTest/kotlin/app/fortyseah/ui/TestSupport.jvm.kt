@@ -5,9 +5,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -32,6 +29,7 @@ import app.fortyseah.ui.today.TodayScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -132,22 +130,15 @@ class AppScene internal constructor(
 
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
-        page().config[SemanticsActions.ScrollBy].action?.invoke(0f, px)
+        scene.scrollPageBy(px)
         render()
     }
 
     /** How far the page on top is scrolled down, in px. */
-    fun pageScroll(): Float = page().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    fun pageScroll(): Float = scene.pageScroll()
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
-
-    /** The page on top: the largest node that scrolls up and down. */
-    private fun page(): SemanticsNode =
-        scene
-            .placedNodes()
-            .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
-            .maxBy { it.size.width * it.size.height }
 }
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
@@ -215,3 +206,7 @@ object NoEntryActions : EntryActions {
 
     override fun deleteEditing() {}
 }
+
+/** Whether any pixel is exactly the palette's [rgb]. */
+fun Bitmap.shows(rgb: Int): Boolean =
+    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }

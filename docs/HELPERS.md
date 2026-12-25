@@ -1187,6 +1187,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   drawn.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
+- `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.
+- `textScrolls`: whether a text, such as a button's, scrolls with what is above it in a window, or is pinned.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
@@ -1204,6 +1206,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
 - `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
+- `shows`: whether any pixel of a drawing is exactly a palette color.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

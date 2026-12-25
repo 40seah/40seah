@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-25
 - Amends: [0057](0057-first-run-welcome-and-shorter-setup.md),
+  [0070](0070-close-for-a-task-back-for-a-place.md),
   [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md)
 
 ## Context

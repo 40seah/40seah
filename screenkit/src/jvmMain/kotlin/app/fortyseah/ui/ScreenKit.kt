@@ -703,6 +703,30 @@ fun SemanticsNode.tagged(tag: String): Boolean = config.getOrNull(SemanticsPrope
 fun SemanticsNode.scrollsUpAndDown(): Boolean =
     (config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.maxValue?.invoke() ?: 0f) > 0f
 
+/** The page on top: the largest node that scrolls up and down, or would with more in it. */
+private fun ImageComposeScene.topPage(): SemanticsNode =
+    placedNodes()
+        .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
+        .maxBy { it.size.width * it.size.height }
+
+/** Scrolls the page on top by [px], as a finger would; draw frames after it to let it settle. */
+fun ImageComposeScene.scrollPageBy(px: Float) {
+    val _ = assertNotNull(topPage().config[SemanticsActions.ScrollBy].action).invoke(0f, px)
+}
+
+/** How far the page on top is scrolled down, in px. */
+fun ImageComposeScene.pageScroll(): Float = topPage().config[SemanticsProperties.VerticalScrollAxisRange].value()
+
+/** Whether [text] is on a part of [content] that scrolls up and down, not pinned, when drawn in [window]. */
+fun textScrolls(
+    text: String,
+    window: TestWindow,
+    content: @Composable () -> Unit,
+): Boolean =
+    whileInWindow(window, content = content) {
+        it.nodeShowing(text).scrollers(SemanticsProperties.VerticalScrollAxisRange).any()
+    }
+
 /** The nodes around this one that scroll along [axis], such as a pager across or a page down, nearest first. */
 fun SemanticsNode.scrollers(axis: SemanticsPropertyKey<ScrollAxisRange>): Sequence<SemanticsNode> =
     generateSequence(parent) { it.parent }.filter { axis in it.config }

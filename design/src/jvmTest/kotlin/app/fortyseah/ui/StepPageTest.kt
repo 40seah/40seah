@@ -69,20 +69,11 @@ class StepPageTest : ScreenshotTests() {
         val step = @Composable { Step(picture = { Note("Picture") }) }
 
         fun shown(window: TestWindow) = nodesDrawn(content = step, window = window, read = ::textsOf)
-
-        fun buttonScrolls(window: TestWindow) =
-            nodesDrawn(content = step, window = window) { node ->
-                if ("Go" in textsOf(node)) {
-                    listOf(node.scrollers(SemanticsProperties.VerticalScrollAxisRange).any())
-                } else {
-                    emptyList()
-                }
-            }
         assertTrue("Picture" in shown(TestWindow.PHONE))
         assertFalse("Picture" in shown(TestWindow.TYPING))
         assertFalse("Picture" in shown(TestWindow.SIDE))
-        assertEquals(listOf(false), buttonScrolls(TestWindow.PHONE))
-        assertEquals(listOf(true), buttonScrolls(TestWindow.TYPING))
+        assertFalse(textScrolls("Go", TestWindow.PHONE, step))
+        assertTrue(textScrolls("Go", TestWindow.TYPING, step))
     }
 
     @Test

@@ -442,7 +442,7 @@ data class KavuaState(
  */
 enum class SetupStep(
     val number: Int,
-    /** The question this is a page over, for one that is no question of its own: on only while it is on screen. */
+    /** The question this page opens over, a step only while it is open; null for a question of its own. */
     val over: SetupStep? = null,
 ) {
     WELCOME(1),
