@@ -75,7 +75,10 @@ internal class TourCalendar(
     /** The first day from now with an onah beinonis of its own, and which of its onahs that is, as its card lists them. */
     fun nextOnahBeinonis(): Pair<LocalDate, Int> =
         generateSequence(today().date) { it.plusDays(1) }.firstNotNullOf { date ->
-            val which = model.day(date, now)!!.onahs.indexOfFirst { onah -> onah.why.any { it is WhyLine.OnahBeinonis } }
+            val which =
+                model.day(date, now)!!.onahs.indexOfFirst { onah ->
+                    onah.why.any { it is WhyLine.OnahBeinonis }
+                }
             (date to which).takeIf { which >= 0 }
         }
 

@@ -51,6 +51,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
+  - `Showcase`, `Finger`: the widest a picture that plays the app's own screen is, and the finger in it.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -264,8 +265,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
   keyboard is open.
-- `PageFrame`, `HeaderRow`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row at the foot,
-  and the top row itself, Back or Close with what each page puts after it.
+- `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row
+  at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the foot itself.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -284,8 +285,24 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `StepPage`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
   its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
   keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page comes.
+- `StepHeader`, `StepTitle`: a step's top row and its heading with the line under it, for `StepPage` and `StepPager`'s
+  pages.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPager.kt`
+
+- `StepPager`: pages swiped through in order, as a tour's, on Compose's `HorizontalPager`: Back, the bar, Skip and the
+  button stay as in a `StepPage` while the pages move between them. Pages round a home page are a `HomePager`.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Showcase.kt`
+
+- `Showcase`: plays the app's own screen in a frame, smaller or from close. It takes no touch and no focus, a screen
+  reader passes it by, and a sheet in it (`BottomSheet`, a term's page) opens inside it.
+- `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
+  `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
+- `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
+  `Modifier.press` and `TermText` have it already, so a piece drawn with them needs nothing more.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
@@ -1178,6 +1195,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
   text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
+- `heard`: every text and description a screen reader finds on a scene kept on screen, without what a picture hides.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
   `themed`.
 - `middle`, `firstWord`: the middle of a node's bounds, and a point on the first word of its text drawn left to

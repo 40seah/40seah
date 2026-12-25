@@ -1,0 +1,251 @@
+package app.fortyseah.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import app.fortyseah.ui.parts.BottomSheet
+import app.fortyseah.ui.parts.Explained
+import app.fortyseah.ui.parts.Note
+import app.fortyseah.ui.parts.Showcase
+import app.fortyseah.ui.parts.ShowcaseState
+import app.fortyseah.ui.parts.StepPager
+import app.fortyseah.ui.parts.press
+import app.fortyseah.ui.parts.rememberShowcase
+import app.fortyseah.ui.theme.LocalReduceMotion
+import org.jetbrains.skia.Bitmap
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/** A picture that plays the app's own pieces: its finger, its waits, and that nothing in it can be touched or read. */
+class ShowcaseTest : ScreenshotTests() {
+    private lateinit var state: ShowcaseState
+
+    /** [content] in a showcase [play] acts in, with a margin round it. */
+    @Composable
+    private fun Picture(
+        play: suspend ShowcaseState.() -> Unit = {},
+        content: @Composable () -> Unit,
+    ) {
+        state = rememberShowcase()
+        LaunchedEffect(Unit) { state.play() }
+        Box(Modifier.padding(MARGIN.dp)) { Showcase(state, Modifier.fillMaxSize(), content) }
+    }
+
+    /** Two pieces of one name, far apart, each telling [onTap] which it is. */
+    @Composable
+    private fun TwoOfAName(onTap: (Int) -> Unit) =
+        Column(Modifier.fillMaxSize(), Arrangement.SpaceBetween) {
+            repeat(2) { Text("Piece $it", Modifier.press({ onTap(it) }, label = "Open")) }
+        }
+
+    /** Draws until [done] holds; hands back the time after. */
+    private fun ImageComposeScene.playUntil(
+        time: Long = 0L,
+        done: () -> Boolean,
+    ): Long {
+        var now = time
+        repeat(LONGEST_PLAY) {
+            if (done()) return now
+            now += FRAME_NANOS
+            render(now).close()
+        }
+        error("it played for $LONGEST_PLAY frames")
+    }
+
+    @Test
+    fun theFingerTapsTheSecondOfTwoPiecesOfOneName() =
+        listOf(false, true).forEach { rtl ->
+            val tapped = mutableListOf<Int>()
+            var finger = Offset.Zero
+            val picture =
+                @Composable {
+                    Picture({ tap("Open", nth = 1) }) {
+                        TwoOfAName {
+                            tapped += it
+                            finger = state.finger
+                        }
+                    }
+                }
+            whileComposed(rtl = rtl, content = picture) { scene ->
+                scene.playUntil { tapped.isNotEmpty() }
+                assertEquals(listOf(1), tapped)
+                val place = assertNotNull(state.placeOf("Open", 1))
+                assertTrue(finger in place, "$finger in $place, right to left $rtl")
+            }
+        }
+
+    @Test
+    fun theFingerTapsAnUnderlinedWordWhichOpensInPlace() {
+        var opened = 0
+        val picture =
+            @Composable {
+                Picture({ tap("dusk") }) { Explained(duskGlossary, { opened++ }) { Note("Wait for [dusk](dusk)") } }
+            }
+        whileComposed(content = picture) { scene ->
+            val time = scene.playUntil { opened == 1 }
+            assertEquals(1, scene.semanticsOwners.size, "no window opened over the app")
+            scene.settle(time)
+        }
+    }
+
+    @Test
+    fun aSheetStaysInsideThePicture() {
+        var open by mutableStateOf(false)
+        val picture =
+            @Composable { Picture { if (open) BottomSheet({}) { Text("Sheet", Modifier.press({}, label = "In it")) } } }
+        whileComposed(content = picture) { scene ->
+            val before = scene.render(0L).usePixels(::aroundThePicture)
+            open = true
+            val time = scene.settle(FRAME_NANOS)
+            assertEquals(before, scene.render(time).usePixels(::aroundThePicture))
+            val place = assertNotNull(state.placeOf("In it", 0))
+            assertTrue(place.bottom <= TestWindow.PHONE.height - 2 * MARGIN, "it rose to $place")
+        }
+    }
+
+    /** The pixels left and right of the picture and under it. */
+    private fun aroundThePicture(bitmap: Bitmap): Set<Int> =
+        buildSet {
+            for (y in 0 until bitmap.height step 4) {
+                add(bitmap.getColor(MARGIN / 2, y))
+                add(bitmap.getColor(bitmap.width - MARGIN / 2, y))
+            }
+            for (x in 0 until bitmap.width step 4) add(bitmap.getColor(x, bitmap.height - MARGIN / 2))
+        }
+
+    @Test
+    fun aTouchOnThePictureDoesNothing() {
+        var tapped = 0
+        val picture =
+            @Composable { Picture { Box(Modifier.fillMaxSize().press({ tapped++ }, label = "All")) } }
+        whileComposed(content = picture) { scene ->
+            val middle = TestWindow.PHONE.let { Offset(it.width / 2f, it.height / 2f) }
+            scene.settle(scene.touch(middle, Offset.Zero, 0, FRAME_NANOS))
+        }
+        assertEquals(0, tapped)
+    }
+
+    @Test
+    fun aSwipeOverThePictureTurnsThePage() {
+        var page = 0
+        val steps =
+            @Composable {
+                val pager = rememberPagerState { 2 }
+                page = pager.currentPage
+                StepPager(pager, null, null, {}) { Picture { Text("Page $it") } }
+            }
+        whileComposed(content = steps) { scene ->
+            val from = TestWindow.PHONE.let { Offset(it.width * 0.8f, it.height / 2f) }
+            scene.settle(scene.touch(from, Offset(-30f, 0f), 8, FRAME_NANOS))
+            assertEquals(1, page)
+        }
+    }
+
+    @Test
+    fun aScreenReaderHearsNothingOfThePicture() {
+        val picture = @Composable { Picture { Text("Unheard", Modifier.press({}, label = "Open")) } }
+        whileComposed(content = picture) { assertEquals(emptyList(), it.heard()) }
+    }
+
+    @Test
+    fun whilePausedNothingMovesAndPlayingAgainItGoesOn() {
+        val tapped = mutableListOf<Int>()
+        val picture =
+            @Composable {
+                Picture({
+                    rest(1.seconds)
+                    tap("Open")
+                }) { TwoOfAName { tapped += it } }
+            }
+        whileComposed(content = picture) { scene ->
+            var time = scene.settle(0L, HALF_A_SECOND)
+            state.playing = false
+            time = scene.settle(time)
+            assertFalse(scene.hasInvalidations(), "a paused picture draws no frames")
+            assertEquals(emptyList(), tapped)
+            state.playing = true
+            val again = scene.playUntil(time) { tapped.isNotEmpty() }
+            assertEquals(listOf(0), tapped)
+            assertTrue(again - time > HALF_A_SECOND * FRAME_NANOS, "what was left of its wait")
+        }
+    }
+
+    @Test
+    fun withLessMotionItIsAtItsEndAtOnce() {
+        val tapped = mutableListOf<Int>()
+        val picture =
+            @Composable {
+                CompositionLocalProvider(LocalReduceMotion provides true) {
+                    Picture({
+                        rest(Duration.INFINITE)
+                        tap("Open", nth = 1)
+                        closeOn("Open", nth = 1)
+                    }) { TwoOfAName { tapped += it } }
+                }
+            }
+        whileComposed(content = picture) { scene ->
+            scene.settle(0L, frames = 10)
+            assertEquals(listOf(1), tapped)
+            assertEquals(1f, state.scale)
+            assertFalse(state.fingerShows)
+        }
+    }
+
+    @Test
+    fun closeItIsAtItsOwnSizeWithThePieceInView() {
+        val picture =
+            @Composable {
+                Picture({
+                    rest(1.seconds)
+                    closeOn("Open", nth = 1)
+                }) { TwoOfAName {} }
+            }
+        val high = TestWindow.SPLIT.height
+        whileComposed(height = high, content = picture) { scene ->
+            val inside = 0f..(high - 2f * MARGIN)
+            val shows = { assertNotNull(state.placeOf("Open", 1)).run { top in inside && bottom in inside } }
+            val time = scene.settle(0L, HALF_A_SECOND)
+            assertTrue(state.scale < 1f && shows(), "wide, the whole screen is in the picture")
+            scene.settle(time)
+            assertEquals(1f, state.scale)
+            assertTrue(shows(), "close")
+        }
+    }
+
+    @Test
+    fun thePictureInBothThemesAndDirections() =
+        listOf(false, true).forEach { rtl ->
+            lightAndDark("showcase-${if (rtl) "rtl" else "ltr"}", rtl, frames = HALF_A_SECOND) {
+                Picture({ tap("dusk") }) { Explained(duskGlossary, {}) { Note("Wait for [dusk](dusk)") } }
+            }
+        }
+
+    private companion object {
+        /** Round the picture, in dp, one pixel each as [whileComposed] draws. */
+        const val MARGIN = 40
+
+        const val HALF_A_SECOND = 30
+
+        /** Far more frames than any play here takes. */
+        const val LONGEST_PLAY = 600
+    }
+}

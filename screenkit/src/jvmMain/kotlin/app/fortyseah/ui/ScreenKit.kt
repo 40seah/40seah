@@ -632,6 +632,13 @@ fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
         .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
         .filter { it.layoutInfo.isPlaced }
 
+/** Every text and description a screen reader finds, without what a picture hides from it; [placedNodes] has that too. */
+@OptIn(InternalComposeUiApi::class)
+fun ImageComposeScene.heard(): List<String> =
+    semanticsOwners
+        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = true) }
+        .flatMap { textsOf(it) + descriptionsOf(it) }
+
 /**
  * The texts and descriptions this scene shows only in part: clipped by anything but a list the user can scroll,
  * squeezed to no size, outside [clearAcross] (the camera, side buttons), or a text cut short or broken inside a word.

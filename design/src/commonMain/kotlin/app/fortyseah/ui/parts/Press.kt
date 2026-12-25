@@ -36,7 +36,8 @@ fun Modifier.press(
     if (onClick == null) {
         this
     } else {
-        clickable(enabled, label, role, interactionSource, onClick)
+        showcased((description ?: label).takeIf { enabled }, interactionSource, onTap = onClick)
+            .clickable(enabled, label, role, interactionSource, onClick)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
     }
 

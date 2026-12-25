@@ -15,7 +15,11 @@ fun openDriver(name: String = DATABASE_FILE): SqlDriver =
 
 /** Opens a database in memory with the schema, gone once closed. The name is its own, as equal names share one. */
 fun openMemoryDriver(): SqlDriver =
-    NativeSqliteDriver(FortyseahDatabase.Schema, "memory-${Uuid.random()}", onConfiguration = { it.copy(inMemory = true) })
+    NativeSqliteDriver(
+        FortyseahDatabase.Schema,
+        "memory-${Uuid.random()}",
+        onConfiguration = { it.copy(inMemory = true) },
+    )
 
 /**
  * The folder of the database file [name], also debug mode's. It stays out of the phone's iCloud backup, which iOS
