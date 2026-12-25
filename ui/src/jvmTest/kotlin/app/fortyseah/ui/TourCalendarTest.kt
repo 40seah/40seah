@@ -13,6 +13,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.TwilightRule.DegreesBelowHorizon
 import app.fortyseah.ui.tour.TourCalendar
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -34,14 +35,32 @@ class TourCalendarTest {
             }
         }
 
-    /** Custom takes any minutes up to three hours, or any degrees under thirty. */
+    /** Every minhag as Custom's base, with every rule set by chance: rules together, not one at a time. */
+    @Test
+    fun rulesMixedAtRandomTellTheWholeStory() {
+        val chance = Random(SEED)
+        repeat(MIXES) { nth ->
+            val mixed =
+                SettingsCodec.rules
+                    .filter {
+                        it.options.isNotEmpty()
+                    }.fold(Presets.custom(PresetId.bases.random(chance))) { rules, rule ->
+                        SettingsCodec.change(rules, rule.key, rule.options.random(chance)) ?: rules
+                    }
+            tellsTheStory("mix $nth: $mixed", mixed)
+        }
+    }
+
+    /** Custom takes any minutes up to three hours, or any degrees under thirty; under one, the sun is still up. */
     @Test
     fun everyNightfallTellsTheWholeStory() =
-        ((60..180 step 20).map(TwilightRule::MinutesAfterSunset) + (5..29 step 4).map { DegreesBelowHorizon(it + 0.5) })
-            .forEach { nightfall ->
-                val custom = Presets.custom()
-                tellsTheStory("$nightfall", custom.copy(time = custom.time.copy(nightfall = nightfall)))
-            }
+        (
+            (listOf(1, 18) + (40..180 step 20)).map(TwilightRule::MinutesAfterSunset) +
+                (1..29).map { DegreesBelowHorizon(it + 0.5) }
+        ).forEach { nightfall ->
+            val custom = Presets.custom()
+            tellsTheStory("$nightfall", custom.copy(time = custom.time.copy(nightfall = nightfall)))
+        }
 
     private fun tellsTheStory(
         name: String,
@@ -82,4 +101,9 @@ class TourCalendarTest {
     }
 
     private fun TourCalendar.today() = checkNotNull(model.today(now))
+
+    private companion object {
+        const val SEED = 40
+        const val MIXES = 200
+    }
 }

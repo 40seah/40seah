@@ -1111,7 +1111,7 @@ class AppModel(
 
     // Settings
 
-    /** The rules of her minhag alone, with nothing she entered, for the tour's made-up calendar. */
+    /** The rules of her minhag, without her decisions, bedikos or a rav's answers, for the tour's made-up calendar. */
     fun minhagRules(): HalachicSettings = store.settings.minhagRules()
 
     fun halachic(): HalachicSettings = store.settings.halachic()

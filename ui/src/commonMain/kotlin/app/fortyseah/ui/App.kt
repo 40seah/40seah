@@ -119,7 +119,7 @@ private fun Screens(
         }
 
         model.setup != null -> {
-            // The questions asked are a back stack of their own; on the first, Back is the phone's.
+            // The questions asked are a back stack of their own; what Back does on the first is that step's own.
             val motion = pageMotion(platform)
             pages.SaveableStateProvider(SETUP) {
                 NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->

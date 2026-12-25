@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.res.skip
+import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
@@ -31,6 +31,7 @@ import app.fortyseah.ui.res.reason_onah_beinonis
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
+import app.fortyseah.ui.res.status_seven_days_begin
 import app.fortyseah.ui.res.term_onah_beinonis
 import app.fortyseah.ui.res.tour_again
 import app.fortyseah.ui.res.tour_pause
@@ -42,6 +43,7 @@ import app.fortyseah.ui.tour.TourCalendar
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.ui.tour.TourPicture
 import org.jetbrains.compose.resources.StringResource
+import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -75,7 +77,7 @@ class TourTest : ScreenshotTests() {
     /** Whether the button on the picture is [key]'s. */
     private fun ImageComposeScene.offers(key: StringResource) = string(key) in heard()
 
-    /** [playFor], an entry of [played]'s that counts down moved on with it; its own ticks take real time. */
+    /** Draws until [done], an entry of [played]'s that counts down moved on with it; its own ticks take real time. */
     private fun ImageComposeScene.playUntil(
         played: Played,
         from: Long = 0L,
@@ -123,18 +125,16 @@ class TourTest : ScreenshotTests() {
 
     @Test
     fun eachPagePlaysForSixToTenSecondsAndComesToRest() =
-        listOf("en", "he").forEach { tag ->
-            inLanguage(tag) { suffix, rtl ->
-                TourPage.entries.forEach { page ->
-                    val name = "$page $suffix"
-                    val played = Played(page)
-                    whileComposed(rtl = rtl, content = { played.Content() }) { scene ->
-                        val end = scene.playUntil(played) { scene.offers(Res.string.tour_again) }
-                        assertTrue(end.nanoseconds in 6.seconds..10.seconds, "$name plays for ${end.nanoseconds}")
-                        val rest = scene.settle(end)
-                        assertAtItsEnd(page, played, scene.texts(), name)
-                        assertFalse(scene.hasInvalidations(), "$name is still moving at $rest")
-                    }
+        inEveryLanguage { suffix, rtl ->
+            TourPage.entries.forEach { page ->
+                val name = "$page $suffix"
+                val played = Played(page)
+                whileComposed(rtl = rtl, content = { played.Content() }) { scene ->
+                    val end = scene.playUntil(played) { scene.offers(Res.string.tour_again) }
+                    assertTrue(end.nanoseconds in 6.seconds..10.seconds, "$name plays for ${end.nanoseconds}")
+                    val rest = scene.settle(end)
+                    assertAtItsEnd(page, played, scene.texts(), name)
+                    assertFalse(scene.hasInvalidations(), "$name is still moving at $rest")
                 }
             }
         }
@@ -180,6 +180,51 @@ class TourTest : ScreenshotTests() {
             assertNull(played.model.entry.draft)
             scene.playUntil(played, time) { scene.offers(Res.string.tour_again) }
             assertEquals(1, played.model.entriesOf(EntryType.HEFSEK))
+        }
+    }
+
+    @Test
+    fun anEntrySavedWhileItsPageStillSlidesInDoesNotStopThePicture() {
+        val played = Played(TourPage.RECORD)
+        whileComposed(content = { played.Content() }) { scene ->
+            val time = scene.playUntil(played) { played.model.entry.draft != null }
+            played.model.entry.submit()
+            scene.playUntil(played, time) { scene.offers(Res.string.tour_again) }
+        }
+    }
+
+    @Test
+    fun aDoubleTapOnTheOneButtonPressesItOnce() {
+        whileComposed(content = { Tour(model, {}) }) { scene ->
+            var time = scene.settle(scene.playUntil { scene.offers(Res.string.tour_again) })
+
+            fun doubleTap(button: StringResource) {
+                val at = scene.nodeNamed(string(button)).boundsInRoot.middle()
+                time = scene.settle(scene.tapAt(at, time), frames = 6)
+                time = scene.settle(scene.tapAt(at, time))
+            }
+            doubleTap(Res.string.tour_again)
+            assertTrue(scene.offers(Res.string.tour_pause), "it plays again")
+            doubleTap(Res.string.tour_pause)
+            assertTrue(scene.offers(Res.string.tour_play), "it is paused")
+        }
+    }
+
+    @Test
+    fun askingForLessMotionInTheMiddleShowsTheLastPicture() {
+        var lessMotion by mutableStateOf(false)
+        val changing =
+            @Composable {
+                CompositionLocalProvider(LocalReduceMotion provides lessMotion) { Tour(model, {}, TourPage.RECORD) }
+            }
+        whileComposed(content = changing) { scene ->
+            val time = scene.settle(0L, frames = 10)
+            val begins = plainTerms(string(Res.string.status_seven_days_begin))
+            assertFalse(begins in scene.texts())
+            lessMotion = true
+            scene.settle(time)
+            assertTrue(begins in scene.texts(), "${scene.texts()}")
+            assertFalse(scene.offers(Res.string.tour_pause))
         }
     }
 
@@ -285,6 +330,8 @@ class TourTest : ScreenshotTests() {
         fun kept() = RecordsFile.write(store) to store.settings.all()
         val before = kept()
         val revision = hers.revision
+        DebugLog.start(createTempDirectory("40seah").toString())
+        DebugLog.turn(true)
         whileComposed(content = {
             CompositionLocalProvider(LocalReduceMotion provides true) { Tour(hers, {}) }
         }) { scene ->
@@ -296,6 +343,8 @@ class TourTest : ScreenshotTests() {
         }
         assertEquals(before, kept())
         assertEquals(revision, hers.revision)
+        val noted = DebugLog.lines().also { DebugLog.turn(false) }
+        assertEquals(emptyList(), noted, "in debug mode's log")
     }
 
     /** The frame the picture on screen is in. */
@@ -305,7 +354,7 @@ class TourTest : ScreenshotTests() {
     @Test
     fun aScreenReaderReadsTheHeadingAndTheSentenceAndNothingOfThePicture() =
         TourPage.entries.forEach { page ->
-            val tour = @Composable { Tour(model, {}, rememberPagerState(page.ordinal) { TourPage.entries.size }) }
+            val tour = @Composable { Tour(model, {}, page) }
             whileComposed(content = tour) { scene ->
                 val said = scene.heard()
                 assertTrue(string(page.title) in said && string(page.line) in said, "$said")
@@ -326,11 +375,7 @@ class TourTest : ScreenshotTests() {
             TourPage.entries.associate { page ->
                 page.name.lowercase() to {
                     CompositionLocalProvider(LocalReduceMotion provides true) {
-                        Tour(
-                            model,
-                            {},
-                            rememberPagerState(page.ordinal) { TourPage.entries.size },
-                        )
+                        Tour(model, {}, page)
                     }
                 }
             },

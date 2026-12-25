@@ -3,6 +3,8 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.design.res.skip
+import app.fortyseah.engine.facts.Ring
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Tint
@@ -22,6 +24,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.TodayPicture
 import app.fortyseah.ui.settings.WeeksPicture
+import app.fortyseah.ui.settings.madeUpToday
 import app.fortyseah.ui.settings.madeUpWeeks
 import app.fortyseah.ui.setup.LockedReminder
 import app.fortyseah.ui.text.Term
@@ -123,6 +126,15 @@ class HowToScreenshotTest : ScreenshotTests() {
         assertEquals(21, cells.size)
         assertEquals(Tint.entries.toSet(), cells.flatMap { it.shades }.map { it.tint }.toSet())
         assertTrue(cells.any { it.pending.isNotEmpty() }, "and the hatch")
+        assertTrue(cells.none { it.isToday }, "a circle the key says nothing of")
+    }
+
+    @Test
+    fun thePictureOfTodayIsTheThirdOfTheSevenDays() {
+        val today = madeUpToday()
+        assertEquals(StatusLine.DayOfSeven(3), today.lines.first())
+        val ring = today.ring as Ring.Segments
+        assertEquals(3 to 7, ring.filled to ring.count)
     }
 
     @Test

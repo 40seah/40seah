@@ -223,7 +223,7 @@ fun rememberShowcase(): ShowcaseState {
     val moving = motion(scheme.defaultSpatialSpec<Float>())
     val pointing = motion(scheme.slowSpatialSpec<Offset>())
     val fading = motion(scheme.fastEffectsSpec<Float>())
-    return remember(still) { ShowcaseState(still, moving, pointing, fading) }
+    return remember { ShowcaseState(still, moving, pointing, fading) }
 }
 
 /** Marks a [Showcase]'s frame, so a test of the page round it can leave out what the frame cuts off on purpose. */

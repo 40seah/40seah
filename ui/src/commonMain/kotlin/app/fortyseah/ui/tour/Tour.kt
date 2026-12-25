@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -69,9 +68,11 @@ import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.motion
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -132,8 +133,12 @@ internal enum class TourPage(
                 calendar.record(Action.HEFSEK)
             } else {
                 tap(names.hefsek)
-                closeOn(names.submit)
-                snapshotFlow { calendar.model.entry.draft }.first { it == null }
+                coroutineScope {
+                    // Given up once the entry is saved, its button gone, even if the look never got there.
+                    val look = launch { closeOn(names.submit) }
+                    snapshotFlow { calendar.model.entry.draft }.first { it == null }
+                    look.cancel()
+                }
                 rest(LOOK)
                 wide()
             }
@@ -200,11 +205,12 @@ private val DAY = 700.milliseconds
 internal fun Tour(
     model: AppModel,
     onClose: () -> Unit,
-    pager: PagerState = rememberPagerState { TourPage.entries.size },
+    first: TourPage = TourPage.TODAY,
 ) {
     val driver = model.platform.memoryDriver ?: return
     val rules = remember { model.minhagRules() }
     val pages = TourPage.entries
+    val pager = rememberPagerState(first.ordinal) { pages.size }
     val scope = rememberCoroutineScope()
     // As the app's pages slide: a spring that goes past the page would open the one after it for a moment.
     val moving = motion(MaterialTheme.motionScheme.slowEffectsSpec<Float>())
@@ -255,7 +261,8 @@ private fun PlayedAgain(
     resting: Boolean,
 ) {
     var round by remember { mutableIntStateOf(0) }
-    key(round) {
+    // Anew too when the phone begins or stops asking for less motion: what plays was begun for the other.
+    key(round, LocalReduceMotion.current) {
         val calendar = remember { TourCalendar(driver(), rules).also(page.start) }
         DisposableEffect(calendar) { onDispose(calendar::close) }
         TourPicture(page, calendar, resting) { round++ }
@@ -301,26 +308,31 @@ internal fun TourPicture(
             }
         }
         if (!state.still) {
-            Box(Modifier.padding(Space.Small)) {
+            val (icon, name, onPress) =
                 when {
                     ended -> {
-                        IconAction(LineIcon.REPEAT, stringResource(Res.string.tour_again), onAgain, filled = true)
+                        Triple(LineIcon.REPEAT, Res.string.tour_again, onAgain)
                     }
 
                     state.playing -> {
-                        IconAction(LineIcon.PAUSE, stringResource(Res.string.tour_pause), {
+                        Triple(LineIcon.PAUSE, Res.string.tour_pause) {
                             state.playing = false
                             model.entry.pause()
-                        }, filled = true)
+                        }
                     }
 
                     else -> {
-                        IconAction(LineIcon.PLAY, stringResource(Res.string.tour_play), {
+                        Triple(LineIcon.PLAY, Res.string.tour_play) {
                             state.playing = true
                             // A paused entry waits for its button, as in the app.
                             model.entry.submit()
-                        }, filled = true)
+                        }
                     }
+                }
+            Box(Modifier.padding(Space.Small)) {
+                // Each takes the place of the one before, so a double tap on that one does not press this too.
+                key(icon) {
+                    IconAction(icon, stringResource(name), rememberPastDoubleTap()(onPress), filled = true)
                 }
             }
         }

@@ -173,7 +173,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
 - `rememberPastDoubleTap`: wraps a button's tap so a double tap on what was here before does not press it too, in
-  `NoticeDialog` and on the first run's steps.
+  `NoticeDialog`, on the first run's steps and in the tour.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
@@ -303,7 +303,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
   `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
 - `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
-  `Modifier.press` and `TermText` have it already, so a piece drawn with them needs nothing more.
+  `Modifier.press`, `TermText` and `FoldingRow` have it already, so a piece drawn with them needs nothing more.
 - `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
@@ -541,6 +541,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/App.kt`
+
+- `App`: the whole app: the lock, setup, "Where are you?" or the pages.
+- `AppPages`: a model's pages over one another, as the app and the tour's pictures both show them.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
@@ -78,8 +79,9 @@ private fun madeUpOn(date: LocalDate): Snapshot {
 
 /** Three weeks with every color: an onah, the days from a sighting to the mikvah, then a shailah that waits. */
 internal fun madeUpWeeks(): List<List<DayCell>> {
-    val shown = madeUpOn(LocalDate(2027, 5, 29))
-    val days = LocalDate(2027, 5, 9)..shown.date
+    // From the day after them, so none is circled as today, which the key under them does not name.
+    val shown = madeUpOn(LocalDate(2027, 5, 30))
+    val days = LocalDate(2027, 5, 9)..LocalDate(2027, 5, 29)
     return spanGrid(
         days,
         hebrew = false,
@@ -90,11 +92,13 @@ internal fun madeUpWeeks(): List<List<DayCell>> {
     ).weeks
 }
 
+/** The third of the seven days: apart, three of the ring's parts filled, the mikvah next. */
+internal fun madeUpToday(): TodayView = madeUpOn(LocalDate(2027, 5, 20)).today.view
+
 /** Today's word, ring and button, and the line under them. */
 @Composable
 internal fun TodayPicture() {
-    // The third of the seven days: apart, three of the ring's parts filled, the mikvah next.
-    val today = remember { madeUpOn(LocalDate(2027, 5, 20)).today.view }
+    val today = remember { madeUpToday() }
     RowsCard {
         Column(
             Modifier.fillMaxWidth().padding(vertical = Space.Section).clearAndSetSemantics {},
