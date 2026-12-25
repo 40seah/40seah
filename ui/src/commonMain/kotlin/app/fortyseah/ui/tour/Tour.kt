@@ -151,6 +151,8 @@ internal enum class TourPage(
             closeOn(names.why, names.onah)
             rest(LOOK)
             tap(names.why, names.onah)
+            // The reason, which larger text can leave below the picture.
+            closeOn(Term.ONAH_BEINONIS.key)
             rest(LOOK)
         },
     ),

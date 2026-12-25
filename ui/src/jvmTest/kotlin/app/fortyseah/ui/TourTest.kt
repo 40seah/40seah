@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
@@ -160,6 +161,20 @@ class TourTest : ScreenshotTests() {
                 scene.settle(0L)
                 assertAtItsEnd(page, played, scene.texts(), "$page")
                 assertEquals(emptyList(), scene.heard(), "$page has no button to play it")
+            }
+        }
+
+    @Test
+    fun atTheLargestTextTheReasonIsInThePictureAtTheEnd() =
+        listOf(false, true).forEach { lessMotion ->
+            val played = Played(TourPage.CALENDAR, lessMotion)
+            // About what the title leaves of a phone at that size.
+            whileComposed(height = 330, density = Density(1f, 2f), content = { played.Content() }) { scene ->
+                val end = scene.playUntil(played) { lessMotion || scene.offers(Res.string.tour_again) }
+                scene.settle(end)
+                val reason = plainTerms(string(Res.string.reason_onah_beinonis))
+                val first = scene.placedNodes().first { node -> textsOf(node).any { it.startsWith(reason, true) } }
+                assertTrue(first.positionInRoot.y in 0f..250f, "$lessMotion: at ${first.positionInRoot}")
             }
         }
 
