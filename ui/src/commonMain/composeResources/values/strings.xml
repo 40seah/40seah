@@ -94,6 +94,8 @@
         <item quantity="one">%1$d past period</item>
         <item quantity="other">%1$d past periods</item>
     </plurals>
+    <string name="refused_title">For now, entries are made on her phone</string>
+    <string name="refused_text">Adding them from both phones is planned for a later version.</string>
 
     <!-- Shailah answer -->
     <string name="answer_ask_rav">Ask rav</string>

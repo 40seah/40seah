@@ -87,6 +87,8 @@
         <item quantity="one">איין פריערדיגע וסת</item>
         <item quantity="other">%1$d פריערדיגע וסתות</item>
     </plurals>
+    <string name="refused_title">דערווייל קען מען פארשרייבן נאר אויף איר פאון</string>
+    <string name="refused_text">פון ביידע פאונס וועט מען קענען אין א שפעטערדיגע ווערסיע.</string>
 
     <string name="answer_ask_rav">פרעגן א רב</string>
     <string name="answer_ok">טהור</string>

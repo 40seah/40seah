@@ -54,9 +54,14 @@ class SettingsRepository internal constructor(
     /** The text stored for [key], or null when there is none or it holds something else. */
     fun text(key: String): String? = get(key).textOrNull()
 
-    /** Every setting kept, this phone's own too, by key: for a problem report. */
-    fun all(): Map<String, JsonElement> =
-        queries.active().executeAsList().associate { it.key to recordJson.parseToJsonElement(it.value_) }
+    /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the calendar's too. */
+    fun all(shared: Boolean = true): Map<String, JsonElement> =
+        queries
+            .active()
+            .executeAsList()
+            // By the scope a row came with: a newer version may share a key that this one does not know.
+            .filter { shared || it.scope == SettingScope.DEVICE.key }
+            .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
     /** Saves [value] for [key]. Writing the value already stored changes nothing and logs nothing. */
     fun put(

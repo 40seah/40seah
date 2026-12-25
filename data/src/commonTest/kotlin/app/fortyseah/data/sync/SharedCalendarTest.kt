@@ -5,6 +5,7 @@ import app.fortyseah.data.Hlc
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.SyncFormatMismatchException
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.rules.BedikahPlan
@@ -297,6 +298,37 @@ class SharedCalendarTest {
         his.removeCalendar { his.shareState = ShareState() }
         RecordsFile.apply(his, RecordsFile.write(hers))
         assertEquals(2, told, "changes of another phone")
+    }
+
+    @Test
+    fun whatWaitsForACommitRunsAfterItAndNeverForAnUndoneOne() {
+        val size = hers.entries.active().size
+        val seen = mutableListOf<Int>()
+        hers.transaction {
+            hers.onceCommitted { seen += hers.entries.active().size }
+            hers.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
+            assertEquals(emptyList(), seen, "not saved yet")
+        }
+        assertEquals(listOf(size + 1), seen)
+        assertFailsWith<UnsupportedOperationException> {
+            hers.transaction {
+                hers.onceCommitted { seen += 0 }
+                throw UnsupportedOperationException("Synthetic")
+            }
+        }
+        assertEquals(listOf(size + 1), seen)
+    }
+
+    @Test
+    fun aPhonesOwnSettingsAreToldApartFromTheCalendars() {
+        hers.settings.saveBedikahPlan(BedikahPlan.NONE)
+        his.settings.put(REMINDER, JsonPrimitive(true))
+        // A setting of the calendar that this version does not know.
+        val plan = hers.currentCalendar().single { it.rowId == SettingsRepository.BEDIKOS_KEY }
+        val later = plan.copy(rowId = "later", contents = plan.contents.replace(plan.rowId, "later"))
+        his.take(hers.currentCalendar() + later)
+        assertTrue(setOf("later", plan.rowId, REMINDER).all { it in his.settings.all() })
+        assertEquals(setOf(REMINDER), his.settings.all(shared = false).keys)
     }
 
     @Test

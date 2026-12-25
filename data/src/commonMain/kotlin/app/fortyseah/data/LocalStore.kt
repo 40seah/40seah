@@ -123,14 +123,20 @@ class LocalStore(
     }
 
     /** Logs a change made on this phone, in the transaction that makes it. */
-    @OptIn(ExperimentalAtomicApi::class)
     internal fun log(record: ChangeRecord) =
         db.transaction {
             changeLog.append(record)
+            onceCommitted { onLogged() }
+        }
+
+    /** Runs [then] once the transaction it is called in is saved, and never if that is undone. */
+    @OptIn(ExperimentalAtomicApi::class)
+    fun onceCommitted(then: () -> Unit) =
+        db.transaction {
             afterCommit {
-                // Before [transaction] does it, so that what is called reads this change.
+                // Before [transaction] does it, so that [then] reads this change.
                 version += 1
-                onLogged()
+                then()
             }
         }
 

@@ -89,6 +89,8 @@
         <item quantity="two">שתי וסתות קודמות</item>
         <item quantity="other">%1$d וסתות קודמות</item>
     </plurals>
+    <string name="refused_title">בינתיים הרישומים נעשים בטלפון שלה</string>
+    <string name="refused_text">הוספה משני הטלפונים מתוכננת לגרסה מאוחרת יותר.</string>
 
     <string name="answer_ask_rav">לשאול רב</string>
     <string name="answer_ok">טהור</string>

@@ -256,12 +256,15 @@ private class FillingDriver(
  */
 class SharingTestPhone(
     private val clock: TestClock,
-    private val crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
-    private val background: CoroutineContext = Dispatchers.Unconfined,
-    private val relay: (String) -> Relay,
+    crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
+    background: CoroutineContext = Dispatchers.Unconfined,
+    relay: (String) -> Relay,
 ) {
     private val driver = FillingDriver(emptyDriver()).also { FortyseahDatabase.Schema.create(it) }
     val lock = TestKeyLock()
+
+    /** What an app opened on it shares with; [sharing] is for a test that opens none. */
+    val phone = SharingPhone(crypto, lock, relay, background)
 
     /** How often another phone's calendar came for the first time, and went. */
     var arrived = 0
@@ -290,7 +293,6 @@ class SharingTestPhone(
     /** Opens the app, again if it was open: only what the database holds is still there. */
     fun open() {
         store = LocalStore(driver, clock)
-        val phone = SharingPhone(crypto, lock, relay, background)
         sharing = Sharing(store, phone, clock, { onArrival().also { arrived++ } }, { removed++ })
     }
 }
@@ -315,11 +317,11 @@ class Couple(
         hers.addEveryKind(clock)
     }
 
-    /** Pairs them as they would in person, until both say that they match. */
-    suspend fun pair() {
-        val code = hisSharing.newCode()
+    /** Pairs them as they would in person, until both say that they match; [his] is his app's own, if one is open. */
+    suspend fun pair(his: Sharing = hisSharing) {
+        val code = his.newCode()
         check(herSharing.share(code.text) == ShareResult.SHARED)
-        check(hisSharing.lookForCalendar(code) == ShowResult.SHOWN)
+        check(his.lookForCalendar(code) == ShowResult.SHOWN)
         herSharing.sync()
     }
 

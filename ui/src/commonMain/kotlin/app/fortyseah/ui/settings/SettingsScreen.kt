@@ -50,7 +50,6 @@ import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
-import app.fortyseah.ui.rememberPlace
 import app.fortyseah.ui.rememberShitos
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
@@ -183,7 +182,7 @@ fun SettingsScreen(
             }
             Opens(CardKind.SHARING)
             if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
-            Opens(CardKind.DELETED)
+            if (model.offers(CardKind.DELETED)) Opens(CardKind.DELETED)
         }
         Section(stringResource(Res.string.section_help)) {
             Opens(CardKind.HOW_TO)
@@ -487,7 +486,7 @@ fun MinhagChoices(
             replace(preset)
         } else {
             model.choosePreset(preset)
-            if (preset == PresetId.CUSTOM) onCustom()
+            if (preset == PresetId.CUSTOM && !model.refused) onCustom()
         }
     }
 }
@@ -594,7 +593,7 @@ private fun ZmanCard(
         key,
         settings.time,
         model.rememberShitos(),
-        model.rememberPlace(),
+        model.ownPlace(),
         model.now(),
         CalendarTime.of(key)?.let { stringResource(Res.allStringResources.named(it.key + ".note")) },
         onRules = if (settings.isEditable) model::setCalendarTimes else makeCustom,

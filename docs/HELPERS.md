@@ -467,6 +467,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CardKind`, `title`, `icon`: every setting card, with its title and its icon. `offers` says whether this phone has
   a card, so a row to it is shown.
+- `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
+  A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
+- `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
+  it shows another phone's calendar, which is worked out for the city of its latest entry.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
   per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
 - `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries the window shows to the city she was in, and
@@ -482,8 +486,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
   are worked out for, read again in a screen when settings (or, for the place, the location) change.
-- `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`, `placeNeeded`: the one location kept
-  on the phone, and whether she picked it or the phone found it. `place` is its place.
+- `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`: the one location kept on the phone,
+  and whether she picked it or the phone found it. `ownPlace` is its place. `ownPlaceNeeded` says that it has to be
+  asked for, and `placeNeeded` that no screen can be drawn before it is.
 - `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
   where she is when the phone's clock is another than her place's, or tells her a found place is on another clock or
   ends the seven days sooner. `timesFound` counts the phone's reports and `lastFound` is the last,
@@ -975,6 +980,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   phone's. The store refuses every change to the calendar while it may not.
 - `onLogged`: called for each change to the calendar made on this phone, once it is saved; not for the records of a file.
 - `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
+- `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
 - `cleanUpIfDue`: tries that clean-up again when it did not get done.
@@ -1000,7 +1006,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key; `putPlace` can remove
   another in the same transaction.
-- `all`: every setting kept, this phone's own too, for a problem report.
+- `all`: every setting kept, for a problem report: this phone's own, and the calendar's too unless it is told not to.
 - `text`: the text a setting holds, or null when it holds none.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
@@ -1150,7 +1156,8 @@ tester saves and sends (ADR 0049), shared by every app on this base. It holds no
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 
-- `problemSections`: 40seah's sections of a report: settings, records and what is worked out, as the phone has them.
+- `problemSections`: 40seah's sections of a report: settings, records and what is worked out, as the phone has them,
+  and how sharing stands where it is on. Of another phone's calendar it holds nothing.
 
 ## Test fixtures
 
@@ -1174,9 +1181,10 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 
 - `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`);
   `opens` is how many roots its key still opens.
-- `Couple`: two phones and the relay between them, `pair`ed as they would in person; `sheAdds` changes her calendar.
+- `Couple`: two phones and the relay between them, `pair`ed as they would in person, with his app's own `Sharing` if
+  given; `sheAdds` changes her calendar.
 - `SharingTestPhone`: one such phone, which a test can close and `open` again, fill up (`room`) or give a `background`;
-  `onArrival` runs as her calendar first comes.
+  `onArrival` runs as her calendar first comes. `phone` is what an app opened on it is given (`AppModel`'s `phone`).
 - `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
   `after`); its `calls`.

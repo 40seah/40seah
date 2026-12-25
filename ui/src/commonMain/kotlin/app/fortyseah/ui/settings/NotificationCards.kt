@@ -65,8 +65,9 @@ fun NotificationChoices(
 ) {
     val prefs = remember(model.revision) { model.notificationPrefs() }
     ReminderPermissions(model, platform)
-    // The status before Shabbos and Yom Tov has a card of its own.
-    (ReminderKind.entries - ReminderKind.REST_STATUS).forEach { kind ->
+    // The status before Shabbos and Yom Tov has a card of its own; what only she does is not for another's phone.
+    val hers = if (model.viewing) setOf(ReminderKind.HEFSEK, ReminderKind.BEDIKAH) else emptySet()
+    (ReminderKind.entries - ReminderKind.REST_STATUS - hers).forEach { kind ->
         if (kind == ReminderKind.BEDIKAH) {
             BedikahSwitch(model, prefs)
         } else {

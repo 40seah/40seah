@@ -58,7 +58,7 @@ internal class IosPlatform(
     private val recreate: () -> Unit,
 ) : Platform {
     private val scope = MainScope()
-    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
+    private val fixes = LocationFixes(scope, model::ownPlace, model::foundPlace)
     private val locationEvents = LocationEvents(fixes::publish, ::permissionChanged)
     private val locations =
         CLLocationManager().apply {

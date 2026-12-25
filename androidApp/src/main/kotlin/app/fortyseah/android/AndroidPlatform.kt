@@ -58,7 +58,7 @@ class AndroidPlatform(
     private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
     private val app get() = activity.application as FortySeahApplication
-    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
+    private val fixes = LocationFixes(scope, model::ownPlace, model::foundPlace)
 
     init {
         // The city list that was downloaded before it shipped in the app (ADR 0033).

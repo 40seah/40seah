@@ -18,6 +18,9 @@ import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.phoneCrypto
 import app.fortyseah.data.slot
+import app.fortyseah.data.sync.Sharing
+import app.fortyseah.data.sync.SharingPhone
+import app.fortyseah.data.sync.sharingPhone
 import app.fortyseah.data.time
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
@@ -80,6 +83,7 @@ import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.Progress
+import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.Reminders
@@ -562,7 +566,68 @@ class AppModel(
     private val store: LocalStore,
     platform: Platform = NoPlatform,
     private val clock: Clock = Clock.System,
+    phone: SharingPhone? = sharingPhone(),
 ) : EntryActions {
+    /** Shares this phone's calendar or shows another's; null where sharing is not offered. */
+    val sharing: Sharing? = phone?.let { Sharing(store, it, clock, ::arrived, ::removed) }
+
+    /** Whether this phone shows another phone's calendar. */
+    val viewing: Boolean get() = store.viewing
+
+    /** Whether this phone may change the calendar it holds. */
+    val canEdit: Boolean get() = store.canEdit
+
+    /** A tap here would have changed another phone's calendar: a window says so until [sawRefused]. */
+    var refused: Boolean by mutableStateOf(false)
+        private set
+
+    fun sawRefused() {
+        refused = false
+    }
+
+    /** Whether a tap may change the calendar here: if not, it is [refused]. Every writer asks this first. */
+    private fun mayEdit(): Boolean {
+        refused = !canEdit
+        return canEdit
+    }
+
+    /** Another phone's calendar came, in the transaction that saves it: this phone is asked nothing more of setup. */
+    private fun arrived() {
+        store.onceCommitted(::startOver)
+        forgetCalendar()
+        // As after a first run: What's new waits for the next update.
+        if (neverSetUp) sawWhatsNew()
+    }
+
+    /** The other phone's calendar goes, in the transaction that removes it: this one is as new, but for its own ways. */
+    private fun removed() {
+        store.onceCommitted(::startOver)
+        forgetCalendar()
+        store.settings.remove(SETUP_DONE_KEY)
+        store.settings.remove(ASKED_KEY)
+    }
+
+    /** Drops what this phone keeps about the calendar on it, as another's comes in its place or goes. */
+    private fun forgetCalendar() {
+        store.settings.remove(TO_CONFIRM_KEY)
+        store.settings.remove(Flag.PAST_PERIODS_OFFER.key)
+        // Another's reminders are off until turned on. What is hidden stays hidden: a choice of privacy, as the lock is.
+        val old = notificationPrefs()
+        val off = if (viewing) ReminderKind.entries.toSet() else emptySet()
+        val prefs = NotificationPrefs(off, discreet = old.discreet, discreetText = old.discreetText)
+        store.settings.put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+    }
+
+    /** Another calendar is here than before: whatever was open or asked over the last one is dropped. */
+    private fun startOver() {
+        selectTab(Tab.Today)
+        calendarDay = null
+        sawTravel()
+        sawRefused()
+        setup = firstQuestion()
+        revision++
+    }
+
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
 
@@ -590,7 +655,7 @@ class AppModel(
 
     /** Asks where she is if the phone's clock is not that of her place, unless she said she is still there. */
     fun checkTravel() {
-        if (!inFront || locked || setup != null) return
+        if (viewing || !inFront || locked || setup != null) return
         val zone = platform.timeZone ?: return
         val place = place() ?: return
         val stayedIn = store.settings.text(STAYED_IN_ZONE_KEY)
@@ -623,7 +688,8 @@ class AppModel(
         val from = movedFrom
         val to = place()
         sawTravel()
-        if (from == null || to == null) return
+        // The calendar of another phone does not move with this one.
+        if (viewing || from == null || to == null) return
         val sooner = endsSooner(from, to)
         if (sooner || (greet && onAnotherClock(from.timeZone, to, clock.now()))) {
             travel = Travel.Moved(to, sooner)
@@ -736,9 +802,12 @@ class AppModel(
         keep(if (allowed) found else chosen)
     }
 
-    /** She must say where she is: there is no place, or the phone's is kept with location off. */
-    val placeNeeded: Boolean
+    /** Where this phone is has to be said: there is no place, or the phone's is kept with location off. */
+    val ownPlaceNeeded: Boolean
         get() = setup == null && location.let { it == null || (it.source == LocationSource.PHONE && locationOff) }
+
+    /** As [ownPlaceNeeded], before any screen; another phone's calendar needs only a [place], and the Zmanim tab asks. */
+    val placeNeeded: Boolean get() = if (viewing) place() == null else ownPlaceNeeded
 
     /** Bumped on every write, so screens that read the store recompose. */
     var revision: Int by mutableIntStateOf(0)
@@ -821,7 +890,7 @@ class AppModel(
     init {
         location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
-        if (asked() == 0) setup = steps().first()
+        setup = firstQuestion()
         // From before this was kept, or restored: counted from now.
         if (lastOpened() == null) keepOpened()
     }
@@ -844,11 +913,15 @@ class AppModel(
 
     /**
      * The highest [SetupStep.number] this phone was asked: 0 before its first run. One set up before the numbers, or
-     * with entries restored from a backup, was asked the first ones.
+     * with entries restored from a backup, was asked the first ones. One that shows another's calendar is asked none.
      */
     private fun asked(): Int =
-        store.settings[ASKED_KEY]?.jsonPrimitive?.intOrNull
+        SetupStep.LATEST.takeIf { viewing }
+            ?: store.settings[ASKED_KEY]?.jsonPrimitive?.intOrNull
             ?: if (neverSetUp && store.entries.active().isEmpty()) 0 else 1
+
+    /** Where the first run starts; null once it was gone through. */
+    private fun firstQuestion(): SetupStep? = if (asked() == 0) steps().first() else null
 
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
     private val neverSetUp: Boolean get() = store.settings[SETUP_DONE_KEY] == null
@@ -1017,6 +1090,7 @@ class AppModel(
 
     /** She said [confirming] was made at [to]. */
     fun correctPlace(to: Place) {
+        if (!mayEdit()) return
         val forNow = confirmingIsForNow
         settledByHer += confirming.map { it.id }
         moveWaiting(toConfirm.take(1), to)
@@ -1089,8 +1163,8 @@ class AppModel(
     private var kept: HalachicClock? = null
 
     /**
-     * The engine's answer about the entries at [at] where she is; null with no place. Kept while nothing it depends on
-     * changes, so paging the calendar reuses its runs. Not thread-safe.
+     * The engine's answer about the entries at [at] in the calendar's [place]; null with no place. Kept while nothing
+     * it depends on changes, so paging the calendar reuses its runs. Not thread-safe.
      */
     private fun snapshot(at: Instant = clock.now()): Snapshot? {
         val place = place() ?: return null
@@ -1123,6 +1197,7 @@ class AppModel(
      * the minhag in use (ADR 0048), and keeps the times in use: hers do not come back once a named preset replaced them.
      */
     fun choosePreset(id: PresetId) {
+        if (!mayEdit()) return
         val chosen =
             if (id == PresetId.CUSTOM) {
                 val current = halachic()
@@ -1143,12 +1218,14 @@ class AppModel(
 
     /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
     fun startCustomFrom(base: PresetId) {
+        if (!mayEdit()) return
         store.settings.saveHalachic(Presets.custom(base))
         revision++
     }
 
     /** Sets the calendar's times; under a named minhag, she has confirmed that it becomes Custom, starting from it. */
     fun setCalendarTimes(rules: TimeRules) {
+        if (!mayEdit()) return
         val settings = halachic()
         val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
         // Dawn is a rule of the preset, not a calendar time: it stays as it is.
@@ -1178,15 +1255,17 @@ class AppModel(
         time: BedikahTime,
         on: Boolean,
     ) {
+        if (!mayEdit()) return
         store.settings.saveBedikahPlan(halachic().bedikos.keeping(day, time, on))
         revision++
     }
 
-    /** Sets one rule of Custom. False when it is refused: under a named preset, or an option this version lacks. */
+    /** Sets one rule of Custom. False when refused: under a named preset, for an option this version lacks, or here. */
     fun setRule(
         key: String,
         value: String,
     ): Boolean {
+        if (!mayEdit()) return false
         val changed = SettingsCodec.change(halachic(), key, value) ?: return false
         store.settings.saveHalachic(changed)
         revision++
@@ -1224,6 +1303,7 @@ class AppModel(
         question: RavQuestion,
         answer: String?,
     ) {
+        if (!mayEdit()) return
         store.settings.answerRav(question, answer)
         revision++
     }
@@ -1236,6 +1316,7 @@ class AppModel(
         date: LocalDate,
         checked: Boolean,
     ) {
+        if (!mayEdit()) return
         val snapshot = snapshot() ?: return
         val time = AppTime(date, TimeChoice.MIDDAY)
         // She is asked only about a day she keeps with none recorded, so its first kept slot is open.
@@ -1260,6 +1341,7 @@ class AppModel(
         choice: KavuaChoice?,
         cancelsOnahBeinonis: Boolean? = null,
     ) {
+        if (!mayEdit()) return
         store.settings.decideKavua(pattern.key, choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) })
         revision++
     }
@@ -1277,7 +1359,12 @@ class AppModel(
     fun notificationPrefs(): NotificationPrefs =
         store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
 
-    fun setNotificationPrefs(prefs: NotificationPrefs) = put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+    fun setNotificationPrefs(prefs: NotificationPrefs) {
+        // Setup, which asks for this elsewhere, was not gone through on a phone that shows another's calendar.
+        val firstOn = viewing && notificationPrefs().allOff && !prefs.allOff
+        put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+        if (firstOn && platform.notificationsAllowed != true) platform.requestNotifications()
+    }
 
     /** The reminders over [span], and those already due that still matter; none with no place. */
     fun reminders(span: ReminderSpan): ReminderSchedule {
@@ -1342,12 +1429,13 @@ class AppModel(
 
     /**
      * Saves past periods as sightings, each closed by an estimated hefsek and mikvah when they fit before the next;
-     * the latest only with [wentToMikvah]. False with no place.
+     * the latest only with [wentToMikvah]. False with no place, or where this phone may not.
      */
     fun savePastPeriods(
         periods: List<PastPeriod>,
         wentToMikvah: Boolean,
     ): Boolean {
+        if (!mayEdit()) return false
         val place = place() ?: return false
         if (periods.isEmpty()) return true
         val now = clock.now()
@@ -1409,8 +1497,21 @@ class AppModel(
 
     fun now(): Instant = clock.now()
 
-    /** Where times are worked out for. */
-    fun place(): Place? = location?.place
+    /** Where the calendar's times are worked out for: here, or while another's is shown, by its latest entry so far. */
+    fun place(): Place? = theirPlace() ?: ownPlace()
+
+    private fun theirPlace(): Place? =
+        if (viewing) {
+            store.entries
+                .active()
+                .lastOrNull { it.at <= clock.now() }
+                ?.place
+        } else {
+            null
+        }
+
+    /** Where this phone is, for its own zmanim. */
+    fun ownPlace(): Place? = location?.place
 
     /** The Today screen at [now], or null with no place to work out times for. */
     fun today(now: Instant = clock.now()): TodayState? {
@@ -1506,6 +1607,7 @@ class AppModel(
         date: LocalDate?,
         chosen: AppTime?,
     ) {
+        if (!mayEdit()) return
         val now = clock.now()
         val snapshot = snapshot(now) ?: return
         val place = snapshot.place
@@ -1526,6 +1628,7 @@ class AppModel(
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
     fun askAboutBedikah(day: BedikahDay) {
+        if (!mayEdit()) return
         val snapshot = snapshot() ?: return
         val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
         val base =
@@ -1638,6 +1741,7 @@ class AppModel(
         date: LocalDate,
         action: Action,
     ) {
+        if (!mayEdit()) return
         val place = place() ?: return
         if (date == place.dateOf(clock.now())) press(action) else entry.draft = newDraft(action.type, place, date)
     }
@@ -1745,6 +1849,7 @@ class AppModel(
     fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
     fun press(action: Action) {
+        if (!mayEdit()) return
         entry.draft = newDraft(action.type, place() ?: return)
     }
 
@@ -1799,14 +1904,19 @@ class AppModel(
 
     override fun setNote(note: String) = entry.edit { it.copy(note = note) }
 
-    fun canExport(): Boolean = platform.canPickFiles && phoneCrypto() != null
+    /** Not of another phone's calendar: no copy of it is made here. */
+    fun canExport(): Boolean = canEdit && platform.canPickFiles && phoneCrypto() != null
 
-    /** Whether this phone has [kind]'s card: a row to it shows only then. */
+    /**
+     * Whether this phone has [kind]'s card: a row to it shows only then. What she deleted stays on her phone, so on
+     * another the card would say that nothing was.
+     */
     fun offers(kind: CardKind): Boolean =
         when (kind) {
             CardKind.LANGUAGE -> platform.canChooseLanguage
-            CardKind.BACKUP -> platform.backupName != null
+            CardKind.BACKUP -> canEdit && platform.backupName != null
             CardKind.EXPORT -> canExport()
+            CardKind.DELETED -> canEdit
             else -> true
         }
 
@@ -1823,7 +1933,7 @@ class AppModel(
 
     /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =
-        clock.now().let { Report(reportedApp, problemSections(store, place(), it), made = it) }
+        clock.now().let { Report(reportedApp, problemSections(store, sharing, place(), it), made = it) }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${clock.now().utcDate()}.$APP_NAME"
@@ -1888,6 +1998,8 @@ class AppModel(
     }
 
     private fun save() {
+        // Left open as submitted, it would be tried again on leaving the app.
+        if (!mayEdit()) return cancel()
         val d = entry.draft ?: return
         if (d.editing != null) {
             store.entries.edit(
@@ -1965,6 +2077,7 @@ class AppModel(
 
     /** Deletes the entry being changed: it moves to Recently deleted, and nothing waits for it. */
     override fun deleteEditing() {
+        if (!mayEdit()) return
         val d = entry.draft ?: return
         val id = d.editing?.id ?: return
         store.entries.delete(id)
@@ -1979,6 +2092,7 @@ class AppModel(
     fun recentlyDeleted(): List<StoredEntry> = store.entries.recentlyDeleted()
 
     fun restore(id: String) {
+        if (!mayEdit()) return
         store.entries.restore(id)
         entriesChanged()
     }
@@ -2005,6 +2119,7 @@ class AppModel(
         id: String,
         outcome: ShailahOutcome,
     ) {
+        if (!mayEdit()) return
         val before = store.entries.get(id) ?: return
         saved(listOf(store.entries.answerShailah(id, outcome, before.answerNote)))
         closeListWhenNoneOpen()
