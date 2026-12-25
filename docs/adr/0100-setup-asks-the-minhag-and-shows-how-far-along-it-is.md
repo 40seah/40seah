@@ -20,17 +20,19 @@ and draws everything from the pieces Settings has, with nothing written a second
   `CardPage`. The keyboard and a short window take the picture's room.
 - **A bar with a part for each question.** `AppModel.progress` gives a step's place among the questions this phone is
   asked. Welcome has no bar, nor has a question asked alone after an update. Material has no bar in parts, so
-  `StepBar` is a row of its `LinearProgressIndicator`.
+  `StepBar` is a row of its `LinearProgressIndicator`, each outlined so the empty parts show on the page.
 - **The minhag is asked.** `SetupStep.MINHAG` comes after the language and before the city. It shows `MinhagChoices`,
   the notice and the presets the Minhag card shows. Skip and Continue both keep what is marked, Chassidish until she
   picks another. Custom can be picked, and its rules are set in Settings. Its number is 1, so a phone already set up is
   not asked.
 - **The city answers with its times.** Once the city is known the page greets it and shows today's sunrise, sunset and
-  nightfall there, in `DayTimes`, which the day card shows too. They come from the engine through `AppModel.day`.
+  nightfall there, in `DayTimes`, which the day card shows too. They come from the engine through `AppModel.day`. Change
+  location opens the search again; Continue waits until a city is kept or picked.
 - **A locked reminder is shown.** The reminders question shows what a locked phone shows, `LockedReminder`, so she sees
   before she allows them that they say nothing.
 - **A double tap answers one question.** `rememberPastDoubleTap`, which `NoticeDialog` had, keeps a second tap on
-  Continue from passing the next question unseen.
+  Continue from passing the next question unseen. `AppModel.nextStep` and `stepBack` take the page's own step and do
+  nothing once another is on screen, so a page still sliding away cannot pass it either.
 
 ## Consequences
 

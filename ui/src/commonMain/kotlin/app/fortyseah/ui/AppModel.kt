@@ -438,7 +438,7 @@ data class KavuaState(
 
 /**
  * The questions the first run asks, in order. After an update a phone is asked once each whose [number] is above the
- * last it was asked ([AppModel.askNew]): a new question, or an old one needing a new answer, takes the next number.
+ * last it was asked ([AppModel.askNew]), so one for every phone takes the next number, and one for new phones only takes 1.
  */
 enum class SetupStep(
     val number: Int,
@@ -864,8 +864,11 @@ class AppModel(
     private fun remindersMayStop(): Boolean =
         platform.notificationsAllowed == true && platform.pausesWhenUnused == true && !notificationPrefs().allOff
 
-    /** The step [offset] places from the one on screen, if there is one. */
-    private fun stepAway(offset: Int): SetupStep? = setup?.let { steps().getOrNull(steps().indexOf(it) + offset) }
+    /** The step [offset] places from [step], if there is one. */
+    private fun stepAway(
+        step: SetupStep,
+        offset: Int,
+    ): SetupStep? = steps().run { getOrNull(indexOf(step) + offset) }
 
     /** The steps up to and including the one on screen, a back stack of their own; empty when none is asked. */
     val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
@@ -876,13 +879,16 @@ class AppModel(
         return Progress(questions.indexOf(step) + 1, questions.size).takeIf { step in questions && questions.size > 1 }
     }
 
-    /** Back on a step goes to the one before; null on the first. */
-    val stepBack: (() -> Unit)? get() = stepAway(-1)?.let { step -> { setup = step } }
+    /** Back on [step] goes to the one before; null on the first. Does nothing once another step is on screen. */
+    fun stepBack(step: SetupStep? = setup): (() -> Unit)? {
+        val before = step?.let { stepAway(it, -1) } ?: return null
+        return { if (setup == step) setup = before }
+    }
 
-    /** The next step, or Today after the last; "Where are you?" waits until a place is known. */
-    fun nextStep() {
-        if (setup == null || (setup == SetupStep.WHERE && place() == null)) return
-        val next = stepAway(1)
+    /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
+    fun nextStep(step: SetupStep? = setup) {
+        if (step == null || step != setup || (step == SetupStep.WHERE && place() == null)) return
+        val next = stepAway(step, 1)
         if (next == null) askedAll()
         setup = next
     }

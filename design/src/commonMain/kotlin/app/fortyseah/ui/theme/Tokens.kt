@@ -84,7 +84,7 @@ object Sizes {
     /** A line icon on its own as a button, such as Back. */
     val ToolbarIcon = 24.dp
 
-    /** The height of a page's main button: a card's, and the entry screen's Submit. */
+    /** The least height of a page's main button, and the height of the entry screen's Submit. */
     val Button = 56.dp
 
     /** The soft shape at the top of a step's page, and the icon in it. */

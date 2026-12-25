@@ -43,7 +43,7 @@ A value or piece that is missing is added here, once.
   - `Tiny`, `Small`: a key's swatch; icon tiles.
   - `Chip`: a chip of one line or more.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
-  - `AppMark`: the app icon's tile on Welcome.
+  - `AppMark`: the app icon's tile, on Welcome and a locked phone.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
@@ -58,7 +58,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
-  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke.
+  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke; other sizes follow from them.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -69,6 +69,7 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
   columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
+- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, or Skip beside the bar of steps.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
 
 Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
@@ -216,8 +217,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
-- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome
-  and the Minhag card.
+- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome,
+  the Minhag card and setup's Minhag step.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
 
@@ -281,9 +282,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `StepPage`, `Progress`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
   its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
-  keyboard and a short window take the picture's room.
-- `SoftShape`, `SoftOutline`, `PictureIcon`: a step's picture: one of Material's soft shapes, by its lobes, with something
-  in its middle, such as a large `LineIcon`.
+  keyboard and a short window take the picture's room. A screen reader says the heading as the page comes.
+- `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
+- `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
@@ -472,7 +473,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
-  or to ask again, takes the next number, and says in `applies` whom it is for.
+  or to ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
+- `nextStep`, `stepBack`, `progress`: on to the next question and back, only from the one on screen, and a question's
+  place in the bar.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -604,6 +607,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Palette`: the colors every screen is built from, light and dark.
   - `of`: the dark palette or the light one.
   - `accent`, `onAccent`: the theme's main color and the text on it.
+  - `picture`, `onPicture`: a step's picture and what is drawn on it, and its bar's parts to come and done.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
   - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
@@ -664,8 +668,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
 
-- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming; the Notifications card and
-  the first run's Reminders step show the same.
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, and what a locked phone
+  shows of them; the Notifications card and the first run's Reminders step show the same.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
@@ -133,7 +132,7 @@ private fun ButtonFace(
     val p = LocalPalette.current
     val wash = fadingColor(color(fill))
     val shade = fadingColor(color(p.shadowUnder(fill)))
-    val shape = morphingShape(outline(action))
+    val shape = morphingShape(outline(action).polygon)
     Box(
         Modifier
             .size(face)
@@ -221,12 +220,11 @@ private const val SHADOW_DROP = 0.08f
 private const val SHADOW_ALPHA = 0.45f
 
 /** The outline says what comes next as well as the color does. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private fun outline(action: Action): RoundedPolygon =
+private fun outline(action: Action): SoftOutline =
     when (action) {
-        Action.SIGHTING -> MaterialShapes.Cookie9Sided
-        Action.HEFSEK -> MaterialShapes.Cookie4Sided
-        Action.MIKVAH -> MaterialShapes.Cookie12Sided
+        Action.SIGHTING -> SoftOutline.NINE
+        Action.HEFSEK -> SoftOutline.FOUR
+        Action.MIKVAH -> SoftOutline.TWELVE
     }
 
 /**

@@ -37,7 +37,7 @@ internal fun LockedReminder() {
         Arrangement.spacedBy(Space.Large),
         Alignment.CenterHorizontally,
     ) {
-        OneLine(timeText(LocalTime(16, 3)), MaterialTheme.typography.displaySmall, color(p.onPicture))
+        OneLine(timeText(LocalTime(16, 3)), MaterialTheme.typography.headlineMedium, color(p.onPicture))
         RowsCard { RowFrame(stringResource(Res.string.notify_public), start = { AppMark(Sizes.IconTile) }) }
     }
 }

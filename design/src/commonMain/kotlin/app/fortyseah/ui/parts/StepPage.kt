@@ -2,6 +2,7 @@
 
 package app.fortyseah.ui.parts
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
@@ -24,15 +26,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.step_of
+import app.fortyseah.ui.theme.CapFontScale
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
+import app.fortyseah.ui.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.WholeWords
@@ -70,7 +75,7 @@ fun StepPage(
             if (onSkip == null) {
                 Spacer(Modifier.width(Sizes.Touch))
             } else {
-                QuietButton(stringResource(Res.string.skip), onSkip)
+                CapFontScale(SHARED_ROW_FONT_SCALE) { QuietButton(stringResource(Res.string.skip), onSkip) }
             }
         }
     }, bottom) { roomy ->
@@ -78,7 +83,12 @@ fun StepPage(
             Box(Modifier.fillMaxWidth().padding(vertical = Space.Section), Alignment.Center) { picture() }
         }
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = Space.Tight).padding(bottom = Space.Large),
+            // A pane, so a screen reader says the title when the page comes or changes.
+            Modifier
+                .fillMaxWidth()
+                .semantics { paneTitle = title }
+                .padding(horizontal = Space.Tight)
+                .padding(bottom = Space.Large),
             Arrangement.spacedBy(Space.Small),
         ) {
             WholeWords(
@@ -106,7 +116,8 @@ private fun StepBar(progress: Progress) {
         repeat(progress.of) { part ->
             LinearProgressIndicator(
                 { if (part < progress.at) 1f else 0f },
-                Modifier.weight(1f).height(Sizes.ProgressBar),
+                // Outlined, as the empty parts alone hardly show on the page.
+                Modifier.weight(1f).height(Sizes.ProgressBar).border(Sizes.Line, color(p.onPicture), CircleShape),
                 color(p.onPicture),
                 color(p.picture),
                 drawStopIndicator = {},
@@ -115,9 +126,9 @@ private fun StepBar(progress: Progress) {
     }
 }
 
-/** The shapes a step's picture has, Material's own, by how many lobes they have. */
+/** The app's soft shapes, of a step's picture and the round button: Material's own, by how many lobes they have. */
 enum class SoftOutline(
-    internal val polygon: RoundedPolygon,
+    val polygon: RoundedPolygon,
 ) {
     FOUR(MaterialShapes.Cookie4Sided),
     NINE(MaterialShapes.Cookie9Sided),

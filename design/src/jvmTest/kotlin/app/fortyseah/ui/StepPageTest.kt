@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
@@ -85,12 +86,15 @@ class StepPageTest : ScreenshotTests() {
     }
 
     @Test
-    fun theTitleIsAHeading() {
+    fun theTitleIsAHeadingSaidAsThePageComes() {
         val headings =
             nodesDrawn(content = { Step() }) { node ->
                 if (SemanticsProperties.Heading in node.config) textsOf(node) else emptyList()
             }
         assertEquals(listOf("Title"), headings)
+        val panes =
+            nodesDrawn(content = { Step() }) { listOfNotNull(it.config.getOrNull(SemanticsProperties.PaneTitle)) }
+        assertEquals(listOf("Title"), panes)
     }
 
     @Test
@@ -100,8 +104,15 @@ class StepPageTest : ScreenshotTests() {
             val top = scene.nodeNamed(string(Res.string.back)).boundsInRoot
             val skip = scene.nodeShowing(string(Res.string.skip)).boundsInRoot
             assertTrue(skip.center.y in top.top..top.bottom, name)
+            val bar = scene.nodeNamed(string(Res.string.step_of, "4", "4")).boundsInRoot
+            assertTrue(bar.width >= LEAST_BAR, "$name leaves the bar ${bar.width} dp")
         }
 
     @Test
     fun theStepPageInBothThemes() = lightAndDark("step") { Step(Progress(2, 4), {}, {}) }
+
+    private companion object {
+        /** In dp: room for each of four parts to be seen as one. */
+        const val LEAST_BAR = 80
+    }
 }

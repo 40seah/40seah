@@ -1,11 +1,17 @@
 package app.fortyseah.ui
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.data.SettingScope
 import app.fortyseah.data.SettingsRepository
+import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
@@ -31,6 +37,7 @@ import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.times_approximate
+import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
@@ -44,6 +51,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -169,6 +177,28 @@ class SetupQuestionsTest {
     }
 
     @Test
+    fun aPageOnItsWayOutKeepsItsBackAndDoesNothing() {
+        phone.canChooseLanguage = true
+        val model = opened()
+        val steps = listOf(SetupStep.WELCOME, SetupStep.LANGUAGE, SetupStep.MINHAG)
+        for ((leaving, coming) in steps.zipWithNext() + steps.zipWithNext { a, b -> b to a }.reversed()) {
+            whileComposed(content = { FirstRun(leaving, model, phone, now) }) { scene ->
+                fun canGoBack() = scene.placedNodes().any { string(DesignRes.string.back) in descriptionsOf(it) }
+                var time = scene.settle(0L)
+                val had = canGoBack()
+                assertEquals(leaving != SetupStep.WELCOME, had, "$leaving")
+                if (coming > leaving) model.nextStep() else model.stepBack()!!()
+                time = scene.settle(time)
+                assertEquals(had, canGoBack(), "$leaving on its way to $coming")
+                if (had) time = scene.tapOn(scene.nodeNamed(string(DesignRes.string.back)), time)
+                val proceed = if (leaving == SetupStep.WELCOME) Res.string.welcome_start else Res.string.setup_continue
+                scene.settle(scene.tapText(string(proceed), time))
+                assertEquals(coming, model.setup, "$leaving tapped on its way out")
+            }
+        }
+    }
+
+    @Test
     fun backFromTheCityReturnsToTheMinhag() =
         onMinhag { model ->
             tap(string(Res.string.setup_continue))
@@ -188,7 +218,7 @@ class SetupQuestionsTest {
     }
 
     /** What the city page says once [model] knows its place: a greeting and today's times there. */
-    private fun cityPage(model: AppModel) = textsDrawn { FirstRun(SetupStep.WHERE, model, LocationPhone()) }
+    private fun cityPage(model: AppModel) = textsDrawn { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }
 
     private val searchHint by lazy { string(ZmanimRes.string.place_search_hint) }
 
@@ -227,13 +257,56 @@ class SetupQuestionsTest {
         act: (ImageComposeScene, Long) -> Long,
     ) {
         model.chooseDefaultPlace(brooklyn)
-        whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(locationAllowed = true)) }) { scene ->
+        whileComposed(
+            content = { FirstRun(SetupStep.WHERE, model, LocationPhone(locationAllowed = true), now) },
+        ) { scene ->
             val time = scene.tapText(string(Res.string.change_location), scene.settle(0L))
             assertTrue(searchHint in scene.texts())
             scene.settle(act(scene, time))
             assertFalse(searchHint in scene.texts(), "${scene.texts()}")
             assertTrue(string(Res.string.moved_title, model.place()!!.label!!) in scene.texts())
             assertTrue(scene.texts().containsAll(timesIn(model)))
+        }
+    }
+
+    @Test
+    fun theCityKeptIsBackWithATapAndContinueWaitsForIt() {
+        val model = opened().apply { nextStep() }
+        model.nextStep()
+        changingCity(model) { scene, time ->
+            val waiting = scene.settle(scene.tapText(string(Res.string.setup_continue), time))
+            assertEquals(SetupStep.WHERE, model.setup)
+            scene.tapOn(scene.placedNodes().first { brooklyn.label!! in textsOf(it) }, waiting)
+        }
+        assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
+    }
+
+    @Test
+    fun theAnswerStartsAtItsTop() {
+        store.entries.add(EntryType.SIGHTING, now, boston)
+        val model = opened()
+        val where = @Composable { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }
+        whileInWindow(TestWindow.TINY, fontScale = 2f, content = where) { scene ->
+            val time = scene.settle(0L)
+            val search = scene.placedNodes().first { it.scrollsUpAndDown() }
+            search.config[SemanticsActions.ScrollBy].action!!(0f, 2000f)
+            scene.settle(scene.tapText(boston.label!!, scene.settle(time)))
+            assertTrue(string(Res.string.moved_title, boston.label!!) in scene.texts())
+            val page = scene.placedNodes().first { it.scrollsUpAndDown() }
+            assertEquals(0f, page.config[SemanticsProperties.VerticalScrollAxisRange].value())
+        }
+    }
+
+    @Test
+    fun theTimesMoveOnWithTheDay() {
+        val model = opened().apply { chooseDefaultPlace(brooklyn) }
+        var at by mutableStateOf(now)
+        whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(), at) }) { scene ->
+            val time = scene.settle(0L)
+            val before = scene.texts()
+            at = now + 14.days
+            scene.settle(time)
+            assertNotEquals(before, scene.texts())
         }
     }
 
@@ -266,7 +339,7 @@ class SetupQuestionsTest {
         val field =
             whileInWindow(
                 TestWindow.TYPING,
-                content = { FirstRun(SetupStep.WHERE, opened(), LocationPhone()) },
+                content = { FirstRun(SetupStep.WHERE, opened(), LocationPhone(), now) },
             ) { it.nodeShowing(searchHint).boundsInRoot }
         val keyboard = TestWindow.TYPING.run { height - insets.keyboard.value }
         assertTrue(!field.isEmpty && field.bottom <= keyboard, "$field above $keyboard")
@@ -294,7 +367,7 @@ class SetupQuestionsTest {
         model.sawWhatsNew()
         model.askNew()
         assertEquals(listOf(SetupStep.REMINDERS), model.setupSteps)
-        assertNull(model.stepBack, "nothing before it")
+        assertNull(model.stepBack(), "nothing before it")
         model.nextStep()
         assertNull(model.setup)
         assertNull(model.offer(), "only a first run offers past periods")
