@@ -10,8 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import app.fortyseah.data.RecordsFile
@@ -32,6 +30,7 @@ import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_seven_days_begin
+import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.term_onah_beinonis
 import app.fortyseah.ui.res.tour_again
 import app.fortyseah.ui.res.tour_pause
@@ -112,7 +111,7 @@ class TourTest : ScreenshotTests() {
             }
 
             TourPage.CALENDAR -> {
-                assertEquals(played.calendar.nextOnahBeinonis().first, model.calendarDay, name)
+                assertEquals(played.calendar.onahDay, model.calendarDay, name)
                 val reason = plainTerms(string(Res.string.reason_onah_beinonis))
                 assertTrue(texts.any { reason.lowercase() in it.lowercase() }, "$name: $reason in $texts")
             }
@@ -165,6 +164,22 @@ class TourTest : ScreenshotTests() {
         }
 
     @Test
+    fun theFingerTapsAWordThatShowsInTheLowestPictureAtTheLargestText() {
+        val played = Played(TourPage.WORDS)
+        val floor = Sizes.ShowcaseFloor.value.toInt()
+        whileComposed(height = floor, density = Density(1f, 2f), content = { played.Content() }) { scene ->
+            val reason = plainTerms(string(Res.string.reason_onah_beinonis))
+            var at = Float.NaN
+            scene.playUntil(played) {
+                val shown = scene.placedNodes().filter { node -> textsOf(node).any { it.startsWith("$reason:", true) } }
+                shown.firstOrNull()?.let { at = it.positionInRoot.y }
+                plainTerms(string(Res.string.term_onah_beinonis)) in scene.texts()
+            }
+            assertTrue(at in 0f..floor * 0.8f, "the word is tapped at $at")
+        }
+    }
+
+    @Test
     fun pausedWhileTheEntryCountsDownItWaitsAndPlayingAgainSavesIt() {
         val played = Played(TourPage.RECORD)
         whileComposed(content = { played.Content() }) { scene ->
@@ -199,9 +214,7 @@ class TourTest : ScreenshotTests() {
             var time = scene.settle(scene.playUntil { scene.offers(Res.string.tour_again) })
 
             fun doubleTap(button: StringResource) {
-                val at = scene.nodeNamed(string(button)).boundsInRoot.middle()
-                time = scene.settle(scene.tapAt(at, time), frames = 6)
-                time = scene.settle(scene.tapAt(at, time))
+                time = scene.settle(scene.doubleTapOn(scene.nodeNamed(string(button)), time))
             }
             doubleTap(Res.string.tour_again)
             assertTrue(scene.offers(Res.string.tour_pause), "it plays again")
@@ -332,24 +345,32 @@ class TourTest : ScreenshotTests() {
         val revision = hers.revision
         DebugLog.start(createTempDirectory("40seah").toString())
         DebugLog.turn(true)
-        whileComposed(content = {
-            CompositionLocalProvider(LocalReduceMotion provides true) { Tour(hers, {}) }
-        }) { scene ->
-            var time = scene.settle(0L)
-            repeat(TourPage.entries.size - 1) {
-                time =
-                    scene.settle(scene.tapText(string(Res.string.setup_continue), time))
+        try {
+            whileComposed(content = { Tour(hers, {}) }) { scene ->
+                var time = 0L
+                TourPage.entries.forEach { page ->
+                    if (page == TourPage.RECORD) {
+                        // Paused and played on, the entry is saved at once: its countdown would take real time.
+                        val submit = string(Res.string.submit)
+                        time = scene.playUntil(time) { scene.texts().any { it.startsWith(submit) } }
+                        listOf(Res.string.tour_pause, Res.string.tour_play).forEach {
+                            time = scene.settle(scene.tapOn(scene.nodeNamed(string(it)), time))
+                        }
+                    }
+                    time = scene.playUntil(time) { scene.offers(Res.string.tour_again) }
+                    if (page != TourPage.entries.last()) time = scene.tapText(string(Res.string.setup_continue), time)
+                }
             }
+            assertEquals(before, kept())
+            assertEquals(revision, hers.revision)
+            assertEquals(emptyList(), DebugLog.lines(), "in debug mode's log")
+        } finally {
+            DebugLog.turn(false)
         }
-        assertEquals(before, kept())
-        assertEquals(revision, hers.revision)
-        val noted = DebugLog.lines().also { DebugLog.turn(false) }
-        assertEquals(emptyList(), noted, "in debug mode's log")
     }
 
     /** The frame the picture on screen is in. */
-    private fun ImageComposeScene.frame(): SemanticsNode =
-        placedNodes().first { it.config.getOrNull(SemanticsProperties.TestTag) == SHOWCASE }
+    private fun ImageComposeScene.frame(): SemanticsNode = placedNodes().first { it.tagged(SHOWCASE) }
 
     @Test
     fun aScreenReaderReadsTheHeadingAndTheSentenceAndNothingOfThePicture() =
@@ -373,18 +394,12 @@ class TourTest : ScreenshotTests() {
         wholeInEveryWindow(
             "tour",
             TourPage.entries.associate { page ->
-                page.name.lowercase() to {
-                    CompositionLocalProvider(LocalReduceMotion provides true) {
-                        Tour(model, {}, page)
-                    }
-                }
+                page.name.lowercase() to { Tour(model, {}, page) }
             },
         ) { name, _, _, scene ->
             val frame = scene.frame().size
             assertTrue(frame.height >= Sizes.ShowcaseFloor.value, "$name has a picture $frame")
-            assertTrue(
-                string(Res.string.setup_continue) in scene.heard() || string(Res.string.setup_done) in scene.heard(),
-                name,
-            )
+            assertTrue(scene.offers(Res.string.setup_continue) || scene.offers(Res.string.setup_done), name)
+            assertTrue(scene.offers(Res.string.tour_pause), "$name has its button")
         }
 }

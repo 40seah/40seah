@@ -261,7 +261,7 @@ fun SettingCard(
     platform: Platform,
 ) {
     val back = model::closeCard
-    // Past periods has its own Save button, an entry's place its own title, and the tour its steps: each draws its page.
+    // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
     if (card.kind == CardKind.TOUR) return Tour(model, onClose = back)

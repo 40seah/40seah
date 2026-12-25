@@ -493,7 +493,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
-  ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
+  ask again, goes last with the next number, and says in `applies` whom it is for. One for new phones only shares the
+  number of the one after it.
 - `nextStep`, `stepBack`, `endSetup`, `progress`: on to the next step, back, or out of the rest for good, only from the
   one on screen, and a question's place in the bar. `changeCity` opens the search over the city found.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
@@ -541,6 +542,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/MadeUp.kt`
+
+- `MadeUp`, `CITY`, `AFTERNOON`, `at`: where and when made-up entries shown in the app are. Tests use `TestPlaces`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/App.kt`
 
@@ -904,6 +909,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
     the caution after travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
   - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
@@ -1206,7 +1212,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
-- `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
+- `tapOn`, `doubleTapOn`, `tapAt`: a finger's tap, or two quick ones, at the middle of a node of a scene kept on screen,
+  or a tap at a point of it.
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.

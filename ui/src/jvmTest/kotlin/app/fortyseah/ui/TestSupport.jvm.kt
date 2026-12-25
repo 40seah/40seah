@@ -156,10 +156,7 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
-        val at = topmost(text)!!.boundsInRoot.middle()
-        time = scene.tapAt(at, time)
-        render(frames = 6)
-        time = scene.tapAt(at, time)
+        time = scene.doubleTapOn(topmost(text)!!, time)
         render()
     }
 

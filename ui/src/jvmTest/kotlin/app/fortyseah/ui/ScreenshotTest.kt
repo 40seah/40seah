@@ -7,10 +7,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Caution
@@ -49,11 +52,13 @@ import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
+import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
 import app.fortyseah.ui.text.shortDateText
@@ -454,11 +459,27 @@ class ScreenshotTest : ScreenshotTests() {
         lightAndDark("entry") { Entry() }
     }
 
+    @Test
+    fun theButtonSaysAloudWhatItShows() {
+        val saved = freshStore().entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T19:14:00Z"), brooklyn)
+        listOf(null to Res.string.submit, saved to Res.string.entry_save).forEach { (editing, word) ->
+            val said = nodesDrawn(content = { Entry(editing) }) { listOfNotNull(it.config.getOrNull(OnClick)?.label) }
+            assertTrue(string(word) in said, "$said")
+        }
+    }
+
     @Composable
-    private fun Entry() {
+    private fun Entry(editing: StoredEntry? = null) {
         val at = Instant.parse("2026-12-11T19:14:00Z")
         EntryScreen(
-            draft = EntryDraft(EntryType.MIKVAH, at, brooklyn, AutoSave(10.seconds).advance(3.seconds)),
+            draft =
+                EntryDraft(
+                    EntryType.MIKVAH,
+                    at,
+                    brooklyn,
+                    AutoSave(10.seconds).advance(3.seconds),
+                    editing = editing,
+                ),
             now = at,
             currentPlace = brooklyn,
             recentPlaces = emptyList(),

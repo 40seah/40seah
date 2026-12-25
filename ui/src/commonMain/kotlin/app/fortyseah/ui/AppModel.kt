@@ -445,7 +445,7 @@ data class KavuaState(
 
 /**
  * What the first run shows, in order. After an update a phone is shown once each whose [number] is above the last it
- * was asked ([AppModel.askNew]): one for every phone takes the next number, one for new phones only takes 1.
+ * was asked ([AppModel.askNew]), so numbers never go down: a new one goes last, or shares the number of the one after.
  */
 enum class SetupStep(
     val number: Int,
@@ -824,7 +824,7 @@ class AppModel(
         }
     }
 
-    /** The question on screen, of the first run or new since an update; null when none is asked. */
+    /** The step on screen, of the first run or new since an update; null when none is. */
     var setup: SetupStep? by mutableStateOf(null)
         private set
 
@@ -1637,6 +1637,9 @@ class AppModel(
             else -> setFlag(Flag.OTHER_DATES, true)
         }
     }
+
+    /** The next day with onah beinonis by day, if one is ahead. */
+    fun nextOnahBeinonis(now: Instant): LocalDate? = snapshot(now)?.nextOnahBeinonis()
 
     /** The day card for [date], or null with no place. */
     fun day(

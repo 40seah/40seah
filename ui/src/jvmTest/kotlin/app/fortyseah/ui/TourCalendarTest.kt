@@ -53,7 +53,7 @@ class TourCalendarTest {
 
     /** Custom takes any minutes up to three hours, or any degrees under thirty; under one, the sun is still up. */
     @Test
-    fun everyNightfallTellsTheWholeStory() =
+    fun nightfallsFromSunsetToThreeHoursAfterTellTheWholeStory() =
         (
             (listOf(1, 18) + (40..180 step 20)).map(TwilightRule::MinutesAfterSunset) +
                 (1..29).map { DegreesBelowHorizon(it + 0.5) }
@@ -92,9 +92,10 @@ class TourCalendarTest {
         assertEquals(Tone.PERMITTED, today().view.tone, name)
         assertTrue(lines().any { it is StatusLine.NextOnah }, name)
         assertFalse(today().view.askRav, name)
-        val (date, which) = nextOnahBeinonis()
-        val onahs = assertNotNull(model.day(date, now), name).onahs
-        assertTrue(onahs[which].onah == Onah.DAY && onahs[which].why.any { it is WhyLine.OnahBeinonis }, name)
+        findOnah()
+        val date = assertNotNull(onahDay, name)
+        val onah = assertNotNull(model.day(date, now), name).onahs.filter { it.why.isNotEmpty() }[onahWhy]
+        assertTrue(onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis }, name)
         val month = assertNotNull(model.month(0, hebrew = false, now), name)
         assertTrue(month.weeks.flatten().any { it.date == date }, "$name: $date is on the month's page")
         close()

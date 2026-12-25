@@ -41,7 +41,7 @@ class UnusedImportsTest {
 
     private val import = Regex("""^import ([\w.`]+)(?: as (\w+))?\s*$""", RegexOption.MULTILINE)
 
-    private val template = Regex("""\$\{[^}]*}|\$\w+""")
+    private val template = Regex("""\$\{(?:[^{}]|\{[^{}]*})*}|\$\w+""")
 
     @Test
     fun everyImportIsUsed() {

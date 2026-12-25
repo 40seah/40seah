@@ -441,6 +441,15 @@ fun ImageComposeScene.tapOn(
     time: Long,
 ): Long = tapAt(node.boundsInRoot.middle(), time)
 
+/** Two taps at the middle of [node] in a tenth of a second, whatever the first put there; hands back the time after. */
+fun ImageComposeScene.doubleTapOn(
+    node: SemanticsNode,
+    time: Long,
+): Long {
+    val at = node.boundsInRoot.middle()
+    return tapAt(at, settle(tapAt(at, time), frames = 6))
+}
+
 /** A finger's tap [at] a point of a scene at [density], 1 as [whileComposed] draws; hands back the time after it. */
 fun ImageComposeScene.tapAt(
     at: DpOffset,
@@ -652,7 +661,7 @@ fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
         .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
         .filter { it.layoutInfo.isPlaced }
 
-/** Every text and description a screen reader finds, without what a picture hides from it; [placedNodes] has that too. */
+/** Every text and description a screen reader finds, without what a picture hides, which [placedNodes] has too. */
 @OptIn(InternalComposeUiApi::class)
 fun ImageComposeScene.heard(): List<String> =
     semanticsOwners
@@ -682,8 +691,7 @@ private fun ImageComposeScene.cutOff(clearAcross: ClosedFloatingPointRange<Float
     }
 
 /** Whether this node is in a `Showcase`'s screen, which its frame shows a part of at a time. */
-private fun SemanticsNode.inAShowcase(): Boolean =
-    generateSequence(parent) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == SHOWCASE }
+private fun SemanticsNode.inAShowcase(): Boolean = generateSequence(parent) { it.parent }.any { it.tagged(SHOWCASE) }
 
 /** Whether this node is on a page a pager keeps aside, wholly to one side of it; one a scroll down is not. */
 private fun SemanticsNode.onAPageAside(): Boolean =

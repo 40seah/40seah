@@ -9,9 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -61,8 +58,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * One question of the first run at [now], or one new since an update. Each after Welcome is drawn from the card it has
- * in Settings, where everything else is set later; a city once known is answered with its times.
+ * One step of the first run at [now], or one new since an update. Each question is drawn from the card it has in
+ * Settings, where everything else is set later; a city once known is answered with its times.
  */
 @Composable
 fun FirstRun(
@@ -164,10 +161,7 @@ fun FirstRun(
         }
 
         SetupStep.TOUR -> {
-            val end = { model.endSetup(step) }
-            // Also the phone's Back, on the tour's first page.
-            NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = end)
-            Tour(model, onClose = end)
+            Tour(model, onClose = { model.endSetup(step) }, ownsBack = true)
         }
     }
 }

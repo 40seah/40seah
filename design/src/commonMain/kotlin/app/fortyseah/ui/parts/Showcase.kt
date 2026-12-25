@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
@@ -41,6 +42,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.LayoutAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.requireLayoutCoordinates
@@ -58,6 +60,8 @@ import app.fortyseah.ui.theme.LocalReduceMotion
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import app.fortyseah.ui.theme.motion
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -68,7 +72,7 @@ import kotlin.time.Duration.Companion.nanoseconds
 internal val LocalShowcase = staticCompositionLocalOf<ShowcaseState?> { null }
 
 /**
- * Plays a [Showcase]: its finger, its waits and how close it looks. A wait counts drawn frames and only while [playing],
+ * Plays a [Showcase]: its finger, its waits and how close it looks. A wait counts drawn frames, only while [playing],
  * so a paused picture draws none. When [still], for less motion, there is no wait and no finger.
  */
 @Stable
@@ -80,7 +84,7 @@ class ShowcaseState internal constructor(
 ) {
     var playing by mutableStateOf(true)
 
-    internal val pieces = mutableListOf<ShowcasedNode>()
+    internal val pieces = mutableStateListOf<ShowcasedNode>()
 
     /** The whole screen, before it is made smaller. */
     internal var screen: LayoutCoordinates? by mutableStateOf(null)
@@ -129,7 +133,7 @@ class ShowcaseState internal constructor(
     }
 
     /**
-     * Taps the piece a screen reader calls [name], or the word that opens the term [name], once it is there and at rest:
+     * Taps the piece a screen reader calls [name], or the word that opens the term [name], once it is there, at rest:
      * the [nth] of them from the top. The piece's own action runs.
      */
     suspend fun tap(
@@ -179,22 +183,18 @@ class ShowcaseState internal constructor(
         untilPlaying()
     }
 
+    /** Waits for the piece without drawing a frame, so one that never comes costs nothing. */
     private suspend fun find(
         name: String,
         nth: Int,
-    ): ShowcasedNode {
-        while (true) {
-            named(name).getOrNull(nth)?.let { return it }
-            withFrameNanos {}
-        }
-    }
+    ): ShowcasedNode = snapshotFlow { named(name).getOrNull(nth) }.filterNotNull().first()
 
     /** The place of [piece] on the screen, once it no longer moves, such as on a sheet that rises. */
     private suspend fun settled(piece: ShowcasedNode): Rect {
         var last: Rect? = null
         while (true) {
-            val now = screen?.let(piece::placeIn)
-            if (now != null && now == last) return now
+            val now = screen?.let(piece::placeIn) ?: awaitCancellation()
+            if (now == last) return now
             last = now
             withFrameNanos {}
         }
@@ -321,8 +321,8 @@ private data object KeepInFrame : ModifierNodeElement<KeepInFrame.Node>() {
 }
 
 /**
- * In a [Showcase], a piece its finger finds by [name] and taps by [onTap], in [area] of what this modifies or all of it;
- * in the app itself, nothing.
+ * In a [Showcase], a piece its finger finds by [name] and taps by [onTap], in [area] of what this modifies, or in all
+ * of it; in the app itself, nothing.
  */
 internal fun Modifier.showcased(
     name: String?,
@@ -352,13 +352,22 @@ private data class ShowcasedElement(
 }
 
 internal class ShowcasedNode(
-    var name: String,
+    name: String,
     var source: MutableInteractionSource?,
     var area: () -> Rect?,
     var onTap: () -> Unit,
 ) : Modifier.Node(),
-    CompositionLocalConsumerModifierNode {
+    CompositionLocalConsumerModifierNode,
+    LayoutAwareModifierNode {
+    var name by mutableStateOf(name)
+
+    /** Read by who waits for it to be somewhere, as where that is is no state. */
+    private var placed by mutableStateOf(false)
     private var showcase: ShowcaseState? = null
+
+    override fun onPlaced(coordinates: LayoutCoordinates) {
+        placed = true
+    }
 
     override fun onAttach() {
         showcase = currentValueOf(LocalShowcase)?.also { it.pieces += this }
@@ -367,11 +376,12 @@ internal class ShowcasedNode(
     override fun onDetach() {
         showcase?.pieces?.remove(this)
         showcase = null
+        placed = false
     }
 
     /** Where it is on [screen] now, or null while it is not laid out. */
     fun placeIn(screen: LayoutCoordinates): Rect? {
-        if (!isAttached || !screen.isAttached) return null
+        if (!placed || !isAttached || !screen.isAttached) return null
         val own = requireLayoutCoordinates()
         val part = area() ?: Rect(Offset.Zero, own.size.toSize())
         return part.translate(screen.localBoundingBoxOf(own, clipBounds = false).topLeft)

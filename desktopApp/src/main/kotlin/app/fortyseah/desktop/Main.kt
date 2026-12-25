@@ -10,6 +10,7 @@ import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.engine.place.Place
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.MadeUp
 import java.io.File
 
 /**
@@ -37,5 +38,5 @@ private fun placeFromEnvironment(): Place {
     if (parts != null && parts.size == 3) {
         return Place(parts[0].toDouble(), parts[1].toDouble(), parts[2])
     }
-    return Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
+    return MadeUp.CITY
 }

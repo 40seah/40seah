@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.time.hebrewDate
+import app.fortyseah.ui.MadeUp
 import app.fortyseah.ui.calendar.GRID_FONT_SCALE
 import app.fortyseah.ui.calendar.Swatch
 import app.fortyseah.ui.calendar.TintSwatch
@@ -48,7 +49,6 @@ import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.today.StatusWord
-import app.fortyseah.ui.tour.TourCalendar
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -67,14 +67,14 @@ private val MADE_UP: List<Entry> =
         EntryType.MIKVAH to LocalDate(2027, 5, 24),
         EntryType.SHAILAH to LocalDate(2027, 5, 27),
     ).map { (type, date) ->
-        val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else TourCalendar.AFTERNOON
-        Entry("$type $date", type, TourCalendar.at(date, time), TourCalendar.CITY)
+        val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else MadeUp.AFTERNOON
+        Entry("$type $date", type, MadeUp.at(date, time), MadeUp.CITY)
     }
 
 /** What the engine says on the afternoon of [date], by the entries until then. */
 private fun madeUpOn(date: LocalDate): Snapshot {
-    val now = TourCalendar.at(date, TourCalendar.AFTERNOON)
-    return Engine.snapshot(MADE_UP.filter { it.at <= now }, Presets.of(PresetId.CHASSIDISH), TourCalendar.CITY, now)
+    val now = MadeUp.at(date, MadeUp.AFTERNOON)
+    return Engine.snapshot(MADE_UP.filter { it.at <= now }, Presets.of(PresetId.CHASSIDISH), MadeUp.CITY, now)
 }
 
 /** Three weeks with every color: an onah, the days from a sighting to the mikvah, then a shailah that waits. */
@@ -113,7 +113,7 @@ internal fun TodayPicture() {
                 onClick = null,
                 diameter = Sizes.PictureRoundButton,
             )
-            LinkLine(statusText(today.lines.first(), TourCalendar.CITY), onClick = null, strong = true)
+            LinkLine(statusText(today.lines.first(), MadeUp.CITY), onClick = null, strong = true)
         }
     }
 }

@@ -15,22 +15,25 @@ once on every phone, those that already have the app included, while setup stays
 ## Decision
 
 - **The app plays itself.** `Tour` has four pages (`TourPage`): Today through the seven days, recording a hefsek, the
-  next onah and its Why, and a term's meaning. Each draws `AppPages`, the same pages as the app, in a `Showcase`: a frame
-  that takes no touch and whose finger runs each piece's own action. No screen, text or rule is written a second time.
-- **A made-up calendar in memory.** `TourCalendar` is the app's own model over a database that only exists while its page
-  is open (`Platform.memoryDriver`), by the rules of her minhag alone (`minhagRules`), at a clock the tour moves. It
-  begins with one sighting, and every other date, and mikvah night's nightfall, is one the engine names, so it holds for
-  every minhag, rules mixed by chance and every nightfall after sunset (`TourCalendarTest`). Nothing of hers is read but
-  her minhag, and nothing is written (`theTourTouchesNothingOfHers`).
-- **Once on every phone.** The tour is a `SetupStep` with the next number. A new phone ends setup on a page that offers
-  it, with Not now. A phone set up before opens on it after What's new and any new question. Done, Skip, Not now, or Back
-  on its first page, is the end of it. If the app is closed in the middle, or on the page that offers it, the tour opens
-  the next time, as on a phone set up before, but no question she answered comes back. A phone that cannot keep a database in memory has no tour.
-- **Steps that ask nothing.** Welcome, the offer and the tour have no part in setup's bar, and Back on them does not go
-  to the step before (`SetupStep.asks`).
-- **She sets the pace.** Each page plays for six to ten seconds and rests on its last picture, with one button to pause
-  it or play it again. When the phone asks for less motion, each page opens on its last picture. A screen reader hears
-  the page's title and sentence and none of the picture.
+  next onah and its Why, and a term's meaning. Each draws `AppPages`, the same pages as the app, in a `Showcase`: a
+  frame that takes no touch and whose finger runs each piece's own action. No screen, text or rule is written a second
+  time.
+- **A made-up calendar in memory.** `TourCalendar` is the app's own model over a database that only exists while its
+  page is open (`Platform.memoryDriver`), by the rules of her minhag alone (`minhagRules`), at a clock the tour moves.
+  It begins with one sighting, and every date that matters after it, and mikvah night's nightfall, is one the engine
+  names, so it holds for every minhag, rules mixed by chance and nightfalls from sunset to three hours after
+  (`TourCalendarTest`). Nothing of hers is read but her minhag, and nothing is written
+  (`theTourTouchesNothingOfHers`).
+- **Once on every phone.** The tour is a `SetupStep` with the next number. A new phone ends setup on a page that
+  offers it, with Not now. A phone set up before opens on it after What's new and any new question. Done, Skip, Not
+  now, or Back on its first page, is the end of it. If the app is closed in the middle, or on the page that offers it,
+  the tour opens the next time, as on a phone set up before, but no question she answered comes back. A phone that
+  cannot keep a database in memory has no tour.
+- **Steps that ask nothing.** Welcome, the offer and the tour have no part in setup's bar, and Back on them does not
+  go to the step before (`SetupStep.asks`).
+- **She sets the pace.** Each page plays for six to ten seconds and rests on its last picture, with one button to
+  pause it or play it again. When the phone asks for less motion, each page opens on its last picture. A screen reader
+  hears the page's title and sentence and none of the picture.
 - **Help keeps it.** The Tour row opens the same tour. The pictures on How to's pages now show what the engine says of
   made-up entries (`madeUpToday`, `madeUpWeeks`), not colors typed in for each day.
 

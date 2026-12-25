@@ -166,11 +166,10 @@ class ShowcaseTest : ScreenshotTests() {
 
     @Test
     fun theFingerTapsAFoldingRowOnItsLabel() {
-        val picture = @Composable {
-            Picture(
-                { tap("Why") },
-            ) { FoldingRow("Night", "6 PM to 6 AM", "Why", "Dusk comes first") }
-        }
+        val picture =
+            @Composable {
+                Picture({ tap("Why") }) { FoldingRow("Night", "6 PM to 6 AM", "Why", "Dusk comes first") }
+            }
         whileComposed(content = picture) { scene ->
             val time = scene.playUntil { "Dusk comes first" in scene.texts() }
             assertTrue(
@@ -222,6 +221,14 @@ class ShowcaseTest : ScreenshotTests() {
             val again = scene.playUntil(time) { tapped.isNotEmpty() }
             assertEquals(listOf(0), tapped)
             assertTrue(again - time > HALF_A_SECOND * FRAME_NANOS, "what was left of its wait")
+        }
+    }
+
+    @Test
+    fun lookingForAPieceThatNeverComesDrawsNoFrames() {
+        whileComposed(content = { Picture({ tap("Nowhere") }) { TwoOfAName {} } }) { scene ->
+            scene.settle(0L)
+            assertFalse(scene.hasInvalidations())
         }
     }
 

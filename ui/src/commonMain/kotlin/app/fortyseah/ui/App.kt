@@ -119,7 +119,7 @@ private fun Screens(
         }
 
         model.setup != null -> {
-            // The questions asked are a back stack of their own; what Back does on the first is that step's own.
+            // The steps shown are a back stack of their own; what Back does on the first is that step's own.
             val motion = pageMotion(platform)
             pages.SaveableStateProvider(SETUP) {
                 NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->
@@ -416,6 +416,6 @@ private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 /** How long the phone gets to find her place before she is asked about another time zone. */
 private val FIND_TIME = 10.seconds
 
-/** The key the pages' saved state is kept under while another screen is drawn instead of them. */
+/** The keys the saved state of the pages, and of setup, is kept under while another screen is drawn instead. */
 private const val PAGES = "pages"
 private const val SETUP = "setup"

@@ -14,6 +14,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
@@ -260,6 +261,15 @@ class Snapshot internal constructor(
             mikvahHeld = run.cycles.any { it.mikvahNightHeld && it.isMikvahNight(date) },
         )
     }
+
+    /** The next day from today on whose day onah is onah beinonis; null when none is, as far ahead as is worked out. */
+    fun nextOnahBeinonis(): LocalDate? =
+        timeline.onahs
+            .map { it.slot to it.reasons }
+            .firstOrNull { (slot, why) ->
+                slot.onah == Onah.DAY && slot.dayDate >= date && why.any { it is Reason.OnahBeinonis }
+            }?.first
+            ?.dayDate
 
     /** The calendar's tints of [date]; the days ahead show the next steps on time. */
     fun tints(date: LocalDate): DayTints {

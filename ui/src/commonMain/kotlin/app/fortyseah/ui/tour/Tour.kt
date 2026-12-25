@@ -85,14 +85,13 @@ internal class TourNames(
     val hefsek: String,
     val submit: String,
     val why: String,
-    /** The day with the next onah beinonis, and which of that day's onahs it is. */
+    /** The calendar's day with the onah, on the pages that show it. */
     val day: String,
-    val onah: Int,
 )
 
 /**
- * The tour's pages. Each opens on its own calendar as [start] leaves it, then [play]s the app's pages on it by real taps
- * and rests on the last picture.
+ * The tour's pages. Each opens on its own calendar as [start] leaves it, then [play]s the app's pages on it by real
+ * taps and rests on the last picture.
  */
 internal enum class TourPage(
     val title: StringResource,
@@ -150,15 +149,15 @@ internal enum class TourPage(
         start = {
             throughTheMikvah()
             // Not selectTab, which debug mode's log notes as hers.
-            model.showDay(nextOnahBeinonis().first)
+            onahDay?.let(model::showDay)
             model.calendarDay = null
         },
-        play = { _, names ->
+        play = { calendar, names ->
             rest(LOOK)
             tap(names.day)
-            closeOn(names.why, names.onah)
+            closeOn(names.why, calendar.onahWhy)
             rest(LOOK)
-            tap(names.why, names.onah)
+            tap(names.why, calendar.onahWhy)
             // The reason, which larger text can leave below the picture.
             closeOn(Term.ONAH_BEINONIS.key)
             rest(LOOK)
@@ -169,12 +168,12 @@ internal enum class TourPage(
         Res.string.tour_words_line,
         start = {
             throughTheMikvah()
-            model.showDay(nextOnahBeinonis().first)
+            onahDay?.let(model::showDay)
         },
-        play = { _, names ->
-            closeOn(names.why, names.onah)
+        play = { calendar, names ->
+            closeOn(names.why, calendar.onahWhy)
             rest(LOOK)
-            tap(names.why, names.onah)
+            tap(names.why, calendar.onahWhy)
             rest(LOOK)
             tap(Term.ONAH_BEINONIS.key)
             wide()
@@ -189,6 +188,7 @@ private fun TourCalendar.throughTheMikvah() {
     toMikvahNight()
     record(Action.MIKVAH)
     nextDay()
+    findOnah()
 }
 
 /** Long enough to take in a picture before the next thing happens on it. */
@@ -199,13 +199,14 @@ private val DAY = 700.milliseconds
 
 /**
  * Four short pages that play the app itself on a made-up calendar, kept by the minhag of [model] and in memory only.
- * [onClose] is Done, Skip, or Back on the first page.
+ * [onClose] is Done, Skip, or Back on the first page: the phone's Back too when [ownsBack], where no page is under it.
  */
 @Composable
 internal fun Tour(
     model: AppModel,
     onClose: () -> Unit,
     first: TourPage = TourPage.TODAY,
+    ownsBack: Boolean = false,
 ) {
     val driver = model.platform.memoryDriver ?: return
     val rules = remember { model.minhagRules() }
@@ -216,14 +217,15 @@ internal fun Tour(
     val moving = motion(MaterialTheme.motionScheme.slowEffectsSpec<Float>())
     val at = pager.currentPage
     val go: (Int) -> Unit = { page -> scope.launch { pager.animateScrollToPage(page, animationSpec = moving) } }
-    val back = { go(at - 1) }
+    val back = if (at > 0) ({ go(at - 1) }) else onClose
+    val phonesBack = rememberNavigationEventState(NavigationEventInfo.None)
+    NavigationBackHandler(phonesBack, at > 0 || ownsBack, onBackCompleted = back)
     // Begun anew on each page, so a double tap on the one before does not pass this one by.
     val pastDoubleTap = key(at) { rememberPastDoubleTap() }
-    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), at > 0, onBackCompleted = back)
     val last = at == pages.lastIndex
     StepPager(
         pager,
-        onBack = pastDoubleTap(if (at > 0) back else onClose),
+        onBack = pastDoubleTap(back),
         onSkip = pastDoubleTap(onClose).takeUnless { last },
         bottom = {
             MainButton(
@@ -282,14 +284,12 @@ internal fun TourPicture(
 ) {
     val state = rememberShowcase()
     val model = calendar.model
-    val (day, onah) = remember(calendar) { calendar.nextOnahBeinonis() }
     val names =
         TourNames(
             hefsek = stringResource(Res.string.record_action, typeName(Action.HEFSEK.type)),
             submit = stringResource(Res.string.submit),
             why = stringResource(Res.string.why),
-            day = shortDateText(day),
-            onah = onah,
+            day = calendar.onahDay?.let { shortDateText(it) }.orEmpty(),
         )
     var ended by remember { mutableStateOf(false) }
     LaunchedEffect(resting) {

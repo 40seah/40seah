@@ -149,6 +149,10 @@ class SetupQuestionsTest {
     /** The one page of the tour on screen, by its title. */
     private fun AppScene.tourPage(): TourPage = TourPage.entries.single { string(it.title) in texts() }
 
+    /** The phone keeps one number, so a step after another cannot have a lower one. */
+    @Test
+    fun theNumbersOfTheStepsNeverGoDown() = SetupStep.entries.map { it.number }.let { assertEquals(it.sorted(), it) }
+
     @Test
     fun aDoubleTapPassesNoPageOfTheTourBy() {
         val model = onFinish()
