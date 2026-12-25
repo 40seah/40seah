@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -49,6 +48,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -81,7 +81,7 @@ class SetupQuestionsTest {
         repeat(2) { model.nextStep() }
         model.chooseDefaultPlace(brooklyn)
         model.nextStep()
-        assertEquals(SetupStep.entries - SetupStep.LANGUAGE, model.setupSteps)
+        assertEquals(SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY), model.setupSteps)
         model.nextStep()
         assertNull(model.setup)
         val again = opened()
@@ -93,7 +93,7 @@ class SetupQuestionsTest {
     fun theBarHasAPartForEachQuestionButWelcome() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return SetupStep.entries.map(opened()::progress)
+            return (SetupStep.entries - SetupStep.ANOTHER_CITY).map(opened()::progress)
         }
         assertEquals(listOf(null) + (1..4).map { Progress(it, 4) }, bars(language = true))
         assertEquals(listOf(null, null) + (1..3).map { Progress(it, 3) }, bars(language = false))
@@ -251,35 +251,40 @@ class SetupQuestionsTest {
         assertFalse(approximate in cityPage(opened().apply { chooseDefaultPlace(brooklyn) }))
     }
 
-    /** The city page of [model] in Brooklyn, once she asked for another city; [act] is given the time and hands it on. */
-    private fun changingCity(
-        model: AppModel,
-        act: (ImageComposeScene, Long) -> Long,
-    ) {
-        model.chooseDefaultPlace(brooklyn)
-        whileComposed(
-            content = { FirstRun(SetupStep.WHERE, model, LocationPhone(locationAllowed = true), now) },
-        ) { scene ->
-            val time = scene.tapText(string(Res.string.change_location), scene.settle(0L))
-            assertTrue(searchHint in scene.texts())
-            scene.settle(act(scene, time))
-            assertFalse(searchHint in scene.texts(), "${scene.texts()}")
-            assertTrue(string(Res.string.moved_title, model.place()!!.label!!) in scene.texts())
-            assertTrue(scene.texts().containsAll(timesIn(model)))
+    /** Setup's city page in Brooklyn, once she asked for another city; [act] works the app and closes the search. */
+    private fun changingCity(act: AppScene.(AppModel) -> Unit) =
+        onMinhag { model ->
+            tap(string(Res.string.setup_continue))
+            model.chooseDefaultPlace(brooklyn)
+            render()
+            tap(string(Res.string.change_location))
+            assertTrue(searchHint in texts())
+            assertEquals(Progress(2, 3), model.progress(model.setup!!))
+            act(model)
+            render()
+            assertEquals(SetupStep.WHERE, model.setup)
+            assertFalse(searchHint in texts(), "${texts()}")
+            assertTrue(string(Res.string.moved_title, model.place()!!.label!!) in texts())
+            assertTrue(texts().containsAll(timesIn(model)))
         }
-    }
 
     @Test
-    fun theCityKeptIsBackWithATapAndContinueWaitsForIt() {
-        val model = opened().apply { nextStep() }
-        model.nextStep()
-        changingCity(model) { scene, time ->
-            val waiting = scene.settle(scene.tapText(string(Res.string.setup_continue), time))
-            assertEquals(SetupStep.WHERE, model.setup)
-            scene.tapOn(scene.placedNodes().first { brooklyn.label!! in textsOf(it) }, waiting)
+    fun backFromTheSearchReturnsToTheCityKept() =
+        changingCity { model ->
+            tap(string(Res.string.setup_continue))
+            assertEquals(SetupStep.ANOTHER_CITY, model.setup, "Continue waits for a city")
+            assertFalse(pressBack())
+            assertEquals(brooklyn, model.place())
         }
-        assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
-    }
+
+    @Test
+    fun aPlaceThePhoneFindsWhileSheChoosesIsTaken() =
+        changingCity { model ->
+            model.foundPlace(boston)
+            render()
+            assertFalse(pressBack())
+            assertEquals(Location(boston, LocationSource.PHONE), model.location)
+        }
 
     @Test
     fun theAnswerStartsAtItsTop() {
@@ -311,27 +316,30 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun anotherCityIsPickedInTheSearch() {
-        store.entries.add(EntryType.SIGHTING, now, boston)
+    fun theSearchKeepsItsBackAndBarOnItsWayOut() {
         val model = opened()
-        changingCity(model) { scene, time -> scene.tapText(boston.label!!, time) }
-        assertEquals(Location(boston, LocationSource.CHOSEN), model.location)
+        repeat(2) { model.nextStep() }
+        model.chooseDefaultPlace(brooklyn)
+        model.changeCity()
+        val bar = model.progress(SetupStep.ANOTHER_CITY)
+        model.stepBack()!!()
+        assertEquals(SetupStep.WHERE, model.setup)
+        assertEquals(bar, model.progress(SetupStep.ANOTHER_CITY))
+        assertNotNull(model.stepBack(SetupStep.ANOTHER_CITY))()
+        assertEquals(SetupStep.WHERE, model.setup)
     }
 
     @Test
-    fun theSameCityPickedAgainClosesTheSearch() {
-        store.entries.add(EntryType.SIGHTING, now, brooklyn)
-        changingCity(opened()) { scene, time -> scene.tapText(brooklyn.label!!, time) }
-    }
-
-    @Test
-    fun aPlaceThePhoneFindsWhileSheChoosesIsTaken() {
-        val model = opened()
-        changingCity(model) { _, time ->
-            model.foundPlace(boston)
-            time
+    fun aCityPickedInTheSearchClosesIt() {
+        for (place in listOf(boston, brooklyn)) {
+            // Her entries' cities are offered with no search; an entry alone would be a phone already set up.
+            store.entries.add(EntryType.SIGHTING, now, place)
+            store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(0))
+            changingCity { model ->
+                tap(place.label!!)
+                assertEquals(Location(place, LocationSource.CHOSEN), model.location)
+            }
         }
-        assertEquals(Location(boston, LocationSource.PHONE), model.location)
     }
 
     @Test

@@ -4,11 +4,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.ui.AppModel
@@ -22,7 +18,6 @@ import app.fortyseah.ui.parts.LinkLine
 import app.fortyseah.ui.parts.MainButton
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PictureIcon
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.SoftShape
 import app.fortyseah.ui.parts.StepPage
@@ -44,7 +39,6 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.LanguageChoices
-import app.fortyseah.ui.settings.LocationRow
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
 import app.fortyseah.ui.settings.WhereChoices
@@ -107,27 +101,10 @@ fun FirstRun(
         }
 
         SetupStep.WHERE -> {
-            // Another city, picked or found by the phone, ends the choosing.
-            var choosing by rememberSaveable(model.place()) { mutableStateOf(model.place() == null) }
             val today =
                 remember(model.revision, model.location, now) { model.today(now)?.let { model.day(it.date, now) } }
-            // Two pages, so the answer starts at its top however far down the search was scrolled.
-            if (choosing || today == null) {
-                Question(
-                    step,
-                    model,
-                    cardTitle(Card(CardKind.WHERE)),
-                    line = null,
-                    picture = { PictureIcon(SoftOutline.FOUR, LineIcon.PIN) },
-                    enabled = false,
-                ) {
-                    // Back to the city kept, if she changes her mind.
-                    if (today != null) Section(null) { LocationRow(model) { choosing = false } }
-                    WhereChoices(model, platform) {
-                        model.chooseDefaultPlace(it)
-                        choosing = false
-                    }
-                }
+            if (today == null) {
+                CitySearch(step, model, platform)
             } else {
                 val place = placeLabel(today.place)
                 Question(
@@ -138,9 +115,13 @@ fun FirstRun(
                     picture = { PictureIcon(SoftOutline.FOUR, LineIcon.SUNSET) },
                 ) {
                     DayTimes(today)
-                    LinkLine(stringResource(Res.string.change_location), { choosing = true })
+                    LinkLine(stringResource(Res.string.change_location), model::changeCity)
                 }
             }
+        }
+
+        SetupStep.ANOTHER_CITY -> {
+            CitySearch(step, model, platform) { model.stepBack(step)?.invoke() }
         }
 
         SetupStep.REMINDERS -> {
@@ -160,7 +141,28 @@ fun FirstRun(
     }
 }
 
-/** The page of [step]: its bar and Back, its [button] at the foot, which goes on once [enabled], and Skip if [skippable]. */
+/** The page that asks where she is; the city picked is kept, and [onPicked] called. */
+@Composable
+private fun CitySearch(
+    step: SetupStep,
+    model: AppModel,
+    platform: Platform,
+    onPicked: () -> Unit = {},
+) = Question(
+    step,
+    model,
+    cardTitle(Card(CardKind.WHERE)),
+    line = null,
+    picture = { PictureIcon(SoftOutline.FOUR, LineIcon.PIN) },
+    enabled = false,
+) {
+    WhereChoices(model, platform) {
+        model.chooseDefaultPlace(it)
+        onPicked()
+    }
+}
+
+/** The page of [step]: its bar and Back, its [button] at the foot, on once [enabled], and Skip if [skippable]. */
 @Composable
 private fun Question(
     step: SetupStep,

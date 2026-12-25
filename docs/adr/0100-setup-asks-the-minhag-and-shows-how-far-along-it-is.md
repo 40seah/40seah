@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-25
-- Amends: [0057](0057-first-run-welcome-and-shorter-setup.md)
+- Amends: [0057](0057-first-run-welcome-and-shorter-setup.md),
+  [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md)
 
 ## Context
 
@@ -24,10 +25,10 @@ and draws everything from the pieces Settings has, with nothing written a second
 - **The minhag is asked.** `SetupStep.MINHAG` comes after the language and before the city. It shows `MinhagChoices`,
   the notice and the presets the Minhag card shows. Skip and Continue both keep what is marked, Chassidish until she
   picks another. Custom can be picked, and its rules are set in Settings. Its number is 1, so a phone already set up is
-  not asked.
+  not asked. Only a question for every phone takes the next number, as ADR 0093 had every new one do.
 - **The city answers with its times.** Once the city is known the page greets it and shows today's sunrise, sunset and
   nightfall there, in `DayTimes`, which the day card shows too. They come from the engine through `AppModel.day`. Change
-  location opens the search again; Continue waits until a city is kept or picked.
+  location opens the search over it, `SetupStep.ANOTHER_CITY`, a page and not a question, which Back closes.
 - **A locked reminder is shown.** The reminders question shows what a locked phone shows, `LockedReminder`, so she sees
   before she allows them that they say nothing.
 - **A double tap answers one question.** `rememberPastDoubleTap`, which `NoticeDialog` had, keeps a second tap on

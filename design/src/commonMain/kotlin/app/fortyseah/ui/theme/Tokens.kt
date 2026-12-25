@@ -47,7 +47,7 @@ object Corner {
     /** The calendar's month sheet. */
     val Sheet = 20.dp
 
-    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon; a tile of another size scales it. */
     val AppMark = 22.dp
 }
 
@@ -147,8 +147,8 @@ object Sizes {
     val TintDrop = 2.dp
 
     /**
-     * The app icon's tile on Welcome, and its ring's stroke, a twelfth of the tile as in androidApp's
-     * ic_launcher_foreground.xml and the README's icon command.
+     * The app icon's tile on Welcome and its ring's stroke, a twelfth of the tile as in androidApp's
+     * ic_launcher_foreground.xml and the README's icon command. A tile of another size scales them.
      */
     val AppMark = 96.dp
     val AppMarkStroke = AppMark / 12

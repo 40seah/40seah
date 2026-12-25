@@ -67,7 +67,7 @@ fun MainButton(
                 .fillMaxWidth()
                 .heightIn(min = Sizes.Button),
         colors = ButtonDefaults.buttonColors(containerColor = color(p.text), contentColor = color(p.background)),
-    ) { Text(label, style = MaterialTheme.typography.titleMedium) }
+    ) { Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
 }
 
 /** The platform's way to save a file where the person picks: its name, its bytes, and true once it is written. */

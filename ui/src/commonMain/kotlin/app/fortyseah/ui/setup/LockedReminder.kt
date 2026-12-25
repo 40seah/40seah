@@ -24,7 +24,7 @@ import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
-/** A locked phone with a reminder on it, as it really shows. Silent to a screen reader: the page's note says the same. */
+/** A locked phone with a reminder, as it really shows. Silent to a screen reader: the page's note says the same. */
 @Composable
 internal fun LockedReminder() {
     val p = LocalPalette.current
@@ -37,7 +37,7 @@ internal fun LockedReminder() {
         Arrangement.spacedBy(Space.Large),
         Alignment.CenterHorizontally,
     ) {
-        OneLine(timeText(LocalTime(16, 3)), MaterialTheme.typography.headlineMedium, color(p.onPicture))
+        OneLine(timeText(LocalTime(16, 3)), MaterialTheme.typography.headlineMedium, color(p.text))
         RowsCard { RowFrame(stringResource(Res.string.notify_public), start = { AppMark(Sizes.IconTile) }) }
     }
 }

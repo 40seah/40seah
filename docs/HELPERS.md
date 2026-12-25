@@ -475,7 +475,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
   or to ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
 - `nextStep`, `stepBack`, `progress`: on to the next question and back, only from the one on screen, and a question's
-  place in the bar.
+  place in the bar. `changeCity` opens the search over the city found.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.

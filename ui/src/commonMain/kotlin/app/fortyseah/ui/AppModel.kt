@@ -438,15 +438,18 @@ data class KavuaState(
 
 /**
  * The questions the first run asks, in order. After an update a phone is asked once each whose [number] is above the
- * last it was asked ([AppModel.askNew]), so one for every phone takes the next number, and one for new phones only takes 1.
+ * last it was asked ([AppModel.askNew]): one for every phone takes the next number, one for new phones only takes 1.
  */
 enum class SetupStep(
     val number: Int,
+    /** The question this is a page over, for one that is no question of its own: on only while it is on screen. */
+    val over: SetupStep? = null,
 ) {
     WELCOME(1),
     LANGUAGE(1),
     MINHAG(1),
     WHERE(1),
+    ANOTHER_CITY(1, over = WHERE),
     REMINDERS(2),
     ;
 
@@ -857,6 +860,7 @@ class AppModel(
         when (step) {
             SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE -> true
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
+            SetupStep.ANOTHER_CITY -> setup == step
             SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
         }
 
@@ -875,14 +879,20 @@ class AppModel(
 
     /** Where [step] is among the questions asked here, for its bar; null on Welcome and for a question asked alone. */
     fun progress(step: SetupStep): Progress? {
-        val questions = steps() - SetupStep.WELCOME
-        return Progress(questions.indexOf(step) + 1, questions.size).takeIf { step in questions && questions.size > 1 }
+        val questions = steps().filter { it != SetupStep.WELCOME && it.over == null }
+        val at = questions.indexOf(step.over ?: step) + 1
+        return Progress(at, questions.size).takeIf { at > 0 && questions.size > 1 }
     }
 
     /** Back on [step] goes to the one before; null on the first. Does nothing once another step is on screen. */
     fun stepBack(step: SetupStep? = setup): (() -> Unit)? {
-        val before = step?.let { stepAway(it, -1) } ?: return null
+        val before = step?.let { it.over ?: stepAway(it, -1) } ?: return null
         return { if (setup == step) setup = before }
+    }
+
+    /** Opens the search for another city over "Where are you?"; Back closes it, and so does picking one. */
+    fun changeCity() {
+        if (setup == SetupStep.WHERE) setup = SetupStep.ANOTHER_CITY
     }
 
     /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
