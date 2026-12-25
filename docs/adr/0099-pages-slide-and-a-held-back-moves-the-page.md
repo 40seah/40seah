@@ -15,7 +15,8 @@ December 2026 that a held Back moves the page, and that pages slide.
 ## Decision
 
 - **No page shows through another.** `TabFrame` gives its page the page's color with `wholePage`, now the one modifier
-  that `CardPage`, `SheetPage` and the lock screen fill their room with too. This holds with the phone's animations off too: the page then stays until Back completes.
+  that `CardPage`, `SheetPage` and the lock screen fill their room with too. This holds with the phone's animations off
+  too: the page then stays until Back completes.
 - **A held Back moves the page with the finger,** away from the edge it came from, on every page: a tab's, a card's and
   the first run's steps. Let go early, it slides back. The motion is even (`underFinger`), as the theme's springs would
   run ahead of the finger.
@@ -23,8 +24,8 @@ December 2026 that a held Back moves the page, and that pages slide.
   Yiddish. The page beneath stays in place and fades a little; the one on top never fades, or both would show. The pace
   is the theme's `slowEffectsSpec`, which does not bounce.
 - **A tapped tab still switches at once** (`TAPPED_AT_ONCE`), and Back from another tab still goes to Today (ADR 0063).
-- **A day's card waits for its entry.** Its sheet is a window over the whole app, so it is drawn only while the Calendar
-  is the page on top, not over an entry sliding in or away.
+- **A day's card is not drawn until its entry is closed.** Its sheet is a window over the whole app, so it would cover
+  an entry sliding in, or one a held Back moves.
 - **The iPhone keeps Navigation 3's own slide,** which is the phone's (`Platform.pagesSlide`). Its tabs' pages now
   follow the edge swipe too.
 - **One place.** `pageMotion` in `PageMotion.kt` gives both back stacks, the app's pages and the first run's steps,

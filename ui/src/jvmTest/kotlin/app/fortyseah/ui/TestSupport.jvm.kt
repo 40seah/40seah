@@ -133,18 +133,13 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
-        time = scene.tapOn(scene.placedNodes().last { text in textsOf(it) }, time)
+        time = scene.tapOn(topmost(text)!!, time)
         render()
     }
 
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
-        val at =
-            scene
-                .placedNodes()
-                .last { text in textsOf(it) }
-                .boundsInRoot
-                .middle()
+        val at = topmost(text)!!.boundsInRoot.middle()
         time = scene.tapAt(at, time)
         render(frames = 6)
         time = scene.tapAt(at, time)
@@ -158,12 +153,7 @@ class AppScene internal constructor(
     fun texts(): List<String> = scene.texts()
 
     /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
-    fun across(text: String): Float? =
-        scene
-            .placedNodes()
-            .lastOrNull { text in textsOf(it) }
-            ?.positionInRoot
-            ?.x
+    fun across(text: String): Float? = topmost(text)?.positionInRoot?.x
 
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
@@ -176,6 +166,9 @@ class AppScene internal constructor(
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
+
+    /** The node showing [text] on the topmost layer that does. */
+    private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
 
     /** The page on top: the largest node that scrolls up and down. */
     private fun page(): SemanticsNode =

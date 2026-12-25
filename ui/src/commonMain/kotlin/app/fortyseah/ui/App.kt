@@ -322,7 +322,7 @@ private fun TabPage(
                 onTapCalendar = model::tapCalendar,
                 onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
             )
-            // Its window is over the whole app, so it waits while the entry opened from it covers or uncovers the page.
+            // Its window is over the whole app, so it is not drawn until the entry opened from it is closed.
             val shown = model.calendarDay.takeIf { model.pages.last() == Page.Home(tab) }
             if (shown != null) {
                 val state =

@@ -197,7 +197,7 @@ class PageMotionTest {
     }
 
     @Test
-    fun aDaysCardWaitsUntilTheEntryOpenedFromItIsGone() {
+    fun aDaysCardIsNotDrawnUntilTheEntryOpenedFromItIsClosed() {
         val times = string(Res.string.day_times)
         val day = LocalDate(2026, 12, 8)
         val model = tabs()
