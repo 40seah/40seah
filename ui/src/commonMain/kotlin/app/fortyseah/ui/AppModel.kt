@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalWindowInfo
+import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
@@ -253,6 +254,9 @@ interface Platform {
     fun openFile(onOpened: (ByteArray?) -> Unit) {
         onOpened(null)
     }
+
+    /** Opens a database in memory, for the tour's made-up calendar; null where the tour is not offered. */
+    val memoryDriver: (() -> SqlDriver)? get() = null
 
     /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
     val appVersion: String get() = ""

@@ -29,6 +29,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import app.fortyseah.data.ExportFile
+import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
@@ -270,6 +271,8 @@ class AndroidPlatform(
         opening = onOpened
         open.launch(arrayOf("*/*"))
     }
+
+    override val memoryDriver = { openDriver(app, name = null) }
 
     override val backupName: String? get() = "Google"
 
