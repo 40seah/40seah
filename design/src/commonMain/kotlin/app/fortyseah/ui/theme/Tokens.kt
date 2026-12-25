@@ -95,7 +95,7 @@ object Sizes {
     val Showcase = 400.dp
 
     /** The least height it takes on a short page, which then scrolls. */
-    val ShowcaseFloor = 240.dp
+    val ShowcaseFloor = 200.dp
 
     /** The finger in it. */
     val Finger = 32.dp
