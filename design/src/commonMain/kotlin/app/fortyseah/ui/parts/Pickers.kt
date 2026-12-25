@@ -27,15 +27,12 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import app.fortyseah.design.res.Res
@@ -270,14 +267,7 @@ fun NoticeDialog(
     icon: LineIcon? = null,
     content: @Composable () -> Unit,
 ) {
-    val doubleTap = LocalViewConfiguration.current.doubleTapTimeoutMillis
-    var ready by remember { mutableStateOf(false) }
-    // Counted in frames, not with delay, so it starts once the window is drawn.
-    LaunchedEffect(Unit) {
-        val opened = withFrameMillis { it }
-        while (!ready) withFrameMillis { ready = it - opened >= doubleTap }
-    }
-    val answer = { press: () -> Unit -> { if (ready) press() } }
+    val answer = rememberPastDoubleTap()
     AlertDialog(
         onDismissRequest = {},
         // All of it scrolls: on a short screen at the largest text the title alone would push the buttons out of reach.

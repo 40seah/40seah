@@ -1,9 +1,14 @@
 package app.fortyseah.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.data.SettingScope
 import app.fortyseah.data.SettingsRepository
+import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -12,8 +17,14 @@ import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.parts.Progress
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.offer_reminders_title
+import app.fortyseah.ui.res.preset_chabad
+import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.presetTitle
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,6 +32,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The one list of questions, asked in setup and once after an update. The entries are synthetic. */
 class SetupQuestionsTest {
@@ -44,10 +56,10 @@ class SetupQuestionsTest {
     fun aNewPhoneIsAskedAboutRemindersLastAndNeverAgain() {
         phone.notificationsAllowed = false
         val model = opened()
-        model.nextStep()
+        repeat(2) { model.nextStep() }
         model.chooseDefaultPlace(brooklyn)
         model.nextStep()
-        assertEquals(listOf(SetupStep.WELCOME, SetupStep.WHERE, SetupStep.REMINDERS), model.setupSteps)
+        assertEquals(SetupStep.entries - SetupStep.LANGUAGE, model.setupSteps)
         model.nextStep()
         assertNull(model.setup)
         val again = opened()
@@ -61,9 +73,95 @@ class SetupQuestionsTest {
             phone.canChooseLanguage = language
             return SetupStep.entries.map(opened()::progress)
         }
-        assertEquals(listOf(null, Progress(1, 3), Progress(2, 3), Progress(3, 3)), bars(language = true))
-        assertEquals(listOf(null, null, Progress(1, 2), Progress(2, 2)), bars(language = false))
+        assertEquals(listOf(null) + (1..4).map { Progress(it, 4) }, bars(language = true))
+        assertEquals(listOf(null, null) + (1..3).map { Progress(it, 3) }, bars(language = false))
     }
+
+    /** A new phone's app on the minhag question, while [act] works it. */
+    private fun onMinhag(act: AppScene.(AppModel) -> Unit) {
+        val model = opened()
+        model.nextStep()
+        drawingApp(model) {
+            render()
+            assertEquals(SetupStep.MINHAG, model.setup)
+            act(model)
+        }
+    }
+
+    @Test
+    fun skippingTheMinhagKeepsChassidish() =
+        onMinhag { model ->
+            tap(string(DesignRes.string.skip))
+            assertEquals(PresetId.CHASSIDISH, model.halachic().preset)
+            assertEquals(SetupStep.WHERE, model.setup)
+        }
+
+    @Test
+    fun skipLeavesTheMinhagSheMarked() =
+        onMinhag { model ->
+            tap(string(Res.string.preset_chabad))
+            tap(string(DesignRes.string.skip))
+            assertEquals(PresetId.CHABAD, model.halachic().preset)
+            assertEquals(SetupStep.WHERE, model.setup)
+        }
+
+    @Test
+    fun aMinhagPickedInSetupIsTheOneSettingsMarks() {
+        onMinhag { tap(string(Res.string.preset_chabad)) }
+        val marked =
+            nodesDrawn(content = { SettingCard(Card(CardKind.MINHAG), opened(), phone) }) { node ->
+                if (node.config.getOrNull(SemanticsProperties.Selected) == true) {
+                    node.children.flatMap(::textsOf)
+                } else {
+                    emptyList()
+                }
+            }
+        assertEquals(listOf(string(Res.string.preset_chabad)), marked)
+    }
+
+    @Test
+    fun noMinhagAsksToReplaceTimesOnANewPhone() =
+        onMinhag { model ->
+            PresetId.bases.filter { it.offered }.forEach { preset ->
+                tap(string(presetTitle(preset)))
+                assertEquals(preset, model.halachic().preset)
+                assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
+            }
+        }
+
+    @Test
+    fun customIsPickedInSetupAndSetupGoesOn() =
+        onMinhag { model ->
+            val pages = model.pages.toList()
+            tap(string(presetTitle(PresetId.CUSTOM)))
+            assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
+            assertEquals(pages, model.pages.toList())
+            assertFalse(string(Res.string.settings_custom) in texts(), "its rules are set in Settings")
+            tap(string(Res.string.setup_continue))
+            assertEquals(SetupStep.WHERE, model.setup)
+        }
+
+    @Test
+    fun aDoubleTapDoesNotPassTheMinhagBy() {
+        phone.canChooseLanguage = true
+        val model = opened()
+        model.nextStep()
+        drawingApp(model) {
+            render()
+            assertEquals(SetupStep.LANGUAGE, model.setup)
+            doubleTap(string(Res.string.setup_continue))
+            assertEquals(SetupStep.MINHAG, model.setup)
+        }
+    }
+
+    @Test
+    fun backFromTheCityReturnsToTheMinhag() =
+        onMinhag { model ->
+            tap(string(Res.string.setup_continue))
+            assertEquals(SetupStep.WHERE, model.setup)
+            assertFalse(pressBack())
+            assertEquals(SetupStep.MINHAG, model.setup)
+        }
 
     @Test
     fun aQuestionAskedAloneHasNoBar() {

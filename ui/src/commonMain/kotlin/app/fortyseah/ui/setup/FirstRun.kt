@@ -19,6 +19,7 @@ import app.fortyseah.ui.parts.SoftOutline
 import app.fortyseah.ui.parts.SoftShape
 import app.fortyseah.ui.parts.StepPage
 import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.parts.rememberPastDoubleTap
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.notif_about
@@ -32,6 +33,7 @@ import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.LanguageChoices
 import app.fortyseah.ui.settings.LocationRow
+import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.settings.cardTitle
@@ -51,7 +53,7 @@ fun FirstRun(
     platform: Platform,
 ) {
     val back = model.stepBack
-    val next = model::nextStep
+    val next = rememberPastDoubleTap()(model::nextStep)
     val progress = model.progress(step)
     val proceed = stringResource(Res.string.setup_continue)
     when (step) {
@@ -79,6 +81,19 @@ fun FirstRun(
                 picture = { PictureIcon(SoftOutline.NINE, LineIcon.GLOBE) },
                 progress = progress,
             ) { LanguageChoices(platform) }
+        }
+
+        SetupStep.MINHAG -> {
+            // Skip and Continue both keep what is marked, Chassidish until she picks another.
+            StepPage(
+                cardTitle(Card(CardKind.MINHAG)),
+                stringResource(Res.string.setup_later_in_settings),
+                back,
+                bottom = { MainButton(proceed, next) },
+                picture = { PictureIcon(SoftOutline.TWELVE, LineIcon.BOOK) },
+                progress = progress,
+                onSkip = next,
+            ) { MinhagChoices(model) }
         }
 
         SetupStep.WHERE -> {

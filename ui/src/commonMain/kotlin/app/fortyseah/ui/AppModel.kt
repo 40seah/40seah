@@ -445,6 +445,7 @@ enum class SetupStep(
 ) {
     WELCOME(1),
     LANGUAGE(1),
+    MINHAG(1),
     WHERE(1),
     REMINDERS(2),
     ;
@@ -854,7 +855,7 @@ class AppModel(
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
-            SetupStep.WELCOME, SetupStep.WHERE -> true
+            SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE -> true
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
             SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
         }

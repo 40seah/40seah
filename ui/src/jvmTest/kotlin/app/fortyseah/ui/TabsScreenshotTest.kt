@@ -222,6 +222,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         // Past Welcome, so the steps after it show their Back as they do on a phone.
         model.nextStep()
         themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
+        lightAndDark("setup-minhag-$suffix", rtl) { FirstRun(SetupStep.MINHAG, model, platform) }
         val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation) }
         lightAndDark("setup-where-$suffix", rtl, content = where)
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)

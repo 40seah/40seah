@@ -51,6 +51,8 @@ class SettingsModelJvmTest {
         val model = model()
         assertEquals(SetupStep.WELCOME, model.setup)
         model.nextStep()
+        assertEquals(SetupStep.MINHAG, model.setup)
+        model.nextStep()
         assertEquals(SetupStep.WHERE, model.setup)
         model.chooseDefaultPlace(brooklyn)
         model.nextStep()

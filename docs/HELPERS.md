@@ -168,6 +168,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   follow the press through its interaction source, as the round button does to squeeze. Never call `clickable` in a
   screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
+- `rememberPastDoubleTap`: wraps a button's tap so a double tap on what was here before does not press it too, in
+  `NoticeDialog` and on the first run's steps.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
@@ -632,6 +634,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
+- `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
+  card and the first run's Minhag step show the same.
 - `languageName`: the language row's value.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
