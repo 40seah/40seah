@@ -1200,7 +1200,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.
-- `textScrolls`: whether a text, such as a button's, scrolls with what is above it in a window, or is pinned.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
@@ -1208,6 +1207,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
+- `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step

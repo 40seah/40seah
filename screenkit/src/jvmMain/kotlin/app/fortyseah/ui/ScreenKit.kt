@@ -717,16 +717,6 @@ fun ImageComposeScene.scrollPageBy(px: Float) {
 /** How far the page on top is scrolled down, in px. */
 fun ImageComposeScene.pageScroll(): Float = topPage().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
-/** Whether [text] is on a part of [content] that scrolls up and down, not pinned, when drawn in [window]. */
-fun textScrolls(
-    text: String,
-    window: TestWindow,
-    content: @Composable () -> Unit,
-): Boolean =
-    whileInWindow(window, content = content) {
-        it.nodeShowing(text).scrollers(SemanticsProperties.VerticalScrollAxisRange).any()
-    }
-
 /** The nodes around this one that scroll along [axis], such as a pager across or a page down, nearest first. */
 fun SemanticsNode.scrollers(axis: SemanticsPropertyKey<ScrollAxisRange>): Sequence<SemanticsNode> =
     generateSequence(parent) { it.parent }.filter { axis in it.config }

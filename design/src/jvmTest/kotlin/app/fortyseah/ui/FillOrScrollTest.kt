@@ -110,14 +110,7 @@ class FillOrScrollTest {
                     Page { Box(Modifier.fillMaxSize().bringIntoViewRequester(middle)) }
                 }
             }
-        return nodesDrawn(content = page, window = TestWindow.TINY_SIDE, frames = SETTLING_FRAMES) { node ->
-            listOfNotNull(
-                node.config
-                    .getOrNull(SemanticsProperties.VerticalScrollAxisRange)
-                    ?.value
-                    ?.invoke(),
-            )
-        }.single()
+        return whileInWindow(TestWindow.TINY_SIDE, frames = SETTLING_FRAMES, content = page) { it.pageScroll() }
     }
 
     @Composable

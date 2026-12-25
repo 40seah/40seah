@@ -899,8 +899,8 @@ class AppModel(
     }
 
     /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
-    fun nextStep(step: SetupStep? = setup) {
-        if (step == null || step != setup || (step == SetupStep.WHERE && place() == null)) return
+    fun nextStep(step: SetupStep) {
+        if (step != setup || (step == SetupStep.WHERE && place() == null)) return
         val next = stepAway(step, 1)
         if (next == null) askedAll()
         setup = next

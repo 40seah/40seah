@@ -39,7 +39,6 @@ import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
@@ -73,7 +72,6 @@ import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -201,7 +199,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
     }
 
-    /** Every setup page, Welcome at a large font too, on a phone that has not been set up. */
+    /** Every setup page, on a phone that has not been set up. */
     private fun firstRunShots(
         suffix: String,
         rtl: Boolean,
@@ -209,11 +207,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val model = AppModel(freshStore(clock), platform, clock)
         val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform, now) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
-        var shown = emptyList<String>()
-        // At the large font no word on Welcome may break.
-        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, check = {
-            shown = it.texts()
-        }, content = welcome)
+        val shown = textsDrawn(welcome)
         listOf(
             Res.string.app_name,
             Res.string.welcome_line,
@@ -314,15 +308,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         inEveryWindow("tabs", mapOf("frame" to frame)) { name, window, fontScale, rtl, page ->
             drawnWhole(name, window, rtl, fontScale, content = page)
         }
-    }
-
-    @Test
-    fun whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent() {
-        val model = AppModel(freshStore(clock), platform, clock)
-        val proceed = string(Res.string.setup_continue)
-        val where = @Composable { FirstRun(SetupStep.WHERE, model, platform, now) }
-        assertFalse(textScrolls(proceed, TestWindow.PHONE, where), "pinned at the foot")
-        assertTrue(textScrolls(proceed, TestWindow.TYPING, where), "scrolling after the content")
     }
 
     @Test

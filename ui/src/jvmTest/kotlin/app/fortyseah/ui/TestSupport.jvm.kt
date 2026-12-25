@@ -37,6 +37,11 @@ import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
+/** Goes on from the setup question on screen, if there is one, as its button does. */
+fun AppModel.nextStep() {
+    setup?.let(::nextStep)
+}
+
 /** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
     apply {

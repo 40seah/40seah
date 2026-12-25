@@ -175,6 +175,21 @@ class SetupQuestionsTest {
     }
 
     @Test
+    fun aDoubleTapOnBackGoesBackOnePage() {
+        phone.canChooseLanguage = true
+        val model = opened()
+        repeat(2) { model.nextStep() }
+        whileComposed(content = { FirstRun(SetupStep.MINHAG, model, phone, now) }) { scene ->
+            fun back(time: Long) = scene.settle(scene.tapOn(scene.nodeNamed(string(DesignRes.string.back)), time))
+            // The second tap, on the page that the first brought.
+            val time = back(scene.settle(0L, frames = 6))
+            assertEquals(SetupStep.MINHAG, model.setup)
+            back(time)
+            assertEquals(SetupStep.LANGUAGE, model.setup)
+        }
+    }
+
+    @Test
     fun aPageOnItsWayOutKeepsItsBackAndDoesNothing() {
         phone.canChooseLanguage = true
         val model = opened()

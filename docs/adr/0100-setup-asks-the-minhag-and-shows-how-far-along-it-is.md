@@ -19,7 +19,8 @@ and draws everything from the pieces Settings has, with nothing written a second
 
 - **One page for steps.** `StepPage`, in `design`, holds each question: a picture in one of Material's soft shapes, a
   large heading, the content, and the button always at the foot. It stands on the same `PageFrame` and `HeaderRow` as
-  `CardPage`. The keyboard, a short window and large text take its room.
+  `CardPage`. The keyboard, a short window and large text take the
+  picture's room.
 - **A bar with a part for each question.** `AppModel.progress` gives a step's place among the questions this phone is
   asked. Welcome has no bar, nor has a question asked alone after an update. Material has no bar in parts, so
   `StepBar` is a row of its `LinearProgressIndicator`, each outlined so the empty parts show on the page.
@@ -33,8 +34,8 @@ and draws everything from the pieces Settings has, with nothing written a second
 - **A locked reminder is shown.** The reminders question shows what a locked phone shows, `LockedReminder`, so she sees
   before she allows them that they say nothing.
 - **A double tap answers one question.** `rememberPastDoubleTap`, which `NoticeDialog` had, keeps a second tap on
-  Continue from passing the next question unseen. `AppModel.nextStep` and `stepBack` take the page's own step and do
-  nothing once another is on screen, so a page still sliding away cannot pass it either.
+  Continue, Skip or Back from passing the next page unseen. `AppModel.nextStep` and `stepBack` take the page's own
+  step and do nothing once another is on screen, so a page still sliding away cannot pass it either.
 
 ## Consequences
 

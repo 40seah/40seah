@@ -72,13 +72,18 @@ class StepPageTest : ScreenshotTests() {
             window: TestWindow,
             fontScale: Float = 1f,
         ) = nodesDrawn(content = step, window = window, fontScale = fontScale, read = ::textsOf)
+
+        fun buttonScrolls(window: TestWindow) =
+            whileInWindow(window, content = step) {
+                it.nodeShowing("Go").scrollers(SemanticsProperties.VerticalScrollAxisRange).any()
+            }
         assertTrue("Picture" in shown(TestWindow.PHONE))
         assertFalse("Picture" in shown(TestWindow.TYPING))
         assertFalse("Picture" in shown(TestWindow.SIDE))
         assertTrue("Picture" in shown(TestWindow.PHONE, fontScale = 1.3f))
         assertFalse("Picture" in shown(TestWindow.PHONE, fontScale = 2f))
-        assertFalse(textScrolls("Go", TestWindow.PHONE, step))
-        assertTrue(textScrolls("Go", TestWindow.TYPING, step))
+        assertFalse(buttonScrolls(TestWindow.PHONE), "pinned at the foot")
+        assertTrue(buttonScrolls(TestWindow.TYPING), "scrolling after the content")
     }
 
     @Test

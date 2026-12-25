@@ -51,8 +51,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * One question of the first run at [now], or one new since an update. Each after Welcome is drawn from the same card as
- * in Settings, where everything else is set later.
+ * One question of the first run at [now], or one new since an update. Each after Welcome is drawn from the card it has
+ * in Settings, where everything else is set later; a city once known is answered with its times.
  */
 @Composable
 fun FirstRun(
@@ -185,11 +185,12 @@ private fun Question(
     centered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val next = rememberPastDoubleTap()({ model.nextStep(step) })
+    val pastDoubleTap = rememberPastDoubleTap()
+    val next = pastDoubleTap { model.nextStep(step) }
     StepPage(
         title,
         line,
-        model.stepBack(step),
+        model.stepBack(step)?.let(pastDoubleTap),
         bottom = { MainButton(stringResource(button), next, enabled = enabled) },
         picture = picture,
         progress = model.progress(step),
