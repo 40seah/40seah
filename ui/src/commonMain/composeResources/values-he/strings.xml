@@ -835,11 +835,11 @@
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">סיור באפליקציה</string>
     <string name="tour_offer_title">הכול מוכן</string>
-    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אלו ארבעה דפים קצרים.</string>
+    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אפשר גם אחר כך, תחת "עזרה".</string>
     <string name="tour_show">לסיור</string>
     <string name="tour_pause">השהיה</string>
     <string name="tour_play">הפעלה</string>
-    <string name="tour_again">הפעלה מחדש</string>
+    <string name="tour_again">הפעלה חוזרת</string>
     <string name="tour_today_title">המצב במבט אחד</string>
     <string name="tour_today_line">במסך היום רואים אם אסורה או מותרת, איזה יום היום ומה הלאה.</string>
     <string name="tour_record_title">רישום בהקשה אחת</string>

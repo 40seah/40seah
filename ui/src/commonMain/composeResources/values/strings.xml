@@ -843,7 +843,7 @@
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">Tour</string>
     <string name="tour_offer_title">You’re all set</string>
-    <string name="tour_offer_line">Would you like a quick look around? It’s four short pages.</string>
+    <string name="tour_offer_line">Would you like a quick look around? You can also find it later in Help.</string>
     <string name="tour_show">Show me around</string>
     <string name="tour_pause">Pause</string>
     <string name="tour_play">Play</string>

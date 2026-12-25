@@ -33,6 +33,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -40,6 +41,15 @@ import kotlin.time.Instant
 
 /** Opens the tour's database in memory, as a real phone does. */
 val tourDriver = { openDriver(":memory:") }
+
+/** Locks the app as she would: app lock on, then away from it long enough by [clock], and back. */
+fun AppModel.lockAfterAway(clock: TestClock) {
+    setFlag(Flag.APP_LOCK, true)
+    leaveApp()
+    clock.time += AppModel.LOCK_GRACE
+    returnToApp()
+    assertTrue(locked)
+}
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {

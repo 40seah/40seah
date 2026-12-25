@@ -75,7 +75,8 @@ install_build() {
   adb shell rm -f "$db-wal" "$db-shm"
   adb push "$BENCH_DIR/history.db" "$db" >/dev/null
   adb shell "chown $owner $db && chcon $label $db"
-  # This phone was never set up: it asks where she is, shows What's new, which Back closes, then asks about reminders and shows the tour.
+  # This phone was never set up: it asks where she is, shows What's new, which Back closes, then asks about reminders
+  # and shows the tour.
   restart
   tap "Brooklyn, NY"
   remember "Drag handle" # the sheet is up: before that, Back would leave the app

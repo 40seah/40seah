@@ -10,6 +10,8 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.engine.time.TwilightRule.DegreesBelowHorizon
 import app.fortyseah.ui.tour.TourCalendar
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,6 +33,15 @@ class TourCalendarTest {
                 tellsTheStory("${rule.key} = $option", rules)
             }
         }
+
+    /** Custom takes any minutes up to three hours, or any degrees under thirty. */
+    @Test
+    fun everyNightfallTellsTheWholeStory() =
+        ((60..180 step 20).map(TwilightRule::MinutesAfterSunset) + (5..29 step 4).map { DegreesBelowHorizon(it + 0.5) })
+            .forEach { nightfall ->
+                val custom = Presets.custom()
+                tellsTheStory("$nightfall", custom.copy(time = custom.time.copy(nightfall = nightfall)))
+            }
 
     private fun tellsTheStory(
         name: String,

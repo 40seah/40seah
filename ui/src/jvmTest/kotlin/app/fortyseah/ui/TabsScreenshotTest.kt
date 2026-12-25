@@ -486,16 +486,6 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun yiddishScreens() = inLanguage("yi", ::shots)
 
-    private companion object {
-        /** How many months on from today's to look for a five-week and a six-week month. */
-        const val MONTHS_AHEAD = 6
-
-        /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
-        const val LONGEST_LABEL = 40
-
-        const val NOON = 12
-    }
-
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun todayMovesOnWhileTheAppStaysOpen() {
@@ -510,5 +500,15 @@ class TabsScreenshotTest : ScreenshotTests() {
             render()
             assertTrue(texts().any { it.startsWith("Thursday") }, "${texts()}")
         }
+    }
+
+    private companion object {
+        /** How many months on from today's to look for a five-week and a six-week month. */
+        const val MONTHS_AHEAD = 6
+
+        /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
+        const val LONGEST_LABEL = 40
+
+        const val NOON = 12
     }
 }

@@ -13,9 +13,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
 import app.fortyseah.ui.parts.BottomSheet
 import app.fortyseah.ui.parts.Explained
@@ -58,19 +58,16 @@ class ShowcaseTest : ScreenshotTests() {
             repeat(2) { Text("Piece $it", Modifier.press({ onTap(it) }, label = "Open")) }
         }
 
-    /** Draws until [done] holds; hands back the time after. */
-    private fun ImageComposeScene.playUntil(
-        time: Long = 0L,
-        done: () -> Boolean,
-    ): Long {
-        var now = time
-        repeat(LONGEST_PLAY) {
-            if (done()) return now
-            now += FRAME_NANOS
-            render(now).close()
+    /** Where the [nth] piece called [name] is drawn in the frame. */
+    private fun placeOf(
+        name: String,
+        nth: Int,
+    ): Rect =
+        state.run {
+            val on = assertNotNull(screen)
+            val place = assertNotNull(named(name).getOrNull(nth)?.placeIn(on), "$name, $nth")
+            Rect(corner + place.topLeft * scale, place.size * scale)
         }
-        error("it played for $LONGEST_PLAY frames")
-    }
 
     @Test
     fun theFingerTapsTheSecondOfTwoPiecesOfOneName() =
@@ -89,7 +86,7 @@ class ShowcaseTest : ScreenshotTests() {
             whileComposed(rtl = rtl, content = picture) { scene ->
                 scene.playUntil { tapped.isNotEmpty() }
                 assertEquals(listOf(1), tapped)
-                val place = assertNotNull(state.placeOf("Open", 1))
+                val place = placeOf("Open", 1)
                 assertTrue(finger in place, "$finger in $place, right to left $rtl")
             }
         }
@@ -118,7 +115,7 @@ class ShowcaseTest : ScreenshotTests() {
             open = true
             val time = scene.settle(FRAME_NANOS)
             assertEquals(before, scene.render(time).usePixels(::aroundThePicture))
-            val place = assertNotNull(state.placeOf("In it", 0))
+            val place = placeOf("In it", 0)
             assertTrue(place.bottom <= TestWindow.PHONE.height - 2 * MARGIN, "it rose to $place")
         }
     }
@@ -177,7 +174,7 @@ class ShowcaseTest : ScreenshotTests() {
         whileComposed(content = picture) { scene ->
             val time = scene.playUntil { "Dusk comes first" in scene.texts() }
             assertTrue(
-                assertNotNull(state.placeOf("Why", 0)).left > TestWindow.PHONE.width / 2f,
+                placeOf("Why", 0).left > TestWindow.PHONE.width / 2f,
                 "at the end of the row",
             )
             scene.settle(time)
@@ -261,7 +258,7 @@ class ShowcaseTest : ScreenshotTests() {
         val high = TestWindow.SPLIT.height
         whileComposed(height = high, content = picture) { scene ->
             val inside = 0f..(high - 2f * MARGIN)
-            val shows = { assertNotNull(state.placeOf("Open", 1)).run { top in inside && bottom in inside } }
+            val shows = { placeOf("Open", 1).run { top in inside && bottom in inside } }
             val time = scene.settle(0L, HALF_A_SECOND)
             assertTrue(state.scale < 1f && shows(), "wide, the whole screen is in the picture")
             scene.settle(time)
@@ -283,8 +280,5 @@ class ShowcaseTest : ScreenshotTests() {
         const val MARGIN = 40
 
         const val HALF_A_SECOND = 30
-
-        /** Far more frames than any play here takes. */
-        const val LONGEST_PLAY = 600
     }
 }

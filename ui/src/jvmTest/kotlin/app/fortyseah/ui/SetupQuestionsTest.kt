@@ -36,6 +36,7 @@ import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.tour_show
@@ -45,6 +46,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
 import kotlinx.serialization.json.JsonPrimitive
@@ -142,6 +144,42 @@ class SetupQuestionsTest {
         }
         assertEquals(Offer.PAST_PERIODS, model.offer(), "a first run still offers past periods")
         assertAsksNothing()
+    }
+
+    /** The one page of the tour on screen, by its title. */
+    private fun AppScene.tourPage(): TourPage = TourPage.entries.single { string(it.title) in texts() }
+
+    @Test
+    fun aDoubleTapPassesNoPageOfTheTourBy() {
+        val model = onFinish()
+        drawingApp(model) {
+            render()
+            doubleTap(string(Res.string.tour_show))
+            TourPage.entries.dropLast(1).forEach { page ->
+                assertEquals(page, tourPage())
+                doubleTap(string(Res.string.setup_continue))
+            }
+            assertEquals(TourPage.entries.last(), tourPage())
+            assertEquals(SetupStep.TOUR, model.setup)
+            doubleTap(string(Res.string.setup_done))
+            assertNull(model.setup)
+        }
+    }
+
+    @Test
+    fun theLockKeepsHerPlaceInTheTour() {
+        val model = onFinish()
+        drawingApp(model) {
+            render()
+            tap(string(Res.string.tour_show))
+            tap(string(Res.string.setup_continue))
+            val page = tourPage()
+            model.lockAfterAway(clock)
+            render()
+            model.unlock()
+            render()
+            assertEquals(page, tourPage())
+        }
     }
 
     @Test

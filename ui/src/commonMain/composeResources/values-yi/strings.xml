@@ -832,7 +832,7 @@
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">א טור</string>
     <string name="tour_offer_title">אלעס איז גרייט</string>
-    <string name="tour_offer_line">ווילט איר זעהן וויאזוי די עפ ארבעט? עס איז נאר פיר קורצע בלעטער.</string>
+    <string name="tour_offer_line">ווילט איר זעהן וויאזוי די עפ ארבעט? עס איז אויך שפעטער דא, אונטער "הילף".</string>
     <string name="tour_show">ווייזט מיר</string>
     <string name="tour_pause">פאוז</string>
     <string name="tour_play">שפילן</string>
@@ -842,7 +842,7 @@
     <string name="tour_record_title">פארשרייבט מיט איין דרוק</string>
     <string name="tour_record_line">דריקט דעם רונדן קנעפל. די עפ לייגט צו דאס איבריגע און רעכנט אויס די טעג.</string>
     <string name="tour_calendar_title">זעהט די קומענדיגע עונה, און פארוואס</string>
-    <string name="tour_calendar_line">אין קאלענדאר, דריקט אויף א טאג צו עפענען זיין קארטל. דריקט אויף "פארוואס" צו זעהן די סיבה.</string>
+    <string name="tour_calendar_line">אינעם קאלענדאר, דריקט אויף א טאג צו עפענען זיין קארטל. דריקט אויף "פארוואס" צו זעהן די סיבה.</string>
     <string name="tour_words_title">וואס מיינט א ווארט</string>
     <string name="tour_words_line">דריקט אויף אן אונטערגעשטראכן ווארט ערגעץ אין דער עפ צו ליינען וואס עס מיינט.</string>
     <string name="settings_how_to">ווי אזוי</string>

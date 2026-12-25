@@ -49,6 +49,7 @@ import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.today.StatusWord
 import app.fortyseah.ui.tour.TourCalendar
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
 // The pictures on How to's pages: the app's own pieces, drawn from what the engine says of made-up entries. They are
@@ -65,7 +66,7 @@ private val MADE_UP: List<Entry> =
         EntryType.MIKVAH to LocalDate(2027, 5, 24),
         EntryType.SHAILAH to LocalDate(2027, 5, 27),
     ).map { (type, date) ->
-        val time = if (type == EntryType.MIKVAH) TourCalendar.NIGHT else TourCalendar.AFTERNOON
+        val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else TourCalendar.AFTERNOON
         Entry("$type $date", type, TourCalendar.at(date, time), TourCalendar.CITY)
     }
 

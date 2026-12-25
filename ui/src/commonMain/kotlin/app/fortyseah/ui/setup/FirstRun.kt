@@ -167,7 +167,7 @@ fun FirstRun(
             val end = { model.endSetup(step) }
             // Also the phone's Back, on the tour's first page.
             NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = end)
-            Tour(model, onBack = end, onDone = end)
+            Tour(model, onClose = end)
         }
     }
 }

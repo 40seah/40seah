@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
-import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.plusDays
@@ -122,8 +121,10 @@ private fun Screens(
         model.setup != null -> {
             // The questions asked are a back stack of their own; on the first, Back is the phone's.
             val motion = pageMotion(platform)
-            NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->
-                NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
+            pages.SaveableStateProvider(SETUP) {
+                NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->
+                    NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
+                }
             }
         }
 
@@ -139,10 +140,7 @@ private fun Screens(
                 TabFrame(
                     Tab.entries,
                     model.tab,
-                    onSelect = {
-                        DebugLog.note("tab $it")
-                        model.selectTab(it)
-                    },
+                    model::selectTab,
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
                     AppPages(model, platform, now, modifier, zmanimDay, { zmanimDay = it }) { page ->
@@ -420,3 +418,4 @@ private val FIND_TIME = 10.seconds
 
 /** The key the pages' saved state is kept under while another screen is drawn instead of them. */
 private const val PAGES = "pages"
+private const val SETUP = "setup"

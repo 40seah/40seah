@@ -303,8 +303,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
   `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
 - `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
-- `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
   `Modifier.press` and `TermText` have it already, so a piece drawn with them needs nothing more.
+- `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
@@ -547,6 +547,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
   finger does on it. A new page is one entry and its strings (ADR 0101).
 - `TourPicture`, `TourNames`: one page's picture with its Pause or Play again, and the names its finger looks for.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/TourCalendar.kt`
+
 - `TourCalendar`: the app's model over a made-up calendar in memory, at a clock the tour moves.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
@@ -1199,6 +1202,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
 - `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
+- `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
@@ -1237,6 +1241,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
 - `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
+- `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.

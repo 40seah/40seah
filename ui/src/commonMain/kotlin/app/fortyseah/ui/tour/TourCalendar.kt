@@ -70,8 +70,11 @@ internal class TourCalendar(
 
     fun nextDay() = moveTo(today().date.plusDays(1), AFTERNOON)
 
-    /** To mikvah night, from any of the seven days, its own day too. */
-    fun toMikvahNight() = moveTo((line<StatusLine.MikvahNight>() ?: line<StatusLine.AfterNightfall>())!!.date, NIGHT)
+    /** To nightfall of mikvah night, from any of the seven days, its own day too. */
+    fun toMikvahNight() {
+        line<StatusLine.MikvahNight>()?.let { moveTo(it.date, AFTERNOON) }
+        now = line<StatusLine.AfterNightfall>()!!.at
+    }
 
     /**
      * The first day from now with an onah beinonis by day, the one the calendar shades across its square, and which of
@@ -107,7 +110,6 @@ internal class TourCalendar(
 
         private val MORNING = LocalTime(10, 0)
         val AFTERNOON = LocalTime(15, 0)
-        val NIGHT = LocalTime(22, 0)
 
         /** A short countdown, whatever hers is. */
         private const val COUNTDOWN_SECONDS = 3

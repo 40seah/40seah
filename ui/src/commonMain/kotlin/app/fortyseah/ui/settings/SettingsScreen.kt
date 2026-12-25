@@ -264,7 +264,7 @@ fun SettingCard(
     // Past periods has its own Save button, an entry's place its own title, and the tour its steps: each draws its page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
-    if (card.kind == CardKind.TOUR) return Tour(model, onBack = back, onDone = back)
+    if (card.kind == CardKind.TOUR) return Tour(model, onClose = back)
     CardPage(cardTitle(card), back) {
         when (card.kind) {
             CardKind.LANGUAGE -> {

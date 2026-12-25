@@ -113,12 +113,8 @@ class SavedPagesTest {
     fun theLockKeepsEachPagesState() =
         drawingApp(model) {
             settingsUnder(minhag)
-            model.setFlag(Flag.APP_LOCK, true)
-            model.leaveApp()
-            clock.time += AppModel.LOCK_GRACE
-            model.returnToApp()
+            model.lockAfterAway(clock)
             render()
-            assertTrue(model.locked)
             model.unlock()
             render()
             assertEquals(Page.Setting(minhag), model.pages.last())

@@ -523,6 +523,25 @@ fun <T> whileComposed(
         then(it)
     }
 
+/** Draws from [from] until [done], with [each] after every frame; hands back the time after. */
+fun ImageComposeScene.playUntil(
+    from: Long = 0L,
+    each: () -> Unit = {},
+    done: () -> Boolean,
+): Long {
+    var time = from
+    repeat(LONGEST_PLAY) {
+        if (done()) return time
+        time += FRAME_NANOS
+        render(time).close()
+        each()
+    }
+    error("it played for $LONGEST_PLAY frames")
+}
+
+/** Far more frames than anything plays before it ends. */
+private const val LONGEST_PLAY = 1200
+
 /** Moves the clock of a scene's delays on [by], ending every one that is over by then; none waits in real time. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun TestDispatcher.advance(by: Duration) {

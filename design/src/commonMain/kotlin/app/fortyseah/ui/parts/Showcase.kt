@@ -200,7 +200,8 @@ class ShowcaseState internal constructor(
         }
     }
 
-    private fun named(name: String): List<ShowcasedNode> {
+    /** The pieces called [name], from the top. */
+    internal fun named(name: String): List<ShowcasedNode> {
         val on = screen ?: return emptyList()
         return pieces
             .filter { it.name == name }
@@ -208,15 +209,6 @@ class ShowcaseState internal constructor(
             .sortedBy { it.second }
             .map { it.first }
     }
-
-    /** Where the [nth] piece called [name] is drawn in the frame. */
-    internal fun placeOf(
-        name: String,
-        nth: Int,
-    ): Rect? =
-        named(name).getOrNull(nth)?.placeIn(screen!!)?.let {
-            Rect(corner + it.topLeft * scale, it.size * scale)
-        }
 
     private companion object {
         /** The finger rests on a piece this long, so the eye is on it before anything changes. */

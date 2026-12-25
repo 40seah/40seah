@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -7,11 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.Tone
@@ -60,47 +64,29 @@ class TourTest : ScreenshotTests() {
     ) {
         val calendar = TourCalendar(tourDriver(), rules).also(page.start)
         val model get() = calendar.model
-        var resting by mutableStateOf(true)
-        var again = 0
 
         @Composable
         fun Content() =
             CompositionLocalProvider(LocalReduceMotion provides lessMotion) {
-                TourPicture(page, calendar, resting) { again++ }
+                TourPicture(page, calendar, resting = true) {}
             }
     }
 
     /** Whether the button on the picture is [key]'s. */
     private fun ImageComposeScene.offers(key: StringResource) = string(key) in heard()
 
-    /** Draws a frame, an entry that counts down moved on by as much; its own ticks take real time. */
-    private fun ImageComposeScene.frame(
-        played: Played,
-        time: Long,
-    ): Long {
-        render(time).close()
-        if (played.model.entry.draft
-                ?.autoSave
-                ?.running == true
-        ) {
-            played.model.entry.tick(FRAME_NANOS.nanoseconds)
-        }
-        return time + FRAME_NANOS
-    }
-
-    /** Plays until [done]; hands back the time after. */
+    /** [playFor], an entry of [played]'s that counts down moved on with it; its own ticks take real time. */
     private fun ImageComposeScene.playUntil(
         played: Played,
         from: Long = 0L,
         done: () -> Boolean,
-    ): Long {
-        var time = from
-        repeat(LONGEST_PLAY) {
-            if (done()) return time
-            time = frame(played, time)
-        }
-        error("it played for $LONGEST_PLAY frames")
-    }
+    ): Long =
+        playUntil(from, {
+            val saving =
+                played.model.entry.draft
+                    ?.autoSave
+            if (saving?.running == true) played.model.entry.tick(FRAME_NANOS.nanoseconds)
+        }, done)
 
     /** What the end of [page] shows: the made-up calendar's own facts, and the words on the picture. */
     private fun assertAtItsEnd(
@@ -201,29 +187,59 @@ class TourTest : ScreenshotTests() {
         day(today(now())!!.date, now())!!.entries.count { it.type == type }
 
     @Test
-    fun leavingAPageStopsItAndComingBackStartsItAgain() {
-        val played = Played(TourPage.TODAY)
-        whileComposed(content = { played.Content() }) { scene ->
-            val time = scene.settle(0L, frames = 60)
-            assertEquals(0, played.again)
-            played.resting = false
-            scene.settle(time)
-            assertEquals(1, played.again, "a page left asks to be made anew")
+    fun aPageComesBackAfreshAndEachTimeOpensOneCalendar() {
+        var opened = 0
+        val counting =
+            AppModel(
+                freshStore(),
+                ReminderPhone(
+                    memoryDriver = {
+                        opened++
+                        tourDriver()
+                    },
+                ),
+            )
+        whileComposed(content = { Tour(counting, {}) }) { scene ->
+            var time = scene.playUntil(0L) { scene.offers(Res.string.tour_again) }
+            assertEquals(1, opened)
+            time = scene.tapText(string(Res.string.setup_continue), time)
+            assertEquals(2, opened)
+            scene.pressBack(time)
+            assertEquals(3, opened)
+            assertTrue(scene.offers(Res.string.tour_pause), "it plays from its start again")
         }
     }
 
-    /** The whole tour, telling which way it was left. */
-    private fun <T> touring(act: ImageComposeScene.(left: () -> String?) -> T): T {
-        var left: String? = null
+    @Test
+    fun turningThePhoneKeepsThePictureAsItWas() {
+        var onItsSide by mutableStateOf(false)
+        val turned =
+            @Composable {
+                val (long, short) = TestWindow.PHONE.run { height.dp to width.dp }
+                Box(if (onItsSide) Modifier.size(long, short) else Modifier.size(short, long)) { Tour(model, {}) }
+            }
+        val long = TestWindow.PHONE.height
+        whileComposed(long, long, content = turned) { scene ->
+            val time = scene.tapOn(scene.nodeNamed(string(Res.string.tour_pause)), scene.settle(0L)).let(scene::settle)
+            assertTrue(scene.offers(Res.string.tour_play))
+            onItsSide = true
+            scene.settle(time)
+            assertTrue(scene.offers(Res.string.tour_play), "still paused: ${scene.heard()}")
+        }
+    }
+
+    /** The whole tour, telling whether it was left. */
+    private fun <T> touring(act: ImageComposeScene.(left: () -> Boolean) -> T): T {
+        var left = false
         return whileComposed(content = {
-            Tour(model, onBack = { left = "back" }, onDone = { left = "done" })
+            Tour(model, onClose = { left = true })
         }) { it.act { left } }
     }
 
     @Test
     fun continueAndBackGoThroughThePagesAndOutOfThem() =
         touring { left ->
-            var time = 0L
+            var time = settle(0L)
             val titles = TourPage.entries.map { string(it.title) }
 
             fun shown() = titles.single { it in heard() }
@@ -241,27 +257,24 @@ class TourTest : ScreenshotTests() {
             time = pressBack(time)
             assertEquals(titles[2], shown())
             press(Res.string.setup_continue)
-            assertNull(left())
+            assertFalse(left())
             press(Res.string.setup_done)
-            assertEquals("done", left())
+            assertTrue(left())
         }
 
     @Test
-    fun skipLeavesFromAnyPageButTheLastAndBackFromTheFirst() {
-        assertEquals(
-            "done",
+    fun skipAndBackLeaveFromTheFirstPage() {
+        val ways: List<ImageComposeScene.() -> Unit> =
+            listOf(
+                { tapText(string(DesignRes.string.skip), settle(0L)) },
+                { pressBack(settle(0L)) },
+            )
+        ways.forEach { way ->
             touring { left ->
-                tapText(string(DesignRes.string.skip), 0L)
-                left()
-            },
-        )
-        assertEquals(
-            "back",
-            touring { left ->
-                pressBack(0L)
-                left()
-            },
-        )
+                way()
+                assertTrue(left())
+            }
+        }
     }
 
     @Test
@@ -273,7 +286,7 @@ class TourTest : ScreenshotTests() {
         val before = kept()
         val revision = hers.revision
         whileComposed(content = {
-            CompositionLocalProvider(LocalReduceMotion provides true) { Tour(hers, {}, {}) }
+            CompositionLocalProvider(LocalReduceMotion provides true) { Tour(hers, {}) }
         }) { scene ->
             var time = scene.settle(0L)
             repeat(TourPage.entries.size - 1) {
@@ -285,13 +298,25 @@ class TourTest : ScreenshotTests() {
         assertEquals(revision, hers.revision)
     }
 
+    /** The frame the picture on screen is in. */
+    private fun ImageComposeScene.frame(): SemanticsNode =
+        placedNodes().first { it.config.getOrNull(SemanticsProperties.TestTag) == SHOWCASE }
+
     @Test
     fun aScreenReaderReadsTheHeadingAndTheSentenceAndNothingOfThePicture() =
-        touring {
-            val page = TourPage.entries.first()
-            val said = heard()
-            assertTrue(string(page.title) in said && string(page.line) in said, "$said")
-            assertEquals(emptyList(), said.filter { "Brooklyn" in it || "2027" in it })
+        TourPage.entries.forEach { page ->
+            val tour = @Composable { Tour(model, {}, rememberPagerState(page.ordinal) { TourPage.entries.size }) }
+            whileComposed(content = tour) { scene ->
+                val said = scene.heard()
+                assertTrue(string(page.title) in said && string(page.line) in said, "$said")
+                val picture = scene.frame()
+                val shown =
+                    scene.placedNodes().filter { node ->
+                        generateSequence(node) { it.parent }.any { it.id == picture.id }
+                    }
+                assertTrue(shown.flatMap(::textsOf).size > 1, "the picture has texts to keep silent")
+                assertEquals(emptySet(), shown.flatMap(::textsOf).toSet() intersect said.toSet())
+            }
         }
 
     @Test
@@ -304,23 +329,17 @@ class TourTest : ScreenshotTests() {
                         Tour(
                             model,
                             {},
-                            {},
                             rememberPagerState(page.ordinal) { TourPage.entries.size },
                         )
                     }
                 }
             },
         ) { name, _, _, scene ->
-            val frame = scene.placedNodes().first { it.config.getOrNull(SemanticsProperties.TestTag) == SHOWCASE }
-            assertTrue(frame.size.height >= Sizes.ShowcaseFloor.value, "$name has a picture ${frame.size}")
+            val frame = scene.frame().size
+            assertTrue(frame.height >= Sizes.ShowcaseFloor.value, "$name has a picture $frame")
             assertTrue(
                 string(Res.string.setup_continue) in scene.heard() || string(Res.string.setup_done) in scene.heard(),
                 name,
             )
         }
-
-    private companion object {
-        /** Far more frames than any page plays. */
-        const val LONGEST_PLAY = 1200
-    }
 }

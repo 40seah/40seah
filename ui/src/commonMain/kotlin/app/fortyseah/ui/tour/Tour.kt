@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +35,6 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.AppPages
 import app.fortyseah.ui.NoPlatform
-import app.fortyseah.ui.Tab
 import app.fortyseah.ui.parts.Explained
 import app.fortyseah.ui.parts.FillOrScroll
 import app.fortyseah.ui.parts.IconAction
@@ -44,6 +44,7 @@ import app.fortyseah.ui.parts.ShowcaseState
 import app.fortyseah.ui.parts.StepPager
 import app.fortyseah.ui.parts.StepTitle
 import app.fortyseah.ui.parts.pageSides
+import app.fortyseah.ui.parts.rememberPastDoubleTap
 import app.fortyseah.ui.parts.rememberShowcase
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.parts.wholePage
@@ -143,7 +144,9 @@ internal enum class TourPage(
         Res.string.tour_calendar_line,
         start = {
             throughTheMikvah()
-            model.selectTab(Tab.Calendar)
+            // Not selectTab, which debug mode's log notes as hers.
+            model.showDay(nextOnahBeinonis().first)
+            model.calendarDay = null
         },
         play = { _, names ->
             rest(LOOK)
@@ -191,40 +194,44 @@ private val DAY = 700.milliseconds
 
 /**
  * Four short pages that play the app itself on a made-up calendar, kept by the minhag of [model] and in memory only.
- * [onBack] is Back on the first page, and [onDone] Done or Skip.
+ * [onClose] is Done, Skip, or Back on the first page.
  */
 @Composable
 internal fun Tour(
     model: AppModel,
-    onBack: () -> Unit,
-    onDone: () -> Unit,
+    onClose: () -> Unit,
     pager: PagerState = rememberPagerState { TourPage.entries.size },
 ) {
     val driver = model.platform.memoryDriver ?: return
     val rules = remember { model.minhagRules() }
     val pages = TourPage.entries
     val scope = rememberCoroutineScope()
-    val moving = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+    // As the app's pages slide: a spring that goes past the page would open the one after it for a moment.
+    val moving = motion(MaterialTheme.motionScheme.slowEffectsSpec<Float>())
     val at = pager.currentPage
     val go: (Int) -> Unit = { page -> scope.launch { pager.animateScrollToPage(page, animationSpec = moving) } }
     val back = { go(at - 1) }
+    // Begun anew on each page, so a double tap on the one before does not pass this one by.
+    val pastDoubleTap = key(at) { rememberPastDoubleTap() }
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), at > 0, onBackCompleted = back)
     val last = at == pages.lastIndex
     StepPager(
         pager,
-        onBack = if (at > 0) back else onBack,
-        onSkip = onDone.takeUnless { last },
+        onBack = pastDoubleTap(if (at > 0) back else onClose),
+        onSkip = pastDoubleTap(onClose).takeUnless { last },
         bottom = {
             MainButton(
                 stringResource(if (last) Res.string.setup_done else Res.string.setup_continue),
-                { if (last) onDone() else go(at + 1) },
+                pastDoubleTap { if (last) onClose() else go(at + 1) },
             )
         },
     ) { shown ->
         val page = pages[shown]
         BoxWithConstraints(Modifier.fillMaxSize().pageSides()) {
             val title = @Composable { StepTitle(stringResource(page.title), stringResource(page.line)) }
-            val picture = @Composable { PlayedAgain(page, rules, driver, resting = pager.settledPage == shown) }
+            // Moved, not made again, when the page changes its shape, as when the phone is turned.
+            val picture =
+                remember { movableContentOf { PlayedAgain(page, rules, driver, resting = pager.settledPage == shown) } }
             // Beside each other on a low page, if larger text still leaves the title a column to read in.
             val forTitle = Sizes.ShowcaseFloor * LocalDensity.current.fontScale
             if (maxWidth > maxHeight && maxWidth >= Sizes.ShowcaseFloor + forTitle) {
@@ -257,7 +264,7 @@ private fun PlayedAgain(
 
 /**
  * The app on [calendar], played as [page] says once she is [resting] on it, with one button over it: Pause, Play, or
- * Play again, which asks for a new one by [onAgain], as leaving the page does.
+ * Play again, which asks for a new one by [onAgain]. A page she has left is let go by the pager, and begins anew.
  */
 @Composable
 internal fun TourPicture(
@@ -277,15 +284,11 @@ internal fun TourPicture(
             day = shortDateText(day),
             onah = onah,
         )
-    var started by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf(false) }
     LaunchedEffect(resting) {
         if (resting) {
-            started = true
             page.play(state, calendar, names)
             ended = true
-        } else if (started) {
-            onAgain()
         }
     }
     Box(contentAlignment = Alignment.BottomEnd) {
