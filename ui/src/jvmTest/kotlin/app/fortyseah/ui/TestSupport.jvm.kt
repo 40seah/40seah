@@ -32,6 +32,7 @@ import app.fortyseah.ui.today.TodayScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -56,17 +57,21 @@ fun pressBack(
 ): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
 /**
- * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
- * [AppScene.save], as the phone gives it back after the activity is recreated. Its delays run on [waits].
+ * The app for [model] kept on screen in [window], right to left if [rtl], while [act] works it, its saved state
+ * [restored] from an earlier [AppScene.save], as after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
     waits: CoroutineContext = Dispatchers.Unconfined,
+    window: TestWindow = TestWindow.PHONE,
+    rtl: Boolean = false,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(waits = waits, content = { app.Content(model) }) { app.on(it).act() }
+    return whileComposed(window.width, window.height, rtl = rtl, waits = waits, content = { app.Content(model) }) {
+        app.on(it).act()
+    }
 }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
@@ -98,10 +103,29 @@ class AppScene internal constructor(
         time = scene.settle(time, frames)
     }
 
+    /** Holds the phone's Back, the finger [progress] of the way across from [edge], and lets what it moves settle. */
+    fun holdBack(
+        progress: Float = 0f,
+        edge: Int = NavigationEvent.EDGE_LEFT,
+    ) {
+        // A finger always starts at the edge: Compose moves the page wrongly when the first event is already part way.
+        back.backStarted(NavigationEvent(swipeEdge = edge))
+        render()
+        if (progress > 0f) {
+            back.backProgressed(NavigationEvent(swipeEdge = edge, progress = progress))
+            render()
+        }
+    }
+
+    /** Lets a held Back go early, before it counts, and what it moved settle. */
+    fun letBackGo() {
+        back.backCancelled()
+        render()
+    }
+
     /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
     fun pressBack(whileHeld: () -> Unit = {}): Boolean {
-        back.backStarted(NavigationEvent())
-        render()
+        holdBack()
         whileHeld()
         back.backCompleted()
         return leftToThePhone
@@ -109,26 +133,27 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
-        time = scene.tapOn(scene.placedNodes().last { text in textsOf(it) }, time)
+        time = scene.tapOn(topmost(text)!!, time)
         render()
     }
 
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
-        val at =
-            scene
-                .placedNodes()
-                .last { text in textsOf(it) }
-                .boundsInRoot
-                .middle()
+        val at = topmost(text)!!.boundsInRoot.middle()
         time = scene.tapAt(at, time)
         render(frames = 6)
         time = scene.tapAt(at, time)
         render()
     }
 
+    /** What [read] makes of the app's pixels as it is drawn now. */
+    fun <T> pixels(read: (Bitmap) -> T): T = scene.render(time).usePixels(read)
+
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
+
+    /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
+    fun across(text: String): Float? = topmost(text)?.positionInRoot?.x
 
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
@@ -141,6 +166,9 @@ class AppScene internal constructor(
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
+
+    /** The node showing [text] on the topmost layer that does. */
+    private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
 
     /** The page on top: the largest node that scrolls up and down. */
     private fun page(): SemanticsNode =

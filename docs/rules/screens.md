@@ -31,7 +31,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand.
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from
   `MaterialTheme.motionScheme` and pass it through `motion`, so it stops when the phone asks for less motion.
-  Nothing animates without end (ADR 0037).
+  What a held gesture moves takes `underFinger`, and a page of a back stack takes its motion from `pageMotion`, which
+  stops for less motion itself (ADR 0099). Nothing animates without end (ADR 0037).
 - A piece that is missing is added to `parts/` or `theme/` in the lowest module that can hold it, with the screen
   that first uses it, and listed in docs/HELPERS.md in the same change. Never write it inside a screen first.
 
