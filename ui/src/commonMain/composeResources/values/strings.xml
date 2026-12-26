@@ -175,6 +175,7 @@
     <string name="preset_custom">Custom: your own values</string>
     <string name="testing_notice_title">Testing version</string>
     <string name="testing_notice_body">The minhag settings have not yet been reviewed by a rav. Ask your rav before relying on them.</string>
+    <string name="minhag_rule_searched">“%1$s” can be changed under Custom.</string>
     <string name="custom_base">Start from</string>
     <string name="custom_base_note">Custom starts from this minhag’s values. Ask your rav before changing a rule.</string>
     <string name="custom_based_on">Based on %1$s</string>
@@ -197,6 +198,8 @@
     <string name="section_places">Places</string>
     <string name="section_reminders">Reminders</string>
     <string name="section_privacy">Privacy and data</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_none">No settings found</string>
     <string name="settings_place_lookup">Place lookup</string>
     <string name="lookup_offline">Local</string>
     <string name="lookup_offline_note">Works with no internet; nothing is sent</string>
@@ -1052,4 +1055,32 @@
     <string name="how_to_new_phone_3">There, open Export again and tap Choose file</string>
     <string name="how_to_new_phone_4">Enter the passphrase and tap Restore</string>
     <string name="how_to_new_phone_note">On an Android phone with Backup on, your entries also come back when the app is restored on the new phone.</string>
+
+    <!-- Settings search (ADR 0108): search_<card>, what else one may type for a card than its name. No screen shows
+         them. -->
+    <string name="search_language">English Hebrew Yiddish translation</string>
+    <string name="search_minhag">preset rules opinions poskim</string>
+    <string name="search_where">city town address place</string>
+    <string name="search_place_lookup">city location address online offline internet</string>
+    <string name="search_past_periods">history earlier previous sightings add</string>
+    <string name="search_calendar">Hebrew Jewish Gregorian civil English months dates</string>
+    <string name="search_auto_save">automatic countdown timer seconds</string>
+    <string name="search_bedikos">bedikah checks seven clean days reminders</string>
+    <string name="search_kavua">regular pattern</string>
+    <string name="search_rav">rabbi answers shailah shailos psak</string>
+    <string name="search_zmanim">times</string>
+    <string name="search_notifications">reminders alerts</string>
+    <string name="search_shabbos">Yom Tov quiet</string>
+    <string name="search_discreet">private privacy secret wording unlocked</string>
+    <string name="search_app_lock">password passcode PIN fingerprint face security</string>
+    <string name="search_backup">Google Apple iCloud restore</string>
+    <string name="search_sharing">husband spouse wife sync second phone</string>
+    <string name="search_export">save file copy password passphrase new phone</string>
+    <string name="search_deleted">trash bin undo restore</string>
+    <string name="search_how_to">help instructions guide</string>
+    <string name="search_tour">help introduction</string>
+    <string name="search_sources">help seforim poskim</string>
+    <string name="search_terms">help glossary words meaning</string>
+    <string name="search_about">version what’s new privacy policy license GitHub</string>
+    <string name="search_report">help bug email contact</string>
 </resources>

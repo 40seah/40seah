@@ -267,8 +267,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Fields.kt`
 
-- `LineField`: text to type. It can be one line or a growing note, with an optional label, hint and keyboard
-  action.
+- `LineField`: text to type. It can be one line or a growing note, with an optional label and hint.
+- `SearchField`: what to look for, with a cross that clears it, over what is found on the same page: the city search and
+  the search on Settings.
 - `SecretField`: a passphrase, on Material's secure field: hidden but for the last letter typed, never copied, with
   a note under it that can show an error.
 
@@ -497,8 +498,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
-- `CardKind`, `title`, `icon`: every setting card, with its title and its icon. `offers` says whether this phone has
-  a card, so a row to it is shown.
+- `CardKind`, `title`, `icon`, `under`: every setting card, with its title and the icon on its Settings row, or the card
+  that has its row. `offers` says whether this phone has a card or sends a kind of reminder, so a row to it is shown.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
 - `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
@@ -546,6 +547,18 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
 - `reportedApp`: 40seah as a problem report names it, with the address reports go to (ADR 0095).
 - `report`: a tester's full report as of now (ADR 0049).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Search.kt`
+
+- `find`: what typed words find in a list, by each thing's name and its other words, best first. It compares as the city
+  search does (`SearchKey`).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsSearch.kt`
+
+- `SearchableSetting`, `searchableSettings`: every setting the search on Settings can find, read from the lists the pages
+  are drawn from (`CardKind`, `ReminderKind`, the times, the rules), with the card a tap opens. A new card, rule, time or
+  reminder is found with no change here; `search_<card>` adds other words for a card (ADR 0108).
+- `settingsFound`, `FoundSettings`: what a query finds, and its rows.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
@@ -614,8 +627,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 
-- `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
-  and its switch and lead titles. `startsOn` and `START_OFF`: which are on, or off, until she says otherwise.
+- `ReminderKind`, `title`, `leadTitle`, `card`: each kind of reminder. It carries its stored keys, its default lead time,
+  its switch and lead titles, and the card that has its switch. `startsOn` and `START_OFF`: which are on, or off, until she says otherwise.
 - `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already

@@ -12,14 +12,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceMatch
-import app.fortyseah.ui.parts.LineField
 import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.OutlineButton
 import app.fortyseah.ui.parts.RowsCard
+import app.fortyseah.ui.parts.SearchField
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.zmanim.ui.res.Res
@@ -171,7 +170,7 @@ private fun PlaceSearch(
                 )
             }
         }
-        LineField(query, stringResource(Res.string.place_search_hint), action = ImeAction.Search) { query = it }
+        SearchField(query, stringResource(Res.string.place_search_hint)) { query = it }
         val found = results
         if (found != null && found.isEmpty()) Note(stringResource(Res.string.place_search_none))
         if (!found.isNullOrEmpty()) {

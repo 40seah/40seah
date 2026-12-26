@@ -168,6 +168,7 @@
     <string name="preset_custom">מותאם אישית: הערכים שלך</string>
     <string name="testing_notice_title">גרסת ניסוי</string>
     <string name="testing_notice_body">הגדרות המנהג עדיין לא נבדקו על ידי רב. כדאי לשאול את הרב לפני שמסתמכים עליהן.</string>
+    <string name="minhag_rule_searched">את "%1$s" אפשר לשנות תחת מותאם אישית.</string>
     <string name="custom_base">נקודת התחלה</string>
     <string name="custom_base_note">ההגדרות המותאמות אישית מתחילות מהערכים של המנהג הזה. כדאי לשאול את הרב לפני שמשנים כלל.</string>
     <string name="custom_based_on">על בסיס %1$s</string>
@@ -190,6 +191,8 @@
     <string name="section_places">מקומות</string>
     <string name="section_reminders">תזכורות</string>
     <string name="section_privacy">פרטיות ונתונים</string>
+    <string name="settings_search">חיפוש בהגדרות</string>
+    <string name="settings_search_none">לא נמצאו הגדרות</string>
     <string name="settings_place_lookup">חיפוש מקומות</string>
     <string name="lookup_offline">מקומי</string>
     <string name="lookup_offline_note">עובד בלי אינטרנט; שום דבר לא נשלח</string>
@@ -1044,4 +1047,32 @@
     <string name="how_to_new_phone_3">שם, פתחו שוב את "ייצוא" והקישו על "בחירת קובץ"</string>
     <string name="how_to_new_phone_4">הזינו את הסיסמה והקישו על "שחזור"</string>
     <string name="how_to_new_phone_note">בטלפון Android שבו "גיבוי" מופעל, הרישומים חוזרים גם כשמשחזרים את האפליקציה בטלפון החדש.</string>
+
+    <!-- Settings search (ADR 0108): search_<card>, what else one may type for a card than its name. No screen shows
+         them. -->
+    <string name="search_language">עברית אנגלית יידיש תרגום</string>
+    <string name="search_minhag">כללים שיטה פוסקים</string>
+    <string name="search_where">עיר כתובת מקום</string>
+    <string name="search_place_lookup">עיר מיקום כתובת אינטרנט</string>
+    <string name="search_past_periods">היסטוריה עבר ראיות הוספה</string>
+    <string name="search_calendar">עברי לועזי חודשים תאריכים</string>
+    <string name="search_auto_save">ספירה לאחור טיימר שניות</string>
+    <string name="search_bedikos">בדיקה שבעה נקיים תזכורות</string>
+    <string name="search_kavua">קבועה מחזור סדר</string>
+    <string name="search_rav">תשובות שאלה פסק</string>
+    <string name="search_zmanim">שעות לוח</string>
+    <string name="search_notifications">תזכורות הודעות</string>
+    <string name="search_shabbos">יום טוב חג שקט</string>
+    <string name="search_discreet">פרטיות סוד נוסח</string>
+    <string name="search_app_lock">סיסמה קוד טביעת אצבע פנים אבטחה</string>
+    <string name="search_backup">גוגל אפל ענן שחזור</string>
+    <string name="search_sharing">בעל בעלי סנכרון טלפון שני</string>
+    <string name="search_export">שמירה קובץ עותק סיסמה טלפון חדש</string>
+    <string name="search_deleted">פח אשפה מחיקה שחזור</string>
+    <string name="search_how_to">עזרה הוראות הסבר</string>
+    <string name="search_tour">עזרה היכרות הדרכה</string>
+    <string name="search_sources">עזרה ספרים פוסקים</string>
+    <string name="search_terms">עזרה מילון מילים פירוש</string>
+    <string name="search_about">גרסה מה חדש מדיניות פרטיות רישיון</string>
+    <string name="search_report">עזרה תקלה באג אימייל</string>
 </resources>

@@ -1,0 +1,178 @@
+package app.fortyseah.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import app.fortyseah.design.res.clear
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.testing.Couple
+import app.fortyseah.testing.EVERY_BEDIKAH
+import app.fortyseah.testing.TestClock
+import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.setByRav
+import app.fortyseah.ui.parts.SearchField
+import app.fortyseah.ui.parts.scrollingPage
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.minhag_rule_searched
+import app.fortyseah.ui.res.settings_app_lock
+import app.fortyseah.ui.res.settings_search
+import app.fortyseah.ui.res.settings_search_none
+import app.fortyseah.ui.res.sharing_title
+import app.fortyseah.ui.settings.FoundSettings
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.ruleTitle
+import app.fortyseah.ui.settings.searchableSettings
+import app.fortyseah.ui.settings.settingsFound
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.stringResource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
+
+/** The search on Settings: what it finds, and where a tap on it leads. */
+class SettingsSearchTest : ScreenshotTests() {
+    private val couple = Couple(TestClock(Instant.parse("2026-12-11T17:00:00Z")))
+
+    /** A phone with every card there is. */
+    private val phone =
+        object : ReminderPhone() {
+            override val canPickFiles = true
+            override val backupName = "Google"
+        }.apply {
+            canChooseLanguage = true
+            memoryDriver = tourDriver
+        }
+    private val model = appOn(couple.herPhone, couple.clock, phone)
+
+    /** The titles that typing [query] finds in the language the test is in. */
+    private fun titles(
+        query: String,
+        on: AppModel = model,
+    ): List<String> {
+        var found: List<String>? = null
+        textsDrawn { found = on.settingsFound(query)?.map { it.first } }
+        return found.orEmpty()
+    }
+
+    private fun AppModel.titles() = searchableSettings().map { string(it.title) }
+
+    /** The app on Settings, with [query] typed. */
+    private fun searching(
+        query: String,
+        act: AppScene.() -> Unit,
+    ) = drawnStill(model.apply { selectTab(Tab.Settings) }) {
+        type(query)
+        render()
+        act()
+    }
+
+    @Composable
+    private fun Found(query: String) =
+        Column(Modifier.scrollingPage()) {
+            SearchField(query, stringResource(Res.string.settings_search)) {}
+            FoundSettings(checkNotNull(model.settingsFound(query))) {}
+        }
+
+    @Test
+    fun everySettingIsFoundByItsOwnNameInEveryLanguage() =
+        inEveryLanguage { language, _ ->
+            val names = model.titles()
+            assertEquals(emptyList(), names.filterNot { it in titles(it) }, language)
+        }
+
+    @Test
+    fun everyCardOfSettingsAndEveryRuleCanBeFound() {
+        val listed = model.searchableSettings()
+        val rows = CardKind.entries.filter { it.icon != null && model.offers(it) }.toSet()
+        assertEquals(emptySet(), rows - listed.map { it.card.kind }.toSet())
+        assertEquals(emptyList(), SettingsCodec.rules.map { ruleTitle(it.key) } - listed.map { it.title }.toSet())
+    }
+
+    /** "Where are you?" is titled on Settings by how her place is known; the tour shows its own steps. */
+    @Test
+    fun aTapOpensAPageThatNamesTheSetting() =
+        listOf(PresetId.CHASSIDISH, PresetId.CUSTOM).forEach { preset ->
+            model.choosePreset(preset)
+            model.remindOfBedikos(EVERY_BEDIKAH)
+            val missing =
+                model
+                    .searchableSettings()
+                    .filterNot { it.card.kind in setOf(CardKind.WHERE, CardKind.TOUR) }
+                    .filter { setting ->
+                        val title = string(setting.title)
+                        textsDrawn { SettingCard(setting.card, model, phone) }.none { title in it }
+                    }.map { it.title.key }
+            assertEquals(emptyList(), missing, "under $preset")
+        }
+
+    @Test
+    fun aRuleOpensItsOwnCardUnderCustomAndTheMinhagCardUnderAPreset() {
+        val rule = SettingsCodec.rules.first { !it.setByRav(model.halachic()) }
+        val title = string(ruleTitle(rule.key))
+        val note = string(Res.string.minhag_rule_searched, title)
+        searching(title) {
+            tap(title)
+            assertTrue(note in texts(), "says where it is changed: ${texts()}")
+            assertEquals(PresetId.CHASSIDISH, model.halachic().preset, "her preset stays")
+        }
+        model.choosePreset(PresetId.CUSTOM)
+        searching(title) {
+            tap(title)
+            assertEquals(Page.Setting(Card(CardKind.RULE, rule.key)), model.pages.last())
+        }
+    }
+
+    @Test
+    fun backComesBackToWhatWasFoundAndClearToSettings() {
+        val lock = string(Res.string.settings_app_lock)
+        val sharing = string(Res.string.sharing_title)
+        searching("fingerprint") {
+            assertTrue(lock in texts() && sharing !in texts(), "only what was found: ${texts()}")
+            tap(lock)
+            assertEquals(Page.Setting(Card(CardKind.APP_LOCK)), model.pages.last())
+            pressBack()
+            render()
+            assertTrue(lock in texts() && sharing !in texts(), "found still: ${texts()}")
+            tapIcon(string(DesignRes.string.clear))
+            assertTrue(lock in texts() && sharing in texts(), "all of Settings: ${texts()}")
+        }
+    }
+
+    @Test
+    fun saysSoWhenNothingIsFound() = searching("xyz") { assertTrue(string(Res.string.settings_search_none) in texts()) }
+
+    @Test
+    fun aWordSheMayTypeFindsWhatIsCalledSomethingElse() {
+        mapOf(
+            "en" to listOf("husband" to Res.string.sharing_title, "PIN" to Res.string.settings_app_lock),
+            "he" to listOf("בעל" to Res.string.sharing_title, "סיסמה" to Res.string.settings_app_lock),
+            "yi" to listOf("מאן" to Res.string.sharing_title, "פאסווארט" to Res.string.settings_app_lock),
+        ).forEach { (language, words) ->
+            inLanguage(language) { _, _ ->
+                words.forEach { (word, title) -> assertTrue(string(title) in titles(word), "$language $word") }
+            }
+        }
+    }
+
+    @Test
+    fun aPhoneThatShowsHersFindsOnlyWhatItHas() {
+        val his = appOn(couple.hisPhone, couple.clock, phone)
+        runBlocking { couple.pair(his.shares) }
+        val notHis =
+            listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
+                .map { checkNotNull(it.title) } + ReminderKind.HEFSEK.title
+        assertEquals(emptyList(), notHis.map(::string).filterNot { it in model.titles() }, "hers had them")
+        assertEquals(emptyList(), notHis.map(::string).filter { it in his.titles() }, "his has them")
+    }
+
+    @Test
+    fun whatIsFoundIsWholeInEveryWindow() {
+        wholeInEveryWindow("search", mapOf("found" to { Found("1") }))
+        listOf("en" to "vest", "he" to "וסת", "yi" to "וסת").forEach { (language, query) ->
+            inLanguage(language) { suffix, rtl -> lightAndDark("settings-search-$suffix", rtl) { Found(query) } }
+        }
+    }
+}
