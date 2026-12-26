@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -45,7 +46,7 @@ import kotlin.time.Instant
 class AppModelTest {
     // The store's own clock stays put; the model's is moved with `now`.
     private val start = Instant.parse("2026-11-29T15:00:00Z")
-    private val store = freshStore(TestClock(start))
+    private val store = freshStore(TestClock(start)).also { it.settings.saveBedikahPlan(EVERY_BEDIKAH) }
     private val clock = TestClock(start)
     private var now: Instant by clock::time
     private val platform =
@@ -527,30 +528,28 @@ class AppModelTest {
     }
 
     @Test
-    fun onANewPhoneNothingIsAskedAboutADayWithNoBedikahButTheWeekIsOpen() {
+    fun onANewPhoneNothingIsAskedAboutADayWithNoBedikahAndNothingShown() {
         // Synthetic: the seven days from Friday 4 December 2026 under Chassidish, nothing recorded, nothing ticked.
         val phone = freshStore(clock)
         val fresh = AppModel(phone, platform, clock).pastFirstRun()
         phone.add(sampleSeparation())
         now = Instant.parse("2026-12-08T15:00:00Z")
         val today = assertNotNull(fresh.today(now))
-        // No day 1 question (rav question 16, add a day) and no note for the days between (ask your rav).
         assertTrue(today.view.lines.none { it is StatusLine.BedikahMissing }, "${today.view.lines}")
         assertTrue(today.ticks.isEmpty())
-        assertTrue(today.inSevenDays, "the week page is still a tap away")
+        assertFalse(today.inSevenDays, "no link to the week")
     }
 
     @Test
-    fun aNewPhoneKeepsNoBedikahUntilSheTicksOneAndHerYesFillsOneSheKeeps() {
-        assertEquals(BedikahPlan.NONE, AppModel(freshStore(clock), platform, clock).pastFirstRun().halachic().bedikos)
-        // Synthetic: the seven days from Friday 4 December 2026; on Sunday, day 3, she keeps only its bedikah before sunset.
+    fun onlyTheBedikosSheIsRemindedOfAreCheckedOffAndHerYesFillsOne() {
+        // Synthetic: the seven days from Friday 4 December 2026; on Sunday, day 3, only its bedikah before sunset.
         store.add(sampleSeparation())
-        store.settings.saveBedikahPlan(BedikahPlan.NONE)
-        model.keepBedikah(3, BedikahTime.BEFORE_SUNSET, true)
+        val third = BedikahPlan.NONE.keeping(3, BedikahTime.BEFORE_SUNSET, true)
+        model.remindOfBedikos(third)
         now = Instant.parse("2026-12-06T15:00:00Z")
         assertEquals(listOf(BedikahSlot.OfDay(2)), todayTicks().map { it.slot })
-        // Day 1, kept before sunset only and with none recorded: her yes fills that one.
-        model.keepBedikah(1, BedikahTime.BEFORE_SUNSET, true)
+        // Day 1, before sunset only and with none recorded: her yes fills that one.
+        model.remindOfBedikos(third.keeping(1, BedikahTime.BEFORE_SUNSET, true))
         model.answerMissingBedikah(LocalDate(2026, 12, 4), checked = true)
         assertEquals(
             listOf(TickState.DONE),
@@ -560,10 +559,7 @@ class AppModelTest {
                 .ticks
                 .map { it.state },
         )
-        // Untick it all again: nothing to check off.
-        model.keepBedikah(1, BedikahTime.BEFORE_SUNSET, false)
-        model.keepBedikah(3, BedikahTime.BEFORE_SUNSET, false)
-        assertEquals(BedikahPlan.NONE, model.halachic().bedikos)
+        model.remindOfBedikos(BedikahPlan.NONE)
         assertTrue(todayTicks().isEmpty())
     }
 
@@ -616,10 +612,13 @@ class AppModelTest {
         model.checkOff(BedikahSlot.OfDay(1), LocalDate(2026, 12, 6))
         assertEquals(count, store.entries.active().size)
 
-        // With no bedikah kept, Today and the week show only the bedikos she recorded, none still to do.
-        store.settings.saveBedikahPlan(BedikahPlan.NONE)
+        // Reminded of another day only, today shows the one she recorded, and none still to do.
+        store.settings.saveBedikahPlan(BedikahPlan.NONE.keeping(7, BedikahTime.MORNING, true))
         assertEquals(listOf(BedikahSlot.OfDay(1)), todayTicks().map { it.slot })
         assertTrue(model.bedikahDays(now).flatMap { it.ticks }.none { it.state == TickState.OPEN })
+        // With reminders off, none is shown.
+        model.remindOfBedikos(BedikahPlan.NONE)
+        assertTrue(todayTicks().isEmpty())
     }
 
     @Test

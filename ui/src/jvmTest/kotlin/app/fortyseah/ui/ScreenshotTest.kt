@@ -59,6 +59,7 @@ import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
+import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
@@ -201,6 +202,18 @@ class ScreenshotTest : ScreenshotTests() {
             assertTrue(entry.any { ", $city" in it }, "the entry screen's sunset in $tag: $entry")
         }
     }
+
+    @Test
+    fun aMissingBedikahEndsInAskYourRavOnlyWhereItIsForTheRav() =
+        inEveryLanguage { tag, _ ->
+            val (noted, forRav) =
+                listOf(false, true).map { rav ->
+                    val missing = MissingBedikah(1, asked = false, thursday, forRav = rav)
+                    composed { keep -> keep(statusText(StatusLine.BedikahMissing(missing), brooklyn)) }
+                }
+            assertEquals(composed { keep -> keep(stringResource(Res.string.status_for_rav, noted)) }, forRav, tag)
+            assertTrue(forRav.length > noted.length, tag)
+        }
 
     /** What the day card works out for her place, beside its entries: its line, its onahs and its times. */
     @Test

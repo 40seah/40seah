@@ -319,8 +319,6 @@
     <string name="option_dawn">From dawn</string>
     <string name="rule_separation_missed_bedikah_day">Day 1 or 7 with no bedikah</string>
     <string name="rule_separation_missed_bedikah_day_short">Missed day 1 or 7</string>
-    <string name="rule_separation_missed_middle_day">A day between day 1 and 7 with no bedikah</string>
-    <string name="rule_separation_missed_middle_day_short">Missed day 2 to 6</string>
     <string name="option_add_a_day">You are asked; if you missed it, a day is added</string>
     <string name="option_add_a_day_short">Asked; adds a day</string>
     <string name="status_bedikah_missing_asked">No bedikah recorded on day %1$s · did you check?</string>
@@ -329,8 +327,6 @@
     <string name="type_missed_bedikah">Bedikah missed</string>
     <string name="option_recount">You are asked; if you missed it, you count the seven clean days again</string>
     <string name="option_recount_short">Asked; count again</string>
-    <string name="option_day_1_and_7_enough">Bedieved, day 1 and day 7 are enough</string>
-    <string name="option_day_1_and_7_enough_short">Bedieved, enough</string>
     <string name="rule_time_dawn">Dawn</string>
     <string name="option_degrees_19_8">19.8°, or where the sun stays higher, the earlier of 16.1° and 90 minutes before sunrise</string>
     <string name="option_degrees_19_8_short">19.8°</string>
@@ -367,8 +363,8 @@
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="rav_other">Other questions</string>
     <string name="kavua_in_doubt">In doubt: onah beinonis is kept too</string>
-    <string name="status_bedikah_not_in_time">The bedikah of day %1$s of 7 was not in its time · ask your rav</string>
-    <string name="status_bedikah_counted_as_missed">The bedikah of day %1$s was not in its time, so the day counts as missed · ask your rav</string>
+    <string name="status_bedikah_not_in_time">The bedikah of day %1$s of 7 was not in its time</string>
+    <string name="status_bedikah_counted_as_missed">The bedikah of day %1$s was not in its time, so the day counts as missed</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="option_stays_apart_short">Stays, apart</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>
@@ -566,13 +562,13 @@
     <string name="settings_discreet">Hide notification details</string>
     <string name="notif_hefsek">Hefsek deadline</string>
     <string name="notif_onah">Onah start</string>
-    <string name="notif_bedikos">Bedikos in the seven clean days</string>
+    <string name="notif_onah_note">Also the reminder of the bedikah after the onah.</string>
     <string name="notif_mikvah">Mikvah night</string>
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
     <string name="notif_allow">Allow reminders</string>
     <string name="notif_locked">Locked, every notification says only "Reminder".</string>
-    <string name="notif_about">Get a reminder for a hefsek, an onah, bedikos and mikvah night.</string>
+    <string name="notif_about">Get a reminder for a hefsek, an onah and mikvah night.</string>
     <string name="notif_keep">Keep them on if I don’t open the app for a while</string>
     <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
     <string name="notif_never_sleeping">Samsung: add to “Never sleeping apps”</string>
@@ -630,7 +626,7 @@
     <string name="sharing_explain">Your calendar can be shown on your husband’s phone. He can see everything in it, and change nothing.</string>
     <string name="sharing_share">Share my calendar</string>
     <string name="sharing_show">Show another phone’s calendar here</string>
-    <string name="sharing_agreement">Your husband will see everything in your calendar: every entry with its date, time, city and notes, your rules, your rav’s answers, your vest kavua and the bedikos you keep, and whatever you add or change from now on. He cannot change anything. Deleted entries are not sent. It is locked on the way, so only his phone can open it. You can stop at any time, and it is removed from his phone the next time that phone connects.</string>
+    <string name="sharing_agreement">Your husband will see everything in your calendar: every entry with its date, time, city and notes, your rules, your rav’s answers, your vest kavua and the bedikos you ticked for reminders, and whatever you add or change from now on. He cannot change anything. Deleted entries are not sent. It is locked on the way, so only his phone can open it. You can stop at any time, and it is removed from his phone the next time that phone connects.</string>
     <string name="sharing_agree">Agree and scan his code</string>
     <string name="sharing_scan_hint">On his phone, open Settings, Share with partner, and tap Show another phone’s calendar here. Scan only a code on his phone, in front of you.</string>
     <string name="sharing_no_camera">Sharing needs a camera on this phone.</string>
@@ -804,7 +800,6 @@
     <string name="slot_before_sunset">Before sunset</string>
     <string name="slot_after_onah">After onah</string>
     <string name="notif_bedikah_lead">Bedikah before sunset</string>
-    <string name="notif_bedikos_none">No bedikah of the seven clean days is ticked, so none is reminded, and a day with none recorded is not asked about. One recorded that does not count is still noted. Tick them under Bedikos.</string>
     <string name="notify_bedikah_sunset">Bedikah before sunset, %2$s · day %1$s of 7</string>
     <string name="notify_bedikah_after_onah">Bedikah after the onah</string>
     <string name="notify_prepare_mikvah">Mikvah night is %1$s. Prepare before candle lighting and check the mikvah’s hours.</string>
@@ -816,11 +811,16 @@
     <string name="entry_which_bedikah">Which bedikah</string>
     <string name="entry_mikvah_shailah_open">A shailah is still open · mikvah night holds only if it is OK</string>
     <string name="settings_bedikos">Bedikos</string>
-    <string name="bedikos_explain">Tick the bedikos of the seven clean days your rav told you to do. Only those show on Today to check off and come as reminders, and only about a ticked day with none recorded does the app ask or note it. Ticking never changes whether a bedikah you record counts, and one that does not count is still noted. Reminder times are under Notifications.</string>
+    <string name="bedikos_explain">Check off your bedikos on Today, and see when one is missing.</string>
     <string name="bedikos_day">Day %1$s</string>
+    <string name="bedikos_required">Bedikos are required on day 1 and day 7</string>
+    <string name="bedikos_required_note">If you leave it out, the app does not remind you of it or ask about it.</string>
+    <string name="bedikos_keep">Keep it ticked</string>
+    <string name="bedikos_leave_out">Leave it out</string>
     <string name="status_prepare_after_shabbos">Mikvah night is after Shabbat: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_after_yomtov">Mikvah night is after Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
-    <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7 · ask your rav</string>
+    <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7</string>
+    <string name="status_for_rav">%1$s · ask your rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
     <string name="section_help">Help</string>
     <string name="settings_sources">Sources</string>
@@ -967,8 +967,8 @@
     <string name="how_to_fix_entry_note">A deleted entry can be brought back from Recently deleted.</string>
 
     <string name="how_to_bedikos">Check off bedikos</string>
-    <string name="how_to_bedikos_1">In Settings, open Bedikos and tick the ones you do</string>
-    <string name="how_to_bedikos_1_detail">Tick what your [rav](rav) told you. This is needed only once.</string>
+    <string name="how_to_bedikos_1">In Settings, open Bedikos and turn on Reminders</string>
+    <string name="how_to_bedikos_1_detail">Day 1 and day 7 are ticked for you. Tick any others you do. This is needed only once.</string>
     <string name="how_to_bedikos_2">In the seven clean days, tap the bedikah on Today</string>
     <string name="how_to_bedikos_2_detail">It is saved as done at that moment.</string>
     <string name="how_to_bedikos_3">For an earlier day, tap This week under them</string>
@@ -1032,7 +1032,7 @@
     <string name="how_to_reminders_1_detail">If Allow reminders is not ticked there, tap it first.</string>
     <string name="how_to_reminders_2">Under each, pick how long before it comes</string>
     <string name="how_to_reminders_3">Open Shabbat mode for the one before Shabbat and Yom Tov</string>
-    <string name="how_to_reminders_note">Reminders for the bedikos of the seven clean days come only for the ones ticked under Bedikos.</string>
+    <string name="how_to_reminders_note">Reminders for the bedikos of the seven clean days are turned on under Bedikos.</string>
 
     <string name="how_to_privacy">Keep the app private</string>
     <string name="how_to_privacy_1">In Settings, turn on App lock</string>

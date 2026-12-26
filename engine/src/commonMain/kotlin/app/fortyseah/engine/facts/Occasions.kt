@@ -58,7 +58,7 @@ sealed interface Occasion {
     ) : Occasion
 
     /**
-     * Day [day] of the seven days falls on [date], with the bedikos she keeps on it, at [times]; they count from [from]
+     * Day [day] of the seven days falls on [date], with the bedikos she is reminded of on it, at [times]; they count from [from]
      * and are due by [at], its sunset.
      */
     data class BedikahDay(

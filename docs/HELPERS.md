@@ -331,7 +331,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
-  value until she confirms. Every confirmation uses it, never a sheet of its own.
+  value until she confirms, and its Cancel can say something else. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
   pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
   `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
@@ -522,8 +522,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
-- `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
-  are worked out for, read again in a screen when settings (or, for the place, the location) change.
+- `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
+  notification settings, the luach list and the place times are worked out for, read again in a screen when settings
+  (or, for the place, the location) change.
 - `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`: the one location kept on the phone,
   and whether she picked it or the phone found it. `ownPlace` is its place. `ownPlaceNeeded` says that it has to be
   asked for, and `placeNeeded` that no screen can be drawn before it is.
@@ -612,7 +613,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 
 - `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
-  and its switch and lead titles.
+  and its switch and lead titles. `startsOn` and `START_OFF`: which are on, or off, until she says otherwise.
 - `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
@@ -745,6 +746,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
 
+- `ReminderSwitch`, `PermissionRow`: one kind of reminder, with its switch and times, and one thing for the phone to
+  allow; the Notifications and Bedikos cards draw them.
 - `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, and what a locked phone
   shows of them; the Notifications card and the first run's Reminders step show the same.
 
@@ -899,10 +902,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
   on a `HalachicClock`.
-- `bedikahMatters`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether a day's missing bedikah matters, the
+- `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
-- `keptOn`, `missingIsRaised`: the bedikos she keeps on a date (ADR 0088), and whether a day with none that counts
-  is asked about or noted. The engine, the occasions and the snapshot all go through them.
+- `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
+  through it.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
   seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
   entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
@@ -1003,9 +1006,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 - `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
-- `BedikahPlan`, `of`, `on`, `keeping`, `keepsNone`, `BedikahTime`, `BedikahTime.of`: the bedikos of the seven days
-  she keeps (ADR 0088), read as `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the
-  week and reminders read its `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
+- `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
+  the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
+  `settings.bedikos`. `START` is what turning reminders on ticks. Only the Bedikos card reads the plan; Today, the week
+  and reminders read the engine's `SevenDay.times` and `Occasion.BedikahDay.times`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
@@ -1067,8 +1071,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
-- `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`: the bedikos of the seven days she keeps, one shared row
-  (ADR 0088), and a new phone's start with none, on that phone only; `RecordsFile.apply` clears it on a restore.
+- `bedikahPlan`, `saveBedikahPlan`: the bedikos of the seven days she is reminded of, one shared row, none until she
+  turns them on (ADR 0103).
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `place`, `putPlace`: a place kept under a setting's key; `putPlace` can remove
   another in the same transaction.
@@ -1288,7 +1292,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
-- `days147`: the bedikos of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088).
+- `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
+  those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
@@ -1356,7 +1361,7 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
   an app choose its language.
-- `everyReminderOff`: her notification settings with every kind turned off.
+- `everyReminderOn`, `everyReminderOff`: her notification settings with every kind turned on, or off.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
 

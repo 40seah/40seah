@@ -3,15 +3,14 @@ package app.fortyseah.data.sync
 import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.SettingsRepository.Companion.BEDIKOS_KEY
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.testing.AppStopped
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.testing.withUnknownField
@@ -54,7 +53,7 @@ class SharingTest {
             val file = recordJson.decodeFromString<CalendarFile>(text)
             val (_, records) = RecordsFile.read(file.records)
             assertEquals(couple.hers.currentCalendar(), records)
-            for (never in listOf(DELETED_ENTRY, "first wording", "synthetic-place", "Melbourne", "start-none")) {
+            for (never in listOf(DELETED_ENTRY, "first wording", "synthetic-place", "Melbourne")) {
                 assertFalse(never in text, never)
             }
             assertTrue("second wording" in text)
@@ -64,13 +63,8 @@ class SharingTest {
         }
 
     @Test
-    fun noBedikosIsSaid() =
-        runTest {
-            couple.hers.settings.remove(BEDIKOS_KEY)
-            couple.hers.settings.startsWithNone(true)
-            couple.pair()
-            assertEquals(BedikahPlan.NONE, couple.his.settings.bedikahPlan())
-        }
+    fun hisPhoneReadsTheBedikosSheTicked() =
+        couple.paired { assertEquals(days147(), couple.his.settings.bedikahPlan()) }
 
     @Test
     fun anOlderFileNeverReplacesANewerOne() =

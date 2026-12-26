@@ -302,11 +302,9 @@ class PairingTest {
         runTest {
             val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
-            for (room in 0..1) {
-                couple.herPhone.room = room
-                assertEquals(ShareResult.PHONE_FAILED, couple.herSharing.share(code.text), "room for $room")
-                assertFalse(couple.herSharing.on)
-            }
+            couple.herPhone.room = 0
+            assertEquals(ShareResult.PHONE_FAILED, couple.herSharing.share(code.text))
+            assertFalse(couple.herSharing.on)
             couple.herPhone.room = null
             assertEquals(ShareResult.SHARED, couple.herSharing.share(code.text))
             for (room in 0..5) {

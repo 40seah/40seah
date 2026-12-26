@@ -21,7 +21,6 @@ import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
@@ -103,7 +102,7 @@ fun fiveYears(): LocalStore {
 }
 
 /**
- * Saves the sample cycle with a note, a changed rule, a rav's answer, a kavua and no bedikos, and with what is never
+ * Saves the sample cycle with a note, a changed rule, a rav's answer, a kavua and [days147], and with what is never
  * shared: an earlier wording of the note, [DELETED_ENTRY], and two settings of the phone, one of them a place.
  */
 fun LocalStore.addEveryKind(clock: TestClock) {
@@ -116,8 +115,7 @@ fun LocalStore.addEveryKind(clock: TestClock) {
     settings.saveHalachic(customVestos { it.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL) })
     settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
     settings.decideKavua(SAMPLE_KAVUA, KavuaDecision(SAMPLE_KAVUA, KavuaChoice.IGNORED))
-    settings.saveBedikahPlan(BedikahPlan.NONE)
-    settings.startsWithNone(true)
+    settings.saveBedikahPlan(days147())
     settings.putPlace("synthetic-place", TestPlaces.melbourne)
 }
 

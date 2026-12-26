@@ -48,7 +48,6 @@ internal class TourCalendar(
     private val store =
         LocalStore(driver, clock).apply {
             settings.saveHalachic(rules)
-            settings.startsWithNone(true)
         }
 
     val model =

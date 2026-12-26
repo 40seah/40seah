@@ -115,9 +115,6 @@ object SettingsCodec {
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY),
-            hefsek.choice<MissedMiddleDay>("missed-middle-day", {
-                it.missedMiddleDay
-            }, { r, v -> r.copy(missedMiddleDay = v) }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),

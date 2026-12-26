@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
-import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.time.CalendarTime
@@ -36,7 +35,6 @@ import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
 import app.fortyseah.ui.res.location_recommended
 import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
@@ -125,6 +123,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
         val keeps147 = sampleModel(now, days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), keeps147, platform) }
+        themed("settings-bedikos-off-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
@@ -146,13 +145,8 @@ class TabsScreenshotTest : ScreenshotTests() {
             SettingCard(Card(CardKind.SOURCE, source = Source.MISSING_30TH), model, platform)
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
-        model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
-        // Keeping none, the bedikah reminders say where to tick them; keeping some, they do not.
-        val none = string(Res.string.notif_bedikos_none)
-        assertTrue(none !in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) })
-        val keepsNone = sampleModel(now, BedikahPlan.NONE).also { it.setNotificationPrefs(model.notificationPrefs()) }
-        assertTrue(none in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) })
-        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) }
+        model.setNotificationPrefs(everyReminderOn)
+        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         // On a phone with a version, so About offers What's new.
         val versioned = VersionedPhone("0.1.2")
         themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, versioned) }
