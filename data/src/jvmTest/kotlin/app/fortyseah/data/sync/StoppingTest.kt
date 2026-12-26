@@ -5,6 +5,7 @@ import app.fortyseah.testing.AppStopped
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
+import app.fortyseah.testing.inANewerFormat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -241,6 +242,29 @@ class StoppingTest {
             couple.herSharing.stop()
             assertEquals(ShareState(), couple.hers.shareState, "no note to a phone that stopped")
             assertEquals(emptyList(), relay.calls)
+        }
+
+    /** Puts the file in [box] in a format that the phone it is for does not know. */
+    private fun Couple.makeNewer(box: Box) = relay.files.set(box.name, relay.files.getValue(box.name).inANewerFormat())
+
+    @Test
+    fun aPhoneTooOldForTheOthersFileStillReadsItsNote() =
+        paired {
+            couple.makeNewer(couple.keys().calendar)
+            couple.hisSharing.sync()
+            assertEquals(SharingLine.UPDATE_THIS, couple.hisSharing.status().line)
+            couple.herSharing.stop()
+            couple.hisSharing.sync()
+            assertGoneFromHisPhone(endedThere = true)
+
+            val other = Couple()
+            other.pair()
+            other.makeNewer(other.keys().receipt)
+            other.herSharing.sync()
+            assertEquals(SharingLine.UPDATE_THIS, other.herSharing.status().line)
+            other.hisSharing.stop()
+            other.herSharing.sync()
+            assertEquals(SharingLine.STOPPED_THERE, other.herSharing.status().line)
         }
 
     @Test

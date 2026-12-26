@@ -22,6 +22,7 @@ import app.fortyseah.testing.addEveryKind
 import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
 import app.fortyseah.testing.workings
 import kotlinx.serialization.json.JsonPrimitive
@@ -218,12 +219,7 @@ class SharedCalendarTest {
 
     @Test
     fun aFieldOfALaterVersionIsKeptAsItCame() {
-        val records =
-            hers.currentCalendar().map {
-                it.copy(
-                    contents = it.contents.replaceFirst("{", """{ "added-later": [1, "א"], """),
-                )
-            }
+        val records = hers.currentCalendar().map { it.withUnknownField() }
         his.take(records)
         assertEquals(records, his.currentCalendar())
         assertEquals(hers.workings(clock.now()), his.workings(clock.now()))

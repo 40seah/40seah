@@ -20,6 +20,7 @@ import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.res.Res
@@ -660,8 +661,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         val spoils =
             mapOf<String, (ByteArray) -> ByteArray>(
                 "Someone else answered this code. Show a new code." to { it.copyOf().apply { this[size - 1]++ } },
-                // What a newer app would send: a format this one does not know.
-                "Update the app on this phone, then show a new code." to { byteArrayOf(2) + it.drop(1) },
+                "Update the app on this phone, then show a new code." to { it.inANewerFormat() },
             )
         val own = heHasHisOwn()
         onPage(hisModel, CardKind.SHARE_CODE) {

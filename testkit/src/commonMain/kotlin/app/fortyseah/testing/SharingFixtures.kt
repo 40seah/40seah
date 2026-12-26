@@ -125,6 +125,13 @@ const val SAMPLE_KAVUA = "haflagah:28:0:day:a"
 fun ChangeRecord.withUnknownType(): ChangeRecord =
     copy(contents = contents.replace(Regex("\"type\":\"\\w+\""), "\"type\":\"future\""))
 
+/** A record as a later version might write it, with a field that this one does not know. */
+fun ChangeRecord.withUnknownField(): ChangeRecord =
+    copy(contents = contents.replaceFirst("{", """{ "added-later": [1, "א"], """))
+
+/** This sealed file as a newer app would send it: in a format that this version does not know. */
+fun ByteArray.inANewerFormat(): ByteArray = byteArrayOf(2) + drop(1)
+
 /** All that the engine works out from this store at [now] in Brooklyn, as text. */
 fun LocalStore.workings(now: Instant): String =
     Engine.workings(entries.forEngine(), settings.halachic(), TestPlaces.brooklyn, now)

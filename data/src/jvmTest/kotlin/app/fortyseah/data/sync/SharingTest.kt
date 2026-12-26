@@ -1,6 +1,7 @@
 package app.fortyseah.data.sync
 
 import app.fortyseah.data.JcaPhoneCrypto
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SettingsRepository.Companion.BEDIKOS_KEY
 import app.fortyseah.data.recordJson
@@ -12,6 +13,8 @@ import app.fortyseah.testing.DELETED_ENTRY
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.inANewerFormat
+import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -116,7 +119,7 @@ class SharingTest {
                     "cut" to { relay.files[box.name] = good.copyOf(good.size - 1) },
                     "empty" to { relay.files[box.name] = ByteArray(0) },
                     "changed" to { relay.files[box.name] = good.copyOf().also { it[it.size / 2]++ } },
-                    "a newer format" to { relay.files[box.name] = byteArrayOf(2) + good.drop(1) },
+                    "a newer format" to { relay.files[box.name] = good.inANewerFormat() },
                     "no calendar" to { couple.putByHand(box, "{}") },
                     "records of a newer format" to { couple.sendByHand(number = 2, records, format = 2) },
                     "an unknown type" to { couple.sendByHand(number = 2, records.map { it.withUnknownType() }) },
@@ -133,6 +136,25 @@ class SharingTest {
             couple.sheAdds()
             bothSync()
             assertBothMatch()
+        }
+
+    @Test
+    fun whatSheDeletesIsGoneAtTheNextSync() =
+        paired {
+            val deleted =
+                couple.hers.entries
+                    .active()
+                    .last()
+                    .id
+            couple.hers.entries.delete(deleted)
+            bothSync()
+            assertBothMatch()
+            assertFalse(
+                deleted in
+                    couple.his.entries
+                        .allRecords()
+                        .map { it.id },
+            )
         }
 
     @Test
@@ -446,6 +468,16 @@ class SharingTest {
             couple.herSharing.sync()
             assertBothMatch()
             assertFalse(couple.sending.sentAgain, "a match puts it right")
+        }
+
+    @Test
+    fun aFieldHisAppDoesNotKnowStillMatches() =
+        runTest {
+            val newer = couple.hers.currentCalendar().map { it.withUnknownField() }
+            couple.hers.replaceCalendar(newer, LocalStore.SYNC_FORMAT_VERSION) {}
+            couple.pair()
+            assertBothMatch()
+            assertEquals(newer, couple.his.currentCalendar())
         }
 
     @Test

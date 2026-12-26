@@ -10,6 +10,7 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.fiveYears
+import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.testing.withUnknownType
 import app.fortyseah.testing.workings
 import kotlinx.coroutines.launch
@@ -394,9 +395,8 @@ class PairingTest {
             val own = heHasHisOwn()
             val code = couple.hisSharing.newCode()
             couple.herSharing.share(code.text)
-            // What a newer app would send: a format this one does not know.
             val box = relay.files.keys.single()
-            relay.files[box] = byteArrayOf(2) + relay.files.getValue(box).drop(1)
+            relay.files[box] = relay.files.getValue(box).inANewerFormat()
             assertEquals(ShowResult.UPDATE_THIS, couple.hisSharing.lookForCalendar(code))
             assertEquals(listOf(own), hisEntries())
             assertFalse(couple.hisSharing.on)
