@@ -14,7 +14,7 @@ oldest when the relay is full. Installed apps ask exactly what it answers now.
 - **A box's name goes no further than `boxOf`.** It is never in an address, a stored key, a limiter's key or an error.
 - **Nothing kept besides the files** but their order, and in the Worker how many new boxes each address group made while
   the relay is full. Both are only in memory.
-- **Never refuse because the relay is full,** except past an address group's share. A refusal lets a stranger lock out
+- **Never refuse because the relay is full,** except past an address group's share. A refusal would shut out
   new couples; a forgotten file is put back by its phone (ADR 0098).
 - **No `await` between looking at the list and counting a new box,** or between choosing what to push out and taking it
   off: requests interleave there, in the Durable Object too.
@@ -31,7 +31,7 @@ Whatever hosts it keeps these:
 | The pairing box is written only once, as long as the relay holds it | Nobody can swap her key |
 | "No change" is answered without sending the file | Most checks find nothing new |
 | A file goes 30 days after its last write, the pairing box after 1 day, or sooner when the relay is full | Nothing is left behind |
-| A full relay drops the box that was first written longest ago, and takes the new one | A stranger who fills it cannot lock couples out |
+| A full relay drops the box that was first written longest ago, and takes the new one | New couples can always begin |
 
 Test with `docker compose -f relay/compose.yaml run --rm test`. To try it from the dev containers, see
 [docker/README.md](../docker/README.md).

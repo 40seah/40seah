@@ -57,7 +57,7 @@ const val STANDARD_RELAY = "https://sync.42seah.org"
 /** The relay at [address], over the phone's own HTTP. */
 expect fun httpRelay(address: String): Relay
 
-/** Frozen with the first release: the rule in front of the server lets only this through. It says nothing of the app. */
+/** The same on every phone, and never changed. It says nothing of the app or the phone. */
 private const val USER_AGENT = "LdhUFrWBcyD5ziwHyNGf"
 private const val BOX = "Sync-Box-Key"
 private const val HELD = "If-None-Match"
@@ -148,7 +148,7 @@ internal class HttpRelay(
         val answer =
             withTimeoutOrNull(LONGEST_REQUEST) { exchange(method, address + path, headers, body) }
                 ?: throw RelayUnreachable(refused = false)
-        // Marked or not, as Cloudflare refuses in front of the relay. 511 is a Wi-Fi's login page.
+        // Marked or not, as something in front of the relay may refuse. 511 is a Wi-Fi's login page.
         val refused = answer.status == 429 || (answer.status in 500..599 && answer.status != 511)
         if (refused || !answer.marked || answer.status !in expected) {
             throw RelayUnreachable(refused, IllegalStateException("status ${answer.status}"))

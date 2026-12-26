@@ -128,9 +128,11 @@ export function fakeLimiter(success: boolean) {
     };
 }
 
-/** The Worker with its objects still asleep, the relay full at [most], with [over] in place of the usual bindings. */
-export function workerRelay({ most, bucket = fakeBucket(), ...over }: Partial<Env> & {
-    most?: number;
+/** The share of an address group at the relays that tests start: not the default, so a test sees that it is used. */
+export const SHARE = 50;
+
+/** The Worker with its objects still asleep, with [over] in place of the usual bindings. */
+export function workerRelay({ bucket = fakeBucket(), ...over }: Partial<Env> & {
     bucket?: ReturnType<typeof fakeBucket>;
 } = {}) {
     const address = fakeLimiter(true);
@@ -139,7 +141,8 @@ export function workerRelay({ most, bucket = fakeBucket(), ...over }: Partial<En
         BUCKET: bucket,
         ADDRESS_LIMIT: address,
         NAME_LIMIT: name,
-        WRITER: { getByName: (object) => writers[object] ??= new Writer({}, env, most) },
+        SHARE,
+        WRITER: { getByName: (object) => writers[object] ??= new Writer({}, env) },
         ...over,
     };
     const writers: Record<string, Writer> = {};
@@ -184,7 +187,7 @@ const HOSTS = {
         };
     },
     worker(most?: number): Promise<Relay> {
-        const { ask, bucket, address, name } = workerRelay({ most });
+        const { ask, bucket, address, name } = workerRelay({ MOST_BOXES: most });
         return Promise.resolve({
             ask,
             given: () => [...bucket.asked, ...address.keys, ...name.keys],

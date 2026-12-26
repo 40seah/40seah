@@ -32,14 +32,12 @@ reads one commit per release, that `develop` holds the full history, and that th
   signing key, so it can be re-run alone. It is the second job that may write to the repository, beside the
   release job (ADR 0050): it pushes to `develop` only.
 - **`develop` cannot be deleted or force-pushed.** A ruleset blocks both, with no bypass. As the default branch,
-  `develop` is never deleted by the automatic deletion of merged branches either. It still has no review rule.
+  `develop` is never deleted by the automatic deletion of merged branches either.
 
 ## Consequences
 
 - The check "Release from develop" is required in `main`'s branch protection, a setting outside the repository.
 - A release needs its `CHANGELOG.md` section on `develop`, beside the version bump (CONTRIBUTING.md, step 5).
-- The bot's push to `develop` starts no CI run, which is harmless, since it changes no file. The push needs
-  `develop` to accept direct pushes: a rule requiring pull requests, linear history or status checks on `develop`
-  would stop it.
+- The bot's push to `develop` starts no CI run, which is harmless, since it changes no file.
 - A release pull request's commit list still includes earlier releases' commits, since only a merge commit on
   `main` would make them part of its history; its changes and the changelog show what the release holds.

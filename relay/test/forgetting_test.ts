@@ -15,6 +15,7 @@ import {
     onBothHosts,
     PAIRING,
     read,
+    SHARE,
     status,
     stoppedClock,
     workerRelay,
@@ -59,14 +60,14 @@ onBothHosts("pairingBoxesCountToo", async ({ ask }) => {
 }, 3);
 
 onBothHosts("aFullRelayTakesNewBoxes", async ({ ask }) => {
-    const labels = Array.from({ length: 200 }, (_, i) => i);
+    const labels = Array.from({ length: 40 }, (_, i) => i);
     for (const label of labels) {
         const pairing = label % 2 === 0;
         assert.equal(await write(ask, label, pairing ? PAIRING : CALENDAR), pairing ? 201 : 200);
     }
-    assert.deepEqual(await held(ask, labels), [197, 199]);
-    assert.equal(await status(ask("GET", PAIRING, { name: nameOf(198) })), 200);
-    assert.equal(await status(ask("GET", PAIRING, { name: nameOf(196) })), 404);
+    assert.deepEqual(await held(ask, labels), [37, 39]);
+    assert.equal(await status(ask("GET", PAIRING, { name: nameOf(38) })), 200);
+    assert.equal(await status(ask("GET", PAIRING, { name: nameOf(36) })), 404);
 }, 3);
 
 onBothHosts("newBoxesAtOnceKeepTheCap", async ({ ask }) => {
@@ -100,7 +101,7 @@ Deno.test("aNewBoxIsWrittenThoughTheOldestCannotBeRemoved", async () => {
 
 Deno.test("aBoxWhoseFileCannotBeDeletedKeepsItsPlace", async () => {
     using _clock = stoppedClock();
-    const { ask, bucket } = workerRelay({ most: 3 });
+    const { ask, bucket } = workerRelay({ MOST_BOXES: 3 });
     for (const label of ["a", "b", "c"]) await write(ask, label);
     const { delete: remove } = bucket;
     bucket.delete = fail;
@@ -216,7 +217,7 @@ function slowFiles(...held: string[]) {
 /** [slowFiles] with a relay on them that is full at [most]. [put] writes a box there. */
 function slowRelay(most: number, ...held: string[]) {
     const files = slowFiles(...held);
-    const store = new Forgetting(files, most);
+    const store = new Forgetting(files, most, SHARE);
     /** Asks for [times] new boxes at once from one address group, and gives how many were past its share. */
     async function refused(times: number, label = "") {
         const asked = Array.from({ length: times }, (_, i) => store.put(`m/${label}${i}`, BYTES, false, "group"));
@@ -397,7 +398,7 @@ Deno.test("aBoxWrittenWhileTheListIsReadHoldsItsPlace", async () => {
     const late = put("m/late");
     await files.letGo("list");
     store.startDay();
-    const past = refused(301);
+    const past = refused(SHARE + 1);
     await files.letGo("put m/late");
     await files.letGo();
     await late;
@@ -415,7 +416,7 @@ Deno.test("aBoxWrittenDuringAReadingThatFailsTakesOnePlace", async () => {
     await late;
     mock.timers.tick(30 * 1000);
     await assert.rejects(failed);
-    const past = refused(302);
+    const past = refused(SHARE + 2);
     await files.letGo();
     assert.equal(await past, 1);
 });
@@ -429,7 +430,7 @@ Deno.test("aBoxNotWrittenIsTakenOffTheCountOfItsOwnDay", async () => {
     await files.letGo("list");
     files.put = put;
     store.startDay();
-    const today = refused(300, "today-");
+    const today = refused(SHARE, "today-");
     await files.letGo();
     assert.equal(await today, 0);
     resolve(false);

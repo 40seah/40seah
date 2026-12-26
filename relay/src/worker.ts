@@ -30,6 +30,8 @@ export interface Env {
     ADDRESS_LIMIT: Limiter;
     NAME_LIMIT: Limiter;
     WRITER: { getByName(name: string): { fetch(request: Request): Promise<Response> } };
+    MOST_BOXES?: number;
+    SHARE?: number;
 }
 
 const r2Files = (bucket: Bucket): Files => ({
@@ -69,9 +71,8 @@ export class Writer {
     private day = "";
     private awake = false;
 
-    /** Cloudflare gives the first two; only a test gives [most]. */
-    constructor(_state: unknown, env: Env, most?: number) {
-        this.store = new Forgetting(r2Files(env.BUCKET), most);
+    constructor(_state: unknown, env: Env) {
+        this.store = new Forgetting(r2Files(env.BUCKET), env.MOST_BOXES, env.SHARE);
     }
 
     async fetch(request: Request) {

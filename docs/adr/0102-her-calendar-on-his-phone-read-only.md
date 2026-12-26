@@ -154,10 +154,6 @@ unknown fields, which a phone ignores and keeps.
   "Update the app on this phone". It looks like a file of a newer app of hers.
 - A file whose sending her phone gave up can still land over her note after it looked for the note again, an hour or
   more later. If his phone had not read the note by then, her calendar stays on it for about 60 days more.
-- A false calendar with thousands of entries spread over 300 years makes his app slow: 8 seconds for 5,000 on a
-  computer.
-- After a false calendar or file with a time at the end of those years, restoring the phone's backup can bring back an
-  older value. No honest phone writes one.
 - If a clock is wrong by over a month, his phone can say that the calendar may be old though it has the last file. It
   does not remove it as long as new files come.
 - If his phone lost its key, it cannot see that new files come. It removes the calendar about 60 days after the last
@@ -168,5 +164,5 @@ unknown fields, which a phone ignores and keeps.
 - A calendar over 256 KiB, about 20 years of entries, cannot be shared. If hers grows past it, nothing new is sent,
   and his phone removes the old copy about 60 days later.
 - An internet filter has to allow `sync.42seah.org`.
-- A stranger can use up the relay's day or push files out of it (ADR 0098).
+- The relay can be down, or forget files before their time (ADR 0098).
 - Sharing does not come along to a new phone of hers. She shares again.

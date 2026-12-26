@@ -20,4 +20,8 @@ Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 001
 - A new dependency needs a GPL-3.0-compatible license on the license check's allow-list, and the built-ins-first
   check: the standard library, kotlinx, Compose, Material, the platform or a library already in
   `libs.versions.toml` cannot do the job. Versions go in `libs.versions.toml`, never inline.
+- Nothing public says how our own sync server is protected (no limits, rules, plan, costs or account settings), how it
+  could be misused, or where the release or the repository is weak: not in a file, a commit message or a pull request.
+  The exceptions are what PRIVACY.md has to tell and what the relay's open code does. `relay/wrangler.toml` is an
+  example with made-up numbers.
 - No secret or signing key in the repository. The only keystore allowed is the public debug key.

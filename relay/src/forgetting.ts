@@ -1,9 +1,9 @@
 import { answer, type Store } from "./handler.ts";
 
-/** The most boxes a relay holds, in `h/` and `m/` together. */
-export const MOST_BOXES = 16_000;
-/** How many new boxes one group of addresses can make in a day while the relay is full. */
-const SHARE = 300;
+/** The most boxes a relay holds, in `h/` and `m/` together, unless the Worker is given another number. */
+const MOST_BOXES = 10_000;
+/** How many new boxes one group of addresses can make a day while it is full, unless the Worker is given a number. */
+const SHARE = 100;
 const LONGEST_READING = 30 * 1000;
 
 /** What a host stores: R2, or the disk. A file's [born] is when its box was first written. */
@@ -28,7 +28,7 @@ export class Forgetting implements Store {
     // The last work begun on each key.
     private readonly turns = new Map<string, Promise<unknown>>();
 
-    constructor(private readonly files: Files, private readonly most = MOST_BOXES) {}
+    constructor(private readonly files: Files, private readonly most = MOST_BOXES, private readonly share = SHARE) {}
 
     get(key: string) {
         return this.files.get(key);
@@ -91,7 +91,7 @@ export class Forgetting implements Store {
         if (group === undefined) return;
         const made = this.made; // the next day has another
         const before = made.get(group) ?? 0;
-        if (before >= SHARE) throw answer(429);
+        if (before >= this.share) throw answer(429);
         made.set(group, before + 1);
         return () => made.set(group, made.get(group)! - 1);
     }
