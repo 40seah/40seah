@@ -64,14 +64,14 @@ date is given.
   file and receipt also carries `Engine.RULES_NUMBER`. When the two differ, both phones ask for an update in place of
   saying that they match. `RulesNumberTest` fails when an answer changes and the number does not.
 - **One icon beside Today's bell,** only while sharing, with a red dot when this phone has a problem; the Sharing page
-  says which (`Sharing.status`, `SharingStatusTest`). A missing file shows it only after a day
-  (24 December 2026, ADR 0098). Nothing else on Today speaks of syncing, and it posts no notification.
+  says which (`Sharing.status`, `SharingStatusTest`). A missing file shows it only after a day, or when a check then
+  fails (24 December 2026, ADR 0098). Nothing else on Today speaks of syncing, and it posts no notification.
 - **His phone has her screens.** The owner decided on 25 December 2026 against screens of its own for him. The store
   refuses every change while `LocalStore.canEdit` is false, and a tap that would make one opens a window: "For now,
   entries are made on her phone", and from both phones in a later version. Every tap that writes asks `mayEdit` in
-  `AppModel` first; what is no tap, as a file that is imported, the store refuses alone
-  (`ShowingTest.nothingOnHisPhoneWrites`). Backup, export, import and Recently deleted are not offered there, and a
-  full report holds nothing of hers.
+  `AppModel` first. What is not a tap, such as an imported file, the store itself refuses
+  (`ShowingTest.nothingOnHisPhoneWrites`). Backup, export, import and Recently deleted are not offered there, and a full
+  report holds nothing of hers.
 - **His times are for her city:** the city of her latest entry that is not ahead of now. His own city is for his
   Zmanim tab alone, and he is asked for his location for nothing else. This replaces ADR 0082's "where she is", which
   would need her location.
@@ -91,7 +91,7 @@ date is given.
 
 Settled while building, not by the owner:
 
-- **The tour on his phone** (25 to 26 December 2026) has no page on recording, and never opens there by itself.
+- **The tour on his phone** (25 December 2026) has no page on recording, and never opens there by itself.
 - **Her phone wakes once a day** to ask whether the relay still has the file, and sends it once a week with no change,
   so that it does not run out after 30 days.
 - **Every answer of the relay is marked** `Sync-Relay: 1`, so a sign-in page of a public Wi-Fi is never taken for it.
@@ -100,9 +100,12 @@ Settled while building, not by the owner:
   there, or nothing, the note is written again (`StoppingTest.aFileThatLandsOverHerNoteIsReplacedByIt`).
 - **An old file counts as none.** A relay that goes on giving the last file would hide that she stopped. Hers sends one
   a week and a relay deletes each after 30 days, so one that he has already and that was sent over 31 days ago counts
-  as a day without a file (`SharingTest.aRelayThatHidesThatSheStoppedIsFoundOut`).
+  as a day without a file (`SharingTest.aRelayThatHidesThatSheStoppedIsFoundOut`). A file that his phone cannot read
+  neither adds a day nor starts them again.
 - **A false calendar cannot break his phone.** Records with a time outside fixed years, from 1899 to 2199, are refused
-  (`TIMES`), and so is a file that opens to over 16 MiB. A full calendar opens to about 4 MiB.
+  (`TIMES`), and so is a file that opens to over 16 MiB. A full calendar opens to about 4 MiB. None sets a setting of
+  the phone, such as the app lock, or moves its clock so far that its own backup would be refused, and neither does an
+  imported file (`SharedCalendarTest`).
 - **A lost key is tried again at every sync,** since a phone's key store can fail for a while. Only a new pairing
   makes a new key.
 - **A full report has a section "Sharing":** how syncing stands, with file numbers, times and the kind of the last
@@ -147,6 +150,12 @@ unknown fields, which a phone ignores and keeps.
 - Her phone needs a camera.
 - If his phone does not get her note, her calendar stays on it, marked as old, until it has found no file on 30 days.
   If her phone was only broken or off for that long, the same removes it, and she shares again.
+- If the relay gives his phone a file that it cannot read after she stopped, her calendar stays there, with the dot and
+  "Update the app on this phone". It looks like a file of a newer app of hers.
+- A file whose sending her phone gave up can still land over her note after it looked for the note again, an hour or
+  more later. If his phone had not read the note by then, her calendar stays on it for about 60 days more.
+- A false calendar with thousands of entries spread over 300 years makes his app slow: 8 seconds for 5,000 on a
+  computer.
 - If a clock is wrong by over a month, his phone can say that the calendar may be old though it has the last file. It
   does not remove it as long as new files come.
 - If his phone lost its key, it cannot see that new files come. It removes the calendar about 60 days after the last

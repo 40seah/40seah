@@ -41,7 +41,7 @@ sharing.
   file (`GET` with `If-None-Match: *`), and sends the calendar again if not. His phone asks about its receipt once a
   day.
 - **The dot waits.** A missing file is ordinary now, so his phone says at once that the calendar may be old, and shows
-  the red dot after a day without a file.
+  the red dot after a day without a file, or when a check then fails.
 - **The notes that sharing is over** go into a new box: the phone deletes the file and then writes the note, so that it
   is the last one a full relay forgets. An hour or more later it looks whether the note is still there, and if not
   writes it again. And his phone removes the calendar by itself after 30 days on which it found no file, also when it
