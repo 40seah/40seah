@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 24, 2026
+Last updated: December 26, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
@@ -8,12 +8,14 @@ in this repository.
 
 ## In short
 
-- What you enter stays on your phone unless you choose to share it, back it up, export it or send a problem report. If
-  you share your calendar with your husband's phone, it passes through our sync server locked, and we cannot read it.
+- The app sends nothing by itself. What you enter stays on your phone unless you choose to share it, back it up, export
+  it or send a problem report.
+- Sharing your calendar with your husband's phone is optional, and off until you turn it on. If you never use it,
+  nothing goes to a sync server. If you do, only your calendar is sent, locked, so that no server can read it. You can
+  use our sync server or one of your own.
 - There are no accounts, no sign-in, no ads, no analytics and no automatic crash reporting.
 - On Android, two optional features, both off until you turn them on, send data to Google: place lookup by Google,
   and the phone's own backup. Both are described below. The iPhone app has neither.
-  On both Android and iPhone, sharing your calendar uses our sync server, and is off until you turn it on.
 
 ## What the app keeps, and where
 
@@ -48,26 +50,37 @@ times are for, to ask where you are after you travel.
 
 ## What can leave the phone
 
-None of these happens unless you turn it on or do it yourself.
+Every item below is optional. None happens unless you turn it on or do it yourself, and without them the app sends
+nothing.
 
-- **Share with partner.** If you choose to share, everything in your calendar is sent to the phone you pair with: your
-  entries with their dates, times, places and notes, your rule settings, your rav's answers, your vest kavua decisions
-  and the bedikos you keep. With them go when you made and last changed each, and a random number that stands for
-  your phone. Deleted entries, your current location, and your phone's own settings are not sent. The other phone sends
-  back a locked receipt, so that your phone can say whether both calendars match. It also says when that phone got the
-  calendar and how often it checks for a new one.
+- **Share with partner.** You choose whether to share, and with which phone. The app contacts no sync server until you
+  show or scan a code to pair, or set a server of your own. While you share, your calendar as it is now is sent to the
+  phone you paired with. That is exactly:
 
-  It is end-to-end encrypted. Only the two phones hold the key, which they make when you scan the code. A locked copy
+  - your entries, with their dates, times, places, answers and notes,
+  - your rule settings, your rav's answers, your vest kavua decisions and the bedikos you keep,
+  - when you made and last changed each of these, that the wife made it, and a random number that stands for your phone,
+  - the number of the copy, when it was sent, and which version of the rules your app uses.
+
+  Deleted entries, earlier versions of an entry, your current location and your phone's own settings are not sent.
+
+  The other phone sends back a locked receipt. It says which copy that phone has and when it got it, whether both
+  calendars match, which version of the rules its app uses, and how often it checks for a new copy.
+
+  Both are end-to-end encrypted. Only the two phones hold the key, which they make when you scan the code. A locked copy
   waits on a sync server, so that the phones need not be on at the same time. Each new copy replaces the last. The
   server deletes a copy about 30 days after it was sent, or sooner if it is full. When you stop sharing, and your phone
   is online, a locked note that says so takes its place, and is deleted the same way.
+
+  You are free to use a sync server of your own instead of ours. Set its address under Share with partner before you
+  pair. The server's code is in this repository. Then nothing goes through our server, and the next paragraph, which is
+  about ours, does not apply.
 
   Our sync server runs on Cloudflare. It keeps only these locked files, which neither we nor Cloudflare can open, when
   each was first sent, and, for a day or two after you pair, a public key, which opens nothing. To prevent misuse it
   counts requests, also for each file, for a minute, and new files for a day when it is full, by internet address or by
   group of addresses. Cloudflare records each connection for about a month: the internet address, the time, the size and
-  similar technical details. We can see that record too. It does not say whose calendar it is or what is in it. You can
-  use a sync server of your own instead, and then nothing goes through ours.
+  similar technical details. We can see that record too. It does not say whose calendar it is or what is in it.
 
   The other phone keeps a copy of your calendar. It does not back it up or export it, and leaves it out of a problem
   report. A phone that starts to show another phone's calendar gives up its own, and first offers to save a copy.
@@ -129,9 +142,9 @@ install the app. That gives the address to Google, which handles it under its ow
 
 ## Sharing and selling
 
-The 40seah project does not sell your data or share it with anyone. If you share your calendar, our sync server holds
-a locked copy that we cannot read. A problem report you choose to send it is used only to look into that problem, and
-an invite request only as described under Google Play invites.
+The 40seah project does not sell your data or share it with anyone. If you share your calendar through our sync server,
+it holds a locked copy that we cannot read. A problem report you choose to send it is used only to look into that
+problem, and an invite request only as described under Google Play invites.
 
 ## Keeping and deleting your data
 
