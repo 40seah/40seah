@@ -509,7 +509,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
   it shows another phone's calendar, which is worked out for the city of its latest entry.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
-  per phone until she answers it. Every save goes through the model's `saved`, which adds to them.
+  per phone until she answers it. Every save goes through the model's `saved`, which writes the entries and adds them
+  in one transaction.
 - `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries the window shows to the city she was in, and
   whether an entry is of today, so its city is where she is.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
@@ -1046,6 +1047,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   phone's. The store refuses every change to the calendar while it may not.
 - `onLogged`: called for each change to the calendar made on this phone, once it is saved; not for the records of a file.
 - `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
+- `transaction`: saves several writes together, all or none (data/AGENTS.md says when).
 - `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
@@ -1258,7 +1260,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `TestPlaces`: places used across the tests.
 - `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: each a city of `TestPlaces`.
 - `losAngeles`: another, far to the west.
-- `TestClock`: a clock the test moves by hand.
+- `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.

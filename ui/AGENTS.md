@@ -4,3 +4,5 @@ These rules add to the root AGENTS.md, which applies here too. Read each file be
 
 - @../docs/rules/screens.md
 - @../docs/rules/text.md
+
+What one tap saves goes in one transaction (data/AGENTS.md).

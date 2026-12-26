@@ -14,6 +14,7 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -63,10 +64,12 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -133,6 +136,48 @@ class ConfirmationTest : ScreenshotTests() {
         waitsAfter("past periods") {
             model.savePastPeriods(listOf(PastPeriod(LocalDate(2026, 10, 25), Onah.DAY)), wentToMikvah = false)
         }
+    }
+
+    /** The phone is told of a change once it is saved, so already the first time it finds all that [save] did. */
+    private fun savesWhole(
+        way: String,
+        save: () -> Unit,
+    ) {
+        fun stored() = store.entries.active() to store.settings.all()
+        val before = stored()
+        val found = mutableSetOf<Pair<List<StoredEntry>, Map<String, JsonElement>>>()
+        store.onLogged = { found += stored() }
+        save()
+        assertNotEquals(before, stored(), way)
+        assertEquals(setOf(stored()), found, way)
+    }
+
+    @Test
+    fun aSaveOfSeveralChangesIsNeverHalfSaved() {
+        val periods = listOf(LocalDate(2026, 10, 25), LocalDate(2026, 9, 27)).map { PastPeriod(it, Onah.DAY) }
+        savesWhole("past periods") { model.savePastPeriods(periods, wentToMikvah = true) }
+        savesWhole("their city") { model.correctPlace(miami) }
+        model.openEntry(openShailah().id)
+        model.setNote("Synthetic")
+        model.pickOutcome(ShailahOutcome.CONTINUE)
+        savesWhole("an edited shailah and its answer") { model.entry.submit() }
+        savesWhole("a bedikah checked off") { model.checkOff(BedikahSlot.OfDay(1)) }
+        val last = store.entries.active().last()
+        model.openEntry(last.id)
+        savesWhole("a deleted entry") { model.deleteEditing() }
+        model.setNotificationPrefs(everyReminderOn)
+        savesWhole("the bedikos turned off, with their reminder") { model.remindOfBedikos(BedikahPlan.NONE) }
+    }
+
+    @Test
+    fun withLocationOffTheCityOfAnEntryAndWhereSheIsAreSavedTogether() {
+        platform.locationAllowed = false
+        model.press(Action.SIGHTING)
+        model.pickPlace(miami)
+        savesWhole("a new entry in a city she picked") { model.entry.submit() }
+        assertEquals(miami, model.place())
+        savesWhole("its city corrected") { model.correctPlace(brooklyn) }
+        assertEquals(brooklyn, model.place())
     }
 
     @Test

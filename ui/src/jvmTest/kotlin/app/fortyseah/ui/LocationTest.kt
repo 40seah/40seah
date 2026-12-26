@@ -53,6 +53,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -753,6 +754,23 @@ class LocationTest : ScreenshotTests() {
         model.foundPlace(jerusalem)
         assertNull(model.travel)
         assertEquals(Travel.Ask(london.timeZone, jerusalem), model.onReturnIn(london.timeZone))
+    }
+
+    @Test
+    fun aCityIsKeptOnlyWithAllThatFollowsFromIt() {
+        model().pastFirstRun()
+        platform.timeZone = jerusalem.timeZone
+
+        fun kept() = store.settings.place(LocationSource.CHOSEN.key)
+        val arrivals = listOf<AppModel.() -> Unit>({ foundPlace(london) }, { chooseDefaultPlace(london) })
+        for (arrival in arrivals) {
+            val stopping = TestClock(clock.time)
+            val model = AppModel(store, platform, stopping)
+            // The app stops at its first look at the time once the city is written.
+            stopping.beforeRead = { check(kept() == brooklyn) { "Stopped" } }
+            assertFailsWith<IllegalStateException> { model.arrival() }
+            assertEquals(brooklyn, kept())
+        }
     }
 
     @Test

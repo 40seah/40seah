@@ -28,7 +28,6 @@ class EntryRepository internal constructor(
         at: Instant,
         place: Place,
         note: String? = null,
-        authorRole: AuthorRole = AuthorRole.WIFE,
         id: String = store.newId(),
         kind: ShailahKind? = null,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
@@ -45,7 +44,7 @@ class EntryRepository internal constructor(
                     createdAt = now,
                     updatedAt = now,
                     version = version,
-                    authorRole = authorRole,
+                    authorRole = AuthorRole.WIFE,
                     payload =
                         JsonObject(emptyMap())
                             .let { StoredEntry.payloadWith(it, StoredEntry.NOTE, typed(note)) }
@@ -55,42 +54,21 @@ class EntryRepository internal constructor(
             save(entry)
         }
 
-    /** Changes the time, place, type, note or bedikah slot of an entry; the row is overwritten in place. */
+    /** Changes the time, place, type, note or bedikah slot of an entry, a blank [note] clearing it, in the same row. */
     fun edit(
         id: String,
         type: EntryType? = null,
         at: Instant? = null,
         place: Place? = null,
         note: String? = null,
-        clearNote: Boolean = false,
         kind: ShailahKind? = null,
         slot: BedikahSlot? = null,
     ): StoredEntry =
         change(id) { old ->
             val slotted = slot?.let { StoredEntry.payloadWith(old.payload, StoredEntry.SLOT, it.key) } ?: old.payload
-            val payload =
-                when {
-                    clearNote -> StoredEntry.payloadWith(slotted, StoredEntry.NOTE, null)
-                    note != null -> StoredEntry.payloadWith(slotted, StoredEntry.NOTE, typed(note))
-                    else -> slotted
-                }.let {
-                    val staysShailah = (type ?: old.type) == EntryType.SHAILAH
-                    when {
-                        !staysShailah -> {
-                            StoredEntry.SHAILAH_KEYS.fold(
-                                it,
-                            ) { p, key -> StoredEntry.payloadWith(p, key, null) }
-                        }
-
-                        kind != null -> {
-                            StoredEntry.payloadWith(it, StoredEntry.KIND, kind.key)
-                        }
-
-                        else -> {
-                            it
-                        }
-                    }
-                }
+            val noted = note?.let { StoredEntry.payloadWith(slotted, StoredEntry.NOTE, typed(it)) } ?: slotted
+            val isShailah = (type ?: old.type) == EntryType.SHAILAH
+            val payload = if (isShailah) withKind(noted, kind) else JsonObject(noted - StoredEntry.SHAILAH_KEYS)
             old.copy(type = type ?: old.type, at = at ?: old.at, place = place ?: old.place, payload = payload)
         }
 
@@ -112,19 +90,23 @@ class EntryRepository internal constructor(
     /** Text the user typed, trimmed; blank is none, so it is removed rather than stored. */
     private fun typed(text: String?): String? = text?.trim()?.ifEmpty { null }
 
-    /** A shailah's [kind] (kept as it was when null) and [outcome]; pending is stored as no answer. */
+    /** A shailah's [kind], kept as it was when null. */
+    private fun withKind(
+        payload: JsonObject,
+        kind: ShailahKind?,
+    ): JsonObject = kind?.let { StoredEntry.payloadWith(payload, StoredEntry.KIND, it.key) } ?: payload
+
+    /** A shailah's [kind] and [outcome]; pending is stored as no answer. */
     private fun withShailah(
         payload: JsonObject,
         kind: ShailahKind?,
         outcome: ShailahOutcome,
-    ): JsonObject {
-        val withKind = kind?.let { StoredEntry.payloadWith(payload, StoredEntry.KIND, it.key) } ?: payload
-        return StoredEntry.payloadWith(
-            withKind,
+    ): JsonObject =
+        StoredEntry.payloadWith(
+            withKind(payload, kind),
             StoredEntry.OUTCOME,
             outcome.takeUnless { it == ShailahOutcome.PENDING }?.key,
         )
-    }
 
     /**
      * Whether a sighting counts for vestos and for finding a vest kavua, as a rav may rule (for example, a

@@ -166,7 +166,7 @@ class ShowingTest {
 
     /** [entry] waits to be confirmed on this phone. */
     private fun LocalStore.keepWaiting(entry: StoredEntry) =
-        settings.put(AppModel.TO_CONFIRM_KEY, ToConfirmCodec.encode(listOf(Waiting(listOf(entry), emptyMap()))))
+        settings.put(AppModel.TO_CONFIRM_KEY, ToConfirmCodec.encode(listOf(Waiting(entry))))
 
     @Test
     fun nothingOnHisPhoneWrites() {

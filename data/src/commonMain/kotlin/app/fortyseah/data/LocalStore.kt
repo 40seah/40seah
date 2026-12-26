@@ -87,8 +87,9 @@ class LocalStore(
 
     internal fun checkCanEdit() = check(canEdit) { "Another phone's calendar is shown here, and only it changes it" }
 
+    /** Saves every write made in [body] together: all of them, or none if it fails or the app stops before its end. */
     @OptIn(ExperimentalAtomicApi::class)
-    internal fun <T> transaction(body: () -> T): T {
+    fun <T> transaction(body: () -> T): T {
         var committed = false
         try {
             return db.transactionWithResult {

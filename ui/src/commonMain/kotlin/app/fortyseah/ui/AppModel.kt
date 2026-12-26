@@ -890,13 +890,15 @@ class AppModel(
         val told = travel
         val from = place()
         movedFrom = movedFrom ?: from
-        if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
-            locationOff = false
-        } else {
-            keep(Location(place, LocationSource.CHOSEN))
+        store.transaction {
+            if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
+                locationOff = false
+            } else {
+                keep(Location(place, LocationSource.CHOSEN))
+            }
+            if (told is Travel.Ask && place != from) cityArrivedLate(place)
+            if (offPhonesClock(place)) rememberZone()
         }
-        if (told is Travel.Ask && place != from) cityArrivedLate(place)
-        if (offPhonesClock(place)) rememberZone()
         // Else the phone found this place while she was picking it, and the window tells her so.
         if ((told as? Travel.Moved)?.place != place) tellMoved(greet = false)
     }
@@ -918,15 +920,17 @@ class AppModel(
         val from = place()
         // In the first run she is only now saying where she is.
         if (asked() > 0) movedFrom = movedFrom ?: from
-        keep(found)
-        if (place != from) cityArrivedLate(place)
+        store.transaction {
+            keep(found)
+            if (place != from) cityArrivedLate(place)
+            // "Still in ..." was said of where she was.
+            if (offClock && from != null && onAnotherClock(from.timeZone, place, clock.now())) {
+                store.settings.remove(STAYED_IN_ZONE_KEY)
+            }
+        }
         if (!offClock) {
             tellMoved(greet = true)
             return
-        }
-        // "Still in ..." was said of where she was.
-        if (from != null && onAnotherClock(from.timeZone, place, clock.now())) {
-            store.settings.remove(STAYED_IN_ZONE_KEY)
         }
         // The question was about where she was, and [checkTravel] asks nothing while she is away.
         val asked = travel is Travel.Ask
@@ -1207,17 +1211,19 @@ class AppModel(
     }
 
     /** Every step up to [number] was shown or passed over; after a first run Today also offers past periods. */
-    private fun keepAsked(number: Int) {
-        val firstRun = asked() == 0
-        // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
-        if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
-        put(SETUP_DONE_KEY, JsonPrimitive(true))
-        put(ASKED_KEY, JsonPrimitive(number))
-        if (!firstRun) return
-        setFlag(Flag.PAST_PERIODS_OFFER, true)
-        // A new phone has nothing new to see: What's new waits for the next update.
-        sawWhatsNew()
-    }
+    private fun keepAsked(number: Int) =
+        store.transaction {
+            val firstRun = asked() == 0
+            // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
+            if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
+            put(SETUP_DONE_KEY, JsonPrimitive(true))
+            put(ASKED_KEY, JsonPrimitive(number))
+            if (firstRun) {
+                setFlag(Flag.PAST_PERIODS_OFFER, true)
+                // A new phone has nothing new to see: What's new waits for the next update.
+                sawWhatsNew()
+            }
+        }
 
     /** What Today shows once after an update, past the first run and the lock; null until the next update. */
     fun whatsNew(): WhatsNew? {
@@ -1311,8 +1317,10 @@ class AppModel(
         if (!mayEdit()) return
         val forNow = confirmingIsForNow
         settledByHer += confirming.map { it.id }
-        moveWaiting(toConfirm.take(1), to)
-        choseCity(to, forNow)
+        store.transaction {
+            moveWaiting(toConfirm.take(1), to)
+            choseCity(to, forNow)
+        }
     }
 
     /** She chose [place] for an entry: with location off, for one made for now ([forNow]) she is there too. */
@@ -1330,14 +1338,16 @@ class AppModel(
     ) {
         if (saves.isEmpty()) return
         val there = snapshotOf(to)
-        for (save in saves) {
-            for (e in save.entries) {
-                // Behind the old city that day may still be going on there: never a time still ahead.
-                val again = save.appTimes[e.id]?.let { timeOf(it, there, e.bedikahSlot).coerceAtMost(there.now) }
-                store.entries.edit(e.id, at = again ?: draftOf(e).inPlace(to).at, place = to)
+        store.transaction {
+            for (save in saves) {
+                for (e in save.entries) {
+                    // Behind the old city that day may still be going on there: never a time still ahead.
+                    val again = save.appTimes[e.id]?.let { timeOf(it, there, e.bedikahSlot).coerceAtMost(there.now) }
+                    store.entries.edit(e.id, at = again ?: draftOf(e).inPlace(to).at, place = to)
+                }
             }
+            entriesChanged()
         }
-        entriesChanged()
     }
 
     /** She confirmed [confirming]: the next save waiting, if any, shows. */
@@ -1350,19 +1360,18 @@ class AppModel(
         openEntry(entry.id)
     }
 
-    /** After [entries] are saved together or answered: they wait to be confirmed, an entry already waiting only once. */
-    private fun saved(
-        entries: List<StoredEntry>,
-        appTimes: Map<String, AppTime> = emptyMap(),
-    ) {
-        val ids = entries.map { it.id }
-        val others =
-            toConfirm
-                .map { save -> save.copy(entries = save.entries.filter { it.id !in ids }) }
-                .filter { it.entries.isNotEmpty() }
-        keepToConfirm(others + Waiting(entries, appTimes))
-        entriesChanged()
-    }
+    /** The entries [write] saved or answered, all or none: they wait to be confirmed, one already waiting only once. */
+    private fun saved(write: () -> Waiting) =
+        store.transaction {
+            val save = write()
+            val ids = save.entries.map { it.id }
+            val others =
+                toConfirm
+                    .map { other -> other.copy(entries = other.entries.filter { it.id !in ids }) }
+                    .filter { it.entries.isNotEmpty() }
+            keepToConfirm(others + save)
+            entriesChanged()
+        }
 
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
     private fun entriesChanged() {
@@ -1473,9 +1482,11 @@ class AppModel(
     /** The bedikos of the seven days she is reminded of, or none (ADR 0103). */
     fun remindOfBedikos(plan: BedikahPlan) {
         if (!mayEdit()) return
-        store.settings.saveBedikahPlan(plan)
-        // Off for good, not only while hidden: turned on again, the phone's reminders start off.
-        if (plan.keepsNone) setNotificationPrefs(notificationPrefs())
+        store.transaction {
+            store.settings.saveBedikahPlan(plan)
+            // Off for good, not only while hidden: turned on again, the phone's reminders start off.
+            if (plan.keepsNone) setNotificationPrefs(notificationPrefs())
+        }
         revision++
     }
 
@@ -1550,8 +1561,9 @@ class AppModel(
                 ) { "Asked about a day she keeps" }
             return checkOff(first.slot, date, time)
         }
-        val missed = store.entries.add(EntryType.MISSED_BEDIKAH, timeOf(time, snapshot), snapshot.place)
-        saved(listOf(missed), mapOf(missed.id to time))
+        saved {
+            Waiting(store.entries.add(EntryType.MISSED_BEDIKAH, timeOf(time, snapshot), snapshot.place), time)
+        }
     }
 
     /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
@@ -1674,22 +1686,24 @@ class AppModel(
                 }.associateBy { timeOf(it, snapshot) }
         val times = chosen.keys.filter { it < now }.sorted()
         if (times.isEmpty()) return true
-        val made = times.map { store.entries.add(EntryType.SIGHTING, it, place) }.toMutableList()
-        val appTimes = made.zip(times) { sighting, at -> sighting.id to chosen.getValue(at) }.toMap()
-        val sightingTimes =
-            store.entries
-                .forEngine()
-                .filter { it.type == EntryType.SIGHTING }
-                .map { it.at }
-        times.forEachIndexed { i, start ->
-            val next = sightingTimes.filter { it > start }.minOrNull()
-            if (next == null) {
-                if (wentToMikvah) made += closePeriod(start, now, fitsOnly = false, place)
-            } else {
-                made += closePeriod(start, next, fitsOnly = true, place)
-            }
+        saved {
+            val begun = times.map { store.entries.add(EntryType.SIGHTING, it, place) }
+            val sightingTimes =
+                store.entries
+                    .forEngine()
+                    .filter { it.type == EntryType.SIGHTING }
+                    .map { it.at }
+            val closed =
+                times.flatMap { start ->
+                    val next = sightingTimes.firstOrNull { it > start }
+                    when {
+                        next != null -> closePeriod(start, next, fitsOnly = true, place)
+                        wentToMikvah -> closePeriod(start, now, fitsOnly = false, place)
+                        else -> emptyList()
+                    }
+                }
+            Waiting(begun + closed, begun.zip(times) { sighting, at -> sighting.id to chosen.getValue(at) }.toMap())
         }
-        saved(made, appTimes)
         return true
     }
 
@@ -1847,8 +1861,7 @@ class AppModel(
         if (!open) return
         val time = chosen ?: usualOf(slot, day, snapshot)
         val at = time?.let { timeOf(it, snapshot, slot) } ?: now
-        val made = store.entries.add(EntryType.BEDIKAH, at, place, slot = slot)
-        saved(listOf(made), listOfNotNull(time).associateBy { made.id })
+        saved { Waiting(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), time) }
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
@@ -2185,7 +2198,10 @@ class AppModel(
                 }
             }
         try {
-            RecordsFile.apply(store, text)
+            store.transaction {
+                RecordsFile.apply(store, text)
+                entriesChanged()
+            }
             DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW
@@ -2194,7 +2210,6 @@ class AppModel(
         } catch (e: IllegalStateException) {
             return ImportResult.NOT_A_FILE
         }
-        entriesChanged()
         sendSoon()
         return ImportResult.DONE
     }
@@ -2235,32 +2250,37 @@ class AppModel(
         if (!mayEdit()) return cancel()
         val d = entry.draft ?: return
         if (d.editing != null) {
-            store.entries.edit(
-                d.editing.id,
-                type = d.type,
-                at = d.at,
-                place = d.place,
-                note = d.note,
-                kind = d.kind,
-                slot = d.slot,
-            )
-            val counted = store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
-            // A note on the answer, from before the two notes were one, was moved into the note when opened.
-            val edited =
-                if (d.type == EntryType.SHAILAH) store.entries.answerShailah(d.editing.id, d.outcome) else counted
+            saved {
+                store.entries.edit(
+                    d.editing.id,
+                    type = d.type,
+                    at = d.at,
+                    place = d.place,
+                    note = d.note,
+                    kind = d.kind,
+                    slot = d.slot,
+                )
+                val counted = store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
+                // A note on the answer, from before the two notes were one, was moved into the note when opened.
+                val isShailah = d.type == EntryType.SHAILAH
+                Waiting(if (isShailah) store.entries.answerShailah(d.editing.id, d.outcome) else counted)
+            }
             entry.draft = null
-            settledByHer += edited.id
+            settledByHer += d.editing.id
             closeListWhenNoneOpen()
-            saved(listOf(edited))
             return
         }
         val slot = d.slot ?: likelySlot(d)
+        store.transaction {
+            saved {
+                val made =
+                    store.entries.add(d.type, d.at, d.place, d.note, kind = d.kind, outcome = d.outcome, slot = slot)
+                if (d.keepsItsCity) settledByHer += made.id
+                Waiting(made)
+            }
+            choseCity(d.place, forNow = d.placeChosen && isForNow(d))
+        }
         entry.draft = null
-        val made =
-            store.entries.add(d.type, d.at, d.place, note = d.note, kind = d.kind, outcome = d.outcome, slot = slot)
-        if (d.keepsItsCity) settledByHer += made.id
-        saved(listOf(made))
-        choseCity(d.place, forNow = d.placeChosen && isForNow(d))
     }
 
     /**
@@ -2313,11 +2333,13 @@ class AppModel(
         if (!mayEdit()) return
         val d = entry.draft ?: return
         val id = d.editing?.id ?: return
-        store.entries.delete(id)
+        store.transaction {
+            store.entries.delete(id)
+            // Written without it, so an entry restored later is not asked about.
+            keepToConfirm(toConfirm)
+            entriesChanged()
+        }
         entry.draft = null
-        // Written without it, so an entry restored later is not asked about.
-        keepToConfirm(toConfirm)
-        entriesChanged()
         closeListWhenNoneOpen()
     }
 
@@ -2326,8 +2348,10 @@ class AppModel(
 
     fun restore(id: String) {
         if (!mayEdit()) return
-        store.entries.restore(id)
-        entriesChanged()
+        store.transaction {
+            store.entries.restore(id)
+            entriesChanged()
+        }
     }
 
     /** Shailahs with no answer yet, oldest first: the open-shailos list. */
@@ -2354,7 +2378,7 @@ class AppModel(
     ) {
         if (!mayEdit()) return
         val before = store.entries.get(id) ?: return
-        saved(listOf(store.entries.answerShailah(id, outcome, before.answerNote)))
+        saved { Waiting(store.entries.answerShailah(id, outcome, before.answerNote)) }
         closeListWhenNoneOpen()
     }
 
