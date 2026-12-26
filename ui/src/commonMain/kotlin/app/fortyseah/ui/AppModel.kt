@@ -648,7 +648,10 @@ class AppModel(
         refused = false
     }
 
-    /** Whether a tap may change the calendar here: if not, it is [refused]. Every writer asks this first. */
+    /**
+     * Whether a tap may change the calendar here: if not, it is [refused]. Every tap that writes asks this first, and the
+     * store itself refuses the rest, as [importFile].
+     */
     private fun mayEdit(): Boolean {
         refused = !canEdit
         return canEdit

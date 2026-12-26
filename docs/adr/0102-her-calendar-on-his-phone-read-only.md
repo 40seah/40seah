@@ -6,6 +6,7 @@
 - Amends: [0005](0005-privacy-no-accounts.md), [0012](0012-storage-and-change-log.md),
   [0015](0015-calendar-settings-first-run-and-reminders.md), [0016](0016-backup-export-and-app-lock.md),
   [0040](0040-iphone-platform.md), [0049](0049-bug-reports-for-testers.md),
+  [0056](0056-iphone-signing-devices-and-versions-in-project-yml.md),
   [0057](0057-first-run-welcome-and-shorter-setup.md),
   [0082](0082-the-open-cycle-follows-where-she-is-now.md),
   [0091](0091-one-location-and-every-entry-confirmed.md),
@@ -48,8 +49,9 @@ date is given.
   show him a false calendar, and her phone then says so, but nobody can open hers.
 - **The seal.** P-256 key agreement, HKDF and AES-256-GCM, all from the phone itself, bound to the box's name
   (`ShareKeys`, `SealedFile`, docs/FILE-FORMATS.md). The root key is kept in the database only sealed by the phone's
-  key store (`KeyLock`), so a copied database opens nothing. The answer about encryption in ADR 0056 still holds,
-  since the app brings none of its own; it is to be checked again with the store rules before release.
+  key store (`KeyLock`), so a copied database opens nothing. ADR 0056 said that the iPhone's only encryption is the
+  export file's, and this is a second use. Its answer about encryption still holds, since the app brings none of its
+  own; it is to be checked again with the store rules before release.
 - **The relay** is ADR 0098's: our own at `sync.42seah.org`, or one's own, whose code is in `relay/`. The phones do
   not sync over Wi-Fi, and no push is sent.
 - **Syncing.** Her phone sends a minute after a change and as the app is left. His asks when the app is opened and
@@ -62,16 +64,17 @@ date is given.
   file and receipt also carries `Engine.RULES_NUMBER`. When the two differ, both phones ask for an update in place of
   saying that they match. `RulesNumberTest` fails when an answer changes and the number does not.
 - **One icon beside Today's bell,** only while sharing, with a red dot when this phone has a problem; the Sharing page
-  says which (`Sharing.status`, `SharingStatusTest`). Nothing else on Today speaks of syncing, and it posts no
-  notification.
+  says which (`Sharing.status`, `SharingStatusTest`). A missing file shows it only after a day
+  (24 December 2026, ADR 0098). Nothing else on Today speaks of syncing, and it posts no notification.
 - **His phone has her screens.** The owner decided on 25 December 2026 against screens of its own for him. The store
   refuses every change while `LocalStore.canEdit` is false, and a tap that would make one opens a window: "For now,
-  entries are made on her phone", and from both phones in a later version. Every writer in `AppModel` asks `mayEdit`
-  first (`ShowingTest.nothingOnHisPhoneWrites`). Backup, export and Recently deleted are not offered there, and a full
-  report holds nothing of hers.
+  entries are made on her phone", and from both phones in a later version. Every tap that writes asks `mayEdit` in
+  `AppModel` first; what is no tap, as a file that is imported, the store refuses alone
+  (`ShowingTest.nothingOnHisPhoneWrites`). Backup, export, import and Recently deleted are not offered there, and a
+  full report holds nothing of hers.
 - **His times are for her city:** the city of her latest entry that is not ahead of now. His own city is for his
-  Zmanim tab alone, and he is asked for his location for nothing else. This replaces ADR 0082's "where she is", which would
-  need her location.
+  Zmanim tab alone, and he is asked for his location for nothing else. This replaces ADR 0082's "where she is", which
+  would need her location.
 - **His reminders** are the onah, mikvah night and the status before Shabbat, all off until he turns them on. They go
   by her city, and none rings on Shabbat or Yom Tov there. **One can ring on his own Shabbat or Yom Tov,** when it
   does not begin and end in both cities at about the same time, or when one of them keeps a second day and the other
@@ -84,10 +87,11 @@ date is given.
 - **Setup.** Welcome has a second button, "Get the calendar from another phone", as ADR 0051 had it. It leads through
   the language and his city to the code (`SetupStep.CODE`), with neither the minhag nor reminders. A phone that shows
   another's calendar is asked no question of setup. It is asked to allow notifications when he turns on the first
-  reminder, its tour has no page on recording, and the tour never opens there by itself.
+  reminder.
 
 Settled while building, not by the owner:
 
+- **The tour on his phone** (25 to 26 December 2026) has no page on recording, and never opens there by itself.
 - **Her phone wakes once a day** to ask whether the relay still has the file, and sends it once a week with no change,
   so that it does not run out after 30 days.
 - **Every answer of the relay is marked** `Sync-Relay: 1`, so a sign-in page of a public Wi-Fi is never taken for it.
@@ -147,7 +151,8 @@ unknown fields, which a phone ignores and keeps.
   does not remove it as long as new files come.
 - If his phone lost its key, it cannot see that new files come. It removes the calendar about 60 days after the last
   one it read, and says that sharing was stopped on the other phone.
-- If the relay forgets his note before her phone looks, hers can say that both match for up to nine days.
+- If the relay forgets his note before her phone looks, hers can say that both match until it sends the next weekly
+  file. The dot comes a day after that, at most about nine days after he stopped.
 - When the relay forgets a new file he had not fetched, his phone can go up to a day without a dot.
 - A calendar over 256 KiB, about 20 years of entries, cannot be shared. If hers grows past it, nothing new is sent,
   and his phone removes the old copy about 60 days later.
