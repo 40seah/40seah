@@ -34,7 +34,11 @@ internal data class AppTime(
 internal data class Waiting(
     val entries: List<StoredEntry>,
     val appTimes: Map<String, AppTime>,
-)
+) {
+    /** One [entry] saved alone, with its [appTime] if the app chose it. */
+    constructor(entry: StoredEntry, appTime: AppTime? = null) :
+        this(listOf(entry), listOfNotNull(appTime).associateBy { entry.id })
+}
 
 /** The stored row of the saves waiting: each its entries' ids, with the day and choice of a time the app chose. */
 internal object ToConfirmCodec {

@@ -8,6 +8,8 @@ Source: ADRs 0003, 0012, 0016, 0102, PRIVACY.md. `MigrationTest` and `verifyMigr
 - Times are Unix epoch milliseconds with an IANA time zone name. Never a fixed offset.
 - Every write runs in one transaction that takes a new clock value, writes the row and appends its change record.
   Never write a table outside that path, and never from more than one thread.
+- What one action of hers changes in the calendar goes in one `LocalStore.transaction`, with what has to be kept about
+  it, so it is never half saved.
 - Halachic rule keys are `shared` and logged. Everything else is `device` and never logged, so it never leaves the
   phone (`SettingScope.DEVICE` lists them), and no record from outside sets one. A key never changes its scope once
   released: a row that a phone already has under it would win over the one sent to it. What has to change gets a new

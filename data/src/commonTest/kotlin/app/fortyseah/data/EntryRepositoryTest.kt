@@ -222,7 +222,7 @@ class EntryRepositoryTest {
     @Test
     fun notesCanBeCleared() {
         val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn, note = "x")
-        assertNull(entries.edit(e.id, clearNote = true).note)
+        assertNull(entries.edit(e.id, note = " ").note)
     }
 
     @Test
@@ -276,5 +276,19 @@ class EntryRepositoryTest {
             entries.add(EntryType.MIKVAH, Instant.parse("2026-12-10T23:00:00Z"), brooklyn, id = second.id)
         }
         assertEquals(listOf(second.id), entries.active().map { it.id })
+    }
+
+    @Test
+    fun writesSavedTogetherAreUndoneTogether() {
+        val first = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
+        val logged = store.changeLog.all()
+        assertFailsWith<IllegalArgumentException> {
+            store.transaction {
+                entries.edit(first.id, note = "Synthetic")
+                entries.add(EntryType.MIKVAH, Instant.parse("2026-12-10T23:00:00Z"), brooklyn, id = first.id)
+            }
+        }
+        assertEquals(listOf(first), entries.active())
+        assertEquals(logged, store.changeLog.all())
     }
 }

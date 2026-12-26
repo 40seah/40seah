@@ -26,7 +26,13 @@ object TestPlaces {
 class TestClock(
     var time: Instant = Instant.parse("2026-12-01T12:00:00Z"),
 ) : Clock {
-    override fun now(): Instant = time
+    /** Runs before every look at the time, so a test can stop the app partway. */
+    var beforeRead: () -> Unit = {}
+
+    override fun now(): Instant {
+        beforeRead()
+        return time
+    }
 
     fun advance(by: Duration) {
         time += by

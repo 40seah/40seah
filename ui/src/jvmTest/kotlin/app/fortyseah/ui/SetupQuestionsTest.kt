@@ -53,6 +53,7 @@ import app.fortyseah.zmanim.ui.res.place_search_hint
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -93,6 +94,21 @@ class SetupQuestionsTest {
         model.nextStep()
         assertNull(model.setup)
         assertAsksNothing()
+    }
+
+    @Test
+    fun aFirstRunStoppedWhileItsEndIsSavedIsAskedAgain() {
+        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
+        model.nextStep()
+        // The version is the last thing saved.
+        model.platform =
+            object : Platform {
+                override val appVersion: String get() = error("Stopped")
+            }
+        assertFailsWith<IllegalStateException> { model.nextStep() }
+        val again = opened()
+        again.askNew()
+        assertEquals(SetupStep.WELCOME, again.setup)
     }
 
     /** The app opened once more asks nothing. */
